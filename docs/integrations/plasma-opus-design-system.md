@@ -1,0 +1,296 @@
+# Plasma Impresario × Plasma Opus shared design system
+
+**[Documentation](../README.md)** · **[Integrations](../README.md#integrations)** ·
+**[Plasma Impresario integration](plasma-impresario.md)** ·
+**[Interface design](../philosophy/designs.md)** ·
+**[Roadmap (themes)](../ROADMAP.md#m17-themes)**
+
+Design-system contract snapshot recorded on 2026-11-28.
+
+## Purpose
+
+Define one shared, implementation-backed design system for **Plasma Impresario**
+and **Plasma Opus** so users can keep a coherent appearance and interaction feel
+across mail and file workflows without changing global Plasma settings.
+
+## Sources of truth
+
+This contract is based on current implementation in both repositories.
+
+### Plasma Impresario
+
+- `src/UiUtils/Theme.h` and `src/UiUtils/Theme.cpp`
+- `src/UiUtils/ThemeProfiles.h` and `src/UiUtils/ThemeProfiles.cpp`
+- `src/Gui/AppearanceManager.h` and `src/Gui/AppearanceManager.cpp`
+
+### Plasma Opus
+
+- `src/core/opusfilemanager.kcfg`
+- `src/core/themeprofiles.h` and `src/core/themeprofiles.cpp`
+- `src/core/stylesheets.h` and `src/core/stylesheets.cpp`
+- `src/app/appearancestyle.cpp`
+- `src/app/customstylesheet.cpp`
+- `src/app/mainwindow.cpp`
+- `tests/themeprofilestest.cpp`
+
+## Status
+
+- **Defined in Plasma Impresario:** yes
+- **Defined in Plasma Opus:** yes
+- **Export/import profile interop implemented:** partial cross-repo; shared token overlap exists, full cross-format acceptance should be verified in both apps
+- **Shared contract fully implemented in both apps:** pending synchronized adoption and compatibility tests
+
+## Design principles
+
+1. **Plasma-first defaults:** if all options are default, the app follows Plasma.
+2. **Opt-in divergence:** custom app appearance must be explicit and reversible.
+3. **Tokenized settings:** appearance is represented as validated tokens, not ad hoc styling.
+4. **Safe profile exchange:** profile files are data-only JSON; no code execution.
+5. **Graceful fallback:** unknown values are ignored safely; invalid values are rejected.
+6. **Accessibility over effects:** readability wins when high contrast is requested.
+
+## Foundation tokens (shared)
+
+The token names below are canonical keys used in profile data.
+
+### 1) Color and semantic roles
+
+| Token              | Type        | Notes                                                        |
+| ------------------ | ----------- | ------------------------------------------------------------ |
+| `ColorScheme`      | string      | Plasma scheme name or preset (`preset:light`, `preset:dark`) |
+| `AccentColor`      | string      | `plasma`, empty, or explicit color                           |
+| `CustomColors`     | string list | Role-based overrides (`Role=#RRGGBB`)                        |
+| `PaneTint`         | choice      | `None`, `AllPanes`, `ActivePane`, `InactivePane`             |
+| `PaneTintColor`    | color       | Tint color                                                   |
+| `PaneTintStrength` | int         | 1–50                                                         |
+
+### 2) Surface effects and opacity
+
+| Token                          | Type | Notes                                                                |
+| ------------------------------ | ---- | -------------------------------------------------------------------- |
+| `BackgroundBlur`               | bool | Uses KWin blur when available                                        |
+| `WindowOpacity`                | int  | 20–100                                                               |
+| `PaneOpacity`                  | int  | 20–100                                                               |
+| `PanelOpacity`                 | int  | 20–100                                                               |
+| `SuspendEffectsInHighContrast` | bool | Disables blur/tints/translucency/radius adjustments in high contrast |
+
+### 3) Shape, dividers and tree lines
+
+| Token                   | Type        | Notes                                                       |
+| ----------------------- | ----------- | ----------------------------------------------------------- |
+| `CornerRadius`          | choice      | `FollowStyle`, `None`, `Small`, `Medium`, `Large`, `Custom` |
+| `CustomCornerRadius`    | int         | 0–24                                                        |
+| `Dividers`              | choice      | `FollowStyle`, `Thin`, `Hidden`                             |
+| `RevealDividersOnHover` | bool        | Divider visibility behavior                                 |
+| `TreeLines`             | choice      | `FollowStyle`, `Hidden`, `Solid`, `Dotted`                  |
+| `TreeLineColors`        | choice      | `Neutral`, `Single`, `Depth`, `Folder`                      |
+| `TreeLineColor`         | color       | Single tree-line color                                      |
+| `TreeLinePalette`       | string list | 1–8 colors for depth mode                                   |
+
+### 4) Density and spacing
+
+| Token          | Type | Notes               |
+| -------------- | ---- | ------------------- |
+| `SpacingScale` | int  | 50–200, default 100 |
+
+Shared spacing intent:
+
+- 100 = match widget style spacing exactly.
+- 50–200 = compact-to-comfortable range shared with Plasma Opus.
+
+### 5) Typography
+
+| Token             | Type   | Notes                                    |
+| ----------------- | ------ | ---------------------------------------- |
+| `MessageListFont` | string | In Opus export, mapped to `FileListFont` |
+| `FolderTreeFont`  | string | Optional override                        |
+| `TabFont`         | string | Optional override                        |
+| `StatusBarFont`   | string | Optional override                        |
+
+Mail-specific typography tokens (Impresario-only):
+
+- `MessageHeaderFont`
+- `PlainTextFont`
+
+### 6) Tabs and motion
+
+| Token              | Type   | Notes                                      |
+| ------------------ | ------ | ------------------------------------------ |
+| `TabShape`         | choice | `FollowStyle`, `Rounded`, `Square`, `Flat` |
+| `TabIndicator`     | choice | `Line`, `ThickLine`, `None`                |
+| `TabColorStrength` | choice | `Text`, `Tint`, `Strong`                   |
+| `Animations`       | choice | `FollowPlasma`, `Reduced`, `Off`           |
+
+### 7) Optional stylesheet
+
+| Token                 | Type   | Notes                              |
+| --------------------- | ------ | ---------------------------------- |
+| `UseCustomStyleSheet` | bool   | Enables custom QSS                 |
+| `CustomStyleSheet`    | string | Must pass stylesheet safety checks |
+
+### 8) View-highlight and status style (Opus parity recommendations)
+
+These tokens are implemented in Plasma Opus and recommended for shared parity:
+
+| Token               | Type   | Notes                                                       |
+| ------------------- | ------ | ----------------------------------------------------------- |
+| `SelectionStyle`    | choice | `FollowStyle`, `Filled`, `Outlined`, `Rounded`, `AccentBar` |
+| `HoverHighlight`    | bool   | Highlights rows/items under pointer                         |
+| `StripeDetailsRows` | bool   | Alternate row backgrounds in details/list views             |
+| `StatusBarStyle`    | choice | `FollowStyle`, `Separated`, `Shaded`                        |
+
+Interop alias:
+
+- `StripeRows` ↔ `StripeDetailsRows`
+
+## Component-level intent
+
+The shared design system applies to these component classes across both apps:
+
+- Navigation trees and list/detail panes
+- Tab strips and status surfaces
+- Toolbars and action surfaces
+- Selection, hover and focus treatment
+- Divider, corner-radius and spacing rhythm
+
+At icon sizes of 24 px and below, use symbolic icons where supported to preserve
+cross-theme readability.
+
+## Interface-structure alignment (from `docs/philosophy/designs.md`)
+
+To keep visual parity aligned with current/target Plasma Opus interface design,
+shared appearance behavior should remain consistent across:
+
+- Header, left column, middle workspace column, right column and footer
+- File panes, sidebar panes and embedded panes
+- Sliding and floating panes where they reuse shared controls or surfaces
+
+Design-system tokens should remain layout-agnostic: they style shared surfaces
+and interaction treatments without forcing a fixed panel arrangement.
+
+For workspace-aware appearance:
+
+- Workspace overrides can apply selected appearance options while preserving
+  global defaults for unselected options.
+- Activity-linked behavior should keep appearance changes explicit and
+  reversible per workspace policy.
+
+## Integration boundaries (from `docs/integrations/plasma-impresario.md`)
+
+The shared appearance contract must follow the same cross-app boundaries used by
+Plasma Opus and Plasma Impresario integrations:
+
+- Neither app writes the other's private configuration directly.
+- Profile exchange is through explicit import/export or documented shared
+  locations only.
+- Applying shared appearance remains opt-in, previewable and reversible.
+- Unknown/shared-future tokens must not break local settings.
+
+Related cross-app boundary rules:
+
+- Keep using standard desktop/system interfaces where possible instead of
+  private app-only protocols.
+- Use Plasma Activities as shared context where needed, not private workspace
+  APIs.
+
+## Theme profile contract
+
+### Format
+
+- `format`: `plasma-impresario-theme` or `plasma-opus-theme`
+- `version`: integer, current **1**
+- `name`: user-facing profile name
+- `appearance`: token map
+
+### Interop mapping rules
+
+When exchanging with Plasma Opus:
+
+| Impresario token  | Opus token          |
+| ----------------- | ------------------- |
+| `MessageListFont` | `FileListFont`      |
+| `StripeRows`      | `StripeDetailsRows` |
+
+Impresario mail-only tokens are omitted in Opus-target exports:
+
+- `MessageListStyle`
+- `StripeFolderTree`
+- `MessageHeaderFont`
+- `PlainTextFont`
+
+### Profile scope exclusions (important for Opus parity)
+
+In current Plasma Opus profile implementation, these are intentionally excluded
+from exported/imported profile payloads:
+
+- `FolderColorRules`
+- `SuspendEffectsInHighContrast`
+
+Keep this distinction explicit in cross-app exchange behavior.
+
+### Validation and safety constraints
+
+From current implementation and Opus parity requirements:
+
+- Maximum profile file size: **512 KiB**.
+- Maximum saved profiles in Opus: **100**.
+- Unknown tokens: skipped with warnings.
+- Invalid token values: import rejected for safety.
+- Missing tokens: filled with defaults.
+- Profile names: trimmed, non-empty, <= 100 chars, no control characters.
+- Stylesheet payload: validated before acceptance.
+- Color, range and choice values: strictly validated per token type.
+- Unavailable scheme/font references should be reported but preserved for retry.
+
+Stylesheet safety constraints (Opus-aligned baseline):
+
+- maximum stylesheet size: **64 KiB**,
+- maximum rules: **2000**,
+- block `@`-rules (e.g. `@import`),
+- block `qproperty-`,
+- allow `url()` only for Qt resources (`:/` or `qrc:/`),
+- reject unbalanced comments, quotes, braces and parentheses.
+
+## Fallback behavior
+
+1. Invalid or missing profile → keep existing app appearance.
+2. Unknown token in profile → ignore that token only.
+3. Missing token in profile → use token default.
+4. High-contrast mode + suspension enabled → auto-disable effects and custom
+   style elements that hurt readability.
+5. Missing scheme/accent/font source → fall back to active Plasma palette/fonts
+   while preserving saved references for retry.
+
+## Governance (shared between apps)
+
+1. Treat this document as a **versioned contract**.
+2. Additive token changes should preserve backward compatibility.
+3. Breaking token changes require:
+   - profile `version` bump,
+   - migration plan in both repos,
+   - explicit fallback behavior.
+4. Keep token names stable; prefer new tokens over semantic drift.
+5. Validate with import/export round-trip tests in both apps.
+6. Keep shared-core and app-specific tokens clearly separated.
+
+## Adoption checklist
+
+For both Plasma Impresario and Plasma Opus:
+
+- [ ] Use the same token vocabulary and value ranges for shared-core tokens.
+- [ ] Keep interop mapping tests passing.
+- [ ] Keep defaults Plasma-aligned.
+- [ ] Enforce validation/sanitization on import.
+- [ ] Preserve graceful fallback for unknown future tokens.
+- [ ] Document app-specific tokens as non-shared.
+- [ ] Verify stylesheet safety constraints in both apps.
+- [ ] Verify alias mappings (`MessageListFont`/`FileListFont`, `StripeRows`/`StripeDetailsRows`).
+- [ ] Keep profile exchange explicit (import/export or documented shared location), without writing the other app's private config.
+- [ ] Verify workspace/activity interactions preserve explicit, reversible appearance application.
+
+## Recommended next step
+
+Keep this file synchronized with the Plasma Impresario copy at
+`docs/integrations/plasma-opus-design-system.md` and track contract revisions by
+date in both projects. Add and maintain cross-repo tests for profile
+round-trip, alias mapping and fallback behavior.
