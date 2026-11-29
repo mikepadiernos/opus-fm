@@ -15,10 +15,9 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 18 of 20 tracked bugs are merged into `main`. Two reports are open in
-> Backlog: slow opening of the app and Preferences ([#752][issue-752]) and a
-> test reliability report ([#696][issue-696]). Issue states and project
-> statuses were last checked against GitHub on 2026-11-28.
+> 19 of 20 tracked bugs are merged into `main`. One report is open in
+> Backlog: slow opening of the app and Preferences ([#752][issue-752]). Issue
+> states and project statuses were last checked against GitHub on 2026-11-29.
 
 ## Contents
 
@@ -36,7 +35,7 @@ Newest first. Each bug links to its report below.
 | [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]   |
 | [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]   |
 | [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![No][no]   | ![Backlog][backlog] |
-| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![No][no]   | ![Backlog][backlog] |
+| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]   |
 | [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]   |
 | [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]   |
 | [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]   |
@@ -95,30 +94,47 @@ detail.
   need. The planned M32.05 items [#477][issue-477], [#478][issue-478] and
   [#479][issue-479] cover this work.
 
-### Checksum test listing timeout
-
-- **Issue:** [#696][issue-696] ![Backlog][backlog]
-- **Severity:** Low (test reliability)
-- **Summary:** `createsAndVerifiesChecksumFiles()` in
-  `tests/mainwindowtest.cpp` (line 3745 when reported) timed out while waiting
-  for the folder view to show the new checksum file.
-- **Evidence:** Not recorded.
-- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container
-  while other processes load the CPU. It failed in 1 of 8 loaded runs and in
-  none of 18 runs without load.
-- **Expected behaviour:** The view lists `source.txt` and the new manifest,
-  and the test verifies the manifest.
-- **Actual behaviour:** The view held 0 items, not 1, when the 5 s wait
-  expired. This suggests the folder was still being relisted after the change
-  rather than missing the new file; whether users can briefly see an empty
-  folder is not yet known.
-- **Resolution:** Not resolved. Next steps: confirm whether the change
-  triggers a full relisting, wait for the listing to complete in the test, and
-  consider keeping existing items visible while a folder refreshes.
-
 ## Completed reports
 
 Newest first, using the same fields as open reports.
+
+### Checksum test listing timeout
+
+- **Issue:** [#696][issue-696] ![Merged][merged]
+- **Severity:** Moderate (a folder could appear empty). First reported as a
+  test reliability problem.
+- **Summary:** `createsAndVerifiesChecksumFiles()` in
+  `tests/mainwindowtest.cpp` timed out under load while waiting for the folder
+  view to show the new checksum file. The cause also affected users: a pane
+  could go empty and stay empty while its folder still existed.
+- **Evidence:** Before the fix, the test failed in about 1 of 4 loaded runs.
+  KIO logged no `deleted` event from KDirWatch, but the pane's lister received
+  `itemsDeleted` for its own folder followed by `clear`.
+- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container
+  while other processes load the CPU. In the app, open a folder whose parent
+  is also shown in a folder tree, such as one in `/tmp`, while files in the
+  parent change.
+- **Expected behaviour:** The view lists `source.txt` and the new manifest,
+  and the test verifies the manifest. A folder that still exists keeps its
+  items.
+- **Actual behaviour:** The folder trees list the parent folder. Writing the
+  manifest updated that parent, and under load KIO's update could miss the
+  child folder. KIO then treated the child as deleted
+  (`KCoreDirListerCache::deleteDir()`), told the pane its folder was gone and
+  cleared it, and the pane stayed empty.
+- **Resolution:** When KIO reports the shown folder deleted, `FolderView` now
+  checks it with `KIO::stat` and lists it again if it is still a folder. A
+  folder tree can list the same folder at that moment, and joining that
+  listing can make KIO send the items twice, which is still the case in KIO
+  master. The view therefore checks once more after a second and lists again
+  if an item appears twice. `relistsFolderReportedDeletedWhileItExists()`
+  covers the relisting, the following changes and a folder that is really
+  deleted; it fails without the fix. `mainwindowtest` now also runs with its
+  own temporary home and XDG folders, so window and dock state no longer
+  carry over from earlier runs, and `keepsAbbreviatedBreadcrumbsTogether()`
+  no longer depends on the window width left by earlier tests. With 6 busy
+  processes, the focused tests passed 60 of 60 runs and the full
+  `mainwindowtest` passed 4 of 4.
 
 ### Abbreviated breadcrumb spacing
 
