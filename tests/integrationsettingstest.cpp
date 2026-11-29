@@ -164,6 +164,7 @@ struct FakeKWin {
     int installed = -1;
     bool enabled = false;
     int processRequests = 0;
+    int loadedQueries = 0;
     bool installedAsUpdate = false;
     KWinBackend::Callback pendingInstall;
     KWinBackend::Callback pendingRemove;
@@ -183,6 +184,7 @@ public:
     }
     std::optional<bool> scriptLoaded() const override
     {
+        ++m->loadedQueries;
         return m->loaded;
     }
     int installedVersion() const override
@@ -255,6 +257,29 @@ private:
             }
         }
         return {};
+    }
+
+    /// Shows @p dialog at the page and tab holding @p widget, so the status groups there read their status.
+    static bool showTabOf(KPageDialog &dialog, QWidget *widget)
+    {
+        auto *model = qobject_cast<KPageWidgetModel *>(dialog.findChild<KPageWidget *>()->model());
+        for (int row = 0; row < model->rowCount(); ++row) {
+            KPageWidgetItem *item = model->item(model->index(row, 0));
+            if (item->widget()->isAncestorOf(widget)) {
+                dialog.setCurrentPage(item);
+            }
+        }
+        for (QWidget *ancestor = widget->parentWidget(); ancestor; ancestor = ancestor->parentWidget()) {
+            if (auto *tabs = qobject_cast<QTabWidget *>(ancestor)) {
+                for (int i = 0; i < tabs->count(); ++i) {
+                    if (tabs->widget(i)->isAncestorOf(widget)) {
+                        tabs->setCurrentIndex(i);
+                    }
+                }
+            }
+        }
+        dialog.show();
+        return QTest::qWaitForWindowExposed(&dialog) && widget->isVisible();
     }
 
     static void write(const QString &path, const QString &content)
@@ -1234,6 +1259,14 @@ private Q_SLOTS:
         auto *apply = dialog.button(QDialogButtonBox::Apply);
         QVERIFY(status && install && enable && disable && remove && refresh && message);
 
+        // KWin is asked for the script's state once the tab is shown, and once per refresh (#752).
+        QCOMPARE(fake->loadedQueries, 0);
+        QVERIFY(status->text().isEmpty());
+        QVERIFY(showTabOf(dialog, status));
+        QCOMPARE(fake->loadedQueries, 1);
+        refresh->click();
+        QCOMPARE(fake->loadedQueries, 2);
+
         // Nothing is installed until asked.
         QCOMPARE(status->text(), kwin->statusText());
         QVERIFY(!install->isHidden());
@@ -1369,6 +1402,7 @@ private Q_SLOTS:
         // Without a main window there is no script to manage.
         KFilePlacesModel model;
         SettingsDialog detached(&model, nullptr);
+        QVERIFY(showTabOf(detached, detached.findChild<QLabel *>(QStringLiteral("kwinStatus"))));
         QVERIFY(detached.findChild<QLabel *>(QStringLiteral("kwinStatus"))->text().contains(QStringLiteral("Open Preferences from a Plasma Opus window")));
         for (const QString &name : {QStringLiteral("kwinInstall"), QStringLiteral("kwinRemove"), QStringLiteral("kwinRefresh")}) {
             QVERIFY2(!detached.findChild<QPushButton *>(name)->isEnabled(), qPrintable(name));
@@ -2288,6 +2322,9 @@ private Q_SLOTS:
         auto *enabled = previews->findChild<QCheckBox *>(QStringLiteral("kcfg_OfficePreviews"));
         auto *previewStatus = previews->findChild<QLabel *>(QStringLiteral("officePreviewStatus"));
         QVERIFY(enabled && enabled->isChecked() && previewStatus);
+        // Viewer parts are looked up once the tab is shown (#752).
+        QVERIFY(previewStatus->text().isEmpty());
+        QVERIFY(showTabOf(dialog, previews));
         QVERIFY2(previewStatus->text().contains(QStringLiteral("Spreadsheets: ")), qPrintable(previewStatus->text()));
         auto *panel = window.findChild<QWidget *>(QStringLiteral("previewPanel"));
         auto *message = panel->findChild<QLabel *>(QStringLiteral("previewMessage"));
@@ -2402,6 +2439,9 @@ private Q_SLOTS:
         auto *status = documents->findChild<QLabel *>(QStringLiteral("ebookPreviewStatus"));
         auto *comics = documents->findChild<QCheckBox *>(QStringLiteral("kcfg_ComicPreviews"));
         QVERIFY(status && comics && comics->isChecked());
+        // Viewer parts are looked up once the tab is shown (#752).
+        QVERIFY(status->text().isEmpty());
+        QVERIFY(showTabOf(dialog, documents));
         QVERIFY(documents->findChild<QCheckBox *>(QStringLiteral("kcfg_EbookPreviews")));
         QVERIFY(documents->findChild<QCheckBox *>(QStringLiteral("kcfg_HelpFilePreviews")));
         for (const QString &kind :
