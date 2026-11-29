@@ -239,6 +239,11 @@ bool DesktopTray::hideToTray()
 
 bool DesktopTray::startHidden(bool explicitRequest)
 {
+    // Probing the tray host is a blocking D-Bus call, so launches that won't
+    // start hidden skip it (#752).
+    if (explicitRequest || !Settings::startHiddenInTray()) {
+        return false;
+    }
     return TrayPolicy::startHidden(state(), Settings::startHiddenInTray(), explicitRequest) && hideToTray();
 }
 

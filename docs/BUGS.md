@@ -15,9 +15,9 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 19 of 20 tracked bugs are merged into `main`. One report is open in
-> Backlog: slow opening of the app and Preferences ([#752][issue-752]). Issue
-> states and project statuses were last checked against GitHub on 2026-11-29.
+> 20 of 20 tracked bugs are merged into `main`, and no reports are open.
+> Issue states and project statuses were last checked against GitHub on
+> 2026-11-29.
 
 ## Contents
 
@@ -30,28 +30,28 @@ tracking rules.
 
 Newest first. Each bug links to its report below.
 
-| Issue             | Bug                                                                                                                    | Complete?   | Project status      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
-| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]   |
-| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]   |
-| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![No][no]   | ![Backlog][backlog] |
-| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]   |
-| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]   |
-| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]   |
-| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]   |
-| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]   |
-| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]   |
-| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]   |
-| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]   |
-| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]   |
-| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]   |
-| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]   |
-| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]   |
-| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]   |
+| Issue             | Bug                                                                                                                    | Complete?   | Project status    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------- |
+| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged] |
+| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged] |
+| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged] |
+| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged] |
+| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged] |
+| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged] |
+| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged] |
+| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged] |
+| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged] |
+| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged] |
+| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged] |
+| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged] |
+| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged] |
+| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged] |
+| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged] |
+| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged] |
+| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged] |
+| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged] |
+| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged] |
+| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged] |
 
 ## Status legend
 
@@ -72,31 +72,55 @@ Every report uses the same fields in the same order. "Not recorded" means the
 field is not captured in this log; see the linked issue for any further
 detail.
 
-### Slow startup and Preferences
-
-- **Issue:** [#752][issue-752] ![Backlog][backlog]
-- **Severity:** Moderate (performance)
-- **Summary:** Plasma Opus takes a long time to open, and so does its
-  Preferences dialog.
-- **Evidence:** Not recorded. Timings, hardware, session type, build type and
-  the restored session or workspace are not yet known.
-- **Steps to reproduce:** Launch Plasma Opus, then open **Settings › Configure
-  Plasma Opus…** once the window is shown.
-- **Expected behaviour:** The main window becomes usable quickly, and
-  Preferences opens without a noticeable wait.
-- **Actual behaviour:** Both take a long time to appear. Reading the code
-  suggests one cause, not yet profiled: the Preferences dialog builds all of
-  its pages, about 80 tabs, every time it opens, because it is deleted when
-  closed. Startup costs have not been measured.
-- **Resolution:** Not resolved. Next steps: measure cold and warm startup and
-  the time to open Preferences in a Release build on Plasma, build settings
-  pages when first shown and defer startup work the first window does not
-  need. The planned M32.05 items [#477][issue-477], [#478][issue-478] and
-  [#479][issue-479] cover this work.
+No reports are open.
 
 ## Completed reports
 
 Newest first, using the same fields as open reports.
+
+### Slow startup and Preferences
+
+- **Issue:** [#752][issue-752] ![Merged][merged]
+- **Severity:** Moderate (performance)
+- **Summary:** Plasma Opus took a long time to open, and so did its
+  Preferences dialog.
+- **Evidence:** In the headless dev container with a Debug build, the main
+  window was constructed in about 125 ms and shown in about 150 ms, and
+  Preferences was shown in about 260 ms; no single phase or settings page
+  took more than about 65 ms. The container has no Plasma session, few
+  KParts plugins and no KWin or system tray, so it hides the costs below.
+  Timings on Plasma were not recorded.
+- **Steps to reproduce:** Launch Plasma Opus, then open **Settings › Configure
+  Plasma Opus…** once the window is shown.
+- **Expected behaviour:** The main window becomes usable quickly, and
+  Preferences opens without a noticeable wait.
+- **Actual behaviour:** Preferences, which builds all of its pages each time
+  it opens, read slow statuses for pages that weren't shown, and some more
+  than once:
+  - The **Office** and **Ebooks and Fonts** preview groups looked up the
+    viewer part for about 19 document types, and each lookup scans every
+    installed KParts plugin. They did so when built and again whenever
+    loading the saved settings toggled their check boxes.
+  - The **KWin** tab asked KWin over D-Bus whether the script was loaded
+    twice per refresh, each call waiting up to 1 s, because the status text
+    read the state again.
+  - At startup, with the tray icon on, every launch asked the
+    `StatusNotifierWatcher` over D-Bus whether a tray host was running, even
+    when **Start hidden in the system tray** was off; the call waits up to
+    1 s.
+- **Resolution:** These status groups now read their status only when shown,
+  and again when an option changes while they are shown. The KWin tab
+  reuses the state it has read for the status text, and startup checks the
+  start-hidden setting before probing for a tray host.
+  `kwinTabManagesTheScriptAndWindowManagement()`,
+  `officeTabChoosesTheOfficeApplication()` and
+  `ebookFontTabSetsPreviewsAndSampleText()` in
+  `tests/integrationsettingstest.cpp` check that statuses are read only once
+  their tab is shown, and once per KWin refresh;
+  `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp`
+  checks the probe is skipped. The speedup still needs measuring on Plasma.
+  Building settings pages when first shown remains planned in M32.05
+  ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
 
 ### Checksum test listing timeout
 
