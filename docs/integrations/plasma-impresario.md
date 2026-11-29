@@ -300,7 +300,7 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
   its side in
   [plasma-impresario#268](https://github.com/mikepadiernos/plasma-impresario/issues/268).
   The shared contract draft is in
-  [Plasma design system](plasma-opus-design-system.md).
+  [Plasma design system](plasma-design-system.md).
 - Agree on a versioned shared format covering the appearance choice (follow the
   system, a light or dark preset or an installed KDE colour scheme), named
   palette roles and an optional Qt Style Sheet. Map roles that only one

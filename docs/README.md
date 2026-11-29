@@ -97,12 +97,12 @@ implemented, such as the KDE foundations, the M27 integrations and their M28
 settings, and the M29 Nextcloud integration and its M30 settings. The shared
 Plasma Impresario workflows are still planned.
 
-| Plan                                                              | What it covers                                                   |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [KDE Plasma](integrations/kde-plasma.md)                          | Desktop integration plans and boundaries                         |
-| [Plasma Impresario](integrations/plasma-impresario.md)            | Mail, calendar, notes and shared file workflows                  |
-| [Plasma design system](integrations/plasma-opus-design-system.md) | Cross-app appearance tokens, profile safety and interop contract |
-| [Nextcloud](integrations/nextcloud.md)                            | Nextcloud app workflows and considered features                  |
+| Plan                                                         | What it covers                                                   |
+| ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [KDE Plasma](integrations/kde-plasma.md)                     | Desktop integration plans and boundaries                         |
+| [Plasma Impresario](integrations/plasma-impresario.md)       | Mail, calendar, notes and shared file workflows                  |
+| [Plasma design system](integrations/plasma-design-system.md) | Cross-app appearance tokens, profile safety and interop contract |
+| [Nextcloud](integrations/nextcloud.md)                       | Nextcloud app workflows and considered features                  |
 
 ## Behaviour references
 
