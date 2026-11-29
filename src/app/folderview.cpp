@@ -42,6 +42,7 @@
 #include <KIO/DropJob>
 #include <KIO/Global>
 #include <KIO/Job>
+#include <KIO/StatJob>
 #include <KIconUtils>
 #include <KJobWidgets>
 #include <KLocalizedString>
@@ -68,6 +69,7 @@
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QSet>
 #include <QStackedWidget>
 #include <QStyle>
 #include <QStyleOptionViewItem>
@@ -1043,8 +1045,9 @@ FolderView::FolderView(QWidget *parent)
         }
     });
     connect(m_lister, &KDirLister::itemsDeleted, this, &FolderView::itemCountChanged);
-    connect(m_lister, &KDirLister::itemsDeleted, this, [this] {
+    connect(m_lister, &KDirLister::itemsDeleted, this, [this](const KFileItemList &items) {
         scheduleFolderSizeRefresh();
+        relistIfFolderStillExists(items);
     });
     connect(m_lister, &KDirLister::refreshItems, this, [this] {
         scheduleFolderSizeRefresh();
@@ -1182,6 +1185,54 @@ void FolderView::openListing()
         return;
     }
     m_lister->openUrl(m_flat ? FlatView::listingUrl(m_folder) : m_folder);
+}
+
+void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
+{
+    const QUrl listing = (m_flat ? FlatView::listingUrl(m_folder) : m_folder).adjusted(QUrl::StripTrailingSlash);
+    const bool folderDeleted = std::any_of(deletedItems.cbegin(), deletedItems.cend(), [&listing](const KFileItem &item) {
+        return item.url().adjusted(QUrl::StripTrailingSlash) == listing;
+    });
+    // KIO reports the folder deleted more than once for one change.
+    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder) {
+        return;
+    }
+    // KIO forgets a folder when an update of its parent misses it, even if the
+    // folder still exists, which would leave the view empty. Check before
+    // keeping the folder empty, and list it again when it is still there.
+    const QUrl folder = m_folder;
+    KIO::StatJob *job = KIO::stat(folder, KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
+    m_checkingDeletedFolder = true;
+    connect(job, &KJob::result, this, [this, job, folder] {
+        m_checkingDeletedFolder = false;
+        if (job->error() || !job->statResult().isDir() || m_folder != folder) {
+            return;
+        }
+        cancelFolderSizeJobs();
+        openListing();
+        // A folder tree can list the folder again at the same moment. Joining
+        // its listing can make KIO send this view the items twice, so check
+        // once that listing has finished.
+        QTimer::singleShot(1000, this, [this, folder] {
+            if (m_folder == folder) {
+                relistIfItemsDuplicated();
+            }
+        });
+    });
+}
+
+void FolderView::relistIfItemsDuplicated()
+{
+    QSet<QUrl> urls;
+    for (int row = 0; row < m_model->rowCount(); ++row) {
+        const QUrl url = m_model->itemForIndex(m_model->index(row, 0)).url();
+        if (urls.contains(url)) {
+            cancelFolderSizeJobs();
+            openListing();
+            return;
+        }
+        urls.insert(url);
+    }
 }
 
 bool FolderView::isGateLocked() const
