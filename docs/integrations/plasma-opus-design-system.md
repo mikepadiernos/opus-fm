@@ -1,4 +1,4 @@
-# Plasma Impresario × Plasma Opus shared design system
+# Plasma design system
 
 **[Documentation](../README.md)** · **[Integrations](../README.md#integrations)** ·
 **[Plasma Impresario integration](plasma-impresario.md)** ·
