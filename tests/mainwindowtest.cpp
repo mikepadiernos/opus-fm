@@ -5072,6 +5072,42 @@ private Q_SLOTS:
         QTRY_COMPARE(pane->url(), QUrl::fromLocalFile(QStringLiteral("/tmp/__path")));
     }
 
+    void keepsAbbreviatedBreadcrumbsTogether()
+    {
+        MainWindow window;
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        pane->setUrl(QUrl::fromLocalFile(QStringLiteral("/tmp/__path/current")));
+
+        auto *bar = pane->findChild<QWidget *>(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+        QVERIFY(bar);
+        QList<QWidget *> items;
+        for (int i = 0; i < bar->layout()->count(); ++i) {
+            if (QWidget *widget = bar->layout()->itemAt(i)->widget()) {
+                items.append(widget);
+            }
+        }
+        QVERIFY(items.size() >= 5);
+        // Widgets added to a visible layout are shown by a queued call.
+        QTRY_VERIFY(std::all_of(items.cbegin(), items.cend(), [](const QWidget *widget) {
+            return widget->isVisible();
+        }));
+        bar->layout()->activate();
+        // Segments and separators keep their natural width and stay adjacent,
+        // leaving the spare space after the last segment (#756).
+        for (int i = 0; i < items.size(); ++i) {
+            QCOMPARE(items.at(i)->width(), items.at(i)->sizeHint().width());
+            if (i > 0) {
+                QCOMPARE(items.at(i)->x(), items.at(i - 1)->geometry().right() + 1);
+            }
+        }
+        QVERIFY(items.constLast()->geometry().right() < bar->width() / 2);
+    }
+
     void appliesConfiguredPaneLocationBars()
     {
         const auto reset = qScopeGuard([] {
