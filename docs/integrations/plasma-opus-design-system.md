@@ -193,6 +193,34 @@ Related cross-app boundary rules:
 - Use Plasma Activities as shared context where needed, not private workspace
   APIs.
 
+## Settings IA alignment (from `docs/refinements/04-settings.md`)
+
+To keep settings navigation consistent across Plasma Opus and Plasma Impresario,
+shared UI guidance should include a two-level settings structure for medium and
+large preferences sets:
+
+1. **Category column:** top-level settings domains (for example, General,
+   Appearance, File, Workspaces, Integrations).
+2. **Subcategory column:** pages inside the selected category.
+3. **Content area:** controls for the selected subcategory, with local tabs only
+   when a page is broad enough to need them.
+
+Sidebar category entries should support a label presentation option with
+**titles to the right of the icon** (icon + text row), while preserving an
+icon-only presentation mode where space is constrained.
+
+Recommended shared defaults and behavior:
+
+- Prefer **icon + right-side title** for discoverability and accessibility.
+- Keep category and subcategory naming stable across apps when semantics match.
+- Keep settings search and favorites entry points anchored in predictable
+  navigation locations.
+- Maintain keyboard, screen-reader, RTL and small-window usability when
+  switching between icon-only and icon+title modes.
+
+This section defines shared information-architecture behavior and does not
+change theme-profile JSON token format by itself.
+
 ## Theme profile contract
 
 ### Format
@@ -287,6 +315,8 @@ For both Plasma Impresario and Plasma Opus:
 - [ ] Verify alias mappings (`MessageListFont`/`FileListFont`, `StripeRows`/`StripeDetailsRows`).
 - [ ] Keep profile exchange explicit (import/export or documented shared location), without writing the other app's private config.
 - [ ] Verify workspace/activity interactions preserve explicit, reversible appearance application.
+- [ ] Keep settings IA aligned: category column + subcategory column + scoped content tabs.
+- [ ] Support settings category label modes including icon + title on the right of the icon.
 
 ## Recommended next step
 
