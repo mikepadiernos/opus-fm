@@ -156,6 +156,49 @@ The shared design system applies to these component classes across both apps:
 At icon sizes of 24 px and below, use symbolic icons where supported to preserve
 cross-theme readability.
 
+## Toolbar customization parity
+
+Shared toolbar behavior should follow Plasma Opus customization principles where
+applicable:
+
+- Toolbars support direct customization of both **items** (actions, separators,
+  spacers, custom buttons) and **widgets** (for example, location/search
+  controls where relevant).
+- Users can move entries on, off and between compatible toolbars and menu
+  surfaces without losing configuration unexpectedly.
+- Pane- or view-specific widgets keep their intended context when reused in
+  another toolbar surface.
+- Customization remains explicit and reversible, with clear defaults/restore
+  behavior.
+
+This defines shared interaction expectations. App-specific feature availability
+may differ, but deviations should be documented explicitly.
+
+## Context-menu baseline across app surfaces
+
+Every major interactive surface should expose a context menu with predictable,
+context-appropriate options instead of requiring toolbar-only or menu-bar-only
+paths.
+
+Recommended baseline options by surface:
+
+| Surface                        | Recommended context-menu groups                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| File/list/tree views           | Open/open with, open in new tab or pane, cut/copy/paste, rename/delete, sort or view options, properties/details |
+| Toolbars                       | Customize toolbar, icon or text mode (where supported), icon size, reset defaults                                |
+| Tabs/tab bars                  | New tab, duplicate or reopen where available, close/close others, move to pane/window, tab display options       |
+| Side panels and embedded panes | Show/hide panel, placement options (where supported), panel-specific settings, refresh                           |
+| Status/location surfaces       | Relevant toggles, visibility and style options, quick access to owning settings page                             |
+| Empty/background areas         | New item actions, paste, refresh, view/layout toggles, access to related settings                                |
+
+Cross-app context-menu rules:
+
+- Keep option labels and ordering stable where semantics match.
+- Show only actions valid for the current context and selection.
+- Keep destructive actions separated and clearly labeled.
+- Provide keyboard-accessible equivalents for context-menu actions.
+- Do not expose private cross-app state changes through context menus.
+
 ## Interface-structure alignment (from `docs/philosophy/designs.md`)
 
 To keep visual parity aligned with current/target Plasma Opus interface design,
@@ -317,6 +360,8 @@ For both Plasma Impresario and Plasma Opus:
 - [ ] Verify workspace/activity interactions preserve explicit, reversible appearance application.
 - [ ] Keep settings IA aligned: category column + subcategory column + scoped content tabs.
 - [ ] Support settings category label modes including icon + title on the right of the icon.
+- [ ] Keep toolbar customization parity for items and widgets, with reversible behavior.
+- [ ] Provide context menus on major interactive surfaces with stable, context-appropriate option groups.
 
 ## Recommended next step
 
