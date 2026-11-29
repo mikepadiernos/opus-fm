@@ -459,7 +459,7 @@ QList<Command> detailsCommands(const Package &package)
         const QString installed = scope(package.systemWide);
         QList<Command> commands{{FlatpakTool, {QStringLiteral("info"), installed, package.id}}};
         if (!package.runtime) {
-            commands.append({FlatpakTool, {QStringLiteral("info"), installed, QStringLiteral("--show-permissions"), package.id}});
+            commands.append(Command{FlatpakTool, {QStringLiteral("info"), installed, QStringLiteral("--show-permissions"), package.id}});
         }
         return commands;
     }

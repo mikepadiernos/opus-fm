@@ -224,11 +224,11 @@ QList<Conflict> conflicts(const QList<Binding> &bindings)
             }
             for (Context context : {Context::TextInput, Context::FileView, Context::FolderTree}) {
                 if (isReserved(shortcut[0], context)) {
-                    found.append({i, shortcut, -1, {}, ConflictKind::Reserved, context});
+                    found.append(Conflict{i, shortcut, -1, {}, ConflictKind::Reserved, context});
                 }
             }
             if (isAccessibilityKey(shortcut[0])) {
-                found.append({i, shortcut, -1, {}, ConflictKind::Reserved, Context::Application});
+                found.append(Conflict{i, shortcut, -1, {}, ConflictKind::Reserved, Context::Application});
             }
         }
     }

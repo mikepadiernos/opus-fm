@@ -73,7 +73,7 @@ QList<Reveal> groupByFolder(const QList<QUrl> &items)
             return reveal.folder == folder;
         });
         if (it == reveals.end()) {
-            reveals.append({folder, {}});
+            reveals.append(Reveal{folder, {}});
             it = reveals.end() - 1;
         }
         if (hasParent && !it->items.contains(normalized)) {

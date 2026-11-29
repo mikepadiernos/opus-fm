@@ -49,7 +49,7 @@ QList<Target> targets(const WorkspaceCatalog::Catalog &catalog, const QList<Favo
             if (workspace.id.isEmpty() || workspace.name.isEmpty() || options.hiddenWorkspaces.contains(workspace.id)) {
                 continue;
             }
-            result.append({Kind::Workspace, WorkspacePrefix + workspace.id, workspace.name, workspace.id, {}});
+            result.append(Target{Kind::Workspace, WorkspacePrefix + workspace.id, workspace.name, workspace.id, {}});
         }
     }
     if (options.favorites) {
@@ -58,7 +58,7 @@ QList<Target> targets(const WorkspaceCatalog::Catalog &catalog, const QList<Favo
             if (!url.isValid() || title.isEmpty() || options.hiddenFavorites.contains(id)) {
                 continue;
             }
-            result.append({Kind::Location, id, title, {}, url});
+            result.append(Target{Kind::Location, id, title, {}, url});
         }
     }
     return result;
