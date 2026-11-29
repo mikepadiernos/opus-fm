@@ -55,7 +55,7 @@ QList<Group> groups(const QList<Candidate> &candidates, const Options &options)
             return group.name == name;
         });
         if (group == result.end()) {
-            result.append({name, {i}});
+            result.append(Group{name, {i}});
         } else {
             group->indexes.append(i);
         }

@@ -15,12 +15,12 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 16 of 20 tracked bugs are merged into `main`. Four reports are open in
-> Backlog: a failing `install.sh` build ([#785][issue-785]), abbreviated
-> breadcrumbs spreading out their segments ([#756][issue-756]), slow opening
-> of the app and Preferences ([#752][issue-752]) and a test reliability
-> report ([#696][issue-696]). Issue states and project statuses were last
-> checked against GitHub on 2026-11-28.
+> 17 of 20 tracked bugs are merged into `main`. Three reports are open in
+> Backlog: abbreviated breadcrumbs spreading out their segments
+> ([#756][issue-756]), slow opening of the app and Preferences
+> ([#752][issue-752]) and a test reliability report ([#696][issue-696]).
+> Issue states and project statuses were last checked against GitHub on
+> 2026-11-28.
 
 ## Contents
 
@@ -35,7 +35,7 @@ Newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status      |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
-| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![No][no]   | ![Backlog][backlog] |
+| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]   |
 | [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![No][no]   | ![Backlog][backlog] |
 | [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![No][no]   | ![Backlog][backlog] |
 | [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![No][no]   | ![Backlog][backlog] |
@@ -74,34 +74,6 @@ Statuses use the project board's names, in workflow order.
 Every report uses the same fields in the same order. "Not recorded" means the
 field is not captured in this log; see the linked issue for any further
 detail.
-
-### Install build failure
-
-- **Issue:** [#785][issue-785] ![Backlog][backlog]
-- **Severity:** High (installation)
-- **Summary:** Installing the latest `main` with `./install.sh` stops during
-  the build with `ninja: build stopped: subcommand failed.`, so the installed
-  version is not updated.
-- **Evidence:** Not recorded. Ninja prints this line after a build command
-  fails; the failing command and its error, after a `FAILED:` line, have not
-  been captured yet. The reporter's commit, distribution and compiler are not
-  yet known.
-- **Steps to reproduce:** Update the checkout to the latest `main` and run
-  `./install.sh`.
-- **Expected behaviour:** The build completes and Plasma Opus is installed.
-- **Actual behaviour:** The build stops before installing. It does not
-  reproduce in the dev container (Fedora 44, GCC 16.2.1, Qt 6.11.2, KDE
-  Frameworks 6.32): `install.sh` succeeds at `504456f` and `7d5aa14` from a
-  clean tree, when updating an existing `build-plasma` tree from `e803e63`,
-  and with every optional dependency disabled. The cause is therefore
-  host-specific; running out of memory during the parallel Release build, or
-  M28–M31 code using an API newer than the host's Qt or KDE Frameworks, are
-  possible but unverified.
-- **Resolution:** Not resolved. Next steps: capture the first error with
-  `./install.sh 2>&1 | tee install.log` and `grep -n -A25 FAILED install.log`,
-  and record the commit, distribution and `c++ --version`. Workarounds to
-  try: `./install.sh --jobs 2`, or a fresh build tree with
-  `OPUSFM_BUILD_DIR=build-plasma-new ./install.sh`.
 
 ### Abbreviated breadcrumb spacing
 
@@ -168,6 +140,37 @@ detail.
 ## Completed reports
 
 Newest first, using the same fields as open reports.
+
+### Install build failure
+
+- **Issue:** [#785][issue-785] ![Merged][merged]
+- **Severity:** High (installation)
+- **Summary:** Installing the latest `main` with `./install.sh` stopped during
+  the build with `ninja: build stopped: subcommand failed.`, so the installed
+  version was not updated.
+- **Evidence:** The reporter's compiler rejected
+  `src/core/nextcloudphotos.cpp:431`, added with M29's Nextcloud Photos
+  support: `error: call of overloaded 'append(<brace-enclosed initializer
+list>)' is ambiguous` for `groups.append({key, title, {}});`.
+- **Steps to reproduce:** Run `./install.sh` on the latest `main` with the
+  reporter's toolchain. It does not reproduce in the dev container (Fedora 44,
+  GCC 16.2.1, Qt 6.11.2, KDE Frameworks 6.32) or with Debian's GCC 12 to 14
+  and Qt 6.8, which accept the code.
+- **Expected behaviour:** The build completes and Plasma Opus is installed.
+- **Actual behaviour:** `QList::append` has overloads for one element and for
+  a whole list. An untyped brace list with empty or nested braces, such as
+  `{key, title, {}}`, gives the compiler more than one way to convert it, and
+  the reporter's compiler found the call ambiguous. The installer showed only
+  Ninja's last line, which hid the error.
+- **Resolution:** Appends of brace-initialized aggregates with empty or nested
+  braces now name the element type, such as `PhotoGroup{key, title, {}}`, in
+  13 files. The rewritten installer lists the current dependencies, names the
+  packages to install when configuring fails, limits parallel jobs by
+  available memory and retries with one job when the compiler runs out of
+  memory. When the build fails, it prints the first errors, the toolchain
+  versions and the log path. `--check` reports the optional features a build
+  will include, `--clean` starts a fresh build tree, and `--uninstall` also
+  removes the KWin script and autostart entries Plasma Opus added.
 
 ### Intermittent mainwindowtest crash
 

@@ -211,7 +211,10 @@ decorations, blur and the Plasma theme are absent. See the
 
 Plasma Opus runs on Linux with KDE Plasma. Building it needs a C++20 compiler,
 CMake 3.25+, Ninja, Qt 6.8+ and KDE Frameworks 6.20+. Run `./install.sh --deps`
-to print the build and optional feature packages; it does not install them.
+to print the build and optional feature packages for your distribution; it
+does not install them. Run `./install.sh --check` to configure without
+building: it reports the toolchain and which optional features the build will
+include, and names the packages to install when something is missing.
 
 > [!TIP]
 > To build for development, run the tests, use the headless dev container on
@@ -245,11 +248,28 @@ run `opus-file-manager --install-portal` or `--uninstall-portal` to switch it
 on or off for an existing install.
 
 The installer uses `build-plasma` with tests disabled; set `OPUSFM_BUILD_DIR`
-to choose another build tree. `./install.sh --uninstall` restores the previous
-file chooser, then removes the files
-installed from that build tree, so uninstall using the same build tree. If
-Plasma Opus is the folder handler, it hands folders back to Dolphin when Dolphin
-is installed.
+to choose another build tree, or pass `--clean` to rebuild it from scratch,
+for example after changing the compiler. It runs one compile job per CPU core,
+capped by available memory, and retries with one job if the compiler runs out
+of memory; use `--jobs N` to choose. Logs are saved in
+`build-plasma/install-logs/`. When the build fails, the installer prints the
+first errors, the compiler, CMake, Qt and KDE Frameworks versions, and the log
+path to include in a bug report.
+
+| Need to…                        | Run                                   |
+| ------------------------------- | ------------------------------------- |
+| Check dependencies only         | `./install.sh --check`                |
+| Rebuild from a fresh build tree | `./install.sh --clean`                |
+| Use another compiler            | `./install.sh -DCMAKE_CXX_COMPILER=…` |
+| Install system-wide             | `./install.sh --system`               |
+| Remove Plasma Opus              | `./install.sh --uninstall`            |
+
+`./install.sh --uninstall` uses the prefix of the last install from the same
+build tree, so run it with the same `OPUSFM_BUILD_DIR`. It restores the
+previous file chooser, removes the installed files, and removes the D-Bus
+activation file, KWin script and autostart entries Plasma Opus added; settings
+and session state are kept. If Plasma Opus is the folder handler, it hands
+folders back to Dolphin when Dolphin is installed.
 
 The app icon, desktop entry and AppStream metadata are installed with the
 application; file and action icons follow the active desktop theme. See

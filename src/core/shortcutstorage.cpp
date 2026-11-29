@@ -109,7 +109,7 @@ XmlGuiShortcuts takeXmlGuiShortcuts(const QString &uiRc, const QString &scheme)
                     // KDE writes an empty attribute for no shortcut; an unreadable one gives the defaults back.
                     const QString text = action.attribute(shortcut).trimmed();
                     if (text.isEmpty()) {
-                        found.shortcuts.append({name, {}});
+                        found.shortcuts.append(std::pair{name, QList<QKeySequence>()});
                     } else if (const auto keys = fromText(text)) {
                         found.shortcuts.append({name, KeyBindings::keys(*keys)});
                     }
