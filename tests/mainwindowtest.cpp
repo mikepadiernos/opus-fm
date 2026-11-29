@@ -66,6 +66,7 @@
 #include <KActionCollection>
 #include <KConfigGroup>
 #include <KDirModel>
+#include <KDirWatch>
 #include <KEditToolBar>
 #include <KFileItemDelegate>
 #include <KFilePlacesModel>
@@ -5105,7 +5106,7 @@ private Q_SLOTS:
                 QCOMPARE(items.at(i)->x(), items.at(i - 1)->geometry().right() + 1);
             }
         }
-        QVERIFY(items.constLast()->geometry().right() < bar->width() / 2);
+        QCOMPARE(items.constFirst()->x(), bar->layout()->contentsMargins().left());
     }
 
     void appliesConfiguredPaneLocationBars()
@@ -6107,6 +6108,37 @@ private Q_SLOTS:
         QTRY_COMPARE(dialog->findChild<QLabel *>(QStringLiteral("checksumStatus"))->text(), QStringLiteral("Verification finished: 1 file failed."));
     }
 
+    void relistsFolderReportedDeletedWhileItExists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile first(dir.filePath(QStringLiteral("first.txt")));
+        QVERIFY(first.open(QIODevice::WriteOnly));
+        first.close();
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(dir.path())});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 1);
+
+        // KIO can report the shown folder deleted while it still exists, such
+        // as when an update of its parent misses it (#696). The view lists it
+        // again and keeps following changes.
+        KDirWatch::self()->setDeleted(dir.path());
+        QTRY_COMPARE(view->itemCount(), 1);
+        QFile second(dir.filePath(QStringLiteral("second.txt")));
+        QVERIFY(second.open(QIODevice::WriteOnly));
+        second.close();
+        QTRY_COMPARE(view->itemCount(), 2);
+
+        // A folder that is really gone is not listed again.
+        QVERIFY(dir.remove());
+        KDirWatch::self()->setDeleted(dir.path());
+        QTRY_COMPARE(view->itemCount(), 0);
+        QTest::qWait(200);
+        QCOMPARE(view->itemCount(), 0);
+    }
+
     void opensDuplicateFinderForLocalFolder()
     {
         QTemporaryDir dir;
@@ -6781,6 +6813,23 @@ private:
     QUrl m_c;
 };
 
-QTEST_MAIN(MainWindowTest)
+int main(int argc, char **argv)
+{
+    // Test mode keeps configuration and state in ~/.qttest, which would carry
+    // dock and window state from one run into the next. Use a fresh home.
+    QTemporaryDir home;
+    if (!home.isValid()) {
+        return 1;
+    }
+    qputenv("HOME", home.path().toLocal8Bit());
+    qputenv("XDG_CONFIG_HOME", home.filePath(QStringLiteral("config")).toLocal8Bit());
+    qputenv("XDG_DATA_HOME", home.filePath(QStringLiteral("data")).toLocal8Bit());
+    qputenv("XDG_CACHE_HOME", home.filePath(QStringLiteral("cache")).toLocal8Bit());
+    qputenv("XDG_STATE_HOME", home.filePath(QStringLiteral("state")).toLocal8Bit());
+    QApplication app(argc, argv);
+    app.setAttribute(Qt::AA_Use96Dpi, true);
+    MainWindowTest test;
+    return QTest::qExec(&test, argc, argv);
+}
 
 #include "mainwindowtest.moc"
