@@ -24,6 +24,7 @@ Before starting, check issue and board state and follow the
 ## Contents
 
 - [Plans](#plans)
+- [Cross-cutting plans](#cross-cutting-plans)
 - [Proposed execution order](#proposed-execution-order)
 
 ## Plans
@@ -39,6 +40,18 @@ order** (with issue references) and **Open questions**.
 | 4   | [Settings](04-settings.md)                       | Settings navigation, search, validation, defaults and persistence        | [M32.04](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
 | 5   | [Performance and startup](05-performance.md)     | Startup, settings and build-time measurement; Rust evaluation            | [M32.05](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
 | 6   | [Functional and security testing](06-testing.md) | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.06](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+
+## Cross-cutting plans
+
+These plans improve maintainability and execution safety across implemented
+features. They are engineering plans, not roadmap completion markers.
+
+- [Code health refactor plan](07-code-health-refactor-plan.md): staged
+  decomposition of large UI coordinators, shared validation helpers and
+  traceable edge-case verification.
+- [Code health refactor issue drafts](08-code-health-issue-drafts.md):
+  board-ready parent and child issue drafts with acceptance criteria and test
+  commands.
 
 ## Proposed execution order
 

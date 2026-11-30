@@ -164,8 +164,20 @@ packages:
   `SymbolicIcon::fromTheme()` or `SymbolicIcon::wrap()`.
 - **Settings:** store settings in KConfig and session state through
   `KSharedConfig::openStateConfig()`.
+- **Complexity:** keep files and classes focused by feature domain. When a file
+  becomes a multi-domain coordinator, split responsibilities before adding major
+  new behavior.
+- **Shared logic:** centralize repeated schema/version parsing, validation and
+  temporary-file lifecycle rules in shared helpers rather than duplicating them
+  across features.
 - **Tests:** isolate tests from the real home folder, trash and configuration
-  with `QTemporaryDir` and `QStandardPaths::setTestModeEnabled(true)`.
+  with `QTemporaryDir` and `QStandardPaths::setTestModeEnabled(true)`. Prefer
+  shared test fixtures and helpers for repeated setup.
+- **Documentation consistency:** keep API/token names exactly as implemented,
+  while keeping prose terminology consistent across docs. Split oversized
+  operational docs into indexed subdocuments when needed for maintainability.
+- **Edge-case traceability:** keep links between edge-case scenarios, caveats
+  and verification status explicit so coverage gaps are visible and actionable.
 - **Brace-initialized appends:** name the element type, as in
   `list.append(Type{a, {}})`. Some compilers find an untyped brace list with
   empty or nested braces ambiguous between `QList::append` overloads
