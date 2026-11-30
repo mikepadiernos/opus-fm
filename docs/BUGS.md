@@ -6,7 +6,7 @@
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 
 This log records user-visible bugs and reliability issues with their project
-status. Consult the [issue workflow](../CLAUDE.md#issues-and-caveats) for
+status. The [issue workflow](../CLAUDE.md#issues-and-caveats) sets the
 tracking rules.
 
 > [!IMPORTANT]
@@ -23,12 +23,13 @@ tracking rules.
 
 - [Current tracked issues](#current-tracked-issues)
 - [Status legend](#status-legend)
+- [Report fields](#report-fields)
 - [Open reports](#open-reports)
 - [Completed reports](#completed-reports)
 
 ## Current tracked issues
 
-Newest first. Each bug links to its report below.
+Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status    |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------- |
@@ -66,99 +67,61 @@ Statuses use the project board's names, in workflow order.
 | ![Backlog][backlog]         | Recorded on the project board; work has not started      |
 | ![Untriaged][untriaged]     | Logged here but not yet created or assigned on the board |
 
-## Open reports
+## Report fields
 
-Every report uses the same fields in the same order. "Not recorded" means the
-field is not captured in this log; see the linked issue for any further
-detail.
+Every report, open or completed, uses these fields in this order.
+"Not recorded" means this log does not capture the field; the linked issue may
+have more detail.
+
+| Field                  | Content                                                       |
+| ---------------------- | ------------------------------------------------------------- |
+| **Issue**              | Issue link and project status                                 |
+| **Severity**           | Impact, with the affected area in brackets where known        |
+| **Summary**            | What went wrong, in one or two sentences                      |
+| **Evidence**           | Measurements, logs, backtraces or screenshots from the report |
+| **Steps to reproduce** | How to trigger the bug                                        |
+| **Expected behaviour** | What should happen                                            |
+| **Actual behaviour**   | What happened, and the cause where it was found               |
+| **Resolution**         | The fix, its pull request and its tests, where known          |
+
+## Open reports
 
 No reports are open.
 
 ## Completed reports
 
-Newest first, using the same fields as open reports.
+In the same order as the [tracking table](#current-tracked-issues).
 
-### Slow startup and Preferences
+### Install build failure
 
-- **Issue:** [#752][issue-752] ![Merged][merged]
-- **Severity:** Moderate (performance)
-- **Summary:** Plasma Opus took a long time to open, and so did its
-  Preferences dialog.
-- **Evidence:** In the headless dev container with a Debug build, the main
-  window was constructed in about 125 ms and shown in about 150 ms, and
-  Preferences was shown in about 260 ms; no single phase or settings page
-  took more than about 65 ms. The container has no Plasma session, few
-  KParts plugins and no KWin or system tray, so it hides the costs below.
-  Timings on Plasma were not recorded.
-- **Steps to reproduce:** Launch Plasma Opus, then open **Settings › Configure
-  Plasma Opus…** once the window is shown.
-- **Expected behaviour:** The main window becomes usable quickly, and
-  Preferences opens without a noticeable wait.
-- **Actual behaviour:** Preferences, which builds all of its pages each time
-  it opens, read slow statuses for pages that weren't shown, and some more
-  than once:
-  - The **Office** and **Ebooks and Fonts** preview groups looked up the
-    viewer part for about 19 document types, and each lookup scans every
-    installed KParts plugin. They did so when built and again whenever
-    loading the saved settings toggled their check boxes.
-  - The **KWin** tab asked KWin over D-Bus whether the script was loaded
-    twice per refresh, each call waiting up to 1 s, because the status text
-    read the state again.
-  - At startup, with the tray icon on, every launch asked the
-    `StatusNotifierWatcher` over D-Bus whether a tray host was running, even
-    when **Start hidden in the system tray** was off; the call waits up to
-    1 s.
-- **Resolution:** These status groups now read their status only when shown,
-  and again when an option changes while they are shown. The KWin tab
-  reuses the state it has read for the status text, and startup checks the
-  start-hidden setting before probing for a tray host.
-  `kwinTabManagesTheScriptAndWindowManagement()`,
-  `officeTabChoosesTheOfficeApplication()` and
-  `ebookFontTabSetsPreviewsAndSampleText()` in
-  `tests/integrationsettingstest.cpp` check that statuses are read only once
-  their tab is shown, and once per KWin refresh;
-  `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp`
-  checks the probe is skipped. The speedup still needs measuring on Plasma.
-  Building settings pages when first shown remains planned in M32.05
-  ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
-
-### Checksum test listing timeout
-
-- **Issue:** [#696][issue-696] ![Merged][merged]
-- **Severity:** Moderate (a folder could appear empty). First reported as a
-  test reliability problem.
-- **Summary:** `createsAndVerifiesChecksumFiles()` in
-  `tests/mainwindowtest.cpp` timed out under load while waiting for the folder
-  view to show the new checksum file. The cause also affected users: a pane
-  could go empty and stay empty while its folder still existed.
-- **Evidence:** Before the fix, the test failed in about 1 of 4 loaded runs.
-  KIO logged no `deleted` event from KDirWatch, but the pane's lister received
-  `itemsDeleted` for its own folder followed by `clear`.
-- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container
-  while other processes load the CPU. In the app, open a folder whose parent
-  is also shown in a folder tree, such as one in `/tmp`, while files in the
-  parent change.
-- **Expected behaviour:** The view lists `source.txt` and the new manifest,
-  and the test verifies the manifest. A folder that still exists keeps its
-  items.
-- **Actual behaviour:** The folder trees list the parent folder. Writing the
-  manifest updated that parent, and under load KIO's update could miss the
-  child folder. KIO then treated the child as deleted
-  (`KCoreDirListerCache::deleteDir()`), told the pane its folder was gone and
-  cleared it, and the pane stayed empty.
-- **Resolution:** When KIO reports the shown folder deleted, `FolderView` now
-  checks it with `KIO::stat` and lists it again if it is still a folder. A
-  folder tree can list the same folder at that moment, and joining that
-  listing can make KIO send the items twice, which is still the case in KIO
-  master. The view therefore checks once more after a second and lists again
-  if an item appears twice. `relistsFolderReportedDeletedWhileItExists()`
-  covers the relisting, the following changes and a folder that is really
-  deleted; it fails without the fix. `mainwindowtest` now also runs with its
-  own temporary home and XDG folders, so window and dock state no longer
-  carry over from earlier runs, and `keepsAbbreviatedBreadcrumbsTogether()`
-  no longer depends on the window width left by earlier tests. With 6 busy
-  processes, the focused tests passed 60 of 60 runs and the full
-  `mainwindowtest` passed 4 of 4.
+- **Issue:** [#785][issue-785] ![Merged][merged]
+- **Severity:** High (installation)
+- **Summary:** Installing the latest `main` with `./install.sh` stopped during
+  the build with `ninja: build stopped: subcommand failed.`, so the installed
+  version was not updated.
+- **Evidence:** The reporter's compiler rejected
+  `src/core/nextcloudphotos.cpp:431`, added with M29's Nextcloud Photos
+  support: `error: call of overloaded 'append(<brace-enclosed initializer
+list>)' is ambiguous` for `groups.append({key, title, {}});`.
+- **Steps to reproduce:** Run `./install.sh` on the latest `main` with the
+  reporter's toolchain. It does not reproduce in the dev container (Fedora 44,
+  GCC 16.2.1, Qt 6.11.2, KDE Frameworks 6.32) or with Debian's GCC 12 to 14
+  and Qt 6.8, which accept the code.
+- **Expected behaviour:** The build completes and Plasma Opus is installed.
+- **Actual behaviour:** `QList::append` has overloads for one element and for
+  a whole list. An untyped brace list with empty or nested braces, such as
+  `{key, title, {}}`, can convert to either, and the reporter's compiler
+  found the call ambiguous. The installer showed only Ninja's last line,
+  which hid the error.
+- **Resolution:** Appends of brace-initialized aggregates with empty or nested
+  braces now name the element type, such as `PhotoGroup{key, title, {}}`, in
+  13 files. The rewritten installer lists the current dependencies, names the
+  packages to install when configuring fails, limits parallel jobs by
+  available memory and retries with one job when the compiler runs out of
+  memory. When the build fails, it prints the first errors, the toolchain
+  versions and the log path. `--check` reports the optional features a build
+  will include, `--clean` starts a fresh build tree, and `--uninstall` also
+  removes the KWin script and autostart entries Plasma Opus added.
 
 ### Abbreviated breadcrumb spacing
 
@@ -181,36 +144,86 @@ Newest first, using the same fields as open reports.
   checks that each segment and separator keeps its natural width and touches
   the previous one; it fails without the fix.
 
-### Install build failure
+### Slow startup and Preferences
 
-- **Issue:** [#785][issue-785] ![Merged][merged]
-- **Severity:** High (installation)
-- **Summary:** Installing the latest `main` with `./install.sh` stopped during
-  the build with `ninja: build stopped: subcommand failed.`, so the installed
-  version was not updated.
-- **Evidence:** The reporter's compiler rejected
-  `src/core/nextcloudphotos.cpp:431`, added with M29's Nextcloud Photos
-  support: `error: call of overloaded 'append(<brace-enclosed initializer
-list>)' is ambiguous` for `groups.append({key, title, {}});`.
-- **Steps to reproduce:** Run `./install.sh` on the latest `main` with the
-  reporter's toolchain. It does not reproduce in the dev container (Fedora 44,
-  GCC 16.2.1, Qt 6.11.2, KDE Frameworks 6.32) or with Debian's GCC 12 to 14
-  and Qt 6.8, which accept the code.
-- **Expected behaviour:** The build completes and Plasma Opus is installed.
-- **Actual behaviour:** `QList::append` has overloads for one element and for
-  a whole list. An untyped brace list with empty or nested braces, such as
-  `{key, title, {}}`, gives the compiler more than one way to convert it, and
-  the reporter's compiler found the call ambiguous. The installer showed only
-  Ninja's last line, which hid the error.
-- **Resolution:** Appends of brace-initialized aggregates with empty or nested
-  braces now name the element type, such as `PhotoGroup{key, title, {}}`, in
-  13 files. The rewritten installer lists the current dependencies, names the
-  packages to install when configuring fails, limits parallel jobs by
-  available memory and retries with one job when the compiler runs out of
-  memory. When the build fails, it prints the first errors, the toolchain
-  versions and the log path. `--check` reports the optional features a build
-  will include, `--clean` starts a fresh build tree, and `--uninstall` also
-  removes the KWin script and autostart entries Plasma Opus added.
+- **Issue:** [#752][issue-752] ![Merged][merged]
+- **Severity:** Moderate (performance)
+- **Summary:** Plasma Opus took a long time to open, and so did its
+  Preferences dialog.
+- **Evidence:** In the headless dev container with a Debug build, the main
+  window was constructed in about 125 ms and shown in about 150 ms, and
+  Preferences was shown in about 260 ms; no single phase or settings page
+  took more than about 65 ms. The container has no Plasma session, few
+  KParts plugins and no KWin or system tray, so it hides the costs below.
+  Timings on Plasma were not recorded.
+- **Steps to reproduce:** Launch Plasma Opus, then open **Settings › Configure
+  Plasma Opus…** once the window is shown.
+- **Expected behaviour:** The main window becomes usable quickly, and
+  Preferences opens without a noticeable wait.
+- **Actual behaviour:** Preferences builds all of its pages each time it
+  opens, and some pages read slow statuses while hidden, some more than once:
+  - The **Office** and **Ebooks and Fonts** preview groups looked up the
+    viewer part for about 19 document types, and each lookup scans every
+    installed KParts plugin. They did so when built and again whenever
+    loading the saved settings toggled their check boxes.
+  - The **KWin** tab asked KWin over D-Bus twice per refresh whether the
+    script was loaded, because the status text read the state again; each
+    call can wait up to 1 s.
+  - At startup, with the tray icon on, every launch asked the
+    `StatusNotifierWatcher` over D-Bus whether a tray host was running, even
+    when **Start hidden in the system tray** was off; the call can wait up
+    to 1 s.
+- **Resolution:** These status groups now read their status only when shown,
+  and again when an option changes while they are shown. The KWin tab
+  reuses the state it has read for the status text, and startup checks the
+  start-hidden setting before probing for a tray host.
+  `kwinTabManagesTheScriptAndWindowManagement()`,
+  `officeTabChoosesTheOfficeApplication()` and
+  `ebookFontTabSetsPreviewsAndSampleText()` in
+  `tests/integrationsettingstest.cpp` check that statuses are read only once
+  their tab is shown, and once per KWin refresh;
+  `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp`
+  checks that the probe is skipped. The speedup still needs measuring on
+  Plasma. Building settings pages when first shown remains planned in M32.05
+  ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
+
+### Checksum test listing timeout
+
+- **Issue:** [#696][issue-696] ![Merged][merged]
+- **Severity:** Moderate (a folder could appear empty)
+- **Summary:** First reported as a test reliability problem:
+  `createsAndVerifiesChecksumFiles()` in `tests/mainwindowtest.cpp` timed out
+  under load while waiting for the folder view to show the new checksum
+  file. The cause also affected users: a pane could go empty and stay empty
+  while its folder still existed.
+- **Evidence:** Before the fix, the test failed in about 1 of 4 loaded runs.
+  KIO logged no `deleted` event from KDirWatch, but the pane's lister received
+  `itemsDeleted` for its own folder followed by `clear`.
+- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container
+  while other processes load the CPU. In the app, open a folder whose parent
+  is also shown in a folder tree, such as one in `/tmp`, while files in the
+  parent change.
+- **Expected behaviour:** The view lists `source.txt` and the new manifest,
+  and the test verifies the manifest. A folder that still exists keeps its
+  items.
+- **Actual behaviour:** The folder trees list the parent folder. Writing the
+  manifest updated that parent, and under load KIO's update could miss the
+  child folder. KIO then treated the child as deleted
+  (`KCoreDirListerCache::deleteDir()`), told the pane its folder was gone and
+  cleared it, and the pane stayed empty.
+- **Resolution:** When KIO reports the shown folder deleted, `FolderView` now
+  checks it with `KIO::stat` and lists it again if it is still a folder. A
+  folder tree can list the same folder at that moment, and joining that
+  listing can make KIO send the items twice, which still happens in KIO
+  master. The view therefore checks once more after a second and lists again
+  if an item appears twice. `relistsFolderReportedDeletedWhileItExists()` in
+  `tests/mainwindowtest.cpp` covers the relisting, the changes that follow
+  and a folder that really is deleted; it fails without the fix.
+  `mainwindowtest` now also runs with its own temporary home and XDG
+  folders, so window and dock state no longer carry over from earlier runs,
+  and `keepsAbbreviatedBreadcrumbsTogether()` no longer depends on the window
+  width left by earlier tests. With 6 busy processes, the focused tests
+  passed 60 of 60 runs and the full `mainwindowtest` passed 4 of 4.
 
 ### Intermittent mainwindowtest crash
 
@@ -229,21 +242,22 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Expected behaviour:** Closing a window never crashes, and the test passes.
 - **Actual behaviour:** The process crashed during window teardown.
 - **Resolution:** The main window disconnects its panes and other children
-  from itself before its members are destroyed. A regression test emits pane
-  signals during child teardown.
+  from itself before its members are destroyed.
+  `ignoresPaneSignalsDuringTeardown()` in `tests/mainwindowtest.cpp` emits
+  pane signals during child teardown.
 
 ### Icons view thumbnail size
 
 - **Issue:** [#682][issue-682] ![Merged][merged]
 - **Severity:** Moderate
-- **Summary:** With previews enabled, image thumbnails in Icons view render at
-  Details-view size, about 16 px, inside full-size icon cells.
+- **Summary:** With previews enabled, image thumbnails in Icons view rendered
+  at Details-view size, about 16 px, inside full-size icon cells.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Enable **View › Previews**, switch a pane to Icons
   view and open a folder that contains images.
 - **Expected behaviour:** Thumbnails fill the icon cell at the Icons view's
   size.
-- **Actual behaviour:** Thumbnails appear at Details-view size. The views
+- **Actual behaviour:** Thumbnails appeared at Details-view size. The views
   share one model, and every view's preview generator was enabled, so the
   smaller Details and Compact previews overwrote the Icons previews.
 - **Resolution:** Only the current view's preview generator is enabled, and
@@ -253,9 +267,9 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 
 - **Issue:** [#606][issue-606] ![Merged][merged]
 - **Severity:** High (data loss)
-- **Summary:** Saving a document edited in the visual Markdown editor writes
-  all text as inline code and drops its formatting when the editor font is
-  fixed-pitch, which is the default.
+- **Summary:** Saving a document edited in the visual Markdown editor wrote
+  all text as inline code and dropped its formatting when the editor font
+  was fixed-pitch, which is the default.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** With a fixed-pitch editor font, open a Markdown
   file, switch to visual editing, make a change and save.
@@ -270,13 +284,13 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 
 - **Issue:** [#605][issue-605] ![Merged][merged]
 - **Severity:** Moderate
-- **Summary:** Restored session panes without a saved view mode open in
+- **Summary:** Restored session panes without a saved view mode opened in
   Details instead of the configured default view mode.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Set a default view mode other than Details, then
   restore a session whose panes have no `ViewMode` entry.
 - **Expected behaviour:** Such panes use the configured default view mode.
-- **Actual behaviour:** They open in Details because session loading fell
+- **Actual behaviour:** They opened in Details because session loading fell
   back to view mode 0. This regressed when M15 made the default view
   configurable.
 - **Resolution:** Session loading accepts the configured default view mode,
@@ -285,8 +299,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 ### Header, title and status-bar padding
 
 - **Issue:** [#558][issue-558] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** Headers, titles and the status bar need more horizontal
+- **Severity:** Not recorded
+- **Summary:** Headers, titles and the status bar needed more horizontal
   padding.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
@@ -294,44 +308,45 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** Application-owned headers, titles and status-bar content
   have at least eight logical pixels of horizontal padding. Native dock titles
-  and column headers retain their active style; see the
+  and column headers keep their active style; see the
   [padding caveat](CAVEATS.md#native-title-and-header-padding)
   ([#560][issue-560]).
 
 ### Application icon accent color and size
 
 - **Issue:** [#555][issue-555] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** The application icon does not follow the Plasma accent colour
-  and appears smaller than Dolphin's icon.
+- **Severity:** Not recorded
+- **Summary:** The application icon did not follow the Plasma accent colour
+  and appeared smaller than Dolphin's icon.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** The folder follows the active accent colour, has a
-  comparable visual footprint, and displays a slightly smaller white
-  golden-ratio motif.
+  visual footprint comparable to Dolphin's and carries a slightly smaller
+  white golden-ratio motif.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** The folder uses KDE's accent colour scheme, the icon's
-  visual footprint is enlarged and the white motif is reduced. Icon renderers
-  that do not apply colour schemes use the SVG's default blue.
+  visual footprint is larger and the white motif is smaller. Icon renderers
+  that do not apply colour schemes use the SVG's default blue. See
+  [Branding](BRANDING.md#mark).
 
 ### Combined panel section spacing
 
 - **Issue:** [#549][issue-549] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** Large vertical gaps appear between combined-panel sections when
-  some are expanded and others are collapsed. Section titles also display
-  ampersands before letters.
+- **Severity:** Not recorded
+- **Summary:** Large vertical gaps appeared between combined-panel sections
+  when some were expanded and others collapsed. Section titles also showed
+  the ampersand before mnemonic letters.
 - **Evidence:** The reporter's screenshot shows expanded Favorites and Remote
   sections with substantial empty space between neighbouring section headers.
 - **Steps to reproduce:** Open the combined Explorer panel, expand some
   sections and collapse others, then observe the spacing between sections.
-- **Expected behaviour:** Collapsed sections occupy only their header height;
-  section headers follow the preceding content without excessive gaps.
-  Expanded content remains usable, with appropriate scrolling and resizing,
-  while section order, visibility, expanded state and navigation are
-  preserved. In section titles, hide the ampersand before a letter and
-  underline that letter in the active accent colour while retaining the normal
-  text colour; preserve accessible titles and keyboard behaviour.
+- **Expected behaviour:** Collapsed sections take only their header height,
+  and each section header follows the preceding content without a large gap.
+  Expanded content stays usable, with scrolling and resizing, and section
+  order, visibility, expanded state and navigation are preserved. Section
+  titles hide the ampersand and underline the mnemonic letter in the active
+  accent colour, keep the normal text colour, and keep their accessible
+  names and keyboard behaviour.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** Section containers size to their content rather than
   absorbing spare vertical space. Mnemonic markers are hidden and their
@@ -341,8 +356,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 ### Hide embedded panel titles
 
 - **Issue:** [#533][issue-533] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** Embedded panel titles should be hideable without losing
+- **Severity:** Not recorded
+- **Summary:** Embedded panel titles could not be hidden without losing
   controls, document status, metadata changes or terminal sessions.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
@@ -350,99 +365,99 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** **Preferences › Interface › Panel Appearance** offers a
   separate, persistent embedded-title preference for the terminal, preview,
-  text editor, metadata editor and information panel. Controls remain
-  available, document identity and unsaved status move out of the title area,
-  and the information panel supplies a placement and hide menu when its dock
-  title is hidden. Existing navigation title preferences and separate-window
-  decorations remain unchanged.
+  text editor, metadata editor and information panel. Controls stay
+  available, document identity and unsaved status move out of the title
+  area, and the information panel supplies a placement and hide menu when its
+  dock title is hidden. Existing navigation title preferences and
+  separate-window decorations are unchanged.
 
 ### Consistent panel placement
 
 - **Issue:** [#532][issue-532] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** Preview, text editor and metadata editor need placement below
-  or right of the panes without losing their existing modes or content.
+- **Severity:** Not recorded
+- **Summary:** Preview, text editor and metadata editor needed placement
+  below or to the right of the panes without losing their existing modes or
+  content.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** Preview and metadata editing offer below/right placement
-  alongside their existing pane and separate-window modes. Editor placement
-  and dock sizes are remembered. Moving metadata editing retains pending
-  fields and preview/apply safeguards; active operations prevent closing.
-  Existing navigation and information docks already allow right-side
-  placement.
+- **Resolution:** Preview and metadata editing offer below and right
+  placement alongside their existing pane and separate-window modes. Editor
+  placement and dock sizes are remembered. Moving metadata editing keeps
+  pending fields and the preview and apply safeguards, and active operations
+  prevent closing. The navigation and information docks already allowed
+  right-side placement.
 
 ### Toolbar context menus and symbolic icons
 
 - **Issue:** [#476][issue-476] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** The view mode button should use a symbolic icon consistent with
-  other small toolbar controls. The reporter also observes a full-colour Open
-  Editor icon and requests the symbolic icon used on the Editor settings page.
-  The main and pane toolbars also need context menus with appropriate entries
-  and access to toolbar editing settings.
+- **Severity:** Not recorded
+- **Summary:** The view mode button and **Open Editor** used full-colour
+  icons instead of symbolic ones like other small toolbar controls, and the
+  main and pane toolbars lacked context menus with access to toolbar
+  settings.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Prefer the active theme's symbolic icon at small
-  sizes, with the existing regular-icon fallback for larger sizes or themes
-  without a symbolic variant. Use the settings page's notepad icon for Open
-  Editor and other applicable editor actions. Provide context menus for the
-  main toolbar and each pane toolbar with relevant entries, including an
-  option to open **Preferences › Interface › Toolbars**. Preserve existing
-  action-specific context menus, view-mode, editor and toolbar customization
-  behaviour.
-- **Actual behaviour:** Investigation found that the customizer overwrote the
-  pane view and sort buttons' symbolic icons from their empty widget-action
-  icons. The separate `toggle_view_mode` action requested regular icons
-  directly. `open_editor` requested `accessories-text-editor`, whereas the
-  Editor settings page uses `view-pim-notes`. Other editor actions were
-  reviewed for the same mismatch.
-- **Resolution:** Preserve widget-action icons, use theme-aware view and
-  editor icons, and provide toolbar-specific context menus with settings
-  access and the existing KDE toolbar options.
+- **Expected behaviour:** Small toolbar controls use the active theme's
+  symbolic icon, falling back to the regular icon at larger sizes or in
+  themes without a symbolic variant. **Open Editor** and other editor actions
+  use the Editor settings page's notepad icon. The main toolbar and each pane
+  toolbar have context menus with relevant entries, including one that opens
+  **Preferences › Interface › Toolbars**. Existing action-specific context
+  menus and view-mode, editor and toolbar customization behaviour are
+  preserved.
+- **Actual behaviour:** The toolbar customizer overwrote the pane view and
+  sort buttons' symbolic icons with their empty widget-action icons. The
+  separate `toggle_view_mode` action requested regular icons directly, and
+  `open_editor` requested `accessories-text-editor`, whereas the Editor
+  settings page uses `view-pim-notes`. Other editor actions were reviewed for
+  the same mismatch.
+- **Resolution:** Widget-action icons are preserved, the view and editor
+  actions use theme-aware icons, and the toolbars have their own context
+  menus with settings access and the existing KDE toolbar options.
 
 ### Embedded terminal panel controls and background blur
 
 - **Issue:** [#457][issue-457] ![Merged][merged]
-- **Severity:** Not assessed
-- **Summary:** The embedded terminal lacks an accessible panel context menu
-  and dismissal controls, while profile blur reportedly disappears after
+- **Severity:** Not recorded
+- **Summary:** The embedded terminal lacked an accessible panel context menu
+  and dismissal controls, and profile blur reportedly disappeared after
   opening.
-- **Evidence:** The reporter's screenshot shows the terminal and persistent
-  "Terminal sessions remain open until their tabs are closed." message. The
-  reporter observed the background initially blurred, then transparent without
-  blur.
+- **Evidence:** The reporter's screenshot shows the terminal and the
+  persistent "Terminal sessions remain open until their tabs are closed."
+  message. The reporter saw the background blurred at first, then
+  transparent without blur.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Provide panel controls independently of Konsole's
-  terminal context menu, allow the informational message to be dismissed, and
-  let users hide the panel without ending sessions. Honour the active
-  profile's blur setting consistently when supported.
-- **Actual behaviour:** Right-clicking offers the terminal's menu, the message
-  cannot be dismissed, and the reporter could not find an in-panel way to
-  close the panel without ending a session. Blur reportedly does not persist.
+- **Expected behaviour:** Panel controls are available independently of
+  Konsole's terminal context menu, the informational message can be
+  dismissed, and the panel can be hidden without ending sessions. The active
+  profile's blur setting is honoured consistently where supported.
+- **Actual behaviour:** Right-clicking offered the terminal's menu, the
+  message could not be dismissed, and the reporter found no in-panel way to
+  close the panel without ending a session. Blur reportedly did not persist.
 - **Resolution:** [#459][pr-459] adds panel controls to hide the panel without
-  ending sessions and dismiss messages. When the Konsole profile enables blur,
-  Plasma Opus reapplies a window-wide blur request during repaint so the
-  active style cannot replace it with an incomplete region. The previous blur
-  report was [#378][issue-378].
+  ending sessions and to dismiss messages. When the Konsole profile enables
+  blur, Plasma Opus reapplies a window-wide blur request during repaint so
+  the active style cannot replace it with an incomplete region. The earlier
+  blur report was [#378][issue-378].
 
 ### Metadata editing with unusable ExifTool
 
 - **Issue:** [#446][issue-446] ![Merged][merged]
-- **Severity:** Not assessed
+- **Severity:** Not recorded
 - **Summary:** Metadata editing failed when ExifTool could not load its Perl
   module.
 - **Evidence:** The audit environment selected a system ExifTool with an
-  incompatible Homebrew Perl. The reporter installed ExifTool 13.64 via mise;
-  the shell resolves it successfully and the metadata editor and dialog suites
-  pass in an isolated environment using that installation.
+  incompatible Homebrew Perl. The reporter installed ExifTool 13.64 with
+  mise; the shell resolves it, and the metadata editor and dialog suites
+  pass in an isolated environment that uses it.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** [#451][pr-451] improved diagnostics to identify the
-  executable and report silent failures. Desktop-launched Plasma Opus must
-  also have the working executable on its `PATH`.
+- **Resolution:** [#451][pr-451] improves diagnostics to identify the
+  executable and report silent failures. When launched from the desktop,
+  Plasma Opus must also have the working executable on its `PATH`.
 
 ### KDE toolbar editor separators and spacers
 
@@ -450,16 +465,16 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Severity:** Moderate
 - **Summary:** Separators and expanding spacers in KDE's toolbar editor did
   not match the live or restored toolbar.
-- **Evidence:** The reporter's screenshots identify the KDE toolbar editor and
-  the resulting toolbar. KDE replaced the toolbar on Apply, leaving Plasma Opus
-  with the old toolbar and saved layout.
+- **Evidence:** The reporter's screenshots show the KDE toolbar editor and
+  the resulting toolbar. KDE replaced the toolbar on **Apply**, leaving
+  Plasma Opus with the old toolbar and saved layout.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** [#454][pr-454] synchronizes the editor with the current
-  layout and saves the rebuilt toolbar. [#452][pr-452] also preserves the
-  default spacer when saving. Previously overridden layouts must be configured
-  and applied again.
+  layout and saves the rebuilt toolbar, and [#452][pr-452] preserves the
+  default spacer when saving. Layouts overridden before the fix must be
+  configured and applied again.
 
 ### Editor settings icon
 
@@ -469,10 +484,13 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
   notepad-style symbolic icon.
 - **Evidence:** The issue identifies the Editor page in the settings sidebar.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Use a notepad symbolic icon from the active icon
-  theme.
-- **Actual behaviour:** The page requested `accessories-text-editor` instead.
-- **Resolution:** Marked Merged on the project board.
+- **Expected behaviour:** The page uses a notepad symbolic icon from the
+  active icon theme.
+- **Actual behaviour:** The page requested `accessories-text-editor`.
+- **Resolution:** [#385][pr-385] switches the Editor page to
+  `view-pim-notes`. `editorSidebarUsesNotepadIcon()` in
+  `tests/settingstest.cpp` checks that the sidebar shows
+  `view-pim-notes-symbolic` at small sizes and `view-pim-notes` at 32 px.
 
 ### Embedded terminal profile blur
 
@@ -480,13 +498,18 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Severity:** Not recorded
 - **Summary:** The embedded terminal did not honour the active Konsole
   profile's background blur.
-- **Evidence:** The issue describes comparing embedded and standalone Konsole
-  sessions using a translucent profile with blur enabled.
+- **Evidence:** The issue compares embedded and standalone Konsole sessions
+  using a translucent profile with blur enabled.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Honour profile blur when the compositor supports it,
-  without forcing blur when disabled.
+- **Expected behaviour:** Profile blur is honoured when the compositor
+  supports it, and blur is not forced when the profile disables it.
 - **Actual behaviour:** The embedded background was not blurred.
-- **Resolution:** Marked Merged on the project board.
+- **Resolution:** [#404][pr-404] makes the main window translucent where
+  compositing allows it and requests KWin blur behind the terminal when its
+  profile enables blur, updating the region as the panel moves, resizes,
+  changes tab or is hidden. `blurTracksProfilePlacementAndVisibility()` in
+  `tests/terminalpaneltest.cpp` covers this. [#457][issue-457] later
+  replaced the region with a window-wide blur request.
 
 ### Combined panel header and accordion alignment
 
@@ -496,12 +519,15 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
   titles, with the caret on the left.
 - **Evidence:** The issue includes the original screenshot.
 - **Steps to reproduce:** Recorded in the issue.
-- **Expected behaviour:** Show the explorer panel header, left-align section
-  titles, place carets on the right, and make the relevant sections
+- **Expected behaviour:** The panel shows the Explorer header, section titles
+  are left-aligned with carets on the right, and the relevant sections are
   expandable.
 - **Actual behaviour:** The header said Places, titles were centred and
   section expansion did not match the requested layout.
-- **Resolution:** Marked Merged on the project board.
+- **Resolution:** [#299][pr-299] renames the dock from Places to the Explorer
+  panel (now titled **Explorer**), draws section titles left-aligned with the
+  expand arrow on the right and makes the Places groups expandable sections.
+  `tests/combinedpaneltest.cpp` covers the sections.
 
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
 [completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
@@ -535,6 +561,9 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-752]: https://github.com/mikepadiernos/plasma-opus/issues/752
 [issue-756]: https://github.com/mikepadiernos/plasma-opus/issues/756
 [issue-785]: https://github.com/mikepadiernos/plasma-opus/issues/785
+[pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
+[pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
+[pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
 [pr-451]: https://github.com/mikepadiernos/plasma-opus/pull/451
 [pr-452]: https://github.com/mikepadiernos/plasma-opus/pull/452
 [pr-454]: https://github.com/mikepadiernos/plasma-opus/pull/454
