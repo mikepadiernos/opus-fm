@@ -282,6 +282,8 @@ private Q_SLOTS:
     {
         m_requests.clear();
         m_favorite = true;
+        // Each test starts from the dialog's default mode and type.
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("NextcloudAssetsDialog"));
     }
 
     void menusOfferSearchAndOrganize()
@@ -467,6 +469,28 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(list->count(), 3, 20000);
         QVERIFY(requests("PROPFIND", "/remote.php/dav/files/alice/Photos/").isEmpty());
         QCOMPARE(list->findItems(QStringLiteral("Holiday"), Qt::MatchExactly).first()->checkState(), Qt::Checked);
+    }
+
+    void switchingModeAbandonsTheOpeningListing()
+    {
+        // Reopening in Favourites lists them right away (#802); switching mode
+        // must not leave Run disabled or show that listing's results.
+        SKIP_WITHOUT_WEBDAV();
+        KSharedConfig::openStateConfig()->group(QStringLiteral("NextcloudAssetsDialog")).writeEntry("Mode", int(NextcloudAssetsDialog::Mode::Favorites));
+        NextcloudAssetsDialog dialog(account(), &m_store);
+        dialog.setCapabilities({QStringLiteral("29.0.0"), 29, QStringLiteral("Nextcloud"), true, true, true, true, true});
+        QCOMPARE(dialog.mode(), NextcloudAssetsDialog::Mode::Favorites);
+        auto *run = child<QPushButton>(dialog, "nextcloudAssetsRun");
+        QVERIFY(!run->isEnabled());
+
+        dialog.setMode(NextcloudAssetsDialog::Mode::Search);
+        QVERIFY(run->isEnabled());
+        child<QLineEdit>(dialog, "nextcloudAssetsText")->setText(QStringLiteral("Lake"));
+        run->click();
+        auto *results = child<QTreeWidget>(dialog, "nextcloudAssetsResults");
+        QTRY_COMPARE_WITH_TIMEOUT(results->topLevelItemCount(), NextcloudAssetsDialog::ResultLimit, 20000);
+        QCOMPARE(requests("REPORT").size(), 1);
+        QCOMPARE(results->topLevelItem(0)->text(0), QStringLiteral("Lake 1.jpg"));
     }
 
     void unavailableFeaturesAreDisabled()

@@ -176,6 +176,11 @@ NextcloudAssetsDialog::NextcloudAssetsDialog(const NextcloudAccounts::Account &a
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(m_mode, &QComboBox::currentIndexChanged, this, [this] {
         stateGroup().writeEntry("Mode", m_mode->currentData().toInt());
+        // Abandon a listing of the previous mode, such as the favourites listed
+        // as the dialog opens, so its reply can't fill this mode's results and
+        // Run isn't left disabled while it is in flight.
+        m_request = 0;
+        m_listing = false;
         m_results->clear();
         m_status->clear();
         updateState();
