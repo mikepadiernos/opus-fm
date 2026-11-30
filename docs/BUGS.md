@@ -15,8 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 20 of 22 tracked bugs are merged into `main`; two test-reliability reports
-> are open in Backlog.
+> 21 of 23 tracked bugs are merged into `main`. Two test-reliability reports
+> are open: #800 in Backlog and #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-11-29.
 
@@ -32,30 +32,31 @@ tracking rules.
 
 Ordered by issue number, newest first. Each bug links to its report below.
 
-| Issue             | Bug                                                                                                                    | Complete?   | Project status      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
-| [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![No][no]   | ![Backlog][backlog] |
-| [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Backlog][backlog] |
-| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]   |
-| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]   |
-| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]   |
-| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]   |
-| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]   |
-| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]   |
-| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]   |
-| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]   |
-| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]   |
-| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]   |
-| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]   |
-| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]   |
-| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]   |
-| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]   |
-| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]   |
-| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]   |
-| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]   |
+| Issue             | Bug                                                                                                                    | Complete?   | Project status              |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![No][no]   | ![Backlog][backlog]         |
+| [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
+| [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
+| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
+| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]           |
+| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]           |
+| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]           |
+| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]           |
+| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]           |
+| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]           |
+| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]           |
+| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]           |
+| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]           |
+| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]           |
+| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]           |
+| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]           |
+| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]           |
+| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]           |
+| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]           |
 
 ## Status legend
 
@@ -91,31 +92,33 @@ have more detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Shared kiorc test race
+### Vim go-to-parent selection under load
 
-- **Issue:** [#798][issue-798] ![Backlog][backlog]
-- **Severity:** Low (tests only)
-- **Summary:** `settingsdialogtest`, `settingstest` and `yazimodeuitest` read
-  and write the same test-mode `kiorc`, so they can race when CTest runs them
-  in parallel.
-- **Evidence:** All three enable `QStandardPaths::setTestModeEnabled(true)`,
-  which shares `~/.qttest/config` between test processes. They write or delete
-  the `[Confirmations]` and `[PreviewSettings]` groups, and
-  `tests/CMakeLists.txt` sets no `RESOURCE_LOCK` or `RUN_SERIAL` for them.
+- **Issue:** [#800][issue-800] ![Backlog][backlog]
+- **Severity:** Low (tests, possibly slow folders)
+- **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
+  or selected item after `h` opens the parent folder, when the suite runs
+  under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#798][issue-798], after its per-test homes ruled out shared
+  configuration. `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` found no
+  selection in 1 of 3 full runs and 1 of 12 group repeats.
+  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`
+  found no current item in 1 of 3 full runs. Both pass when run alone.
 - **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
-'settingsdialog|settingstest|yazimodeui'`.
-- **Expected behaviour:** Each test sees only the `kiorc` values it wrote.
-- **Actual behaviour:** One test can delete or overwrite another's entries
-  between its write and its check, so a check can fail, or a confirmation
-  dialog can appear unexpectedly, depending on scheduling.
-- **Resolution:** Not fixed. Proposed: give the three tests a shared
-  `RESOURCE_LOCK`, or give each test its own configuration folder through
-  `XDG_CONFIG_HOME`.
+  `ctest --test-dir build-container -j4 --repeat until-fail:12 -R
+'combinedpanel|mainwindow|settings|integrationsettings|yazimodeui|vimnavigation'`.
+- **Expected behaviour:** After `h`, the parent folder opens with the folder
+  just left current and selected, regardless of machine load.
+- **Actual behaviour:** The parent folder opens, but the folder just left is
+  neither current nor selected.
+- **Resolution:** Not fixed. Unconfirmed lead: `Pane::showFolderItem` selects
+  the item once, on the first `FolderView::loadingChanged(false)` after the
+  URL changes, so a later relist or model update could drop the selection.
 
 ### Combined panel tree test timeout
 
-- **Issue:** [#797][issue-797] ![Backlog][backlog]
+- **Issue:** [#797][issue-797] ![Development][development]
 - **Severity:** Low (tests only, possibly slow roots)
 - **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about
   1 in 8 runs when the suite runs under load, and passes when run alone.
@@ -129,13 +132,60 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** The folder is in a temporary folder several levels
   below `/`, so the Root tree lists each ancestor before it can select it,
   which can exceed `QTRY_COMPARE`'s default 5 s.
-- **Resolution:** Not fixed. Proposed: wait for the tree's listing to complete
-  instead of a fixed timeout, and check whether the reveal should retry when a
-  parent listing finishes late, which would also help slow or network roots.
+- **Resolution:** Not fixed and not reproduced. About 150 runs found no
+  failure: the function alone, the function with 6 to 8 CPU-bound processes
+  and folder churn in `/tmp`, the full binary, full `ctest -j4` runs and group
+  repeats, with and without the [#798][issue-798] fix. That fix also removes
+  shared configuration as a possible cause. Unconfirmed leads:
+  `FolderTree::reveal` clears every tree's selection, including the current
+  index, so a reveal of the other pane's folder would undo the Root tree's
+  position; and the tree's `KDirModel` lacks the relist that [#696][issue-696]
+  added to `FolderView`. Proposed: wait for the tree's listing instead of a
+  fixed timeout if the failure recurs.
 
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Shared kiorc test race
+
+- **Issue:** [#798][issue-798] ![Merged][merged]
+- **Severity:** Low (tests only)
+- **Summary:** Tests shared KDE-wide configuration and data through Qt's test
+  mode, so tests that CTest ran in parallel could change each other's
+  settings.
+- **Evidence:** Test mode keeps configuration and data in `~/.qttest`, which
+  every test process shares. Plasma Opus's own settings are per test binary,
+  but `kiorc`, `kservicemenurc`, autostart entries and `user-places.xbel` are
+  not. `settingsdialogtest`, `settingstest` and `yazimodeuitest` write or
+  delete `kiorc`'s `[Confirmations]` and `[PreviewSettings]` groups, and
+  `integrationsettingstest` writes autostart entries. On unmodified `main`,
+  `ctest -j4` runs failed `settingstest::kioConfirmationsAreSharedWithDolphin`,
+  the autostart status checks in `integrationsettingstest`, and
+  `yazimodeuitest`.
+- **Steps to reproduce:** In the dev container, run
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
+'settingsdialog|settingstest|integrationsettings|yazimodeui'`.
+- **Expected behaviour:** Each test sees only the configuration it wrote.
+- **Actual behaviour:** One test could delete or overwrite another's entries
+  between its write and its check, so a check could fail, or a confirmation
+  dialog could appear unexpectedly, depending on scheduling.
+- **Resolution:** CTest now gives each test its own home. A setup fixture
+  recreates one folder per test below `opusfm-<hash>` in the system temporary
+  folder. Each test's `HOME` and `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,
+  `XDG_CACHE_HOME` and `XDG_STATE_HOME` point into its folder, and a cleanup
+  fixture removes them after the run. Running a test binary directly still
+  uses `~/.qttest`, and the Rust test keeps the real home for Cargo. A
+  per-test `TMPDIR` was rejected because Qt derives its fallback
+  `XDG_RUNTIME_DIR` from it, where KIO could not create worker sockets. The
+  isolation exposed a hang in `settingstest`: a transfer started by a context
+  menu test could still be queued when a later test closed its window, which
+  then waited for the "Transfers in Progress" confirmation. `settingstest` now
+  waits in `cleanup()` for the transfer queue to finish and names any transfer
+  that does not. Verified in the dev container with 3 full `ctest -j4` runs
+  and 12 repeats of the settings, main window, integration and Yazi mode
+  group, with no configuration failures or hangs. The remaining Vim
+  go-to-parent failure is tracked as [#800][issue-800].
 
 ### Install build failure
 
@@ -608,6 +658,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-785]: https://github.com/mikepadiernos/plasma-opus/issues/785
 [issue-797]: https://github.com/mikepadiernos/plasma-opus/issues/797
 [issue-798]: https://github.com/mikepadiernos/plasma-opus/issues/798
+[issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

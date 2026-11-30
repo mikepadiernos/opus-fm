@@ -706,3 +706,45 @@ if(OPUSFM_RUST_PROTOTYPE)
             ${Rust_CARGO_CACHED} test --offline --manifest-path ${PROJECT_SOURCE_DIR}/rust/searchquery/Cargo.toml
     )
 endif()
+
+# Qt's test mode keeps configuration and data in $HOME/.qttest, where every test
+# binary would share KDE-wide files such as kiorc, kservicemenurc, autostart
+# entries and user-places.xbel. Give each test its own home, recreated at the
+# start of every run, so tests that CTest runs in parallel cannot change each
+# other's settings and no state carries over from earlier runs (#798). The homes
+# live in the system temporary folder so that file operations between them and
+# the tests' temporary folders stay on one fast local file system. Running a
+# test binary directly still uses the real $HOME/.qttest. Cargo and rustup find
+# their toolchains through $HOME, so the Rust test keeps it.
+get_property(opusfm_tests DIRECTORY PROPERTY TESTS)
+list(REMOVE_ITEM opusfm_tests opusfm-rust-searchquery-cargo)
+if(DEFINED ENV{TMPDIR} AND IS_DIRECTORY "$ENV{TMPDIR}")
+    set(opusfm_temp_root "$ENV{TMPDIR}")
+else()
+    set(opusfm_temp_root /tmp)
+endif()
+string(SHA1 opusfm_build_hash "${CMAKE_CURRENT_BINARY_DIR}")
+string(SUBSTRING "${opusfm_build_hash}" 0 8 opusfm_build_hash)
+set(opusfm_test_homes "${opusfm_temp_root}/opusfm-${opusfm_build_hash}")
+list(TRANSFORM opusfm_tests REPLACE "^opusfm-" "" OUTPUT_VARIABLE opusfm_test_folders)
+list(JOIN opusfm_test_folders "\n" opusfm_test_names)
+file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/test-homes.txt CONTENT "${opusfm_test_names}\n")
+add_test(NAME opusfm-test-homes
+    COMMAND ${CMAKE_COMMAND} -DROOT=${opusfm_test_homes} -DNAMES_FILE=${CMAKE_CURRENT_BINARY_DIR}/test-homes.txt
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/testhomes.cmake
+)
+add_test(NAME opusfm-test-homes-cleanup COMMAND ${CMAKE_COMMAND} -E rm -rf ${opusfm_test_homes})
+set_tests_properties(opusfm-test-homes PROPERTIES FIXTURES_SETUP opusfm-test-homes)
+set_tests_properties(opusfm-test-homes-cleanup PROPERTIES FIXTURES_CLEANUP opusfm-test-homes)
+foreach(test IN LISTS opusfm_tests)
+    string(REGEX REPLACE "^opusfm-" "" folder "${test}")
+    set(home ${opusfm_test_homes}/${folder})
+    set_property(TEST ${test} APPEND PROPERTY FIXTURES_REQUIRED opusfm-test-homes)
+    set_property(TEST ${test} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+        HOME=set:${home}
+        XDG_CONFIG_HOME=set:${home}/.config
+        XDG_DATA_HOME=set:${home}/.local/share
+        XDG_CACHE_HOME=set:${home}/.cache
+        XDG_STATE_HOME=set:${home}/.local/state
+    )
+endforeach()
