@@ -3,54 +3,64 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M31 Keyboard shortcut settings](https://img.shields.io/badge/roadmap-M31%20Keyboard%20shortcut%20settings-8957e5?style=flat-square)](ROADMAP.md#m31-keyboard-shortcut-settings)
 [![Caveats: Keyboard shortcuts](https://img.shields.io/badge/caveats-Keyboard%20shortcuts-bf8700?style=flat-square)](CAVEATS.md#keyboard-shortcuts)
-
 ![Milestone M31](https://img.shields.io/badge/milestone-M31-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
-Plasma Opus uses KDE's own shortcut editor, **Settings › Configure Keyboard
-Shortcuts…**, for every window action. **Preferences › Keyboard** (M31) adds a
-summary around it: which shortcuts you have changed, which ones get in each
-other's way, a reset to the defaults, and the keys that the editor doesn't
-show, such as pressing <kbd>Shift</kbd> twice to search, the Yazi mode key
-presets and the global shortcuts, and offers extra keys for moving between
-panes, tabs and panels. It also exports your shortcuts to a keymap file and
-imports one after showing what it changes. **Help › Keyboard Map…** lists
-every action with its shortcuts, searched by name or by pressing keys, and
-exports them as a printable reference. **Help › Command Palette…** finds an
-action of the menus and toolbars, or a saved command, by name and runs it.
-Optional Vim-style keys move through the file views of panes that aren't in
-Yazi mode. While a key sequence waits for its next key, a popup lists the keys
-that can follow it, and **Help › Shortcut Hints** lists the keys that work
-where the keyboard focus is. **Go › Keyboard Hints** labels the files,
-folders, location segments, tabs and places in view with a few keys each, so
-typing a label goes there without the mouse.
+Plasma Opus can be driven entirely from the keyboard. Every window action can
+have its own shortcuts, changed in KDE's standard shortcut editor, and the M31
+keyboard settings add tools around it to find, learn, review and share those
+keys:
+
+- **Find keys:** the keyboard map lists every action and key, and the command
+  palette runs any action by name.
+- **Learn keys:** shortcut hints list the keys that can follow a partly typed
+  sequence, and keyboard hints label what you could click with keys to type.
+- **Move faster:** optional Vim-style keys and extra navigation keys move
+  between items, panes, tabs and panels.
+- **Review and share:** **Preferences › Keyboard** lists your changes and
+  conflicts, resets them, and exports or imports them as a keymap file.
+
+This guide starts with everyday tasks and ends with the settings, file formats
+and known limitations.
+
+> [!TIP]
+> To find out what a key does, or which key runs an action, open **Help ›
+> Keyboard Map…** and type the action's name, or click **Find by key** and
+> press the keys.
 
 ## Contents
 
-- [Overview](#overview)
-- [Changing shortcuts](#changing-shortcuts)
-- [The Shortcuts tab](#the-shortcuts-tab)
-- [Navigation](#navigation)
-- [Where shortcuts apply](#where-shortcuts-apply)
-- [Search, Yazi mode and global shortcuts](#search-yazi-mode-and-global-shortcuts)
-- [Global shortcut status](#global-shortcut-status)
-- [Keyboard map](#keyboard-map)
-- [Command palette](#command-palette)
-- [Vim-style navigation](#vim-style-navigation)
-- [Shortcut hints](#shortcut-hints)
-- [Keyboard hints](#keyboard-hints)
-- [Import and export](#import-and-export)
-- [Configuration reference](#configuration-reference)
-- [Accessibility](#accessibility)
-- [Known limitations](#known-limitations)
+- **Start here**
+  - [Overview](#overview)
+  - [Quick start](#quick-start)
+- **Everyday use**
+  - [Changing shortcuts](#changing-shortcuts)
+  - [Keyboard map](#keyboard-map)
+  - [Command palette](#command-palette)
+  - [Vim-style navigation](#vim-style-navigation)
+  - [Shortcut hints](#shortcut-hints)
+  - [Keyboard hints](#keyboard-hints)
+  - [Navigation](#navigation)
+- **Settings and reference**
+  - [The Shortcuts tab](#the-shortcuts-tab)
+  - [Search, Yazi mode and global shortcuts](#search-yazi-mode-and-global-shortcuts)
+  - [Global shortcut status](#global-shortcut-status)
+  - [Import and export](#import-and-export)
+  - [Where shortcuts apply](#where-shortcuts-apply)
+  - [Configuration reference](#configuration-reference)
+- **More**
+  - [Accessibility](#accessibility)
+  - [Known limitations](#known-limitations)
 
 ## Overview
+
+Every keyboard feature, and where to find it:
 
 | Where                                        | What it does                                                               |
 | -------------------------------------------- | -------------------------------------------------------------------------- |
 | **Settings › Configure Keyboard Shortcuts…** | KDE's editor: change, add or remove any action's shortcuts                 |
 | **Preferences › Keyboard › Shortcuts**       | Customized shortcuts, conflicts, reset to defaults, search and global keys |
-| **Keyboard › Shortcuts › Import…, Export…**  | Keymap files: export your shortcuts, preview and apply another set         |
+| **Preferences › Keyboard › Shortcuts**       | **Import…** and **Export…**: keymap files to copy or restore your keys     |
 | **Preferences › Keyboard › Navigation**      | Pane, tab, selection, filter and panel focus actions, and their extra keys |
 | **Help › Keyboard Map…**                     | Every action and key, searched by name or keys, and a printable reference  |
 | **Help › Command Palette…**                  | Find a menu, toolbar or saved-command action by name and run it            |
@@ -69,6 +79,33 @@ typing a label goes there without the mouse.
 New features never take a key that an existing action already uses. Actions
 added later, such as the Yazi mode actions, have no default shortcut unless
 their key is unused everywhere it could apply.
+
+## Quick start
+
+1. **Change a shortcut.** Choose **Settings › Configure Keyboard
+   Shortcuts…**, find the action, click its shortcut and press the new keys.
+   The change works at once in every open window. See
+   [Changing shortcuts](#changing-shortcuts).
+2. **Find a key.** Choose **Help › Keyboard Map…** and type part of an
+   action's name, or click **Find by key** and press keys to see what they
+   run. See [Keyboard map](#keyboard-map).
+3. **Run an action by name.** Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd>
+   to open the command palette, type part of the name and press
+   <kbd>Enter</kbd>. See [Command palette](#command-palette).
+4. **Go somewhere without the mouse.** Press
+   <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (**Go › Keyboard Hints**) and
+   type the label shown on a file, folder, location segment, tab or place. See
+   [Keyboard hints](#keyboard-hints).
+5. **Turn on Vim-style keys.** Choose **View › Vim-Style Navigation**, then
+   move with <kbd>j</kbd>, <kbd>k</kbd>, <kbd>g</kbd> <kbd>g</kbd> and
+   <kbd>G</kbd> in the file views. See
+   [Vim-style navigation](#vim-style-navigation).
+6. **Review your changes.** **Preferences › Keyboard › Shortcuts** lists the
+   shortcuts you changed and any conflicts, resets them and exports them to
+   another computer. See [The Shortcuts tab](#the-shortcuts-tab).
+
+Sequences such as <kbd>g</kbd> <kbd>g</kbd> show a popup of the keys that can
+follow after half a second; see [Shortcut hints](#shortcut-hints).
 
 ## Changing shortcuts
 
@@ -104,255 +141,6 @@ Shortcuts take effect as soon as the dialog saves them, in every open Plasma
 Opus window, and are kept in Plasma Opus's configuration file (see
 [Window shortcuts](#window-shortcuts)). Preferences can stay open meanwhile:
 the **Keyboard** and **Yazi Mode** pages update when the shortcuts are saved.
-
-## The Shortcuts tab
-
-**Preferences › Keyboard › Shortcuts** has these parts:
-
-- **Customized Shortcuts** lists each action whose shortcuts differ from its
-  defaults, with its current shortcuts, its defaults and where it applies
-  (**Applies in**, see [Where shortcuts apply](#where-shortcuts-apply)).
-  When <kbd>Tab</kbd>
-  doesn't switch panes (**Preferences › Interface › Folders and Tabs**),
-  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change.
-- **Conflicts** lists shortcuts that get in each other's way:
-  - two actions with the same shortcut: Qt runs neither of them;
-  - a shortcut that begins a longer key sequence, such as
-    <kbd>Ctrl</kbd>+<kbd>K</kbd> and <kbd>Ctrl</kbd>+<kbd>K</kbd>,
-    <kbd>Ctrl</kbd>+<kbd>C</kbd>: the shorter one runs as soon as it is
-    pressed, so the longer one can't be typed, even when both belong to one
-    action;
-  - a global shortcut that is also a window shortcut: KDE's global shortcut
-    service takes the key first;
-  - a changed window shortcut that begins with a key that text fields, file
-    views or the folder tree keep for themselves, or with a key used to move
-    around without a mouse, such as <kbd>Escape</kbd> or <kbd>F10</kbd>.
-
-  Shortcuts that can't be pressed in the same place, such as a window
-  shortcut and an image gallery key, don't conflict.
-
-  With the default shortcuts, the list is empty.
-
-- **Configure Keyboard Shortcuts…** opens KDE's editor.
-- **Reset All Shortcuts…** asks, then gives every action its default
-  shortcuts and saves them right away. It is available only while some
-  shortcuts are customized. Global shortcuts are kept; change those where
-  they are configured.
-- **Keyboard Map…** opens **Help › Keyboard Map…** (see
-  [Keyboard map](#keyboard-map)).
-- **Import…** and **Export…**, under **Import and Export**, read and write
-  keymap files (see [Import and export](#import-and-export)).
-
-Preferences opened without a Plasma Opus window, as tests do, lists nothing
-and explains that a window is needed.
-
-## Navigation
-
-**Preferences › Keyboard › Navigation** gathers the actions that move between
-panes and tabs, change the selection or the filter, and move the keyboard
-focus to the preview panel or the embedded terminal. The actions added for it
-have no default shortcut, so they never take a key you already use. They are
-on the menus and in **Configure Keyboard Shortcuts…**, where they can be given
-any key.
-
-| Area              | Action                      | Menu | Default                                         | Extra key                                      |
-| ----------------- | --------------------------- | ---- | ----------------------------------------------- | ---------------------------------------------- |
-| Panes             | **Switch Pane**             | Go   | <kbd>Tab</kbd>                                  |                                                |
-| Panes             | **Focus First Pane**        | Go   | None                                            | <kbd>Alt</kbd>+<kbd>1</kbd>                    |
-| Panes             | **Focus Second Pane**       | Go   | None                                            | <kbd>Alt</kbd>+<kbd>2</kbd>                    |
-| Tabs              | **Next Tab**                | Go   | <kbd>Ctrl</kbd>+<kbd>Tab</kbd>                  | <kbd>Ctrl</kbd>+<kbd>Page Down</kbd>           |
-| Tabs              | **Previous Tab**            | Go   | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> | <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>             |
-| Tabs              | **Activate Last Tab**       | Go   | None                                            |                                                |
-| Selection         | **Select All**              | Edit | <kbd>Ctrl</kbd>+<kbd>A</kbd>                    |                                                |
-| Selection         | **Deselect All**            | Edit | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>  |
-| Selection         | **Invert Selection**        | Edit | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>  |
-| Selection         | **Selection Mode**          | Edit | None                                            |                                                |
-| Filter            | **Filter…**                 | Edit | <kbd>Ctrl</kbd>+<kbd>F</kbd>                    |                                                |
-| Filter            | **Clear Filter**            | Edit | None                                            |                                                |
-| Preview Panel     | **Preview Panel**           | View | <kbd>F3</kbd>                                   |                                                |
-| Preview Panel     | **Focus Preview Panel**     | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
-| Embedded Terminal | **Show Embedded Terminal**  | View | None                                            |                                                |
-| Embedded Terminal | **Focus Embedded Terminal** | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
-
-The defaults are those of a new configuration; <kbd>Tab</kbd> switches panes
-only while **Preferences › Interface › Folders and Tabs** says so.
-
-- **Focus First Pane** and **Focus Second Pane** make the left or top pane,
-  or the right or bottom one, active and move the keyboard focus to its file
-  view, as **Switch Pane** does. A second pane in a tab or its own window is
-  brought to the front.
-- **Activate Last Tab** shows the active pane's last tab.
-- **Deselect All** clears the active pane's selection. **Invert Selection**
-  selects the items that aren't selected and deselects the others: every
-  item of the folder, and in the details view those of expanded folders.
-- **Clear Filter** shows every item of the active pane again and closes its
-  filter bar; the status bar says when the pane has no filter to clear.
-- **Focus Preview Panel** shows the preview panel and moves the keyboard
-  focus into it, so the arrow keys and <kbd>Page Up</kbd> and
-  <kbd>Page Down</kbd> scroll a preview. **Focus Embedded Terminal** shows
-  the embedded terminal, starting a session if it has none, and moves the
-  focus into it. Pressed again while the panel has the focus, either goes
-  back to the active pane. The Yazi mode preview column has its own action,
-  **Focus Preview Column**.
-
-The tab lists each action under its area with its current shortcuts, its
-extra key and the key's status:
-
-| Status                                                        | Meaning                                                |
-| ------------------------------------------------------------- | ------------------------------------------------------ |
-| Off                                                           | The extra keys are off                                 |
-| Off; “Action” uses it                                         | The extra keys are off, and another action has the key |
-| Added                                                         | The key is one of the action's defaults and runs it    |
-| Added as a default, but this action has shortcuts of your own | Your own shortcuts for the action don't have the key   |
-| Not added: “Action” uses it                                   | Another action or a global shortcut has the key        |
-
-**Add the extra navigation shortcuts that no other action uses**, off by
-default, adds each extra key as one more default shortcut of its action, so
-Configure Keyboard Shortcuts shows it as a default and the keyboard map
-lists it. A key is left out while another window action, including a saved
-command or an action you gave the key, or a global shortcut that Plasma Opus
-registered has it or a sequence that begins with it. The image gallery's keys
-don't count, as the gallery is a window of its own. A key left out is added
-as soon as it is free again, and every extra key is taken away when the
-setting is turned off. Shortcuts of your own for these actions are kept
-either way.
-
-The extra keys are free with the default shortcuts and are taken by neither
-Yazi mode key preset. <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
-<kbd>Ctrl</kbd>+<kbd>Page Up</kbd> are KDE's standard keys for the next and
-previous tab, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> is KDE's
-standard **Deselect** and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> is
-the key Dolphin uses to focus its terminal. While you type in the embedded
-terminal, it keeps keys with a single modifier, such as
-<kbd>Alt</kbd>+<kbd>1</kbd> and <kbd>Ctrl</kbd>+<kbd>Page Down</kbd>; keys
-with two, such as <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd>, which
-leaves it, still reach the window.
-
-**Configure Keyboard Shortcuts…** and **Keyboard Map…** below the list open
-KDE's editor and the keyboard map. The tab updates when shortcuts are saved
-and when the setting is applied.
-
-## Where shortcuts apply
-
-Each shortcut applies in one context, and only shortcuts whose contexts
-overlap can conflict:
-
-| Context              | Shortcuts                                    | Overlaps                  |
-| -------------------- | -------------------------------------------- | ------------------------- |
-| Window               | Every action in Configure Keyboard Shortcuts | All but the image gallery |
-| File views and lists | Keys that a pane's view or a list keeps      | Window                    |
-| Vim-style navigation | The Vim-style keys, while they are on        | Window                    |
-| Folder tree          | Keys that the folder tree keeps              | Window                    |
-| Text fields          | Keys that a text field keeps                 | Window                    |
-| Image gallery        | The gallery's own keys, in its own window    | Image gallery             |
-| Global               | KDE's global shortcuts                       | Everything, in every app  |
-
-Window shortcuts work wherever the focus is in the window, but the focused
-widget keeps the keys it needs:
-
-- **Text fields** keep the keys used for typing and editing: letters, digits
-  and symbols with or without <kbd>Shift</kbd>, <kbd>Space</kbd>,
-  <kbd>Backspace</kbd>, <kbd>Delete</kbd>, <kbd>Insert</kbd>, the arrow keys,
-  <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>,
-  <kbd>Enter</kbd>, <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd>, and
-  <kbd>Ctrl</kbd> with <kbd>A</kbd>, <kbd>C</kbd>, <kbd>V</kbd>,
-  <kbd>X</kbd>, <kbd>Z</kbd>, <kbd>Y</kbd>, the arrows, <kbd>Home</kbd>,
-  <kbd>End</kbd>, <kbd>Backspace</kbd> or <kbd>Delete</kbd>. This covers the
-  location bar, the filter and search fields, inline rename editors, spin
-  boxes and editable combo boxes. So <kbd>Tab</kbd> moves the focus out of a
-  text field even when it switches panes elsewhere.
-- **File views, other lists and the folder tree** keep the arrow keys,
-  <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and
-  <kbd>Page Down</kbd>, alone or with <kbd>Shift</kbd>, to move and select.
-- **Other keys** still run window shortcuts there, such as
-  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> in a text field or
-  <kbd>F5</kbd> in a file view.
-- **Read-only text, combo boxes without a text field and the embedded
-  terminal** are left as they are; the terminal decides which keys it keeps.
-- **Dialogs and other windows**, including the image gallery, have their own
-  keys and don't run window shortcuts.
-
-The default shortcuts are chosen to fit: some, such as <kbd>Space</kbd> for
-**Open Gallery** or <kbd>Backspace</kbd> for **Up**, still run while a file
-view has the focus, and the **Conflicts** list doesn't report them. Only
-shortcuts you change are checked against the keys widgets keep.
-
-The image gallery's keys are fixed and apply only in its window:
-
-| Key                                      | Action                   |
-| ---------------------------------------- | ------------------------ |
-| <kbd>Left</kbd>, <kbd>Right</kbd>        | Previous or next image   |
-| <kbd>Home</kbd>, <kbd>End</kbd>          | First or last image      |
-| <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> | Zoom in, out or to fit   |
-| <kbd>Space</kbd>                         | Start or stop slideshow  |
-| <kbd>I</kbd>                             | Show or hide information |
-| <kbd>R</kbd>                             | Rotate right             |
-| <kbd>F</kbd>                             | Full screen              |
-| <kbd>Ctrl</kbd>+<kbd>C</kbd>             | Copy image               |
-
-In right-to-left languages, <kbd>Left</kbd> and <kbd>Right</kbd> swap.
-
-## Search, Yazi mode and global shortcuts
-
-The **Search, Yazi Mode and Global Shortcuts** group lists keys that are
-configured elsewhere, each with a button that shows its settings:
-
-| Row              | What it shows                                   | Button                       |
-| ---------------- | ----------------------------------------------- | ---------------------------- |
-| Search           | Search Current Folder's keys and Shift twice    | **Search Settings**          |
-| Yazi mode        | Window shortcuts the chosen key preset takes    | **Yazi Mode Keys**           |
-| Global shortcuts | Show or Hide Plasma Opus and the drop-down keys | **Global Shortcut Settings** |
-
-- **Search** shows the **Search Current Folder…** shortcut (`search_folder`,
-  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> by default) and whether pressing
-  <kbd>Shift</kbd> twice searches, is off or is unavailable.
-- **Yazi mode** shows how many window shortcuts the key preset chosen in
-  Preferences takes while a Yazi mode column has the focus.
-- **Global shortcuts** shows the keys of **Show or Hide Plasma Opus** and of
-  the drop-down window, or that KDE's global shortcut service isn't running.
-  When **Show or Hide Plasma Opus** is on without a key, it says that KDE
-  didn't assign one, and it adds the limitation of a Wayland session that
-  isn't Plasma (see [Global shortcut status](#global-shortcut-status)).
-
-- Pressing <kbd>Shift</kbd> twice is a gesture rather than a shortcut, so
-  Configure Keyboard Shortcuts doesn't list it; the
-  [keyboard map](#keyboard-map) does while it is on. The search panel's own keys
-  (<kbd>Down</kbd> to reach the results, <kbd>Escape</kbd> to return) are
-  fixed.
-- The Yazi mode key presets are described in
-  [Yazi mode › Keyboard](yazi-mode.md#keyboard). Their keys apply only while
-  a Yazi mode column has the keyboard focus; the **Yazi Mode › Keyboard** tab
-  lists each window shortcut a preset takes. The Yazi mode actions themselves
-  are ordinary actions without default shortcuts, so they can be given
-  shortcuts in Configure Keyboard Shortcuts.
-- The global shortcuts are registered with KDE's global shortcut service
-  (KGlobalAccel), which System Settings › Shortcuts also edits.
-
-## Global shortcut status
-
-Both global shortcuts are optional. Plasma Opus registers them only through
-KDE's global shortcut service, KGlobalAccel, and never grabs keys itself.
-**Show or Hide Plasma Opus** is set on **Preferences › KDE Plasma ›
-Shortcuts** and the drop-down window's shortcut on **Preferences › KDE Plasma
-› KWin**. Each has a status line below its key:
-
-| Status                       | When                                         |
-| ---------------------------- | -------------------------------------------- |
-| Off                          | The shortcut is turned off                   |
-| The service isn't running    | KGlobalAccel isn't running and can't start   |
-| KDE didn't accept the key    | Another application has the chosen key       |
-| No key combination           | KDE left the shortcut without a key          |
-| Press the key                | The shortcut works with the key KDE assigned |
-| Wayland session isn't Plasma | Added when the desktop may not pass keys on  |
-
-- KDE assigns a key only when no other application uses it. After **Apply**
-  or **OK**, the key field shows the key KDE accepted, which is empty when it
-  refused the chosen one, and the status names the refused key.
-- On Wayland, only the compositor sees keys pressed in other windows. Plasma's
-  KWin passes them to KGlobalAccel; other desktops may not. Plasma Opus can't
-  tell whether they do, so in a Wayland session whose `XDG_CURRENT_DESKTOP`
-  doesn't include `KDE` the status says the shortcut works only if the
-  desktop supports it. On X11, KGlobalAccel grabs the keys itself.
 
 ## Keyboard map
 
@@ -811,11 +599,201 @@ The **Keyboard Hints** tab of **Preferences › Keyboard** has:
 
   QWERTY is the default. Keys earlier in the list are used first, so the
   strongest fingers type most labels.
+
 - **Typing a file or folder label**, **Select it** by default, or **Open
   it**. Holding <kbd>Shift</kbd> on the last key does the other.
 
 The settings take effect when Preferences are applied, and keymap files
 include them (see [Keymap files](#keymap-files)).
+
+## Navigation
+
+**Preferences › Keyboard › Navigation** gathers the actions that move between
+panes and tabs, change the selection or the filter, and move the keyboard
+focus to the preview panel or the embedded terminal. The actions added for it
+have no default shortcut, so they never take a key you already use. They are
+on the menus and in **Configure Keyboard Shortcuts…**, where they can be given
+any key.
+
+| Area              | Action                      | Menu | Default                                         | Extra key                                      |
+| ----------------- | --------------------------- | ---- | ----------------------------------------------- | ---------------------------------------------- |
+| Panes             | **Switch Pane**             | Go   | <kbd>Tab</kbd>                                  |                                                |
+| Panes             | **Focus First Pane**        | Go   | None                                            | <kbd>Alt</kbd>+<kbd>1</kbd>                    |
+| Panes             | **Focus Second Pane**       | Go   | None                                            | <kbd>Alt</kbd>+<kbd>2</kbd>                    |
+| Tabs              | **Next Tab**                | Go   | <kbd>Ctrl</kbd>+<kbd>Tab</kbd>                  | <kbd>Ctrl</kbd>+<kbd>Page Down</kbd>           |
+| Tabs              | **Previous Tab**            | Go   | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> | <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>             |
+| Tabs              | **Activate Last Tab**       | Go   | None                                            |                                                |
+| Selection         | **Select All**              | Edit | <kbd>Ctrl</kbd>+<kbd>A</kbd>                    |                                                |
+| Selection         | **Deselect All**            | Edit | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>  |
+| Selection         | **Invert Selection**        | Edit | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>  |
+| Selection         | **Selection Mode**          | Edit | None                                            |                                                |
+| Filter            | **Filter…**                 | Edit | <kbd>Ctrl</kbd>+<kbd>F</kbd>                    |                                                |
+| Filter            | **Clear Filter**            | Edit | None                                            |                                                |
+| Preview Panel     | **Preview Panel**           | View | <kbd>F3</kbd>                                   |                                                |
+| Preview Panel     | **Focus Preview Panel**     | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
+| Embedded Terminal | **Show Embedded Terminal**  | View | None                                            |                                                |
+| Embedded Terminal | **Focus Embedded Terminal** | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
+
+The defaults are those of a new configuration; <kbd>Tab</kbd> switches panes
+only while **Preferences › Interface › Folders and Tabs** says so.
+
+- **Focus First Pane** and **Focus Second Pane** make the left or top pane,
+  or the right or bottom one, active and move the keyboard focus to its file
+  view, as **Switch Pane** does. A second pane in a tab or its own window is
+  brought to the front.
+- **Activate Last Tab** shows the active pane's last tab.
+- **Deselect All** clears the active pane's selection. **Invert Selection**
+  selects the items that aren't selected and deselects the others: every
+  item of the folder, and in the details view those of expanded folders.
+- **Clear Filter** shows every item of the active pane again and closes its
+  filter bar; the status bar says when the pane has no filter to clear.
+- **Focus Preview Panel** shows the preview panel and moves the keyboard
+  focus into it, so the arrow keys and <kbd>Page Up</kbd> and
+  <kbd>Page Down</kbd> scroll a preview. **Focus Embedded Terminal** shows
+  the embedded terminal, starting a session if it has none, and moves the
+  focus into it. Pressed again while the panel has the focus, either goes
+  back to the active pane. The Yazi mode preview column has its own action,
+  **Focus Preview Column**.
+
+The tab lists each action under its area with its current shortcuts, its
+extra key and the key's status:
+
+| Status                                                        | Meaning                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
+| Off                                                           | The extra keys are off                                 |
+| Off; “Action” uses it                                         | The extra keys are off, and another action has the key |
+| Added                                                         | The key is one of the action's defaults and runs it    |
+| Added as a default, but this action has shortcuts of your own | Your own shortcuts for the action don't have the key   |
+| Not added: “Action” uses it                                   | Another action or a global shortcut has the key        |
+
+**Add the extra navigation shortcuts that no other action uses**, off by
+default, adds each extra key as one more default shortcut of its action, so
+Configure Keyboard Shortcuts shows it as a default and the keyboard map
+lists it. A key is left out while another window action, including a saved
+command or an action you gave the key, or a global shortcut that Plasma Opus
+registered has it or a sequence that begins with it. The image gallery's keys
+don't count, as the gallery is a window of its own. A key left out is added
+as soon as it is free again, and every extra key is taken away when the
+setting is turned off. Shortcuts of your own for these actions are kept
+either way.
+
+The extra keys are free with the default shortcuts and are taken by neither
+Yazi mode key preset. <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+<kbd>Ctrl</kbd>+<kbd>Page Up</kbd> are KDE's standard keys for the next and
+previous tab, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> is KDE's
+standard **Deselect** and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> is
+the key Dolphin uses to focus its terminal. While you type in the embedded
+terminal, it keeps keys with a single modifier, such as
+<kbd>Alt</kbd>+<kbd>1</kbd> and <kbd>Ctrl</kbd>+<kbd>Page Down</kbd>; keys
+with two, such as <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd>, which
+leaves it, still reach the window.
+
+**Configure Keyboard Shortcuts…** and **Keyboard Map…** below the list open
+KDE's editor and the keyboard map. The tab updates when shortcuts are saved
+and when the setting is applied.
+
+## The Shortcuts tab
+
+**Preferences › Keyboard › Shortcuts** has these parts:
+
+- **Customized Shortcuts** lists each action whose shortcuts differ from its
+  defaults, with its current shortcuts, its defaults and where it applies
+  (**Applies in**, see [Where shortcuts apply](#where-shortcuts-apply)).
+  When <kbd>Tab</kbd>
+  doesn't switch panes (**Preferences › Interface › Folders and Tabs**),
+  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change.
+- **Conflicts** lists shortcuts that get in each other's way:
+  - two actions with the same shortcut: Qt runs neither of them;
+  - a shortcut that begins a longer key sequence, such as
+    <kbd>Ctrl</kbd>+<kbd>K</kbd> and <kbd>Ctrl</kbd>+<kbd>K</kbd>,
+    <kbd>Ctrl</kbd>+<kbd>C</kbd>: the shorter one runs as soon as it is
+    pressed, so the longer one can't be typed, even when both belong to one
+    action;
+  - a global shortcut that is also a window shortcut: KDE's global shortcut
+    service takes the key first;
+  - a changed window shortcut that begins with a key that text fields, file
+    views or the folder tree keep for themselves, or with a key used to move
+    around without a mouse, such as <kbd>Escape</kbd> or <kbd>F10</kbd>.
+
+  Shortcuts that can't be pressed in the same place, such as a window
+  shortcut and an image gallery key, don't conflict.
+
+  With the default shortcuts, the list is empty.
+
+- **Configure Keyboard Shortcuts…** opens KDE's editor.
+- **Reset All Shortcuts…** asks, then gives every action its default
+  shortcuts and saves them right away. It is available only while some
+  shortcuts are customized. Global shortcuts are kept; change those where
+  they are configured.
+- **Keyboard Map…** opens **Help › Keyboard Map…** (see
+  [Keyboard map](#keyboard-map)).
+- **Import…** and **Export…**, under **Import and Export**, read and write
+  keymap files (see [Import and export](#import-and-export)).
+
+Preferences opened without a Plasma Opus window, as tests do, lists nothing
+and explains that a window is needed.
+
+## Search, Yazi mode and global shortcuts
+
+The **Search, Yazi Mode and Global Shortcuts** group lists keys that are
+configured elsewhere, each with a button that shows its settings:
+
+| Row              | What it shows                                   | Button                       |
+| ---------------- | ----------------------------------------------- | ---------------------------- |
+| Search           | Search Current Folder's keys and Shift twice    | **Search Settings**          |
+| Yazi mode        | Window shortcuts the chosen key preset takes    | **Yazi Mode Keys**           |
+| Global shortcuts | Show or Hide Plasma Opus and the drop-down keys | **Global Shortcut Settings** |
+
+- **Search** shows the **Search Current Folder…** shortcut (`search_folder`,
+  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> by default) and whether pressing
+  <kbd>Shift</kbd> twice searches, is off or is unavailable.
+- **Yazi mode** shows how many window shortcuts the key preset chosen in
+  Preferences takes while a Yazi mode column has the focus.
+- **Global shortcuts** shows the keys of **Show or Hide Plasma Opus** and of
+  the drop-down window, or that KDE's global shortcut service isn't running.
+  When **Show or Hide Plasma Opus** is on without a key, it says that KDE
+  didn't assign one, and it adds the limitation of a Wayland session that
+  isn't Plasma (see [Global shortcut status](#global-shortcut-status)).
+
+- Pressing <kbd>Shift</kbd> twice is a gesture rather than a shortcut, so
+  Configure Keyboard Shortcuts doesn't list it; the
+  [keyboard map](#keyboard-map) does while it is on. The search panel's own keys
+  (<kbd>Down</kbd> to reach the results, <kbd>Escape</kbd> to return) are
+  fixed.
+- The Yazi mode key presets are described in
+  [Yazi mode › Keyboard](yazi-mode.md#keyboard). Their keys apply only while
+  a Yazi mode column has the keyboard focus; the **Yazi Mode › Keyboard** tab
+  lists each window shortcut a preset takes. The Yazi mode actions themselves
+  are ordinary actions without default shortcuts, so they can be given
+  shortcuts in Configure Keyboard Shortcuts.
+- The global shortcuts are registered with KDE's global shortcut service
+  (KGlobalAccel), which System Settings › Shortcuts also edits.
+
+## Global shortcut status
+
+Both global shortcuts are optional. Plasma Opus registers them only through
+KDE's global shortcut service, KGlobalAccel, and never grabs keys itself.
+**Show or Hide Plasma Opus** is set on **Preferences › KDE Plasma ›
+Shortcuts** and the drop-down window's shortcut on **Preferences › KDE Plasma
+› KWin**. Each has a status line below its key:
+
+| Status                       | When                                         |
+| ---------------------------- | -------------------------------------------- |
+| Off                          | The shortcut is turned off                   |
+| The service isn't running    | KGlobalAccel isn't running and can't start   |
+| KDE didn't accept the key    | Another application has the chosen key       |
+| No key combination           | KDE left the shortcut without a key          |
+| Press the key                | The shortcut works with the key KDE assigned |
+| Wayland session isn't Plasma | Added when the desktop may not pass keys on  |
+
+- KDE assigns a key only when no other application uses it. After **Apply**
+  or **OK**, the key field shows the key KDE accepted, which is empty when it
+  refused the chosen one, and the status names the refused key.
+- On Wayland, only the compositor sees keys pressed in other windows. Plasma's
+  KWin passes them to KGlobalAccel; other desktops may not. Plasma Opus can't
+  tell whether they do, so in a Wayland session whose `XDG_CURRENT_DESKTOP`
+  doesn't include `KDE` the status says the shortcut works only if the
+  desktop supports it. On X11, KGlobalAccel grabs the keys itself.
 
 ## Import and export
 
@@ -876,6 +854,66 @@ A file that isn't a keymap this version of Plasma Opus reads is refused with
 the reason, and nothing changes. Importing never runs anything: a keymap file
 only names actions, keys and keyboard settings, and a saved command's
 shortcut still opens the command with its preview.
+
+## Where shortcuts apply
+
+Each shortcut applies in one context, and only shortcuts whose contexts
+overlap can conflict:
+
+| Context              | Shortcuts                                    | Overlaps                  |
+| -------------------- | -------------------------------------------- | ------------------------- |
+| Window               | Every action in Configure Keyboard Shortcuts | All but the image gallery |
+| File views and lists | Keys that a pane's view or a list keeps      | Window                    |
+| Vim-style navigation | The Vim-style keys, while they are on        | Window                    |
+| Folder tree          | Keys that the folder tree keeps              | Window                    |
+| Text fields          | Keys that a text field keeps                 | Window                    |
+| Image gallery        | The gallery's own keys, in its own window    | Image gallery             |
+| Global               | KDE's global shortcuts                       | Everything, in every app  |
+
+Window shortcuts work wherever the focus is in the window, but the focused
+widget keeps the keys it needs:
+
+- **Text fields** keep the keys used for typing and editing: letters, digits
+  and symbols with or without <kbd>Shift</kbd>, <kbd>Space</kbd>,
+  <kbd>Backspace</kbd>, <kbd>Delete</kbd>, <kbd>Insert</kbd>, the arrow keys,
+  <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>,
+  <kbd>Enter</kbd>, <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd>, and
+  <kbd>Ctrl</kbd> with <kbd>A</kbd>, <kbd>C</kbd>, <kbd>V</kbd>,
+  <kbd>X</kbd>, <kbd>Z</kbd>, <kbd>Y</kbd>, the arrows, <kbd>Home</kbd>,
+  <kbd>End</kbd>, <kbd>Backspace</kbd> or <kbd>Delete</kbd>. This covers the
+  location bar, the filter and search fields, inline rename editors, spin
+  boxes and editable combo boxes. So <kbd>Tab</kbd> moves the focus out of a
+  text field even when it switches panes elsewhere.
+- **File views, other lists and the folder tree** keep the arrow keys,
+  <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and
+  <kbd>Page Down</kbd>, alone or with <kbd>Shift</kbd>, to move and select.
+- **Other keys** still run window shortcuts there, such as
+  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> in a text field or
+  <kbd>F5</kbd> in a file view.
+- **Read-only text, combo boxes without a text field and the embedded
+  terminal** are left as they are; the terminal decides which keys it keeps.
+- **Dialogs and other windows**, including the image gallery, have their own
+  keys and don't run window shortcuts.
+
+The default shortcuts are chosen to fit: some, such as <kbd>Space</kbd> for
+**Open Gallery** or <kbd>Backspace</kbd> for **Up**, still run while a file
+view has the focus, and the **Conflicts** list doesn't report them. Only
+shortcuts you change are checked against the keys widgets keep.
+
+The image gallery's keys are fixed and apply only in its window:
+
+| Key                                      | Action                   |
+| ---------------------------------------- | ------------------------ |
+| <kbd>Left</kbd>, <kbd>Right</kbd>        | Previous or next image   |
+| <kbd>Home</kbd>, <kbd>End</kbd>          | First or last image      |
+| <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> | Zoom in, out or to fit   |
+| <kbd>Space</kbd>                         | Start or stop slideshow  |
+| <kbd>I</kbd>                             | Show or hide information |
+| <kbd>R</kbd>                             | Rotate right             |
+| <kbd>F</kbd>                             | Full screen              |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd>             | Copy image               |
+
+In right-to-left languages, <kbd>Left</kbd> and <kbd>Right</kbd> swap.
 
 ## Configuration reference
 

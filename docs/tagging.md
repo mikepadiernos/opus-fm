@@ -5,13 +5,14 @@
 [![Roadmap: M24 tagging settings](https://img.shields.io/badge/roadmap-M24%20tagging%20settings-8957e5?style=flat-square)](ROADMAP.md#m24-tagging-settings)
 [![Caveats: native tagging](https://img.shields.io/badge/caveats-native%20tagging-bf8700?style=flat-square)](CAVEATS.md#native-tagging)
 [![Caveats: tagging settings](https://img.shields.io/badge/caveats-tagging%20settings-bf8700?style=flat-square)](CAVEATS.md#tagging-settings)
-
 ![Milestones M23–M24](https://img.shields.io/badge/milestones-M23%E2%80%93M24-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
-This guide explains how to organize files with tag libraries (M23), how to
-configure them in **Preferences › Tagging** (M24), and documents the open
-library format for other tools.
+Tag libraries let you organize the files in a folder with tags, tag groups and
+text or date fields, then find and select them with search queries. This guide
+shows how to create a library and tag files (M23), how to configure tagging in
+**Preferences › Tagging** (M24), and documents the open library format for
+other tools.
 
 > [!IMPORTANT]
 > Libraries are opt-in and only describe your files. Plasma Opus never moves,
@@ -20,18 +21,23 @@ library format for other tools.
 
 ## Contents
 
-- [Overview](#overview)
-- [Getting started](#getting-started)
-- [Tagging files](#tagging-files)
-- [Managing tags](#managing-tags)
-- [Fields](#fields)
-- [Searching by tags and metadata](#searching-by-tags-and-metadata)
-- [Embedded metadata](#embedded-metadata)
-- [Managing libraries](#managing-libraries)
-- [Export, backup and restore](#export-backup-and-restore)
-- [Settings](#settings)
-- [Library format](#library-format)
-- [Privacy](#privacy)
+- **Start here**
+  - [Overview](#overview)
+  - [Getting started](#getting-started)
+- **Everyday use**
+  - [Tagging files](#tagging-files)
+  - [Managing tags](#managing-tags)
+  - [Fields](#fields)
+  - [Searching by tags and metadata](#searching-by-tags-and-metadata)
+  - [Embedded metadata](#embedded-metadata)
+  - [Managing libraries](#managing-libraries)
+  - [Export, backup and restore](#export-backup-and-restore)
+- **Settings and reference**
+  - [Settings](#settings)
+  - [Library format](#library-format)
+  - [Privacy](#privacy)
+- **More**
+  - [Known limitations](#known-limitations)
 
 ## Overview
 
@@ -42,6 +48,28 @@ per-file sidecars.
 
 The implementation is C++ in `src/core/`; see the
 [Rust evaluation](rust-prototype.md#m23-tagging-evaluation) for why.
+
+### At a glance
+
+Everything starts from the **Tags** menu. The menu items act on the library
+that contains the active folder or the selected items:
+
+| Tags menu item                  | What it does                                                        | See                                                                 |
+| ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Assign Tags…**                | Shows the tag panel with the keyboard focus in its search field     | [Tagging files](#tagging-files)                                     |
+| **Edit Fields…**                | Edits the text and date field values of the selected items          | [Editing field values](#editing-field-values)                       |
+| **Import Embedded Metadata…**   | Copies properties embedded in the selected files, after a preview   | [Importing into a library](#importing-into-a-library)               |
+| **Tag Panel**                   | Shows or hides the tag panel                                        | [Tagging files](#tagging-files)                                     |
+| **Manage Tags…**                | Edits the library's tags, tag groups and fields                     | [Managing tags](#managing-tags)                                     |
+| **Create Library from Folder…** | Makes the active folder a library and indexes it                    | [Creating and removing libraries](#creating-and-removing-libraries) |
+| **Refresh Library**             | Indexes the library folder again                                    | [Indexing](#indexing)                                               |
+| **Review Missing Entries…**     | Relinks or forgets entries whose files the last refresh didn't find | [Reviewing missing entries](#reviewing-missing-entries)             |
+| **Export Library Metadata…**    | Saves the library's tags, groups, fields and entries to a file      | [Exporting](#exporting)                                             |
+| **Restore Library Metadata…**   | Replaces the library's metadata from an export, after a preview     | [Restoring](#restoring)                                             |
+| **Remove Library…**             | Unregisters the library, keeping its document and files             | [Creating and removing libraries](#creating-and-removing-libraries) |
+
+**Assign Tags…**, **Edit Fields…** and **Import Embedded Metadata…** are also
+in the context menu of items in a library.
 
 ### Concepts
 
@@ -914,5 +942,28 @@ Where this data lives:
 | Backups made by restores     | The backup folder, by default `library-backups` in Plasma Opus's data folder. See [Backups](#backups).                                                      |
 | Exports                      | Only where you save them. A private document's `root` key never reaches exports.                                                                            |
 | Embedded metadata in files   | Unchanged unless you write it with **File › Edit Metadata…**, or with **Edit Embedded Metadata…** after allowing writes in the [Privacy tab](#privacy-tab). |
+
+## Known limitations
+
+The main limits to keep in mind:
+
+- Libraries are local folders only, and symbolic links aren't indexed or
+  followed; see
+  [Unsupported and read-only locations](#unsupported-and-read-only-locations).
+- Only moves and renames made in Plasma Opus keep their tags; changes made by
+  other programs show up as missing entries after the next refresh. See
+  [Moves and renames in Plasma Opus](#moves-and-renames-in-plasma-opus).
+- A private library document is keyed by the folder's path, so moving or
+  renaming the folder leaves it behind; see
+  [Where libraries are kept](#where-libraries-are-kept).
+
+Every limitation, with recommendations, is tracked in
+[Caveats: Native tagging](CAVEATS.md#native-tagging)
+([#714](https://github.com/mikepadiernos/plasma-opus/issues/714)) and
+[Caveats: Tagging settings](CAVEATS.md#tagging-settings)
+([#716](https://github.com/mikepadiernos/plasma-opus/issues/716)). The
+milestone plans are in the roadmap under
+[M23: Native tagging](ROADMAP.md#m23-native-tagging) and
+[M24: Tagging settings](ROADMAP.md#m24-tagging-settings).
 
 [TagStudio]: https://github.com/TagStudioDev/TagStudio
