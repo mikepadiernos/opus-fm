@@ -592,12 +592,15 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(m_view, &FolderView::listingFailed, this, &Pane::statusMessage);
     connect(m_view, &FolderView::dropRefused, this, &Pane::statusMessage);
     connect(m_view, &FolderView::listingFailed, this, [this] {
+        m_shownItem.clear();
+        m_shownItemFolder.clear();
         m_revealFolder.clear();
         m_revealItems.clear();
         m_revealTab = -1;
     });
     connect(m_view, &FolderView::listingReady, this, &Pane::restoreHistoryViewState);
     connect(m_view, &FolderView::listingReady, this, &Pane::finishReveal);
+    connect(m_view, &FolderView::listingReady, this, &Pane::selectShownItem);
     connect(m_view, &FolderView::historyExpansionFinished, this, [this] {
         m_historyExpansionPending = false;
         restoreHistoryViewState();
@@ -1252,16 +1255,27 @@ void Pane::goUp()
 void Pane::showFolderItem(const QUrl &folder, const QUrl &item)
 {
     m_tabs->setCurrentUrl(folder);
-    connect(
-        m_view,
-        &FolderView::loadingChanged,
-        this,
-        [this, item](bool loading) {
-            if (!loading) {
-                m_view->selectUrls({item});
-            }
-        },
-        Qt::SingleShotConnection);
+    // Wait for this folder's own listing: an earlier listing can still finish
+    // after the switch, before the folder's items are in the model.
+    m_shownItemFolder = m_view->url();
+    m_shownItem = item;
+    if (!m_view->isLoading()) {
+        selectShownItem();
+    }
+}
+
+void Pane::selectShownItem()
+{
+    if (m_shownItem.isEmpty()) {
+        return;
+    }
+    const QUrl item = m_shownItem;
+    const bool sameFolder = m_view->url() == m_shownItemFolder;
+    m_shownItem.clear();
+    m_shownItemFolder.clear();
+    if (sameFolder) {
+        m_view->selectUrls({item});
+    }
 }
 
 void Pane::setYaziMode(bool enabled)
