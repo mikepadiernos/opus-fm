@@ -1,13 +1,18 @@
 # Max File Manager UI inventory
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Behaviour references](https://img.shields.io/badge/behaviour-references-3daee9?style=flat-square)](../README.md#behaviour-references)
 [![Backend inventory](https://img.shields.io/badge/parity-backend-3daee9?style=flat-square)](backend.md)
 [![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](../ROADMAP.md)
 [![Upstream](https://img.shields.io/badge/upstream-Max%20File%20Manager-6e7781?style=flat-square&logo=github)](https://github.com/majidasgari/max-file-manager)
+![Upstream reference](https://img.shields.io/badge/Upstream%20reference-6e7781?style=flat-square)
 
 An inventory of the user interface of a reviewed Max File Manager checkout,
 used as a behaviour reference. Source: `max-file-manager/src/renderer/src/`
 (Electron + React).
+
+**Behaviour references:** **1. UI inventory** →
+[2. Backend inventory](backend.md)
 
 > [!IMPORTANT]
 > This page describes upstream Max File Manager, not Plasma Opus. This reviewed
@@ -485,5 +490,16 @@ Defaults are in parentheses; alternative values are separated by slashes.
 
 Fully custom CSS theme (dark default, 10 colour themes), custom title bar,
 Vazirmatn font, bundled Pure icon theme (GPL-3.0), line-SVG UI glyphs, per-kind
-colours, status-bar toast instead of popups. The Qt rewrite replaces all of this
-with the Plasma style, colour scheme, fonts, icon theme and KWin decorations.
+colours, status-bar toast instead of popups.
+
+> [!NOTE]
+> **Plasma Opus differs here:** by default it follows Plasma's widget style,
+> colour scheme, fonts, icon theme and KWin window decorations. Its app-local
+> colour schemes and theme profiles ([M17](../ROADMAP.md#m17-themes)) are
+> opt-in; the colour scheme setting defaults to **Follow Plasma colour
+> scheme**.
+
+---
+
+[Behaviour references](../README.md#behaviour-references) · Next:
+[Backend inventory](backend.md) →

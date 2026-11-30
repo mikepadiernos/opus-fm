@@ -48,14 +48,14 @@ rules for doing so.
 Several features that are often associated with Qt Quick are already
 implemented with Widgets and KDE Frameworks:
 
-| Feature                     | Implementation                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------- |
-| M17 background blur         | KWin's blur effect through `KWindowEffects` in `src/app/windoweffects.cpp`      |
-| M17 card view               | Card view mode in `src/app/folderview.cpp`                                      |
-| Startup presentation motion | `QPropertyAnimation` in `src/app/startuppresentation.cpp`                       |
-| Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`    |
-| Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp` |
-| M32.03 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17) |
+| Feature                     | Implementation                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| M17 background blur         | KWin's blur effect through `KWindowEffects` in `src/app/windoweffects.cpp`                                                                    |
+| M17 card view               | Card view mode in `src/app/folderview.cpp`                                                                                                    |
+| Startup presentation motion | `QVariantAnimation` in `src/app/startuppresentation.cpp`                                                                                      |
+| Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`                                                                  |
+| Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp`                                                               |
+| M32.03 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](refinements/03-interaction.md) |
 
 Window blur comes from KWin, not from the toolkit, so Qt Quick would not
 improve it.

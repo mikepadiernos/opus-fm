@@ -193,7 +193,11 @@ KWinScript::Status KWinIntegration::status() const
 
 QString KWinIntegration::statusText() const
 {
-    const KWinScript::State current = state();
+    return statusText(state());
+}
+
+QString KWinIntegration::statusText(const KWinScript::State &current)
+{
     switch (KWinScript::status(current)) {
     case KWinScript::Status::KWinUnavailable:
         return i18nc("@info", "KWin is not running, so window management is unavailable. File management is not affected.");

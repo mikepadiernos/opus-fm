@@ -165,7 +165,7 @@ QList<KeyboardMap::Entry> KeyboardMapDialog::keymapEntries(const YaziMode::Keyma
             return e.name == id;
         });
         if (entry == found.end()) {
-            found.append({id, YaziMode::commandText(binding.command), {}, {}, {}, context});
+            found.append(KeyboardMap::Entry{id, YaziMode::commandText(binding.command), {}, {}, {}, context});
             entry = std::prev(found.end());
         }
         const YaziMode::KeySequence &keys = binding.keys;

@@ -6,8 +6,8 @@
 [![Caveats](https://img.shields.io/badge/caveats-branding-bf8700?style=flat-square)](CAVEATS.md#branding)
 [![Release notes template](https://img.shields.io/badge/release-template-6e7781?style=flat-square)](releases/TEMPLATE.md)
 
-Plasma Opus has its own name, logo and application icon. File, device, place and
-action icons always come from the active desktop icon theme; only the
+Plasma Opus has its own name, logo and application icon. File, device, place
+and action icons always come from the active desktop icon theme; only the
 application's own identity is drawn here.
 
 ## Contents
@@ -29,40 +29,42 @@ application's own identity is drawn here.
 | Executable    | `opus-file-manager`                                           |
 | D-Bus service | `org.kde.opus-file-manager`                                   |
 
-The name and summary are defined once in `src/core/appidentity.cpp` and are
-translated through the application catalogue, which also translates the
-desktop entry and AppStream metadata; see the
-[translation guide](../po/README.md).
+`src/core/appidentity.cpp` defines the name, summary, desktop file name and
+D-Bus service once. The name and summary are translated through the
+application catalogue, which also translates the desktop entry (generated
+from `src/app/org.kde.opusfilemanager.desktop.in`) and the AppStream
+metadata; see the [translation guide](../po/README.md).
 
 ## Mark
 
 The mark is a folder carrying a golden spiral of nested circles: many
 documents, one composed whole. The folder takes the desktop accent colour
-through the `ColorScheme-Accent` class, so it follows the Plasma accent when the
-icon theme supports colour schemes and falls back to Breeze blue (`#3daee9`)
-elsewhere. The spiral is always white.
+through the `ColorScheme-Accent` class, so it follows the Plasma accent when
+the icon theme supports colour schemes and falls back to Breeze blue
+(`#3daee9`) elsewhere. The spiral is always white.
 
 ## Assets
 
-| Asset                      | File                                                            | Use                                                       |
-| -------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- |
-| Application icon           | `src/app/org.kde.opusfilemanager.svg`                           | Scalable, 48 px and larger; built-in fallback icon        |
-| Small application icons    | `src/app/icons/{16x16,22x22,32x32}/org.kde.opusfilemanager.svg` | Pixel-aligned artwork for small sizes                     |
-| Symbolic icon              | `src/app/icons/symbolic/org.kde.opusfilemanager-symbolic.svg`   | Monochrome, follows the text colour                       |
-| Logo for light backgrounds | `src/app/branding/plasma-opus-logo.svg`                         | Documentation, release materials and startup presentation |
-| Logo for dark backgrounds  | `src/app/branding/plasma-opus-logo-dark.svg`                    | Documentation and release materials                       |
+| Asset                      | File                                                            | Installed to                       | Use                                                       |
+| -------------------------- | --------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------- |
+| Application icon           | `src/app/org.kde.opusfilemanager.svg`                           | `hicolor/scalable/apps`            | Scalable, 48 px and larger; built-in fallback icon        |
+| Small application icons    | `src/app/icons/{16x16,22x22,32x32}/org.kde.opusfilemanager.svg` | `hicolor/{16x16,22x22,32x32}/apps` | Pixel-aligned artwork for small sizes                     |
+| Symbolic icon              | `src/app/icons/symbolic/org.kde.opusfilemanager-symbolic.svg`   | `hicolor/symbolic/apps`            | Monochrome, follows the text colour                       |
+| Logo for light backgrounds | `src/app/branding/plasma-opus-logo.svg`                         | Not installed; compiled in         | Documentation, release materials and startup presentation |
+| Logo for dark backgrounds  | `src/app/branding/plasma-opus-logo-dark.svg`                    | Not installed                      | Documentation and release materials                       |
 
-The icons install to the `hicolor` theme so that any icon theme can override
-them. The scalable icon is also compiled into the application
-(`src/app/applicationicon.qrc`), which uses it when the icon theme provides
-none. The small sizes simplify the spiral to rings that stay legible on the
-pixel grid; the symbolic icon cuts the ring out of a monochrome folder and uses
-`ColorScheme-Text`, so it follows light and dark palettes.
+`src/app/CMakeLists.txt` installs the icons into the `hicolor` theme under
+the icon directory, so any icon theme can override them. The scalable icon is
+also compiled into the application (`src/app/applicationicon.qrc`), which
+uses it when the icon theme provides none. The small sizes simplify the
+spiral to rings that stay legible on the pixel grid, because a scaled-down
+scalable icon would blur. The symbolic icon cuts the ring out of a monochrome
+folder and uses `ColorScheme-Text`, so it follows light and dark palettes.
 
 The logos combine the mark with a wordmark: "Plasma" in the text colour
 (`#232629` on light backgrounds, `#fcfcfc` on dark ones) and "Opus" in the
-accent colour. Use the variant that matches the background. On the web, pick it
-with `prefers-color-scheme`:
+accent colour. Use the variant that matches the background. On the web, pick
+it with `prefers-color-scheme` (paths relative to the repository root):
 
 ```html
 <picture>
@@ -83,8 +85,9 @@ The startup presentation embeds the light-background logo
 (`src/app/branding.qrc`) and replaces its `ColorScheme-Text` and
 `ColorScheme-Accent` colours at runtime to suit the card.
 
-Keep clear space of at least the folder tab's height around the logo, and do not
-recolour, stretch or re-typeset the wordmark.
+> [!IMPORTANT]
+> Keep clear space of at least the folder tab's height around the logo, and
+> do not recolour, stretch or re-typeset the wordmark.
 
 ## Presentation
 
@@ -92,19 +95,20 @@ recolour, stretch or re-typeset the wordmark.
   version and summary from the shared identity.
 - **Startup presentation:** an optional card with the logo, version and
   summary appears over the window for two seconds at startup. It is off by
-  default. It never delays or blocks use: the window opens and accepts input
+  default and never delays or blocks use: the window opens and accepts input
   as usual, clicks pass through the card, it never takes focus, and any key,
   click, scroll or touch dismisses it. It fades out only when animations are
-  enabled, and in high contrast it uses the colour scheme's own colours with a
-  solid border. The logo can follow the colour scheme or use dark text on a
-  light card or light text on a dark card; the folder and "Opus" follow the
-  accent colour.
+  enabled. In high contrast it uses the colour scheme's own colours with a
+  solid border. The folder and "Opus" always follow the accent colour.
 
-  Turn it on and choose the logo in **Preferences › Branding › Presentation**,
-  which previews the card for the current colour scheme. These options are
-  stored in the `[Branding]` group of `~/.config/opus-file-managerrc`
-  (`StartupPresentation` and `LogoVariant`), separately from theme settings,
-  and don't change the application name, icon or About dialog.
+  Turn it on with **Show a brief presentation of the logo and version at
+  startup** in **Preferences › Branding › Presentation**, and choose the
+  **Logo**: **Match the colour scheme**, **Dark text on a light card** or
+  **Light text on a dark card**. The page previews the card for the current
+  colour scheme. These options are stored in the `[Branding]` group of
+  `~/.config/opus-file-managerrc` (`StartupPresentation` and `LogoVariant`),
+  separately from theme settings, and don't change the application name,
+  icon or About dialog.
 
 - **Release materials:** release notes start from the
   [release notes template](releases/TEMPLATE.md), which uses the logo variant

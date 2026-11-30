@@ -236,6 +236,10 @@ private:
     void setupView(QAbstractItemView *view);
     /// Lists m_folder, or everything below it in flat mode.
     void openListing();
+    /// Lists the folder again if KIO reported it deleted but it still exists.
+    void relistIfFolderStillExists(const KFileItemList &deletedItems);
+    /// Lists the folder again if it shows an item more than once.
+    void relistIfItemsDuplicated();
     void onActivated(const QModelIndex &index);
     void onContextMenu(const QPoint &pos);
     void showColumnMenu(const QPoint &pos);
@@ -298,6 +302,8 @@ private:
     /// The preview plugins set by the settings, before folder thumbnails are removed near locked folders.
     std::optional<QStringList> m_previewPlugins;
     bool m_gateBlocked = false;
+    /// A check started by relistIfFolderStillExists() is running.
+    bool m_checkingDeletedFolder = false;
     KFileItemDelegate *m_iconDelegate = nullptr;
     ViewMode m_viewMode = ViewMode::Details;
     int m_detailsIconSize = 0;

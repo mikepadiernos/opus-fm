@@ -122,6 +122,16 @@ public:
     using QGroupBox::QGroupBox;
     std::function<void()> refresh;
 
+    /// Refreshes now if the group is on screen; otherwise showEvent() does when
+    /// it is. Groups whose status is slow to read use this, so building and
+    /// loading the dialog doesn't read it for pages that aren't shown (#752).
+    void refreshIfShown()
+    {
+        if (refresh && isVisible()) {
+            refresh();
+        }
+    }
+
 protected:
     void showEvent(QShowEvent *event) override
     {
@@ -1178,7 +1188,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         }
         const KWinScript::State state = kwin->state();
         const KWinScript::Status current = KWinScript::status(state);
-        status->setText(kwin->statusText());
+        status->setText(KWinIntegration::statusText(state));
         const bool available = current != KWinScript::Status::KWinUnavailable && current != KWinScript::Status::ScriptingUnavailable;
         const bool installed = state.installedVersion >= 0;
         install->setVisible(!installed || state.installedVersion < state.bundledVersion);
@@ -1194,8 +1204,8 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         remove->setEnabled(installed);
         refresh->setEnabled(true);
     };
+    // Reading the state asks KWin over D-Bus, so it waits until the group is shown.
     script->refresh = update;
-    update();
 
     const auto reloadDesktops = [this, kwin] {
         QList<std::pair<QString, QString>> desktops;
@@ -1214,7 +1224,9 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     // The message to show once an install, update or removal succeeds.
     auto succeeded = std::make_shared<QString>();
     if (kwin) {
-        connect(kwin, &KWinIntegration::stateChanged, page, update);
+        connect(kwin, &KWinIntegration::stateChanged, script, [script] {
+            script->refreshIfShown();
+        });
         connect(kwin, &KWinIntegration::desktopsChanged, page, reloadDesktops);
         connect(kwin, &KWinIntegration::operationFinished, page, [message, succeeded](const QString &error) {
             if (!error.isEmpty()) {
@@ -2040,9 +2052,11 @@ QGroupBox *SettingsDialog::createOfficePreviewGroup()
         }
         status->setText(lines.join(QLatin1Char('\n')));
     };
+    // Looking up viewer parts scans the installed plugins, so it waits until the group is shown.
     group->refresh = refresh;
-    connect(enabled, &QCheckBox::toggled, group, refresh);
-    refresh();
+    connect(enabled, &QCheckBox::toggled, group, [group] {
+        group->refreshIfShown();
+    });
     connect(associations, &QPushButton::clicked, message, [message] {
         openSettingsModule(QStringLiteral("kcm_filetypes"), i18nc("@info", "KDE's File Associations settings are not installed."), message);
     });
@@ -2194,11 +2208,13 @@ QGroupBox *SettingsDialog::createEbookPreviewGroup()
         }
         status->setText(lines.join(QLatin1Char('\n')));
     };
+    // Looking up viewer parts scans the installed plugins, so it waits until the group is shown.
     group->refresh = refresh;
     for (QCheckBox *check : {ebooks, comics, help}) {
-        connect(check, &QCheckBox::toggled, group, refresh);
+        connect(check, &QCheckBox::toggled, group, [group] {
+            group->refreshIfShown();
+        });
     }
-    refresh();
     connect(associations, &QPushButton::clicked, message, [message] {
         openSettingsModule(QStringLiteral("kcm_filetypes"), i18nc("@info", "KDE's File Associations settings are not installed."), message);
     });

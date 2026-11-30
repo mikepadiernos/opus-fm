@@ -80,6 +80,8 @@ public:
     KWinScript::Status status() const;
     /// A sentence describing status() for the user.
     QString statusText() const;
+    /// A sentence describing @p state for the user, without reading the state again.
+    static QString statusText(const KWinScript::State &state);
     /// The version bundled with this build.
     static int bundledVersion();
     /// Writes the bundled package to @p directory and returns its path, or an empty string.

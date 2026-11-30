@@ -201,7 +201,7 @@ QList<ShortcutHints::Page> ShortcutHints::pages(const QList<Hint> &hints, int ro
             heading = needsHeading();
         }
         if (heading) {
-            column.append({hint.group, {}});
+            column.append(Row{hint.group, {}});
         }
         column.append({QString(), hint});
         group = hint.group;

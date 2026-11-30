@@ -542,7 +542,7 @@ QWidget *SettingsDialog::createKeyboardVimPage()
             return candidate.first == binding.command;
         });
         if (row == rows.end()) {
-            rows.append({binding.command, {}});
+            rows.append(std::pair{binding.command, QStringList()});
             row = rows.end() - 1;
         }
         row->second.append(YaziMode::sequenceText(binding.keys));

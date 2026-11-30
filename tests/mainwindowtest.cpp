@@ -66,6 +66,7 @@
 #include <KActionCollection>
 #include <KConfigGroup>
 #include <KDirModel>
+#include <KDirWatch>
 #include <KEditToolBar>
 #include <KFileItemDelegate>
 #include <KFilePlacesModel>
@@ -5072,6 +5073,42 @@ private Q_SLOTS:
         QTRY_COMPARE(pane->url(), QUrl::fromLocalFile(QStringLiteral("/tmp/__path")));
     }
 
+    void keepsAbbreviatedBreadcrumbsTogether()
+    {
+        MainWindow window;
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        pane->setUrl(QUrl::fromLocalFile(QStringLiteral("/tmp/__path/current")));
+
+        auto *bar = pane->findChild<QWidget *>(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+        QVERIFY(bar);
+        QList<QWidget *> items;
+        for (int i = 0; i < bar->layout()->count(); ++i) {
+            if (QWidget *widget = bar->layout()->itemAt(i)->widget()) {
+                items.append(widget);
+            }
+        }
+        QVERIFY(items.size() >= 5);
+        // Widgets added to a visible layout are shown by a queued call.
+        QTRY_VERIFY(std::all_of(items.cbegin(), items.cend(), [](const QWidget *widget) {
+            return widget->isVisible();
+        }));
+        bar->layout()->activate();
+        // Segments and separators keep their natural width and stay adjacent,
+        // leaving the spare space after the last segment (#756).
+        for (int i = 0; i < items.size(); ++i) {
+            QCOMPARE(items.at(i)->width(), items.at(i)->sizeHint().width());
+            if (i > 0) {
+                QCOMPARE(items.at(i)->x(), items.at(i - 1)->geometry().right() + 1);
+            }
+        }
+        QCOMPARE(items.constFirst()->x(), bar->layout()->contentsMargins().left());
+    }
+
     void appliesConfiguredPaneLocationBars()
     {
         const auto reset = qScopeGuard([] {
@@ -6071,6 +6108,37 @@ private Q_SLOTS:
         QTRY_COMPARE(dialog->findChild<QLabel *>(QStringLiteral("checksumStatus"))->text(), QStringLiteral("Verification finished: 1 file failed."));
     }
 
+    void relistsFolderReportedDeletedWhileItExists()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile first(dir.filePath(QStringLiteral("first.txt")));
+        QVERIFY(first.open(QIODevice::WriteOnly));
+        first.close();
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(dir.path())});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 1);
+
+        // KIO can report the shown folder deleted while it still exists, such
+        // as when an update of its parent misses it (#696). The view lists it
+        // again and keeps following changes.
+        KDirWatch::self()->setDeleted(dir.path());
+        QTRY_COMPARE(view->itemCount(), 1);
+        QFile second(dir.filePath(QStringLiteral("second.txt")));
+        QVERIFY(second.open(QIODevice::WriteOnly));
+        second.close();
+        QTRY_COMPARE(view->itemCount(), 2);
+
+        // A folder that is really gone is not listed again.
+        QVERIFY(dir.remove());
+        KDirWatch::self()->setDeleted(dir.path());
+        QTRY_COMPARE(view->itemCount(), 0);
+        QTest::qWait(200);
+        QCOMPARE(view->itemCount(), 0);
+    }
+
     void opensDuplicateFinderForLocalFolder()
     {
         QTemporaryDir dir;
@@ -6745,6 +6813,23 @@ private:
     QUrl m_c;
 };
 
-QTEST_MAIN(MainWindowTest)
+int main(int argc, char **argv)
+{
+    // Test mode keeps configuration and state in ~/.qttest, which would carry
+    // dock and window state from one run into the next. Use a fresh home.
+    QTemporaryDir home;
+    if (!home.isValid()) {
+        return 1;
+    }
+    qputenv("HOME", home.path().toLocal8Bit());
+    qputenv("XDG_CONFIG_HOME", home.filePath(QStringLiteral("config")).toLocal8Bit());
+    qputenv("XDG_DATA_HOME", home.filePath(QStringLiteral("data")).toLocal8Bit());
+    qputenv("XDG_CACHE_HOME", home.filePath(QStringLiteral("cache")).toLocal8Bit());
+    qputenv("XDG_STATE_HOME", home.filePath(QStringLiteral("state")).toLocal8Bit());
+    QApplication app(argc, argv);
+    app.setAttribute(Qt::AA_Use96Dpi, true);
+    MainWindowTest test;
+    return QTest::qExec(&test, argc, argv);
+}
 
 #include "mainwindowtest.moc"

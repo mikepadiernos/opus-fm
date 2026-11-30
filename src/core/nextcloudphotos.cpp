@@ -403,7 +403,7 @@ QList<Nextcloud::PhotoGroup> Nextcloud::arrangePhotos(QList<Photo> photos, Photo
     QList<PhotoGroup> groups;
     if (grouping == PhotoGrouping::None) {
         if (!photos.isEmpty()) {
-            groups.append({QString(), QString(), photos});
+            groups.append(PhotoGroup{QString(), QString(), photos});
         }
         return groups;
     }
@@ -428,7 +428,7 @@ QList<Nextcloud::PhotoGroup> Nextcloud::arrangePhotos(QList<Photo> photos, Photo
         }
         if (!index.contains(key)) {
             index.insert(key, groups.size());
-            groups.append({key, title, {}});
+            groups.append(PhotoGroup{key, title, {}});
         }
         groups[index.value(key)].photos.append(photo);
     }

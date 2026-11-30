@@ -45,8 +45,11 @@ See `CMakeLists.txt` for the required components and
 reproduce builds. Baloo development files optionally enable indexed search,
 and libmpv with Qt OpenGL Widgets optionally enables embedded mpv playback.
 Run `./install.sh --deps` to print the build and optional feature packages;
-it does not install them. For runtime dependencies such as Konsole and
-ExifTool, see [Optional integrations](../README.md#optional-integrations).
+it does not install them. `./install.sh --check` configures a release build
+without compiling and reports the toolchain and the optional features it will
+include; when configuring fails, it names the packages to install. For
+runtime dependencies such as Konsole and ExifTool, see
+[Optional integrations](../README.md#optional-integrations).
 
 ## Build and test
 
@@ -175,6 +178,14 @@ packages:
   operational docs into indexed subdocuments when needed for maintainability.
 - **Edge-case traceability:** keep links between edge-case scenarios, caveats
   and verification status explicit so coverage gaps are visible and actionable.
+- **Brace-initialized appends:** name the element type, as in
+  `list.append(Type{a, {}})`. Some compilers find an untyped brace list with
+  empty or nested braces ambiguous between `QList::append` overloads
+  ([#785](https://github.com/mikepadiernos/plasma-opus/issues/785)).
+- **Installer:** keep `install.sh` in step with `CMakeLists.txt`. When adding
+  a required or optional package, add it to the installer's per-distribution
+  package lists and cover the change in `tests/installtest.sh`, which reads
+  the Qt and KDE Frameworks minimums from `CMakeLists.txt`.
 
 ## Project workflow
 

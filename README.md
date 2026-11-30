@@ -127,10 +127,12 @@ preview. Both behaviours can be changed in Preferences.
   links and shares with confirmation, and find the desktop client's folders
   with their sync status under **Go › Nextcloud**, configured under
   **Preferences › Remote and Cloud › Nextcloud**.
-- **Remote and secure access:** named SSH, SFTP, WebDAV, SMB and FTP
-  connections, rclone and KDE Online Accounts, temporary LAN sharing,
-  administrator mode, Plasma Vault, file encryption and password-gated
-  folders.
+- **Remote and cloud:** named SSH, SFTP, WebDAV, SMB and FTP connections,
+  rclone and KDE Online Accounts, remote drives mounted as local folders
+  through KIO FUSE, sshfs, davfs2 or CIFS, two-way cloud sync pairs and
+  temporary LAN sharing.
+- **Security:** administrator mode, Plasma Vault, GnuPG and AES Crypt file
+  encryption, and password-gated folders.
 
 ### Personalize
 
@@ -149,32 +151,21 @@ preview. Both behaviours can be changed in Preferences.
   and regional format overrides; see the [translation guide](po/README.md).
 - **Keyboard**
   [![M31](https://img.shields.io/badge/M31-8957e5?style=flat-square)](docs/ROADMAP.md#m31-keyboard-shortcut-settings):
-  change any action's [shortcuts](docs/keyboard.md), including key sequences,
-  in KDE's shortcut editor. **Preferences › Keyboard** lists the changed and
-  conflicting shortcuts, resets them to the defaults and shows the search,
-  Yazi mode and global keys. Text fields and lists keep their typing and
-  navigation keys. Shortcuts are stored in the configuration file and shared
-  by every window, and the global shortcuts' status says when KDE refused a
-  key or the session can't pass keys on. Saved commands can have shortcuts,
-  and an action can have more than one alternate. **Help › Keyboard Map…**
-  finds any action by name or by pressing its keys and exports a printable
-  reference. Actions move the focus between panes, tabs and panels and change
-  the selection or filter, with optional extra keys that never take a key
-  already in use. Shortcuts export to a keymap file, and importing one shows
-  the changes and conflicts before applying them. **Help › Command Palette…**
-  finds menu, toolbar and saved command actions by name and runs them in the
-  active pane, with recently used actions first. Optional Vim-style keys, such
-  as `j`, `k`, `gg` and counts, move through the file views outside Yazi mode
-  without taking keys from typing. Each pane then shows its mode, NORMAL,
-  FILTER or INSERT; `/` or `i` filters, and Escape returns to the items.
-  While a key sequence waits for its next key, a which-key style popup lists
-  what can follow it, grouped with what each key does, without taking the
-  focus. The **Hints** tab in **Preferences › Keyboard** turns the popup on or
-  off and sets its delay and how long an unfinished sequence waits, and
-  **Help › Shortcut Hints** shows the keys for the focused part of the window
-  on demand. **Go › Keyboard Hints** labels the visible files, location
-  segments, tabs and places with short home-row keys, and typing a label
-  selects, opens or switches to it.
+  change any action's [shortcuts](docs/keyboard.md), including key sequences
+  and alternates, in KDE's shortcut editor; **Preferences › Keyboard** lists
+  changed and conflicting shortcuts and resets them. Shortcuts are shared by
+  every window, and text fields keep their typing keys.
+  - **Find and run:** **Help › Keyboard Map…** finds an action by name or by
+    its keys and exports a printable reference; **Help › Command Palette…**
+    runs menu, toolbar and saved command actions by name.
+  - **Navigate:** optional Vim-style keys (`j`, `k`, `gg`, counts) with a
+    NORMAL, FILTER or INSERT mode per pane, and **Go › Keyboard Hints**,
+    which labels visible files, segments, tabs and places with home-row keys.
+  - **Learn:** a which-key style popup lists what can follow an unfinished
+    sequence, and **Help › Shortcut Hints** shows the keys for the focused
+    part of the window.
+  - **Share:** export shortcuts to a keymap file, and preview changes and
+    conflicts before importing one.
 
 ## Screenshots
 
@@ -211,7 +202,10 @@ decorations, blur and the Plasma theme are absent. See the
 
 Plasma Opus runs on Linux with KDE Plasma. Building it needs a C++20 compiler,
 CMake 3.25+, Ninja, Qt 6.8+ and KDE Frameworks 6.20+. Run `./install.sh --deps`
-to print the build and optional feature packages; it does not install them.
+to print the build and optional feature packages for your distribution; it
+does not install them. Run `./install.sh --check` to configure without
+building: it reports the toolchain and which optional features the build will
+include, and names the packages to install when something is missing.
 
 > [!TIP]
 > To build for development, run the tests, use the headless dev container on
@@ -229,27 +223,48 @@ Plasma Opus is already running, the arguments open in the existing window.
 ### Install
 
 Run `./install.sh` to build a release and install it for the current user
-under `~/.local`; use `./install.sh --help` for other options, such as
-`--system` and `--prefix`. `./install.sh --default` also makes Plasma Opus the
-default folder handler and lets it answer **Show in folder** requests from other
-applications through `org.freedesktop.FileManager1`. Installing also adds the
-Plasma Opus KRunner plugin and its `opus-file-manager-krunner` helper, which
-offer saved workspaces and Favorites in KRunner and Plasma Search, and the
-`opus-file-manager-mcp` server, which lets MCP clients such as AI assistants
-read files in your home folder by default; see
-[KDE Plasma integration](docs/integrations/kde-plasma.md).
-`./install.sh --file-chooser` also lets Plasma Opus answer the Open and Save
-dialogs that Flatpak, Snap and other portal-enabled applications request
-through the XDG file chooser portal, keeping KDE's chooser as the fallback;
-run `opus-file-manager --install-portal` or `--uninstall-portal` to switch it
-on or off for an existing install.
+under `~/.local`; `./install.sh --help` lists every option, such as
+`--system` and `--prefix`. Besides the application, an install adds:
+
+- the KRunner plugin and its `opus-file-manager-krunner` helper, which offer
+  saved workspaces and Favorites in KRunner and Plasma Search;
+- the `opus-file-manager-mcp` server, which lets MCP clients such as AI
+  assistants read files in your home folder by default.
+
+Two opt-in flags change desktop defaults; see
+[KDE Plasma integration](docs/integrations/kde-plasma.md):
+
+- `--default` makes Plasma Opus the default folder handler and lets it answer
+  **Show in folder** requests through `org.freedesktop.FileManager1`.
+- `--file-chooser` lets Plasma Opus answer the Open and Save dialogs that
+  Flatpak, Snap and other portal-enabled applications request through the XDG
+  file chooser portal, keeping KDE's chooser as the fallback. Run
+  `opus-file-manager --install-portal` or `--uninstall-portal` to switch it on
+  or off for an existing install.
 
 The installer uses `build-plasma` with tests disabled; set `OPUSFM_BUILD_DIR`
-to choose another build tree. `./install.sh --uninstall` restores the previous
-file chooser, then removes the files
-installed from that build tree, so uninstall using the same build tree. If
-Plasma Opus is the folder handler, it hands folders back to Dolphin when Dolphin
-is installed.
+to choose another build tree, or pass `--clean` to rebuild it from scratch,
+for example after changing the compiler. It runs one compile job per CPU core,
+capped by available memory, and retries with one job if the compiler runs out
+of memory; use `--jobs N` to choose. Logs are saved in
+`build-plasma/install-logs/`. When the build fails, the installer prints the
+first errors, the compiler, CMake, Qt and KDE Frameworks versions, and the log
+path to include in a bug report.
+
+| Need to…                        | Run                                   |
+| ------------------------------- | ------------------------------------- |
+| Check dependencies only         | `./install.sh --check`                |
+| Rebuild from a fresh build tree | `./install.sh --clean`                |
+| Use another compiler            | `./install.sh -DCMAKE_CXX_COMPILER=…` |
+| Install system-wide             | `./install.sh --system`               |
+| Remove Plasma Opus              | `./install.sh --uninstall`            |
+
+`./install.sh --uninstall` uses the prefix of the last install from the same
+build tree, so run it with the same `OPUSFM_BUILD_DIR`. It restores the
+previous file chooser, removes the installed files, and removes the D-Bus
+activation file, KWin script and autostart entries Plasma Opus added; settings
+and session state are kept. If Plasma Opus is the folder handler, it hands
+folders back to Dolphin when Dolphin is installed.
 
 The app icon, desktop entry and AppStream metadata are installed with the
 application; file and action icons follow the active desktop theme. See
@@ -324,18 +339,22 @@ for possible scenarios that are not confirmed bugs.
 
 ## Documentation
 
-| Area     | Guide                                                              | What it covers                                             |
-| -------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Index    | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references    |
-| Features | [Native tagging](docs/tagging.md)                                  | Library format, tags, fields, search, backups and settings |
-| Features | [Yazi mode](docs/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings   |
-| Features | [Translations](po/README.md)                                       | Catalogues, languages and regional formats                 |
-| Features | [Branding](docs/BRANDING.md)                                       | Name, logo, icons and startup presentation                 |
-| Features | [Screenshots](docs/screenshots/README.md)                          | Captured views and how they were made                      |
-| Planning | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features        |
-| Planning | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                        |
-| Planning | [Pending tasks](docs/TODO.md)                                      | Blocked work and handoffs                                  |
-| Tracking | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                  |
-| Tracking | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                               |
-| Tracking | [Edge cases](docs/EDGE.md)                                         | Possible scenarios worth testing                           |
-| Develop  | [Development guide](docs/development.md)                           | Building, testing, dev container and project workflow      |
+| Area      | Guide                                                              | What it covers                                                |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Index     | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references       |
+| Features  | [Native tagging](docs/tagging.md)                                  | Library format, tags, fields, search, backups and settings    |
+| Features  | [Yazi mode](docs/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings      |
+| Features  | [Keyboard](docs/keyboard.md)                                       | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
+| Features  | [Translations](po/README.md)                                       | Catalogues, languages and regional formats                    |
+| Features  | [Branding](docs/BRANDING.md)                                       | Name, logo, icons and startup presentation                    |
+| Features  | [Screenshots](docs/screenshots/README.md)                          | Captured views and how they were made                         |
+| Integrate | [KDE Plasma](docs/integrations/kde-plasma.md)                      | Desktop services, applications, remote drives and security    |
+| Integrate | [Nextcloud](docs/integrations/nextcloud.md)                        | Accounts, previews, Photos, shares and desktop client folders |
+| Integrate | [Plasma Impresario](docs/integrations/plasma-impresario.md)        | Shared conventions and handoffs with the companion app        |
+| Planning  | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features           |
+| Planning  | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                           |
+| Planning  | [Pending tasks](docs/TODO.md)                                      | Blocked work and handoffs                                     |
+| Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
+| Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |
+| Tracking  | [Edge cases](docs/EDGE.md)                                         | Possible scenarios worth testing                              |
+| Develop   | [Development guide](docs/development.md)                           | Building, testing, dev container and project workflow         |

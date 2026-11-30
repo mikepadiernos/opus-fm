@@ -7,9 +7,10 @@
 
 This inventory lists candidate test scenarios from a targeted review of
 implemented workflows and representative tests on 2026-11-20. It is not an
-exhaustive audit or a claim that existing tests are missing. Each entry links
-to an `[edge]` issue; consult the
-[project board](https://github.com/users/mikepadiernos/projects/3) for status.
+exhaustive audit or a claim that existing tests are missing. Each scenario
+links to an `[edge]` issue; the
+[project board](https://github.com/users/mikepadiernos/projects/3) has its
+status.
 
 > [!NOTE]
 > These scenarios are test candidates, not confirmed bugs. Existing
@@ -22,51 +23,121 @@ to an `[edge]` issue; consult the
 > data, a live Baloo index or production remote services. Check existing tests
 > before adding coverage.
 
+## Contents
+
+- [Find an edge case](#find-an-edge-case)
+- [Coverage summary](#coverage-summary)
+- Workflows
+  - [Navigation and sessions](#navigation-and-sessions)
+  - [File operations and transfers](#file-operations-and-transfers)
+  - [Rename, duplicates and synchronization](#rename-duplicates-and-synchronization)
+  - [Archives, checksums and split files](#archives-checksums-and-split-files)
+  - [Search and filters](#search-and-filters)
+  - [Preview, editing and metadata](#preview-editing-and-metadata)
+  - [Settings, backups and commands](#settings-backups-and-commands)
+  - [Interface and environment](#interface-and-environment)
+
 ## Find an edge case
 
-| Area                                                                             | Issues                                                                                        |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Navigation and sessions](#navigation-and-sessions)                              | [#494][issue-494], [#495][issue-495], [#496][issue-496], [#497][issue-497]                    |
-| [File operations and transfers](#file-operations-and-transfers)                  | [#498][issue-498], [#499][issue-499], [#500][issue-500], [#501][issue-501]                    |
-| [Rename, duplicates and synchronization](#rename-duplicates-and-synchronization) | [#502][issue-502], [#503][issue-503], [#504][issue-504], [#505][issue-505], [#506][issue-506] |
-| [Archives, checksums and split files](#archives-checksums-and-split-files)       | [#507][issue-507], [#508][issue-508], [#509][issue-509], [#510][issue-510]                    |
-| [Search and filters](#search-and-filters)                                        | [#511][issue-511], [#512][issue-512], [#513][issue-513], [#514][issue-514]                    |
-| [Preview, editing and metadata](#preview-editing-and-metadata)                   | [#515][issue-515], [#516][issue-516], [#517][issue-517], [#518][issue-518]                    |
-| [Settings, backups and commands](#settings-backups-and-commands)                 | [#519][issue-519], [#520][issue-520], [#521][issue-521], [#522][issue-522]                    |
-| [Interface and environment](#interface-and-environment)                          | [#523][issue-523], [#524][issue-524], [#525][issue-525], [#526][issue-526]                    |
+| Area                                                                             | Issues                                                                                        | Related caveats                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Navigation and sessions](#navigation-and-sessions)                              | [#494][issue-494], [#495][issue-495], [#496][issue-496], [#497][issue-497]                    | [Linked pane navigation](CAVEATS.md#linked-pane-navigation)                                                                                                                                       |
+| [File operations and transfers](#file-operations-and-transfers)                  | [#498][issue-498], [#499][issue-499], [#500][issue-500], [#501][issue-501]                    | [Transfer queue](CAVEATS.md#transfer-queue)                                                                                                                                                       |
+| [Rename, duplicates and synchronization](#rename-duplicates-and-synchronization) | [#502][issue-502], [#503][issue-503], [#504][issue-504], [#505][issue-505], [#506][issue-506] | [Batch rename](CAVEATS.md#batch-rename), [Duplicate finder](CAVEATS.md#duplicate-finder), [Folder synchronization](CAVEATS.md#folder-synchronization)                                             |
+| [Archives, checksums and split files](#archives-checksums-and-split-files)       | [#507][issue-507], [#508][issue-508], [#509][issue-509], [#510][issue-510]                    | [Archives](CAVEATS.md#archives), [Checksum files](CAVEATS.md#checksum-files), [Split and combine files](CAVEATS.md#split-and-combine-files)                                                       |
+| [Search and filters](#search-and-filters)                                        | [#511][issue-511], [#512][issue-512], [#513][issue-513], [#514][issue-514]                    | [Search](CAVEATS.md#search)                                                                                                                                                                       |
+| [Preview, editing and metadata](#preview-editing-and-metadata)                   | [#515][issue-515], [#516][issue-516], [#517][issue-517], [#518][issue-518]                    | [Previews and gallery](CAVEATS.md#previews-and-gallery), [Editor](CAVEATS.md#editor), [Folder metadata](CAVEATS.md#folder-metadata-and-listings), [Metadata editing](CAVEATS.md#metadata-editing) |
+| [Settings, backups and commands](#settings-backups-and-commands)                 | [#519][issue-519], [#520][issue-520], [#521][issue-521], [#522][issue-522]                    | [Settings backups](CAVEATS.md#settings-backups), [Custom commands](CAVEATS.md#custom-commands)                                                                                                    |
+| [Interface and environment](#interface-and-environment)                          | [#523][issue-523], [#524][issue-524], [#525][issue-525], [#526][issue-526]                    | [Embedded terminal](CAVEATS.md#embedded-terminal), [Themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates), [Translation](CAVEATS.md#translation-format-overrides)                   |
 
-Every scenario has the same structure: **Exercise** describes the conditions
-to set up, **Verify** the expected outcome to check, and an optional **Note**
-records a known risk or precaution. Each area ends with the relevant source,
-tests and caveats.
+Every scenario uses the same fields in the same order:
+
+| Field        | Content                                                                |
+| ------------ | ---------------------------------------------------------------------- |
+| **Exercise** | The conditions to set up                                               |
+| **Verify**   | The expected outcome to check                                          |
+| **Coverage** | Automated tests and manual checks recorded for the scenario            |
+| **Note**     | Optional: a known risk, precaution or current behaviour worth checking |
+
+Each workflow section ends with its source files, tests and caveats.
+
+## Coverage summary
+
+![Partial][partial] means some of the scenario has recorded automated
+coverage. ![Not assessed][not-assessed] means existing tests have not been
+audited against the scenario; it is a gap to check, not proof that coverage
+is missing. The **Manual check** column lists what automated tests cannot
+reach.
+
+| Issue             | Scenario                                                               | Automated                     | Manual check                       |
+| ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ---------------------------------- |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Not assessed][not-assessed] | Not recorded                       |
+| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Not assessed][not-assessed] | Not recorded                       |
+| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Not assessed][not-assessed] | Not recorded                       |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Not assessed][not-assessed] | Not recorded                       |
+| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]           | Remote link creation over SFTP     |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Not assessed][not-assessed] | Not recorded                       |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not assessed][not-assessed] | Not recorded                       |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Not assessed][not-assessed] | Not recorded                       |
+| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                       |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                       |
+| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Not assessed][not-assessed] | Not recorded                       |
+| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                       |
+| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                       |
+| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Not assessed][not-assessed] | Not recorded                       |
+| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Not assessed][not-assessed] | Not recorded                       |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Not assessed][not-assessed] | Not recorded                       |
+| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]           | Not recorded                       |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Not assessed][not-assessed] | Not recorded                       |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                       |
+| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Not assessed][not-assessed] | Not recorded                       |
+| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                       |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Not assessed][not-assessed] | Not recorded                       |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Not assessed][not-assessed] | Not recorded                       |
+| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]           | Changes from another process       |
+| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]           | A real FAT or FUSE destination     |
+| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Not assessed][not-assessed] | Not recorded                       |
+| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Not assessed][not-assessed] | Not recorded                       |
+| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Not assessed][not-assessed] | Not recorded                       |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                       |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | Minimap at high DPI, Plasma styles |
+| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                       |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Not assessed][not-assessed] | Not recorded                       |
+| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                       |
 
 ## Navigation and sessions
 
 - **Invalid saved tab before the active tab** · [#494][issue-494]
   - **Exercise:** Restore tabs with an invalid URL before a valid active tab.
-  - **Verify:** The intended selection, along with pinned, locked and named
-    tabs.
-  - **Note:** `sanitizePane` removes invalid URLs but clamps the original
-    active index against the shortened list, so it can select a different
-    surviving tab.
+  - **Verify:** The intended tab is selected, and pinned, locked and named
+    tabs are kept.
+  - **Coverage:** Not assessed.
+  - **Note:** `sanitizePane()` in `src/core/session.cpp` removes invalid URLs
+    but clamps the original active index against the shortened list, so it
+    can select a different surviving tab.
 - **Unavailable locations** · [#495][issue-495]
   - **Exercise:** Restore local folders that were deleted or unmounted and
     remote tabs that are offline or require authentication.
   - **Verify:** Errors are visible, and other tabs and saved layouts survive.
+  - **Coverage:** Not assessed.
 - **Linked folder boundaries** · [#496][issue-496]
   - **Exercise:** Navigate through symlinks to locations inside and outside the
     linked roots, or remove a corresponding folder after linking.
   - **Verify:** Navigation cannot escape the roots, and a missing target does
     not unexpectedly move the other pane.
+  - **Coverage:** Not assessed.
 - **Changing tabs during loading** · [#497][issue-497]
   - **Exercise:** Switch, close or move tabs while a folder listing or history
     selection is still loading.
   - **Verify:** Late results do not change the wrong tab, pane, selection or
     scroll position.
+  - **Coverage:** Not assessed.
 
-**References:** [session](../src/core/session.cpp),
-[linked navigation](../src/core/linkednavigation.cpp),
-[pane](../src/app/pane.cpp) and [session tests](../tests/sessiontest.cpp).
+**Sources:** [session](../src/core/session.cpp),
+[linked navigation](../src/core/linkednavigation.cpp) and
+[pane](../src/app/pane.cpp).
+**Tests:** [session tests](../tests/sessiontest.cpp).
+**Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation).
 
 ## File operations and transfers
 
@@ -76,6 +147,12 @@ tests and caveats.
     destination.
   - **Verify:** Each conflict policy, and that the operation reports what
     actually happened.
+  - **Coverage:** For **Create Symbolic Link**,
+    [symbolic-link tests](../tests/symlinkstest.cpp) and
+    [dialog tests](../tests/symlinkdialogtest.cpp) cover the behaviour in the
+    note. They exercise remote links against the SFTP worker only as far as
+    planning them, so check creation on a test SFTP server manually. Copy
+    and move conflicts are not assessed.
   - **Note:** **Create Symbolic Link** refuses a name that already exists in
     the chosen folder, including a dangling link, and never replaces an item
     that appears after the dialog closes. It refuses links between local and
@@ -85,31 +162,32 @@ tests and caveats.
     computed from the paths as shown, so a remote folder reached through a
     link on the server can make a relative link point elsewhere; absolute
     targets, the default, are unaffected.
-    [Symbolic-link tests](../tests/symlinkstest.cpp) and
-    [dialog tests](../tests/symlinkdialogtest.cpp) cover these; remote links
-    are only planned against the SFTP worker, so check creation on a test SFTP
-    server manually.
 - **Partial queued work** · [#499][issue-499]
   - **Exercise:** Cancel a waiting, paused or running transfer, or disconnect a
     test destination mid-copy.
   - **Verify:** The final queue state, partial output and subsequent jobs.
+  - **Coverage:** Not assessed.
   - **Note:** Do not assume cancellation rolls back KIO work.
 - **Concurrent destination changes** · [#500][issue-500]
   - **Exercise:** Create or replace a destination after a transfer is queued
     but before it starts.
   - **Verify:** The selected conflict policy and any confirmation still apply
     to the actual destination.
+  - **Coverage:** Not assessed.
 - **Queue lifecycle** · [#501][issue-501]
   - **Exercise:** Change concurrency while jobs are paused or finishing, close
     the queue dialog, and clear finished jobs.
   - **Verify:** Running jobs remain controlled, and failures are not displayed
     as successes.
+  - **Coverage:** Not assessed.
 
-**References:** [file operations](../src/app/fileoperations.cpp),
-[transfer queue](../src/core/transferqueue.cpp),
-[symbolic links](../src/core/symlinks.cpp),
-[queue tests](../tests/transferqueuetest.cpp) and
-[transfer caveats](CAVEATS.md#transfer-queue).
+**Sources:** [file operations](../src/app/fileoperations.cpp),
+[transfer queue](../src/core/transferqueue.cpp) and
+[symbolic links](../src/core/symlinks.cpp).
+**Tests:** [queue tests](../tests/transferqueuetest.cpp),
+[symbolic-link tests](../tests/symlinkstest.cpp) and
+[dialog tests](../tests/symlinkdialogtest.cpp).
+**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue).
 
 ## Rename, duplicates and synchronization
 
@@ -118,33 +196,41 @@ tests and caveats.
     including a dangling symlink or a name differing only in case.
   - **Verify:** Existing files are not overwritten, and completed earlier
     renames are reported if the operation stops.
+  - **Coverage:** Not assessed.
 - **Name boundaries** · [#503][issue-503]
   - **Exercise:** Preview empty, very long, Unicode-normalization, leading-dot
-    and newline-containing names, as well as a folder and its child in the same
-    selection.
+    and newline-containing names, and a folder together with its child in the
+    same selection.
   - **Verify:** Validation, and the actual filesystem's naming rules.
+  - **Coverage:** Not assessed.
   - **Note:** Do not assume all filesystems behave alike.
 - **Duplicate selection changes** · [#504][issue-504]
   - **Exercise:** Modify, replace or remove a candidate after scanning but
     before removal; include hard links and equal timestamps.
   - **Verify:** Revalidation and selection do not remove the last intended
     copy.
+  - **Coverage:** Not assessed.
 - **Stale sync plan** · [#505][issue-505]
   - **Exercise:** Change a source, target or parent directory after
     comparison, including replacing a directory with a symlink.
   - **Verify:** Stale actions are rejected, and completed actions and partial
-    results are accurately reported.
+    results are reported accurately.
+  - **Coverage:** Not assessed.
 - **Overlapping or aliased roots** · [#506][issue-506]
   - **Exercise:** Compare nested roots, symlinked roots and files sharing an
     inode.
   - **Verify:** Unsupported combinations are refused, and neither root is
     unintentionally overwritten.
+  - **Coverage:** Not assessed.
 
-**References:** [batch rename](../src/core/batchrename.cpp),
-[duplicate finder](../src/core/duplicatefinder.cpp),
-[folder sync](../src/core/foldersync.cpp),
-[rename tests](../tests/batchrenametest.cpp) and
+**Sources:** [batch rename](../src/core/batchrename.cpp),
+[duplicate finder](../src/core/duplicatefinder.cpp) and
+[folder sync](../src/core/foldersync.cpp).
+**Tests:** [rename tests](../tests/batchrenametest.cpp) and
 [sync tests](../tests/foldersynctest.cpp).
+**Caveats:** [batch rename](CAVEATS.md#batch-rename),
+[duplicate finder](CAVEATS.md#duplicate-finder) and
+[folder synchronization](CAVEATS.md#folder-synchronization).
 
 ## Archives, checksums and split files
 
@@ -154,10 +240,12 @@ tests and caveats.
     truncated data.
   - **Verify:** Extraction stays within its destination, reports failures and
     does not silently overwrite files.
+  - **Coverage:** Not assessed.
 - **Protected archive failures** · [#508][issue-508]
   - **Exercise:** Try wrong passwords, unsupported entry types, missing
     optional tools and cancellation or write failure.
   - **Verify:** Error messages, and whether partial output remains.
+  - **Coverage:** Not assessed.
   - **Note:** Encrypted ZIP entry names are not secret.
 - **Checksum manifest boundaries** · [#509][issue-509]
   - **Exercise:** Use escaped newlines and backslashes in filenames, invalid
@@ -165,6 +253,7 @@ tests and caveats.
     outside the manifest directory.
   - **Verify:** Rejected entries cannot cause an unrelated file to be read or
     overwritten.
+  - **Coverage:** Not assessed.
 - **Split and combine interruptions** · [#510][issue-510]
   - **Exercise:** Test empty files, exact part boundaries, missing or reordered
     parts, an existing output, a full destination and cancellation during
@@ -173,15 +262,18 @@ tests and caveats.
     incomplete files. Complete outputs, including archive volumes, get the
     normal creation permissions for the umask; incomplete ones stay
     owner-only.
-  - **Note:** [Split tests](../tests/filesplittertest.cpp) and
+  - **Coverage:** [Split tests](../tests/filesplittertest.cpp) and
     [archive tests](../tests/archivewritertest.cpp) cover output permissions
-    under several umasks.
+    under several umasks. The other conditions are not assessed.
 
-**References:** [archives](../src/core/archives.cpp),
-[checksum handling](../src/core/checksums.cpp),
-[split and combine](../src/core/filesplitter.cpp),
-[archive tests](../tests/archivewritertest.cpp) and
+**Sources:** [archives](../src/core/archives.cpp),
+[checksum handling](../src/core/checksums.cpp) and
+[split and combine](../src/core/filesplitter.cpp).
+**Tests:** [archive tests](../tests/archivewritertest.cpp) and
 [split tests](../tests/filesplittertest.cpp).
+**Caveats:** [archives](CAVEATS.md#archives),
+[checksum files](CAVEATS.md#checksum-files) and
+[split and combine files](CAVEATS.md#split-and-combine-files).
 
 ## Search and filters
 
@@ -190,31 +282,36 @@ tests and caveats.
     200,000-scanned-entry limits, and content at and beyond the 2 MiB limit.
     Include UTF-8, invalid UTF-8 and binary files.
   - **Verify:** Limits, skipped files and incomplete results are visible.
+  - **Coverage:** Not assessed.
 - **Filters and traversal** · [#512][issue-512]
   - **Exercise:** Combine maximum depth, excluded subtrees, hidden entries,
     unreadable directories and symlink loops.
   - **Verify:** Exclusions are applied consistently, and errors are
     distinguished from no matches.
+  - **Coverage:** Not assessed.
 - **Index availability and staleness** · [#513][issue-513]
   - **Exercise:** Use an isolated Baloo fixture with disabled, incomplete or
     stale indexing and missing or unreadable index data. Search indexed types
     and dates for files changed or renamed since indexing, and mix indexed and
     unindexed workspace locations.
-  - **Verify:** Notices and cancellation.
-  - **Note:** Do not assume indexed results are complete, and check that a
-    different search scope is not silently substituted.
+  - **Verify:** Notices and cancellation, and that a different search scope
+    is not silently substituted.
+  - **Coverage:** Not assessed.
+  - **Note:** Do not assume indexed results are complete.
 - **Changing search state** · [#514][issue-514]
   - **Exercise:** Cancel a search while results arrive, start a new search or
     hide the search panel; delete or move a saved collection's referenced
     files.
   - **Verify:** Stale results are not attributed to the new search, and
     collection operations do not modify referenced files.
+  - **Coverage:** Not assessed.
 
-**References:** [live search](../src/core/livesearch.cpp),
-[indexed search](../src/core/indexedsearch.cpp),
-[search widget](../src/app/searchwidget.cpp),
-[live-search tests](../tests/livesearchtest.cpp) and
+**Sources:** [live search](../src/core/livesearch.cpp),
+[indexed search](../src/core/indexedsearch.cpp) and
+[search widget](../src/app/searchwidget.cpp).
+**Tests:** [live-search tests](../tests/livesearchtest.cpp) and
 [index tests](../tests/indexedsearchtest.cpp).
+**Caveats:** [search](CAVEATS.md#search).
 
 ## Preview, editing and metadata
 
@@ -222,11 +319,13 @@ tests and caveats.
   - **Exercise:** Test text truncated inside a multibyte character, invalid
     encoding, images at byte and pixel limits, corrupt files and remote URLs.
   - **Verify:** Truncation, unsupported content and errors remain distinct.
+  - **Coverage:** Not assessed.
 - **Changing or interrupted edits** · [#516][issue-516]
   - **Exercise:** Change a file externally while it is open, interrupt saving,
     or switch documents with unsaved visual Markdown edits.
   - **Verify:** Conflict handling, draft recovery and preservation of both the
     source file and unsaved content.
+  - **Coverage:** Not assessed.
 - **Metadata limits and concurrent edits** · [#517][issue-517]
   - **Exercise:** Use malformed or oversized `.mfm.json`, unknown fields and
     simultaneous changes from another process.
@@ -234,32 +333,39 @@ tests and caveats.
     format fields, and an edit that would exceed 4,096 bytes or replace an
     unsupported value is refused with the file unchanged. Key order and
     whitespace are not kept.
-  - **Note:** [Folder metadata tests](../tests/foldermetadatatest.cpp)
-    cover preserved data, refused writes, the size limit and validated reads;
-    simultaneous changes from another process remain manual.
+  - **Coverage:** [Folder metadata tests](../tests/foldermetadatatest.cpp)
+    cover preserved data, refused writes, the size limit and validated reads.
+    Check simultaneous changes from another process manually.
 - **Media and optional tools** · [#518][issue-518]
   - **Exercise:** Test stale metadata previews, linked files, unsupported
     formats and missing, failing or incompatible ExifTool and image codecs.
   - **Verify:** Failures and any possible partial modifications are reported.
+  - **Coverage:** [Publish tests](../tests/filepublishtest.cpp) and
+    [conversion tests](../tests/imageconversiontest.cpp) simulate the
+    filesystems in the note. Check a real FAT or FUSE destination manually.
+    Metadata previews and optional tools are not assessed.
   - **Note:** Batch conversion never replaces an existing file. Where the
     destination doesn't support atomic no-replace renames, it publishes with
     a hard link; where it doesn't support hard links either, such as FAT,
     exFAT and some FUSE filesystems, it copies into a newly created file.
     During that copy, a partly written, owner-only file briefly exists under
     the final name, and a failed copy removes only the file it created.
-    [Publish tests](../tests/filepublishtest.cpp) and
-    [conversion tests](../tests/imageconversiontest.cpp) simulate these
-    filesystems; check a real FAT or FUSE destination manually.
 
-**References:** [preview](../src/core/previewcontent.cpp),
+**Sources:** [preview](../src/core/previewcontent.cpp),
 [editor](../src/app/editorpanel.cpp),
 [folder metadata](../src/core/foldermetadata.cpp),
-[folder metadata tests](../tests/foldermetadatatest.cpp),
 [media metadata](../src/core/metadataeditor.cpp),
-[image conversion](../src/core/imageconversion.cpp),
-[file publication](../src/core/filepublish.cpp),
-[preview tests](../tests/previewcontenttest.cpp) and
-[metadata tests](../tests/metadataeditortest.cpp).
+[image conversion](../src/core/imageconversion.cpp) and
+[file publication](../src/core/filepublish.cpp).
+**Tests:** [preview tests](../tests/previewcontenttest.cpp),
+[folder metadata tests](../tests/foldermetadatatest.cpp),
+[metadata tests](../tests/metadataeditortest.cpp),
+[publish tests](../tests/filepublishtest.cpp) and
+[conversion tests](../tests/imageconversiontest.cpp).
+**Caveats:** [previews and gallery](CAVEATS.md#previews-and-gallery),
+[editor](CAVEATS.md#editor),
+[folder metadata and listings](CAVEATS.md#folder-metadata-and-listings) and
+[metadata editing](CAVEATS.md#metadata-editing).
 
 ## Settings, backups and commands
 
@@ -268,26 +374,31 @@ tests and caveats.
     an unwritable destination or a failure between restoring settings and
     layout.
   - **Verify:** Errors, rollback and pending-restore state are clear.
+  - **Coverage:** Not assessed.
 - **Sensitive data in backups** · [#520][issue-520]
   - **Exercise:** Use synthetic secrets in varied key names, values and URLs.
   - **Verify:** The actual backup and restored configuration.
-  - **Note:** Heuristic filtering is not a guarantee of secret removal.
+  - **Coverage:** Not assessed.
+  - **Note:** Heuristic filtering does not guarantee that secrets are removed.
 - **Command argument boundaries** · [#521][issue-521]
   - **Exercise:** Use disposable helper programs and paths containing spaces,
     quotes, Unicode, leading dashes and line breaks.
   - **Verify:** Placeholder expansion preserves argument boundaries, and remote
     selections or missing required selections are rejected where unsupported.
+  - **Coverage:** Not assessed.
 - **Configuration changed elsewhere** · [#522][issue-522]
   - **Exercise:** Open settings in multiple windows and change shared KDE or
     immediately applied data while another dialog has pending edits.
   - **Verify:** Cancel and save failures do not imply changes were reverted
     when they were not.
+  - **Coverage:** Not assessed.
 
-**References:** [settings backup](../src/core/settingsbackup.cpp),
-[custom commands](../src/core/customcommands.cpp),
-[backup tests](../tests/settingsbackuptest.cpp),
-[command tests](../tests/customcommandstest.cpp) and
-[backup caveats](CAVEATS.md#settings-backups).
+**Sources:** [settings backup](../src/core/settingsbackup.cpp) and
+[custom commands](../src/core/customcommands.cpp).
+**Tests:** [backup tests](../tests/settingsbackuptest.cpp) and
+[command tests](../tests/customcommandstest.cpp).
+**Caveats:** [backup caveats](CAVEATS.md#settings-backups) and
+[custom commands](CAVEATS.md#custom-commands).
 
 ## Interface and environment
 
@@ -296,40 +407,50 @@ tests and caveats.
     layouts, long translations and keyboard-only navigation.
   - **Verify:** Focus, labels, both panes and essential actions remain usable
     without discarding customized layouts.
+  - **Coverage:** [Band tests](../tests/minimapbandstest.cpp) and the
+    [main window tests](../tests/mainwindowtest.cpp) cover the minimap
+    behaviour in the note. Check the minimap's appearance at high DPI and
+    with Plasma's styles manually. The other conditions are not assessed.
   - **Note:** The file-list minimap counts every shown item, including the
     children of expanded folders, so a large listing in a short window merges
-    several items into each pixel row rather than skipping any. In compact
+    several items into each pixel row rather than skipping any. In Compact
     view it follows the horizontal scrollbar, so the top and bottom of the
     minimap reach the first and last columns.
-    [Band tests](../tests/minimapbandstest.cpp) and the
-    [main window tests](../tests/mainwindowtest.cpp) cover these; check its
-    appearance at high DPI and with Plasma's styles manually.
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
     exist.
   - **Verify:** The reported state, and that hiding the panel does not
     unexpectedly end sessions.
+  - **Coverage:** Not assessed.
 - **Theme and motion** · [#525][issue-525]
   - **Exercise:** Switch themes and icon sizes, including themes without
     symbolic variants. Change **Animations** in **Preferences › Themes ›
-    Motion and Accessibility** between Follow Plasma, Reduced and Off, and
-    change Plasma's animation speed.
+    Motion and Accessibility** between **Follow Plasma**, **Reduced** and
+    **Off**, and change Plasma's animation speed.
   - **Verify:** Transitions follow the desktop motion preference and the
     app's reduced and disabled settings, and state is not communicated by
     animation alone.
+  - **Coverage:** Not assessed.
 - **Locale boundaries** · [#526][issue-526]
   - **Exercise:** Use calendar and digit overrides around date boundaries,
     missing translations and mixed KDE and Plasma Opus formatting.
   - **Verify:** The documented distinction between Plasma Opus and
     KDE-controlled displays.
+  - **Coverage:** Not assessed.
 
-**References:** [terminal panel](../src/app/terminalpanel.cpp),
-[terminal tests](../tests/terminalpaneltest.cpp),
-[file-list minimap](../src/app/filelistminimap.cpp),
-[date tests](../tests/localizeddatestest.cpp) and
+**Sources:** [terminal panel](../src/app/terminalpanel.cpp) and
+[file-list minimap](../src/app/filelistminimap.cpp).
+**Tests:** [terminal tests](../tests/terminalpaneltest.cpp),
+[band tests](../tests/minimapbandstest.cpp),
+[main window tests](../tests/mainwindowtest.cpp) and
+[date tests](../tests/localizeddatestest.cpp).
+**Caveats:** [embedded terminal](CAVEATS.md#embedded-terminal),
+[themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
+[partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
+[not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496

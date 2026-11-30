@@ -1031,6 +1031,9 @@ void Pane::updateBreadcrumbs(const QUrl &url)
         }
         addButton(label, segments.at(i), target, i + 1 == segments.size());
     }
+    // Keep the segments together at the start, as full breadcrumbs do, rather
+    // than sharing the spare width among them.
+    m_breadcrumbLayout->addStretch(1);
 }
 
 QWidget *Pane::navigationBar() const

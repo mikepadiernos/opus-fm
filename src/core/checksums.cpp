@@ -217,7 +217,7 @@ Checksums::Result Checksums::create(const QStringList &paths, const QString &man
             result.error = outputFile.errorString();
             return result;
         }
-        result.entries.append({name, {}});
+        result.entries.append(Entry{name, {}});
     }
     if (canceled(cancel)) {
         result.canceled = true;

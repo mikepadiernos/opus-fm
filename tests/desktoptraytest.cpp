@@ -411,6 +411,24 @@ private Q_SLOTS:
         QVERIFY(!fixture.tray->startHidden(false));
         QVERIFY(QApplication::quitOnLastWindowClosed());
     }
+
+    void startsShownWithoutProbingTheTrayHost()
+    {
+        Fixture fixture;
+        makeWindow(fixture, true, false);
+        int probes = 0;
+        fixture.tray->setHostProbe([&probes] {
+            ++probes;
+            return true;
+        });
+        // The probe is a blocking D-Bus call, so launches that start shown skip it (#752).
+        QVERIFY(!fixture.tray->startHidden(false));
+        Settings::setStartHiddenInTray(true);
+        QVERIFY(!fixture.tray->startHidden(true));
+        QCOMPARE(probes, 0);
+        QVERIFY(fixture.tray->startHidden(false));
+        QVERIFY(probes > 0);
+    }
 };
 
 QTEST_MAIN(DesktopTrayTest)

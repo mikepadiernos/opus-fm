@@ -54,12 +54,12 @@ QString tokenize(const QString &text, QList<Token> &tokens)
             continue;
         }
         if (c == QLatin1Char('(') || c == QLatin1Char(')')) {
-            tokens.append({c == QLatin1Char('(') ? Token::Kind::Open : Token::Kind::Close, {}, {}, {}, false, QString(c)});
+            tokens.append(Token{c == QLatin1Char('(') ? Token::Kind::Open : Token::Kind::Close, {}, {}, {}, false, QString(c)});
             ++i;
             continue;
         }
         if (c == QLatin1Char('-') && i + 1 < length && !isBreak(text.at(i + 1))) {
-            tokens.append({Token::Kind::Not, {}, {}, {}, false, QStringLiteral("-")});
+            tokens.append(Token{Token::Kind::Not, {}, {}, {}, false, QStringLiteral("-")});
             ++i;
             continue;
         }

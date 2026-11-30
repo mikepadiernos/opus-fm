@@ -15,7 +15,9 @@ interface or implementation.
 > [!NOTE]
 > The [roadmap](../ROADMAP.md) is the source of truth for feature status.
 > Ideas described here are not necessarily implemented; the status column
-> below shows the state of the related roadmap work.
+> below shows the state of the related roadmap work. Where a row lists
+> milestones before and after a semicolon, the first are merged and the
+> rest are planned.
 
 ## Contents
 
@@ -43,12 +45,12 @@ interface or implementation.
 | [Max File Manager](#max-file-manager--origin-and-behaviour-reference)                         | Origin and primary behaviour reference                         | [Parity notes](../README.md#behaviour-references) | ![Reference](https://img.shields.io/badge/Reference-6e7781?style=flat-square)                                                                                         |
 | [Dolphin](#dolphin--kde-desktop-model)                                                        | KDE desktop model and shared components                        | M01 onwards                                       | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
 | [Directory Opus](#directory-opus--power-user-benchmark)                                       | Power-user depth, layout, shortcuts and help                   | M03, M09, M11, M31; M32                           | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                     |
-| [Krusader](#krusader--two-pane-tools)                                                         | Two-pane tools, transfer queue, folder sync and mount manager  | M03, M09; M27                                     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                     |
-| [MiXplorer](#mixplorer--mobile-power-tools)                                                   | Encryption, LAN servers, cloud, archives, menu customization   | M27, M32                                          | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                                                                                             |
-| [RaiDrive](#raidrive--cloud-storage-as-drives)                                                | Remote storage mounted as local folders                        | M27                                               | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                                                                                             |
-| [Syncative, SDrive and DucksDrive](#syncative-sdrive-and-ducksdrive--cloud-sync-and-activity) | Two-way cloud sync and cloud activity                          | M27                                               | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                                                                                             |
-| [Strata](#strata--system-file-chooser)                                                        | Opt-in system file chooser                                     | M27                                               | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                                                                                             |
-| [Luciole](#luciole--interaction-details)                                                      | Interaction details, archive checks, operations and thumbnails | M28, M32                                          | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                                                                                             |
+| [Krusader](#krusader--two-pane-tools)                                                         | Two-pane tools, transfer queue, folder sync and mount manager  | M03, M09, M27                                     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
+| [MiXplorer](#mixplorer--mobile-power-tools)                                                   | Encryption, LAN servers, cloud, archives, menu customization   | M27; M32                                          | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                     |
+| [RaiDrive](#raidrive--cloud-storage-as-drives)                                                | Remote storage mounted as local folders                        | M27                                               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
+| [Syncative, SDrive and DucksDrive](#syncative-sdrive-and-ducksdrive--cloud-sync-and-activity) | Two-way cloud sync and cloud activity                          | M27                                               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
+| [Strata](#strata--system-file-chooser)                                                        | Opt-in system file chooser                                     | M27                                               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
+| [Luciole](#luciole--interaction-details)                                                      | Interaction details, archive checks, operations and thumbnails | M28; M32                                          | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                     |
 | [Lektra](#lektra--document-viewer-and-keyboard-control)                                       | Command palette, keyboard hints and document comparison        | M31, M32                                          | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square)                     |
 | [Orcinus](#orcinus--power-user-workflows-for-dolphin)                                         | Per-pane styles, expandable folders, filters, linked panes     | M03, M09                                          | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Source unverified](https://img.shields.io/badge/source-unverified-bf8700?style=flat-square) |
 | [TagSpaces](#tagspaces--focused-workspaces)                                                   | Workspaces that scope locations and search                     | M15                                               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                                               |
@@ -98,14 +100,14 @@ checksums, split and combine, and an embedded terminal alongside both panes
 ([M09](../ROADMAP.md#m09-tools)). Copy and move transfers can be queued; folder
 synchronization previews filtered, per-item actions before applying them. Its
 [MountMan](https://docs.kde.org/trunk_kf6/en/krusader/krusader/mount-man.html)
-informs a planned [mount manager](../ROADMAP.md#m27-integrations) that lists,
+informs the [mount manager](../ROADMAP.md#m27-integrations), which lists,
 mounts and unmounts file systems through Solid.
 
 ## MiXplorer — mobile power tools
 
 [MiXplorer](https://mixplorer.com/) packs desktop-class tools into an Android
 file manager. Its encrypted containers, file encryption, LAN servers, cloud
-providers, archive editing and file-type categories inform planned
+providers, archive editing and file-type categories inform the merged
 [integrations](../ROADMAP.md#m27-integrations); its menu customization informs
 the planned context-menu reordering in
 [M32.01 Menus](../ROADMAP.md#m32-refinements). Plasma Opus adapts them to KDE
@@ -118,10 +120,13 @@ interface.
 [RaiDrive](https://www.raidrive.com/) mounts cloud, S3-compatible and NAS
 storage over WebDAV, SFTP and FTP as local drives, so any application can open
 and save files in place. It also offers read-only connections, streamed playback
-and file locks. It informs the planned
-[remote drives](../ROADMAP.md#m27-integrations): Plasma Opus would mount saved
-remote locations as local folders through KDE's KIO FUSE or installed backends
-such as sshfs, davfs2 and s3fs-fuse, as alternatives to rclone. Accounts and
+and file locks. It informs the
+[remote drives](../ROADMAP.md#m27-integrations): Plasma Opus mounts saved
+remote locations as local folders through KDE's KIO FUSE or the installed
+sshfs, davfs2 and kernel CIFS backends, as alternatives to rclone. S3-compatible
+storage isn't mounted directly; it works through **Cloud Storage** with an
+rclone remote, as described under
+[Desktop integration caveats](../CAVEATS.md#desktop-integration). Accounts and
 credentials stay with KDE's facilities rather than a separate provider list.
 
 ## Syncative, SDrive and DucksDrive — cloud sync and activity
@@ -134,7 +139,7 @@ choices that never overwrite a file changed on both sides.
 [DucksDrive](https://patopatetico2-lab.github.io/ducksdrive/) map cloud and
 remote storage as local drives and show what they are doing: connection state,
 quota, pending uploads and transfer speed, with bandwidth and cache limits and a
-safe disconnection that waits for uploads to finish. They inform the planned
+safe disconnection that waits for uploads to finish. They inform the
 [two-way cloud sync and cloud activity panel](../ROADMAP.md#m27-integrations),
 which reuse KIO, KDE accounts, M09 sync filters and the existing transfer queue,
 and stay clear of folders owned by the Nextcloud desktop client.
@@ -144,10 +149,11 @@ and stay clear of folders owned by the Nextcloud desktop client.
 [Strata](https://github.com/lgse/strata) can serve as the desktop's Open and
 Save dialog through the XDG file chooser portal, as an explicit opt-in. Its
 setup informs the optional
-[system file chooser](../ROADMAP.md#m27-integrations) planned for Plasma Opus:
-users opt in through settings, the installer or a command-line option, KDE's
-chooser remains the fallback, and the previous chooser can be restored the
-same ways.
+[system file chooser](../ROADMAP.md#m27-integrations) in Plasma Opus: users
+opt in through settings, the installer (`install.sh --file-chooser`) or a
+command-line option (`--install-portal`), KDE's chooser remains the fallback,
+and the previous chooser can be restored the same ways, for example with
+`--uninstall-portal`.
 
 ## Luciole — interaction details
 
@@ -162,8 +168,8 @@ and an operations panel with retry and reports. Its archive checks inform
 free-space estimates before extraction and browsing single compressed files,
 and its thumbnail policy informs treating network FUSE mounts as remote and
 clearing the thumbnail cache. Its file picker's remembered start folder
-informs the [system file chooser](../ROADMAP.md#m28-integration-settings)
-settings.
+informed the merged
+[system file chooser](../ROADMAP.md#m28-integration-settings) settings.
 
 ## Lektra — document viewer and keyboard control
 
