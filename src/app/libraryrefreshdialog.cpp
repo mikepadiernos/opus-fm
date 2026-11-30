@@ -183,7 +183,12 @@ void LibraryRefreshDialog::reject()
 void LibraryRefreshDialog::finish()
 {
     m_progressTimer.stop();
-    const LibraryScan::Result result = m_watcher.result();
+    LibraryScan::Result result = m_watcher.result();
+    // A cancel can arrive after the worker finished but before this slot runs.
+    // Honour it so a canceled refresh never marks entries missing.
+    if (m_canceled->load()) {
+        result.canceled = true;
+    }
     const LibraryScan::Applied applied = LibraryScan::apply(m_root, result, m_options);
     if (m_manual) {
         LibraryAutoRefresh::instance()->endManualRefresh(m_root, !result.canceled && applied.saved);

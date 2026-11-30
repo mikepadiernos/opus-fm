@@ -56,6 +56,7 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThreadPool>
 #include <QTreeWidget>
 #include <QUrl>
 
@@ -248,6 +249,34 @@ private Q_SLOTS:
         QVERIFY(QFile::remove(dir.filePath(QStringLiteral("keep.txt"))));
         refresh(dir.path(), &changes, &message, true);
         QCOMPARE(changes.missing, 0);
+        QVERIFY(!TagLibrary::Library::load(dir.path()).entry(QStringLiteral("keep.txt"))->missing);
+    }
+
+    void lateCancelStillMarksNothingMissing()
+    {
+        // Cancel after the worker has finished its scan but before the dialog
+        // applies it (#803): the refresh must still count as canceled.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        write(dir.filePath(QStringLiteral("keep.txt")));
+        write(dir.filePath(QStringLiteral("other.txt")));
+        QCOMPARE(LibraryRegistry::create(dir.path()), QString());
+        TagLibrary::ScanChanges changes;
+        QString message;
+        refresh(dir.path(), &changes, &message);
+        QCOMPARE(changes.added, 2);
+
+        QVERIFY(QFile::remove(dir.filePath(QStringLiteral("keep.txt"))));
+        LibraryRefreshDialog dialog(dir.path());
+        QSignalSpy finished(&dialog, &LibraryRefreshDialog::refreshFinished);
+        dialog.start();
+        // Wait for the scan without running the event loop, so the finished
+        // notification is still queued when Cancel arrives.
+        QVERIFY(QThreadPool::globalInstance()->waitForDone(10000));
+        dialog.cancel();
+        QVERIFY(finished.wait(10000) || finished.count() == 1);
+        QCOMPARE(dialog.changes().missing, 0);
+        QVERIFY(dialog.message().contains(QStringLiteral("canceled")));
         QVERIFY(!TagLibrary::Library::load(dir.path()).entry(QStringLiteral("keep.txt"))->missing);
     }
 
