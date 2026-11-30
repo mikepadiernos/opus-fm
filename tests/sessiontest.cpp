@@ -80,6 +80,27 @@ private Q_SLOTS:
         QCOMPARE(saved.right.viewMode, 0);
     }
 
+    void sanitizedKeepsTheCurrentTabWhenEarlierTabsAreDropped()
+    {
+        const QUrl home = QUrl::fromLocalFile(QStringLiteral("/home/me"));
+        const QUrl a = QUrl::fromLocalFile(QStringLiteral("/a"));
+        const QUrl b = QUrl::fromLocalFile(QStringLiteral("/b"));
+        const QUrl c = QUrl::fromLocalFile(QStringLiteral("/c"));
+
+        WindowSession session;
+        session.left.tabs = {QUrl(), a, QUrl(), b, c};
+        session.left.currentTab = 3;
+        session.right.tabs = {a, QUrl(), b};
+        session.right.currentTab = 1;
+
+        const WindowSession clean = session.sanitized(home);
+        QCOMPARE(clean.left.tabs, (QList<QUrl>{a, b, c}));
+        QCOMPARE(clean.left.tabs.at(clean.left.currentTab), b);
+        // A dropped current tab gives way to the next kept one.
+        QCOMPARE(clean.right.tabs, (QList<QUrl>{a, b}));
+        QCOMPARE(clean.right.tabs.at(clean.right.currentTab), b);
+    }
+
     void sanitizedFillsGapsAndClamps()
     {
         const QUrl home = QUrl::fromLocalFile(QStringLiteral("/home/me"));

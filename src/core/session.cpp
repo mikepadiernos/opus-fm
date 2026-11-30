@@ -83,8 +83,14 @@ PaneSession loadPane(const KConfigGroup &group, int defaultViewMode)
 PaneSession sanitizePane(const PaneSession &pane, const QUrl &fallback)
 {
     PaneSession result;
+    // Dropping invalid tabs shifts the ones after them, so remap the current
+    // tab. If it was dropped itself, the next kept tab becomes current.
+    int currentTab = -1;
     for (int i = 0; i < pane.tabs.size(); ++i) {
         const QUrl &url = pane.tabs.at(i);
+        if (i >= pane.currentTab && currentTab < 0) {
+            currentTab = result.tabs.size();
+        }
         if (!url.isValid() || url.isEmpty()) {
             continue;
         }
@@ -101,7 +107,7 @@ PaneSession sanitizePane(const PaneSession &pane, const QUrl &fallback)
         result.tabs.append(fallback);
         result.names.append(QString());
     }
-    result.currentTab = qBound(0, pane.currentTab, result.tabs.size() - 1);
+    result.currentTab = qBound(0, currentTab < 0 ? pane.currentTab : currentTab, result.tabs.size() - 1);
     result.filterText = pane.filterText;
     result.filterScope = qBound(-1, pane.filterScope, 2);
     result.locationPresentation = qBound(-1, pane.locationPresentation, 2);
