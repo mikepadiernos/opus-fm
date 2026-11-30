@@ -73,13 +73,14 @@ flowchart TD
 
 **Status and tracking**
 
-| Document                                                           | What it tracks                                   |
-| ------------------------------------------------------------------ | ------------------------------------------------ |
-| [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged              |
-| [Pending tasks](TODO.md)                                           | Blocked work and handoffs                        |
-| [Reported bugs](BUGS.md)                                           | Bug reports and completion status                |
-| [Caveats and limitations](CAVEATS.md)                              | Restrictions, dependencies and workarounds       |
-| [Edge cases](EDGE.md)                                              | Potential boundary conditions and test scenarios |
+| Document                                                           | What it tracks                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                        |
+| [Pending tasks](TODO.md)                                           | Blocked work and handoffs                                  |
+| [Reported bugs](BUGS.md)                                           | Bug reports and completion status                          |
+| [Caveats and limitations](CAVEATS.md)                              | Restrictions, dependencies and workarounds                 |
+| [Edge cases](EDGE.md)                                              | Potential boundary conditions and test scenarios           |
+| [Acceptance records](acceptance/README.md)                         | M32.01 review, test results, workloads and static analysis |
 
 > [!IMPORTANT]
 > Refinement plans are proposals, pending tasks are handoffs, and edge cases are

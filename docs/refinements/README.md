@@ -17,6 +17,9 @@ guided by the [interface design](../philosophy/designs.md).
 > reports. The roadmap defines scope; the issue and board track status.
 > Reconcile accepted scope changes with the roadmap and issues; plan text alone
 > does not change their status.
+>
+> M32.01 is implemented; its results are in the
+> [acceptance records](../acceptance/README.md).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).
@@ -32,15 +35,15 @@ Before starting, check issue and board state and follow the
 Each plan follows the same structure: **Problem**, **Proposal**, **Execution
 order** (with issue references) and **Open questions**.
 
-| #   | Plan                                                 | Covers                                                                   | Roadmap                                 | Status                                                                      |
-| --- | ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------- |
-| 1   | [Review and acceptance](00-review-and-acceptance.md) | Cross-workflow review, integrations, acceptance results and analyzers    | [M32.01](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 2   | [Menus](01-menus.md)                                 | Menu and context-menu organization, action state, toolbar discovery      | [M32.02](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 3   | [Layouts](02-layouts.md)                             | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.03](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| #   | Plan                                                 | Covers                                                                   | Roadmap                                 | Status                                                                            |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------- |
+| 1   | [Review and acceptance](00-review-and-acceptance.md) | Cross-workflow review, integrations, acceptance results and analyzers    | [M32.01](../ROADMAP.md#m32-refinements) | ![Implemented](https://img.shields.io/badge/Implemented-2ea44f?style=flat-square) |
+| 2   | [Menus](01-menus.md)                                 | Menu and context-menu organization, action state, toolbar discovery      | [M32.02](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 3   | [Layouts](02-layouts.md)                             | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.03](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
 
 ## Cross-cutting plans
 

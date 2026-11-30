@@ -133,6 +133,9 @@ packages:
 | libarchive                             | Any                    | 3.8.7         |
 | gettext                                | Any                    | 0.26          |
 | clang-format                           | Any                    | 22.1          |
+| clang-tidy (optional)                  | Any                    | 22.1.8        |
+| Clazy (optional)                       | Any                    | 1.17          |
+| Cppcheck (optional)                    | Any                    | 2.22.0        |
 
 > [!TIP]
 > clang-format versions can format the same code differently. Use
@@ -142,12 +145,13 @@ packages:
 
 ## Formatting and checks
 
-| Area        | How                                                                                                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C++         | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook |
-| Markdown    | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                 |
-| Translation | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../po/README.md)                                                                            |
-| Screenshots | Keep the capture conditions and file names in the [screenshot notes](screenshots/README.md)                                                                                  |
+| Area            | How                                                                                                                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                  |
+| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                  |
+| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container`. Reports go to `build-container/analysis/`; see [static analysis](acceptance/analysis.md) for the configuration and its limits |
+| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../po/README.md)                                                                                                                                             |
+| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](screenshots/README.md)                                                                                                                                                   |
 
 ## Code conventions
 

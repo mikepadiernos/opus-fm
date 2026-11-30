@@ -5,7 +5,8 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.01 Review and acceptance](https://img.shields.io/badge/M32.01-Review%20and%20acceptance-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+[![Acceptance records](https://img.shields.io/badge/acceptance-records-3daee9?style=flat-square)](../acceptance/README.md)
+![Implemented](https://img.shields.io/badge/Implemented-2ea44f?style=flat-square)
 
 **Goal:** review implemented workflows as a whole, prioritize the remaining
 friction and record reproducible acceptance results for every refinement area.
@@ -16,9 +17,11 @@ friction and record reproducible acceptance results for every refinement area.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
-> issues and the project board track status.
+> **Status:** implemented. The review, its findings and the acceptance
+> results are recorded in the [acceptance records](../acceptance/README.md).
+> The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
+> issues and the project board track status. This plan is kept as the
+> original proposal.
 
 ## Contents
 
