@@ -183,7 +183,12 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     connect(m_view, &FolderView::urlChanged, this, [this](const QUrl &url) {
         m_navigator->setLocationUrl(url);
         m_places->setUrl(url);
+        m_message->hide();
         updateAcceptButton();
+    });
+    // Without this, a location that cannot be listed looks like an empty folder.
+    connect(m_view, &FolderView::listingFailed, this, [this](const QString &reason) {
+        showError(i18nc("@info %1 is the reason", "This location could not be listed. %1", reason));
     });
     connect(m_view, &FolderView::itemActivated, this, &ChooserDialog::onItemActivated);
     connect(m_view, &FolderView::selectedItemsChanged, this, [this] {
