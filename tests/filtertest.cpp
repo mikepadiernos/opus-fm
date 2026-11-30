@@ -899,6 +899,22 @@ private Q_SLOTS:
         QCOMPARE(view.groupBy(), QStringLiteral("type"));
     }
 
+    void onlyGroupedDetailsUseVariableRowHeights()
+    {
+        // Variable row heights make large ungrouped listings quadratic (#807).
+        FolderView view;
+        view.setUrl(m_a);
+        QTRY_COMPARE(view.itemCount(), 3);
+        auto *details = view.findChild<QTreeView *>();
+        QVERIFY(details);
+        view.setGroupBy(QStringLiteral("none"));
+        QVERIFY(details->uniformRowHeights());
+        view.setGroupBy(QStringLiteral("type"));
+        QVERIFY(!details->uniformRowHeights());
+        view.setGroupBy(QStringLiteral("none"));
+        QVERIFY(details->uniformRowHeights());
+    }
+
     void ratingColumnShowsMetadataAndKeepsSelectionUrls()
     {
         const QString directory = m_root.filePath(QStringLiteral("a"));

@@ -243,6 +243,8 @@ private:
     void onActivated(const QModelIndex &index);
     void onContextMenu(const QPoint &pos);
     void showColumnMenu(const QPoint &pos);
+    /// Groups the list and keeps the details view's row-height mode in step.
+    void applyGroupBy(const QString &group);
     void loadFolderFormat();
     void saveFolderFormat();
     FolderMetadata::Format currentFormat() const;

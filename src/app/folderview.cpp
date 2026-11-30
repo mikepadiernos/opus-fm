@@ -859,7 +859,7 @@ FolderView::FolderView(QWidget *parent)
     m_details->setRootIsDecorated(true);
     m_details->setItemsExpandable(true);
     m_details->setExpandsOnDoubleClick(false);
-    m_details->setUniformRowHeights(false);
+    m_details->setUniformRowHeights(true);
     m_details->setSortingEnabled(true);
     m_details->sortByColumn(KDirModel::Name, Qt::AscendingOrder);
     m_details->setAllColumnsShowFocus(true);
@@ -1914,7 +1914,7 @@ void FolderView::reloadMetadata()
     m_compact->viewport()->update();
     m_cards->viewport()->update();
     if (!m_formatLocked && m_formatRuleSource.isEmpty()) {
-        m_proxy->setGroupBy(settings.groupBy);
+        applyGroupBy(settings.groupBy);
     }
     if (!error.isEmpty()) {
         Q_EMIT listingFailed(error);
@@ -2168,8 +2168,17 @@ QString FolderView::groupBy() const
 
 void FolderView::setGroupBy(const QString &group)
 {
-    m_proxy->setGroupBy(group);
+    applyGroupBy(group);
     saveFolderFormat();
+}
+
+void FolderView::applyGroupBy(const QString &group)
+{
+    m_proxy->setGroupBy(group);
+    // Group headers make rows taller, so only grouped lists need per-row heights.
+    // Per-row heights make QTreeView ask the delegate for every row on each
+    // layout query, which turns listing large folders quadratic.
+    m_details->setUniformRowHeights(group == QLatin1String("none"));
 }
 
 void FolderView::reloadSettings()
@@ -2314,7 +2323,7 @@ void FolderView::loadFolderFormat()
                         : format.view == QLatin1String("compact") ? ViewMode::Compact
                         : format.view == QLatin1String("cards")   ? ViewMode::Cards
                                                                   : ViewMode::Details);
-        m_proxy->setGroupBy(format.group);
+        applyGroupBy(format.group);
         m_proxy->setRatingColumn(format.columns.contains(QStringLiteral("rating")));
         for (const auto &[column, key] : OptionalColumns) {
             const bool visible = column == KDirModel::Group
@@ -2339,7 +2348,7 @@ void FolderView::loadFolderFormat()
         for (int column = 0; column < header->count(); ++column) {
             header->moveSection(header->visualIndex(column), column);
         }
-        m_proxy->setGroupBy(settings.groupBy);
+        applyGroupBy(settings.groupBy);
         m_proxy->setRatingColumn(Settings::showRatingColumn());
         setColumnVisible(KDirModel::Size, Settings::showSizeColumn());
         setColumnVisible(KDirModel::ModifiedTime, Settings::showModifiedColumn());
@@ -2534,7 +2543,7 @@ void FolderView::showColumnMenu(const QPoint &pos)
         action->setChecked(m_proxy->groupBy() == key);
         groupActions->addAction(action);
         connect(action, &QAction::triggered, this, [this, key] {
-            m_proxy->setGroupBy(key);
+            applyGroupBy(key);
             saveFolderFormat();
         });
     }
