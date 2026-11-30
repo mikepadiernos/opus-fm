@@ -24,6 +24,7 @@
 #include "tabmodel.h"
 #include "taggingsettings.h"
 #include "themeprofiles.h"
+#include "transferqueue.h"
 #include "treelines.h"
 #include "windoweffects.h"
 #include "yazimode.h"
@@ -201,6 +202,25 @@ private Q_SLOTS:
         Settings::self()->save();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->sync();
+    }
+
+    void cleanup()
+    {
+        // The transfer queue outlives each window, and closing a window while a
+        // transfer is pending asks for confirmation, which blocks the next test.
+        // Tests that start transfers only wait for their files, so let the jobs
+        // finish here.
+        const auto pending = [] {
+            QStringList descriptions;
+            for (const QueuedTransfer *transfer : FileOperations::transferQueue()->entries()) {
+                if (transfer->state() == QueuedTransfer::State::Waiting || transfer->state() == QueuedTransfer::State::Running
+                    || transfer->state() == QueuedTransfer::State::Paused) {
+                    descriptions.append(transfer->description());
+                }
+            }
+            return descriptions;
+        };
+        QTRY_VERIFY2_WITH_TIMEOUT(pending().isEmpty(), qPrintable(pending().join(QStringLiteral("; "))), 30000);
     }
 
     void defaultAppearanceAndBehavior()
