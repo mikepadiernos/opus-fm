@@ -3,16 +3,21 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.02 Layouts](https://img.shields.io/badge/M32.02-Layouts-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** improve first-run layouts and customization without losing existing
 window, panel, toolbar or session choices.
 
+**M32 refinement plans:** [1. Menus](01-menus.md) → **2. Layouts** →
+[3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
+[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+
 > [!NOTE]
-> This plan is a proposal for review. The [roadmap](../ROADMAP.md#m32-refinements)
-> defines the scope of M32.02; nothing here is implemented yet.
+> **Status:** proposal for review, not implemented. The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
+> issues and the project board track status.
 
 ## Contents
 
@@ -32,10 +37,11 @@ tools such as the preview, editor, terminal, search and tag panels open below
 or beside the file panes. M11 added drag-and-drop editing of the main and pane
 toolbars, including the search and location-bar widgets.
 
-The current main toolbar starts with **Create New**, copy and move to the other
-pane, rename and trash, then undo and a new tab, then view controls (view mode,
-compact, editor and preview panel). After an expanding space come folder
-search, the filter, the dual or stacked layout toggle and the application menu.
+The current main toolbar, defined in `src/app/opus-file-managerui.rc`, starts
+with **Create New**, copy and move to the other pane, rename and trash, then
+undo and a new tab, then view controls (view mode, compact, editor and preview
+panel) and **Mount Points**. After an expanding space come folder search, the
+filter, the dual and stacked layout toggles and the application menu.
 
 M32.02 asks to:
 
@@ -62,9 +68,11 @@ Support sliding and floating panes outside the fixed regions.
 
 Preserve existing placements and saved layouts, including file-pane state when
 an embedded pane occupies the middle column. Bring the existing search (M21) and
-tag (M23) panels into the region model, and integrate later panes, such as the
-M27 office pane, as they become available without blocking this work. Track this
-work in [#583](https://github.com/mikepadiernos/plasma-opus/issues/583).
+tag (M23) panels into the region model, and integrate later panes as they
+become available without blocking this work. M27 shipped office documents as a
+read-only preview in the preview panel plus **Open in Office Application**, not
+as a separate embedded pane. Track this work in
+[#583](https://github.com/mikepadiernos/plasma-opus/issues/583).
 
 ### Customization mode
 

@@ -3,8 +3,8 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 [![Edge cases](https://img.shields.io/badge/edge-cases-3daee9?style=flat-square)](../EDGE.md)
-
 ![M32.06 Functional and security testing](https://img.shields.io/badge/M32.06-Functional%20and%20security%20testing-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
@@ -12,9 +12,14 @@
 boundaries, record evidence and gaps, and avoid treating test candidates as
 confirmed defects.
 
+**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
+→ [3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
+[5. Performance](05-performance.md) → **6. Testing**
+
 > [!NOTE]
-> This plan is a proposal for review. The [roadmap](../ROADMAP.md#m32-refinements)
-> defines the scope of M32.06; nothing here is implemented yet.
+> **Status:** proposal for review, not implemented. The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
+> issues and the project board track status.
 
 ## Contents
 
@@ -25,10 +30,13 @@ confirmed defects.
 
 ## Problem
 
-Plasma Opus has 98 QtTest source files in `tests/`, run with `ctest`, but no
-map from implemented features and entry points to the tests or manual checks
-that cover them. The repository has no CI workflow, and static analysis and
-sanitizer runs are not part of the documented workflow. The
+Plasma Opus has 202 QtTest source files in `tests/`, run with `ctest`
+alongside the installer test (`tests/installtest.sh`) and, when their tools
+are installed, AppStream and desktop-file validation. There is no map from
+implemented features and entry points to the tests or manual checks that
+cover them. The repository has no CI workflow, CMake has no sanitizer or
+clang-tidy options, and static analysis and sanitizer runs are not part of
+the documented workflow. The
 [edge-case inventory](../EDGE.md) lists scenarios to test; they are not
 confirmed bugs and may overlap existing tests.
 
@@ -75,8 +83,9 @@ of risk, recording evidence for each scenario and skipped environment.
 4. Exercise keyboard, pointer, assistive technology, animations, layouts,
    translations and representative desktop setups. Cover region and pane
    bindings, sliding and floating panes, placements and restored layouts;
-   include workspace profiles, and Activity associations once M27 provides
-   them. Include missing optional dependencies and local or remote failures;
+   include workspace profiles and the merged M27 and M28 Activity
+   associations. Include missing optional dependencies and local or remote
+   failures;
    record skipped environments.
    ([#472](https://github.com/mikepadiernos/plasma-opus/issues/472))
 5. Conduct documented first-run and experienced-user walkthroughs, including
@@ -100,10 +109,12 @@ of risk, recording evidence for each scenario and skipped environment.
    ThreadSanitizer separately for concurrency. Record unsupported environments,
    investigate findings, rerun affected checks after fixes and list residual
    risks.
-   ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475))
+   ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475); sanitizers:
+   [#678](https://github.com/mikepadiernos/plasma-opus/issues/678))
 9. Evaluate running the applicable tests, formatting and analysis in CI using
    documented toolchains and dependencies. Keep sanitizer configurations
    separate where required and report unavailable checks explicitly.
+   ([#679](https://github.com/mikepadiernos/plasma-opus/issues/679))
 
 ## Open questions
 

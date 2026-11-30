@@ -5,14 +5,15 @@
 [![Roadmap: M26 Yazi mode settings](https://img.shields.io/badge/roadmap-M26%20Yazi%20mode%20settings-8957e5?style=flat-square)](ROADMAP.md#m26-yazi-mode-settings)
 [![Caveats: Yazi mode](https://img.shields.io/badge/caveats-Yazi%20mode-bf8700?style=flat-square)](CAVEATS.md#yazi-mode)
 [![Caveats: Yazi mode settings](https://img.shields.io/badge/caveats-Yazi%20mode%20settings-bf8700?style=flat-square)](CAVEATS.md#yazi-mode-settings)
-
 ![Milestones M25–M26](https://img.shields.io/badge/milestones-M25%E2%80%93M26-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
 Yazi mode is an optional, per-pane way to browse folders in columns, inspired
 by [Yazi](https://yazi-rs.github.io/docs/quick-start/), a terminal file
-manager. This guide covers using it (M25) and configuring it under
-**Preferences › Yazi Mode** (M26).
+manager: the parent folder on the left, the current folder in the middle and a
+preview of the focused item on the right. This guide covers turning it on and
+using it (M25), then configuring it under **Preferences › Yazi Mode** (M26),
+followed by the configuration reference and known limitations.
 
 > [!NOTE]
 > Yazi mode is not an embedded Yazi process. Plasma Opus doesn't need Yazi
@@ -22,19 +23,23 @@ manager. This guide covers using it (M25) and configuring it under
 
 ## Contents
 
-- [Overview](#overview)
-- [Quick start](#quick-start)
-- [The columns](#the-columns)
-- [Keyboard](#keyboard)
-- [Selection and file actions](#selection-and-file-actions)
-- [Filtering, search, sorting, tabs and history](#filtering-search-sorting-tabs-and-history)
-- [Previews and file information](#previews-and-file-information)
-- [Locations and limits](#locations-and-limits)
-- [Persistence and workspaces](#persistence-and-workspaces)
-- [Settings](#settings)
-- [Configuration reference](#configuration-reference)
-- [Accessibility](#accessibility)
-- [Known limitations](#known-limitations)
+- **Start here**
+  - [Overview](#overview)
+  - [Quick start](#quick-start)
+- **Everyday use**
+  - [The columns](#the-columns)
+  - [Keyboard](#keyboard)
+  - [Selection and file actions](#selection-and-file-actions)
+  - [Filtering, search, sorting, tabs and history](#filtering-search-sorting-tabs-and-history)
+  - [Previews and file information](#previews-and-file-information)
+  - [Locations and limits](#locations-and-limits)
+  - [Persistence and workspaces](#persistence-and-workspaces)
+- **Settings and reference**
+  - [Settings](#settings)
+  - [Configuration reference](#configuration-reference)
+- **More**
+  - [Accessibility](#accessibility)
+  - [Known limitations](#known-limitations)
 
 ## Overview
 
@@ -56,6 +61,21 @@ use the window's own actions, filtering uses the pane's filter bar, searching
 uses the search panel, and previews, file information and transfer progress
 come from the preview panel, the **Information** panel and the transfer queue.
 The results are the same as outside the mode.
+
+### At a glance
+
+| To                                          | Do this                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Turn the mode on or off for the active pane | **View › Yazi Mode**, or the **Yazi mode** button in the status bar             |
+| Move, open and go up                        | The arrow keys and <kbd>Return</kbd>; see [Keyboard](#keyboard)                 |
+| Use Vim-like letters and sequences          | **View › Vim-Style Keys in Yazi Mode**; see [Yazi-style keys](#yazi-style-keys) |
+| Show or hide a column                       | **View › Yazi Parent Column** or **View › Yazi Preview**                        |
+| Show file information instead of a preview  | **View › File Information in Yazi Preview**                                     |
+| Start a pane in Yazi mode                   | **Preferences › Yazi Mode › Activation**                                        |
+| Change the defaults                         | **Preferences › Yazi Mode**; see [Settings](#settings)                          |
+
+None of the Yazi mode actions has a default shortcut; give them one in
+**Settings › Configure Keyboard Shortcuts…**.
 
 ### What stays the same
 
@@ -166,7 +186,8 @@ when the mode is turned off.
 The preview column shows the **focused item** of the current column: its
 current index, which moves with the keyboard even when the selection doesn't.
 It shows the item's preview, a focused folder's contents, or the item's file
-information; see [Previews and file information](#previews-and-file-information).
+information; see
+[Previews and file information](#previews-and-file-information).
 
 ### Showing and hiding columns
 
@@ -385,10 +406,16 @@ digit.
 
 - After the first key of a sequence such as <kbd>g</kbd>, the mode waits for
   the next key and the indicator shows the keys so far, such as
-  **Yazi · Vim · g…**, with a matching accessible name.
-- A pending sequence or count is cancelled after about one second without a
-  key, when the focus moves, or with <kbd>Escape</kbd>. <kbd>Escape</kbd> then
-  cancels only; it doesn't leave the mode.
+  **Yazi · Vim · g…**, with a matching accessible name. After half a second,
+  by default, a [shortcut hint](keyboard.md#shortcut-hints) popup lists the
+  keys that can follow.
+- A pending sequence or count is cancelled after the key sequence timeout
+  without a key, one second by default, when the focus moves, or with
+  <kbd>Escape</kbd>. <kbd>Escape</kbd> then cancels only; it doesn't leave
+  the mode. The timeout is **Cancel incomplete sequences after** on
+  **Preferences › Keyboard › Hints**, which can also be **Never**; see
+  [Hint settings](keyboard.md#hint-settings). While the hint popup shows, the
+  sequence waits for the next key instead of expiring.
 - With nothing pending, <kbd>Escape</kbd> cancels a search started with
   <kbd>s</kbd> or <kbd>S</kbd> while one runs; otherwise it is left to the
   columns, so it clears the selection in the current column and returns from
@@ -946,6 +973,11 @@ is the workspace's **Yazi mode** behavior:
   Layouts** chooses. Their **Yazi mode** check box shows the **Window and
   panel layout** choice, and saving the workspace's behaviors with it
   unchanged keeps them that way; changing it stores the choice.
+- A [Plasma Activity association](integrations/kde-plasma.md#plasma-activities)
+  that applies **Selected** behaviors has its own **Yazi mode** check box in
+  **Preferences › KDE Plasma › Activities**, used instead of the workspace's
+  when the association is applied. Associations saved before it existed follow
+  their **Window and panel layout** choice.
 
 What a switch restores never changes the workspace: its saved layout, with
 each pane's Yazi state, and its behaviors stay as they were, whatever the
@@ -1039,7 +1071,8 @@ before this tab existed; the entry is unchanged.
 **Column Widths** has **Parent column**, **Current column** and **Preview
 column** spin boxes:
 
-- Only the proportions matter: 1, 3 and 2 give the same columns as 10, 30 and 20. Each value is from 1 to 100,000.
+- Only the proportions matter: 1, 3 and 2 give the same columns as 10, 30
+  and 20. Each value is from 1 to 100,000.
 - A summary below the spin boxes shows each column's approximate share of the
   pane, both with all three columns and without the parent column.
 - **Restore Default Widths** sets the spin boxes back to 1, 3 and 2. The

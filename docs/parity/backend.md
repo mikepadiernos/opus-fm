@@ -1,13 +1,18 @@
 # Max File Manager backend inventory
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Behaviour references](https://img.shields.io/badge/behaviour-references-3daee9?style=flat-square)](../README.md#behaviour-references)
 [![UI inventory](https://img.shields.io/badge/parity-UI-3daee9?style=flat-square)](ui.md)
 [![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](../ROADMAP.md)
 [![Upstream](https://img.shields.io/badge/upstream-Max%20File%20Manager-6e7781?style=flat-square&logo=github)](https://github.com/majidasgari/max-file-manager)
+![Upstream reference](https://img.shields.io/badge/Upstream%20reference-6e7781?style=flat-square)
 
 An inventory of the main process, preload bridge and shared code of a reviewed
 Max File Manager checkout, with suggested KDE/Qt replacements for each module.
 Source: `max-file-manager/src/main`, `src/preload` and `src/shared` (Electron).
+
+**Behaviour references:** [1. UI inventory](ui.md) →
+**2. Backend inventory**
 
 > [!IMPORTANT]
 > This page describes upstream Max File Manager, not Plasma Opus. This reviewed
@@ -19,9 +24,20 @@ Source: `max-file-manager/src/main`, `src/preload` and `src/shared` (Electron).
 ## Contents
 
 - [Overview](#overview)
-- [Global storage map](#global-storage-map)
-- [Modules](#modules)
-- [Preload IPC surface (`window.api`)](#preload-ipc-surface-windowapi)
+- [Global storage map](#global-storage-map): [Prefs keys](#prefs-keys),
+  [settings export format](#settings-export-format)
+- [Modules](#modules): one section per module, listed in the
+  [module table](#modules)
+- [Preload IPC surface (`window.api`)](#preload-ipc-surface-windowapi):
+  [listing and inspection](#filesystem-listing-and-inspection),
+  [mutations](#filesystem-mutations), [jobs and undo](#jobs-and-undo),
+  [folder metadata](#folder-metadata-mfmjson), [icons](#icons),
+  [images](#images), [export and PDF](#export-and-pdf), [sync](#sync),
+  [editor drafts](#editor-drafts), [search index](#search-index),
+  [apps and desktop](#apps-and-desktop), [clipboard](#clipboard),
+  [drives](#drives), [app, window and state](#app-window-and-state),
+  [updates](#updates), [MCP](#mcp), [portal](#portal),
+  [non-IPC](#non-ipc), [events](#events-main--renderer)
 - [Bugs and quirks to note (do not replicate unknowingly)](#bugs-and-quirks-to-note-do-not-replicate-unknowingly)
 - [Main files](#main-files)
 
@@ -138,7 +154,7 @@ tests) and a suggested KDE/Qt replacement.
 
 ### `index.ts`
 
-Main process: windows, IPC and protocols.
+Main process: windows, IPC and protocols. No tests.
 
 #### Capabilities
 
@@ -427,7 +443,7 @@ QtSql. Settings themselves move to KConfig.
 
 ### `store.ts`
 
-Settings store in `search.db`.
+Settings store in `search.db`. No tests.
 
 #### Capabilities
 
@@ -609,7 +625,7 @@ KIconLoader / QIcon::fromTheme / KIconTheme; KIconDialog for the picker.
 
 ### `appicons.ts`
 
-macOS app icons.
+macOS app icons. No tests.
 
 #### Capabilities
 
@@ -687,7 +703,7 @@ Open with, default apps, launching and the default file manager. Tests:
 
 ### `filemanager1-bridge.py`
 
-`org.freedesktop.FileManager1` bridge.
+`org.freedesktop.FileManager1` bridge. No tests.
 
 #### Capabilities
 
@@ -709,7 +725,7 @@ open-parent-and-select, and ShowItemProperties as KPropertiesDialog.
 
 ### `desktop.ts`
 
-Terminal, reveal, drag-out and custom commands.
+Terminal, reveal, drag-out and custom commands. No tests.
 
 #### Capabilities
 
@@ -731,7 +747,7 @@ KIO::CommandLauncherJob or QProcess::startDetached.
 
 ### `fileclip.ts` and `wayland-clip/`
 
-File lists on the system clipboard; `wayland-clip/` is a C helper.
+File lists on the system clipboard; `wayland-clip/` is a C helper. No tests.
 
 #### Capabilities
 
@@ -871,7 +887,7 @@ File previews. Tests: `preview.test.ts`, which also covers hashing.
 
 ### `thumbs.ts`
 
-Thumbnail cache.
+Thumbnail cache. No tests.
 
 #### Capabilities
 
@@ -977,7 +993,7 @@ apply. For diffs, libkomparediff2 / Kompare KPart or a custom Myers diff.
 
 ### `editor.ts`
 
-Text files and HTML to PDF.
+Text files and HTML to PDF. No tests.
 
 #### Capabilities
 
@@ -1207,7 +1223,7 @@ QNetworkAccessManager, or drop it for distro packaging.
 
 ### `mcp.ts`
 
-Agent API, off by default.
+Agent API, off by default. No tests.
 
 #### Capabilities
 
@@ -1263,7 +1279,7 @@ QHttpServer (Qt 6.4+) or QTcpServer bound to QHostAddress::LocalHost.
 
 Shared types: `Entry` fields: name, path, dir, size, mtime, ext, and optional
 group, color, icon, mode, uid, gid, nlink, w, h, hidden, link. `DirRef`,
-`Listing`, and `Result {done, errors[]}`.
+`Listing`, and `Result {done, errors[]}`. No tests.
 
 ## Preload IPC surface (`window.api`)
 
@@ -1442,3 +1458,8 @@ Paths are relative to the reviewed checkout at
   scope)
 - `scripts/install-integration.sh`
 - `docs/` (FEATURES.md, PREFERENCES.md, MCP.md, INTEGRATION.md, GAPS.md)
+
+---
+
+← Previous: [UI inventory](ui.md) ·
+[Behaviour references](../README.md#behaviour-references)

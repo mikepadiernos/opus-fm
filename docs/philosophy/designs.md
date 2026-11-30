@@ -14,8 +14,9 @@ workspaces, and how it relates to what exists today.
 > [!NOTE]
 > This document mostly describes the **target** design. Sections mark what is
 > **current** (merged into `main`) and what is **target** (planned, mainly in
-> [M31](../ROADMAP.md#m31-keyboard-shortcut-settings) and
-> [M32](../ROADMAP.md#m32-refinements)). See the linked milestones for status.
+> [M32](../ROADMAP.md#m32-refinements); the
+> [M31](../ROADMAP.md#m31-keyboard-shortcut-settings) shortcut work it builds
+> on is merged). See the linked milestones for status.
 
 ## Contents
 
@@ -88,15 +89,15 @@ context and avoid intercepting text entry or terminal input; see the
   target design allows them in the left column, right column, middle column or
   footer. Current placement options vary by tool:
 
-  | Pane             | Purpose                                                   | Current placement                                                                          | Milestone                                    | Status                                                                    |
-  | ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------- |
-  | Preview          | Previews files and media                                  | In a pane, below the panes or right of the panes                                           | [M05](../ROADMAP.md#m05-preview-and-gallery) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Text editor      | Edits text and drafts                                     | Side panel, a separate embedded area below or to the right, a maximized or separate window | [M07](../ROADMAP.md#m07-editor)              | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Metadata editor  | Edits supported media metadata                            | Separate window, below or right                                                            | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Terminal         | Hosts Konsole sessions                                    | Automatic (right for stacked panes), below both panes or right of both panes               | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Search           | Searches and displays results                             | With the embedded terminal, below the panes or right of the panes                          | [M21](../ROADMAP.md#m21-advanced-search)     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Tag panel        | Assigns tags and filters by them                          | On the right or below the panes                                                            | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-  | Office documents | Views and edits documents, spreadsheets and presentations | Not available; embedded editing depends on an available provider                           | [M27](../ROADMAP.md#m27-integrations)        | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square) |
+  | Pane             | Purpose                                                                                  | Current placement                                                                                                                                                                                                                                               | Milestone                                    | Status                                                                  |
+  | ---------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
+  | Preview          | Previews files and media                                                                 | In a pane, below the panes or right of the panes                                                                                                                                                                                                                | [M05](../ROADMAP.md#m05-preview-and-gallery) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Text editor      | Edits text and drafts                                                                    | Side panel, a separate embedded area below or to the right, a maximized or separate window                                                                                                                                                                      | [M07](../ROADMAP.md#m07-editor)              | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Metadata editor  | Edits supported media metadata                                                           | Separate window, below or right                                                                                                                                                                                                                                 | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Terminal         | Hosts Konsole sessions                                                                   | Automatic (right for stacked panes), below both panes or right of both panes                                                                                                                                                                                    | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Search           | Searches and displays results                                                            | With the embedded terminal, below the panes or right of the panes                                                                                                                                                                                               | [M21](../ROADMAP.md#m21-advanced-search)     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Tag panel        | Assigns tags and filters by them                                                         | On the right or below the panes                                                                                                                                                                                                                                 | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Office documents | Previews documents, spreadsheets and presentations; editing opens a separate application | Read-only in the preview panel when a document viewer component for the format is installed; **Open in Office Application** opens LibreOffice, Calligra or ONLYOFFICE. No embedded editor; see [Desktop integration caveats](../CAVEATS.md#desktop-integration) | [M27](../ROADMAP.md#m27-integrations)        | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
   The search panel is toggled with **Show Search Panel**, and the tag panel
   with **Tags › Tag Panel**; tags themselves are managed in
@@ -147,12 +148,12 @@ A workspace is a named profile for a workflow. The target profile can include
 features, layout, theme and other preferences, and optionally be associated with
 a KDE Plasma Activity with settings selected per Activity.
 
-| Part                                        | Milestone                                                                            | Status                                                                    |
-| ------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Workspace management, layouts and snapshots | [M15](../ROADMAP.md#m15-workspaces), [M16](../ROADMAP.md#m16-workspace-settings)     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-| Theme profiles and appearance overrides     | [M17](../ROADMAP.md#m17-themes), [M18](../ROADMAP.md#m18-theme-settings)             | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   |
-| Activity associations                       | [M27](../ROADMAP.md#m27-integrations), [M28](../ROADMAP.md#m28-integration-settings) | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square) |
-| Local note vault                            | [#565](https://github.com/mikepadiernos/plasma-opus/issues/565)                      | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square) |
+| Part                                        | Milestone                                                                                                                        | Status                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Workspace management, layouts and snapshots | [M15](../ROADMAP.md#m15-workspaces), [M16](../ROADMAP.md#m16-workspace-settings)                                                 | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+| Theme profiles and appearance overrides     | [M17](../ROADMAP.md#m17-themes), [M18](../ROADMAP.md#m18-theme-settings)                                                         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+| Activity associations                       | [M27](../ROADMAP.md#m27-integrations), [M28](../ROADMAP.md#m28-integration-settings)                                             | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+| Local note vault                            | [#565](https://github.com/mikepadiernos/plasma-opus/issues/565), [#566](https://github.com/mikepadiernos/plasma-opus/issues/566) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
 Plasma Opus provides workspace management through **View › Workspaces…**, with
 location assignments, saved layouts, explicit pane and tab snapshots, linked
@@ -162,7 +163,9 @@ the separate native tagging system. See the
 [workspace settings](../ROADMAP.md#m16-workspace-settings),
 [native tagging](../ROADMAP.md#m23-native-tagging) and
 [Activity integration](../ROADMAP.md#m27-integrations) milestones, and the
-[layout caveat](../CAVEATS.md#workspace-layouts).
+[layout caveat](../CAVEATS.md#workspace-layouts). Activity associations are
+edited in **View › Activity Associations…** and configured under
+**Preferences › KDE Plasma › Activities**.
 
 A workspace can attach a theme profile and selected appearance options, such as
 Card view, folder colour rules, blur, corner radius and divider visibility.
@@ -178,10 +181,13 @@ Switching a workspace does not run tasks or change shared defaults; existing
 previews and confirmations still apply. See
 [#585](https://github.com/mikepadiernos/plasma-opus/issues/585).
 
-An optional local vault is planned to give a workspace a note-oriented view,
-using the built-in text editor for Markdown, note links and backlinks. It
-remains a normal folder: workspace management does not move or delete its notes
-or modify Obsidian configuration. See the
+A workspace can optionally use one of its assigned local locations as an
+editor vault, chosen with **Use as Editor Vault** in **Workspaces**. This
+gives it a note-oriented view, using the built-in text editor for Markdown,
+note links and backlinks, and its options sit under
+**Preferences › Applications › Editor › Workspace Vault**. It remains a
+normal folder: workspace management does not move or delete its notes or
+modify Obsidian configuration. Manual checks on Plasma are pending; see the
 [vault handoff](../TODO.md#workspace-vault-editing-565).
 
 ## Translation ideas

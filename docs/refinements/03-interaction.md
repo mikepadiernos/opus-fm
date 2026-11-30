@@ -3,16 +3,21 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.03 Interaction](https://img.shields.io/badge/M32.03-Interaction-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** make the application's state and consequences understandable,
 accessible and responsive across pane and panel workflows.
 
+**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
+→ **3. Interaction** → [4. Settings](04-settings.md) →
+[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+
 > [!NOTE]
-> This plan is a proposal for review. The [roadmap](../ROADMAP.md#m32-refinements)
-> defines the scope of M32.03; nothing here is implemented yet.
+> **Status:** proposal for review, not implemented. The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
+> issues and the project board track status.
 
 ## Contents
 
@@ -104,8 +109,8 @@ relying on colour, animation or a pointing device alone.
    ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489))
 8. Add subtle transitions only where useful. **Preferences › Themes › Motion
    and Accessibility** already offers **Animations: Follow Plasma, Reduced or
-   Off**; build on it rather than adding a separate switch, honour desktop motion
-   settings and keep state clear without animation.
+   Off**; build on it rather than adding a separate switch, honour desktop
+   motion settings and keep state clear without animation.
    ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469))
 9. Add small workflow refinements adapted from
    [Luciole](../philosophy/inspirations.md#luciole--interaction-details):

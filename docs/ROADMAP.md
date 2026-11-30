@@ -3,42 +3,46 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
 [![Scope](https://img.shields.io/badge/philosophy-scope-8957e5?style=flat-square)](philosophy/scope.md)
 [![Inspirations](https://img.shields.io/badge/philosophy-inspirations-8957e5?style=flat-square)](philosophy/inspirations.md)
+[![Pending tasks](https://img.shields.io/badge/pending-tasks-6e7781?style=flat-square)](TODO.md)
+[![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 This is the authoritative milestone and architecture plan for Plasma Opus, a
-dual-pane KDE Plasma file manager built with C++20, Qt 6 Widgets and KDE
-Frameworks 6. It lists every planned feature in its intended order and records
-which are complete. The [upstream inventories](README.md#behaviour-references)
-record the Max File Manager behaviour that informs its parity goals.
+Linux-only, dual-pane file manager for KDE Plasma built with C++20, Qt 6
+Widgets and KDE Frameworks 6. It lists every planned feature in its intended
+order and marks the completed ones. The
+[upstream inventories](README.md#behaviour-references) record the Max File
+Manager behaviour that informs its parity goals.
 
 > [!NOTE]
-> The latest published MVP is
+> The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
-> released after M14. M15–M31 have since been merged into `main`; M32 is
-> planned. See [pending tasks](TODO.md) for blocked work and branch-specific
-> handoffs.
+> the MVP published after M14. M15–M31 have since been merged into `main`,
+> and M32 is planned. Blocked work and verification handoffs are recorded in
+> [pending tasks](TODO.md).
 
 ## At a glance
 
-Status reflects the milestones' parent issues on the
-[project board](https://github.com/users/mikepadiernos/projects/3): Merged
-groups have every feature checked and merged into `main`, Development groups
-have a milestone in progress, and Planned groups have not started. M27–M31
-are merged, and their Plasma checks are recorded in [pending tasks](TODO.md).
+Status follows the milestones' parent issues on the
+[project board](https://github.com/users/mikepadiernos/projects/3).
+![Merged][merged] means every feature in the group is checked and merged into
+`main`; ![Planned][planned] means the group has not started. Some merged
+features in M27–M31 still await checks on a Plasma session or a real
+Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status                                                                    | Jump to                         |
-| ---------- | -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M01](#m01-core-dual-pane)      |
-| M05–M08    | Preview, gallery and editor                  | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M05](#m05-preview-and-gallery) |
-| M09–M14    | Tools, interface customization, translations | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M09](#m09-tools)               |
-| M15–M16    | Workspaces and their settings                | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M15](#m15-workspaces)          |
-| M17–M18    | Themes and their settings                    | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M17](#m17-themes)              |
-| M19–M20    | Branding and its settings                    | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M19](#m19-branding)            |
-| M21–M22    | Advanced search and its settings             | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M21](#m21-advanced-search)     |
-| M23–M24    | Native tagging and its settings              | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M23](#m23-native-tagging)      |
-| M25–M26    | Yazi mode and its settings                   | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M25](#m25-yazi-mode)           |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)   | [M27](#m27-integrations)        |
-| M32        | Refinements                                  | ![Planned](https://img.shields.io/badge/Planned-6e7781?style=flat-square) | [M32](#m32-refinements)         |
+| Milestones | Focus                                        | Status              | Jump to                         |
+| ---------- | -------------------------------------------- | ------------------- | ------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]   | [M01](#m01-core-dual-pane)      |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]   | [M05](#m05-preview-and-gallery) |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged]   | [M09](#m09-tools)               |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged]   | [M15](#m15-workspaces)          |
+| M17–M18    | Themes and their settings                    | ![Merged][merged]   | [M17](#m17-themes)              |
+| M19–M20    | Branding and its settings                    | ![Merged][merged]   | [M19](#m19-branding)            |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged]   | [M21](#m21-advanced-search)     |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged]   | [M23](#m23-native-tagging)      |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]   | [M25](#m25-yazi-mode)           |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]   | [M27](#m27-integrations)        |
+| M32        | Refinements                                  | ![Planned][planned] | [M32](#m32-refinements)         |
 
 ## Contents
 
@@ -72,25 +76,37 @@ are merged, and their Plasma checks are recorded in [pending tasks](TODO.md).
 
 ## Architecture
 
+Non-widget logic lives in `src/core/` with QtTest coverage in `tests/`;
+widgets live in `src/app/`. The portal, runner and MCP helpers are each a
+small static library plus an executable, so their logic is tested like the
+rest of the app.
+
 | Path                | Contents                                                                                                   |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `src/core/`         | The `opusfm_core` static library: logic without widgets                                                    |
 | `src/app/`          | Widgets, built as the `opusfm_app` static library, and the `opus-file-manager` executable                  |
+| `src/portal/`       | The opt-in XDG file chooser portal backend, `opus-file-manager-portal` (M27)                               |
+| `src/runner/`       | The optional KRunner D-Bus runner, `opus-file-manager-krunner` (M27)                                       |
+| `src/mcp/`          | The MCP server, `opus-file-manager-mcp` (M27)                                                              |
+| `src/kwin/`         | The optional KWin script package, bundled into the app as a Qt resource and installed on request (M27)     |
+| `po/`               | Translation catalogues, installed through `ki18n_install` (M13)                                            |
 | `tests/`            | QtTest suites run through `ctest`; GUI tests use `QT_QPA_PLATFORM=offscreen`                               |
 | `rust/searchquery/` | The M21 Rust query-parser pilot, built only with the `OPUSFM_RUST_PROTOTYPE` CMake option (off by default) |
 
 Rust is a candidate for self-contained core logic, including measured
-performance hotspots, not a wholesale rewrite of C++ features. Widgets, settings
-and file operations stay in Qt/KDE, including KIO for local and remote
-operations. The M21 Rust pilot can inform later work, such as M09 duplicate
-detection and rename or sync planning; this evaluation does not block M09 or
-change KIO's role. See the [pilot evaluation](rust-prototype.md) for its
-findings and the criteria for later Rust components.
+performance hotspots, not a wholesale rewrite of C++ features. Widgets,
+settings and file operations stay in Qt and KDE, including KIO for local and
+remote operations. The M21 pilot set the criteria for later Rust components;
+M23 applied them and kept the tagging core in C++. Later work, such as
+duplicate detection, rename or sync planning and the M32 performance work, can
+reuse the same criteria without changing KIO's role. See the
+[pilot evaluation](rust-prototype.md) and its
+[M23 tagging evaluation](rust-prototype.md#m23-tagging-evaluation).
 
 Qt Widgets is the user interface toolkit. Qt Quick may be embedded only for a
 self-contained, optional component that Widgets cannot reasonably provide,
-hosted in a `QQuickWidget` with a Widgets fallback. Embedded mpv playback in
-M27 draws into a `QOpenGLWidget` instead, so no Qt Quick code ships. See
+hosted in a `QQuickWidget` with a Widgets fallback. No Qt Quick code ships
+today: embedded mpv playback (M27) draws into a `QOpenGLWidget` instead. See
 [Qt Widgets and Qt Quick](qt-quick.md) for the decision, the embedding rules
 and the criteria for new candidates.
 
@@ -118,16 +134,18 @@ for limitations on writes and unsupported behaviour.
 
 ## Milestones
 
-Each milestone links to its parent issue on the project board, summarizes its
-scope and lists its features, followed by links to any known caveats. Where
-applicable, a feature milestone is followed by a settings milestone whose
-options are stored in KConfig. Milestones appear in the intended work order;
-within M15–M32, features are ordered by priority, effort and dependencies within
-their groups.
+Each milestone follows the same layout: a link to its parent issue on the
+project board, a scope paragraph, the features, and links to any known
+caveats. Where applicable, a feature milestone is followed by a settings
+milestone whose options are stored in KConfig. Milestones appear in the
+intended work order; within M15–M32, features are ordered by priority, effort
+and dependencies within their groups.
 
 A checked box marks a feature whose issue is Completed or Merged. An unchecked
 box marks a feature that is not started, in progress, or implemented but still
-in Review.
+in Review. A feature can be checked and still have caveats or a pending
+verification handoff; the handoff links to its section in
+[pending tasks](TODO.md).
 
 ### M01: Core dual pane
 
@@ -323,7 +341,8 @@ Settings for M03 listing depth, stored in KConfig.
   - [x] **Colours:** show or hide folder-based tab colours without removing them
         [#112]
 
-**Caveats:** [Folder metadata and listings](CAVEATS.md#folder-metadata-and-listings),
+**Caveats:**
+[Folder metadata and listings](CAVEATS.md#folder-metadata-and-listings),
 tracked in [#262] and [#263].
 
 ### M05: Preview and gallery
@@ -371,7 +390,11 @@ in a local gallery, and edit or convert images without leaving Plasma Opus.
 **Project:**
 [M06 milestone](https://github.com/mikepadiernos/plasma-opus/issues/17)
 
-Settings for M05 preview and gallery, stored in KConfig.
+Settings for M05 preview and gallery, stored in KConfig. File activation
+follows the desktop's single- or double-click setting and also applies to
+keyboard activation. Gallery mode opens local images and videos; other files
+open in their default application. Folders and executable handling are
+unchanged, and the preview panel's Open button opens the application.
 
 - **Opening**
 
@@ -402,11 +425,6 @@ Settings for M05 preview and gallery, stored in KConfig.
   - [x] **Output:** default format and quality for saved image copies [#131]
   - [x] **Batch:** default dimensions, format, quality and destination for batch
         conversion; keep output names non-overwriting [#132]
-
-File activation follows the desktop's single- or double-click setting and also
-applies to keyboard activation. Gallery mode opens local images and videos;
-other files open in their default application. Folders and executable handling
-are unchanged, and the preview panel's Open button opens the application.
 
 **Caveats:** [Previews and gallery](CAVEATS.md#previews-and-gallery), tracked in
 [#260], [#264], [#266] and [#303].
@@ -1648,12 +1666,13 @@ for some features are recorded in [pending tasks](TODO.md).
   - [x] Mount remote storage as local folders, like
         [RaiDrive](https://www.raidrive.com/) drives, so applications without
         KIO support can open, edit and save files in place. Mount saved SSH,
-        SFTP, WebDAV, FTP or FTPS and SMB profiles, Nextcloud, S3-compatible
-        storage and KDE Online Accounts locations in an empty folder under the
-        user's runtime directory or a chosen location, and show them in Places
-        until unmounted. Prefer KDE's KIO FUSE, and offer installed backends as
+        SFTP, WebDAV, FTP or FTPS and SMB profiles, Nextcloud and KDE Online
+        Accounts locations in an empty folder under the user's runtime
+        directory or a chosen location, and show them in Places until
+        unmounted. Prefer KDE's KIO FUSE, and offer installed backends as
         alternatives to rclone: sshfs for SFTP, davfs2 for WebDAV with its file
-        locks, s3fs-fuse for S3 and the kernel CIFS client for SMB. Offer
+        locks and the kernel CIFS client for SMB. S3-compatible storage is
+        reached through an rclone remote under **Cloud Storage** instead. Offer
         read-only mounts, mounting at login or when a workspace is activated,
         and unmounting on exit; stream media from a mount where the backend
         reads ranges rather than whole files. Never write credentials into
@@ -2053,6 +2072,9 @@ Settings for M27 integrations, stored in KConfig.
         [pending handoff](TODO.md#file-encryption-settings-on-plasma-670).
         [#670]
 
+**Caveats:** [Integration settings](CAVEATS.md#integration-settings), tracked
+in [#759].
+
 ### M29: Nextcloud integration
 
 **Project:**
@@ -2108,6 +2130,9 @@ considered Calendar, Maps, Deck and Notes workflows.
       [pending handoff](TODO.md#nextcloud-desktop-client-on-plasma-592).
       [#592]
 
+**Caveats:** [Nextcloud integration](CAVEATS.md#nextcloud-integration),
+tracked in [#767].
+
 ### M30: Nextcloud settings
 
 **Project:**
@@ -2127,6 +2152,9 @@ Settings for M29 Nextcloud integration, stored in KConfig without credentials.
       verification is a
       [pending handoff](TODO.md#nextcloud-photos-settings-on-a-real-server-672).
       [#672]
+
+**Caveats:** [Nextcloud settings](CAVEATS.md#nextcloud-settings), tracked in
+[#769].
 
 ### M31: Keyboard shortcut settings
 
@@ -2201,6 +2229,9 @@ using KDE shortcut facilities where supported.
 - [x] Import and export shortcut bindings with conflict preview; do not execute
       commands from imported files. Plasma-session verification is a
       [pending handoff](TODO.md#keymap-files-on-plasma-237). [#237]
+
+**Caveats:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts), tracked in
+[#771].
 
 ### M32: Refinements
 
@@ -3178,3 +3209,9 @@ the end of this file.
 [#762]: https://github.com/mikepadiernos/plasma-opus/issues/762
 [#763]: https://github.com/mikepadiernos/plasma-opus/issues/763
 [#764]: https://github.com/mikepadiernos/plasma-opus/issues/764
+[#759]: https://github.com/mikepadiernos/plasma-opus/issues/759
+[#767]: https://github.com/mikepadiernos/plasma-opus/issues/767
+[#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
+[#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
+[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square

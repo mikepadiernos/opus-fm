@@ -46,8 +46,8 @@ transfer workflows with power-user tools. See the
 - **Platform:** Linux, with KDE Plasma as the target desktop.
 - **Desktop integration:** use KDE services for file operations, Places,
   properties, settings, icons and application integration wherever they fit.
-  Planned desktop integrations are described in the
-  [KDE Plasma integration plan](../integrations/kde-plasma.md).
+  Implemented and planned desktop integrations are described in
+  [KDE Plasma integration](../integrations/kde-plasma.md).
 - **Compatibility:** support a subset of upstream `.mfm.json` metadata and keep
   the rest unchanged when writing. See
   [metadata limitations](../CAVEATS.md#folder-metadata-and-listings) and the

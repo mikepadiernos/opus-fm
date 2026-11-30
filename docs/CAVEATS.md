@@ -1,4 +1,4 @@
-# ⚠️ Caveats and limitations
+# Caveats and limitations
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
 [![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
@@ -20,46 +20,62 @@ are in [reported bugs](BUGS.md), and untested scenarios in
 > Each caveat opens with a short description and its tracking issue, lists
 > the current limitations, then gives a **Recommendation** for what to do
 > today with a link to the matching issue comment. Alternatives and external
-> tools follow where useful; **Planned** and **Proposed improvements** are not
-> yet implemented.
+> tools follow where useful. **Since M##** notes record what a merged
+> milestone changed; **Planned** and **Proposed improvements** are not yet
+> implemented.
 
 ## Find a caveat
 
-- **🗂️ Browsing and viewing:** [Archives](#archives),
-  [folder metadata and listings](#folder-metadata-and-listings),
-  [password-gated folders](#password-gated-folders),
-  [previews and gallery](#previews-and-gallery), [editor](#editor),
-  [Yazi mode](#yazi-mode), [Yazi mode settings](#yazi-mode-settings)
-- **🔎 Search and operations:** [Search](#search),
-  [batch rename](#batch-rename), [metadata editing](#metadata-editing),
-  [transfer queue](#transfer-queue), [custom commands](#custom-commands),
-  [listing export](#listing-export), [checksums](#checksum-files),
-  [split and combine](#split-and-combine-files),
-  [native tagging](#native-tagging), [tagging settings](#tagging-settings)
-- **🔀 Comparison and analysis:**
-  [Filtered folder comparison](#filtered-folder-comparison),
-  [folder synchronization](#folder-synchronization),
-  [file comparison](#file-comparison),
-  [folder content chart](#folder-content-chart),
-  [pane comparison](#pane-folder-comparison), [treemap](#cushion-treemap),
-  [duplicate finder](#duplicate-finder)
-- **🧭 Workspaces and panes:** [Workspace layouts](#workspace-layouts),
-  [workspace settings](#workspace-settings),
-  [linked navigation](#linked-pane-navigation)
-- **🎨 Appearance:** [Themes](#themes), [theme settings](#theme-settings),
-  [branding](#branding),
-  [native title and header padding](#native-title-and-header-padding)
-- **🌐 Languages:** [Jalali dates](#jalali-dates),
-  [translation format overrides](#translation-format-overrides)
-- **🛠️ Setup and tools:** [Desktop integration](#desktop-integration),
-  [integration settings](#integration-settings),
-  [Nextcloud integration](#nextcloud-integration),
-  [Nextcloud settings](#nextcloud-settings),
-  [keyboard shortcuts](#keyboard-shortcuts),
-  [embedded terminal](#embedded-terminal),
-  [settings backups](#settings-backups),
-  [build and installation](#build-installation-and-references),
-  [installing optional tools](#installing-optional-alternatives)
+Caveats are grouped by area. The tracking issue column lists the main issue
+first; related issues follow. The two long sections,
+[Desktop integration](#desktop-integration) and
+[Integration settings](#integration-settings), have their own topic index.
+
+| Group                       | Caveat                                                                   | Tracking issues                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **Browsing and viewing**    | [Archives](#archives)                                                    | [#265][issue-265], [#255][issue-255], [#256][issue-256], [#732][issue-732], [#36][issue-36]                      |
+|                             | [Ark integration](#ark-integration)                                      | [#313][issue-313], [#280][issue-280], [#647][issue-647]                                                          |
+|                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          |
+|                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                |
+|                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] |
+|                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       |
+|                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                |
+|                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                |
+| **Search and operations**   | [Search](#search)                                                        | [#362][issue-362], [#733][issue-733], [#441][issue-441], [#442][issue-442], [#734][issue-734]                    |
+|                             | [Batch rename](#batch-rename)                                            | [#372][issue-372]                                                                                                |
+|                             | [Metadata editing](#metadata-editing)                                    | [#374][issue-374]                                                                                                |
+|                             | [Transfer queue](#transfer-queue)                                        | [#375][issue-375]                                                                                                |
+|                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                |
+|                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                |
+|                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                |
+|                             | [Split and combine files](#split-and-combine-files)                      | [#318][issue-318]                                                                                                |
+|                             | [Native tagging](#native-tagging)                                        | [#714][issue-714]                                                                                                |
+|                             | [Tagging settings](#tagging-settings)                                    | [#716][issue-716]                                                                                                |
+| **Comparison and analysis** | [Filtered folder comparison](#filtered-folder-comparison)                | [#376][issue-376]                                                                                                |
+|                             | [Folder synchronization](#folder-synchronization)                        | [#377][issue-377]                                                                                                |
+|                             | [File comparison](#file-comparison)                                      | [#311][issue-311]                                                                                                |
+|                             | [Folder content chart](#folder-content-chart)                            | [#315][issue-315]                                                                                                |
+|                             | [Pane folder comparison](#pane-folder-comparison)                        | [#317][issue-317]                                                                                                |
+|                             | [Cushion treemap](#cushion-treemap)                                      | [#335][issue-335]                                                                                                |
+|                             | [Duplicate finder](#duplicate-finder)                                    | [#336][issue-336]                                                                                                |
+| **Workspaces and panes**    | [Workspace layouts](#workspace-layouts)                                  | [#700][issue-700]                                                                                                |
+|                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                |
+|                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
+| **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
+|                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
+|                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
+|                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
+| **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
+|                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
+| **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
+|                             | [Integration settings](#integration-settings)                            | [#759][issue-759]                                                                                                |
+|                             | [Nextcloud integration](#nextcloud-integration)                          | [#767][issue-767]                                                                                                |
+|                             | [Nextcloud settings](#nextcloud-settings)                                | [#769][issue-769]                                                                                                |
+|                             | [Keyboard shortcuts](#keyboard-shortcuts)                                | [#771][issue-771]                                                                                                |
+|                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
+|                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
+|                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
+|                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
 ## Archives
 
@@ -79,8 +95,9 @@ tracked in its own issue:
   - **Alternative:** Stage remote files locally with Dolphin.
     - Comment:
       [#265.7029669109](https://github.com/mikepadiernos/plasma-opus/issues/265#issuecomment-7029669109)
-  - **Planned:** [M27 remote connection profiles](ROADMAP.md#m27-integrations)
-    are not a commitment to support remote archive creation or testing.
+  - **Since M27:** [M27 remote connection profiles](ROADMAP.md#m27-integrations)
+    browse remote locations but do not add remote archive creation or
+    testing.
     - Comment: [#265.7021749894][comment-265]
 
 - **Password-protected archives:** Built-in creation supports AES-encrypted ZIP
@@ -346,7 +363,7 @@ tracked in its own issue:
   - **Alternative:** Use Kate or KWrite for long-line text.
     - Comment:
       [#264.7029668772](https://github.com/mikepadiernos/plasma-opus/issues/264#issuecomment-7029668772)
-  - **Planned:** [M27 editor integrations](ROADMAP.md#m27-integrations)
+  - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations)
     launch separate editors; they do not increase Plasma Opus preview limits.
     - Comment: [#264.7021749088][comment-264]
 
@@ -409,7 +426,7 @@ these limits, each tracked in its own issue:
   - **Alternative:** Use a standalone editor and an explicit backup copy.
     - Comment:
       [#307.7029671086](https://github.com/mikepadiernos/plasma-opus/issues/307#issuecomment-7029671086)
-  - **Planned:** [M27 editor integrations](ROADMAP.md#m27-integrations) are
+  - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations) are
     separate applications and do not expand Plasma Opus draft storage.
     - Comment: [#307.7021754467][comment-307]
 
@@ -443,8 +460,8 @@ these limits, each tracked in its own issue:
     edits.
     - Comment:
       [#309.7029671476](https://github.com/mikepadiernos/plasma-opus/issues/309#issuecomment-7029671476)
-  - **Planned:** [M27 editor integrations](ROADMAP.md#m27-integrations) do not
-    change the built-in visual editor's Markdown limitations.
+  - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations) do
+    not change the built-in visual editor's Markdown limitations.
     - Comment: [#309.7021755164][comment-309]
 
 - **Editing in the preview:** The preview's **Edit** action edits only local,
@@ -728,8 +745,7 @@ have these limits
   a running search; otherwise it returns focus to the active pane and leaves
   the panel open. <kbd>Tab</kbd> moves through the panel in layout order, but
   between the toolbar, panel and panes it follows the window's widget order.
-  There are no dedicated shortcuts for focusing the toolbar field or the
-  panel.
+  There are no default shortcuts for focusing the toolbar field or the panel.
 - **Advanced queries:** AND, OR and NOT are operators only in upper case;
   quote a value that contains a colon, starts with `-` or is one of those
   words. Words without a field match file names, and unquoted name and path
@@ -767,63 +783,78 @@ have these limits
   Sticky Keys is on in Plasma's accessibility settings, and Plasma Opus can't
   detect input methods or remappings that intercept <kbd>Shift</kbd>.
 
-- **Recommendation:** Check Baloo's indexing configuration and status in
-  **File › Indexing Status…**, and use **Check Index Coverage** to confirm
-  that a folder's files are indexed, or `balooctl6 status` for details Baloo
-  doesn't expose to applications; use live search for a current local folder,
-  or **Search Current Folder Live** after an indexed search, search smaller
-  folders, inspect errors and repeat searches after files change. Use whole
-  words in indexed `meta:` terms, and add a name term or search live for
-  numbers, dates or partial words. Turn ranking off to keep the order in which
-  results were found. Use flat view when selecting nested local items by path,
-  and verify the resulting selection. Use GNU `find` for other local filename
-  searches or ripgrep (`rg`) for content searches when Plasma Opus limits are
-  unsuitable; check each tool's hidden-file, ignore, encoding and
-  symbolic-link behaviour. If a revealed result is hidden or filtered, adjust
-  the pane's visibility settings. Re-run saved searches and check collection
-  references after files change. Use KDE File Search settings to change what
-  Baloo indexes for every application. When pressing <kbd>Shift</kbd> twice is
-  unavailable, use the Search shortcut
-  (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> by default), which can be
-  changed in Configure Keyboard Shortcuts. To search another folder from the
-  search panel, use Search from that pane's toolbar or the Search shortcut
-  while the pane is active, or type in the toolbar search field. Check the
-  panel's criteria before searching from the toolbar field. Press
-  <kbd>Down</kbd> to reach the results and <kbd>Escape</kbd> to return to the
-  active pane; click the panel or use <kbd>Tab</kbd> when keyboard focus needs
-  to move elsewhere. Check the normalized query shown while typing to confirm
-  grouping, use parentheses where AND and OR are mixed, and search the current
-  folder or search folders when an advanced query has no required name,
-  content or meta term. Search live when recently changed or misnamed files
-  must match an indexed type or date, and add a name or content term when an
-  indexed search reaches the 200,000-match limit. Read the criteria listed
-  before sharing a search with KDE Places, share it again after changing it,
-  and remove stale places from Places in any KDE application. After renaming
-  or deleting a shared path filter, choose the default path filter again on
-  Preferences' Search page. With several windows open, hide the search panel
-  in the last window you use if it should stay closed at the next startup.
-  Turn off Remember recent search queries before searching for sensitive text,
-  or use Clear Search History afterwards. Choose Names and folders when long
-  paths make results hard to scan. When toolbar searches leave the panel
-  hidden, press <kbd>Down</kbd> in the field after a search to check its
-  errors and results.
+- **Recommendation:**
+  - **Live and indexed search:** Use live search for a current local folder,
+    or **Search Current Folder Live** after an indexed search. Search smaller
+    folders, inspect errors and repeat searches after files change. Search
+    live when recently changed or misnamed files must match an indexed type
+    or date, and add a name or content term when an indexed search reaches
+    the 200,000-match limit.
+  - **Index status:** Check Baloo's indexing configuration and status in
+    **File › Indexing Status…**, and use **Check Index Coverage** to confirm
+    that a folder's files are indexed, or `balooctl6 status` for details
+    Baloo doesn't expose to applications.
+  - **Indexed metadata and ranking:** Use whole words in indexed `meta:`
+    terms, and add a name term or search live for numbers, dates or partial
+    words. Turn ranking off to keep the order in which results were found.
+  - **Shared searches:** Read the criteria listed before sharing a search
+    with KDE Places, share it again after changing it, and remove stale
+    places from Places in any KDE application.
+  - **Selection and exclusions:** Use flat view when selecting nested local
+    items by path, and verify the resulting selection.
+  - **Results and collections:** If a revealed result is hidden or filtered,
+    adjust the pane's visibility settings. Re-run saved searches and check
+    collection references after files change.
+  - **Search panel:** To search another folder, use **Search** from that
+    pane's toolbar or the Search shortcut while the pane is active, or type
+    in the toolbar search field. With several windows open, hide the search
+    panel in the last window you use if it should stay closed at the next
+    startup.
+  - **Toolbar search field:** Check the panel's criteria before searching
+    from the toolbar field. When toolbar searches leave the panel hidden,
+    press <kbd>Down</kbd> in the field after a search to check its errors and
+    results.
+  - **Result presentation and history:** Turn off **Remember recent search
+    queries** before searching for sensitive text, or use **Clear Search
+    History** afterwards. Choose **Names and folders** when long paths make
+    results hard to scan.
+  - **Search keyboard navigation:** Press <kbd>Down</kbd> to reach the
+    results and <kbd>Escape</kbd> to return to the active pane; click the
+    panel or use <kbd>Tab</kbd> when keyboard focus needs to move elsewhere.
+  - **Advanced queries:** Check the normalized query shown while typing to
+    confirm grouping, use parentheses where AND and OR are mixed, and search
+    the current folder or search folders when an advanced query has no
+    required name, content or meta term.
+  - **Search folders and exclusions:** Use KDE File Search settings to change
+    what Baloo indexes for every application.
+  - **Search defaults:** After renaming or deleting a shared path filter,
+    choose the default path filter again on Preferences' Search page.
+  - **Double Shift:** When pressing <kbd>Shift</kbd> twice is unavailable,
+    use the Search shortcut (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> by
+    default), which can be changed in **Configure Keyboard Shortcuts**.
+  - **Other tools:** Use GNU `find` for other local filename searches or
+    ripgrep (`rg`) for content searches when Plasma Opus limits are
+    unsuitable; check each tool's hidden-file, ignore, encoding and
+    symbolic-link behaviour.
   - Comment: [#362.7023269364][comment-362]
 - **Alternative:** Use a separately maintained locate database for filenames.
   - Comment:
     [#362.7029675758](https://github.com/mikepadiernos/plasma-opus/issues/362#issuecomment-7029675758)
-- **Planned:** [M21 advanced search](ROADMAP.md#m21-advanced-search) reuses M09
-  search; its new interface and criteria do not by themselves remove current
-  backend limits.
-  [M31 keyboard shortcut settings](ROADMAP.md#m31-keyboard-shortcut-settings)
-  lists the Search shortcut and pressing <kbd>Shift</kbd> twice on
-  **Preferences › Keyboard › Shortcuts**
-  ([#230](https://github.com/mikepadiernos/plasma-opus/issues/230)) and in
-  **Help › Keyboard Map…**
-  ([#232](https://github.com/mikepadiernos/plasma-opus/issues/232)); **Show
-  Search Panel**, which focuses the panel's query, can be given a shortcut in
-  Configure Keyboard Shortcuts.
-  [M15 workspaces](ROADMAP.md#m15-workspaces)
-  plan search scoping, not a security boundary.
+- **Since M15, M21 and M31:** These merged milestones extend search without
+  removing the limits above.
+  - [M21 advanced search](ROADMAP.md#m21-advanced-search) reuses M09 search;
+    its interface and criteria do not by themselves remove the backend
+    limits.
+  - [M31 keyboard shortcut settings](ROADMAP.md#m31-keyboard-shortcut-settings)
+    lists the Search shortcut and pressing <kbd>Shift</kbd> twice on
+    **Preferences › Keyboard › Shortcuts**
+    ([#230](https://github.com/mikepadiernos/plasma-opus/issues/230)) and in
+    **Help › Keyboard Map…**
+    ([#232](https://github.com/mikepadiernos/plasma-opus/issues/232)). **Show
+    Search Panel**, which focuses the panel's query, has no default shortcut
+    but can be given one in **Configure Keyboard Shortcuts**.
+  - [M15 workspaces](ROADMAP.md#m15-workspaces) scope searches to a
+    workspace's locations; this is not a security boundary.
   - Comment: [#362.7023269364][comment-362]
 
 ## Batch rename
@@ -926,10 +957,9 @@ The transfer queue has these limits
 - **Alternative proposal:** Consider adding paste and drop jobs to the queue.
   - Comment:
     [#375.7029677171](https://github.com/mikepadiernos/plasma-opus/issues/375#issuecomment-7029677171)
-- **Planned:** [M27](ROADMAP.md#m27-integrations) proposes remote-profile
-  transfers through the queue where available and Plasma Opus-owned job
-  notifications; neither promises to route paste or drag-and-drop through the
-  queue.
+- **Since M27:** [M27](ROADMAP.md#m27-integrations) sends remote-profile
+  transfers through the queue where available and adds Plasma Opus-owned job
+  notifications; neither routes paste or drag-and-drop through the queue.
   - Comment: [#375.7025250130][comment-375]
 
 ## Custom commands
@@ -1203,8 +1233,8 @@ Filtered folder comparison has these limits
 ([#376](https://github.com/mikepadiernos/plasma-opus/issues/376)):
 
 - **Scope:** The built-in comparison requires two separate local folders; with
-  a folder on an SSH host, the [rsync backend](#desktop-integration) compares
-  instead. Patterns match
+  a folder on an SSH host, the
+  [rsync backend](#remote-and-cloud-access) compares instead. Patterns match
   relative paths case-sensitively; excluded folders are not traversed. Links can
   be skipped or compared by target, but are never followed. When links are
   skipped, the matching subtree on the other side is also skipped.
@@ -1230,8 +1260,8 @@ Folder synchronization has these limits
 ([#377](https://github.com/mikepadiernos/plasma-opus/issues/377)):
 
 - **Supported operations:** The built-in backend is local-only; the optional
-  [rsync backend](#desktop-integration) also reaches folders on SSH hosts, with
-  its own limits. Synchronization copies, overwrites
+  [rsync backend](#remote-and-cloud-access) also reaches folders on SSH hosts,
+  with its own limits. Synchronization copies, overwrites
   and permanently deletes regular files and creates missing folders. Links,
   directory deletion and type replacement are unsupported. Profiles save filters
   and comparison options, not item actions.
@@ -1506,8 +1536,8 @@ The M17 theme options have these limits
     each pane.
   - **Folder colour rules:** Edit the global rules, then choose **Copy of the
     global rules** in the workspace's appearance and save it.
-  - **App-wide:** Use separate workspaces for different appearances; M27 can
-    apply separate choices per Activity.
+  - **App-wide:** Use separate workspaces for different appearances; M27
+    Activity associations can apply separate choices per Activity.
   - Comment:
     [#680.7148716042](https://github.com/mikepadiernos/plasma-opus/issues/680#issuecomment-7148716042)
 - **Proposed improvements:**
@@ -1673,10 +1703,29 @@ The regional locale and custom digit shapes do not control every display
 
 ## Desktop integration
 
-The M27 desktop integrations have these limits
-([#728](https://github.com/mikepadiernos/plasma-opus/issues/728)):
+The M27 desktop integrations have the limits below, grouped by area
+([#728](https://github.com/mikepadiernos/plasma-opus/issues/728)). Each group
+lists its limitations, then a **Recommendation** and any **Proposed
+improvements** for each topic; all of them link to the same issue comment.
 
-- **🔗 FileManager1 service:** Plasma Opus claims
+| Group                                                       | Topics                                                                                                                                                                                                                  | Issues                                                                                                                                                                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Plasma services](#plasma-services)                         | FileManager1 service, Language preferences, Notifications and jobs, System tray and global shortcut, Plasma Activities, KDE Connect sharing, KRunner, Service-menu downloads, System file chooser, File-type categories | [#279][issue-279], [#437][issue-437], [#388][issue-388], [#285][issue-285], [#387][issue-387], [#389][issue-389], [#390][issue-390], [#369][issue-369], [#286][issue-286], [#649][issue-649] |
+| [Devices, packages and KWin](#devices-packages-and-kwin)    | Mount manager, Disk images, Application packages, KWin script, Drop-down window                                                                                                                                         | [#703][issue-703], [#648][issue-648], [#281][issue-281], [#707][issue-707], [#708][issue-708]                                                                                                |
+| [Applications and previews](#applications-and-previews)     | Terminal providers, Editor integrations, Office documents, Edit action, Ebook and font previews, Embedded mpv playback                                                                                                  | [#289][issue-289], [#319][issue-319], [#674][issue-674], [#676][issue-676], [#675][issue-675], [#650][issue-650], [#563][issue-563]                                                          |
+| [Markdown vaults](#markdown-vaults)                         | Markdown vault links, Workspace vaults and tags                                                                                                                                                                         | [#564][issue-564], [#565][issue-565]                                                                                                                                                         |
+| [Remote and cloud access](#remote-and-cloud-access)         | Remote connections, Network shares and FTP, rclone cloud storage, Remote drives, Temporary LAN sharing, KDE Online Accounts, rsync backend, Cloud sync, Cloud activity                                                  | [#282][issue-282], [#651][issue-651], [#652][issue-652], [#702][issue-702], [#653][issue-653], [#370][issue-370], [#363][issue-363], [#718][issue-718], [#719][issue-719]                    |
+| [Administration and security](#administration-and-security) | Administrator mode, MCP server, Plasma Vault, File encryption                                                                                                                                                           | [#288][issue-288], [#287][issue-287], [#654][issue-654], [#655][issue-655]                                                                                                                   |
+| [Mail and Plasma Impresario](#mail-and-plasma-impresario)   | Send by Email, Mail attachments, Mail file preview, Shared Activity context                                                                                                                                             | [#656][issue-656], [#657][issue-657], [#658][issue-658], [#659][issue-659]                                                                                                                   |
+
+> [!NOTE]
+> The development container has no Plasma session. Behaviour that needs
+> Plasma, KWin or a running service links to its pending check in
+> [TODO](TODO.md); treat those items as unverified on a real session.
+
+### Plasma services
+
+- **FileManager1 service:** Plasma Opus claims
   `org.freedesktop.FileManager1` only when it starts while it is the default
   folder handler, or when it becomes the default under **Preferences › KDE
   Plasma › File Manager**, and never replaces another owner, such as a
@@ -1688,14 +1737,14 @@ The M27 desktop integrations have these limits
   the active pane of the existing window; missing items are skipped and
   reported, and flat view opens the folder without a selection.
   ([#279](https://github.com/mikepadiernos/plasma-opus/issues/279))
-- **🌐 Language preferences:** Plasma Opus reads Plasma's language list
+- **Language preferences:** Plasma Opus reads Plasma's language list
   only at start. Changes in Plasma's Region & Language settings reach running
   applications through `LANGUAGE` only after logging in again, and Plasma Opus
   falls back to `plasma-localerc` only when `LANGUAGE` is unset. Listed
   languages without a Plasma Opus catalogue are skipped; when none has one,
   the original English text is shown.
   ([#437](https://github.com/mikepadiernos/plasma-opus/issues/437))
-- **🔔 Notifications and jobs:** only the checksum, folder synchronization,
+- **Notifications and jobs:** Only the checksum, folder synchronization,
   duplicate finder, file split, batch rename, batch image conversion and
   tag-library refresh dialogs report to Plasma's job progress. Automatic
   library refreshes, previews, gallery loads, searches and archive tools do
@@ -1704,9 +1753,9 @@ The M27 desktop integrations have these limits
   Plasma session, with no job-view service running, nothing is reported and
   the dialogs remain the only progress display. Choose which of these
   operations report under **Preferences › KDE Plasma › Notifications**
-  ([Integration settings](#integration-settings)).
+  ([Integration settings](#file-manager-and-plasma-shell-settings)).
   ([#388](https://github.com/mikepadiernos/plasma-opus/issues/388))
-- **📌 System tray and global shortcut:** the tray icon is on by default;
+- **System tray and global shortcut:** The tray icon is on by default;
   minimizing and closing to the tray are off until turned on under
   **Preferences › KDE Plasma › System Tray**. On Wayland, KWin does not tell
   applications when they are minimized, so minimizing to the tray works only
@@ -1715,9 +1764,10 @@ The M27 desktop integrations have these limits
   the task manager instead. When another application already uses
   Meta+Alt+O, the shortcut stays unassigned. A window hidden in the tray
   keeps its tabs and running operations; for starting hidden and the
-  shortcut settings, see [Integration settings](#integration-settings).
+  shortcut settings, see
+  [File manager and Plasma shell settings](#file-manager-and-plasma-shell-settings).
   ([#285](https://github.com/mikepadiernos/plasma-opus/issues/285))
-- **🧭 Plasma Activities:** associations are off by default and are only
+- **Plasma Activities:** Associations are off by default and are only
   offered, in a message above the panes, when the current Activity changes;
   the Activity that is current when Plasma Opus starts is not offered. An
   association whose workspace is already active offers only its default
@@ -1731,7 +1781,7 @@ The M27 desktop integrations have these limits
   Activities**. Without the Activities service, nothing is offered and
   removed Activities cannot be told apart from existing ones.
   ([#387](https://github.com/mikepadiernos/plasma-opus/issues/387))
-- **📱 KDE Connect sharing:** **File › Send to Device…** sends only local
+- **KDE Connect sharing:** **File › Send to Device…** sends only local
   regular files; folders, remote KIO locations and special files are listed
   as unsupported and skipped. A successful reply from KDE Connect means it
   accepted the files, not that they arrived: the transfer's progress, result
@@ -1741,7 +1791,7 @@ The M27 desktop integrations have these limits
   context menu, where KDE Connect's own **Send to** service menu may already
   appear.
   ([#389](https://github.com/mikepadiernos/plasma-opus/issues/389))
-- **🔎 KRunner:** the plugin works only from an installed build: KRunner
+- **KRunner:** The plugin works only from an installed build: KRunner
   finds it through the installed plugin file and starts the helper through
   D-Bus activation, so a build run from its tree offers nothing. Only saved
   workspaces and Favorites are offered, matched by name; locations inside a
@@ -1755,7 +1805,7 @@ The M27 desktop integrations have these limits
   is not stopped when Plasma Opus quits. KRunner may need restarting before
   a newly installed plugin appears.
   ([#390](https://github.com/mikepadiernos/plasma-opus/issues/390))
-- **⬇️ Service-menu downloads:** downloading reuses Dolphin's
+- **Service-menu downloads:** Downloading reuses Dolphin's
   `servicemenu.knsrc` provider and its `servicemenuinstaller`, so it needs
   Dolphin installed, and what it installs, updates or removes is shared with
   Dolphin's own download window. Plasma Opus does not review downloaded
@@ -1765,7 +1815,7 @@ The M27 desktop integrations have these limits
   window, or by another application while the settings are open, appear only
   after the window is used again or the settings are reopened.
   ([#369](https://github.com/mikepadiernos/plasma-opus/issues/369))
-- **🗂️ System file chooser:** setup is per user, through
+- **System file chooser:** Setup is per user, through
   `--install-portal`, `./install.sh --file-chooser` or **Preferences › KDE
   Plasma › File Manager**. It writes only `kde-portals.conf`, so it applies
   in Plasma sessions and not in other desktops. xdg-desktop-portal reads
@@ -1782,91 +1832,7 @@ The M27 desktop integrations have these limits
   This has been verified in a headless container only, not yet on a Plasma
   session ([pending task](TODO.md#system-file-chooser-on-plasma-286)).
   ([#286](https://github.com/mikepadiernos/plasma-opus/issues/286))
-- **💽 Mount manager:** the dialog checks for mounts made by other programs
-  every three seconds while it is open, and sizes and free space are read
-  only when it opens, on **Refresh** and after a mount. Eject works only for
-  optical drives; USB drives can be unmounted but not powered off. File
-  systems that Solid does not manage can be mounted only when their fstab
-  entry allows users, with `user`, `users`, `owner` or `group`, and unmounted
-  only when it allows users or they are FUSE mounts; `/` can never be
-  unmounted. autofs and systemd automount points show as not mounted until
-  they are first accessed. Pseudo, snap, container and portal file systems
-  are hidden unless shown under **Preferences › KDE Plasma › Mount Manager**,
-  and are then listed but never mounted or unmounted. Plasma's and UDisks2's
-  authorization prompts have been verified in a headless container only, not
-  yet on a Plasma session.
-  ([#703](https://github.com/mikepadiernos/plasma-opus/issues/703))
-- **💽 Disk images:** mounting needs the Mount ISO plugin from Dolphin's
-  plugins, usually packaged as `dolphin-plugins`; without it the actions
-  explain what is missing and do nothing. The plugin blocks the window while
-  UDisks2 attaches and mounts the image, for up to about 20 seconds, and
-  reports no errors, so the reason shown after a failure is inferred from
-  what Solid reports afterwards and may be inaccurate. Mounting and
-  unmounting may ask for authorization through polkit. A refused mount can
-  leave the image attached as a loop device without a mount point; choosing
-  **Mount Disk Image** again detaches it and retries. Solid hides loop
-  devices whose image is outside the home folder, so those images do not
-  appear in Places even when mounted. Only images Dolphin's plugin
-  recognizes are offered, and only one at a time. This has been verified in
-  a headless container with a simulated plugin only, not yet on a Plasma
-  session.
-  ([#648](https://github.com/mikepadiernos/plasma-opus/issues/648))
-- **📦 Application packages:** packages are recognized by MIME type and by
-  the standard installation folders, `~/.local/share/flatpak`,
-  `/var/lib/flatpak` and `/snap`; custom Flatpak installations are not.
-  A Flatpak bundle's application ID is not read, so its installed state and
-  details are unknown until it is installed and opened from its folder.
-  Sandbox permissions are shown only after installing, since Flatpak
-  reports them only for installed applications; installing grants what the
-  application requests. Local snap files are installed with `--dangerous`,
-  without a Store signature check or automatic updates, and snaps that need
-  classic confinement fail to install. Tools run without a terminal, so
-  Flatpak and snapd may ask for authorization through polkit, but any other
-  prompt fails the change, and progress is not shown beyond a busy
-  indicator. **Add to Application Menu** runs a type 2 AppImage's runtime
-  to extract its desktop file and icon; type 1 AppImages, and others whose
-  files cannot be read, get their file name and a generic icon. Menu entries
-  point to the AppImage's current path and break when it is moved or
-  deleted. AppImage updates need AppImageUpdate's `appimageupdatetool`.
-  AppImage, Flatpak and Snap actions, adding AppImages to the menu and
-  reading their name and icon can be turned off under **Preferences ›
-  Applications › Packages**; see
-  [Package settings](#integration-settings). This has been verified in a
-  headless container with simulated package tools only, not yet with real
-  `flatpak`, `snap` or Discover on a Plasma session.
-  ([#281](https://github.com/mikepadiernos/plasma-opus/issues/281))
-- **🪟 KWin script:** the script has been tested only against a simulated
-  KWin in the headless container, not yet on a Plasma session
-  ([pending task](TODO.md#kwin-script-on-plasma-707-708)). Its use of KWin's
-  tiling API, assigning a tile or `frameGeometry`, and its X11 and Wayland
-  behaviour are unverified, and KWin's scripting API can change between
-  Plasma releases. Requests reach the script through its **Plasma Opus:
-  Process Window Requests** shortcut, which appears, unassigned, in KWin's
-  shortcut list. Only the main window's placement is kept, one per workspace,
-  without its maximized or full-screen state; a placement is kept only once
-  the window has been moved, resized or retiled with that workspace current.
-  Tiled companions are only Plasma Opus's own detached windows, such as the
-  gallery and the popped-out second pane; terminals, editors and other
-  applications it opens are separate processes and are not placed.
-  Windows are matched by desktop file name and process id, so a sandbox that
-  hides the real process id, such as Flatpak, prevents matching. Virtual
-  desktops can be assigned only after the script has reported them. The
-  script is installed and its window management chosen under **Preferences ›
-  KDE Plasma › KWin**.
-  ([#707](https://github.com/mikepadiernos/plasma-opus/issues/707))
-- **⬇️ Drop-down window:** it is off by default, and its global shortcut
-  is unassigned until one is chosen. Only the main window drops down, and
-  while it is on, its placement is not kept for workspaces. Without the
-  script it opens as a regular window, wherever KWin places it, and stays in
-  the taskbar. Hiding on focus loss waits 200 ms and does not hide while a
-  dialog, menu or another Plasma Opus window is active; closing the window
-  still quits or hides it to the tray as usual instead of rolling it up. The
-  slide animation needs KWin's **Sliding popups** effect. The screen and
-  touch-screen edges are shared with KWin's own edge actions, and only one
-  can claim an edge. It is turned on and configured under **Preferences › KDE
-  Plasma › KWin**.
-  ([#708](https://github.com/mikepadiernos/plasma-opus/issues/708))
-- **🗂️ File-type categories:** Baloo classifies indexed files by their
+- **File-type categories:** Baloo classifies indexed files by their
   detected content, while the live fallback matches MIME types guessed from
   names and file extensions, so the two can list different files, such as a
   renamed file or an ebook saved without its extension. **Ebooks** lists
@@ -1881,433 +1847,6 @@ The M27 desktop integrations have these limits
   them. A removed entry isn't added again until its category is checked
   under **Preferences › KDE Plasma › Baloo**.
   ([#649](https://github.com/mikepadiernos/plasma-opus/issues/649))
-- **💻 Terminal providers:** **Open Terminal With** only lists the
-  default terminal, Konsole, Yakuake and Kwi, and finds them through `PATH`,
-  so a terminal installed only as a Flatpak shows as not installed. It opens
-  the active pane's folder, also from a selected folder's context menu.
-  Yakuake has no option to start in a folder, so Plasma Opus adds a session
-  and types `cd` into it; a shell that is slow to start or a profile that
-  runs another program can miss or misread it, and the command can appear in
-  shell history unless leading spaces are ignored. Plasma Opus can't tell
-  whether Yakuake's window is shown, so it doesn't open or close it, and
-  waits 15 seconds for a Yakuake it started. A running Kwi decides how a
-  second request opens. **Open Terminal With** doesn't remember its choice;
-  **Open Terminal Here** opens the terminal chosen under **Preferences ›
-  Applications › Terminal**.
-  ([#289](https://github.com/mikepadiernos/plasma-opus/issues/289))
-
-- **📝 Editor integrations:** **Edit With** only lists KWrite, Kate, Neovim,
-  Rune, micro and nano, and finds them through `PATH`, so an editor
-  installed only as a Flatpak shows as not installed. Rune is looked up as
-  `rune` and hasn't been tested. Neovim, Rune, micro and nano open in a new
-  embedded terminal tab, so they need the Konsole or Kwi component, unless
-  **Terminal editors run in** under **Preferences › Applications › Editor**
-  chooses a separate terminal, and they only open local files; KWrite and
-  Kate also open remote files through KIO. Folders can't be opened. The
-  editor's tab starts in the first file's folder, but a terminal profile with
-  its own start folder takes precedence, and the tab closes when the editor
-  exits. The editors start with their own configuration, and the **Edit
-  With** choice isn't remembered between uses.
-  ([#319](https://github.com/mikepadiernos/plasma-opus/issues/319))
-
-- **📄 Office documents:** Plasma Opus doesn't embed an office editor. The
-  preview panel shows office documents read-only, and only when a document
-  viewer component for the format, such as Calligra's, is installed; otherwise
-  it shows the file's details. **Open in Office Application** lists only
-  LibreOffice, Calligra and ONLYOFFICE, and finds them through `PATH`, so an
-  application installed only as a Flatpak or AppImage shows as not
-  installed. It covers OpenDocument and Microsoft Office documents,
-  spreadsheets and presentations; RTF, CSV and OpenDocument drawings aren't
-  included. LibreOffice and ONLYOFFICE only open local files, and Calligra
-  needs a separate Words, Sheets or Stage program for each kind. The
-  application handles saving and format conversion, and Plasma Opus doesn't
-  track whether a document is open or has unsaved changes. The application
-  that **Edit** uses and whether office documents are previewed are chosen
-  under **Preferences › Applications › Office**
-  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676)).
-  ([#674](https://github.com/mikepadiernos/plasma-opus/issues/674))
-
-- **✏️ Edit action:** **Edit** chooses a tool by file type rather than by
-  the file associations in System Settings. Text files open in the editor
-  chosen under **Preferences › Applications › Editor**, the built-in editor
-  unless changed, and office documents in the application chosen under
-  **Preferences › Applications › Office**, the first installed one unless
-  changed; other types take the first installed tool in a fixed order, so
-  their editor can't be chosen. It covers text, office documents,
-  SVG drawings, raster images and audio; videos, PDF documents, archives and
-  other types can be previewed but not edited. Separate tools are found
-  through `PATH`, so Flatpak and AppImage installations show as not
-  installed, and only the built-in editor, KWrite, Kate, KolourPaint and
-  Calligra open remote files. It edits one file at a
-  time. The chosen tool handles saving: some image and audio editors save to
-  their own format or export, and an image editor may not support every
-  format the preview shows. Plasma Opus doesn't track whether a separate
-  tool has unsaved changes.
-  ([#675](https://github.com/mikepadiernos/plasma-opus/issues/675))
-
-- **📚 Ebook and font previews:** Ebooks, comics, DjVu documents and help
-  files need Okular's viewer component, and the preview only offers what the
-  component shows in a narrow panel, without its toolbars or reading
-  position. Okular's support for each format depends on its installed
-  backends. Fonts are previewed with Qt rather than Plasma's font viewer
-  component, without a character map or detailed font information. A font
-  whose family name matches an installed font may show the installed one,
-  font collections show only their first face, and fonts over 64 MiB aren't
-  previewed. Web fonts can be previewed but not installed, and
-  **Install Font…** needs Plasma's `kfontinst` in `PATH`; the installer
-  decides whether the font is installed for the user or system-wide.
-  ([#650](https://github.com/mikepadiernos/plasma-opus/issues/650))
-
-- **🔐 Remote connections:** A profile's private key is passed only to SSH terminals: KIO's SFTP worker
-  uses the SSH agent and its own key lookup, so browsing may still ask for a
-  password. SSH terminals need `ssh` in `PATH` and the Konsole component, and
-  start in the remote home folder rather than the profile's folder.
-  Connections aren't tested when saved, and errors appear only once a pane
-  opens them. Removing a connection doesn't ask for confirmation and leaves
-  any password saved in KWallet. Profiles don't appear in Places.
-  ([#282](https://github.com/mikepadiernos/plasma-opus/issues/282))
-
-- **🌍 Network shares and FTP:** KDE ships no FTPS worker, so FTPS profiles
-  open only when a third-party worker is installed. Plain FTP profiles can't
-  require encryption, and KIO's FTP worker doesn't upgrade them to TLS.
-  **Go › Network** shows what KIO's `network:/` worker or Dolphin's `remote:/`
-  folder discovers, which depends on Avahi and, for Windows shares, WS-Discovery
-  being installed and allowed through the firewall. Plasma Opus doesn't add
-  discovered services to saved connections or Places. SMB sign-in, including
-  domains and Kerberos, follows KIO's SMB worker.
-  ([#651](https://github.com/mikepadiernos/plasma-opus/issues/651))
-
-- **☁️ rclone cloud storage:** Mounting a remote needs FUSE and `fusermount3`;
-  without them, serve remotes over WebDAV instead, as described under [rclone
-  settings](#integration-settings). Mounts last
-  only while Plasma Opus runs, including hidden in the tray, so applications
-  editing files on a mount lose access when it quits, and a busy mount may
-  stay behind after rclone stops. A mount left by an earlier session opens
-  but can't be unmounted from the menu. Remotes with an encrypted rclone
-  configuration fail unless `RCLONE_CONFIG_PASS` is set in the environment
-  Plasma Opus starts with. Mounting waits up to 20 seconds, and rclone's
-  cache settings, other than caching writes, are its defaults. Mounts don't
-  appear in Places, and the list refreshes each time the menu opens.
-  ([#652](https://github.com/mikepadiernos/plasma-opus/issues/652))
-
-- **💽 Remote drives:** KIO FUSE can't mount read-only or in a chosen folder,
-  and can't unmount a single connection: **Unmount** only removes it from
-  Plasma Opus and Places, and its folder stays available until KIO FUSE
-  stops. sshfs needs `ksshaskpass` to ask for passwords and new host keys;
-  without it, only the SSH agent and keys sign in, and unknown hosts are
-  refused. davfs2 and CIFS mount only through a user-mountable fstab entry
-  that an administrator adds, usually with the user in the `davfs2` group
-  and credentials in the backend's own secrets file, and read-only comes
-  from that entry. S3-compatible storage and KDE Online Accounts locations
-  aren't offered; S3 works through **Cloud Storage** with an rclone remote.
-  Mounting at login means starting Plasma Opus in the system tray at login,
-  and mounting when a workspace is activated follows its assigned locations,
-  as described under [Remote drive settings](#integration-settings). Changed
-  mount options apply after unmounting. sshfs, davfs2 and CIFS mounts end
-  when Plasma Opus quits unless those settings keep them, and a connection
-  mounted outside Plasma Opus is taken over when it is mounted, so it can be
-  unmounted from it too. Media streams only where the backend reads ranges,
-  which sshfs, CIFS and KIO FUSE's SFTP and SMB workers do.
-  ([#702](https://github.com/mikepadiernos/plasma-opus/issues/702))
-- **📡 Temporary LAN sharing:** Anyone who sees a link can use it until
-  sharing stops: there is no password, and a single link can't be revoked.
-  Without HTTPS, others on the network can read links and files in transit.
-  The HTTPS certificate is self-signed and made for each share, so browsers
-  warn that it isn't trusted; HTTPS needs `openssl`, and QR codes need KDE's
-  Prison library when Plasma Opus is built. Firewalls such as firewalld and
-  ufw may block the port, which Plasma Opus doesn't open. WebDAV covers
-  browsing, downloading and uploading files only: folders can't be created,
-  renamed or deleted, nothing is locked, and uploads must declare their size,
-  so clients that need locking, such as Windows' WebDAV redirector, may
-  connect read-only or not at all. Uploads go only to the upload folder and
-  its existing subfolders, and a leading dot is removed from their names.
-  Special files aren't served. Each response closes its connection, so
-  folders with many small files load more slowly, and at most 32 connections
-  are served at once. Shares aren't announced on the network, the address
-  list isn't refreshed when the network changes, and sharing ends when the
-  dialog closes. The starting choices are under **Preferences › Remote and
-  Cloud › LAN Sharing**, as described under [LAN sharing
-  settings](#integration-settings).
-  ([#653](https://github.com/mikepadiernos/plasma-opus/issues/653))
-- **👤 KDE Online Accounts:** Only Google Drive, through kio-gdrive, and
-  Nextcloud and ownCloud storage, through WebDAV, open as folders; other
-  services, such as contacts and YouTube, and providers without a KDE file
-  service aren't listed as folders. Plasma Opus doesn't pass account
-  credentials to KIO, so WebDAV storage asks for the password the first
-  time unless Plasma's Online Accounts integration has already given it to
-  KDE's password server. Since M29, a Nextcloud account signed in under
-  **Go › Nextcloud › Manage Nextcloud Accounts…** gives KDE's password
-  server an app password instead
-  ([Nextcloud integration](#nextcloud-integration)). Expired sign-ins and
-  denied access appear as KIO
-  errors in the pane, not in the menu. Accounts aren't shown in Places or
-  offered as remote drives, and the menu reads accounts only when it opens,
-  and only after opting in under **Preferences › KDE Plasma › Online
-  Accounts**. The menu needs Plasma Opus built with libaccounts-qt6, and
-  **Manage Online Accounts…** needs System Settings with its Online Accounts
-  page.
-  ([#370](https://github.com/mikepadiernos/plasma-opus/issues/370))
-- **🔁 rsync backend:** Each run copies or deletes in one direction, so plans
-  that work both ways are refused, and it deletes only regular files missing
-  from the source; folders, links and type changes aren't synchronized. It
-  works between a local folder and a folder on an SSH host that has rsync
-  installed, not between two hosts or with other KIO locations. Every
-  comparison, dry run and transfer opens new SSH connections, so passwords
-  may be asked for several times, and without ksshaskpass a host that needs
-  a password or an unknown host key fails. Remote comparisons use rsync's
-  listings: times have one-second precision, symbolic links appear only when
-  link targets are compared, and filter patterns with `?`, `\` or a leading
-  or trailing `/` are refused. Copies keep modification times but not
-  permissions, ownership, ACLs or extended attributes. The dry run is a
-  snapshot, runs aren't added to KIO's undo history, and canceling or an error
-  leaves the files already transferred changed. Whether rsync may delete files,
-  its copy policy and the profile it loads are set under **Preferences › Remote
-  and Cloud › Sync**, as described under [rsync
-  settings](#integration-settings).
-  ([#363](https://github.com/mikepadiernos/plasma-opus/issues/363))
-- **🔄 Cloud sync:** Pairs synchronize only while Plasma Opus runs; **Synchronize
-  in the background after login**, or the matching setting under **Preferences ›
-  Remote and Cloud › Sync**, starts it in the system tray, as described under
-  [Cloud sync settings](#integration-settings). Each run of a network-folder
-  pair lists both folders in full and compares sizes and modification times, not
-  contents, so an edit that keeps the size and time is missed, and a remote that
-  changes modification times, or an interrupted upload, can cause conflicts on
-  the next run. Renamed files are detected, but a renamed folder is copied anew
-  and the old one deleted. **Keep Both** saves the remote version beside the
-  local file, and the next run uploads that copy. A file and a folder with the
-  same name are left for you to rename, and a remote subfolder that can't be
-  read is skipped for that run. rclone pairs use `rclone bisync`: the first run
-  and any filter change need `--resync`, which copies newer files both ways
-  without deleting anything; the review shows a dry run, so changes made after
-  it are synchronized too; and the report gives no counts. Excluding a nested
-  pair whose folder name contains `*`, `?` or `[` fails for rclone pairs. Only
-  Nextcloud, ownCloud, Syncthing and Dropbox folders are recognized as owned by
-  another client. There are no desktop notifications: runs that need review or
-  found conflicts are shown in the tray and the status bar. Pausing on metered
-  connections relies on Qt's network information, usually from NetworkManager.
-  ([#718](https://github.com/mikepadiernos/plasma-opus/issues/718))
-- **📊 Cloud activity:** Speeds and remaining times are shown only for
-  transfers in the transfer queue; rclone mounts and sync runs show their
-  status, not their speed, and **Pause All** doesn't stop mounts from
-  uploading or sync runs you start yourself. The bandwidth, parallel-transfer
-  and cache limits apply only to rclone, not to pairs that synchronize network
-  folders through KIO, and take effect at a pair's next run and a remote's
-  next mount. Files waiting to upload are found in rclone's cache metadata in
-  Plasma Opus's cache folder, so mounts started outside Plasma Opus aren't
-  counted, and a change to rclone's metadata format would hide them. The
-  offline cache keeps files already opened, but listing a folder or opening an
-  uncached file still needs the remote. Unmounting, closing and quitting wait
-  for uploads, but logging out waits only when the session lets applications
-  ask; otherwise uploads stop and resume at the next mount. Space is shown
-  only for mounted remotes whose provider reports it. Exported definitions
-  contain no passwords, and imported sync pairs start paused. The limits,
-  and how long cached files are kept, are also under **Preferences › Remote
-  and Cloud › Transfers and Cache**, as described under [Transfer and cache
-  settings](#integration-settings).
-  ([#719](https://github.com/mikepadiernos/plasma-opus/issues/719))
-- **🛡️ Administrator mode:** **Act as Administrator** needs the separate
-  `kio-admin` package and is reported as missing without it. Items in the
-  `admin:` view are not local files, so **Move to Trash**, terminals, custom
-  commands, checksums, batch rename, symbolic links, metadata editing, split
-  and combine and editing in the preview are unavailable there, and deleted
-  items skip the trash. Copied or dragged items carry `admin:` URLs that only
-  KIO-based applications open. How often the password is asked and how long
-  an authorization lasts are decided by `kio-admin` and Polkit; stopping
-  administrator mode does not revoke an authorization already granted.
-  Entering it in a pane with linked navigation unlinks the panes. The
-  container used for development has no `kio-admin` or Polkit agent, so the
-  prompt and elevated operations await
-  [verification on Plasma](TODO.md#administrator-mode-on-plasma-288).
-  ([#288](https://github.com/mikepadiernos/plasma-opus/issues/288))
-- **🤖 MCP server:** `opus-file-manager-mcp` speaks only the stdio
-  transport, so a client must run on the same computer and start the server
-  itself; there is no HTTP transport, so no access token is used. Access,
-  folders and the audit log are set under **Preferences › Security › MCP**
-  ([MCP settings](#integration-settings)). It reads only UTF-8 text, at most
-  1 MiB per call, and refuses binary files and other encodings. Listings and
-  searches return at most 1,000 items, and a search stops after visiting
-  200,000 entries. Moves work only within one file system, and a failed folder
-  copy leaves a partial copy. Items outside the allowed folders, including the
-  targets of symbolic links, are refused, but links copied inside a folder keep
-  pointing where they did. Tools work on local files only, not KIO locations,
-  and changes are made directly rather than as Plasma Opus jobs, so they can't
-  be undone in Plasma Opus. The audit log records paths but no contents, and
-  grows until it is deleted.
-  ([#287](https://github.com/mikepadiernos/plasma-opus/issues/287))
-- **🔐 Plasma Vault:** **Go › Plasma Vaults** needs Plasma Vault and its
-  kded6 module, and reports Plasma Vault as unavailable without them; opening
-  the menu may start kded6. Passwords, creating, configuring and closing are
-  left to Plasma Vault and its dialogs, so its errors appear only as its own
-  message in the status bar and the menu. Importing and deleting vaults are
-  not offered, and vaults limited to other Activities are listed too. An
-  opened vault is shown in the active pane only when it was opened from
-  Plasma Opus; if Plasma Vault's password prompt is cancelled without a
-  status change, the vault is still shown when it is later opened elsewhere.
-  Before closing, Plasma Opus lists this user's processes whose working
-  folder or open files are inside the vault, but not memory-mapped files or
-  other users' processes, and tabs still showing the vault list a missing
-  folder after it closes. Plasma Opus never forces a vault closed. The
-  container used for development has no Plasma Vault, so the real service
-  awaits [verification on Plasma](TODO.md#plasma-vault-on-plasma-654).
-  ([#654](https://github.com/mikepadiernos/plasma-opus/issues/654))
-- **🔏 File encryption:** **File › Encryption** needs GnuPG for OpenPGP
-  files and the separate `aescrypt` tool for `.aes` files; Kleopatra's
-  entries appear only when Kleopatra is installed. Plasma Opus runs GnuPG
-  without asking questions, so it encrypts only for keys certified as
-  belonging to their owner and lists other keys as unavailable. Passwords
-  for keys and password-only encryption are asked for by GnuPG's own prompt,
-  and the AES Crypt password is held briefly in a private file, readable only
-  by you, under the runtime folder, then overwritten and removed. Results
-  are written as new files beside the originals, which are never replaced or
-  deleted. Binary OpenPGP and AES Crypt files are recognized by their suffix
-  and first bytes, and text (`.asc`) files only when they have an encryption
-  or signature suffix. Folders and remote files are not offered, and
-  verifying a signature checks it against the data file beside it with the
-  same name. The container used for development has no `aescrypt` or
-  Kleopatra, so both await
-  [verification on Plasma](TODO.md#file-encryption-on-plasma-655).
-  ([#655](https://github.com/mikepadiernos/plasma-opus/issues/655))
-- **📧 Send by Email:** **File › Send by Email…** opens a new message in
-  the default mail client, chosen in System Settings › Default
-  Applications, and never sends it. **Preferences › Applications › Mail**
-  names the client, turns the action off and can skip remote files
-  ([Mail client and remote file settings](#integration-settings)). Folders
-  and missing, unreadable or special files are listed and skipped. Unless
-  remote files are skipped, a remote file is attached only after you allow
-  a private local copy, which is downloaded into a temporary folder that
-  only you can read and kept until Plasma Opus quits, because the mail
-  client may read it later. Most clients receive the
-  files as `attach` parameters in a `mailto:` URL, and Thunderbird through
-  its own command line; whether they are attached is up to the client, so
-  Plasma Opus reports that the composer opened, not what it attached. A
-  client that is registered but fails to start is not reported. Plasma
-  Impresario currently ignores attachments from other applications, so
-  Plasma Opus warns before and after opening it and asks you to drag the
-  files from the dialog's list into its composer instead. Inside
-  a Flatpak or Snap sandbox, the XDG Email portal attaches the files
-  instead, and Plasma Opus reports only that the portal accepted the
-  request. The container used for development has no mail client or
-  portal, so both await
-  [verification on Plasma](TODO.md#send-by-email-on-plasma-656).
-  ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656))
-- **📎 Mail attachments:** Local files in the **Send by Email** list can be
-  dragged into any composer. A remote file can be dragged only after its
-  private local copy is downloaded, and not at all while **Preferences ›
-  Applications › Mail** skips remote files; ticking the consent box starts the
-  download, and unticking it stops the download or removes the copies.
-  Copies that are attached or dragged out are kept until Plasma Opus quits,
-  because Plasma Opus can't tell when the mail client has finished reading
-  them; others are removed when the dialog closes. Dropping a Plasma
-  Impresario attachment on a pane is refused with a status-bar explanation,
-  because the drag carries only a private reference to the message on the
-  mail server, not the file; Plasma Opus never contacts the mail server. A
-  drop that carries the file content and a suggested filename is saved
-  through KIO, which asks for the file name. The container used for
-  development has no Plasma Impresario, so real drags await
-  [verification on Plasma](TODO.md#mail-attachments-on-plasma-657).
-  ([#657](https://github.com/mikepadiernos/plasma-opus/issues/657))
-- **📨 Mail file preview:** The preview panel shows a local `.eml` file's
-  From, To, Cc, Date and Subject headers, its plain-text body and its
-  attachments. An HTML-only message is reduced to plain text; images, links
-  and other remote content are never loaded, and scripts never run.
-  Encrypted parts are not decrypted and signatures are not verified; the
-  panel says so instead. Messages over 64 MiB, and messages on remote
-  locations, are not parsed; a remote `.eml` still shows as raw text.
-  Clearing **Preview mail files (.eml) in the preview panel** under
-  **Preferences › Applications › Mail** shows local messages as raw text
-  too ([Mail preview settings](#integration-settings)).
-  **Extract All** and **Extract Selected** save the attachments into the
-  folder that holds the message, through KIO's conflict handling, and
-  report an error instead if the message changed after it was previewed.
-  **Open** hands a read-only private copy to the attachment's registered
-  application, chosen from the copy's content rather than the type the
-  message declares, and never runs programs. Those copies are kept until
-  the window closes. Opening the message itself uses the normal **Open**
-  action on the file; Plasma Impresario doesn't open mail files, and Plasma
-  Opus never imports messages into it. The container used for development
-  has no registered applications or mail client, so opening awaits
-  [verification on Plasma](TODO.md#mail-file-preview-on-plasma-658).
-  ([#658](https://github.com/mikepadiernos/plasma-opus/issues/658))
-- **🪢 Shared Activity context:** Plasma Activities is the only context
-  Plasma Opus shares with Plasma Impresario. Each application follows
-  Activity changes with its own associations, and Plasma Opus never reads or
-  changes Plasma Impresario's workspaces, accounts or mail. Visited folders
-  and opened files are reported to the current Activity, so Plasma lists
-  them in its recent files and locations and other applications can offer
-  them. Reporting is on by default and covers local folders and network
-  locations such as SFTP and SMB, without passwords. Temporary files, open
-  CryFS, gocryptfs, EncFS, securefs and eCryptfs folders, searches, the trash
-  and administrator locations are never reported. Plasma Activities decides
-  what it keeps, so blocking Plasma Opus or clearing history happens in
-  System Settings. Plasma Impresario's account-to-workspace associations
-  aren't released yet, and the container used for development has no
-  Activities service, so both await
-  [verification on Plasma](TODO.md#shared-activity-context-on-plasma-659).
-  ([#659](https://github.com/mikepadiernos/plasma-opus/issues/659))
-- **📓 Markdown vault links:** The editor's **Vault** menu, or **Vault
-  folder** under **Preferences › Applications › Editor**, chooses one local
-  folder whose notes `[[wiki links]]` resolve against; every editor uses the
-  same folder. Links name a note anywhere in the
-  vault, a vault-relative path such as `Projects/Plan`, or a path relative
-  to the note that starts with `./` or `../`; names are matched without
-  regard to case. When several notes share a name, the one in the linking
-  note's folder wins, and otherwise the link is reported as ambiguous with
-  the candidates listed. Only `.md`, `.markdown` and `.mkd` files are
-  indexed, up to 10,000 notes of at most 4 MiB of UTF-8 each; hidden
-  folders such as `.obsidian` are skipped, symbolic links are followed only
-  when they stay inside the vault, and links never open anything outside
-  it. The backlinks list and the missing-link count are refreshed when a
-  note is opened, saved or the vault is rescanned, not while typing, and
-  the panel reports unreadable notes and stopped scans. The source is never
-  rewritten: the preview renders a copy with the links made clickable, but
-  only for a saved note inside the vault. A link's `#heading` and the
-  embedded content of `![[embeds]]` are not shown; following either opens
-  the whole note or file, and attachments open in their registered
-  application without running programs. The preview is Qt's Markdown
-  renderer, built on the md4c parser: its **CommonMark** and **GitHub
-  Markdown** dialects parse as those specifications do, but raw HTML,
-  footnotes and math are shown as text, so it is not a complete CommonMark
-  renderer. ([#564](https://github.com/mikepadiernos/plasma-opus/issues/564))
-- **🏷️ Workspace vaults and tags:** **Use as Editor Vault** in **Workspaces**
-  makes one of a workspace's assigned locations the vault of every editor while
-  that workspace is active; the editor's own choice is kept and returns when the
-  workspace has no vault, its vault is turned off or the workspace is left.
-  While the workspace's vault location can't be found, such as after it is
-  removed from Favorites, the editor says why instead of using its own vault.
-  Only one vault applies at a time, shared by
-  all windows of a Plasma Opus process, and only local folders that resolve to a
-  single saved location qualify, so remote locations and ambiguous saved names
-  can't be chosen. While the workspace's vault applies, **Vault › Choose Vault
-  Folder** and **Vault › Close Vault** are disabled. The **Links** and **Tags**
-  tabs read the open note's text when it is opened, saved or the vault is
-  rescanned, while the other notes listed under a tag come from the last scan.
-  Tags are inline `#tag` or nested `#area/topic` words outside code, and `tags:`
-  or `tag:` in YAML front matter; tags that are only digits are ignored and case
-  is not significant. Tags can't be renamed or searched across the vault, and
-  there is no graph view. **Workspace Vault** under **Preferences ›
-  Applications › Editor** turns a workspace's vault off or gives it its own
-  options; see **Workspace vault settings** under
-  [Integration settings](#integration-settings).
-  ([#565](https://github.com/mikepadiernos/plasma-opus/issues/565))
-- **🎞️ Embedded mpv playback:** **Audio and video playback** under **Preferences
-  › Applications › Media**, or the backend button beside the playback controls,
-  chooses Qt Multimedia, the default, or mpv for the preview panel and gallery.
-  mpv needs a build with libmpv and Qt OpenGL Widgets; otherwise the choice is
-  disabled and Qt Multimedia plays with a notice. Video through mpv also needs
-  OpenGL: when Plasma Opus can't create an OpenGL context, or libmpv can't draw
-  into it, Qt Multimedia plays the video and the notice says why. Audio needs no
-  OpenGL. The embedded player ignores your `mpv.conf`, scripts and `youtube-dl`
-  or `yt-dlp`, uses safe hardware decoding, and only plays local files: remote
-  previews play their temporary download, within the 128 MiB remote preview
-  limit. Its controls are play, pause and seeking; there is no volume, track,
-  subtitle or speed control, and mpv's keyboard shortcuts don't apply. If libmpv
-  only starts with the C numeric locale, Plasma Opus switches the C library's
-  number parsing to it; Qt's number formatting is unaffected. Playback errors
-  appear where the preview or video would be. The separate **Open with mpv**
-  action opens selected local audio and video in the mpv application. The
-  container used for development has no OpenGL, so drawing video on Wayland and
-  X11 awaits [verification on Plasma](TODO.md#mpv-integration-563).
-  ([#563](https://github.com/mikepadiernos/plasma-opus/issues/563))
 
 - **Recommendation:**
   - **FileManager1 service:** Choose **Set Plasma Opus as Default** and
@@ -2318,7 +1857,7 @@ The M27 desktop integrations have these limits
     `./install.sh --uninstall`, as well as changing the default in System
     Settings.
   - **Language preferences:** After changing Plasma's languages, log out and
-    back in, or select the language under **Settings › Translation ›
+    back in, or select the language under **Preferences › Translation ›
     Language and Layout** and restart Plasma Opus. The status line on that page
     shows which language is in effect.
   - **Notifications and jobs:** Keep the Plasma Opus dialog open, or switch
@@ -2356,7 +1895,7 @@ The M27 desktop integrations have these limits
   - **Service-menu downloads:** Install Dolphin to enable **Download New
     Services…**; Plasma Opus does not need to be the default file manager.
     Read a service menu's description and comments before installing it, and
-    hide any unwanted action under **Settings › Context Menu › Service
+    hide any unwanted action under **Preferences › Context Menu › Service
     Menus** instead of removing it if Dolphin should keep it. Reopen the
     settings to see service menus installed by other means.
   - **System file chooser:** Choose **Set Up** under **Preferences › KDE
@@ -2368,6 +1907,131 @@ The M27 desktop integrations have these limits
     back, choose **Restore Previous Chooser**, or run
     `opus-file-manager --uninstall-portal` or `./install.sh --uninstall`,
     which restores the previous `kde-portals.conf`.
+  - **File-type categories:** Open a category from the main window's Places,
+    not from a file dialog. If indexed results look incomplete, open
+    **File › Indexing Status…** to check the indexer and the folder's
+    coverage, or choose **Search a Folder Live…** to read the files directly.
+    Clear a category you don't use under **Preferences › KDE Plasma ›
+    Baloo**, and check it there to restore it. For other sizes or formats,
+    set **Large files are over** there, or search with `size>` or `type:` in
+    the search panel.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **FileManager1 service:** Claim or release the service when the default
+    handler changes in System Settings while Plasma Opus runs.
+  - **Language preferences:** Watch `plasma-localerc` and offer a restart when
+    Plasma's language list changes.
+  - **Notifications and jobs:** A job action that raises the dialog that started
+    the operation.
+  - **Plasma Activities:** Reuse an open tab showing an Activity's default
+    folder instead of opening another, and offer the current Activity's
+    association at start as an option. Keep association behaviours with the
+    session.
+  - **KDE Connect sharing:** Offer to compress a selected folder and send the
+    archive, and report KDE Connect's transfer result in the dialog when its
+    share plugin exposes one.
+  - **KRunner:** Let KRunner match saved locations assigned to a workspace,
+    check remote Favorites before offering them, and stop the helper after a
+    period without searches.
+  - **Service-menu downloads:** Ship a Plasma Opus provider and installer so
+    downloads work without Dolphin, and watch the service-menu folders to
+    refresh the list while the settings are open.
+  - **System file chooser:** A version check that warns before setup on
+    xdg-desktop-portal older than 1.21.0, previews and indexed search in the
+    chooser, and returning remote files through a local copy.
+  - **File-type categories:** Retranslate the file-type category titles when the
+    language changes, hide the entries from file dialogs, and confirm live
+    results by content as Baloo does.
+
+### Devices, packages and KWin
+
+- **Mount manager:** The dialog checks for mounts made by other programs
+  every three seconds while it is open, and sizes and free space are read
+  only when it opens, on **Refresh** and after a mount. Eject works only for
+  optical drives; USB drives can be unmounted but not powered off. File
+  systems that Solid does not manage can be mounted only when their fstab
+  entry allows users, with `user`, `users`, `owner` or `group`, and unmounted
+  only when it allows users or they are FUSE mounts; `/` can never be
+  unmounted. autofs and systemd automount points show as not mounted until
+  they are first accessed. Pseudo, snap, container and portal file systems
+  are hidden unless shown under **Preferences › KDE Plasma › Mount Manager**,
+  and are then listed but never mounted or unmounted. Plasma's and UDisks2's
+  authorization prompts have been verified in a headless container only, not
+  yet on a Plasma session.
+  ([#703](https://github.com/mikepadiernos/plasma-opus/issues/703))
+- **Disk images:** Mounting needs the Mount ISO plugin from Dolphin's
+  plugins, usually packaged as `dolphin-plugins`; without it the actions
+  explain what is missing and do nothing. The plugin blocks the window while
+  UDisks2 attaches and mounts the image, for up to about 20 seconds, and
+  reports no errors, so the reason shown after a failure is inferred from
+  what Solid reports afterwards and may be inaccurate. Mounting and
+  unmounting may ask for authorization through polkit. A refused mount can
+  leave the image attached as a loop device without a mount point; choosing
+  **Mount Disk Image** again detaches it and retries. Solid hides loop
+  devices whose image is outside the home folder, so those images do not
+  appear in Places even when mounted. Only images Dolphin's plugin
+  recognizes are offered, and only one at a time. This has been verified in
+  a headless container with a simulated plugin only, not yet on a Plasma
+  session.
+  ([#648](https://github.com/mikepadiernos/plasma-opus/issues/648))
+- **Application packages:** Packages are recognized by MIME type and by
+  the standard installation folders, `~/.local/share/flatpak`,
+  `/var/lib/flatpak` and `/snap`; custom Flatpak installations are not.
+  A Flatpak bundle's application ID is not read, so its installed state and
+  details are unknown until it is installed and opened from its folder.
+  Sandbox permissions are shown only after installing, since Flatpak
+  reports them only for installed applications; installing grants what the
+  application requests. Local snap files are installed with `--dangerous`,
+  without a Store signature check or automatic updates, and snaps that need
+  classic confinement fail to install. Tools run without a terminal, so
+  Flatpak and snapd may ask for authorization through polkit, but any other
+  prompt fails the change, and progress is not shown beyond a busy
+  indicator. **Add to Application Menu** runs a type 2 AppImage's runtime
+  to extract its desktop file and icon; type 1 AppImages, and others whose
+  files cannot be read, get their file name and a generic icon. Menu entries
+  point to the AppImage's current path and break when it is moved or
+  deleted. AppImage updates need AppImageUpdate's `appimageupdatetool`.
+  AppImage, Flatpak and Snap actions, adding AppImages to the menu and
+  reading their name and icon can be turned off under **Preferences ›
+  Applications › Packages**; see
+  [Package settings](#office-media-package-and-archive-settings). This has
+  been verified in a
+  headless container with simulated package tools only, not yet with real
+  `flatpak`, `snap` or Discover on a Plasma session.
+  ([#281](https://github.com/mikepadiernos/plasma-opus/issues/281))
+- **KWin script:** The script has been tested only against a simulated
+  KWin in the headless container, not yet on a Plasma session
+  ([pending task](TODO.md#kwin-script-on-plasma-707-708)). Its use of KWin's
+  tiling API, assigning a tile or `frameGeometry`, and its X11 and Wayland
+  behaviour are unverified, and KWin's scripting API can change between
+  Plasma releases. Requests reach the script through its **Plasma Opus:
+  Process Window Requests** shortcut, which appears, unassigned, in KWin's
+  shortcut list. Only the main window's placement is kept, one per workspace,
+  without its maximized or full-screen state; a placement is kept only once
+  the window has been moved, resized or retiled with that workspace current.
+  Tiled companions are only Plasma Opus's own detached windows, such as the
+  gallery and the popped-out second pane; terminals, editors and other
+  applications it opens are separate processes and are not placed.
+  Windows are matched by desktop file name and process id, so a sandbox that
+  hides the real process id, such as Flatpak, prevents matching. Virtual
+  desktops can be assigned only after the script has reported them. The
+  script is installed and its window management chosen under **Preferences ›
+  KDE Plasma › KWin**.
+  ([#707](https://github.com/mikepadiernos/plasma-opus/issues/707))
+- **Drop-down window:** It is off by default, and its global shortcut
+  is unassigned until one is chosen. Only the main window drops down, and
+  while it is on, its placement is not kept for workspaces. Without the
+  script it opens as a regular window, wherever KWin places it, and stays in
+  the taskbar. Hiding on focus loss waits 200 ms and does not hide while a
+  dialog, menu or another Plasma Opus window is active; closing the window
+  still quits or hides it to the tray as usual instead of rolling it up. The
+  slide animation needs KWin's **Sliding popups** effect. The screen and
+  touch-screen edges are shared with KWin's own edge actions, and only one
+  can claim an edge. It is turned on and configured under **Preferences › KDE
+  Plasma › KWin**.
+  ([#708](https://github.com/mikepadiernos/plasma-opus/issues/708))
+
+- **Recommendation:**
   - **Mount manager:** Press **Refresh** for current sizes. To power off a
     USB drive, use Plasma's **Disks & Devices** applet. To let Plasma Opus
     mount an fstab entry without root, add `user` or `users` to its options
@@ -2401,14 +2065,120 @@ The M27 desktop integrations have these limits
     popups** under **System Settings › Window Management › Desktop Effects**
     for the animation. If an edge does nothing, free it under **System
     Settings › Mouse & Touchpad › Screen Edges** or **Touch Screen**.
-  - **File-type categories:** Open a category from the main window's Places,
-    not from a file dialog. If indexed results look incomplete, open
-    **File › Indexing Status…** to check the indexer and the folder's
-    coverage, or choose **Search a Folder Live…** to read the files directly.
-    Clear a category you don't use under **Preferences › KDE Plasma ›
-    Baloo**, and check it there to restore it. For other sizes or formats,
-    set **Large files are over** there, or search with `size>` or `type:` in
-    the search panel.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **Mount manager:** Watch mount changes instead of polling, refresh sizes
+    periodically, and power off USB drives after unmounting.
+  - **Disk images:** Mount disk images through UDisks2 directly, without
+    blocking the window and with its actual error messages, and show images
+    outside the home folder in Places once mounted.
+  - **Application packages:** Read a Flatpak bundle's ID and permissions before
+    installing, show tool progress, update or remove AppImage menu entries when
+    the file moves, and recognize custom Flatpak installations.
+  - **KWin script:** Verify the script on X11 and Wayland with each supported
+    Plasma release, keep maximized and full-screen state, and record a placement
+    when a workspace is saved as well as when the window moves. Ask KWin to
+    place other applications started from Plasma Opus, such as terminals and
+    editors, through XDG activation tokens.
+  - **Drop-down window:** Roll the drop-down window up instead of closing it,
+    offer a default shortcut when it is free, and let a detached window drop
+    down instead of the main window.
+
+### Applications and previews
+
+- **Terminal providers:** **Open Terminal With** only lists the
+  default terminal, Konsole, Yakuake and Kwi, and finds them through `PATH`,
+  so a terminal installed only as a Flatpak shows as not installed. It opens
+  the active pane's folder, also from a selected folder's context menu.
+  Yakuake has no option to start in a folder, so Plasma Opus adds a session
+  and types `cd` into it; a shell that is slow to start or a profile that
+  runs another program can miss or misread it, and the command can appear in
+  shell history unless leading spaces are ignored. Plasma Opus can't tell
+  whether Yakuake's window is shown, so it doesn't open or close it, and
+  waits 15 seconds for a Yakuake it started. A running Kwi decides how a
+  second request opens. **Open Terminal With** doesn't remember its choice;
+  **Open Terminal Here** opens the terminal chosen under **Preferences ›
+  Applications › Terminal**.
+  ([#289](https://github.com/mikepadiernos/plasma-opus/issues/289))
+- **Editor integrations:** **Edit With** only lists KWrite, Kate, Neovim,
+  Rune, micro and nano, and finds them through `PATH`, so an editor
+  installed only as a Flatpak shows as not installed. Rune is looked up as
+  `rune` and hasn't been tested. Neovim, Rune, micro and nano open in a new
+  embedded terminal tab, so they need the Konsole or Kwi component, unless
+  **Terminal editors run in** under **Preferences › Applications › Editor**
+  chooses a separate terminal, and they only open local files; KWrite and
+  Kate also open remote files through KIO. Folders can't be opened. The
+  editor's tab starts in the first file's folder, but a terminal profile with
+  its own start folder takes precedence, and the tab closes when the editor
+  exits. The editors start with their own configuration, and the **Edit
+  With** choice isn't remembered between uses.
+  ([#319](https://github.com/mikepadiernos/plasma-opus/issues/319))
+- **Office documents:** Plasma Opus doesn't embed an office editor. The
+  preview panel shows office documents read-only, and only when a document
+  viewer component for the format, such as Calligra's, is installed; otherwise
+  it shows the file's details. **Open in Office Application** lists only
+  LibreOffice, Calligra and ONLYOFFICE, and finds them through `PATH`, so an
+  application installed only as a Flatpak or AppImage shows as not
+  installed. It covers OpenDocument and Microsoft Office documents,
+  spreadsheets and presentations; RTF, CSV and OpenDocument drawings aren't
+  included. LibreOffice and ONLYOFFICE only open local files, and Calligra
+  needs a separate Words, Sheets or Stage program for each kind. The
+  application handles saving and format conversion, and Plasma Opus doesn't
+  track whether a document is open or has unsaved changes. The application
+  that **Edit** uses and whether office documents are previewed are chosen
+  under **Preferences › Applications › Office**
+  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676)).
+  ([#674](https://github.com/mikepadiernos/plasma-opus/issues/674))
+- **Edit action:** **Edit** chooses a tool by file type rather than by
+  the file associations in System Settings. Text files open in the editor
+  chosen under **Preferences › Applications › Editor**, the built-in editor
+  unless changed, and office documents in the application chosen under
+  **Preferences › Applications › Office**, the first installed one unless
+  changed; other types take the first installed tool in a fixed order, so
+  their editor can't be chosen. It covers text, office documents,
+  SVG drawings, raster images and audio; videos, PDF documents, archives and
+  other types can be previewed but not edited. Separate tools are found
+  through `PATH`, so Flatpak and AppImage installations show as not
+  installed, and only the built-in editor, KWrite, Kate, KolourPaint and
+  Calligra open remote files. It edits one file at a
+  time. The chosen tool handles saving: some image and audio editors save to
+  their own format or export, and an image editor may not support every
+  format the preview shows. Plasma Opus doesn't track whether a separate
+  tool has unsaved changes.
+  ([#675](https://github.com/mikepadiernos/plasma-opus/issues/675))
+- **Ebook and font previews:** Ebooks, comics, DjVu documents and help
+  files need Okular's viewer component, and the preview only offers what the
+  component shows in a narrow panel, without its toolbars or reading
+  position. Okular's support for each format depends on its installed
+  backends. Fonts are previewed with Qt rather than Plasma's font viewer
+  component, without a character map or detailed font information. A font
+  whose family name matches an installed font may show the installed one,
+  font collections show only their first face, and fonts over 64 MiB aren't
+  previewed. Web fonts can be previewed but not installed, and
+  **Install Font…** needs Plasma's `kfontinst` in `PATH`; the installer
+  decides whether the font is installed for the user or system-wide.
+  ([#650](https://github.com/mikepadiernos/plasma-opus/issues/650))
+- **Embedded mpv playback:** **Audio and video playback** under **Preferences
+  › Applications › Media**, or the backend button beside the playback controls,
+  chooses Qt Multimedia, the default, or mpv for the preview panel and gallery.
+  mpv needs a build with libmpv and Qt OpenGL Widgets; otherwise the choice is
+  disabled and Qt Multimedia plays with a notice. Video through mpv also needs
+  OpenGL: when Plasma Opus can't create an OpenGL context, or libmpv can't draw
+  into it, Qt Multimedia plays the video and the notice says why. Audio needs no
+  OpenGL. The embedded player ignores your `mpv.conf`, scripts and `youtube-dl`
+  or `yt-dlp`, uses safe hardware decoding, and only plays local files: remote
+  previews play their temporary download, within the 128 MiB remote preview
+  limit. Its controls are play, pause and seeking; there is no volume, track,
+  subtitle or speed control, and mpv's keyboard shortcuts don't apply. If libmpv
+  only starts with the C numeric locale, Plasma Opus switches the C library's
+  number parsing to it; Qt's number formatting is unaffected. Playback errors
+  appear where the preview or video would be. The separate **Open with mpv**
+  action opens selected local audio and video in the mpv application. The
+  container used for development has no OpenGL, so drawing video on Wayland and
+  X11 awaits [verification on Plasma](TODO.md#mpv-integration-563).
+  ([#563](https://github.com/mikepadiernos/plasma-opus/issues/563))
+
+- **Recommendation:**
   - **Terminal providers:** Install the terminal from your distribution so
     its command is in `PATH`, or keep **Default Terminal** chosen for **Open
     Terminal Here** under **Preferences › Applications › Terminal** to follow
@@ -2432,14 +2202,256 @@ The M27 desktop integrations have these limits
   - **Edit action:** Install a listed tool from your distribution, choose
     the editor for text files under **Preferences › Applications › Editor**
     and the office application under **Preferences › Applications ›
-    Office**, use **Edit With** or **Open in Office Application** to pick a specific
-    editor, or **Open With** for other applications. Copy remote files to a
-    local folder before editing them in a local-only tool, and check the
-    format when saving from an image or audio editor.
+    Office**, use **Edit With** or **Open in Office Application** to pick a
+    specific editor, or **Open With** for other applications. Copy remote
+    files to a local folder before editing them in a local-only tool, and
+    check the format when saving from an image or audio editor.
   - **Ebook and font previews:** Install Okular for ebook, comic, DjVu and
     help-file previews, and open long documents in Okular to read them. To
     compare a font with an installed one of the same name, or inspect its
     characters, open it in Plasma's font viewer, KFontView.
+  - **Embedded mpv playback:** Use **Open with mpv** from the context menu
+    for volume, tracks, subtitles and mpv's own configuration. If video stays
+    black or the notice reports OpenGL, choose **Qt Multimedia** with the
+    backend button or under **Preferences › Applications › Media**.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **Terminal providers:** Find Flatpak terminals, show Yakuake's window
+    through a dedicated D-Bus call when it offers one, and open a selected
+    folder rather than the pane's folder from its context menu.
+  - **Editor integrations:** Find Flatpak editors and add other editors.
+  - **Office documents:** Find Flatpak office applications and offer RTF and CSV
+    files to the chosen one.
+  - **Edit action:** A setting to choose the image, SVG and audio editors, and
+    use the file associations' editors where available.
+  - **Ebook and font previews:** Use Plasma's font viewer component when
+    available, preview every face of a font collection, and remember the reading
+    position in ebook previews.
+  - **Embedded mpv playback:** Volume, track and subtitle controls and mpv's
+    keyboard shortcuts in the embedded player, an option to read the user's mpv
+    configuration, and playing remote files without a full download.
+
+### Markdown vaults
+
+- **Markdown vault links:** The editor's **Vault** menu, or **Vault
+  folder** under **Preferences › Applications › Editor**, chooses one local
+  folder whose notes `[[wiki links]]` resolve against; every editor uses the
+  same folder. Links name a note anywhere in the
+  vault, a vault-relative path such as `Projects/Plan`, or a path relative
+  to the note that starts with `./` or `../`; names are matched without
+  regard to case. When several notes share a name, the one in the linking
+  note's folder wins, and otherwise the link is reported as ambiguous with
+  the candidates listed. Only `.md`, `.markdown` and `.mkd` files are
+  indexed, up to 10,000 notes of at most 4 MiB of UTF-8 each; hidden
+  folders such as `.obsidian` are skipped, symbolic links are followed only
+  when they stay inside the vault, and links never open anything outside
+  it. The backlinks list and the missing-link count are refreshed when a
+  note is opened, saved or the vault is rescanned, not while typing, and
+  the panel reports unreadable notes and stopped scans. The source is never
+  rewritten: the preview renders a copy with the links made clickable, but
+  only for a saved note inside the vault. A link's `#heading` and the
+  embedded content of `![[embeds]]` are not shown; following either opens
+  the whole note or file, and attachments open in their registered
+  application without running programs. The preview is Qt's Markdown
+  renderer, built on the md4c parser: its **CommonMark** and **GitHub
+  Markdown** dialects parse as those specifications do, but raw HTML,
+  footnotes and math are shown as text, so it is not a complete CommonMark
+  renderer. ([#564](https://github.com/mikepadiernos/plasma-opus/issues/564))
+- **Workspace vaults and tags:** **Use as Editor Vault** in **Workspaces**
+  makes one of a workspace's assigned locations the vault of every editor while
+  that workspace is active; the editor's own choice is kept and returns when the
+  workspace has no vault, its vault is turned off or the workspace is left.
+  While the workspace's vault location can't be found, such as after it is
+  removed from Favorites, the editor says why instead of using its own vault.
+  Only one vault applies at a time, shared by
+  all windows of a Plasma Opus process, and only local folders that resolve to a
+  single saved location qualify, so remote locations and ambiguous saved names
+  can't be chosen. While the workspace's vault applies, **Vault › Choose Vault
+  Folder** and **Vault › Close Vault** are disabled. The **Links** and **Tags**
+  tabs read the open note's text when it is opened, saved or the vault is
+  rescanned, while the other notes listed under a tag come from the last scan.
+  Tags are inline `#tag` or nested `#area/topic` words outside code, and `tags:`
+  or `tag:` in YAML front matter; tags that are only digits are ignored and case
+  is not significant. Tags can't be renamed or searched across the vault, and
+  there is no graph view. **Workspace Vault** under **Preferences ›
+  Applications › Editor** turns a workspace's vault off or gives it its own
+  options; see **Workspace vault settings** under
+  [Integration settings](#terminal-and-editor-settings).
+  ([#565](https://github.com/mikepadiernos/plasma-opus/issues/565))
+
+- **Recommendation:**
+  - **Markdown vault links:** Give notes unique names or link to them by
+    path, such as `[[Projects/Plan]]`, and choose **Vault › Rescan Vault**
+    after changing notes in another application. Split vaults with more
+    than 10,000 notes, and convert notes that aren't UTF-8. Use Obsidian or
+    another Markdown application to view embeds, headings and HTML.
+  - **Workspace vaults and tags:** Keep notes in a local folder and assign
+    it to the workspace before choosing **Use as Editor Vault**; for notes
+    on a server, sync them to a local folder first. Save a note, or choose
+    **Vault › Rescan Vault**, to refresh its links and tags. Use Obsidian or
+    another Markdown application to rename tags or browse a graph.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **Markdown vault links:** Jump to a link's heading, show embedded notes and
+    images in the preview, create a missing note from its link, refresh
+    backlinks while typing and watch the vault for changes, and a setting for
+    the vault's note limit.
+  - **Workspace vaults and tags:** Refresh links and tags while typing, rename a
+    tag across the vault, search notes by tag, a graph view, and a vault per
+    window.
+
+### Remote and cloud access
+
+- **Remote connections:** A profile's private key is passed only to SSH
+  terminals: KIO's SFTP worker uses the SSH agent and its own key lookup, so
+  browsing may still ask for a password. SSH terminals need `ssh` in `PATH` and
+  the Konsole component, and start in the remote home folder rather than the
+  profile's folder. Connections aren't tested when saved, and errors appear only
+  once a pane opens them. Removing a connection doesn't ask for confirmation and
+  leaves any password saved in KWallet. Profiles don't appear in Places.
+  ([#282](https://github.com/mikepadiernos/plasma-opus/issues/282))
+- **Network shares and FTP:** KDE ships no FTPS worker, so FTPS profiles
+  open only when a third-party worker is installed. Plain FTP profiles can't
+  require encryption, and KIO's FTP worker doesn't upgrade them to TLS.
+  **Go › Network** shows what KIO's `network:/` worker or Dolphin's `remote:/`
+  folder discovers, which depends on Avahi and, for Windows shares, WS-Discovery
+  being installed and allowed through the firewall. Plasma Opus doesn't add
+  discovered services to saved connections or Places. SMB sign-in, including
+  domains and Kerberos, follows KIO's SMB worker.
+  ([#651](https://github.com/mikepadiernos/plasma-opus/issues/651))
+- **rclone cloud storage:** Mounting a remote needs FUSE and `fusermount3`;
+  without them, serve remotes over WebDAV instead, as described under [rclone
+  settings](#remote-and-cloud-settings). Mounts last
+  only while Plasma Opus runs, including hidden in the tray, so applications
+  editing files on a mount lose access when it quits, and a busy mount may
+  stay behind after rclone stops. A mount left by an earlier session opens
+  but can't be unmounted from the menu. Remotes with an encrypted rclone
+  configuration fail unless `RCLONE_CONFIG_PASS` is set in the environment
+  Plasma Opus starts with. Mounting waits up to 20 seconds. Mounts use the
+  limits under **Preferences › Remote and Cloud › Transfers and Cache**: with
+  the default cache size of 0, rclone caches only writes; with a cache size,
+  it caches whole files up to that size and age. Other rclone cache options
+  are its defaults. Mounts don't
+  appear in Places, and the list refreshes each time the menu opens.
+  ([#652](https://github.com/mikepadiernos/plasma-opus/issues/652))
+- **Remote drives:** KIO FUSE can't mount read-only or in a chosen folder,
+  and can't unmount a single connection: **Unmount** only removes it from
+  Plasma Opus and Places, and its folder stays available until KIO FUSE
+  stops. sshfs needs `ksshaskpass` to ask for passwords and new host keys;
+  without it, only the SSH agent and keys sign in, and unknown hosts are
+  refused. davfs2 and CIFS mount only through a user-mountable fstab entry
+  that an administrator adds, usually with the user in the `davfs2` group
+  and credentials in the backend's own secrets file, and read-only comes
+  from that entry. S3-compatible storage and KDE Online Accounts locations
+  aren't offered; S3 works through **Cloud Storage** with an rclone remote.
+  Mounting at login means starting Plasma Opus in the system tray at login,
+  and mounting when a workspace is activated follows its assigned locations,
+  as described under [Remote drive settings](#remote-and-cloud-settings).
+  Changed mount options apply after unmounting. sshfs, davfs2 and CIFS
+  mounts end when Plasma Opus quits unless those settings keep them, and a
+  connection mounted outside Plasma Opus is taken over when it is mounted,
+  so it can be unmounted from it too. Media streams only where the backend
+  reads ranges, which sshfs, CIFS and KIO FUSE's SFTP and SMB workers do.
+  ([#702](https://github.com/mikepadiernos/plasma-opus/issues/702))
+- **Temporary LAN sharing:** Anyone who sees a link can use it until
+  sharing stops: there is no password, and a single link can't be revoked.
+  Without HTTPS, others on the network can read links and files in transit.
+  The HTTPS certificate is self-signed and made for each share, so browsers
+  warn that it isn't trusted; HTTPS needs `openssl`, and QR codes need KDE's
+  Prison library when Plasma Opus is built. Firewalls such as firewalld and
+  ufw may block the port, which Plasma Opus doesn't open. WebDAV covers
+  browsing, downloading and uploading files only: folders can't be created,
+  renamed or deleted, nothing is locked, and uploads must declare their size,
+  so clients that need locking, such as Windows' WebDAV redirector, may
+  connect read-only or not at all. Uploads go only to the upload folder and
+  its existing subfolders, and a leading dot is removed from their names.
+  Special files aren't served. Each response closes its connection, so
+  folders with many small files load more slowly, and at most 32 connections
+  are served at once. Shares aren't announced on the network, the address
+  list isn't refreshed when the network changes, and sharing ends when the
+  dialog closes. The starting choices are under **Preferences › Remote and
+  Cloud › LAN Sharing**, as described under [LAN sharing
+  settings](#remote-and-cloud-settings).
+  ([#653](https://github.com/mikepadiernos/plasma-opus/issues/653))
+- **KDE Online Accounts:** Only Google Drive, through kio-gdrive, and
+  Nextcloud and ownCloud storage, through WebDAV, open as folders; other
+  services, such as contacts and YouTube, and providers without a KDE file
+  service aren't listed as folders. Plasma Opus doesn't pass account
+  credentials to KIO, so WebDAV storage asks for the password the first
+  time unless Plasma's Online Accounts integration has already given it to
+  KDE's password server. Since M29, a Nextcloud account signed in under
+  **Go › Nextcloud › Manage Nextcloud Accounts…** gives KDE's password
+  server an app password instead
+  ([Nextcloud integration](#nextcloud-integration)). Expired sign-ins and
+  denied access appear as KIO
+  errors in the pane, not in the menu. Accounts aren't shown in Places or
+  offered as remote drives, and the menu reads accounts only when it opens,
+  and only after opting in under **Preferences › KDE Plasma › Online
+  Accounts**. The menu needs Plasma Opus built with libaccounts-qt6, and
+  **Manage Online Accounts…** needs System Settings with its Online Accounts
+  page.
+  ([#370](https://github.com/mikepadiernos/plasma-opus/issues/370))
+- **rsync backend:** Each run copies or deletes in one direction, so plans
+  that work both ways are refused, and it deletes only regular files missing
+  from the source; folders, links and type changes aren't synchronized. It
+  works between a local folder and a folder on an SSH host that has rsync
+  installed, not between two hosts or with other KIO locations. Every
+  comparison, dry run and transfer opens new SSH connections, so passwords
+  may be asked for several times, and without ksshaskpass a host that needs
+  a password or an unknown host key fails. Remote comparisons use rsync's
+  listings: times have one-second precision, symbolic links appear only when
+  link targets are compared, and filter patterns with `?`, `\` or a leading
+  or trailing `/` are refused. Copies keep modification times but not
+  permissions, ownership, ACLs or extended attributes. The dry run is a
+  snapshot, runs aren't added to KIO's undo history, and canceling or an error
+  leaves the files already transferred changed. Whether rsync may delete files,
+  its copy policy and the profile it loads are set under **Preferences › Remote
+  and Cloud › Sync**, as described under [rsync
+  settings](#remote-and-cloud-settings).
+  ([#363](https://github.com/mikepadiernos/plasma-opus/issues/363))
+- **Cloud sync:** Pairs synchronize only while Plasma Opus runs; **Synchronize
+  in the background after login**, or the matching setting under **Preferences ›
+  Remote and Cloud › Sync**, starts it in the system tray, as described under
+  [Cloud sync settings](#remote-and-cloud-settings). Each run of a
+  network-folder pair lists both folders in full and compares sizes and
+  modification times, not contents, so an edit that keeps the size and time
+  is missed, and a remote that changes modification times, or an
+  interrupted upload, can cause conflicts on the next run. Renamed files are
+  detected, but a renamed folder is copied anew
+  and the old one deleted. **Keep Both** saves the remote version beside the
+  local file, and the next run uploads that copy. A file and a folder with the
+  same name are left for you to rename, and a remote subfolder that can't be
+  read is skipped for that run. rclone pairs use `rclone bisync`: the first run
+  and any filter change need `--resync`, which copies newer files both ways
+  without deleting anything; the review shows a dry run, so changes made after
+  it are synchronized too; and the report gives no counts. Excluding a nested
+  pair whose folder name contains `*`, `?` or `[` fails for rclone pairs. Only
+  Nextcloud, ownCloud, Syncthing and Dropbox folders are recognized as owned by
+  another client. There are no desktop notifications: runs that need review or
+  found conflicts are shown in the tray and the status bar. Pausing on metered
+  connections relies on Qt's network information, usually from NetworkManager.
+  ([#718](https://github.com/mikepadiernos/plasma-opus/issues/718))
+- **Cloud activity:** Speeds and remaining times are shown only for
+  transfers in the transfer queue; rclone mounts and sync runs show their
+  status, not their speed, and **Pause All** doesn't stop mounts from
+  uploading or sync runs you start yourself. The bandwidth, parallel-transfer
+  and cache limits apply only to rclone, not to pairs that synchronize network
+  folders through KIO, and take effect at a pair's next run and a remote's
+  next mount. Files waiting to upload are found in rclone's cache metadata in
+  Plasma Opus's cache folder, so mounts started outside Plasma Opus aren't
+  counted, and a change to rclone's metadata format would hide them. The
+  offline cache keeps files already opened, but listing a folder or opening an
+  uncached file still needs the remote. Unmounting, closing and quitting wait
+  for uploads, but logging out waits only when the session lets applications
+  ask; otherwise uploads stop and resume at the next mount. Space is shown
+  only for mounted remotes whose provider reports it. Exported definitions
+  contain no passwords, and imported sync pairs start paused. The limits,
+  and how long cached files are kept, are also under **Preferences › Remote
+  and Cloud › Transfers and Cache**, as described under [Transfer and cache
+  settings](#remote-and-cloud-settings).
+  ([#719](https://github.com/mikepadiernos/plasma-opus/issues/719))
+
+- **Recommendation:**
   - **Remote connections:** Install `kio-extras` for SFTP and OpenSSH for
     SSH terminals. Load keys into the SSH agent, with `ssh-add`, so browsing
     and terminals sign in without a password. Prefer WebDAV over HTTPS, and
@@ -2517,6 +2529,101 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     later to finish uploading. Before importing definitions on another computer,
     configure the same rclone remotes there, then sign in to each connection and
     resume the imported pairs under **File › Cloud Sync…**.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **Remote connections:** Show saved connections in Places, test a connection
+    before saving it, start SSH terminals in the profile's folder, confirm
+    removals and offer to forget the saved password, and import hosts from
+    `~/.ssh/config`.
+  - **Network shares and FTP:** Save a discovered share as a connection from
+    **Network**, and hide FTPS when no worker handles it.
+  - **rclone cloud storage:** Keep mounts running in the tray, show mounts in
+    Places, and a setting to choose rclone's cache mode directly.
+  - **Remote drives:** Mount KDE Online Accounts and S3 locations, remount with
+    changed options, and pass KWallet passwords to davfs2 and CIFS with consent.
+  - **Temporary LAN sharing:** Keep sharing from the system tray after the
+    dialog closes, announce shares over DNS-SD, add an optional password and
+    revocable links, keep connections alive, create folders over WebDAV, and
+    refresh addresses when the network changes.
+  - **KDE Online Accounts:** Show online account folders in Places, mount them
+    as remote drives, refresh the menu when accounts change, and hand the app
+    passwords of Online Accounts' Nextcloud accounts to KIO with consent, as
+    **Go › Nextcloud** already does for accounts signed in there.
+  - **rsync backend:** Share one SSH connection between rsync runs, offer to
+    keep permissions and links, and delete folders missing from the source.
+  - **Cloud sync:** Detect folder renames, compare checksums where the remote
+    offers them, watch local folders instead of waiting for the interval, send
+    desktop notifications, and show transfers and quota per pair.
+  - **Cloud activity:** Show the speed of rclone mounts and sync runs through
+    rclone's remote control, limit the bandwidth of KIO pairs, delay logout
+    while uploads are pending, and mark folders to keep available offline.
+
+### Administration and security
+
+- **Administrator mode:** **Act as Administrator** needs the separate
+  `kio-admin` package and is reported as missing without it. Items in the
+  `admin:` view are not local files, so **Move to Trash**, terminals, custom
+  commands, checksums, batch rename, symbolic links, metadata editing, split
+  and combine and editing in the preview are unavailable there, and deleted
+  items skip the trash. Copied or dragged items carry `admin:` URLs that only
+  KIO-based applications open. How often the password is asked and how long
+  an authorization lasts are decided by `kio-admin` and Polkit; stopping
+  administrator mode does not revoke an authorization already granted.
+  Entering it in a pane with linked navigation unlinks the panes. The
+  container used for development has no `kio-admin` or Polkit agent, so the
+  prompt and elevated operations await
+  [verification on Plasma](TODO.md#administrator-mode-on-plasma-288).
+  ([#288](https://github.com/mikepadiernos/plasma-opus/issues/288))
+- **MCP server:** `opus-file-manager-mcp` speaks only the stdio
+  transport, so a client must run on the same computer and start the server
+  itself; there is no HTTP transport, so no access token is used. Access,
+  folders and the audit log are set under **Preferences › Security › MCP**
+  ([MCP settings](#security-settings)). It reads only UTF-8 text, at most
+  1 MiB per call, and refuses binary files and other encodings. Listings and
+  searches return at most 1,000 items, and a search stops after visiting
+  200,000 entries. Moves work only within one file system, and a failed folder
+  copy leaves a partial copy. Items outside the allowed folders, including the
+  targets of symbolic links, are refused, but links copied inside a folder keep
+  pointing where they did. Tools work on local files only, not KIO locations,
+  and changes are made directly rather than as Plasma Opus jobs, so they can't
+  be undone in Plasma Opus. The audit log records paths but no contents, and
+  grows until it is deleted.
+  ([#287](https://github.com/mikepadiernos/plasma-opus/issues/287))
+- **Plasma Vault:** **Go › Plasma Vaults** needs Plasma Vault and its
+  kded6 module, and reports Plasma Vault as unavailable without them; opening
+  the menu may start kded6. Passwords, creating, configuring and closing are
+  left to Plasma Vault and its dialogs, so its errors appear only as its own
+  message in the status bar and the menu. Importing and deleting vaults are
+  not offered, and vaults limited to other Activities are listed too. An
+  opened vault is shown in the active pane only when it was opened from
+  Plasma Opus; if Plasma Vault's password prompt is cancelled without a
+  status change, the vault is still shown when it is later opened elsewhere.
+  Before closing, Plasma Opus lists this user's processes whose working
+  folder or open files are inside the vault, but not memory-mapped files or
+  other users' processes, and tabs still showing the vault list a missing
+  folder after it closes. Plasma Opus never forces a vault closed. The
+  container used for development has no Plasma Vault, so the real service
+  awaits [verification on Plasma](TODO.md#plasma-vault-on-plasma-654).
+  ([#654](https://github.com/mikepadiernos/plasma-opus/issues/654))
+- **File encryption:** **File › Encryption** needs GnuPG for OpenPGP
+  files and the separate `aescrypt` tool for `.aes` files; Kleopatra's
+  entries appear only when Kleopatra is installed. Plasma Opus runs GnuPG
+  without asking questions, so it encrypts only for keys certified as
+  belonging to their owner and lists other keys as unavailable. Passwords
+  for keys and password-only encryption are asked for by GnuPG's own prompt,
+  and the AES Crypt password is held briefly in a private file, readable only
+  by you, under the runtime folder, then overwritten and removed. Results
+  are written as new files beside the originals, which are never replaced or
+  deleted. Binary OpenPGP and AES Crypt files are recognized by their suffix
+  and first bytes, and text (`.asc`) files only when they have an encryption
+  or signature suffix. Folders and remote files are not offered, and
+  verifying a signature checks it against the data file beside it with the
+  same name. The container used for development has no `aescrypt` or
+  Kleopatra, so both await
+  [verification on Plasma](TODO.md#file-encryption-on-plasma-655).
+  ([#655](https://github.com/mikepadiernos/plasma-opus/issues/655))
+
+- **Recommendation:**
   - **Administrator mode:** Install `kio-admin` from Discover or your
     distribution. Act as an administrator only for the change you need,
     copy a file to a backup name in the same folder before editing it, then
@@ -2541,6 +2648,103 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     delete the original yourself once you have checked the encrypted copy.
     Keep a signature beside the file it signs, with the same name plus `.sig`
     or `.asc`.
+  - Comment: [#728.7196797397][comment-728]
+- **Proposed improvements:**
+  - **Administrator mode:** Mark administrator tabs in the tab bar, offer **Open
+    as Administrator** for a selected folder in a new tab, and allow trash,
+    checksums and other local-file actions through the `admin:` worker where KIO
+    supports them.
+  - **MCP server:** An optional Streamable HTTP transport on the loopback
+    interface, with an access token kept in KWallet; reading other text
+    encodings and images; moving between file systems through KIO jobs that can
+    be undone; and a size limit for the audit log.
+  - **Plasma Vault:** Show only the current Activity's vaults, and move tabs
+    showing a vault away when it closes.
+  - **File encryption:** Encrypt folders through an archive, offer to remove
+    originals after a checked encryption, and pass AES Crypt passwords through a
+    pipe where the tool allows it.
+
+### Mail and Plasma Impresario
+
+- **Send by Email:** **File › Send by Email…** opens a new message in
+  the default mail client, chosen in System Settings › Default
+  Applications, and never sends it. **Preferences › Applications › Mail**
+  names the client, turns the action off and can skip remote files
+  ([Mail client and remote file settings](#mail-settings)). Folders
+  and missing, unreadable or special files are listed and skipped. Unless
+  remote files are skipped, a remote file is attached only after you allow
+  a private local copy, which is downloaded into a temporary folder that
+  only you can read and kept until Plasma Opus quits, because the mail
+  client may read it later. Most clients receive the
+  files as `attach` parameters in a `mailto:` URL, and Thunderbird through
+  its own command line; whether they are attached is up to the client, so
+  Plasma Opus reports that the composer opened, not what it attached. A
+  client that is registered but fails to start is not reported. Plasma
+  Impresario currently ignores attachments from other applications, so
+  Plasma Opus warns before and after opening it and asks you to drag the
+  files from the dialog's list into its composer instead. Inside
+  a Flatpak or Snap sandbox, the XDG Email portal attaches the files
+  instead, and Plasma Opus reports only that the portal accepted the
+  request. The container used for development has no mail client or
+  portal, so both await
+  [verification on Plasma](TODO.md#send-by-email-on-plasma-656).
+  ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656))
+- **Mail attachments:** Local files in the **Send by Email** list can be
+  dragged into any composer. A remote file can be dragged only after its
+  private local copy is downloaded, and not at all while **Preferences ›
+  Applications › Mail** skips remote files; ticking the consent box starts the
+  download, and unticking it stops the download or removes the copies.
+  Copies that are attached or dragged out are kept until Plasma Opus quits,
+  because Plasma Opus can't tell when the mail client has finished reading
+  them; others are removed when the dialog closes. Dropping a Plasma
+  Impresario attachment on a pane is refused with a status-bar explanation,
+  because the drag carries only a private reference to the message on the
+  mail server, not the file; Plasma Opus never contacts the mail server. A
+  drop that carries the file content and a suggested filename is saved
+  through KIO, which asks for the file name. The container used for
+  development has no Plasma Impresario, so real drags await
+  [verification on Plasma](TODO.md#mail-attachments-on-plasma-657).
+  ([#657](https://github.com/mikepadiernos/plasma-opus/issues/657))
+- **Mail file preview:** The preview panel shows a local `.eml` file's
+  From, To, Cc, Date and Subject headers, its plain-text body and its
+  attachments. An HTML-only message is reduced to plain text; images, links
+  and other remote content are never loaded, and scripts never run.
+  Encrypted parts are not decrypted and signatures are not verified; the
+  panel says so instead. Messages over 64 MiB, and messages on remote
+  locations, are not parsed; a remote `.eml` still shows as raw text.
+  Clearing **Preview mail files (.eml) in the preview panel** under
+  **Preferences › Applications › Mail** shows local messages as raw text
+  too ([Mail preview settings](#mail-settings)).
+  **Extract All** and **Extract Selected** save the attachments into the
+  folder that holds the message, through KIO's conflict handling, and
+  report an error instead if the message changed after it was previewed.
+  **Open** hands a read-only private copy to the attachment's registered
+  application, chosen from the copy's content rather than the type the
+  message declares, and never runs programs. Those copies are kept until
+  the window closes. Opening the message itself uses the normal **Open**
+  action on the file; Plasma Impresario doesn't open mail files, and Plasma
+  Opus never imports messages into it. The container used for development
+  has no registered applications or mail client, so opening awaits
+  [verification on Plasma](TODO.md#mail-file-preview-on-plasma-658).
+  ([#658](https://github.com/mikepadiernos/plasma-opus/issues/658))
+- **Shared Activity context:** Plasma Activities is the only context
+  Plasma Opus shares with Plasma Impresario. Each application follows
+  Activity changes with its own associations, and Plasma Opus never reads or
+  changes Plasma Impresario's workspaces, accounts or mail. Visited folders
+  and opened files are reported to the current Activity, so Plasma lists
+  them in its recent files and locations and other applications can offer
+  them. Reporting is on by default and covers local folders and network
+  locations such as SFTP and SMB, without passwords. Temporary files, open
+  CryFS, gocryptfs, EncFS, securefs and eCryptfs folders, searches, the trash
+  and administrator locations are never reported. Plasma Activities decides
+  what it keeps, so blocking Plasma Opus or clearing history happens in
+  System Settings. Plasma Impresario's account-to-workspace associations
+  aren't released yet, and the container used for development has no
+  Activities service, so both await
+  [verification on Plasma](TODO.md#shared-activity-context-on-plasma-659).
+  ([#659](https://github.com/mikepadiernos/plasma-opus/issues/659))
+
+- **Recommendation:**
   - **Send by Email:** Choose a client that accepts attachments, such as
     KMail or Thunderbird, under **System Settings › Default Applications ›
     Email client**, which **Configure Default Applications…** under
@@ -2560,135 +2764,52 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     what Plasma remembers, and clear it, under **System Settings › Recent
     Files**. Keep private files in a Plasma Vault, whose open folders are
     never reported.
-  - **Markdown vault links:** Give notes unique names or link to them by
-    path, such as `[[Projects/Plan]]`, and choose **Vault › Rescan Vault**
-    after changing notes in another application. Split vaults with more
-    than 10,000 notes, and convert notes that aren't UTF-8. Use Obsidian or
-    another Markdown application to view embeds, headings and HTML.
-  - **Workspace vaults and tags:** Keep notes in a local folder and assign
-    it to the workspace before choosing **Use as Editor Vault**; for notes
-    on a server, sync them to a local folder first. Save a note, or choose
-    **Vault › Rescan Vault**, to refresh its links and tags. Use Obsidian or
-    another Markdown application to rename tags or browse a graph.
-  - **Embedded mpv playback:** Use **Open with mpv** from the context menu
-    for volume, tracks, subtitles and mpv's own configuration. If video stays
-    black or the notice reports OpenGL, choose **Qt Multimedia** with the
-    backend button or under **Preferences › Applications › Media**.
-  - Comment:
-    [#728.7196797397](https://github.com/mikepadiernos/plasma-opus/issues/728#issuecomment-7196797397)
+  - Comment: [#728.7196797397][comment-728]
 - **Proposed improvements:**
-  - Claim or release the service when the default handler changes in
-    System Settings while Plasma Opus runs.
-  - Watch `plasma-localerc` and offer a restart when Plasma's language list
-    changes.
-  - A job action that raises the dialog that started the operation.
-  - Show only the current Activity's vaults, and move tabs showing a vault
-    away when it closes.
-  - Encrypt folders through an archive, offer to remove originals after a
-    checked encryption, and pass AES Crypt passwords through a pipe where the
-    tool allows it.
-  - Offer to compress a selected folder and attach the archive, and ask the
-    XDG Email portal for its response to report cancelled requests.
-  - Extract mail attachments into a chosen folder, preview remote `.eml`
-    files through a size-limited download, and show inline images only on
-    request.
-  - Jump to a link's heading, show embedded notes and images in the
-    preview, create a missing note from its link, refresh backlinks while
-    typing and watch the vault for changes, and an M28 setting for the
-    vault's note limit.
-  - Refresh links and tags while typing, rename a tag across the vault,
-    search notes by tag, a graph view, and a vault per window.
-  - Volume, track and subtitle controls and mpv's keyboard shortcuts in the
-    embedded player, an option to read the user's mpv configuration, and
-    playing remote files without a full download.
-  - Report files opened through **Open With** and from previews, exclude
-    chosen folders from reporting, and an option under **Preferences › KDE
-    Plasma › Activities** to report only while associations are on.
-  - Reuse an open tab showing an Activity's default folder instead of
-    opening another, and offer the current Activity's association at start
-    as an option.
-  - Keep association behaviours with the session.
-  - Offer to compress a selected folder and send the archive, and report
-    KDE Connect's transfer result in the dialog when its share plugin exposes
-    one.
-  - Let KRunner match saved locations assigned to a workspace, check remote
-    Favorites before offering them, and stop the helper after a period
-    without searches.
-  - Ship a Plasma Opus provider and installer so downloads work without
-    Dolphin, and watch the service-menu folders to refresh the list while
-    the settings are open.
-  - A version check that warns before setup on xdg-desktop-portal older
-    than 1.21.0, previews and indexed search in the chooser, and returning
-    remote files through a local copy.
-  - Watch mount changes instead of polling, refresh sizes periodically, and
-    power off USB drives after unmounting.
-  - Mount disk images through UDisks2 directly, without blocking the window
-    and with its actual error messages, and show images outside the home
-    folder in Places once mounted.
-  - Read a Flatpak bundle's ID and permissions before installing, show tool
-    progress, update or remove AppImage menu entries when the file moves,
-    and recognize custom Flatpak installations.
-  - Verify the script on X11 and Wayland with each supported Plasma release,
-    keep maximized and full-screen state, and record a placement when a
-    workspace is saved as well as when the window moves.
-  - Ask KWin to place other applications started from Plasma Opus, such as
-    terminals and editors, through XDG activation tokens.
-  - Roll the drop-down window up instead of closing it, offer a default
-    shortcut when it is free, and let a detached window drop down instead
-    of the main window.
-  - Retranslate the file-type category titles when the language changes,
-    hide the entries from file dialogs, and confirm live results by content
-    as Baloo does.
-  - Find Flatpak terminals, show Yakuake's window through a dedicated D-Bus
-    call when it offers one, and open a selected folder rather than the
-    pane's folder from its context menu.
-  - Find Flatpak editors and add other editors.
-  - Find Flatpak office applications and offer RTF and CSV files to the
-    chosen one.
-  - A setting to choose the image, SVG and audio editors, and use the file
-    associations' editors where available.
-  - Use Plasma's font viewer component when available, preview every face
-    of a font collection, and remember the reading position in ebook
-    previews.
-  - Show saved connections in Places, test a connection before saving it,
-    start SSH terminals in the profile's folder, confirm removals and offer
-    to forget the saved password, and import hosts from `~/.ssh/config`.
-  - Save a discovered share as a connection from **Network**, and hide FTPS
-    when no worker handles it.
-  - Keep mounts running in the tray, show mounts in Places, and choose
-    rclone's cache mode in the M28 settings.
-  - Mount KDE Online Accounts and S3 locations, remount with changed
-    options, and pass KWallet passwords to davfs2 and CIFS with consent.
-  - Keep sharing from the system tray after the dialog closes, announce
-    shares over DNS-SD, add an optional password and revocable links,
-    keep connections alive, create folders over WebDAV, and refresh
-    addresses when the network changes.
-  - Show online account folders in Places, mount them as remote drives,
-    refresh the menu when accounts change, and hand the app passwords of
-    Online Accounts' Nextcloud accounts to KIO with consent, as **Go ›
-    Nextcloud** already does for accounts signed in there.
-  - Share one SSH connection between rsync runs, offer to keep permissions
-    and links, and delete folders missing from the source.
-  - Detect folder renames, compare checksums where the remote offers them,
-    watch local folders instead of waiting for the interval, send desktop
-    notifications, and show transfers and quota per pair.
-  - Show the speed of rclone mounts and sync runs through rclone's remote
-    control, limit the bandwidth of KIO pairs, delay logout while uploads are
-    pending, and mark folders to keep available offline.
-  - Mark administrator tabs in the tab bar, offer **Open as Administrator**
-    for a selected folder in a new tab, and allow trash, checksums and other
-    local-file actions through the `admin:` worker where KIO supports them.
-  - An optional Streamable HTTP transport on the loopback interface, with an
-    access token kept in KWallet; reading other text encodings and images;
-    moving between file systems through KIO jobs that can be undone; and a
-    size limit for the audit log.
+  - **Send by Email:** Offer to compress a selected folder and attach the
+    archive, and ask the XDG Email portal for its response to report cancelled
+    requests.
+  - **Mail file preview:** Extract mail attachments into a chosen folder,
+    preview remote `.eml` files through a size-limited download, and show inline
+    images only on request.
+  - **Shared Activity context:** Report files opened through **Open With** and
+    from previews, exclude chosen folders from reporting, and an option under
+    **Preferences › KDE Plasma › Activities** to report only while associations
+    are on.
 
 ## Integration settings
 
-The M28 integration settings have these limits
-([#759](https://github.com/mikepadiernos/plasma-opus/issues/759)):
+The M28 integration settings have the limits below, grouped by Preferences
+area ([#759](https://github.com/mikepadiernos/plasma-opus/issues/759)). Each
+group lists its limitations, then a **Recommendation** and **Proposed
+improvements** for each topic; all of them link to the same issue comment.
+The behaviour these settings control is described under
+[Desktop integration](#desktop-integration).
 
-- **🥇 Default file manager:** **Set Plasma Opus as Default** under
+| Group                                                                                     | Topics                                                                                                                                                                                                                                 | Issues                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [File manager and Plasma shell settings](#file-manager-and-plasma-shell-settings)         | Default file manager, System file chooser, System file chooser start folder, Operation notifications, Start hidden in the tray, Global shortcut, Activity associations, KDE Connect sharing, KRunner discovery, Online Accounts access | [#293][issue-293], [#292][issue-292], [#750][issue-750], [#392][issue-392], [#290][issue-290], [#291][issue-291], [#391][issue-391], [#393][issue-393], [#394][issue-394], [#371][issue-371] |
+| [Device, KWin and Baloo settings](#device-kwin-and-baloo-settings)                        | Mount manager display, KWin script management, Drop-down window settings, Baloo search settings, File-type category settings                                                                                                           | [#705][issue-705], [#709][issue-709], [#710][issue-710], [#443][issue-443], [#660][issue-660]                                                                                                |
+| [Terminal and editor settings](#terminal-and-editor-settings)                             | Terminal provider settings, Atuin history settings, Text editor settings, Markdown settings, Workspace vault settings, Preview editing settings                                                                                        | [#295][issue-295], [#367][issue-367], [#320][issue-320], [#577][issue-577], [#566][issue-566], [#730][issue-730]                                                                             |
+| [Office, media, package and archive settings](#office-media-package-and-archive-settings) | Office settings, Ebook and font settings, Media settings, Package settings, Archive settings                                                                                                                                           | [#676][issue-676], [#661][issue-661], [#578][issue-578], [#296][issue-296], [#665][issue-665]                                                                                                |
+| [Mail settings](#mail-settings)                                                           | Mail client settings, Remote mail file settings, Mail preview settings                                                                                                                                                                 | [#666][issue-666], [#667][issue-667], [#668][issue-668]                                                                                                                                      |
+| [Remote and cloud settings](#remote-and-cloud-settings)                                   | Remote connection settings, Network discovery settings, rclone settings, Remote drive settings, Cloud sync settings, rsync settings, Transfer and cache settings, LAN sharing settings                                                 | [#297][issue-297], [#662][issue-662], [#663][issue-663], [#704][issue-704], [#720][issue-720], [#366][issue-366], [#721][issue-721], [#664][issue-664]                                       |
+| [Security settings](#security-settings)                                                   | MCP settings, Password-gated folder settings, Plasma Vault settings, File encryption settings                                                                                                                                          | [#294][issue-294], [#403][issue-403], [#669][issue-669], [#670][issue-670]                                                                                                                   |
+
+> [!NOTE]
+> Several tabs share these behaviours, which the entries below don't repeat:
+>
+> - **Configure…** buttons open the matching KDE settings module through
+>   `kcmshell6`, or System Settings without it, and the tab says so when the
+>   module is not installed.
+> - Tabs that mark tools as not installed check `PATH` each time they are
+>   shown, so a tool installed only as a Flatpak shows as not installed.
+> - The development container has no Plasma session, so behaviour that needs
+>   Plasma or a running service links to its pending check in [TODO](TODO.md).
+
+### File manager and Plasma shell settings
+
+- **Default file manager:** **Set Plasma Opus as Default** under
   **Preferences › KDE Plasma › File Manager** needs an installed Plasma Opus
   desktop entry, so it is unavailable when running from a build tree. It
   writes the user's `mimeapps.list`, as System Settings does. A
@@ -2704,7 +2825,7 @@ The M28 integration settings have these limits
   so the tab is verified only by tests there
   ([Plasma check](TODO.md#default-file-manager-on-plasma-293)).
   ([#293](https://github.com/mikepadiernos/plasma-opus/issues/293))
-- **🚪 System file chooser:** the **System File Chooser** group under
+- **System file chooser:** The **System File Chooser** group under
   **Preferences › KDE Plasma › File Manager** reads the per-user setup only:
   it cannot tell whether xdg-desktop-portal is 1.21.0 or later, which
   per-user portal descriptions need, or whether it has already read the
@@ -2718,7 +2839,7 @@ The M28 integration settings have these limits
   container has no session bus or Plasma session
   ([Plasma check](TODO.md#file-chooser-settings-on-plasma-292)).
   ([#292](https://github.com/mikepadiernos/plasma-opus/issues/292))
-- **🏠 System file chooser start folder:** **Start folder** applies only
+- **System file chooser start folder:** **Start folder** applies only
   when the application suggests no folder or file, and only to the Plasma
   Opus chooser. Folders are remembered by the application ID that
   xdg-desktop-portal passes on; applications it cannot identify, typically
@@ -2732,7 +2853,7 @@ The M28 integration settings have these limits
   verified there over a private session bus only
   ([Plasma check](TODO.md#chooser-start-folder-on-plasma-750)).
   ([#750](https://github.com/mikepadiernos/plasma-opus/issues/750))
-- **📣 Operation notifications:** the checkboxes under **Preferences › KDE
+- **Operation notifications:** The checkboxes under **Preferences › KDE
   Plasma › Notifications** cover only the seven Plasma Opus operations that
   report to Plasma; file copies, moves and deletions are KIO jobs that only
   Plasma's settings control. A change applies to operations started after
@@ -2740,14 +2861,13 @@ The M28 integration settings have these limits
   ends. An operation that does not report still shows its progress and
   errors in its dialog, but nothing in Plasma tells you when it ends.
   **Configure Plasma Notifications…** opens Plasma's Notifications settings
-  through `kcmshell6`, or System Settings without it, and asks for the
-  Plasma Opus entry. Plasma Opus has no notification events of its own, so
-  Plasma's options there apply to all of its reports together. When the
-  settings are not installed, the tab says so. The container has no Plasma
+  and asks for the Plasma Opus entry. Plasma Opus has no notification events
+  of its own, so Plasma's options there apply to all of its reports together.
+  The container has no Plasma
   session, so opening the Plasma Opus entry and the reports are unverified
   there ([Plasma check](TODO.md#operation-notifications-on-plasma-392)).
   ([#392](https://github.com/mikepadiernos/plasma-opus/issues/392))
-- **📥 Start hidden in the tray:** **Start with the window hidden in the
+- **Start hidden in the tray:** **Start with the window hidden in the
   system tray** under **Preferences › KDE Plasma › System Tray** applies only
   when Plasma Opus starts without folders or a workspace to open, and only
   when the tray icon is on and a tray can already show it; otherwise the
@@ -2759,7 +2879,7 @@ The M28 integration settings have these limits
   Plasma session, so starting hidden with Plasma's tray is unverified there
   ([Plasma check](TODO.md#start-hidden-in-tray-on-plasma-290)).
   ([#290](https://github.com/mikepadiernos/plasma-opus/issues/290))
-- **⌨️ Global shortcut:** **Show or hide Plasma Opus with a global
+- **Global shortcut:** **Show or hide Plasma Opus with a global
   shortcut** under **Preferences › KDE Plasma › Shortcuts** registers the
   shortcut with KDE's global shortcut service, KGlobalAccel, only while it
   is checked. Clearing it removes the shortcut from Plasma's Shortcuts
@@ -2775,13 +2895,12 @@ The M28 integration settings have these limits
   has no global shortcut service
   ([Plasma check](TODO.md#global-shortcut-on-plasma-291)).
   ([#291](https://github.com/mikepadiernos/plasma-opus/issues/291))
-- **🗺️ Activity associations:** the editor under **Preferences › KDE Plasma ›
+- **Activity associations:** The editor under **Preferences › KDE Plasma ›
   Activities** lists the existing Activities only while Plasma's Activities
   service is running; without it, only Activities with a saved association are
   listed, under their saved names, and they can still be edited. The tab cannot
   create, rename or remove Activities: **Configure Plasma Activities…** opens
-  Plasma's Activities settings for that, through `kcmshell6` or System Settings,
-  and the tab says so when they are not installed. Associations can be edited
+  Plasma's Activities settings for that. Associations can be edited
   only while **Associate workspaces and default folders with Plasma Activities**
   is checked. Changes are saved with **Apply** or **OK** and discarded by
   **Cancel**. **Restore Defaults** turns associations and their offers off but
@@ -2793,7 +2912,7 @@ The M28 integration settings have these limits
   settings are unverified there
   ([Plasma check](TODO.md#activity-associations-on-plasma-391)).
   ([#391](https://github.com/mikepadiernos/plasma-opus/issues/391))
-- **📲 KDE Connect sharing:** clearing **Offer File › Send to Device… to send
+- **KDE Connect sharing:** Clearing **Offer File › Send to Device… to send
   files with KDE Connect** under **Preferences › KDE Plasma › KDE Connect**
   hides the action from the menus and toolbars; KDE Connect's own **Send to**
   entry in the context menu, where installed, is not affected. When **Choose the
@@ -2801,17 +2920,15 @@ The M28 integration settings have these limits
   first device, by name, that can receive files, and the device used last is
   forgotten once the change is applied. Only the device's KDE Connect identifier
   is remembered, in the Plasma Opus state file. **Configure KDE Connect…** opens
-  KDE Connect's settings through `kcmshell6` or System Settings, and the tab
-  says so when they are not installed. The container has no KDE Connect, so
+  KDE Connect's settings. The container has no KDE Connect, so
   opening its settings is unverified there
   ([Plasma check](TODO.md#kde-connect-settings-on-plasma-393)).
   ([#393](https://github.com/mikepadiernos/plasma-opus/issues/393))
-- **🚀 KRunner discovery:** clearing **Offer saved workspaces and Favorites in
+- **KRunner discovery:** Clearing **Offer saved workspaces and Favorites in
   KRunner and Plasma Search** under **Preferences › KDE Plasma › KRunner** stops
   the plugin's results, but KRunner still loads the plugin and starts its
   helper; only Plasma's search settings turn the plugin off. **Configure Plasma
-  Search…** opens them through `kcmshell6` or System Settings, and the tab says
-  so when they are not installed. A change applies from KRunner's next search
+  Search…** opens them. A change applies from KRunner's next search
   session, because the helper reads the settings again only when a session
   ends. Workspaces and Favorites added later are offered until they are cleared
   in the tab. A cleared workspace is remembered by its id, and a cleared
@@ -2823,7 +2940,7 @@ The M28 integration settings have these limits
   settings are unverified there
   ([Plasma check](TODO.md#krunner-settings-on-plasma-394)).
   ([#394](https://github.com/mikepadiernos/plasma-opus/issues/394))
-- **🪪 Online Accounts access:** **Show the folders of KDE Online Accounts in
+- **Online Accounts access:** **Show the folders of KDE Online Accounts in
   Plasma Opus** under **Preferences › KDE Plasma › Online Accounts** is off by
   default, so **Go › Online Accounts** and the accounts menu of cloud sync
   pairs are hidden, and no account is read, until it is checked; existing
@@ -2837,566 +2954,13 @@ The M28 integration settings have these limits
   are kept. Accounts added later are shown until they are cleared. The list is
   read when the tab is shown, when the option is checked and with **Refresh
   List**, not when accounts change while the tab is open. **Manage Online
-  Accounts…** opens KDE's Online Accounts settings through `kcmshell6` or
-  System Settings, and the tab says so when they are not installed. Without
+  Accounts…** opens KDE's Online Accounts settings. Without
   libaccounts-qt6, the tab says that Plasma Opus was built without Online
   Accounts support. The container has no Plasma session or KDE account
   providers, so accounts set up in System Settings and opening its Online
   Accounts page are unverified there
   ([Plasma check](TODO.md#online-account-settings-on-plasma-371)).
   ([#371](https://github.com/mikepadiernos/plasma-opus/issues/371))
-- **🔌 Mount manager display:** **Show only removable devices** under
-  **Preferences › KDE Plasma › Mount Manager** is on by default and sets how
-  the Mount Manager's own checkbox starts each time it opens; changing that
-  checkbox no longer lasts beyond the dialog. It also limits **Go › Mount
-  Points**, which then shows **No removable devices** when none is listed;
-  the Mount Manager remains the way to reach fixed disks, fstab entries and
-  network mounts. A device counts as removable when Solid reports its drive
-  as removable or hot-pluggable, so file systems that Solid does not manage,
-  such as network and FUSE mounts, never do. Clearing **Hide pseudo, snap
-  and other system file systems** lists the kernel, memory, automount, snap,
-  container and document portal mounts that Plasma Opus recognizes, with a
-  tooltip saying so; Plasma Opus never mounts or unmounts them, and an
-  automount shows its `autofs` entry in place of the file system mounted below
-  it. **Show the Mount Points menu on the main toolbar** adds or removes the
-  toolbar entry, as the toolbar editor does, and puts it back after **Preview**,
-  or before **Search** when **Preview** is not on the toolbar; it needs the main
-  window, and Go › Mount Points stays in the menu either way. The settings apply
-  from the next time the menu or dialog opens after **Apply** or **OK**. The
-  container has no removable devices, so the filter is verified there with test
-  devices only.
-  ([#705](https://github.com/mikepadiernos/plasma-opus/issues/705))
-- **🧩 KWin script management:** the **KWin Script** group under **Preferences ›
-  KDE Plasma › KWin** installs nothing until **Install and Enable** is chosen,
-  and then installs the script for the current user only. Without KWin or its
-  scripting interface, as outside Plasma, the tab says so and cannot install the
-  script. **Update** appears only when the installed script is older than the
-  one included with Plasma Opus. **Disable** keeps the script installed, and
-  **Remove…** asks first and removes only the Plasma Opus script and its entry
-  in KWin's settings. A failed action is reported in the tab with its error. The
-  status follows the script once it contacts Plasma Opus, but changes made
-  elsewhere, such as in KWin's script settings, show only after **Refresh**. The
-  tab manages the script only when Preferences is opened from a Plasma Opus
-  window. The options in the **Window Management** group take effect only while
-  the script is running, from its next request after **Apply** or **OK**; while
-  it is disabled or removed, they are kept but do nothing. Virtual desktops are
-  listed only after the running script has reported them, and workspaces can be
-  assigned to them only while **Apply the workspace assigned to the virtual
-  desktop that becomes current** is checked. A desktop that KWin no longer lists
-  keeps its assignment, and a deleted workspace is shown as missing. **Restore
-  Defaults** resets the options but keeps the assignments, which are cleared by
-  choosing **None**. **Configure KWin Scripts…** and **Configure Window Rules…**
-  open KWin's settings through `kcmshell6` or System Settings, and the tab says
-  so when they are not installed; Plasma Opus never changes KWin's window rules.
-  The container has no KWin or System Settings, so the script actions are
-  verified there against a simulated KWin only, and opening KWin's settings is
-  unverified ([Plasma check](TODO.md#kwin-script-settings-on-plasma-709)).
-  ([#709](https://github.com/mikepadiernos/plasma-opus/issues/709))
-- **🪂 Drop-down window settings:** the **Drop-Down Window** group under
-  **Preferences › KDE Plasma › KWin** replaces the **Configure KWin
-  Integration** dialog, and **Settings › Configure KWin Integration…** now opens
-  this tab. Its options are sent to the KWin script after **Apply** or **OK**;
-  the screen edge, size and screen apply the next time the window is shown, and
-  they and the screen and touch-screen triggers work only while the script is
-  running. The **Screen** list shows the screens connected while Preferences is
-  open; a chosen screen that is disconnected stays chosen as not connected, and
-  the window opens on the active screen until it returns. The global shortcut
-  is assigned in KDE's global shortcut service, not saved with the other
-  settings, and can be changed only when Preferences is opened from a Plasma
-  Opus window. The tab says when the service is not running or when KDE left
-  the shortcut unassigned because another application uses the key, and
-  **Restore Defaults** clears it. The container has no KWin or global shortcut
-  service, so the settings are verified there against a simulated KWin and
-  shortcut only ([Plasma check](TODO.md#drop-down-settings-on-plasma-710)).
-  ([#710](https://github.com/mikepadiernos/plasma-opus/issues/710))
-- **🔦 Baloo search settings:** **Offer ranking results by name similarity in
-  the search panel** and **Offer to search live after an indexed search, for
-  matches the index lacks** under **Preferences › KDE Plasma › Baloo** are on
-  by default and take effect after **Apply** or **OK**; a search still running
-  uses them when it finishes. Clearing the first hides **Rank results by
-  similarity** in the search panel and lists results in the order found, but
-  keeps the panel's own choice for when ranking is offered again. Clearing the
-  second stops **Search Current Folder Live** and **Search Workspace Locations
-  Live** from appearing, and hides one already shown; the live scope itself
-  stays available. The tab reads whether file indexing is on and the
-  indexer's state each time it is shown, but doesn't follow later changes
-  while it stays open. **Configure File Search…** opens KDE's File Search
-  settings through `kcmshell6` or System Settings, and the tab says so when
-  they are not installed; Plasma Opus never changes what Baloo indexes. The
-  default scope, search folders and exclusions stay under **Preferences ›
-  Tools › Search**, which **Search Defaults…** shows. The container has no
-  running indexer or System Settings, so the indexer state and opening File
-  Search settings are unverified there
-  ([Plasma check](TODO.md#baloo-search-settings-on-plasma-443)).
-  ([#443](https://github.com/mikepadiernos/plasma-opus/issues/443))
-- **🗃️ File-type category settings:** The categories checked under
-  **Preferences › KDE Plasma › Baloo** are added to Places, and the cleared
-  ones removed, after **Apply** or **OK**. A category checked again gets a
-  new entry at the end of **Search For**, so its earlier position and any
-  title or icon edited in Places are lost. Removing an entry from Places
-  clears its category, also in an open Preferences window, but Places'
-  **Hide** action keeps it checked. The entries live in Plasma's shared
-  `user-places.xbel`, so deleting or replacing that file clears every
-  category. **Large files are over** takes whole MiB from 1 MiB to 1 TiB and
-  applies to the next **Large Files** search; the other categories have no
-  criteria to set, and their file types are fixed.
-  ([#660](https://github.com/mikepadiernos/plasma-opus/issues/660))
-- **🐚 Terminal provider settings:** **Separate terminal** under
-  **Preferences › Applications › Terminal** chooses what **Open Terminal
-  Here** opens, on the toolbar and in the folder context menus, after
-  **Apply** or **OK**. **Tools › Open Terminal With** still offers every
-  terminal, and running an executable in a terminal still uses KDE's default
-  terminal. The tab marks the terminals that aren't installed, checking
-  `PATH` and the installed components each time it is shown, so a terminal
-  installed only as a Flatpak shows as not installed. A chosen terminal that
-  is later removed is reported by **Open Terminal Here** instead of replaced
-  by another, and Yakuake opens with the same limits as from **Open Terminal
-  With**. **Embedded terminal** moved here from **Tools › Embedded
-  Terminal**, where the panel's placement and folder following remain, and
-  like the panel menu's **Terminal Component** applies to new sessions only.
-  ([#295](https://github.com/mikepadiernos/plasma-opus/issues/295))
-- **📜 Atuin history settings:** Clearing **Offer Search Command History
-  with Atuin** under **Preferences › Applications › Terminal** hides the
-  action, with its shortcut and any toolbar button, and the terminal panel's
-  entry after **Apply** or **OK**. **Search in** chooses the current session,
-  a new one when the current session is running a program, or always a new
-  one. A new session starts in the active pane's folder, or in the current
-  session's folder when the search is chosen from the panel's menu, and stays
-  open afterwards; a session opened by showing the panel for the search
-  counts as the new one. Whether a session is busy comes from the terminal
-  component, so a busy Kwi session can still receive the search, and a new
-  session that is already busy, for example because the shell profile starts
-  a program, is reported rather than replaced. The tab reports whether Atuin,
-  its history and the embedded terminal component are found each time it is
-  shown. Plasma Opus never changes Atuin's history, sync, key binding or
-  shell settings.
-  ([#367](https://github.com/mikepadiernos/plasma-opus/issues/367))
-- **🖋️ Text editor settings:** **Text editor** under **Preferences ›
-  Applications › Editor** chooses what **Edit** opens text files in, including
-  Markdown notes, after **Apply** or **OK**; office documents, SVG drawings,
-  images and audio keep their own tools, and **Edit With** still offers every
-  editor. Only the built-in editor offers drafts, the Markdown preview and
-  vault links. The tab marks the editors that aren't installed, checking
-  `PATH` each time it is shown, so an editor installed only as a Flatpak
-  shows as not installed. A chosen editor that is later removed is reported
-  by **Edit** instead of replaced by the built-in editor, and a chosen
-  terminal editor reports remote files rather than opening them.
-  **Terminal editors run in** applies to **Edit** and **Edit With**.
-  **Separate terminal** opens the terminal chosen under **System Settings ›
-  Default Applications**, rather than the one chosen for **Open Terminal
-  Here**, starting in the first file's folder unless its profile sets
-  another; KDE starts Konsole with `--noclose`, so its window stays open
-  after the editor exits. Plasma Opus doesn't track whether an editor in a
-  separate window has unsaved changes.
-  ([#320](https://github.com/mikepadiernos/plasma-opus/issues/320))
-- **📔 Markdown settings:** The **Markdown** group under **Preferences ›
-  Applications › Editor** applies to the built-in editor, including the
-  editors that previews open, after **Apply** or **OK**. **Vault folder** is
-  the folder that the editor's **Vault** menu chooses, so a folder chosen
-  there while Preferences is open is replaced by the one the dialog shows if
-  other changes are applied afterwards. One vault folder applies to every
-  window, it must be local, and an unavailable folder, such as one on a
-  disconnected drive, is reported in the tab and in the editor, and read again
-  when settings are applied or the vault is rescanned. **Preview dialect** is
-  the dialect each editor starts with; the editor's own dialect list changes
-  it only for that editor, until the setting changes. **Show the preview when
-  a Markdown file opens** applies to files opened afterwards. With **Follow
-  wiki links** off, the preview shows wiki links as written and the **Links**
-  list doesn't open them, but backlinks still count them. The vault panel
-  keeps its title and status when all its lists are off. The default
-  Markdown mode stays under **Preferences › Editor › Editor**; visual editing
-  still asks first, keeps a draft of the source and changes the file only on
-  save. The 10,000-note limit is fixed.
-  ([#577](https://github.com/mikepadiernos/plasma-opus/issues/577))
-- **📒 Workspace vault settings:** The **Workspace Vault** group under
-  **Preferences › Applications › Editor** stores each workspace's vault
-  switch, location and own Markdown options with the workspace after **Apply**
-  or **OK**; **Restore Defaults** leaves them alone, and a duplicated
-  workspace keeps the options but not the location. The location can only be
-  one of the workspace's assigned saved locations, assigned with **Manage
-  Workspaces…**; removed, remote and ambiguous ones can't be chosen, but the
-  workspace's current one stays shown with why it can't be used. Turning the
-  vault off keeps its location and options, and the editor uses the vault
-  folder from the **Markdown** group. While the active workspace's vault
-  location can't be found, the editor reports why rather than using another
-  vault; a missing folder is read again when settings are applied or the
-  vault is rescanned. The workspace's own options, the Markdown mode, preview
-  dialect, preview on open, wiki links and vault panel lists, apply only
-  while it is active with its vault on, and replace the **Markdown** group's
-  options and the default Markdown mode for its notes. The group counts the
-  vault's notes in the background, reporting the 10,000-file limit and
-  skipped notes, but doesn't follow changes to the notes while it stays open.
-  Changes not yet applied replace those made meanwhile to the same workspace
-  in **Workspaces**, and saving stops with a report if another window changed
-  the workspaces at the same moment. The **Backlinks**, **Links** and **Tags**
-  lists are the only relationship views; there is no graph view. Notes and
-  drafts are never changed by these settings.
-  ([#566](https://github.com/mikepadiernos/plasma-opus/issues/566))
-- **👁️ Preview editing settings:** The **Preview Editing** group under
-  **Preferences › Applications › Editor** applies to the preview panel after
-  **Apply** or **OK**; the compact Yazi-mode preview never offers editing.
-  Editing in the preview always uses the built-in editor, whichever editor is
-  chosen for **Edit**, and keeps the limits described under
-  [Editing in the preview](#editor). Turning editing off hides **Edit** but
-  leaves a file already being edited open until it is closed or moved to the
-  editor panel. With **Start editing when the preview is double-clicked** on,
-  a double-click in a text preview starts editing instead of selecting a
-  word, opens the whole file at its start rather than at the clicked line,
-  and reports files that can't be edited there, such as remote ones. With
-  **Return to the preview after saving** off, a saved file stays open for
-  editing until **Close Editor** or until another file is selected.
-  ([#730](https://github.com/mikepadiernos/plasma-opus/issues/730))
-- **🏢 Office settings:** **Office application** under **Preferences ›
-  Applications › Office** chooses what **Edit** opens office documents in
-  after **Apply** or **OK**; **First installed** keeps the order LibreOffice,
-  Calligra, ONLYOFFICE, and **Open in Office Application** still offers
-  every application. The tab marks the applications that aren't installed,
-  checking `PATH` each time it is shown, so one installed only as a Flatpak
-  shows as not installed. Calligra counts as installed when any of its
-  Words, Sheets or Stage programs is, and the tab names the missing ones. A
-  chosen application that is later removed, or that can't open a remote
-  document, is reported by **Edit** rather than replaced. **Preview office
-  documents in the preview panel** applies to the selection after **Apply**
-  or **OK**; when it is off, office documents, including remote ones, which
-  are then not downloaded, show a message instead of a viewer. The tab lists
-  the viewer component that previews text documents, spreadsheets and
-  presentations, checking one OpenDocument and one Microsoft Office type of
-  each, but can't choose it: the preview uses the one that **File
-  Associations** ranks first, which **File Associations…** opens. The
-  container has no viewer components or System Settings, so the listed
-  viewers and opening File Associations are verified there only by their
-  absence ([Plasma check](TODO.md#office-settings-on-plasma-676)).
-  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676))
-- **🔤 Ebook and font settings:** The checkboxes under **Preferences ›
-  Applications › Ebooks and Fonts** turn previews of ebooks and DjVu
-  documents, comic books, help files and fonts on or off after **Apply** or
-  **OK**; ebooks and DjVu documents share one checkbox. A format that is off
-  shows a message in the preview panel instead, and remote files of that
-  format are then not downloaded. The tab lists the viewer component that
-  previews each kind, checking a few representative types, but can't
-  choose it: the preview uses the one that **File Associations** ranks
-  first, which **File Associations…** opens. **Sample text** is the text
-  every font preview shows, and leaving it empty shows the translated
-  default. Editing the text in a font preview changes the setting at once,
-  also in an open Preferences window unless it was edited there as well, in
-  which case **Apply** keeps the Preferences text. Sample text remembered by
-  an earlier version becomes the setting the first time a font is
-  previewed, unless one is already set. The tab reports when `kfontinst` is
-  missing, checking `PATH` each time it is shown. The container has no
-  viewer components or `kfontinst`, so the listed viewers are verified there
-  only by their absence; they are found as in the **Office** tab.
-  ([#661](https://github.com/mikepadiernos/plasma-opus/issues/661))
-- **📺 Media settings:** **Audio and video playback** moved from
-  **Preferences › Interface › Previews** to **Preferences › Applications ›
-  Media**, and is still the setting that the backend button beside the
-  playback controls changes. A choice applies after **Apply** or **OK**, or
-  at once from the button, and open previews and the gallery reopen their
-  file with the new backend, from the start, playing on if they were
-  playing. A choice made with the button while Preferences is open is shown
-  there unless the setting was changed there as well, in which case
-  **Apply** keeps the Preferences choice. The tab says what plays audio and
-  video: without mpv support in the build, **mpv** is marked as not built in
-  and can't be chosen; with mpv chosen but no OpenGL, it says Qt Multimedia
-  plays video, checking OpenGL once per session. It also reports whether the
-  mpv application that **Open with mpv** starts is in `PATH`. The tab has no
-  volume or other mpv options.
-  ([#578](https://github.com/mikepadiernos/plasma-opus/issues/578))
-- **🧳 Package settings:** The **AppImages**, **Flatpak** and **Snap**
-  checkboxes under **Preferences › Applications › Packages** apply after
-  **Apply** or **OK**. A type that is off is no longer recognized as a
-  package, so **Application Package…** is disabled for it and the file opens
-  like any other; an open **Application Package** window keeps describing
-  it, without actions. They don't hide Flatpak or Snap from Discover, the
-  **Application Packages** category in Places or the package tools
-  themselves. Clearing **Offer to add AppImages to the application menu**
-  hides **Add to Application Menu** but keeps **Remove from Application
-  Menu** for entries already added, which the tab counts. Clearing **Read
-  the AppImage's own name, icon and categories** adds AppImages with their
-  file name and a generic icon without running their runtime or marking
-  them executable; it doesn't change entries already added, and **Run**
-  still runs the AppImage. The tab reports whether `flatpak`, `snap`,
-  Discover and `appimageupdatetool` are in `PATH`, checking each time it is
-  shown. In the container it is verified with the tools missing or
-  simulated.
-  ([#296](https://github.com/mikepadiernos/plasma-opus/issues/296))
-- **🗜️ Archive settings:** The **Creation** group under **Preferences ›
-  Archives › Defaults**, an existing page rather than a new **Applications**
-  tab, sets only what the **Compress** dialog starts with; each archive can
-  still be changed there. The settings apply from the next **Compress** after
-  **Apply** or **OK**. The volume size, from 1 MiB, applies only when
-  splitting is checked, here or in the dialog, and split archives keep the
-  limits of [Split archives](#archives). Clearing **Offer a password for ZIP
-  archives** hides the password fields, so ZIP archives are written
-  unencrypted; there is no setting to require a password, and 7z archives
-  are always written without one. The settings don't apply to **More Options
-  in Ark…** or **File › Add to Archive…**, which use Ark's own options. The
-  group reports whether Ark is installed and can write encrypted 7z archives,
-  checking when Preferences opens. The container has no Ark, so only the
-  missing-Ark report is verified there.
-  ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
-- **📮 Mail client settings:** The **Client** group under **Preferences ›
-  Applications › Mail** names the default mail client, the `mailto:`
-  handler that KDE's application list resolves, and reports when none is set
-  or when the client can't receive attached files, such as Plasma
-  Impresario. It reads the client again each time the tab is shown, so it
-  doesn't follow a change made in System Settings while the tab stays open.
-  **Configure Default Applications…** opens Plasma's Default Applications
-  settings, or reports that they aren't installed; Plasma Opus never changes
-  the default itself. Inside a Flatpak or Snap sandbox the tab can't see the
-  client and says that the desktop portal chooses it. Clearing **Offer Send
-  by Email for selected files** hides **File › Send by Email…** and leaves it
-  out of the context menus after **Apply** or **OK**; a **Send by Email**
-  window that is already open stays usable. The container has no mail client
-  or System Settings, so the client is verified with a fake one and opening
-  Default Applications only by its absence
-  ([Plasma check](TODO.md#mail-client-settings-on-plasma-666)).
-  ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666))
-- **📤 Remote mail file settings:** **Remote files** in the **Remote Files**
-  group under **Preferences › Applications › Mail** chooses whether **Send by
-  Email** asks before downloading private local copies of remote files, such as
-  files on network locations or inside archives, or skips them. Asking is the
-  default and happens each time, in the **Send by Email** window; no choice
-  downloads copies without asking. Skipped files are listed with the reason and
-  can't be dragged into a composer either. Files on a network share mounted into
-  a local folder count as local files. The setting applies to **Send by Email**
-  windows opened after **Apply** or **OK**, and the group is disabled while
-  **Offer Send by Email for selected files** is cleared.
-  ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667))
-- **📬 Mail preview settings:** **Preview mail files (.eml) in the preview
-  panel**, in the **Mail File Preview** group under **Preferences › Applications
-  › Mail**, turns the message view of local `.eml` files on or off in the
-  preview panel and in Yazi mode; both reload after **Apply** or **OK**. When
-  it is off, mail files show as raw text, like other text files, including their
-  headers and encoded attachments, cut at **Maximum text in preview panel**
-  under **Preferences › Interface › Previews**. The limits themselves aren't
-  settings: messages over 64 MiB aren't parsed, the text of a parsed message is
-  cut at the same text limit, and remote messages always show as raw text. The
-  setting doesn't change folder thumbnails or how mail files open.
-  ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668))
-- **🔑 Remote connection settings:** The **Saved Connections** group under
-  **Preferences › Remote and Cloud › Connections** is the editor of **Go ›
-  Remote Connections › Manage Remote Connections…**, so **Save** and **Remove**
-  take effect immediately, even if Preferences is cancelled, and removing a
-  connection also forgets its mount options. Each keeps connections saved in the
-  other meanwhile but lists them only when it is shown again, and editing the
-  same connection in both keeps the last save. **Defaults for New Connections**
-  sets the protocol, user and SSH sign-in method that new connections start
-  with: in the tab as soon as they are edited, and in the **Manage Remote
-  Connections** window after **Apply** or **OK**. Saved connections keep their
-  own settings. The SSH sign-in method applies only when SFTP is chosen, and a
-  user name that a connection can't use is reported and left out. There are no
-  defaults for the host, port, folder or private key. Passwords are never stored
-  in Plasma Opus's configuration or in URLs; KIO asks for them when needed and
-  keeps them in KDE Wallet when you choose to. **Open KDE Wallet Manager…**
-  opens KDE Wallet Manager to review or remove them, or reports that it isn't
-  installed. The container has no KDE Wallet Manager or KDE password server, so
-  saving passwords and opening the manager are unverified there ([Plasma
-  check](TODO.md#remote-connection-settings-on-plasma-297)).
-  ([#297](https://github.com/mikepadiernos/plasma-opus/issues/297))
-- **📶 Network discovery settings:** **Show the shares and services discovered on
-  the local network** under **Preferences › Remote and Cloud › Connections**
-  shows or hides **Go › Network** in the Go menu and in **Go › Remote
-  Connections**, together with its shortcut, after **Apply** or **OK**. It
-  doesn't change what KIO discovers, and a `network:/` or `remote:/` location
-  typed in the location bar, bookmarked or restored in a tab still opens. The
-  Network place in the Remote section of the Places panel belongs to KDE's
-  places shared with Dolphin, so the setting leaves it alone: hide it from its
-  context menu, or hide the whole Remote section under **Preferences › Interface
-  › Panels**. The group reports when no KIO worker lists the local network.
-  ([#662](https://github.com/mikepadiernos/plasma-opus/issues/662))
-- **🪣 rclone settings:** Under **Preferences › Remote and Cloud › rclone**,
-  clearing **Offer the remotes configured in rclone in Go › Cloud Storage**
-  hides the menu and its shortcut after **Apply** or **OK**, but remotes already
-  mounted or served stay open until Plasma Opus quits, as the menu that stops
-  them is hidden. Clearing a remote only leaves it out of the menu's list: cloud
-  sync still offers it, and a cleared remote that is open still appears under
-  **Unmount** or **Stop Serving**. The tab reads the remotes from rclone when it
-  is shown or on **Refresh List**, and remotes added later are shown until they
-  are cleared. **Open a remote** applies to remotes opened afterwards; an open
-  remote keeps its mode until it is stopped. A served remote listens only on
-  127.0.0.1, so other computers can't reach it, but other users of this computer
-  can try its password. Only applications that use KIO open its files in place;
-  others get a temporary copy, so mount remotes for them. Each remote has a port
-  derived from its name; when that port is busy, another is used, and KDE's
-  password server keeps a separate password for it, so KDE Wallet can hold
-  several Plasma Opus entries for 127.0.0.1. The password is in rclone's
-  environment, which other processes of the same user can read, and without KDE
-  Wallet it lasts only until the password server stops. The container has no
-  rclone or KDE password server, so serving a real remote and the password
-  hand-off are tested only with a fake rclone ([Plasma
-  check](TODO.md#rclone-settings-on-plasma-663)).
-  ([#663](https://github.com/mikepadiernos/plasma-opus/issues/663))
-- **🗄️ Remote drive settings:** The backends, mount folder and read-only choice
-  under **Preferences › Remote and Cloud › Remote Drives** apply to connections
-  whose **Mount Options…** were never saved; a connection with saved options
-  keeps them. KIO FUSE ignores the mount folder, read-only and unmount settings:
-  it chooses its own folder, can't mount read-only, and its mounts last until
-  KIO FUSE stops. A backend the tab marks as not installed fails when a
-  connection mounts, and davfs2 and CIFS still need an fstab entry for each
-  mount folder, so choosing another folder needs new entries. A changed folder
-  applies to new mounts, and a chosen folder isn't made private, so other users
-  can open the mounts if its permissions allow. While **Start Plasma Opus in the
-  system tray at login** is checked, each **Apply** or **OK** writes its
-  autostart entry again, even if it was removed in Plasma's Autostart settings,
-  and only connections chosen to **Mount when Plasma Opus starts** are mounted.
-  Activating a workspace mounts a connection only when a Favorite or Place
-  assigned to it is on the connection's server, port and folder, or inside the
-  folder an sshfs, davfs2 or CIFS mount uses; failures appear only in the status
-  bar and the Cloud Activity window. Clearing **Unmount sshfs, davfs2 and CIFS
-  mounts when Plasma Opus quits** lets sshfs mounts started afterwards run on
-  their own; sshfs mounts started before still end at quit, while davfs2 and
-  CIFS mounts follow the setting when Plasma Opus quits. A mount left in place
-  is taken over when Plasma Opus starts only if it is in the folder that its
-  options and the current mount folder give, and a mount taken over is never
-  unmounted at quit. A kept sshfs mount whose connection drops stays stale until
-  it is unmounted. The container has no sshfs, FUSE, KIO FUSE or Plasma session,
-  so mounting, keeping and taking over mounts and starting at login are tested
-  only with fakes ([Plasma check](TODO.md#remote-drive-settings-on-plasma-704)).
-  ([#704](https://github.com/mikepadiernos/plasma-opus/issues/704))
-- **🔃 Cloud sync settings:** The pair list under **Preferences › Remote and
-  Cloud › Sync** is the one in **File › Cloud Sync…**: adding, editing,
-  removing, pausing and synchronizing pairs take effect immediately, even if
-  Preferences is cancelled, and the list appears only when Preferences is opened
-  from a Plasma Opus window. No supported remote reports changes, so every pair
-  is checked on its interval, and each check of a network-folder pair lists both
-  folders in full; a short default interval means more traffic for large
-  folders. The default interval applies to pairs that use it, as new pairs do;
-  pairs made before it existed keep their own interval until edited. A pair's
-  conflict choice applies to background and **Sync Now** runs; the first run and
-  large deletions still stop for review, and conflicts between a file and a
-  folder still wait. **Keep Local Version** and **Keep Remote Version** replace
-  the other version without a copy in the trash. rclone pairs pass the choice to
-  `rclone bisync --conflict-resolve`, which needs rclone 1.66 or later and keeps
-  the replaced version under a conflict name, while **Ask When Reviewing** and
-  **Keep Both** keep both versions under bisync's conflict names without
-  stopping for review. Pausing on metered connections works only where Qt's
-  network information reports it, usually through NetworkManager; the tab says
-  when it isn't reported, and background runs then aren't paused. Starting at
-  login uses its own autostart entry beside the one **Remote Drives** writes;
-  both start the same tray instance. While the setting is checked, each
-  **Apply** or **OK** writes the entry again, even if it was removed in Plasma's
-  Autostart settings, and an entry made from **File › Cloud Sync…** before the
-  setting existed turns it on. The container has no Plasma session or
-  NetworkManager, so starting at login and metered detection are tested only
-  with a test-mode autostart folder and a fake check ([Plasma
-  check](TODO.md#cloud-sync-settings-on-plasma-720)).
-  ([#720](https://github.com/mikepadiernos/plasma-opus/issues/720))
-- **🪞 rsync settings:** The **rsync Backend** group under **Preferences › Remote
-  and Cloud › Sync** sets how **File › Compare and Synchronize Folders…**
-  starts; a dialog already open keeps its backend, filters and copy policy,
-  although its runs follow the current deletion setting. The comparison profile
-  is loaded only when the dialog starts with rsync, for a folder on an SSH host
-  or with **Synchronize local folders with rsync by default**; switching to
-  rsync later keeps the dialog's filters and applies only the copy policy, and
-  switching back applies the built-in default from **Tools › Folder Sync**. A
-  deleted profile isn't loaded: the dialog reports it and the tab lists it as
-  **Unavailable profile**. While deletions aren't allowed, rsync offers no
-  **Delete** actions, planned deletions become **Skip** when switching to rsync,
-  and plans with deletions are refused; once allowed, rsync's deletions are
-  permanent and skip the trash. Turning rsync off also stops comparisons with
-  folders on SSH hosts, which only rsync reaches. The dry run and confirmation
-  can't be turned off, the copy speed limit under **Tools › Folder Sync** is
-  shared with the built-in backend, and cloud sync pairs never use rsync. The
-  container has rsync but no SSH host or ksshaskpass, so the settings are tested
-  with local folders and an unreachable SSH address ([Plasma
-  check](TODO.md#rsync-settings-on-plasma-366)).
-  ([#366](https://github.com/mikepadiernos/plasma-opus/issues/366))
-- **🚚 Transfer and cache settings:** The limits under **Preferences › Remote and
-  Cloud › Transfers and Cache** are the ones in **File › Cloud Activity…**:
-  applying Preferences updates the window, and a change in the window updates
-  the settings, but Preferences, while open, keeps showing the values it opened
-  with and writes them back when another change is applied. The limits apply
-  only to rclone: to remotes that **Go › Cloud Storage** mounts or serves, when
-  they are next mounted or served, and to rclone sync pairs at their next run;
-  remotes already mounted keep their options until unmounted. KIO FUSE has no
-  bandwidth, transfer or cache options, sshfs and CIFS mounts ignore the limits,
-  davfs2 keeps its own cache settings in `davfs2.conf`, and cloud sync pairs
-  with network folders and the transfer queue go through KIO without limits. The
-  cache size applies to each mounted remote separately, so several mounts can
-  use a multiple of it, and rclone can exceed it briefly while files are open.
-  How long cached files are kept applies only with a cache size: files not
-  opened for that long leave the cache at rclone's next check, even when it has
-  room, while files waiting to upload stay. Hiding **Cloud Activity…** removes
-  it only from the tray menu, which appears only while the tray icon is shown or
-  pairs synchronize in the background; **File › Cloud Activity…** stays. The
-  container has no rclone, FUSE or Plasma tray, so the limits are tested as the
-  generated rclone options and the tray menu with a fake tray host ([Plasma
-  check](TODO.md#transfer-and-cache-settings-on-plasma-721)).
-  ([#721](https://github.com/mikepadiernos/plasma-opus/issues/721))
-- **🏘️ LAN sharing settings:** The choices under **Preferences › Remote and
-  Cloud › LAN Sharing** apply when **File › Share on Local Network…** opens;
-  running shares and open windows keep their choices. Choices made in the window
-  apply to that share only, and the window no longer remembers the last share's
-  port, HTTPS, time limit or upload folder. Interfaces are matched by name, so
-  an interface that is renamed or added later starts checked, and cleared
-  interfaces that disappear stay cleared. Public addresses always start
-  unchecked. With **Browsers only**, file managers can't browse folders but can
-  still download a file through its link; with **File managers only (WebDAV)**,
-  browsers get no folder pages or upload form but can still download files
-  through their links. The HTTPS choice has no effect without `openssl`. A fixed
-  port that is already in use stops sharing from starting, so only one share at
-  a time can use it, and ports below 1024 normally need administrator rights.
-  The time limit is 1 minute to 24 hours, with no unlimited choice. The upload
-  folder must exist and be writable, and clients can browse it while uploads are
-  allowed. The container has only loopback and its own network interface, so
-  interfaces are tested with loopback and fake interfaces ([Plasma
-  check](TODO.md#lan-sharing-settings-on-plasma-664)).
-  ([#664](https://github.com/mikepadiernos/plasma-opus/issues/664))
-- **🛂 MCP settings:** **Preferences › Security › MCP** sets what
-  `opus-file-manager-mcp` lets MCP clients do, the folders they may use and the
-  audit log for every client at once; only the `--read-only` option limits a
-  single client. Running servers read the settings again for each request, so
-  lowering the access or removing a folder applies to the next request, but a
-  client lists the tools added by raising the access only after it restarts the
-  server, which does not announce tool changes. There is no access token: any
-  program running as you can start the server, and could read your files
-  anyway, so the settings limit what clients are offered rather than what local
-  programs can do. Folders that don't exist are skipped, and password-protected
-  folders are refused even while unlocked in Plasma Opus. **Show Audit Log**
-  selects the log in a new tab of the main window once a call is recorded; the
-  log is never rotated or cleared.
-  ([#294](https://github.com/mikepadiernos/plasma-opus/issues/294))
-- **🔒 Password-gated folder settings:** **Preferences › Security ›
-  Password-Gated Folders** protects, unlocks, locks, changes and removes
-  password-protected folders at once in every window, so cancelling Preferences
-  does not undo them. Its folder chooser is the standard KDE dialog, which does
-  not know about the gates and lists the contents of locked folders, as do the
-  other folder choosers in Preferences. A protected folder that no longer exists
-  stays listed as missing, and its protection applies to a new folder created
-  at the same path. The root folder, the home folder and the folders that
-  contain it can't be protected, and the state and passwords apply only inside
-  Plasma Opus; see [Password-gated folders](#password-gated-folders).
-  ([#403](https://github.com/mikepadiernos/plasma-opus/issues/403))
-- **🏦 Plasma Vault settings:** **Preferences › Security › Encryption**
-  reads Plasma Vault's vaults when the tab is shown, so Plasma Vault and kded6
-  may start then, and a cleared vault stays cleared by its encrypted data
-  folder, even after it is renamed. Clearing a vault or the menu changes only
-  Plasma Opus and hides the vault's messages from its status bar: the vault
-  stays open or closed, and Plasma Vault's applet and other applications
-  still list it. Leaving out the state removes it from the names and
-  icons of open and closed vaults only; each vault's submenu still offers
-  **Open Vault…** or **Close Vault** by its state, and errors and missing
-  vaults are always shown. The development container has no Plasma Vault, so
-  the real service awaits
-  [verification on Plasma](TODO.md#plasma-vault-settings-on-plasma-669).
-  ([#669](https://github.com/mikepadiernos/plasma-opus/issues/669))
-- **🗝️ File encryption settings:** the **Files** group under **Preferences ›
-  Security › Encryption** hides actions, not tools: GnuPG, Kleopatra and
-  `aescrypt` stay installed, the information panel still names encrypted and
-  signed files, and service menus that other applications add to the context
-  menu are hidden separately under **Preferences › Context Menu › Service
-  Menus**. The GnuPG setting also covers Kleopatra's two actions. The text
-  format only chooses how GnuPG's **Encrypt** and **Sign** windows open, and
-  windows already open keep their choice. The `.pgp` suffix applies only to
-  binary files that Plasma Opus encrypts with GnuPG: text files end in `.asc`,
-  signatures in `.sig` or `.asc` and AES Crypt files in `.aes`, and
-  Kleopatra's own windows follow Kleopatra's settings. The decrypted mark is
-  translated with the interface language and goes before the extension that
-  the shared MIME database knows, such as `.tar.gz`, or else the last one, and
-  a name that is taken still gets a number. The development container has no
-  Kleopatra or `aescrypt`, so both await
-  [verification on Plasma](TODO.md#file-encryption-settings-on-plasma-670).
-  ([#670](https://github.com/mikepadiernos/plasma-opus/issues/670))
 
 - **Recommendation:**
   - **Default file manager:** Install Plasma Opus with `./install.sh`, then
@@ -3457,6 +3021,139 @@ The M28 integration settings have these limits
     shared screen. Use **Manage Online Accounts…** to add accounts or sign in
     again, and remove an account there, not in Plasma Opus, to remove it from
     every application.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Default file manager:** Remember the file manager that Plasma Opus
+    replaced and offer to restore it, offer to remove a conflicting
+    `kde-mimeapps.list` entry, and release the service when another default is
+    chosen while Plasma Opus runs.
+  - **System file chooser:** Check the xdg-desktop-portal version before setup,
+    confirm that the restarted portal answers with Plasma Opus, and restart it
+    without blocking the dialog.
+  - **System file chooser start folder:** Remember remote folders through KIO,
+    keep separate folders for opening and saving, and keep remembering while
+    **Home folder** is selected so that switching options keeps the last
+    folders.
+  - **Operation notifications:** Report automatic library refreshes to Plasma
+    with their own setting, and show Plasma's notification options for Plasma
+    Opus in the tab.
+  - **Start hidden in the tray:** Wait briefly for Plasma's tray to appear
+    before showing the window at login, and offer to start Plasma Opus at login
+    from the **System Tray** tab.
+  - **Global shortcut:** Name the application that already uses a key when KDE
+    leaves the shortcut unassigned, and check the chosen key against Plasma
+    Opus's own window shortcuts.
+  - **Activity associations:** Clear all Activity associations at once, show the
+    behaviours an association inherits from its workspace, and copy an
+    association to another Activity.
+  - **KDE Connect sharing:** Show KDE Connect's paired devices and the
+    remembered one in the **KDE Connect** tab, with an action to forget it, and
+    offer **Send to Device…** in the file context menu as an option.
+  - **KRunner discovery:** Offer locations assigned to a workspace in the
+    **KRunner** tab, show whether a workspace or Favorite is offered where it is
+    managed, and forget the cleared ids of removed workspaces and Favorites.
+  - **Online Accounts access:** Follow account changes while the **Online
+    Accounts** tab is open, forget the cleared ids of removed accounts, and
+    choose individual services of an account, such as only its Drive.
+
+### Device, KWin and Baloo settings
+
+- **Mount manager display:** **Show only removable devices** under
+  **Preferences › KDE Plasma › Mount Manager** is on by default and sets how
+  the Mount Manager's own checkbox starts each time it opens; changing that
+  checkbox no longer lasts beyond the dialog. It also limits **Go › Mount
+  Points**, which then shows **No removable devices** when none is listed;
+  the Mount Manager remains the way to reach fixed disks, fstab entries and
+  network mounts. A device counts as removable when Solid reports its drive
+  as removable or hot-pluggable, so file systems that Solid does not manage,
+  such as network and FUSE mounts, never do. Clearing **Hide pseudo, snap
+  and other system file systems** lists the kernel, memory, automount, snap,
+  container and document portal mounts that Plasma Opus recognizes, with a
+  tooltip saying so; Plasma Opus never mounts or unmounts them, and an
+  automount shows its `autofs` entry in place of the file system mounted below
+  it. **Show the Mount Points menu on the main toolbar** adds or removes the
+  toolbar entry, as the toolbar editor does, and puts it back after **Preview**,
+  or before **Search** when **Preview** is not on the toolbar; it needs the main
+  window, and Go › Mount Points stays in the menu either way. The settings apply
+  from the next time the menu or dialog opens after **Apply** or **OK**. The
+  container has no removable devices, so the filter is verified there with test
+  devices only.
+  ([#705](https://github.com/mikepadiernos/plasma-opus/issues/705))
+- **KWin script management:** The **KWin Script** group under **Preferences ›
+  KDE Plasma › KWin** installs nothing until **Install and Enable** is chosen,
+  and then installs the script for the current user only. Without KWin or its
+  scripting interface, as outside Plasma, the tab says so and cannot install the
+  script. **Update** appears only when the installed script is older than the
+  one included with Plasma Opus. **Disable** keeps the script installed, and
+  **Remove…** asks first and removes only the Plasma Opus script and its entry
+  in KWin's settings. A failed action is reported in the tab with its error. The
+  status follows the script once it contacts Plasma Opus, but changes made
+  elsewhere, such as in KWin's script settings, show only after **Refresh**. The
+  tab manages the script only when Preferences is opened from a Plasma Opus
+  window. The options in the **Window Management** group take effect only while
+  the script is running, from its next request after **Apply** or **OK**; while
+  it is disabled or removed, they are kept but do nothing. Virtual desktops are
+  listed only after the running script has reported them, and workspaces can be
+  assigned to them only while **Apply the workspace assigned to the virtual
+  desktop that becomes current** is checked. A desktop that KWin no longer lists
+  keeps its assignment, and a deleted workspace is shown as missing. **Restore
+  Defaults** resets the options but keeps the assignments, which are cleared by
+  choosing **None**. **Configure KWin Scripts…** and **Configure Window Rules…**
+  open KWin's settings; Plasma Opus never changes KWin's window rules.
+  The container has no KWin or System Settings, so the script actions are
+  verified there against a simulated KWin only, and opening KWin's settings is
+  unverified ([Plasma check](TODO.md#kwin-script-settings-on-plasma-709)).
+  ([#709](https://github.com/mikepadiernos/plasma-opus/issues/709))
+- **Drop-down window settings:** The **Drop-Down Window** group under
+  **Preferences › KDE Plasma › KWin** replaces the **Configure KWin
+  Integration** dialog, and **Settings › Configure KWin Integration…** now opens
+  this tab. Its options are sent to the KWin script after **Apply** or **OK**;
+  the screen edge, size and screen apply the next time the window is shown, and
+  they and the screen and touch-screen triggers work only while the script is
+  running. The **Screen** list shows the screens connected while Preferences is
+  open; a chosen screen that is disconnected stays chosen as not connected, and
+  the window opens on the active screen until it returns. The global shortcut
+  is assigned in KDE's global shortcut service, not saved with the other
+  settings, and can be changed only when Preferences is opened from a Plasma
+  Opus window. The tab says when the service is not running or when KDE left
+  the shortcut unassigned because another application uses the key, and
+  **Restore Defaults** clears it. The container has no KWin or global shortcut
+  service, so the settings are verified there against a simulated KWin and
+  shortcut only ([Plasma check](TODO.md#drop-down-settings-on-plasma-710)).
+  ([#710](https://github.com/mikepadiernos/plasma-opus/issues/710))
+- **Baloo search settings:** **Offer ranking results by name similarity in
+  the search panel** and **Offer to search live after an indexed search, for
+  matches the index lacks** under **Preferences › KDE Plasma › Baloo** are on
+  by default and take effect after **Apply** or **OK**; a search still running
+  uses them when it finishes. Clearing the first hides **Rank results by
+  similarity** in the search panel and lists results in the order found, but
+  keeps the panel's own choice for when ranking is offered again. Clearing the
+  second stops **Search Current Folder Live** and **Search Workspace Locations
+  Live** from appearing, and hides one already shown; the live scope itself
+  stays available. The tab reads whether file indexing is on and the
+  indexer's state each time it is shown, but doesn't follow later changes
+  while it stays open. **Configure File Search…** opens KDE's File Search
+  settings; Plasma Opus never changes what Baloo indexes. The
+  default scope, search folders and exclusions stay under **Preferences ›
+  Tools › Search**, which **Search Defaults…** shows. The container has no
+  running indexer or System Settings, so the indexer state and opening File
+  Search settings are unverified there
+  ([Plasma check](TODO.md#baloo-search-settings-on-plasma-443)).
+  ([#443](https://github.com/mikepadiernos/plasma-opus/issues/443))
+- **File-type category settings:** The categories checked under
+  **Preferences › KDE Plasma › Baloo** are added to Places, and the cleared
+  ones removed, after **Apply** or **OK**. A category checked again gets a
+  new entry at the end of **Search For**, so its earlier position and any
+  title or icon edited in Places are lost. Removing an entry from Places
+  clears its category, also in an open Preferences window, but Places'
+  **Hide** action keeps it checked. The entries live in Plasma's shared
+  `user-places.xbel`, so deleting or replacing that file clears every
+  category. **Large files are over** takes whole MiB from 1 MiB to 1 TiB and
+  applies to the next **Large Files** search; the other categories have no
+  criteria to set, and their file types are fixed.
+  ([#660](https://github.com/mikepadiernos/plasma-opus/issues/660))
+
+- **Recommendation:**
   - **Mount manager display:** Keep **Show only removable devices** checked
     under **Preferences › KDE Plasma › Mount Manager** for a short **Go ›
     Mount Points** menu of USB drives and discs, and use **File › Mount
@@ -3492,11 +3189,139 @@ The M28 integration settings have these limits
     over** to list only the biggest files, such as disk images and videos,
     when freeing space, and search with `size>` in the search panel for a
     one-off size.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Mount manager display:** Remember the Mount Manager's removable-only
+    choice as an option, recognize system file systems that Plasma Opus does not
+    know yet from their mount flags, and list network mounts with removable
+    devices as an option.
+  - **KWin script management:** Follow changes made in KWin's script settings
+    without **Refresh**, list virtual desktops before the script has run, and
+    forget the assignments of desktops that were removed.
+  - **Drop-down window settings:** Choose the drop-down window's screen by its
+    position as well as its output name, preview its size on the screen, and
+    name the application that already uses a shortcut key when KDE leaves it
+    unassigned.
+  - **Baloo search settings:** Follow the indexer's state while the **Baloo**
+    tab is open, show which folders KDE File Search indexes there, and offer
+    ranking by path or modification time as well as by name.
+  - **File-type category settings:** Restore a category at its earlier position
+    in Places, treat Places' **Hide** action like clearing the category, and
+    offer criteria for the other categories, such as extra file extensions or a
+    modification date.
+
+### Terminal and editor settings
+
+- **Terminal provider settings:** **Separate terminal** under
+  **Preferences › Applications › Terminal** chooses what **Open Terminal
+  Here** opens, on the toolbar and in the folder context menus, after
+  **Apply** or **OK**. **File › Open Terminal With** still offers every
+  terminal, and running an executable in a terminal still uses KDE's default
+  terminal. The tab marks the terminals that aren't installed, checking
+  `PATH` and the installed components. A chosen terminal that
+  is later removed is reported by **Open Terminal Here** instead of replaced
+  by another, and Yakuake opens with the same limits as from **Open Terminal
+  With**. **Embedded terminal** moved here from **Tools › Embedded
+  Terminal**, where the panel's placement and folder following remain, and
+  like the panel menu's **Terminal Component** applies to new sessions only.
+  ([#295](https://github.com/mikepadiernos/plasma-opus/issues/295))
+- **Atuin history settings:** Clearing **Offer Search Command History
+  with Atuin** under **Preferences › Applications › Terminal** hides the
+  action, with its shortcut and any toolbar button, and the terminal panel's
+  entry after **Apply** or **OK**. **Search in** chooses the current session,
+  a new one when the current session is running a program, or always a new
+  one. A new session starts in the active pane's folder, or in the current
+  session's folder when the search is chosen from the panel's menu, and stays
+  open afterwards; a session opened by showing the panel for the search
+  counts as the new one. Whether a session is busy comes from the terminal
+  component, so a busy Kwi session can still receive the search, and a new
+  session that is already busy, for example because the shell profile starts
+  a program, is reported rather than replaced. The tab reports whether Atuin,
+  its history and the embedded terminal component are found each time it is
+  shown. Plasma Opus never changes Atuin's history, sync, key binding or
+  shell settings.
+  ([#367](https://github.com/mikepadiernos/plasma-opus/issues/367))
+- **Text editor settings:** **Text editor** under **Preferences ›
+  Applications › Editor** chooses what **Edit** opens text files in, including
+  Markdown notes, after **Apply** or **OK**; office documents, SVG drawings,
+  images and audio keep their own tools, and **Edit With** still offers every
+  editor. Only the built-in editor offers drafts, the Markdown preview and
+  vault links. The tab marks the editors that aren't installed. A chosen
+  editor that is later removed is reported
+  by **Edit** instead of replaced by the built-in editor, and a chosen
+  terminal editor reports remote files rather than opening them.
+  **Terminal editors run in** applies to **Edit** and **Edit With**.
+  **Separate terminal** opens the terminal chosen under **System Settings ›
+  Default Applications**, rather than the one chosen for **Open Terminal
+  Here**, starting in the first file's folder unless its profile sets
+  another; KDE starts Konsole with `--noclose`, so its window stays open
+  after the editor exits. Plasma Opus doesn't track whether an editor in a
+  separate window has unsaved changes.
+  ([#320](https://github.com/mikepadiernos/plasma-opus/issues/320))
+- **Markdown settings:** The **Markdown** group under **Preferences ›
+  Applications › Editor** applies to the built-in editor, including the
+  editors that previews open, after **Apply** or **OK**. **Vault folder** is
+  the folder that the editor's **Vault** menu chooses, so a folder chosen
+  there while Preferences is open is replaced by the one the dialog shows if
+  other changes are applied afterwards. One vault folder applies to every
+  window, it must be local, and an unavailable folder, such as one on a
+  disconnected drive, is reported in the tab and in the editor, and read again
+  when settings are applied or the vault is rescanned. **Preview dialect** is
+  the dialect each editor starts with; the editor's own dialect list changes
+  it only for that editor, until the setting changes. **Show the preview when
+  a Markdown file opens** applies to files opened afterwards. With **Follow
+  wiki links** off, the preview shows wiki links as written and the **Links**
+  list doesn't open them, but backlinks still count them. The vault panel
+  keeps its title and status when all its lists are off. The default
+  Markdown mode stays under **Preferences › Editor › Editor**; visual editing
+  still asks first, keeps a draft of the source and changes the file only on
+  save. The 10,000-note limit is fixed.
+  ([#577](https://github.com/mikepadiernos/plasma-opus/issues/577))
+- **Workspace vault settings:** The **Workspace Vault** group under
+  **Preferences › Applications › Editor** stores each workspace's vault
+  switch, location and own Markdown options with the workspace after **Apply**
+  or **OK**; **Restore Defaults** leaves them alone, and a duplicated
+  workspace keeps the options but not the location. The location can only be
+  one of the workspace's assigned saved locations, assigned with **Manage
+  Workspaces…**; removed, remote and ambiguous ones can't be chosen, but the
+  workspace's current one stays shown with why it can't be used. Turning the
+  vault off keeps its location and options, and the editor uses the vault
+  folder from the **Markdown** group. While the active workspace's vault
+  location can't be found, the editor reports why rather than using another
+  vault; a missing folder is read again when settings are applied or the
+  vault is rescanned. The workspace's own options, the Markdown mode, preview
+  dialect, preview on open, wiki links and vault panel lists, apply only
+  while it is active with its vault on, and replace the **Markdown** group's
+  options and the default Markdown mode for its notes. The group counts the
+  vault's notes in the background, reporting the 10,000-file limit and
+  skipped notes, but doesn't follow changes to the notes while it stays open.
+  Changes not yet applied replace those made meanwhile to the same workspace
+  in **Workspaces**, and saving stops with a report if another window changed
+  the workspaces at the same moment. The **Backlinks**, **Links** and **Tags**
+  lists are the only relationship views; there is no graph view. Notes and
+  drafts are never changed by these settings.
+  ([#566](https://github.com/mikepadiernos/plasma-opus/issues/566))
+- **Preview editing settings:** The **Preview Editing** group under
+  **Preferences › Applications › Editor** applies to the preview panel after
+  **Apply** or **OK**; the compact Yazi-mode preview never offers editing.
+  Editing in the preview always uses the built-in editor, whichever editor is
+  chosen for **Edit**, and keeps the limits described under
+  [Editing in the preview](#editor). Turning editing off hides **Edit** but
+  leaves a file already being edited open until it is closed or moved to the
+  editor panel. With **Start editing when the preview is double-clicked** on,
+  a double-click in a text preview starts editing instead of selecting a
+  word, opens the whole file at its start rather than at the clicked line,
+  and reports files that can't be edited there, such as remote ones. With
+  **Return to the preview after saving** off, a saved file stays open for
+  editing until **Close Editor** or until another file is selected.
+  ([#730](https://github.com/mikepadiernos/plasma-opus/issues/730))
+
+- **Recommendation:**
   - **Terminal provider settings:** Choose the terminal you use most as
     **Separate terminal** under **Preferences › Applications › Terminal**,
     for example Yakuake for a drop-down terminal, or keep **Default
     Terminal** to follow **System Settings › Default Applications**. Pick one
-    the tab doesn't mark as not installed, and use **Tools › Open Terminal
+    the tab doesn't mark as not installed, and use **File › Open Terminal
     With** for a one-off choice. Choose **Embedded terminal** there as well,
     then open a new session in the terminal panel.
   - **Atuin history settings:** Choose **The current session, or a new one
@@ -3534,6 +3359,118 @@ The M28 integration settings have these limits
     while editing, and choose **Close Editor** when you're done. Turn editing
     off if you only read files in the preview; **Edit** still opens the
     editor chosen above.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Terminal provider settings:** Fall back to KDE's default terminal when the
+    chosen one is removed, use the separate terminal for executables run in a
+    terminal as well, and follow terminals installed or removed while the
+    **Terminal** tab is open.
+  - **Atuin history settings:** Close a session opened only for the search once
+    it ends, place the chosen command at the prompt rather than printing it, and
+    offer the search in a separate terminal as well as the embedded one.
+  - **Text editor settings:** Fall back to the built-in editor when the chosen
+    editor is removed, choose an editor for each kind of text, such as Markdown,
+    and close a separate terminal when its editor exits.
+  - **Markdown settings:** Follow a vault folder chosen in the editor while
+    Preferences is open, keep a dialect chosen in the editor as the setting, and
+    list recent vaults to switch between.
+  - **Workspace vault settings:** Assign a location to a workspace from the
+    **Workspace Vault** group, follow changes to the vault's notes while the
+    group is open, and show a graph of how notes link.
+  - **Preview editing settings:** Start editing at the double-clicked line,
+    offer editing in the Yazi-mode preview, and open the editor chosen for
+    **Edit** from the preview.
+
+### Office, media, package and archive settings
+
+- **Office settings:** **Office application** under **Preferences ›
+  Applications › Office** chooses what **Edit** opens office documents in
+  after **Apply** or **OK**; **First installed** keeps the order LibreOffice,
+  Calligra, ONLYOFFICE, and **Open in Office Application** still offers
+  every application. The tab marks the applications that aren't installed.
+  Calligra counts as installed when any of its
+  Words, Sheets or Stage programs is, and the tab names the missing ones. A
+  chosen application that is later removed, or that can't open a remote
+  document, is reported by **Edit** rather than replaced. **Preview office
+  documents in the preview panel** applies to the selection after **Apply**
+  or **OK**; when it is off, office documents, including remote ones, which
+  are then not downloaded, show a message instead of a viewer. The tab lists
+  the viewer component that previews text documents, spreadsheets and
+  presentations, checking one OpenDocument and one Microsoft Office type of
+  each, but can't choose it: the preview uses the one that **File
+  Associations** ranks first, which **File Associations…** opens. The
+  container has no viewer components or System Settings, so the listed
+  viewers and opening File Associations are verified there only by their
+  absence ([Plasma check](TODO.md#office-settings-on-plasma-676)).
+  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676))
+- **Ebook and font settings:** The checkboxes under **Preferences ›
+  Applications › Ebooks and Fonts** turn previews of ebooks and DjVu
+  documents, comic books, help files and fonts on or off after **Apply** or
+  **OK**; ebooks and DjVu documents share one checkbox. A format that is off
+  shows a message in the preview panel instead, and remote files of that
+  format are then not downloaded. The tab lists the viewer component that
+  previews each kind, checking a few representative types, but can't
+  choose it: the preview uses the one that **File Associations** ranks
+  first, which **File Associations…** opens. **Sample text** is the text
+  every font preview shows, and leaving it empty shows the translated
+  default. Editing the text in a font preview changes the setting at once,
+  also in an open Preferences window unless it was edited there as well, in
+  which case **Apply** keeps the Preferences text. Sample text remembered by
+  an earlier version becomes the setting the first time a font is
+  previewed, unless one is already set. The tab reports when `kfontinst` is
+  missing from `PATH`. The container has no
+  viewer components or `kfontinst`, so the listed viewers are verified there
+  only by their absence; they are found as in the **Office** tab.
+  ([#661](https://github.com/mikepadiernos/plasma-opus/issues/661))
+- **Media settings:** **Audio and video playback** moved from
+  **Preferences › Interface › Previews** to **Preferences › Applications ›
+  Media**, and is still the setting that the backend button beside the
+  playback controls changes. A choice applies after **Apply** or **OK**, or
+  at once from the button, and open previews and the gallery reopen their
+  file with the new backend, from the start, playing on if they were
+  playing. A choice made with the button while Preferences is open is shown
+  there unless the setting was changed there as well, in which case
+  **Apply** keeps the Preferences choice. The tab says what plays audio and
+  video: without mpv support in the build, **mpv** is marked as not built in
+  and can't be chosen; with mpv chosen but no OpenGL, it says Qt Multimedia
+  plays video, checking OpenGL once per session. It also reports whether the
+  mpv application that **Open with mpv** starts is in `PATH`. The tab has no
+  volume or other mpv options.
+  ([#578](https://github.com/mikepadiernos/plasma-opus/issues/578))
+- **Package settings:** The **AppImages**, **Flatpak** and **Snap**
+  checkboxes under **Preferences › Applications › Packages** apply after
+  **Apply** or **OK**. A type that is off is no longer recognized as a
+  package, so **Application Package…** is disabled for it and the file opens
+  like any other; an open **Application Package** window keeps describing
+  it, without actions. They don't hide Flatpak or Snap from Discover, the
+  **Application Packages** category in Places or the package tools
+  themselves. Clearing **Offer to add AppImages to the application menu**
+  hides **Add to Application Menu** but keeps **Remove from Application
+  Menu** for entries already added, which the tab counts. Clearing **Read
+  the AppImage's own name, icon and categories** adds AppImages with their
+  file name and a generic icon without running their runtime or marking
+  them executable; it doesn't change entries already added, and **Run**
+  still runs the AppImage. The tab reports whether `flatpak`, `snap`,
+  Discover and `appimageupdatetool` are in `PATH`. In the container it is
+  verified with the tools missing or simulated.
+  ([#296](https://github.com/mikepadiernos/plasma-opus/issues/296))
+- **Archive settings:** The **Creation** group under **Preferences ›
+  Archives › Defaults**, an existing page rather than a new **Applications**
+  tab, sets only what the **Compress** dialog starts with; each archive can
+  still be changed there. The settings apply from the next **Compress** after
+  **Apply** or **OK**. The volume size, from 1 MiB, applies only when
+  splitting is checked, here or in the dialog, and split archives keep the
+  limits of [Split archives](#archives). Clearing **Offer a password for ZIP
+  archives** hides the password fields, so ZIP archives are written
+  unencrypted; there is no setting to require a password, and 7z archives
+  are always written without one. The settings don't apply to **More Options
+  in Ark…** or **File › Add to Archive…**, which use Ark's own options. The
+  group reports whether Ark is installed and can write encrypted 7z archives,
+  checking when Preferences opens. The container has no Ark, so only the
+  missing-Ark report is verified there.
+  ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
+
+- **Recommendation:**
   - **Office settings:** Choose the office application you use most under
     **Preferences › Applications › Office**, from those the tab doesn't mark
     as not installed, and use **Open in Office Application** for a one-off
@@ -3563,6 +3500,68 @@ The M28 integration settings have these limits
     archive. Keep **Offer a password for ZIP archives** checked unless you
     never encrypt archives, and use **More Options in Ark…** for encrypted 7z
     archives when the group says Ark can write them.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Office settings:** Choose the office application for each kind of
+    document, find Flatpak office applications, and choose the preview's viewer
+    component in the **Office** tab rather than in File Associations.
+  - **Ebook and font settings:** Choose the viewer component for each kind of
+    document in the **Ebooks and Fonts** tab, turn DjVu previews on or off apart
+    from ebooks, and offer sample texts for other writing systems.
+  - **Media settings:** Keep the playback position when the backend changes,
+    test drawing video with mpv from the **Media** tab, and add mpv's options
+    there once the embedded player has volume, track and subtitle controls.
+  - **Package settings:** Choose where AppImage menu entries and icons are
+    written, list and remove the added entries from the **Packages** tab, and
+    turn off the Flatpak and Snap entries of the **Application Packages**
+    category in Places with their actions.
+  - **Archive settings:** Offer encrypted 7z archives in **Compress** itself,
+    remember the last format, volume size and location as an option, and offer
+    common volume sizes, such as the largest file a FAT32 drive holds.
+
+### Mail settings
+
+- **Mail client settings:** The **Client** group under **Preferences ›
+  Applications › Mail** names the default mail client, the `mailto:`
+  handler that KDE's application list resolves, and reports when none is set
+  or when the client can't receive attached files, such as Plasma
+  Impresario. It reads the client again each time the tab is shown, so it
+  doesn't follow a change made in System Settings while the tab stays open.
+  **Configure Default Applications…** opens Plasma's Default Applications
+  settings, or reports that they aren't installed; Plasma Opus never changes
+  the default itself. Inside a Flatpak or Snap sandbox the tab can't see the
+  client and says that the desktop portal chooses it. Clearing **Offer Send
+  by Email for selected files** hides **File › Send by Email…** and leaves it
+  out of the context menus after **Apply** or **OK**; a **Send by Email**
+  window that is already open stays usable. The container has no mail client
+  or System Settings, so the client is verified with a fake one and opening
+  Default Applications only by its absence
+  ([Plasma check](TODO.md#mail-client-settings-on-plasma-666)).
+  ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666))
+- **Remote mail file settings:** **Remote files** in the **Remote Files**
+  group under **Preferences › Applications › Mail** chooses whether **Send by
+  Email** asks before downloading private local copies of remote files, such as
+  files on network locations or inside archives, or skips them. Asking is the
+  default and happens each time, in the **Send by Email** window; no choice
+  downloads copies without asking. Skipped files are listed with the reason and
+  can't be dragged into a composer either. Files on a network share mounted into
+  a local folder count as local files. The setting applies to **Send by Email**
+  windows opened after **Apply** or **OK**, and the group is disabled while
+  **Offer Send by Email for selected files** is cleared.
+  ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667))
+- **Mail preview settings:** **Preview mail files (.eml) in the preview
+  panel**, in the **Mail File Preview** group under **Preferences › Applications
+  › Mail**, turns the message view of local `.eml` files on or off in the
+  preview panel and in Yazi mode; both reload after **Apply** or **OK**. When
+  it is off, mail files show as raw text, like other text files, including their
+  headers and encoded attachments, cut at **Maximum text in preview panel**
+  under **Preferences › Interface › Previews**. The limits themselves aren't
+  settings: messages over 64 MiB aren't parsed, the text of a parsed message is
+  cut at the same text limit, and remote messages always show as raw text. The
+  setting doesn't change folder thumbnails or how mail files open.
+  ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668))
+
+- **Recommendation:**
   - **Mail client settings:** Check the client named under **Preferences ›
     Applications › Mail** before sending files, and choose one that accepts
     attachments, such as KMail or Thunderbird, with **Configure Default
@@ -3577,6 +3576,191 @@ The M28 integration settings have these limits
     need a message's raw headers, such as to check where it came from. Raise
     **Maximum text in preview panel** under **Preferences › Interface ›
     Previews** to read long messages.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Mail client settings:** Follow a mail client chosen in System Settings
+    while the **Mail** tab is open, and list there which installed mail clients
+    accept attachments.
+  - **Remote mail file settings:** Show the size of remote files before
+    downloading copies, set a size limit for them, and remember the consent for
+    trusted locations.
+  - **Mail preview settings:** Show a message's raw source beside its parsed
+    view without changing the setting, and a separate size limit for mail
+    previews.
+
+### Remote and cloud settings
+
+- **Remote connection settings:** The **Saved Connections** group under
+  **Preferences › Remote and Cloud › Connections** is the editor of **Go ›
+  Remote Connections › Manage Remote Connections…**, so **Save** and **Remove**
+  take effect immediately, even if Preferences is cancelled, and removing a
+  connection also forgets its mount options. Each keeps connections saved in the
+  other meanwhile but lists them only when it is shown again, and editing the
+  same connection in both keeps the last save. **Defaults for New Connections**
+  sets the protocol, user and SSH sign-in method that new connections start
+  with: in the tab as soon as they are edited, and in the **Manage Remote
+  Connections** window after **Apply** or **OK**. Saved connections keep their
+  own settings. The SSH sign-in method applies only when SFTP is chosen, and a
+  user name that a connection can't use is reported and left out. There are no
+  defaults for the host, port, folder or private key. Passwords are never stored
+  in Plasma Opus's configuration or in URLs; KIO asks for them when needed and
+  keeps them in KDE Wallet when you choose to. **Open KDE Wallet Manager…**
+  opens KDE Wallet Manager to review or remove them, or reports that it isn't
+  installed. The container has no KDE Wallet Manager or KDE password server, so
+  saving passwords and opening the manager are unverified there ([Plasma
+  check](TODO.md#remote-connection-settings-on-plasma-297)).
+  ([#297](https://github.com/mikepadiernos/plasma-opus/issues/297))
+- **Network discovery settings:** **Show the shares and services discovered on
+  the local network** under **Preferences › Remote and Cloud › Connections**
+  shows or hides **Go › Network** in the Go menu and in **Go › Remote
+  Connections**, together with its shortcut, after **Apply** or **OK**. It
+  doesn't change what KIO discovers, and a `network:/` or `remote:/` location
+  typed in the location bar, bookmarked or restored in a tab still opens. The
+  Network place in the Remote section of the Places panel belongs to KDE's
+  places shared with Dolphin, so the setting leaves it alone: hide it from its
+  context menu, or hide the whole Remote section under **Preferences › Interface
+  › Panels**. The group reports when no KIO worker lists the local network.
+  ([#662](https://github.com/mikepadiernos/plasma-opus/issues/662))
+- **rclone settings:** Under **Preferences › Remote and Cloud › rclone**,
+  clearing **Offer the remotes configured in rclone in Go › Cloud Storage**
+  hides the menu and its shortcut after **Apply** or **OK**, but remotes already
+  mounted or served stay open until Plasma Opus quits, as the menu that stops
+  them is hidden. Clearing a remote only leaves it out of the menu's list: cloud
+  sync still offers it, and a cleared remote that is open still appears under
+  **Unmount** or **Stop Serving**. The tab reads the remotes from rclone when it
+  is shown or on **Refresh List**, and remotes added later are shown until they
+  are cleared. **Open a remote** applies to remotes opened afterwards; an open
+  remote keeps its mode until it is stopped. A served remote listens only on
+  127.0.0.1, so other computers can't reach it, but other users of this computer
+  can try its password. Only applications that use KIO open its files in place;
+  others get a temporary copy, so mount remotes for them. Each remote has a port
+  derived from its name; when that port is busy, another is used, and KDE's
+  password server keeps a separate password for it, so KDE Wallet can hold
+  several Plasma Opus entries for 127.0.0.1. The password is in rclone's
+  environment, which other processes of the same user can read, and without KDE
+  Wallet it lasts only until the password server stops. The container has no
+  rclone or KDE password server, so serving a real remote and the password
+  hand-off are tested only with a fake rclone ([Plasma
+  check](TODO.md#rclone-settings-on-plasma-663)).
+  ([#663](https://github.com/mikepadiernos/plasma-opus/issues/663))
+- **Remote drive settings:** The backends, mount folder and read-only choice
+  under **Preferences › Remote and Cloud › Remote Drives** apply to connections
+  whose **Mount Options…** were never saved; a connection with saved options
+  keeps them. KIO FUSE ignores the mount folder, read-only and unmount settings:
+  it chooses its own folder, can't mount read-only, and its mounts last until
+  KIO FUSE stops. A backend the tab marks as not installed fails when a
+  connection mounts, and davfs2 and CIFS still need an fstab entry for each
+  mount folder, so choosing another folder needs new entries. A changed folder
+  applies to new mounts, and a chosen folder isn't made private, so other users
+  can open the mounts if its permissions allow. While **Start Plasma Opus in the
+  system tray at login** is checked, each **Apply** or **OK** writes its
+  autostart entry again, even if it was removed in Plasma's Autostart settings,
+  and only connections chosen to **Mount when Plasma Opus starts** are mounted.
+  Activating a workspace mounts a connection only when a Favorite or Place
+  assigned to it is on the connection's server, port and folder, or inside the
+  folder an sshfs, davfs2 or CIFS mount uses; failures appear only in the status
+  bar and the Cloud Activity window. Clearing **Unmount sshfs, davfs2 and CIFS
+  mounts when Plasma Opus quits** lets sshfs mounts started afterwards run on
+  their own; sshfs mounts started before still end at quit, while davfs2 and
+  CIFS mounts follow the setting when Plasma Opus quits. A mount left in place
+  is taken over when Plasma Opus starts only if it is in the folder that its
+  options and the current mount folder give, and a mount taken over is never
+  unmounted at quit. A kept sshfs mount whose connection drops stays stale until
+  it is unmounted. The container has no sshfs, FUSE, KIO FUSE or Plasma session,
+  so mounting, keeping and taking over mounts and starting at login are tested
+  only with fakes ([Plasma check](TODO.md#remote-drive-settings-on-plasma-704)).
+  ([#704](https://github.com/mikepadiernos/plasma-opus/issues/704))
+- **Cloud sync settings:** The pair list under **Preferences › Remote and
+  Cloud › Sync** is the one in **File › Cloud Sync…**: adding, editing,
+  removing, pausing and synchronizing pairs take effect immediately, even if
+  Preferences is cancelled, and the list appears only when Preferences is opened
+  from a Plasma Opus window. No supported remote reports changes, so every pair
+  is checked on its interval, and each check of a network-folder pair lists both
+  folders in full; a short default interval means more traffic for large
+  folders. The default interval applies to pairs that use it, as new pairs do;
+  pairs made before it existed keep their own interval until edited. A pair's
+  conflict choice applies to background and **Sync Now** runs; the first run and
+  large deletions still stop for review, and conflicts between a file and a
+  folder still wait. **Keep Local Version** and **Keep Remote Version** replace
+  the other version without a copy in the trash. rclone pairs pass the choice to
+  `rclone bisync --conflict-resolve`, which needs rclone 1.66 or later and keeps
+  the replaced version under a conflict name, while **Ask When Reviewing** and
+  **Keep Both** keep both versions under bisync's conflict names without
+  stopping for review. Pausing on metered connections works only where Qt's
+  network information reports it, usually through NetworkManager; the tab says
+  when it isn't reported, and background runs then aren't paused. Starting at
+  login uses its own autostart entry beside the one **Remote Drives** writes;
+  both start the same tray instance. While the setting is checked, each
+  **Apply** or **OK** writes the entry again, even if it was removed in Plasma's
+  Autostart settings, and an entry made from **File › Cloud Sync…** before the
+  setting existed turns it on. The container has no Plasma session or
+  NetworkManager, so starting at login and metered detection are tested only
+  with a test-mode autostart folder and a fake check ([Plasma
+  check](TODO.md#cloud-sync-settings-on-plasma-720)).
+  ([#720](https://github.com/mikepadiernos/plasma-opus/issues/720))
+- **rsync settings:** The **rsync Backend** group under **Preferences › Remote
+  and Cloud › Sync** sets how **File › Compare and Synchronize Folders…**
+  starts; a dialog already open keeps its backend, filters and copy policy,
+  although its runs follow the current deletion setting. The comparison profile
+  is loaded only when the dialog starts with rsync, for a folder on an SSH host
+  or with **Synchronize local folders with rsync by default**; switching to
+  rsync later keeps the dialog's filters and applies only the copy policy, and
+  switching back applies the built-in default from **Tools › Folder Sync**. A
+  deleted profile isn't loaded: the dialog reports it and the tab lists it as
+  **Unavailable profile**. While deletions aren't allowed, rsync offers no
+  **Delete** actions, planned deletions become **Skip** when switching to rsync,
+  and plans with deletions are refused; once allowed, rsync's deletions are
+  permanent and skip the trash. Turning rsync off also stops comparisons with
+  folders on SSH hosts, which only rsync reaches. The dry run and confirmation
+  can't be turned off, the copy speed limit under **Tools › Folder Sync** is
+  shared with the built-in backend, and cloud sync pairs never use rsync. The
+  container has rsync but no SSH host or ksshaskpass, so the settings are tested
+  with local folders and an unreachable SSH address ([Plasma
+  check](TODO.md#rsync-settings-on-plasma-366)).
+  ([#366](https://github.com/mikepadiernos/plasma-opus/issues/366))
+- **Transfer and cache settings:** The limits under **Preferences › Remote and
+  Cloud › Transfers and Cache** are the ones in **File › Cloud Activity…**:
+  applying Preferences updates the window, and a change in the window updates
+  the settings, but Preferences, while open, keeps showing the values it opened
+  with and writes them back when another change is applied. The limits apply
+  only to rclone: to remotes that **Go › Cloud Storage** mounts or serves, when
+  they are next mounted or served, and to rclone sync pairs at their next run;
+  remotes already mounted keep their options until unmounted. KIO FUSE has no
+  bandwidth, transfer or cache options, sshfs and CIFS mounts ignore the limits,
+  davfs2 keeps its own cache settings in `davfs2.conf`, and cloud sync pairs
+  with network folders and the transfer queue go through KIO without limits. The
+  cache size applies to each mounted remote separately, so several mounts can
+  use a multiple of it, and rclone can exceed it briefly while files are open.
+  How long cached files are kept applies only with a cache size: files not
+  opened for that long leave the cache at rclone's next check, even when it has
+  room, while files waiting to upload stay. Hiding **Cloud Activity…** removes
+  it only from the tray menu, which appears only while the tray icon is shown or
+  pairs synchronize in the background; **File › Cloud Activity…** stays. The
+  container has no rclone, FUSE or Plasma tray, so the limits are tested as the
+  generated rclone options and the tray menu with a fake tray host ([Plasma
+  check](TODO.md#transfer-and-cache-settings-on-plasma-721)).
+  ([#721](https://github.com/mikepadiernos/plasma-opus/issues/721))
+- **LAN sharing settings:** The choices under **Preferences › Remote and
+  Cloud › LAN Sharing** apply when **File › Share on Local Network…** opens;
+  running shares and open windows keep their choices. Choices made in the window
+  apply to that share only, and the window no longer remembers the last share's
+  port, HTTPS, time limit or upload folder. Interfaces are matched by name, so
+  an interface that is renamed or added later starts checked, and cleared
+  interfaces that disappear stay cleared. Public addresses always start
+  unchecked. With **Browsers only**, file managers can't browse folders but can
+  still download a file through its link; with **File managers only (WebDAV)**,
+  browsers get no folder pages or upload form but can still download files
+  through their links. The HTTPS choice has no effect without `openssl`. A fixed
+  port that is already in use stops sharing from starting, so only one share at
+  a time can use it, and ports below 1024 normally need administrator rights.
+  The time limit is 1 minute to 24 hours, with no unlimited choice. The upload
+  folder must exist and be writable, and clients can browse it while uploads are
+  allowed. The container has only loopback and its own network interface, so
+  interfaces are tested with loopback and fake interfaces ([Plasma
+  check](TODO.md#lan-sharing-settings-on-plasma-664)).
+  ([#664](https://github.com/mikepadiernos/plasma-opus/issues/664))
+
+- **Recommendation:**
   - **Remote connection settings:** Manage saved connections under **Preferences
     › Remote and Cloud › Connections** or in **Manage Remote Connections…**, and
     edit each connection in only one of them at a time. Set **Defaults for New
@@ -3635,6 +3819,103 @@ The M28 integration settings have these limits
     needs a rule for it, and allow uploads by default only if you often receive
     files, into a dedicated folder rather than Downloads. Choose **Browsers
     only** when no one connects with a file manager.
+  - Comment: [#759.7210936724][comment-759]
+- **Proposed improvements:**
+  - **Remote connection settings:** Follow changes made in the **Manage Remote
+    Connections** window while the **Connections** tab is open, set a default
+    port and private key for new SSH connections, and forget a removed
+    connection's saved password with consent.
+  - **Network discovery settings:** Hide the Network place in Plasma Opus's
+    Places panel without hiding it in Dolphin, and offer the hosts discovered on
+    the local network when adding a connection.
+  - **rclone settings:** Stop open remotes when the integration is turned off,
+    follow remotes added with `rclone config` while the **rclone** tab is open,
+    choose how each remote opens, and offer **Stop Serving** in the Cloud
+    Activity window.
+  - **Remote drive settings:** Keep mounts after quitting for each connection,
+    move mounts in place when the mount folder changes, let sshfs mounts started
+    before keeping mounts was chosen stay, leave the login entry alone once it
+    is removed in Plasma's Autostart settings, and notify when a workspace's
+    connection fails to mount.
+  - **Cloud sync settings:** Watch local folders and ask remotes that offer
+    change notifications, such as Nextcloud and rclone's polling backends,
+    instead of checking on an interval; keep a trash copy of the version a
+    conflict choice replaces; check the rclone version before offering a
+    conflict choice for rclone pairs; and leave the cloud sync login entry alone
+    once it is removed in Plasma's Autostart settings.
+  - **rsync settings:** Load the chosen profile whenever the dialog switches to
+    rsync, follow changes made in Preferences while the dialog is open, move
+    rsync's deletions to the trash through a backup folder, and give rsync its
+    own speed limit.
+  - **Transfer and cache settings:** Apply new limits to running mounts through
+    rclone's remote control instead of waiting for the next mount, follow
+    changes made in **File › Cloud Activity…** while Preferences is open, show
+    how much of the cache each remote uses, and limit the bandwidth of KIO FUSE
+    mounts and KIO pairs.
+  - **LAN sharing settings:** Choose interfaces by the network they connect to
+    rather than their name, try the next port when the fixed port is in use,
+    report in Preferences when the port is already taken, and offer sharing
+    until the window closes without a time limit.
+
+### Security settings
+
+- **MCP settings:** **Preferences › Security › MCP** sets what
+  `opus-file-manager-mcp` lets MCP clients do, the folders they may use and the
+  audit log for every client at once; only the `--read-only` option limits a
+  single client. Running servers read the settings again for each request, so
+  lowering the access or removing a folder applies to the next request, but a
+  client lists the tools added by raising the access only after it restarts the
+  server, which does not announce tool changes. There is no access token: any
+  program running as you can start the server, and could read your files
+  anyway, so the settings limit what clients are offered rather than what local
+  programs can do. Folders that don't exist are skipped, and password-protected
+  folders are refused even while unlocked in Plasma Opus. **Show Audit Log**
+  selects the log in a new tab of the main window once a call is recorded; the
+  log is never rotated or cleared.
+  ([#294](https://github.com/mikepadiernos/plasma-opus/issues/294))
+- **Password-gated folder settings:** **Preferences › Security ›
+  Password-Gated Folders** protects, unlocks, locks, changes and removes
+  password-protected folders at once in every window, so cancelling Preferences
+  does not undo them. Its folder chooser is the standard KDE dialog, which does
+  not know about the gates and lists the contents of locked folders, as do the
+  other folder choosers in Preferences. A protected folder that no longer exists
+  stays listed as missing, and its protection applies to a new folder created
+  at the same path. The root folder, the home folder and the folders that
+  contain it can't be protected, and the state and passwords apply only inside
+  Plasma Opus; see [Password-gated folders](#password-gated-folders).
+  ([#403](https://github.com/mikepadiernos/plasma-opus/issues/403))
+- **Plasma Vault settings:** **Preferences › Security › Encryption**
+  reads Plasma Vault's vaults when the tab is shown, so Plasma Vault and kded6
+  may start then, and a cleared vault stays cleared by its encrypted data
+  folder, even after it is renamed. Clearing a vault or the menu changes only
+  Plasma Opus and hides the vault's messages from its status bar: the vault
+  stays open or closed, and Plasma Vault's applet and other applications
+  still list it. Leaving out the state removes it from the names and
+  icons of open and closed vaults only; each vault's submenu still offers
+  **Open Vault…** or **Close Vault** by its state, and errors and missing
+  vaults are always shown. The development container has no Plasma Vault, so
+  the real service awaits
+  [verification on Plasma](TODO.md#plasma-vault-settings-on-plasma-669).
+  ([#669](https://github.com/mikepadiernos/plasma-opus/issues/669))
+- **File encryption settings:** The **Files** group under **Preferences ›
+  Security › Encryption** hides actions, not tools: GnuPG, Kleopatra and
+  `aescrypt` stay installed, the information panel still names encrypted and
+  signed files, and service menus that other applications add to the context
+  menu are hidden separately under **Preferences › Context Menu › Service
+  Menus**. The GnuPG setting also covers Kleopatra's two actions. The text
+  format only chooses how GnuPG's **Encrypt** and **Sign** windows open, and
+  windows already open keep their choice. The `.pgp` suffix applies only to
+  binary files that Plasma Opus encrypts with GnuPG: text files end in `.asc`,
+  signatures in `.sig` or `.asc` and AES Crypt files in `.aes`, and
+  Kleopatra's own windows follow Kleopatra's settings. The decrypted mark is
+  translated with the interface language and goes before the extension that
+  the shared MIME database knows, such as `.tar.gz`, or else the last one, and
+  a name that is taken still gets a number. The development container has no
+  Kleopatra or `aescrypt`, so both await
+  [verification on Plasma](TODO.md#file-encryption-settings-on-plasma-670).
+  ([#670](https://github.com/mikepadiernos/plasma-opus/issues/670))
+
+- **Recommendation:**
   - **MCP settings:** Keep **Read files and folders** and add only the folders
     a client needs, such as one project folder, under **Preferences › Security
     › MCP**. Choose **Read and change files and folders** only while a task
@@ -3657,139 +3938,27 @@ The M28 integration settings have these limits
     decrypted** when you decrypt files beside others you keep, so decrypted
     copies are easy to find and delete, and choose `.pgp` only when the people
     you send files to expect it.
-  - Comment:
-    [#759.7210936724](https://github.com/mikepadiernos/plasma-opus/issues/759#issuecomment-7210936724)
+  - Comment: [#759.7210936724][comment-759]
 - **Proposed improvements:**
-  - Remember the file manager that Plasma Opus replaced and offer to restore
-    it, offer to remove a conflicting `kde-mimeapps.list` entry, and release
-    the service when another default is chosen while Plasma Opus runs.
-  - Check the xdg-desktop-portal version before setup, confirm that the
-    restarted portal answers with Plasma Opus, and restart it without
-    blocking the dialog.
-  - Remember remote folders through KIO, keep separate folders for opening
-    and saving, and keep remembering while **Home folder** is selected so
-    that switching options keeps the last folders.
-  - Report automatic library refreshes to Plasma with their own setting,
-    and show Plasma's notification options for Plasma Opus in the tab.
-  - Wait briefly for Plasma's tray to appear before showing the window at
-    login, and offer to start Plasma Opus at login from the **System Tray**
-    tab.
-  - Name the application that already uses a key when KDE leaves the
-    shortcut unassigned, and check the chosen key against Plasma Opus's own
-    window shortcuts.
-  - Clear all Activity associations at once, show the behaviours an
-    association inherits from its workspace, and copy an association to
-    another Activity.
-  - Show KDE Connect's paired devices and the remembered one in the
-    **KDE Connect** tab, with an action to forget it, and offer **Send to
-    Device…** in the file context menu as an option.
-  - Offer locations assigned to a workspace in the **KRunner** tab, show
-    whether a workspace or Favorite is offered where it is managed, and
-    forget the cleared ids of removed workspaces and Favorites.
-  - Follow account changes while the **Online Accounts** tab is open, forget
-    the cleared ids of removed accounts, and choose individual services of
-    an account, such as only its Drive.
-  - Remember the Mount Manager's removable-only choice as an option,
-    recognize system file systems that Plasma Opus does not know yet from
-    their mount flags, and list network mounts with removable devices as an
-    option.
-  - Follow changes made in KWin's script settings without **Refresh**, list
-    virtual desktops before the script has run, and forget the assignments of
-    desktops that were removed.
-  - Choose the drop-down window's screen by its position as well as its
-    output name, preview its size on the screen, and name the application that
-    already uses a shortcut key when KDE leaves it unassigned.
-  - Follow the indexer's state while the **Baloo** tab is open, show which
-    folders KDE File Search indexes there, and offer ranking by path or
-    modification time as well as by name.
-  - Restore a category at its earlier position in Places, treat Places'
-    **Hide** action like clearing the category, and offer criteria for the
-    other categories, such as extra file extensions or a modification date.
-  - Fall back to KDE's default terminal when the chosen one is removed, use
-    the separate terminal for executables run in a terminal as well, and
-    follow terminals installed or removed while the **Terminal** tab is open.
-  - Close a session opened only for the search once it ends, place the chosen
-    command at the prompt rather than printing it, and offer the search in a
-    separate terminal as well as the embedded one.
-  - Fall back to the built-in editor when the chosen editor is removed,
-    choose an editor for each kind of text, such as Markdown, and close a
-    separate terminal when its editor exits.
-  - Follow a vault folder chosen in the editor while Preferences is open,
-    keep a dialect chosen in the editor as the setting, and list recent vaults
-    to switch between.
-  - Assign a location to a workspace from the **Workspace Vault** group,
-    follow changes to the vault's notes while the group is open, and show a
-    graph of how notes link.
-  - Start editing at the double-clicked line, offer editing in the Yazi-mode
-    preview, and open the editor chosen for **Edit** from the preview.
-  - Choose the office application for each kind of document, find Flatpak
-    office applications, and choose the preview's viewer component in the
-    **Office** tab rather than in File Associations.
-  - Choose the viewer component for each kind of document in the **Ebooks
-    and Fonts** tab, turn DjVu previews on or off apart from ebooks, and
-    offer sample texts for other writing systems.
-  - Keep the playback position when the backend changes, test drawing video
-    with mpv from the **Media** tab, and add mpv's options there once the
-    embedded player has volume, track and subtitle controls.
-  - Choose where AppImage menu entries and icons are written, list and remove
-    the added entries from the **Packages** tab, and turn off the Flatpak
-    and Snap entries of the **Application Packages** category in Places with
-    their actions.
-  - Offer encrypted 7z archives in **Compress** itself, remember the last
-    format, volume size and location as an option, and offer common volume
-    sizes, such as the largest file a FAT32 drive holds.
-  - Follow a mail client chosen in System Settings while the **Mail** tab is
-    open, and list there which installed mail clients accept attachments.
-  - Show the size of remote files before downloading copies, set a size limit
-    for them, and remember the consent for trusted locations.
-  - Show a message's raw source beside its parsed view without changing the
-    setting, and a separate size limit for mail previews.
-  - Follow changes made in the **Manage Remote Connections** window while the
-    **Connections** tab is open, set a default port and private key for new SSH
-    connections, and forget a removed connection's saved password with consent.
-  - Hide the Network place in Plasma Opus's Places panel without hiding it in
-    Dolphin, and offer the hosts discovered on the local network when adding a
-    connection.
-  - Stop open remotes when the integration is turned off, follow remotes added
-    with `rclone config` while the **rclone** tab is open, choose how each
-    remote opens, and offer **Stop Serving** in the Cloud Activity window.
-  - Keep mounts after quitting for each connection, move mounts in place when
-    the mount folder changes, let sshfs mounts started before keeping mounts was
-    chosen stay, leave the login entry alone once it is removed in Plasma's
-    Autostart settings, and notify when a workspace's connection fails to mount.
-  - Watch local folders and ask remotes that offer change notifications, such as
-    Nextcloud and rclone's polling backends, instead of checking on an interval;
-    keep a trash copy of the version a conflict choice replaces; check the
-    rclone version before offering a conflict choice for rclone pairs; and leave
-    the cloud sync login entry alone once it is removed in Plasma's Autostart
-    settings.
-  - Load the chosen profile whenever the dialog switches to rsync, follow
-    changes made in Preferences while the dialog is open, move rsync's deletions
-    to the trash through a backup folder, and give rsync its own speed limit.
-  - Apply new limits to running mounts through rclone's remote control instead
-    of waiting for the next mount, follow changes made in **File › Cloud
-    Activity…** while Preferences is open, show how much of the cache each
-    remote uses, and limit the bandwidth of KIO FUSE mounts and KIO pairs.
-  - Choose interfaces by the network they connect to rather than their name, try
-    the next port when the fixed port is in use, report in Preferences when the
-    port is already taken, and offer sharing until the window closes without a
-    time limit.
-  - Announce tool changes to running MCP clients when the access changes,
-    choose the access and folders for each client, and rotate or limit the
-    audit log and view it in Preferences.
-  - Hide locked folders from the folder choosers in Preferences, offer to
-    remove the protection of a missing folder, and set an idle auto-lock there.
-  - Close or open a vault from Preferences, forget cleared vaults that Plasma
-    Vault no longer has, and leave out vaults of other Activities.
-  - Choose the default keys to encrypt for and sign with, decrypt into a
-    chosen folder, and follow Kleopatra's own file name settings.
+  - **MCP settings:** Announce tool changes to running MCP clients when the
+    access changes, choose the access and folders for each client, and rotate or
+    limit the audit log and view it in Preferences.
+  - **Password-gated folder settings:** Hide locked folders from the folder
+    choosers in Preferences, offer to remove the protection of a missing folder,
+    and set an idle auto-lock there.
+  - **Plasma Vault settings:** Close or open a vault from Preferences, forget
+    cleared vaults that Plasma Vault no longer has, and leave out vaults of
+    other Activities.
+  - **File encryption settings:** Choose the default keys to encrypt for and
+    sign with, decrypt into a chosen folder, and follow Kleopatra's own file
+    name settings.
 
 ## Nextcloud integration
 
 The M29 Nextcloud integration has these limits
 ([#767](https://github.com/mikepadiernos/plasma-opus/issues/767)):
 
-- **🎫 Nextcloud accounts:** **Go › Nextcloud › Manage Nextcloud Accounts…**
+- **Nextcloud accounts:** **Go › Nextcloud › Manage Nextcloud Accounts…**
   adds accounts only with Nextcloud's Login Flow in a web browser; there is
   no form for a user name and password. The app password goes to KDE's
   password server, `kpasswdserver`, filed under the account's WebDAV address
@@ -3814,7 +3983,7 @@ The M29 Nextcloud integration has these limits
   container has no Nextcloud server, KDE Wallet or Plasma session
   ([real-server check](TODO.md#nextcloud-accounts-on-a-real-server-588)).
   ([#588](https://github.com/mikepadiernos/plasma-opus/issues/588))
-- **⛅ Nextcloud browsing:** Server permissions are read with a separate
+- **Nextcloud browsing:** Server permissions are read with a separate
   `PROPFIND` once a folder's listing finishes, so actions stay enabled until
   it answers, and changes made on the server apply only after the folder is
   reloaded. Only the folder shown and its direct items are checked: items in
@@ -3828,7 +3997,7 @@ The M29 Nextcloud integration has these limits
   only against a fake server
   ([real-server check](TODO.md#nextcloud-browsing-on-a-real-server-365)).
   ([#365](https://github.com/mikepadiernos/plasma-opus/issues/365))
-- **🌄 Nextcloud previews:** Only the preview panel asks the server for
+- **Nextcloud previews:** Only the preview panel asks the server for
   previews. Thumbnails in the panes, the gallery and Yazi mode's preview still
   use KIO's thumbnailers or download the file, as for other remote folders.
   Each item's first preview waits for a `PROPFIND` that reads its file ID
@@ -3848,7 +4017,7 @@ The M29 Nextcloud integration has these limits
   server and recorded Nextcloud 26 and 29 responses
   ([real-server check](TODO.md#nextcloud-previews-on-a-real-server-589)).
   ([#589](https://github.com/mikepadiernos/plasma-opus/issues/589))
-- **🔖 Nextcloud search and tags:** **Search and Organize…** searches only
+- **Nextcloud search and tags:** **Search and Organize…** searches only
   file names, kinds and favourites, not photo metadata, EXIF values or
   content, and lists at most 500 results by default, or up to 5,000 as set
   under **Preferences › Remote and Cloud › Nextcloud**, newest first, without
@@ -3864,7 +4033,7 @@ The M29 Nextcloud integration has these limits
   only against a fake server and recorded Nextcloud responses
   ([real-server check](TODO.md#nextcloud-asset-search-on-a-real-server-590)).
   ([#590](https://github.com/mikepadiernos/plasma-opus/issues/590))
-- **📸 Nextcloud Photos:** **Photos…** browses albums, shared albums and
+- **Nextcloud Photos:** **Photos…** browses albums, shared albums and
   places in its own window, not in a pane, so pane actions, Plasma Opus tags
   and the gallery don't apply there; **Show in Pane** reveals one photo's
   file at a time, and only for photos in your own files. Each collection is
@@ -3883,7 +4052,7 @@ The M29 Nextcloud integration has these limits
   server; checked only against a fake server
   ([real-server check](TODO.md#nextcloud-photos-on-a-real-server-671)).
   ([#671](https://github.com/mikepadiernos/plasma-opus/issues/671))
-- **🤝 Nextcloud shares:** **Shares…** creates and changes only public links
+- **Nextcloud shares:** **Shares…** creates and changes only public links
   and shares with users and groups; email, federated, team and Talk shares
   are listed and can be revoked, but are managed in the web interface. User
   and group IDs must be typed exactly, as names aren't suggested, and labels,
@@ -3901,7 +4070,7 @@ The M29 Nextcloud integration has these limits
   a fake server
   ([real-server check](TODO.md#nextcloud-shares-on-a-real-server-591)).
   ([#591](https://github.com/mikepadiernos/plasma-opus/issues/591))
-- **🖥️ Nextcloud desktop client:** **Go › Nextcloud › Desktop Client** reads
+- **Nextcloud desktop client:** **Go › Nextcloud › Desktop Client** reads
   only the client's configuration in `~/.config/Nextcloud/nextcloud.cfg` and
   its local socket in `$XDG_RUNTIME_DIR/Nextcloud/socket`, so the Flatpak and
   Snap builds of the client, ownCloud's client and a client with another
@@ -3981,40 +4150,40 @@ The M29 Nextcloud integration has these limits
   - Comment:
     [#767.7225982354](https://github.com/mikepadiernos/plasma-opus/issues/767#issuecomment-7225982354)
 - **Proposed improvements:**
-  - Hand the app password to KIO under the realm the server announces, sign
-    in to accounts from KDE Online Accounts through their own credentials,
-    offer to trust a self-signed certificate after showing it, confirm file
-    search with a `SEARCH` request, and add accounts to Places.
-  - Check drag and drop against the same permissions, read them for flat
-    views and expanded subfolders, and show Nextcloud's own reason for a
-    refusal from the server's error response.
-  - Use server previews for the panes' thumbnails and the gallery, read the
-    file ID from the folder listing to save a request, say why a server
-    preview was unavailable, and refresh the metadata when the server's ETag
-    changes.
-  - Search photo metadata and tags on the server, page through results
-    beyond the limit, sort them by any column, confirm search support with a
-    trial request, mark favourites and server tags in the panes, and offer
-    to delete a tag created in a cancelled dialog.
-  - Browse albums in a pane as virtual folders, rename and delete albums with
-    confirmation, page through large albums, fall back to file dates for
-    photos without a capture date, and send album photos through **Send by
-    Email** with a location warning.
-  - Suggest users and groups from the server's sharee search, manage labels,
-    notes, hidden downloads and email shares, enforce the server's expiry
-    rules for user and group shares, read the server's response to a change
-    directly, and accept or leave shares with you.
-  - Find the Flatpak and Snap builds of the desktop client, update folder
-    status while the menu is open, show files' status in the panes, report
-    the client's sign-in state and errors, and tell downloaded virtual files
-    from those still on the server.
+  - **Nextcloud accounts:** Hand the app password to KIO under the realm the
+    server announces, sign in to accounts from KDE Online Accounts through their
+    own credentials, offer to trust a self-signed certificate after showing it,
+    confirm file search with a `SEARCH` request, and add accounts to Places.
+  - **Nextcloud browsing:** Check drag and drop against the same permissions,
+    read them for flat views and expanded subfolders, and show Nextcloud's own
+    reason for a refusal from the server's error response.
+  - **Nextcloud previews:** Use server previews for the panes' thumbnails and
+    the gallery, read the file ID from the folder listing to save a request, say
+    why a server preview was unavailable, and refresh the metadata when the
+    server's ETag changes.
+  - **Nextcloud search and tags:** Search photo metadata and tags on the server,
+    page through results beyond the limit, sort them by any column, confirm
+    search support with a trial request, mark favourites and server tags in the
+    panes, and offer to delete a tag created in a cancelled dialog.
+  - **Nextcloud Photos:** Browse albums in a pane as virtual folders, rename and
+    delete albums with confirmation, page through large albums, fall back to
+    file dates for photos without a capture date, and send album photos through
+    **Send by Email** with a location warning.
+  - **Nextcloud shares:** Suggest users and groups from the server's sharee
+    search, manage labels, notes, hidden downloads and email shares, enforce the
+    server's expiry rules for user and group shares, read the server's response
+    to a change directly, and accept or leave shares with you.
+  - **Nextcloud desktop client:** Find the Flatpak and Snap builds of the
+    desktop client, update folder status while the menu is open, show files'
+    status in the panes, report the client's sign-in state and errors, and tell
+    downloaded virtual files from those still on the server.
 
 ## Nextcloud settings
 
 The M30 Nextcloud settings have these limits
 ([#769](https://github.com/mikepadiernos/plasma-opus/issues/769)):
 
-- **🎛️ Nextcloud settings:** **Preferences › Remote and Cloud › Nextcloud**
+- **Nextcloud settings:** **Preferences › Remote and Cloud › Nextcloud**
   doesn't list or edit accounts itself: **Manage Nextcloud Accounts…** opens
   the M29 dialog, and only when Preferences was opened from a main window.
   The **Accounts** group counts only the accounts saved in Plasma Opus and
@@ -4036,7 +4205,7 @@ The M30 Nextcloud settings have these limits
   client configuration and a fake socket
   ([Plasma check](TODO.md#nextcloud-settings-on-plasma-368)).
   ([#368](https://github.com/mikepadiernos/plasma-opus/issues/368))
-- **🏞️ Nextcloud Photos settings:** the **Photos** group only hides albums,
+- **Nextcloud Photos settings:** The **Photos** group only hides albums,
   shared albums or places in Plasma Opus; nothing changes on the server, and
   the Photos app of the web interface still lists them. Hiding your albums
   also removes **New Album…** from both windows, so albums can then be
@@ -4072,21 +4241,21 @@ The M30 Nextcloud settings have these limits
   - Comment:
     [#769.7229818538](https://github.com/mikepadiernos/plasma-opus/issues/769#issuecomment-7229818538)
 - **Proposed improvements:**
-  - List and edit accounts on the tab itself and count those from KDE Online
-    Accounts, apply a new limit and expiry to open windows, offer a setting
-    for the favourites and tags of **Search and Organize…**, apply a default
-    expiry to user and group shares, and find the desktop client's
-    configuration in its Flatpak and Snap builds.
-  - Apply the Photos settings to open windows, offer **New Album…** while
-    your albums are hidden, and read each album's sharing from the server to
-    confirm changes to every shared album.
+  - **Nextcloud settings:** List and edit accounts on the tab itself and count
+    those from KDE Online Accounts, apply a new limit and expiry to open
+    windows, offer a setting for the favourites and tags of **Search and
+    Organize…**, apply a default expiry to user and group shares, and find the
+    desktop client's configuration in its Flatpak and Snap builds.
+  - **Nextcloud Photos settings:** Apply the Photos settings to open windows,
+    offer **New Album…** while your albums are hidden, and read each album's
+    sharing from the server to confirm changes to every shared album.
 
 ## Keyboard shortcuts
 
 The M31 keyboard shortcut settings have these limits
 ([#771](https://github.com/mikepadiernos/plasma-opus/issues/771)):
 
-- **🎹 Shortcut settings:** **Preferences › Keyboard › Shortcuts** summarizes
+- **Shortcut settings:** **Preferences › Keyboard › Shortcuts** summarizes
   the window's shortcuts; KDE's **Configure Keyboard Shortcuts…** still edits
   them, and the tab only lists, resets, imports and exports them. It needs
   Preferences opened from a main window and sees shortcut edits once they
@@ -4100,7 +4269,7 @@ The M31 keyboard shortcut settings have these limits
   while KDE's global shortcut service runs; the container has none
   ([Plasma check](TODO.md#keyboard-shortcuts-on-plasma-230)).
   ([#230](https://github.com/mikepadiernos/plasma-opus/issues/230))
-- **🎯 Shortcut contexts:** Every action in **Configure Keyboard Shortcuts…**
+- **Shortcut contexts:** Every action in **Configure Keyboard Shortcuts…**
   applies to the whole window; it can't be limited to the file views, the
   folder tree or the gallery. Instead, the focused text field keeps a fixed
   list of typing and editing keys, including <kbd>Tab</kbd>, and lists and
@@ -4116,7 +4285,7 @@ The M31 keyboard shortcut settings have these limits
   keys are fixed. Keyboard layouts other than the container's are unverified
   ([Plasma check](TODO.md#shortcut-contexts-on-plasma-233)).
   ([#233](https://github.com/mikepadiernos/plasma-opus/issues/233))
-- **💾 Shortcut storage:** Window shortcuts are kept in the `Shortcuts`
+- **Shortcut storage:** Window shortcuts are kept in the `Shortcuts`
   group of `opus-file-managerrc`. Only shortcuts of the current KDE shortcut
   scheme are moved there from the layout file KDE's editor writes; other
   schemes aren't supported. An older Plasma Opus reads only the layout file,
@@ -4130,7 +4299,7 @@ The M31 keyboard shortcut settings have these limits
   reported only after **Apply**. Neither can be checked in the container
   ([Plasma check](TODO.md#shortcut-storage-on-plasma-238)).
   ([#238](https://github.com/mikepadiernos/plasma-opus/issues/238))
-- **🔀 Alternates and commands:** **Configure Keyboard Shortcuts…** shows
+- **Alternates and commands:** **Configure Keyboard Shortcuts…** shows
   and changes only an action's first two shortcuts; further alternates can
   be added only in the `Shortcuts` group of `opus-file-managerrc`, and
   **Preferences › Keyboard › Shortcuts** lists them. Saved commands are
@@ -4142,7 +4311,7 @@ The M31 keyboard shortcut settings have these limits
   toolbars' buttons. Real keyboards in Plasma are unverified
   ([Plasma check](TODO.md#alternate-and-command-shortcuts-on-plasma-231)).
   ([#231](https://github.com/mikepadiernos/plasma-opus/issues/231))
-- **📇 Keyboard map:** **Help › Keyboard Map…** only shows keys; KDE's
+- **Keyboard map:** **Help › Keyboard Map…** only shows keys; KDE's
   **Configure Keyboard Shortcuts…** still changes them. It lists the window's
   actions, pressing <kbd>Shift</kbd> twice, the gallery's keys, the chosen
   Yazi mode preset and the global shortcuts KDE has registered, but not the
@@ -4158,7 +4327,7 @@ The M31 keyboard shortcut settings have these limits
   layouts and the Help menu on Plasma are unverified
   ([Plasma check](TODO.md#keyboard-map-on-plasma-232)).
   ([#232](https://github.com/mikepadiernos/plasma-opus/issues/232))
-- **🕹️ Navigation shortcuts:** The actions added for moving between panes,
+- **Navigation shortcuts:** The actions added for moving between panes,
   tabs and panels, changing the selection and clearing the filter have no
   shortcut by default, and the extra keys on **Preferences › Keyboard ›
   Navigation** are off. When they are on, a key is left out only if another
@@ -4178,7 +4347,7 @@ The M31 keyboard shortcut settings have these limits
   are unverified
   ([Plasma check](TODO.md#navigation-shortcuts-on-plasma-236)).
   ([#236](https://github.com/mikepadiernos/plasma-opus/issues/236))
-- **🧾 Keymap files:** **Import…** and **Export…** on **Preferences ›
+- **Keymap files:** **Import…** and **Export…** on **Preferences ›
   Keyboard › Shortcuts** read and write only Plasma Opus keymap files, not
   the shortcut scheme files of KDE's editor or Plasma Impresario's keymaps.
   An export lists only the actions whose shortcuts differ from their
@@ -4196,7 +4365,7 @@ The M31 keyboard shortcut settings have these limits
   dialogs and other open windows on Plasma are unverified
   ([Plasma check](TODO.md#keymap-files-on-plasma-237)).
   ([#237](https://github.com/mikepadiernos/plasma-opus/issues/237))
-- **🪄 Command palette:** **Help › Command Palette…** searches only the
+- **Command palette:** **Help › Command Palette…** searches only the
   menu bar's menus, the window's toolbars and the saved commands; actions
   that have only a shortcut, the pane toolbars' buttons, context menus,
   service menus, the gallery and Yazi mode keys aren't listed. Menus are read
@@ -4213,7 +4382,7 @@ The M31 keyboard shortcut settings have these limits
   the palette's look and the screen reader on Plasma are unverified
   ([Plasma check](TODO.md#command-palette-on-plasma-761)).
   ([#761](https://github.com/mikepadiernos/plasma-opus/issues/761))
-- **🐇 Vim-style navigation:** **Preferences › Keyboard › Vim Mode** and
+- **Vim-style navigation:** **Preferences › Keyboard › Vim Mode** and
   **View › Vim-Style Navigation** turn on a fixed set of Vim-style keys, off
   by default, in the file views of panes outside Yazi mode. The keys can't
   be changed or added to, a count only repeats movements, and there are no
@@ -4233,7 +4402,7 @@ The M31 keyboard shortcut settings have these limits
   layouts and screen readers on Plasma are unverified
   ([Plasma check](TODO.md#vim-style-navigation-on-plasma-228)).
   ([#228](https://github.com/mikepadiernos/plasma-opus/issues/228))
-- **🚦 Vim-style modes:** While the Vim-style keys are on, each pane's
+- **Vim-style modes:** While the Vim-style keys are on, each pane's
   indicator shows **NORMAL**, **FILTER** or **INSERT** only for the pane's
   own widgets: with the focus in the folder tree, another panel, the
   embedded terminal or a dialog, it shows **NORMAL**, and **INSERT** covers
@@ -4247,7 +4416,7 @@ The M31 keyboard shortcut settings have these limits
   in Plasma themes and Orca's announcements are unverified
   ([Plasma check](TODO.md#vim-style-mode-indicator-on-plasma-229)).
   ([#229](https://github.com/mikepadiernos/plasma-opus/issues/229))
-- **💬 Shortcut hints:** The hint popup lists only what can follow a
+- **Shortcut hints:** The hint popup lists only what can follow a
   Vim-style or Yazi mode sequence or count and the first key combinations of
   window shortcuts of several; it doesn't list the keys text fields, lists,
   the gallery, the search panel or the embedded terminal keep, or global
@@ -4266,7 +4435,7 @@ The M31 keyboard shortcut settings have these limits
   themes and Orca's announcements are unverified
   ([Plasma check](TODO.md#shortcut-hints-on-plasma-234)).
   ([#234](https://github.com/mikepadiernos/plasma-opus/issues/234))
-- **⏱️ Hint settings and reference:** **Preferences › Keyboard › Hints**
+- **Hint settings and reference:** **Preferences › Keyboard › Hints**
   sets one delay and one key sequence timeout for every kind of sequence;
   they can't differ between the Vim-style keys, Yazi mode and window
   shortcuts. The timeout now also ends window shortcuts of several key
@@ -4287,7 +4456,7 @@ The M31 keyboard shortcut settings have these limits
   reference on Plasma are unverified
   ([Plasma check](TODO.md#shortcut-hint-settings-on-plasma-235)).
   ([#235](https://github.com/mikepadiernos/plasma-opus/issues/235))
-- **🪧 Keyboard hints:** **Go › Keyboard Hints** labels only the active
+- **Keyboard hints:** **Go › Keyboard Hints** labels only the active
   pane's visible files and folders, its location segments and other tabs,
   and the entries of a **Places** panel docked in the window; a floating
   Places panel, the folder tree, the other pane, the preview panel, toolbars
@@ -4423,52 +4592,54 @@ The M31 keyboard shortcut settings have these limits
   - Comment:
     [#771.7231940238](https://github.com/mikepadiernos/plasma-opus/issues/771#issuecomment-7231940238)
 - **Proposed improvements:**
-  - Show the Yazi mode preset keys and the gallery's keys on the tab as well
-    as in the keyboard map, review shortcuts before they are saved, and reset
-    global shortcuts from the tab.
-  - Let an action be limited to the file views, the folder tree or the
-    gallery, read the keys text fields keep from the active key scheme, and
-    let the gallery's keys be changed.
-  - Store the shortcuts of every KDE shortcut scheme, ask KDE's global
-    shortcut service whether a key is free before **Apply**.
-  - Show every alternate in the editor, keep a command's shortcut when it is
-    renamed, and give submenu entries such as each terminal or editor their
-    own actions.
-  - List the search panel's keys and the keys text fields and lists keep in
-    the keyboard map, mark the Yazi mode keys while no pane uses Yazi mode,
-    print through KDE's print dialog, and let **Find by key** take keys as
-    soon as the map opens.
-  - Check KDE's global shortcut service and KWin for clashes before adding
-    an extra navigation key, offer keys the embedded terminal passes on, and
-    let each extra key be turned on or chosen per action.
-  - Read and write KDE's shortcut scheme files, include global shortcuts,
-    undo an import, show the extra navigation keys a changed setting adds in
-    the preview, and agree a shared keymap profile with Plasma Impresario.
-  - List the pane toolbars' buttons, context and service menu entries and
-    shortcut-only actions in the command palette, show every shortcut of an
-    action, keep the recently used actions by action name rather than text,
-    and keep them first among matches while typing.
-  - Let the Vim-style keys be changed and extended, use them in the folder
-    tree and other lists, list them on the **Shortcuts** tab and in the
-    command palette, and add visual selection and operators such as `yy`
-    and `p`.
-  - Add visual and command modes, show the filter's text and the mode in the
-    window's status bar, let the indicator be hidden, and let
-    <kbd>Escape</kbd> in the filter bar be set to clear the filter.
-  - Ask Qt to report pending window shortcut sequences rather than inferring
-    them, let keys turn the popup's pages while one waits, list the keys
-    text fields, lists, the gallery and the search panel keep, and offer the
-    hints as a sliding side pane as well.
-  - Set the delay and timeout per kind of key sequence, let the shortcut
-    reference follow the focus and be searched, turn its pages with keys in
-    text fields and the terminal, and offer a free default key for it if one
-    is found.
-  - Label the other pane, the folder tree, the preview panel, toolbars and
-    floating **Places** panels, and the Yazi mode parent column; let a label
-    add an item to the selection; follow the keyboard layout's own letters,
-    including non-Latin layouts, rather than a fixed list; keep the labels
-    through incremental loading by relabelling; and ask KDE for a public way
-    to activate a location bar segment.
+  - **Shortcut settings:** Show the Yazi mode preset keys and the gallery's keys
+    on the tab as well as in the keyboard map, review shortcuts before they are
+    saved, and reset global shortcuts from the tab.
+  - **Shortcut contexts:** Let an action be limited to the file views, the
+    folder tree or the gallery, read the keys text fields keep from the active
+    key scheme, and let the gallery's keys be changed.
+  - **Shortcut storage:** Store the shortcuts of every KDE shortcut scheme, ask
+    KDE's global shortcut service whether a key is free before **Apply**.
+  - **Alternates and commands:** Show every alternate in the editor, keep a
+    command's shortcut when it is renamed, and give submenu entries such as each
+    terminal or editor their own actions.
+  - **Keyboard map:** List the search panel's keys and the keys text fields and
+    lists keep in the keyboard map, mark the Yazi mode keys while no pane uses
+    Yazi mode, print through KDE's print dialog, and let **Find by key** take
+    keys as soon as the map opens.
+  - **Navigation shortcuts:** Check KDE's global shortcut service and KWin for
+    clashes before adding an extra navigation key, offer keys the embedded
+    terminal passes on, and let each extra key be turned on or chosen per
+    action.
+  - **Keymap files:** Read and write KDE's shortcut scheme files, include global
+    shortcuts, undo an import, show the extra navigation keys a changed setting
+    adds in the preview, and agree a shared keymap profile with Plasma
+    Impresario.
+  - **Command palette:** List the pane toolbars' buttons, context and service
+    menu entries and shortcut-only actions in the command palette, show every
+    shortcut of an action, keep the recently used actions by action name rather
+    than text, and keep them first among matches while typing.
+  - **Vim-style navigation:** Let the Vim-style keys be changed and extended,
+    use them in the folder tree and other lists, list them on the **Shortcuts**
+    tab and in the command palette, and add visual selection and operators such
+    as `yy` and `p`.
+  - **Vim-style modes:** Add visual and command modes, show the filter's text
+    and the mode in the window's status bar, let the indicator be hidden, and
+    let <kbd>Escape</kbd> in the filter bar be set to clear the filter.
+  - **Shortcut hints:** Ask Qt to report pending window shortcut sequences
+    rather than inferring them, let keys turn the popup's pages while one waits,
+    list the keys text fields, lists, the gallery and the search panel keep, and
+    offer the hints as a sliding side pane as well.
+  - **Hint settings and reference:** Set the delay and timeout per kind of key
+    sequence, let the shortcut reference follow the focus and be searched, turn
+    its pages with keys in text fields and the terminal, and offer a free
+    default key for it if one is found.
+  - **Keyboard hints:** Label the other pane, the folder tree, the preview
+    panel, toolbars and floating **Places** panels, and the Yazi mode parent
+    column; let a label add an item to the selection; follow the keyboard
+    layout's own letters, including non-Latin layouts, rather than a fixed list;
+    keep the labels through incremental loading by relabelling; and ask KDE for
+    a public way to activate a location bar segment.
 
 ## Embedded terminal
 
@@ -4525,9 +4696,9 @@ these limits
   sessions.
   - Comment:
     [#321.7029674455](https://github.com/mikepadiernos/plasma-opus/issues/321#issuecomment-7029674455)
-- **Planned:** [M27](ROADMAP.md#m27-integrations) proposes separate SSH
-  sessions for SSH profiles; it does not promise embedded remote working
-  directories or persistent sessions after exit.
+- **Since M27:** [M27](ROADMAP.md#m27-integrations) offers a separate SSH
+  terminal for SSH profiles; it does not add embedded remote working
+  directories or keep sessions after exit.
   - Comment: [#321.7022392302][comment-321]
 
 ## Settings backups
@@ -4616,13 +4787,136 @@ dependency and varies with the chosen output method.
 [issue-265]: https://github.com/mikepadiernos/plasma-opus/issues/265
 [issue-266]: https://github.com/mikepadiernos/plasma-opus/issues/266
 [issue-267]: https://github.com/mikepadiernos/plasma-opus/issues/267
+[issue-279]: https://github.com/mikepadiernos/plasma-opus/issues/279
+[issue-280]: https://github.com/mikepadiernos/plasma-opus/issues/280
+[issue-281]: https://github.com/mikepadiernos/plasma-opus/issues/281
+[issue-282]: https://github.com/mikepadiernos/plasma-opus/issues/282
+[issue-285]: https://github.com/mikepadiernos/plasma-opus/issues/285
+[issue-286]: https://github.com/mikepadiernos/plasma-opus/issues/286
+[issue-287]: https://github.com/mikepadiernos/plasma-opus/issues/287
+[issue-288]: https://github.com/mikepadiernos/plasma-opus/issues/288
+[issue-289]: https://github.com/mikepadiernos/plasma-opus/issues/289
+[issue-290]: https://github.com/mikepadiernos/plasma-opus/issues/290
+[issue-291]: https://github.com/mikepadiernos/plasma-opus/issues/291
+[issue-292]: https://github.com/mikepadiernos/plasma-opus/issues/292
+[issue-293]: https://github.com/mikepadiernos/plasma-opus/issues/293
+[issue-294]: https://github.com/mikepadiernos/plasma-opus/issues/294
+[issue-295]: https://github.com/mikepadiernos/plasma-opus/issues/295
+[issue-296]: https://github.com/mikepadiernos/plasma-opus/issues/296
+[issue-297]: https://github.com/mikepadiernos/plasma-opus/issues/297
 [issue-303]: https://github.com/mikepadiernos/plasma-opus/issues/303
 [issue-307]: https://github.com/mikepadiernos/plasma-opus/issues/307
 [issue-309]: https://github.com/mikepadiernos/plasma-opus/issues/309
 [issue-311]: https://github.com/mikepadiernos/plasma-opus/issues/311
 [issue-313]: https://github.com/mikepadiernos/plasma-opus/issues/313
+[issue-314]: https://github.com/mikepadiernos/plasma-opus/issues/314
+[issue-315]: https://github.com/mikepadiernos/plasma-opus/issues/315
+[issue-316]: https://github.com/mikepadiernos/plasma-opus/issues/316
+[issue-317]: https://github.com/mikepadiernos/plasma-opus/issues/317
+[issue-318]: https://github.com/mikepadiernos/plasma-opus/issues/318
+[issue-319]: https://github.com/mikepadiernos/plasma-opus/issues/319
+[issue-320]: https://github.com/mikepadiernos/plasma-opus/issues/320
+[issue-321]: https://github.com/mikepadiernos/plasma-opus/issues/321
+[issue-322]: https://github.com/mikepadiernos/plasma-opus/issues/322
+[issue-335]: https://github.com/mikepadiernos/plasma-opus/issues/335
+[issue-336]: https://github.com/mikepadiernos/plasma-opus/issues/336
+[issue-362]: https://github.com/mikepadiernos/plasma-opus/issues/362
+[issue-363]: https://github.com/mikepadiernos/plasma-opus/issues/363
+[issue-364]: https://github.com/mikepadiernos/plasma-opus/issues/364
+[issue-366]: https://github.com/mikepadiernos/plasma-opus/issues/366
+[issue-367]: https://github.com/mikepadiernos/plasma-opus/issues/367
+[issue-369]: https://github.com/mikepadiernos/plasma-opus/issues/369
+[issue-370]: https://github.com/mikepadiernos/plasma-opus/issues/370
+[issue-371]: https://github.com/mikepadiernos/plasma-opus/issues/371
+[issue-372]: https://github.com/mikepadiernos/plasma-opus/issues/372
+[issue-373]: https://github.com/mikepadiernos/plasma-opus/issues/373
+[issue-374]: https://github.com/mikepadiernos/plasma-opus/issues/374
+[issue-375]: https://github.com/mikepadiernos/plasma-opus/issues/375
+[issue-376]: https://github.com/mikepadiernos/plasma-opus/issues/376
+[issue-377]: https://github.com/mikepadiernos/plasma-opus/issues/377
+[issue-387]: https://github.com/mikepadiernos/plasma-opus/issues/387
+[issue-388]: https://github.com/mikepadiernos/plasma-opus/issues/388
+[issue-389]: https://github.com/mikepadiernos/plasma-opus/issues/389
+[issue-390]: https://github.com/mikepadiernos/plasma-opus/issues/390
+[issue-391]: https://github.com/mikepadiernos/plasma-opus/issues/391
+[issue-392]: https://github.com/mikepadiernos/plasma-opus/issues/392
+[issue-393]: https://github.com/mikepadiernos/plasma-opus/issues/393
+[issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
+[issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
+[issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
+[issue-433]: https://github.com/mikepadiernos/plasma-opus/issues/433
+[issue-436]: https://github.com/mikepadiernos/plasma-opus/issues/436
+[issue-437]: https://github.com/mikepadiernos/plasma-opus/issues/437
+[issue-440]: https://github.com/mikepadiernos/plasma-opus/issues/440
+[issue-441]: https://github.com/mikepadiernos/plasma-opus/issues/441
+[issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
+[issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
+[issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
+[issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
+[issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
+[issue-565]: https://github.com/mikepadiernos/plasma-opus/issues/565
+[issue-566]: https://github.com/mikepadiernos/plasma-opus/issues/566
+[issue-577]: https://github.com/mikepadiernos/plasma-opus/issues/577
+[issue-578]: https://github.com/mikepadiernos/plasma-opus/issues/578
+[issue-609]: https://github.com/mikepadiernos/plasma-opus/issues/609
+[issue-647]: https://github.com/mikepadiernos/plasma-opus/issues/647
+[issue-648]: https://github.com/mikepadiernos/plasma-opus/issues/648
+[issue-649]: https://github.com/mikepadiernos/plasma-opus/issues/649
+[issue-650]: https://github.com/mikepadiernos/plasma-opus/issues/650
+[issue-651]: https://github.com/mikepadiernos/plasma-opus/issues/651
+[issue-652]: https://github.com/mikepadiernos/plasma-opus/issues/652
+[issue-653]: https://github.com/mikepadiernos/plasma-opus/issues/653
+[issue-654]: https://github.com/mikepadiernos/plasma-opus/issues/654
+[issue-655]: https://github.com/mikepadiernos/plasma-opus/issues/655
+[issue-656]: https://github.com/mikepadiernos/plasma-opus/issues/656
+[issue-657]: https://github.com/mikepadiernos/plasma-opus/issues/657
+[issue-658]: https://github.com/mikepadiernos/plasma-opus/issues/658
+[issue-659]: https://github.com/mikepadiernos/plasma-opus/issues/659
+[issue-660]: https://github.com/mikepadiernos/plasma-opus/issues/660
+[issue-661]: https://github.com/mikepadiernos/plasma-opus/issues/661
+[issue-662]: https://github.com/mikepadiernos/plasma-opus/issues/662
+[issue-663]: https://github.com/mikepadiernos/plasma-opus/issues/663
+[issue-664]: https://github.com/mikepadiernos/plasma-opus/issues/664
+[issue-665]: https://github.com/mikepadiernos/plasma-opus/issues/665
+[issue-666]: https://github.com/mikepadiernos/plasma-opus/issues/666
+[issue-667]: https://github.com/mikepadiernos/plasma-opus/issues/667
+[issue-668]: https://github.com/mikepadiernos/plasma-opus/issues/668
+[issue-669]: https://github.com/mikepadiernos/plasma-opus/issues/669
+[issue-670]: https://github.com/mikepadiernos/plasma-opus/issues/670
+[issue-674]: https://github.com/mikepadiernos/plasma-opus/issues/674
+[issue-675]: https://github.com/mikepadiernos/plasma-opus/issues/675
+[issue-676]: https://github.com/mikepadiernos/plasma-opus/issues/676
+[issue-680]: https://github.com/mikepadiernos/plasma-opus/issues/680
+[issue-687]: https://github.com/mikepadiernos/plasma-opus/issues/687
+[issue-689]: https://github.com/mikepadiernos/plasma-opus/issues/689
+[issue-700]: https://github.com/mikepadiernos/plasma-opus/issues/700
+[issue-702]: https://github.com/mikepadiernos/plasma-opus/issues/702
+[issue-703]: https://github.com/mikepadiernos/plasma-opus/issues/703
+[issue-704]: https://github.com/mikepadiernos/plasma-opus/issues/704
+[issue-705]: https://github.com/mikepadiernos/plasma-opus/issues/705
+[issue-707]: https://github.com/mikepadiernos/plasma-opus/issues/707
+[issue-708]: https://github.com/mikepadiernos/plasma-opus/issues/708
+[issue-709]: https://github.com/mikepadiernos/plasma-opus/issues/709
+[issue-710]: https://github.com/mikepadiernos/plasma-opus/issues/710
+[issue-714]: https://github.com/mikepadiernos/plasma-opus/issues/714
+[issue-716]: https://github.com/mikepadiernos/plasma-opus/issues/716
+[issue-718]: https://github.com/mikepadiernos/plasma-opus/issues/718
+[issue-719]: https://github.com/mikepadiernos/plasma-opus/issues/719
+[issue-720]: https://github.com/mikepadiernos/plasma-opus/issues/720
+[issue-721]: https://github.com/mikepadiernos/plasma-opus/issues/721
+[issue-723]: https://github.com/mikepadiernos/plasma-opus/issues/723
+[issue-725]: https://github.com/mikepadiernos/plasma-opus/issues/725
+[issue-728]: https://github.com/mikepadiernos/plasma-opus/issues/728
+[issue-730]: https://github.com/mikepadiernos/plasma-opus/issues/730
 [issue-732]: https://github.com/mikepadiernos/plasma-opus/issues/732
+[issue-733]: https://github.com/mikepadiernos/plasma-opus/issues/733
+[issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
+[issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
+[issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
+[issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
+[issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
+[issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
@@ -4656,5 +4950,7 @@ dependency and varies with the chosen output method.
 [comment-375]: https://github.com/mikepadiernos/plasma-opus/issues/375#issuecomment-7025250130
 [comment-376]: https://github.com/mikepadiernos/plasma-opus/issues/376#issuecomment-7026216329
 [comment-377]: https://github.com/mikepadiernos/plasma-opus/issues/377#issuecomment-7026633904
+[comment-728]: https://github.com/mikepadiernos/plasma-opus/issues/728#issuecomment-7196797397
 [comment-732]: https://github.com/mikepadiernos/plasma-opus/issues/732#issuecomment-7200937321
 [comment-755]: https://github.com/mikepadiernos/plasma-opus/issues/755#issuecomment-7207460156
+[comment-759]: https://github.com/mikepadiernos/plasma-opus/issues/759#issuecomment-7210936724
