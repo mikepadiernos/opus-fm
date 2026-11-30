@@ -6437,6 +6437,19 @@ private Q_SLOTS:
         QCOMPARE(pane->view()->selectedItems().first().url(), sub);
     }
 
+    void aFolderThatCannotBeListedIsReportedInTheStatusBar()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        QSignalSpy failed(pane->view(), &FolderView::listingFailed);
+        pane->setUrl(QUrl::fromLocalFile(m_root.filePath(QStringLiteral("missing"))));
+        QTRY_COMPARE(failed.size(), 1);
+        QCOMPARE(window.statusBar()->currentMessage(), failed.constFirst().constFirst().toString());
+        QVERIFY(!window.statusBar()->currentMessage().isEmpty());
+    }
+
     void displayStyleIsIndependentPerPane()
     {
         MainWindow window;

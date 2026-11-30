@@ -226,6 +226,19 @@ ecm_add_test(vimnavigationuitest.cpp
     GUI
 )
 
+ecm_add_test(actionconsistencytest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+# Opt-in workload measurements (#807); skipped unless OPUSFM_WORKLOADS=1.
+ecm_add_test(workloadbenchmark.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(shortcuthintsuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
