@@ -6,7 +6,8 @@
 # not provide a Plasma session, so KWin effects, Plasma theming and other
 # visual behavior still need verification on Plasma.
 #
-# Build and use it through tools/dev-container/run.sh.
+# Build and use it through tools/dev-container/run.sh. The base image provides
+# clang-tidy; this adds Clazy and Cppcheck for tools/analysis/run.sh.
 
 ARG BASE_IMAGE=plasma-impresario-dev
 FROM ${BASE_IMAGE}
@@ -76,6 +77,8 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         rustfmt \
         clippy \
         corrosion \
+        clazy \
+        cppcheck \
     && dnf clean all
 
 # Gettext ignores LANGUAGE under the C locale, which the translation tests
