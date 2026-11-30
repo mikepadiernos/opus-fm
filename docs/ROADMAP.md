@@ -2238,13 +2238,60 @@ using KDE shortcut facilities where supported.
 **Project:**
 [M32 milestone](https://github.com/mikepadiernos/plasma-opus/issues/28)
 
-Polish the existing interface across menus, settings, layouts and workflows.
-Preserve user customizations and use KDE facilities; review future pages as they
-become available without blocking this milestone on unimplemented work. See the
+Polish the existing interface across menus, settings, layouts and workflows,
+starting with a coordinated review and acceptance pass. Preserve user
+customizations and use KDE facilities; review future pages as they become
+available without blocking this milestone on unimplemented work. See the
 [editable M32 plans](refinements/README.md) for proposed sequencing and
 subsection details.
 
-- **M32.01: Menus**
+- **M32.01: Review and acceptance**
+
+  See the [review and acceptance plan](refinements/00-review-and-acceptance.md).
+
+  Coordinate acceptance across M32. The workflow inventory [#470], end-to-end
+  exercise [#471], environment matrix [#472], static analysis [#475] and startup
+  benchmark [#477] stay in M32.06 and M32.07 and feed this review.
+
+  - [ ] Review end-to-end file-management workflows, including browsing, file
+        operations, search, tagging, Yazi mode, preview and editing, remote
+        locations, sync and integrations. Prioritize remaining friction by
+        frequency and severity with reproducible examples, and route each
+        finding to the relevant M32 subsection. [#805]
+  - [ ] Refine usability, accessibility, keyboard navigation and visual
+        consistency across panes, dialogs, settings, preview, search and
+        integration surfaces. Coordinate with the menus, layouts, interaction
+        and settings subsections rather than duplicating their detailed work.
+        [#806]
+  - [ ] Tune performance, reliability and resource use across realistic
+        workloads: large and deep folders, many tabs and workspaces, slow or
+        disconnected remote locations, long transfers, thumbnail-heavy views,
+        search indexes and cloud sync. Record the environment and compare
+        against the startup baseline. [#807]
+  - [ ] Validate KIO and remote locations, mounts, Plasma and KWin, the system
+        file chooser portal, Nextcloud, cloud sync and any available Plasma
+        Impresario handoff together, including missing, disabled and failing
+        components. Record combinations that could not be exercised. [#808]
+  - [ ] Compare supported workflows with the principles in the
+        [inspirations guide](philosophy/inspirations.md), such as Dolphin,
+        Directory Opus, Krusader, MiXplorer and Yazi, and prioritize gaps
+        without assuming feature parity. Keep adaptations consistent with KDE
+        conventions. [#809]
+  - [ ] Record reproducible acceptance results and regression coverage for
+        each refinement area. Link the coverage matrix, end-to-end runs,
+        environment matrix and startup baseline rather than repeating them.
+        [#810]
+  - [ ] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
+        classify static-analysis findings. Evaluate open analyzers such as
+        clang-tidy, Clazy and Cppcheck, and PVS-Studio only where licensing and
+        host support allow. Report every analyzer limitation explicitly.
+        [#811]
+  - [ ] Resolve refinement findings or triage them as issues, then document
+        remaining limitations in the [caveats](CAVEATS.md) and record
+        acceptance results. Do not treat unexercised environments or open
+        findings as passing. [#812]
+
+- **M32.02: Menus**
 
   See the [menus plan](refinements/01-menus.md).
 
@@ -2264,7 +2311,7 @@ subsection details.
         service-menu order and Dolphin-shared visibility separate. (MiXplorer)
         [#673]
 
-- **M32.02: Layouts**
+- **M32.03: Layouts**
 
   See the [layouts plan](refinements/02-layouts.md).
 
@@ -2305,7 +2352,7 @@ subsection details.
         conventions without hard-coding colours or replacing user-selected
         styling. [#462]
 
-- **M32.03: Interaction**
+- **M32.04: Interaction**
 
   See the [interaction plan](refinements/03-interaction.md).
 
@@ -2424,7 +2471,7 @@ subsection details.
         error states; preserve existing user customizations in regression cases.
         [#468]
 
-- **M32.04: Settings**
+- **M32.05: Settings**
 
   See the [settings plan](refinements/04-settings.md).
 
@@ -2493,7 +2540,7 @@ subsection details.
         changes across representative existing pages. Extend coverage as later
         settings pages are added. [#401]
 
-- **M32.05: Performance and startup**
+- **M32.06: Performance and startup**
 
   See the [performance and startup plan](refinements/05-performance.md).
 
@@ -2521,7 +2568,7 @@ subsection details.
         under the same conditions, cover error and cancellation behaviour, and
         avoid hardware-dependent pass/fail thresholds in ordinary tests. [#481]
 
-- **M32.06: Extensive functional and security testing**
+- **M32.07: Extensive functional and security testing**
 
   See the [testing plan](refinements/06-testing.md).
 
@@ -3215,3 +3262,11 @@ the end of this file.
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
+[#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
+[#806]: https://github.com/mikepadiernos/plasma-opus/issues/806
+[#807]: https://github.com/mikepadiernos/plasma-opus/issues/807
+[#808]: https://github.com/mikepadiernos/plasma-opus/issues/808
+[#809]: https://github.com/mikepadiernos/plasma-opus/issues/809
+[#810]: https://github.com/mikepadiernos/plasma-opus/issues/810
+[#811]: https://github.com/mikepadiernos/plasma-opus/issues/811
+[#812]: https://github.com/mikepadiernos/plasma-opus/issues/812
