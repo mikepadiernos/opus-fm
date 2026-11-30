@@ -43,7 +43,8 @@
 > (M27–M28) and Nextcloud integration (M29–M30), each followed by a settings
 > milestone, and keyboard shortcut settings (M31). Features marked with a
 > milestone badge below are on `main` but not in v0.2.0. See the
-> [roadmap](docs/ROADMAP.md#at-a-glance) for status and the planned M32.
+> [roadmap](docs/ROADMAP.md#at-a-glance) for status and the M32 refinements
+> in development.
 
 ## Features
 

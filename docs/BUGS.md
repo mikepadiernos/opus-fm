@@ -15,8 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 23 of 25 tracked bugs are merged into `main`, and #800 is completed. One
-> test-reliability report is open: #797 in Development.
+> 24 of 26 tracked bugs are merged into `main`. Two reports are open: #817
+> in Backlog and the test-reliability report #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-11-30.
 
@@ -34,9 +34,10 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#817][issue-817] | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
-| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Completed][completed]     |
+| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
 | [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
 | [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
@@ -93,6 +94,31 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Unreachable sync remote reported missing
+
+- **Issue:** [#817][issue-817] ![Backlog][backlog]
+- **Severity:** Medium (cloud sync, WebDAV remotes)
+- **Summary:** A sync pair whose WebDAV server refuses connections is treated
+  as if its remote folder were missing, instead of ending with the Offline
+  outcome.
+- **Evidence:** Found during the [M32.01 integration
+  validation](acceptance/integrations.md). In the dev container, KIO's WebDAV
+  worker reports a refused connection as `ERR_DOES_NOT_EXIST`, not
+  `ERR_CANNOT_CONNECT`.
+- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL
+  on a host and port that refuse connections.
+- **Expected behaviour:** The run ends Offline, changes nothing and is retried
+  later.
+- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST`
+  before it classifies errors. The first run plans to create the remote
+  folder; later runs fail with "The remote folder ... is missing", which
+  advises removing the pair.
+- **Resolution:** Not fixed.
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline` reproduces the first-run
+  case as an expected failure. Proposed: check that the server answers before
+  treating `ERR_DOES_NOT_EXIST` as a missing remote, verified against real
+  Nextcloud and plain WebDAV servers.
 
 ### Combined panel tree test timeout
 
@@ -185,7 +211,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Vim go-to-parent selection under load
 
-- **Issue:** [#800][issue-800] ![Completed][completed]
+- **Issue:** [#800][issue-800] ![Merged][merged]
 - **Severity:** Low (tests, possibly slow folders)
 - **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
   or selected item after `h` opens the parent folder, when the suite runs
@@ -731,6 +757,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
+[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

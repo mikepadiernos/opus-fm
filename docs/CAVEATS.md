@@ -521,8 +521,10 @@ The M25 [Yazi mode](yazi-mode.md) has these limits
   Yazi checkbox is changed. When startup opens the home folder or fixed
   folders, panes start with their default mode from **Preferences › Yazi
   Mode › Activation**, which is off unless changed.
-- **Performance:** The first listing of very large folders (10,000+ items)
-  is slow with or without Yazi mode.
+- **Performance:** Since M32.01, the first listing of a folder with 20,000
+  files takes about 1.1 s with or without Yazi mode, without stalling the
+  window. Switching such a folder to the Compact view still takes about 1.4 s
+  ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
 
 - **Recommendation:**
   - **Scope:** Use Yazi itself, for example in the embedded terminal, when
@@ -547,13 +549,15 @@ The M25 [Yazi mode](yazi-mode.md) has these limits
     or use **Restore Yazi Mode Defaults** in Preferences to make every pane
     follow the defaults again. Turn on a workspace's **Yazi mode** option to
     restore Yazi state independently of views.
-  - **Performance:** Filter or split very large folders.
+  - **Performance:** Avoid the Compact view in very large folders; use
+    Details or Icons, or filter the folder first.
   - Comment:
     [#723.7180859654](https://github.com/mikepadiernos/plasma-opus/issues/723#issuecomment-7180859654)
 - **Proposed improvements:**
   - A remote preview download policy shared with the preview panel.
   - Track paste and trash jobs in the Yazi transfer indicator.
-  - Faster first listings of very large folders.
+  - A faster Compact view layout for very large folders
+    ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
 
 ## Yazi mode settings
 

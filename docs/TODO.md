@@ -6,10 +6,11 @@
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified in the
-headless development container, and how to resume it. Every issue listed here
-is already **Merged** into `main`. What remains is verification on a Plasma 6
-session with the real services each feature talks to, such as KWin, KDE
-Wallet, KGlobalAccel or a Nextcloud server.
+headless development container, and how to resume it. Every M27 to M31 issue
+listed here is already **Merged** into `main`; the M32 review items are
+**Completed** and wait for M32 to be merged. What remains is verification on a
+Plasma 6 session with the real services each feature talks to, such as KWin,
+KDE Wallet, KGlobalAccel or a Nextcloud server.
 
 > [!IMPORTANT]
 > The project board is authoritative. Confirm the current issue and project
@@ -18,18 +19,19 @@ Wallet, KGlobalAccel or a Nextcloud server.
 
 ## Contents
 
-Board statuses were last confirmed on 2026-11-27.
+Board statuses were last confirmed on 2026-11-30.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The
 handoffs are grouped by milestone:
 
-| Group                                                              | Handoffs | What resuming needs                                                                                                                | Caveats                                                   |
-| ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video | [Desktop integration](CAVEATS.md#desktop-integration)     |
-| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                       | [Integration settings](CAVEATS.md#integration-settings)   |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                             | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                      | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                       | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
+| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
+| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| [M32: Refinements](#m32-refinements)                               | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
 
 Every handoff, in the order it appears:
 
@@ -94,6 +96,8 @@ Every handoff, in the order it appears:
 | [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]         | ![Merged][merged]                   |
 | [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]         | ![Merged][merged]                   |
 | [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]         | ![Merged][merged]                   |
+| [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]         | ![Completed][completed]             |
+| [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]         | ![Completed][completed]             |
 
 ## How to use these handoffs
 
@@ -2192,7 +2196,89 @@ Orca on Plasma. The limitations are recorded under
    press the shortcut and check that typing is never taken. With Orca,
    check that the number of labels and each label's name are read.
 
+## M32: Refinements
+
+The M32.01 review ran in the headless container. These steps repeat the
+combinations and measurements that need a Plasma session, real servers and
+real hardware. The results so far are in the
+[acceptance records](acceptance/README.md).
+
+### Combined integrations on Plasma (#808)
+
+- **Milestone and issue:** [M32](ROADMAP.md#m32-refinements), [#808]
+  (Completed).
+- **Blocker:** The development container has no Plasma session, KWin,
+  xdg-desktop-portal, KIO FUSE, remote server, Nextcloud server or desktop
+  client, and no Plasma Impresario install. Combined scenarios C15 to C25 in
+  the [integration validation](acceptance/integrations.md#combined-scenarios)
+  are only partly exercised or not exercised at all, and no other handoff
+  covers Plasma Impresario on its own.
+- **Confirmed state:** each integration is tested on its own in the
+  container, where the full suite passes 213 of 213 tests. The chooser
+  reports a location that cannot be listed
+  (`chooserdialogtest::reportsALocationThatCannotBeListed`), and
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline` records bug [#817] as
+  an expected failure.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration) and
+  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+
+**Steps to resume:**
+
+1. On Plasma 6 with Plasma Opus installed by `./install.sh`, stop the
+   Activities and KGlobalAccel services and check that the tray, global
+   shortcut, KRunner and Activity features report their absence without
+   errors (C15).
+2. With the system file chooser enabled, open a file dialog from another
+   application on an unmounted network location and on a remote location;
+   check that the chooser shows "This location could not be listed." and
+   refuses a remote selection with a clear message (C19, C20).
+3. Against a disposable SFTP or WebDAV server, open a remote folder in one
+   pane and a sync pair's local folder in the other, copy and move between
+   them, and check the job notifications (C17, C18). Restore a workspace
+   whose remote tab uses a scheme with no installed worker (C21).
+4. Mount a remote drive through KIO FUSE and open it from KRunner and the
+   chooser (C22). Stop a disposable Nextcloud server while a sync pair to it
+   runs and record the outcome against [#817] (C16).
+5. Run the Nextcloud desktop client on the same account as a Plasma Opus
+   Nextcloud location and check that neither reports the other's changes as
+   conflicts (C25).
+6. With Plasma Impresario installed, reveal an attachment through
+   `FileManager1` and check the shared Activity context (C23, C24). Then
+   uninstall Plasma Impresario and check that **Send by Email** falls back
+   or explains that no mail client is available.
+
+### Workloads on real hardware (#807)
+
+- **Milestone and issue:** [M32](ROADMAP.md#m32-refinements), [#807]
+  (Completed).
+- **Blocker:** The measurements in
+  [realistic workloads](acceptance/workloads.md) ran in a Colima VM with an
+  offscreen platform, a Debug build, no Baloo daemon and local sockets
+  instead of servers. Cold start, GPU rendering, high DPI, Baloo indexed
+  search, slow disks and real network latency are not measured.
+- **Confirmed state:** `tests/workloadbenchmark.cpp` runs as
+  `opusfm-workloadbenchmark` and skips unless `OPUSFM_WORKLOADS=1` is set.
+  Uniform row heights cut the first listing of 20,000 files from 38 to 69 s
+  to about 1.1 s; switching that folder to the Compact view still takes
+  about 1.4 s ([#821]).
+- **Caveat:** [Yazi mode](CAVEATS.md#yazi-mode).
+
+**Steps to resume:**
+
+1. Build a Release configuration on a Plasma 6 machine and run the
+   benchmark:
+
+   ```bash
+   OPUSFM_WORKLOADS=1 OPUSFM_WORKLOADS_OUT=results.md build/bin/workloadbenchmark
+   ```
+
+2. Compare `results.md` with the container results and record the machine,
+   disk, display scale and build type in the workloads record.
+3. Repeat the listing workloads on a slow USB disk and a network share, and
+   an indexed search with Baloo enabled.
+
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
 [#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
 [#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
 [#228]: https://github.com/mikepadiernos/plasma-opus/issues/228
@@ -2257,3 +2343,7 @@ Orca on Plasma. The limitations are recorded under
 [#750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [#761]: https://github.com/mikepadiernos/plasma-opus/issues/761
 [#762]: https://github.com/mikepadiernos/plasma-opus/issues/762
+[#807]: https://github.com/mikepadiernos/plasma-opus/issues/807
+[#808]: https://github.com/mikepadiernos/plasma-opus/issues/808
+[#817]: https://github.com/mikepadiernos/plasma-opus/issues/817
+[#821]: https://github.com/mikepadiernos/plasma-opus/issues/821

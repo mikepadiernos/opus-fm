@@ -17,9 +17,10 @@ Manager behaviour that informs its parity goals.
 > [!NOTE]
 > The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
-> the MVP published after M14. M15–M31 have since been merged into `main`,
-> and M32 is planned. Blocked work and verification handoffs are recorded in
-> [pending tasks](TODO.md).
+> the MVP published after M14. M15–M31 have since been merged into `main`.
+> M32 is in development: its M32.01 review and acceptance pass is complete,
+> with results in the [acceptance records](acceptance/README.md). Blocked
+> work and verification handoffs are recorded in [pending tasks](TODO.md).
 
 ## At a glance
 
@@ -30,19 +31,19 @@ Status follows the milestones' parent issues on the
 features in M27–M31 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status              | Jump to                         |
-| ---------- | -------------------------------------------- | ------------------- | ------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]   | [M01](#m01-core-dual-pane)      |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]   | [M05](#m05-preview-and-gallery) |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged]   | [M09](#m09-tools)               |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged]   | [M15](#m15-workspaces)          |
-| M17–M18    | Themes and their settings                    | ![Merged][merged]   | [M17](#m17-themes)              |
-| M19–M20    | Branding and its settings                    | ![Merged][merged]   | [M19](#m19-branding)            |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged]   | [M21](#m21-advanced-search)     |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged]   | [M23](#m23-native-tagging)      |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]   | [M25](#m25-yazi-mode)           |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]   | [M27](#m27-integrations)        |
-| M32        | Refinements                                  | ![Planned][planned] | [M32](#m32-refinements)         |
+| Milestones | Focus                                        | Status                      | Jump to                         |
+| ---------- | -------------------------------------------- | --------------------------- | ------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)      |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery) |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)               |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)          |
+| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)              |
+| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)            |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)     |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)      |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)           |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
+| M32        | Refinements                                  | ![Development][development] | [M32](#m32-refinements)         |
 
 ## Contents
 
@@ -2247,46 +2248,50 @@ subsection details.
 
 - **M32.01: Review and acceptance**
 
-  See the [review and acceptance plan](refinements/00-review-and-acceptance.md).
+  See the [review and acceptance plan](refinements/00-review-and-acceptance.md)
+  and the [acceptance records](acceptance/README.md).
 
   Coordinate acceptance across M32. The workflow inventory [#470], end-to-end
   exercise [#471], environment matrix [#472], static analysis [#475] and startup
   benchmark [#477] stay in M32.06 and M32.07 and feed this review.
 
-  - [ ] Review end-to-end file-management workflows, including browsing, file
+  - [x] Review end-to-end file-management workflows, including browsing, file
         operations, search, tagging, Yazi mode, preview and editing, remote
         locations, sync and integrations. Prioritize remaining friction by
         frequency and severity with reproducible examples, and route each
         finding to the relevant M32 subsection. [#805]
-  - [ ] Refine usability, accessibility, keyboard navigation and visual
+  - [x] Refine usability, accessibility, keyboard navigation and visual
         consistency across panes, dialogs, settings, preview, search and
         integration surfaces. Coordinate with the menus, layouts, interaction
         and settings subsections rather than duplicating their detailed work.
         [#806]
-  - [ ] Tune performance, reliability and resource use across realistic
+  - [x] Tune performance, reliability and resource use across realistic
         workloads: large and deep folders, many tabs and workspaces, slow or
         disconnected remote locations, long transfers, thumbnail-heavy views,
         search indexes and cloud sync. Record the environment and compare
-        against the startup baseline. [#807]
-  - [ ] Validate KIO and remote locations, mounts, Plasma and KWin, the system
+        against the startup baseline. Real-hardware measurements are a
+        [pending handoff](TODO.md#workloads-on-real-hardware-807). [#807]
+  - [x] Validate KIO and remote locations, mounts, Plasma and KWin, the system
         file chooser portal, Nextcloud, cloud sync and any available Plasma
         Impresario handoff together, including missing, disabled and failing
-        components. Record combinations that could not be exercised. [#808]
-  - [ ] Compare supported workflows with the principles in the
+        components. Record combinations that could not be exercised.
+        Plasma-session verification is a
+        [pending handoff](TODO.md#combined-integrations-on-plasma-808). [#808]
+  - [x] Compare supported workflows with the principles in the
         [inspirations guide](philosophy/inspirations.md), such as Dolphin,
         Directory Opus, Krusader, MiXplorer and Yazi, and prioritize gaps
         without assuming feature parity. Keep adaptations consistent with KDE
         conventions. [#809]
-  - [ ] Record reproducible acceptance results and regression coverage for
+  - [x] Record reproducible acceptance results and regression coverage for
         each refinement area. Link the coverage matrix, end-to-end runs,
         environment matrix and startup baseline rather than repeating them.
         [#810]
-  - [ ] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
+  - [x] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
         classify static-analysis findings. Evaluate open analyzers such as
         clang-tidy, Clazy and Cppcheck, and PVS-Studio only where licensing and
         host support allow. Report every analyzer limitation explicitly.
         [#811]
-  - [ ] Resolve refinement findings or triage them as issues, then document
+  - [x] Resolve refinement findings or triage them as issues, then document
         remaining limitations in the [caveats](CAVEATS.md) and record
         acceptance results. Do not treat unexercised environments or open
         findings as passing. [#812]
@@ -3261,6 +3266,7 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
 [#806]: https://github.com/mikepadiernos/plasma-opus/issues/806
