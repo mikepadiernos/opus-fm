@@ -1114,6 +1114,7 @@ FolderView::~FolderView()
 
 void FolderView::setupView(QAbstractItemView *view)
 {
+    view->setAccessibleName(i18nc("@info:accessible", "Folder contents"));
     if (view == m_details) {
         view->setItemDelegate(new GroupHeaderDelegate(m_proxy, this, view));
     } else if (view == m_icons) {
