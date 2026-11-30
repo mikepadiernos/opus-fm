@@ -61,12 +61,13 @@ flowchart TD
 <details>
 <summary>M32 refinement subsection plans</summary>
 
-1. [Menus](refinements/01-menus.md)
-2. [Layouts](refinements/02-layouts.md)
-3. [Interaction](refinements/03-interaction.md)
-4. [Settings](refinements/04-settings.md)
-5. [Performance and startup](refinements/05-performance.md)
-6. [Functional and security testing](refinements/06-testing.md)
+1. [Review and acceptance](refinements/00-review-and-acceptance.md)
+2. [Menus](refinements/01-menus.md)
+3. [Layouts](refinements/02-layouts.md)
+4. [Interaction](refinements/03-interaction.md)
+5. [Settings](refinements/04-settings.md)
+6. [Performance and startup](refinements/05-performance.md)
+7. [Functional and security testing](refinements/06-testing.md)
 
 </details>
 

@@ -1,22 +1,23 @@
-# M32.02 Layouts
+# M32.03 Layouts
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
-![M32.02 Layouts](https://img.shields.io/badge/M32.02-Layouts-8957e5?style=flat-square)
+![M32.03 Layouts](https://img.shields.io/badge/M32.03-Layouts-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** improve first-run layouts and customization without losing existing
 window, panel, toolbar or session choices.
 
-**M32 refinement plans:** [1. Menus](01-menus.md) → **2. Layouts** →
-[3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
-[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
+[2. Menus](01-menus.md) → **3. Layouts** → [4. Interaction](03-interaction.md) →
+[5. Settings](04-settings.md) → [6. Performance](05-performance.md) →
+[7. Testing](06-testing.md)
 
 > [!NOTE]
 > **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status.
 
 ## Contents
@@ -43,7 +44,7 @@ undo and a new tab, then view controls (view mode, compact, editor and preview
 panel) and **Mount Points**. After an expanding space come folder search, the
 filter, the dual and stacked layout toggles and the application menu.
 
-M32.02 asks to:
+M32.03 asks to:
 
 - restore windows to a usable position after monitor, resolution or scale
   changes, and review splitter and panel behaviour after orientation, maximize,
@@ -275,5 +276,5 @@ overflow keyboard accessible and make action target panes clear.
 
 ---
 
-[Refinements index](README.md) · ← Previous: [M32.01 Menus](01-menus.md) ·
-Next: [M32.03 Interaction](03-interaction.md) →
+[Refinements index](README.md) · ← Previous: [M32.02 Menus](01-menus.md) ·
+Next: [M32.04 Interaction](03-interaction.md) →

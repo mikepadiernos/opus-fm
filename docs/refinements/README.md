@@ -8,9 +8,9 @@
 ![Milestone M32](https://img.shields.io/badge/milestone-M32-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
-Editable plans for [M32 Refinements](../ROADMAP.md#m32-refinements): menus,
-layouts, interaction, settings, performance and testing, guided by the
-[interface design](../philosophy/designs.md).
+Editable plans for [M32 Refinements](../ROADMAP.md#m32-refinements): review and
+acceptance, menus, layouts, interaction, settings, performance and testing,
+guided by the [interface design](../philosophy/designs.md).
 
 > [!IMPORTANT]
 > These are proposals for review, not implementation or completion
@@ -32,14 +32,15 @@ Before starting, check issue and board state and follow the
 Each plan follows the same structure: **Problem**, **Proposal**, **Execution
 order** (with issue references) and **Open questions**.
 
-| #   | Plan                                             | Covers                                                                   | Roadmap                                 | Status                                                                      |
-| --- | ------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------- |
-| 1   | [Menus](01-menus.md)                             | Menu and context-menu organization, action state, toolbar discovery      | [M32.01](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 2   | [Layouts](02-layouts.md)                         | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.02](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 3   | [Interaction](03-interaction.md)                 | Accessibility, pane context, states, confirmations, help and motion      | [M32.03](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 4   | [Settings](04-settings.md)                       | Settings navigation, search, validation, defaults and persistence        | [M32.04](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 5   | [Performance and startup](05-performance.md)     | Startup, settings and build-time measurement; Rust evaluation            | [M32.05](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
-| 6   | [Functional and security testing](06-testing.md) | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.06](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| #   | Plan                                                 | Covers                                                                   | Roadmap                                 | Status                                                                      |
+| --- | ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | [Review and acceptance](00-review-and-acceptance.md) | Cross-workflow review, integrations, acceptance results and analyzers    | [M32.01](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 2   | [Menus](01-menus.md)                                 | Menu and context-menu organization, action state, toolbar discovery      | [M32.02](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 3   | [Layouts](02-layouts.md)                             | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.03](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
+| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square) |
 
 ## Cross-cutting plans
 
@@ -67,6 +68,7 @@ flowchart TD
 1. **Establish the baseline:** inventory existing workflows, tests,
    customizations and dependencies; measure startup and settings performance.
    Record the environment and known limitations before changing behaviour. See
+   [review and acceptance](00-review-and-acceptance.md),
    [testing](06-testing.md) and [performance](05-performance.md).
 2. **Agree on interaction and layout rules:** map action ownership, pane
    context, defaults, accessibility and existing customizations. Review these
@@ -80,7 +82,8 @@ flowchart TD
    hotspots. The M21 pilot can inform the decision but is not a reason to block
    unrelated refinements if unavailable.
 5. **Run cross-feature validation:** execute the functional, accessibility,
-   environment and security plan; investigate findings, retest changes and
+   environment and security plan, then validate integrations together and
+   record acceptance results per area; investigate findings, retest changes and
    document remaining issues. Testing cannot prove the absence of defects.
 6. **Close out:** verify each feature, then follow the
    [project workflow](../../CLAUDE.md#project-workflow) and record blockers or

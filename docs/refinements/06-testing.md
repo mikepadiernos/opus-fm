@@ -1,24 +1,25 @@
-# M32.06 Functional and security testing
+# M32.07 Functional and security testing
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 [![Edge cases](https://img.shields.io/badge/edge-cases-3daee9?style=flat-square)](../EDGE.md)
-![M32.06 Functional and security testing](https://img.shields.io/badge/M32.06-Functional%20and%20security%20testing-8957e5?style=flat-square)
+![M32.07 Functional and security testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** exercise every implemented functionality and its security-sensitive
 boundaries, record evidence and gaps, and avoid treating test candidates as
 confirmed defects.
 
-**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
-→ [3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
-[5. Performance](05-performance.md) → **6. Testing**
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
+[2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
+[4. Interaction](03-interaction.md) → [5. Settings](04-settings.md) →
+[6. Performance](05-performance.md) → **7. Testing**
 
 > [!NOTE]
 > **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.
 
 ## Contents
@@ -40,7 +41,7 @@ the documented workflow. The
 [edge-case inventory](../EDGE.md) lists scenarios to test; they are not
 confirmed bugs and may overlap existing tests.
 
-M32.06 asks to:
+M32.07 asks to:
 
 - inventory every implemented feature and map it to reproducible automated or
   documented manual tests, using coverage reports to find gaps;
@@ -129,4 +130,4 @@ of risk, recording evidence for each scenario and skipped environment.
 ---
 
 [Refinements index](README.md) · ← Previous:
-[M32.05 Performance and startup](05-performance.md)
+[M32.06 Performance and startup](05-performance.md)

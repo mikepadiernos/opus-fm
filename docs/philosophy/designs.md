@@ -48,7 +48,7 @@ provide space for supporting panels.
 
 This is a structural illustration, not a fixed arrangement of panels. Implement
 the structure as part of the [layout refinements](../refinements/02-layouts.md)
-([M32.02](../ROADMAP.md#m32-refinements),
+([M32.03](../ROADMAP.md#m32-refinements),
 [#583](https://github.com/mikepadiernos/plasma-opus/issues/583)), while keeping
 layouts and panel placement configurable.
 
@@ -126,7 +126,7 @@ around them directly, including the pane toolbar's location bar and search, and
 between the main toolbar, pane toolbars and hamburger menu. Separators, spacers
 and custom buttons for scripts, commands and presets can be added.
 
-**Target** ([M32.02](../ROADMAP.md#m32-refinements)). Toolbars can be placed in
+**Target** ([M32.03](../ROADMAP.md#m32-refinements)). Toolbars can be placed in
 any of the five regions. Each column can have toolbars at its top or bottom,
 separate from the file panes. File-pane toolbars keep their drag-and-drop
 customization, including widgets such as search and the address bar.

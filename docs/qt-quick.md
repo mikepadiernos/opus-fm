@@ -55,7 +55,7 @@ implemented with Widgets and KDE Frameworks:
 | Startup presentation motion | `QVariantAnimation` in `src/app/startuppresentation.cpp`                                                                                      |
 | Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`                                                                  |
 | Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp`                                                               |
-| M32.03 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](refinements/03-interaction.md) |
+| M32.04 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](refinements/03-interaction.md) |
 
 Window blur comes from KWin, not from the toolkit, so Qt Quick would not
 improve it.
