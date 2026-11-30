@@ -7,6 +7,19 @@ Apply the shared instructions in `~/Library/Projects/CLAUDE.md` or
 `~/Library/.projects/CLAUDE.md` first. These project instructions supplement
 them and take precedence where they conflict.
 
+## Shared cross-project UI/UX + settings summary
+
+Canonical shared contract: `~/Library/.projects/.personal/CLAUDE.md`.
+
+- Keep shell regions, pane behavior, toolbar customization, and keyboard/focus
+  behavior consistent with Plasma Impresario where features overlap.
+- Keep design-system and theme-profile behavior interoperable: Plasma-first
+  defaults, explicit opt-in overrides, strict validation, and safe fallbacks.
+- Keep settings semantics aligned for equivalent options: documented defaults,
+  persistence keys/scopes, apply mode, and migration behavior.
+- Keep integration handoffs explicit and privacy-safe; do not silently read or
+  mutate the companion app's private data or settings.
+
 ## Project documentation
 
 - `docs/development.md`: contributor guide to building, testing and the
@@ -63,6 +76,20 @@ integration behaviour on Plasma.
   `KSharedConfig::openStateConfig()`.
 - Isolate tests from the real home folder, trash and configuration with
   `QTemporaryDir` and `QStandardPaths::setTestModeEnabled(true)`.
+- Keep implementation complexity in check: prefer focused classes and files by
+  feature domain over monolithic windows or dialogs. When a file grows into a
+  multi-domain coordinator, split by responsibility before adding major new
+  behavior.
+- Keep shared parsing and safety logic centralized. For repeated schema/version
+  checks, validation rules or temporary-file lifecycle behavior, prefer shared
+  helpers in `src/core/` over duplicated per-feature implementations.
+- Keep documentation consistent and maintainable: preserve API/token names as
+  implemented, but keep prose terminology and style consistent across docs.
+  Prefer splitting very large operational documents into indexed subdocuments
+  when readability or maintenance suffers.
+- Keep edge-case coverage traceable: for major workflows, maintain a clear link
+  between edge-case scenarios, caveats and automated/manual verification so
+  coverage gaps are explicit and actionable.
 
 ## Roadmap
 
