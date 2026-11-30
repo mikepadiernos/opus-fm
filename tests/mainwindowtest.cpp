@@ -6411,6 +6411,32 @@ private Q_SLOTS:
         QCOMPARE(pane->url().toLocalFile(), m_root.filePath(QStringLiteral("a/sub")));
     }
 
+    void goingUpSelectsTheFolderLeftAfterTheParentIsListed()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        const QUrl sub = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")));
+        pane->setUrl(sub);
+        QTRY_VERIFY(!pane->view()->isLoading());
+
+        pane->goUp();
+        QCOMPARE(pane->url(), m_a);
+        // An earlier listing can finish after the switch, before the parent's items are listed.
+        Q_EMIT pane->view()->loadingChanged(false);
+        QTRY_COMPARE(pane->view()->selectedItems().size(), 1);
+        QCOMPARE(pane->view()->selectedItems().first().url(), sub);
+
+        // Going up again, now from the listing cache, also selects the folder left.
+        pane->view()->clearSelection();
+        pane->setUrl(sub);
+        QTRY_VERIFY(!pane->view()->isLoading());
+        pane->goUp();
+        QTRY_COMPARE(pane->view()->selectedItems().size(), 1);
+        QCOMPARE(pane->view()->selectedItems().first().url(), sub);
+    }
+
     void displayStyleIsIndependentPerPane()
     {
         MainWindow window;

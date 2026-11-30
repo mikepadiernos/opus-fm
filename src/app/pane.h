@@ -385,6 +385,7 @@ private:
     void finishReveal();
     /// Opens @p folder and selects @p item once it is listed.
     void showFolderItem(const QUrl &folder, const QUrl &item);
+    void selectShownItem();
     void syncTabBar();
     void updateBreadcrumbs(const QUrl &url);
     void updateGateBar(const QUrl &url);
@@ -469,6 +470,8 @@ private:
     QUrl m_revealFolder;
     QList<QUrl> m_revealItems;
     int m_revealTab = -1;
+    QUrl m_shownItemFolder;
+    QUrl m_shownItem;
     quint64 m_viewStateGeneration = 0;
     bool m_historyExpansionStarted = false;
     bool m_historyExpansionPending = false;

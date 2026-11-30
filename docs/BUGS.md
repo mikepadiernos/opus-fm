@@ -15,8 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 22 of 25 tracked bugs are merged into `main`, and #802 is completed. Two
-> test-reliability reports are open: #800 in Backlog and #797 in Development.
+> 23 of 25 tracked bugs are merged into `main`, and #800 is completed. One
+> test-reliability report is open: #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-11-30.
 
@@ -35,8 +35,8 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
-| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Completed][completed]     |
-| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![No][no]   | ![Backlog][backlog]         |
+| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
+| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Completed][completed]     |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
 | [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
 | [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
@@ -94,30 +94,6 @@ have more detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Vim go-to-parent selection under load
-
-- **Issue:** [#800][issue-800] ![Backlog][backlog]
-- **Severity:** Low (tests, possibly slow folders)
-- **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
-  or selected item after `h` opens the parent folder, when the suite runs
-  under load.
-- **Evidence:** Observed in the headless dev container with `ctest -j4` while
-  verifying [#798][issue-798], after its per-test homes ruled out shared
-  configuration. `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` found no
-  selection in 1 of 3 full runs and 1 of 12 group repeats.
-  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`
-  found no current item in 1 of 3 full runs. Both pass when run alone.
-- **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:12 -R
-'combinedpanel|mainwindow|settings|integrationsettings|yazimodeui|vimnavigation'`.
-- **Expected behaviour:** After `h`, the parent folder opens with the folder
-  just left current and selected, regardless of machine load.
-- **Actual behaviour:** The parent folder opens, but the folder just left is
-  neither current nor selected.
-- **Resolution:** Not fixed. Unconfirmed lead: `Pane::showFolderItem` selects
-  the item once, on the first `FolderView::loadingChanged(false)` after the
-  URL changes, so a later relist or model update could drop the selection.
-
 ### Combined panel tree test timeout
 
 - **Issue:** [#797][issue-797] ![Development][development]
@@ -148,6 +124,32 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Canceled library refresh marks missing
+
+- **Issue:** [#803][issue-803] ![Merged][merged]
+- **Severity:** Low (rare timing when clicking Cancel; seen in tests)
+- **Summary:** Cancelling a tag library refresh just as its scan finished
+  could still mark entries missing. `tagginguitest` showed it under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
+  full runs, and again in a full `ctest -j6` run while starting M32.01. The
+  test passes when run alone.
+- **Steps to reproduce:** In the dev container, repeat
+  `ctest --test-dir build-container -j4 --output-on-failure`.
+- **Expected behaviour:** A cancelled refresh marks nothing missing.
+- **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
+  thread. If Cancel arrived after the worker finished but before `finish()`
+  ran on the GUI thread, `finish()` applied the complete scan and marked the
+  deleted file missing.
+- **Resolution:** `finish()` now treats the result as cancelled whenever
+  cancellation was requested before it applies the scan, so it records the
+  items found and marks nothing missing. The new
+  `tagginguitest::lateCancelStillMarksNothingMissing` waits for the scan
+  without running the event loop, then cancels; it failed before the fix and
+  passes after it. Found and fixed as part of the
+  [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
+  with repeated `tagginguitest` runs and a full `ctest -j6` run.
 
 ### Nextcloud assets dialog stale favourites
 
@@ -181,31 +183,39 @@ In the same order as the [tracking table](#current-tracked-issues).
   with 3 runs of the test binary and 6 repeats of the Nextcloud, settings,
   main window and tagging group under `ctest -j6`.
 
-### Canceled library refresh marks missing
+### Vim go-to-parent selection under load
 
-- **Issue:** [#803][issue-803] ![Merged][merged]
-- **Severity:** Low (rare timing when clicking Cancel; seen in tests)
-- **Summary:** Cancelling a tag library refresh just as its scan finished
-  could still mark entries missing. `tagginguitest` showed it under load.
+- **Issue:** [#800][issue-800] ![Completed][completed]
+- **Severity:** Low (tests, possibly slow folders)
+- **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
+  or selected item after `h` opens the parent folder, when the suite runs
+  under load.
 - **Evidence:** Observed in the headless dev container with `ctest -j4` while
-  verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
-  full runs, and again in a full `ctest -j6` run while starting M32.01. The
-  test passes when run alone.
-- **Steps to reproduce:** In the dev container, repeat
-  `ctest --test-dir build-container -j4 --output-on-failure`.
-- **Expected behaviour:** A cancelled refresh marks nothing missing.
-- **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
-  thread. If Cancel arrived after the worker finished but before `finish()`
-  ran on the GUI thread, `finish()` applied the complete scan and marked the
-  deleted file missing.
-- **Resolution:** `finish()` now treats the result as cancelled whenever
-  cancellation was requested before it applies the scan, so it records the
-  items found and marks nothing missing. The new
-  `tagginguitest::lateCancelStillMarksNothingMissing` waits for the scan
-  without running the event loop, then cancels; it failed before the fix and
-  passes after it. Found and fixed as part of the
+  verifying [#798][issue-798], after its per-test homes ruled out shared
+  configuration. `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` found no
+  selection in 1 of 3 full runs and 1 of 12 group repeats.
+  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`
+  found no current item in 1 of 3 full runs. Both pass when run alone.
+- **Steps to reproduce:** In the dev container, run
+  `ctest --test-dir build-container -j4 --repeat until-fail:12 -R
+'combinedpanel|mainwindow|settings|integrationsettings|yazimodeui|vimnavigation'`.
+- **Expected behaviour:** After `h`, the parent folder opens with the folder
+  just left current and selected, regardless of machine load.
+- **Actual behaviour:** The parent folder opens, but the folder just left is
+  neither current nor selected.
+- **Resolution:** `Pane::showFolderItem` selected the folder just left on
+  the first `FolderView::loadingChanged(false)` after the switch. That signal
+  also fires when an earlier listing completes, is cancelled or fails, so
+  under load the selection could run before the parent's items were listed.
+  It now waits for the parent's own listing, through
+  `FolderView::listingReady`, or selects at once if the parent is already
+  listed, and drops the request if the listing fails. The new
+  `mainwindowtest::goingUpSelectsTheFolderLeftAfterTheParentIsListed` emits
+  an early `loadingChanged(false)` after going up; it failed before the fix
+  and passes after it. Found and fixed as part of the
   [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
-  with repeated `tagginguitest` runs and a full `ctest -j6` run.
+  with 6 repeats of the Yazi mode, Vim navigation, combined panel, main
+  window, settings and archive browsing tests under `ctest -j6`.
 
 ### Shared kiorc test race
 
