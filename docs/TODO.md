@@ -5,9 +5,11 @@
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
-These handoffs describe blocked or unfinished work and where to resume it. Each
-entry records the blocker, the affected milestone and issues, the confirmed
-state and the steps to resume.
+These handoffs record work that couldn't be finished or verified in the
+headless development container, and how to resume it. Every issue listed here
+is already **Merged** into `main`. What remains is verification on a Plasma 6
+session with the real services each feature talks to, such as KWin, KDE
+Wallet, KGlobalAccel or a Nextcloud server.
 
 > [!IMPORTANT]
 > The project board is authoritative. Confirm the current issue and project
@@ -18,89 +20,129 @@ state and the steps to resume.
 
 Board statuses were last confirmed on 2026-11-27.
 
-| Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                                                                                                                                    |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| [System file chooser on Plasma](#system-file-chooser-on-plasma-286)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#286]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Mount manager on Plasma](#mount-manager-on-plasma-703)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#703]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [KWin script on Plasma](#kwin-script-on-plasma-707-708)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#707], [#708] | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| [Administrator mode on Plasma](#administrator-mode-on-plasma-288)                             | [M27](ROADMAP.md#m27-integrations)                                             | [#288]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Plasma Vault on Plasma](#plasma-vault-on-plasma-654)                                         | [M27](ROADMAP.md#m27-integrations)                                             | [#654]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [File encryption on Plasma](#file-encryption-on-plasma-655)                                   | [M27](ROADMAP.md#m27-integrations)                                             | [#655]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Send by Email on Plasma](#send-by-email-on-plasma-656)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#656]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Mail attachments on Plasma](#mail-attachments-on-plasma-657)                                 | [M27](ROADMAP.md#m27-integrations)                                             | [#657]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Mail file preview on Plasma](#mail-file-preview-on-plasma-658)                               | [M27](ROADMAP.md#m27-integrations)                                             | [#658]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Shared Activity context on Plasma](#shared-activity-context-on-plasma-659)                   | [M27](ROADMAP.md#m27-integrations)                                             | [#659]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Default file manager on Plasma](#default-file-manager-on-plasma-293)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#293]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [File chooser settings on Plasma](#file-chooser-settings-on-plasma-292)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#292]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Chooser start folder on Plasma](#chooser-start-folder-on-plasma-750)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#750]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Operation notifications on Plasma](#operation-notifications-on-plasma-392)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#392]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Start hidden in tray on Plasma](#start-hidden-in-tray-on-plasma-290)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#290]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Global shortcut on Plasma](#global-shortcut-on-plasma-291)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#291]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Activity associations on Plasma](#activity-associations-on-plasma-391)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#391]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [KDE Connect settings on Plasma](#kde-connect-settings-on-plasma-393)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#393]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [KRunner settings on Plasma](#krunner-settings-on-plasma-394)                                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#394]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Online account settings on Plasma](#online-account-settings-on-plasma-371)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#371]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [KWin script settings on Plasma](#kwin-script-settings-on-plasma-709)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#709]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Drop-down settings on Plasma](#drop-down-settings-on-plasma-710)                             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#710]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Baloo search settings on Plasma](#baloo-search-settings-on-plasma-443)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#443]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Office settings on Plasma](#office-settings-on-plasma-676)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#676]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Mail client settings on Plasma](#mail-client-settings-on-plasma-666)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#666]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Remote connection settings on Plasma](#remote-connection-settings-on-plasma-297)             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#297]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [rclone settings on Plasma](#rclone-settings-on-plasma-663)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#663]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Remote drive settings on Plasma](#remote-drive-settings-on-plasma-704)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#704]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Cloud sync settings on Plasma](#cloud-sync-settings-on-plasma-720)                           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#720]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [rsync settings on Plasma](#rsync-settings-on-plasma-366)                                     | [M28](ROADMAP.md#m28-integration-settings)                                     | [#366]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Transfer and cache settings on Plasma](#transfer-and-cache-settings-on-plasma-721)           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#721]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [LAN sharing settings on Plasma](#lan-sharing-settings-on-plasma-664)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#664]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Plasma Vault settings on Plasma](#plasma-vault-settings-on-plasma-669)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#669]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [File encryption settings on Plasma](#file-encryption-settings-on-plasma-670)                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#670]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud accounts on a real server](#nextcloud-accounts-on-a-real-server-588)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#588]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud browsing on a real server](#nextcloud-browsing-on-a-real-server-365)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#365]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud previews on a real server](#nextcloud-previews-on-a-real-server-589)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#589]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud asset search on a real server](#nextcloud-asset-search-on-a-real-server-590)       | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#590]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud Photos on a real server](#nextcloud-photos-on-a-real-server-671)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#671]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud shares on a real server](#nextcloud-shares-on-a-real-server-591)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#591]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud desktop client on Plasma](#nextcloud-desktop-client-on-plasma-592)                 | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#592]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud settings on Plasma](#nextcloud-settings-on-plasma-368)                             | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#368]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Nextcloud Photos settings on a real server](#nextcloud-photos-settings-on-a-real-server-672) | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#672]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Keyboard shortcuts on Plasma](#keyboard-shortcuts-on-plasma-230)                             | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#230]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Shortcut contexts on Plasma](#shortcut-contexts-on-plasma-233)                               | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#233]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Shortcut storage on Plasma](#shortcut-storage-on-plasma-238)                                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#238]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Alternate and command shortcuts on Plasma](#alternate-and-command-shortcuts-on-plasma-231)   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#231]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Keyboard map on Plasma](#keyboard-map-on-plasma-232)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#232]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Navigation shortcuts on Plasma](#navigation-shortcuts-on-plasma-236)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#236]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Keymap files on Plasma](#keymap-files-on-plasma-237)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#237]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Command palette on Plasma](#command-palette-on-plasma-761)                                   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#761]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Vim-style navigation on Plasma](#vim-style-navigation-on-plasma-228)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#228]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Vim-style mode indicator on Plasma](#vim-style-mode-indicator-on-plasma-229)                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#229]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
-| [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]         | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)                                                                         |
+Read [How to use these handoffs](#how-to-use-these-handoffs) first. The
+handoffs are grouped by milestone:
 
-## mpv integration (#563)
+| Group                                                              | Handoffs | What resuming needs                                                                                                                | Caveats                                                   |
+| ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video | [Desktop integration](CAVEATS.md#desktop-integration)     |
+| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                       | [Integration settings](CAVEATS.md#integration-settings)   |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                             | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                      | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                       | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 
-- **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#563]
+Every handoff, in the order it appears:
+
+| Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
+| [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
+| [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
+| [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
+| [System file chooser on Plasma](#system-file-chooser-on-plasma-286)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#286]         | ![Merged][merged]                   |
+| [Mount manager on Plasma](#mount-manager-on-plasma-703)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#703]         | ![Merged][merged]                   |
+| [KWin script on Plasma](#kwin-script-on-plasma-707-708)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#707], [#708] | ![Merged][merged] ![Merged][merged] |
+| [Administrator mode on Plasma](#administrator-mode-on-plasma-288)                             | [M27](ROADMAP.md#m27-integrations)                                             | [#288]         | ![Merged][merged]                   |
+| [Plasma Vault on Plasma](#plasma-vault-on-plasma-654)                                         | [M27](ROADMAP.md#m27-integrations)                                             | [#654]         | ![Merged][merged]                   |
+| [File encryption on Plasma](#file-encryption-on-plasma-655)                                   | [M27](ROADMAP.md#m27-integrations)                                             | [#655]         | ![Merged][merged]                   |
+| [Send by Email on Plasma](#send-by-email-on-plasma-656)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#656]         | ![Merged][merged]                   |
+| [Mail attachments on Plasma](#mail-attachments-on-plasma-657)                                 | [M27](ROADMAP.md#m27-integrations)                                             | [#657]         | ![Merged][merged]                   |
+| [Mail file preview on Plasma](#mail-file-preview-on-plasma-658)                               | [M27](ROADMAP.md#m27-integrations)                                             | [#658]         | ![Merged][merged]                   |
+| [Shared Activity context on Plasma](#shared-activity-context-on-plasma-659)                   | [M27](ROADMAP.md#m27-integrations)                                             | [#659]         | ![Merged][merged]                   |
+| [Default file manager on Plasma](#default-file-manager-on-plasma-293)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#293]         | ![Merged][merged]                   |
+| [File chooser settings on Plasma](#file-chooser-settings-on-plasma-292)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#292]         | ![Merged][merged]                   |
+| [Chooser start folder on Plasma](#chooser-start-folder-on-plasma-750)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#750]         | ![Merged][merged]                   |
+| [Operation notifications on Plasma](#operation-notifications-on-plasma-392)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#392]         | ![Merged][merged]                   |
+| [Start hidden in tray on Plasma](#start-hidden-in-tray-on-plasma-290)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#290]         | ![Merged][merged]                   |
+| [Global shortcut on Plasma](#global-shortcut-on-plasma-291)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#291]         | ![Merged][merged]                   |
+| [Activity associations on Plasma](#activity-associations-on-plasma-391)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#391]         | ![Merged][merged]                   |
+| [KDE Connect settings on Plasma](#kde-connect-settings-on-plasma-393)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#393]         | ![Merged][merged]                   |
+| [KRunner settings on Plasma](#krunner-settings-on-plasma-394)                                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#394]         | ![Merged][merged]                   |
+| [Online account settings on Plasma](#online-account-settings-on-plasma-371)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#371]         | ![Merged][merged]                   |
+| [KWin script settings on Plasma](#kwin-script-settings-on-plasma-709)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#709]         | ![Merged][merged]                   |
+| [Drop-down settings on Plasma](#drop-down-settings-on-plasma-710)                             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#710]         | ![Merged][merged]                   |
+| [Baloo search settings on Plasma](#baloo-search-settings-on-plasma-443)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#443]         | ![Merged][merged]                   |
+| [Office settings on Plasma](#office-settings-on-plasma-676)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#676]         | ![Merged][merged]                   |
+| [Mail client settings on Plasma](#mail-client-settings-on-plasma-666)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#666]         | ![Merged][merged]                   |
+| [Remote connection settings on Plasma](#remote-connection-settings-on-plasma-297)             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#297]         | ![Merged][merged]                   |
+| [rclone settings on Plasma](#rclone-settings-on-plasma-663)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#663]         | ![Merged][merged]                   |
+| [Remote drive settings on Plasma](#remote-drive-settings-on-plasma-704)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#704]         | ![Merged][merged]                   |
+| [Cloud sync settings on Plasma](#cloud-sync-settings-on-plasma-720)                           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#720]         | ![Merged][merged]                   |
+| [rsync settings on Plasma](#rsync-settings-on-plasma-366)                                     | [M28](ROADMAP.md#m28-integration-settings)                                     | [#366]         | ![Merged][merged]                   |
+| [Transfer and cache settings on Plasma](#transfer-and-cache-settings-on-plasma-721)           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#721]         | ![Merged][merged]                   |
+| [LAN sharing settings on Plasma](#lan-sharing-settings-on-plasma-664)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#664]         | ![Merged][merged]                   |
+| [Plasma Vault settings on Plasma](#plasma-vault-settings-on-plasma-669)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#669]         | ![Merged][merged]                   |
+| [File encryption settings on Plasma](#file-encryption-settings-on-plasma-670)                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#670]         | ![Merged][merged]                   |
+| [Nextcloud accounts on a real server](#nextcloud-accounts-on-a-real-server-588)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#588]         | ![Merged][merged]                   |
+| [Nextcloud browsing on a real server](#nextcloud-browsing-on-a-real-server-365)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#365]         | ![Merged][merged]                   |
+| [Nextcloud previews on a real server](#nextcloud-previews-on-a-real-server-589)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#589]         | ![Merged][merged]                   |
+| [Nextcloud asset search on a real server](#nextcloud-asset-search-on-a-real-server-590)       | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#590]         | ![Merged][merged]                   |
+| [Nextcloud Photos on a real server](#nextcloud-photos-on-a-real-server-671)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#671]         | ![Merged][merged]                   |
+| [Nextcloud shares on a real server](#nextcloud-shares-on-a-real-server-591)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#591]         | ![Merged][merged]                   |
+| [Nextcloud desktop client on Plasma](#nextcloud-desktop-client-on-plasma-592)                 | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#592]         | ![Merged][merged]                   |
+| [Nextcloud settings on Plasma](#nextcloud-settings-on-plasma-368)                             | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#368]         | ![Merged][merged]                   |
+| [Nextcloud Photos settings on a real server](#nextcloud-photos-settings-on-a-real-server-672) | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#672]         | ![Merged][merged]                   |
+| [Keyboard shortcuts on Plasma](#keyboard-shortcuts-on-plasma-230)                             | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#230]         | ![Merged][merged]                   |
+| [Shortcut contexts on Plasma](#shortcut-contexts-on-plasma-233)                               | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#233]         | ![Merged][merged]                   |
+| [Shortcut storage on Plasma](#shortcut-storage-on-plasma-238)                                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#238]         | ![Merged][merged]                   |
+| [Alternate and command shortcuts on Plasma](#alternate-and-command-shortcuts-on-plasma-231)   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#231]         | ![Merged][merged]                   |
+| [Keyboard map on Plasma](#keyboard-map-on-plasma-232)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#232]         | ![Merged][merged]                   |
+| [Navigation shortcuts on Plasma](#navigation-shortcuts-on-plasma-236)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#236]         | ![Merged][merged]                   |
+| [Keymap files on Plasma](#keymap-files-on-plasma-237)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#237]         | ![Merged][merged]                   |
+| [Command palette on Plasma](#command-palette-on-plasma-761)                                   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#761]         | ![Merged][merged]                   |
+| [Vim-style navigation on Plasma](#vim-style-navigation-on-plasma-228)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#228]         | ![Merged][merged]                   |
+| [Vim-style mode indicator on Plasma](#vim-style-mode-indicator-on-plasma-229)                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#229]         | ![Merged][merged]                   |
+| [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]         | ![Merged][merged]                   |
+| [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]         | ![Merged][merged]                   |
+| [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]         | ![Merged][merged]                   |
+
+## How to use these handoffs
+
+Every entry uses the same template, with these fields in this order. Entries
+with more than one issue label the first field **Milestone and issues**.
+
+| Field                   | What it records                                                       |
+| ----------------------- | --------------------------------------------------------------------- |
+| **Milestone and issue** | The roadmap milestone, the issues and their board status              |
+| **Blocker**             | What the development container lacks, and so what is still unverified |
+| **Confirmed state**     | What `main` implements and which tests pass in the container          |
+| **Caveat**              | Where `CAVEATS.md` records the limitation                             |
+| **Steps to resume**     | The checks to run on Plasma, in order                                 |
+
+> [!TIP]
+> **Closing an entry.** When the steps pass, record any differences in the
+> caveat the entry links to. Then remove the entry, its row in Contents and
+> every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md`
+> and `philosophy/designs.md`.
+
+## M27: Integrations
+
+These features are merged and pass their tests in the container. Their
+verification on Plasma doesn't block them; the limitations are recorded under
+[Desktop integration](CAVEATS.md#desktop-integration). The first three
+entries' implementation blockers are resolved, and only verification remains.
+
+### mpv integration (#563)
+
+- **Milestone and issues:** [M27](ROADMAP.md#m27-integrations), [#563]
   (Merged); its M28 setting is [#578] (Merged).
-- **Resolved blocker:** Fedora 44 packages `mpv-devel`, and embedded playback
-  uses libmpv's OpenGL render API in a `QOpenGLWidget` rather than KDE's
-  MpvQt, so there is no Qt Quick and no process-wide numeric locale change
-  unless libmpv refuses to start without it. Initialization failures return
-  errors instead of terminating, and builds without libmpv or Qt OpenGL
-  Widgets keep Qt Multimedia only.
-- **Confirmed state:** `main` includes `src/core/mediabackend.cpp`
-  and `src/core/mpvplayer.cpp` for backend choice and libmpv playback,
+- **Blocker:** The development container has no OpenGL and no Plasma session,
+  so video through mpv is untested there. The original blocker is resolved:
+  Fedora 44 packages `mpv-devel`, and embedded playback uses libmpv's OpenGL
+  render API in a `QOpenGLWidget` rather than KDE's MpvQt, so there is no Qt
+  Quick and no process-wide numeric locale change unless libmpv refuses to
+  start without it. Initialization failures return errors instead of
+  terminating, and builds without libmpv or Qt OpenGL Widgets keep Qt
+  Multimedia only.
+- **Confirmed state:** `main` includes `src/core/mediabackend.cpp` and
+  `src/core/mpvplayer.cpp` for backend choice and libmpv playback,
   `src/app/mpvvideowidget.cpp` for drawing video, the backend button in the
-  preview and gallery playback controls, and **Audio and video playback**,
-  now under **Preferences › Applications › Media**, which says what plays
-  audio and video ([#578]). When mpv can't start or draw, Qt Multimedia
-  plays the file with a notice. `mediabackendtest`,
-  `mpvplayertest` and `mediaviewtest` cover backend choice, audio playback,
-  seeking, end of file, errors and fallback. The development container has
-  no OpenGL, so video through mpv is untested there. See
-  [Embedded mpv playback](CAVEATS.md#desktop-integration).
+  preview and gallery playback controls, and **Audio and video playback**
+  under **Preferences › Applications › Media**, which says what plays audio
+  and video ([#578]). When mpv can't start or draw, Qt Multimedia plays the
+  file with a notice. `mediabackendtest`, `mpvplayertest` and
+  `mediaviewtest` cover backend choice, audio playback, seeking, end of file,
+  errors and fallback.
+- **Caveat:** [Embedded mpv playback](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -119,12 +161,14 @@ Board statuses were last confirmed on 2026-11-27.
    the tab says mpv plays audio and video where mpv draws video, and names
    the Qt Multimedia fallback where it can't.
 
-## Markdown editor and backlinks (#564)
+### Markdown editor and backlinks (#564)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#564]
   (Merged).
-- **Resolved blocker:** The source stays untouched in KTextEditor, so no
-  source-preserving rewriter is needed. The preview keeps Qt's md4c-based
+- **Blocker:** The steps need a Plasma session and a real Obsidian vault,
+  which the development container lacks. The original blocker is resolved:
+  the source stays untouched in KTextEditor, so no source-preserving rewriter
+  is needed. The preview keeps Qt's md4c-based
   Markdown renderer with its **CommonMark** and **GitHub Markdown** dialects,
   and wiki links come from a code-aware scanner in `src/core/wikilinks.cpp`
   that skips code blocks, code spans, HTML comments and escapes.
@@ -136,7 +180,8 @@ Board statuses were last confirmed on 2026-11-27.
   `editorpaneltest` cover duplicate names, headings, aliases, embeds, code
   and escaped markup, invalid UTF-8, symbolic links, vault boundaries,
   rescans and draft-preserving navigation. Raw HTML, footnotes and math stay
-  unrendered; see [Markdown vault links](CAVEATS.md#desktop-integration).
+  unrendered.
+- **Caveat:** [Markdown vault links](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -147,35 +192,38 @@ Board statuses were last confirmed on 2026-11-27.
 3. Open an attachment link and confirm it opens in its registered
    application.
 
-## Workspace vault editing (#565)
+### Workspace vault editing (#565)
 
 - **Milestone and issues:** [M27](ROADMAP.md#m27-integrations), [#565]
   (Merged); its settings belong to
   [M28](ROADMAP.md#m28-integration-settings), [#566] (Merged).
-- **Resolved blocker:** The built-in Markdown and backlinks feature, [#564],
-  is Completed, and workspace profiles and location assignments ([#200] and
-  [#201]) are merged.
-- **Confirmed state:** `main` stores an optional editor
-  vault per workspace in `src/core/workspacecatalog.cpp`, chosen with **Use
-  as Editor Vault** in **Workspaces** from the workspace's assigned local
-  locations. While that workspace is active, every editor uses its vault and
-  the editor's own vault returns afterwards. The editor's vault panel adds
-  **Links** and **Tags** tabs beside **Backlinks**, with tags indexed by
-  `src/core/wikilinks.cpp` and `src/core/notevault.cpp`.
-  `workspacecatalogtest`, `wikilinkstest`, `notevaulttest`,
-  `editorpaneltest`, `workspacedialogtest` and `mainwindowtest` cover vault
-  validation, duplication, unassignment and removal, inline and front matter
-  tags, nested tags, and switching between the workspace and own vaults. See
-  [Workspace vaults and tags](CAVEATS.md#desktop-integration).
-- **M28 state:** `feature/M28-integration-settings` adds the **Workspace
-  Vault** group under **Preferences › Applications › Editor**
-  (`src/app/workspacevaultsettings.cpp`). It stores each workspace's vault
-  switch and own Markdown options in the workspace catalog, which is now
-  version 9, reports a vault location that can't be found in the group and
-  the editor, and counts the vault's notes. `workspacecatalogtest`,
-  `editorpaneltest`, `workspacedialogtest`, `mainwindowtest` and
-  `integrationsettingstest` cover persistence, turning the vault off, its own
-  options and a removed location. See
+- **Blocker:** The steps need a Plasma session, a real Obsidian vault and a
+  removable drive, which the development container lacks. The original
+  blocker is resolved: the built-in Markdown and backlinks feature, [#564],
+  and workspace profiles and location assignments ([#200] and [#201]) are
+  merged.
+- **Confirmed state:**
+  - [#565]: `main` stores an optional editor vault per workspace
+    in `src/core/workspacecatalog.cpp`, chosen with **Use as Editor Vault**
+    in **Workspaces** from the workspace's assigned local locations. While
+    that workspace is active, every editor uses its vault and the editor's
+    own vault returns afterwards. The editor's vault panel adds **Links** and
+    **Tags** tabs beside **Backlinks**, with tags indexed by
+    `src/core/wikilinks.cpp` and `src/core/notevault.cpp`.
+    `workspacecatalogtest`, `wikilinkstest`, `notevaulttest`,
+    `editorpaneltest`, `workspacedialogtest` and `mainwindowtest` cover vault
+    validation, duplication, unassignment and removal, inline and front
+    matter tags, nested tags, and switching between the workspace and own
+    vaults.
+  - [#566]: `main` adds the **Workspace Vault** group under **Preferences ›
+    Applications › Editor** (`src/app/workspacevaultsettings.cpp`). It stores
+    each workspace's vault switch and own Markdown options in the workspace
+    catalog, now version 9, reports a vault location that can't be found in
+    the group and the editor, and counts the vault's notes.
+    `workspacecatalogtest`, `editorpaneltest`, `workspacedialogtest`,
+    `mainwindowtest` and `integrationsettingstest` cover persistence, turning
+    the vault off, its own options and a removed location.
+- **Caveat:** [Workspace vaults and tags](CAVEATS.md#desktop-integration) and
   [Workspace vault settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
@@ -194,7 +242,7 @@ Board statuses were last confirmed on 2026-11-27.
    open notes and drafts, and read the vault again after the drive is
    mounted and **Vault › Rescan Vault** is chosen.
 
-## System file chooser on Plasma (#286)
+### System file chooser on Plasma (#286)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#286]
   (Merged).
@@ -204,8 +252,8 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** The chooser, its D-Bus backend and the
   `--install-portal` and `--uninstall-portal` setup are implemented and pass
   their tests in the container, including a request answered over a private
-  session bus. This verification does not block the feature; it is recorded
-  as a caveat under [Desktop integration](CAVEATS.md#desktop-integration).
+  session bus.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -213,16 +261,15 @@ Board statuses were last confirmed on 2026-11-27.
    with `./install.sh --file-chooser`.
 2. Open and save files from a Flatpak application, a GTK application with
    `GTK_USE_PORTAL=1` and a browser set to use the portal file chooser.
-   Check filters, choices,
-   multiple selection, folder selection, overwrite confirmation and that the
-   dialog stays over the requesting window on Wayland and X11.
+   Check filters, choices, multiple selection, folder selection, overwrite
+   confirmation and that the dialog stays over the requesting window on
+   Wayland and X11.
 3. Run `./install.sh --uninstall` and confirm the previous chooser returns
    and `~/.config/xdg-desktop-portal/kde-portals.conf` matches its backup.
 4. On an older xdg-desktop-portal, confirm KDE's chooser is used as the
-   fallback. Record any differences in [CAVEATS](CAVEATS.md), then remove
-   this entry and its roadmap link.
+   fallback.
 
-## Mount manager on Plasma (#703)
+### Mount manager on Plasma (#703)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#703]
   (Merged).
@@ -232,9 +279,8 @@ Board statuses were last confirmed on 2026-11-27.
   be tried there.
 - **Confirmed state:** The mount-table parsing, the **Mount Manager** dialog
   and the **Mount Points** menu are implemented and pass their tests in the
-  container against a fake backend. This verification does not block the
-  feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  container against a fake backend.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -243,23 +289,21 @@ Board statuses were last confirmed on 2026-11-27.
 2. Mount, unmount and eject each one, cancel and deny an authorization
    prompt, and unmount a drive with a file open in another application.
    Check that each result is reported and that the list updates.
-3. Check **Go › Mount Points** on the toolbar opens or mounts each entry.
-   Record any differences in [CAVEATS](CAVEATS.md), then remove this entry
-   and its roadmap link.
+3. Check that **Go › Mount Points** on the toolbar opens or mounts each
+   entry.
 
-## KWin script on Plasma (#707, #708)
+### KWin script on Plasma (#707, #708)
 
 - **Milestone and issues:** [M27](ROADMAP.md#m27-integrations), [#707]
   (Merged) and [#708] (Merged).
 - **Blocker:** The development container has no KWin, no KPackage script
   structure registered with a compositor and no KGlobalAccel daemon, so the
   script cannot be installed, loaded or driven by real windows there.
-- **Confirmed state:** The script package, the **KDE Plasma › KWin** tab of
-  Preferences, the workspace placements and the drop-down window are implemented
-  and pass their tests in the container, against a fake backend and a simulated
-  KWin JavaScript API. This verification does not block the features; it is
-  recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+- **Confirmed state:** The script package, the **Preferences › KDE Plasma ›
+  KWin** tab, the workspace placements and the drop-down window are
+  implemented and pass their tests in the container, against a fake backend
+  and a simulated KWin JavaScript API.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -274,10 +318,9 @@ Board statuses were last confirmed on 2026-11-27.
 4. Enable the drop-down window, assign a global shortcut, and slide it in and
    out from each screen edge at several widths and heights, on multiple
    screens and with the window focused and unfocused.
-5. Remove the script and confirm it is unloaded. Record any differences in
-   [CAVEATS](CAVEATS.md), then remove this entry and its roadmap links.
+5. Remove the script and confirm it is unloaded.
 
-## Administrator mode on Plasma (#288)
+### Administrator mode on Plasma (#288)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#288]
   (Merged).
@@ -287,15 +330,18 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** **File › Act as Administrator**, the warning, the
   warning bar, the missing-worker report and session saving are implemented
   and pass their tests in the container. The test that cancels the warning
-  is skipped there because it needs `kio-admin`. This verification does not
-  block the feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  is skipped there because it needs `kio-admin`.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
-1. On a Plasma 6 session with `kio-admin` installed, run
-   `QT_QPA_PLATFORM=offscreen ctest --test-dir build -R adminmodeuitest
---output-on-failure` and confirm the cancel test runs and passes.
+1. On a Plasma 6 session with `kio-admin` installed, run the following and
+   confirm the cancel test runs and passes:
+
+   ```sh
+   QT_QPA_PLATFORM=offscreen ctest --test-dir build -R adminmodeuitest --output-on-failure
+   ```
+
 2. Open `/etc` in Plasma Opus, choose **File › Act as Administrator**,
    accept the warning and authenticate. Check that the warning bar appears
    and the action is checked.
@@ -304,10 +350,8 @@ Board statuses were last confirmed on 2026-11-27.
    window and check each failure is reported.
 4. Press **Stop Acting as Administrator**, then quit and restart Plasma Opus
    and save and apply a workspace, confirming no tab reopens as `admin:`.
-   Record any differences in [CAVEATS](CAVEATS.md), then remove this entry
-   and its roadmap link.
 
-## Plasma Vault on Plasma (#654)
+### Plasma Vault on Plasma (#654)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#654]
   (Merged).
@@ -317,9 +361,8 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** **Go › Plasma Vaults**, the D-Bus client, the
   check for processes using a vault and showing an opened vault are
   implemented and pass their tests in the container, against a fake
-  `org.kde.plasmavault` service on a private session bus. This verification
-  does not block the feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  `org.kde.plasmavault` service on a private session bus.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -333,10 +376,9 @@ Board statuses were last confirmed on 2026-11-27.
    terminal, choose **Close Vault** and check the warning lists the program.
    Close anyway and check Plasma Vault's refusal appears in the status bar.
 4. Stop kded6 with `kquitapp6 kded6` and check the menu reports Plasma Vault
-   as unavailable. Record any differences in [CAVEATS](CAVEATS.md), then
-   remove this entry and its roadmap link.
+   as unavailable.
 
-## File encryption on Plasma (#655)
+### File encryption on Plasma (#655)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#655]
   (Merged).
@@ -347,9 +389,8 @@ Board statuses were last confirmed on 2026-11-27.
   information panel row are implemented and pass their tests in the
   container. Encrypting, decrypting, signing and verifying run against real
   GnuPG with a key that has no password; AES Crypt and Kleopatra run
-  against fake programs that record their arguments. This verification does
-  not block the feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  against fake programs that record their arguments.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -367,10 +408,9 @@ Board statuses were last confirmed on 2026-11-27.
 4. Install `aescrypt`, encrypt a file with **Encrypt with AES Crypt…**,
    decrypt it once with a wrong password and once with the right one, and
    check the results and that no key file remains under
-   `$XDG_RUNTIME_DIR`. Record any differences in [CAVEATS](CAVEATS.md),
-   then remove this entry and its roadmap link.
+   `$XDG_RUNTIME_DIR`.
 
-## Send by Email on Plasma (#656)
+### Send by Email on Plasma (#656)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#656]
   (Merged).
@@ -382,9 +422,8 @@ Board statuses were last confirmed on 2026-11-27.
   handler records the `mailto:` URL it receives, remote files are copied
   from a `tar:` archive through KIO, and a fake handler with Plasma
   Impresario's desktop ID checks the warning. The portal call is covered
-  only by a unit test of its options. This verification does not block the
-  feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  only by a unit test of its options.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -399,10 +438,9 @@ Board statuses were last confirmed on 2026-11-27.
 3. Set Plasma Impresario as the email client and check the warning before
    and after its composer opens without the files.
 4. Run the Flatpak build, if available, and check the XDG Email portal
-   opens the composer with the files attached. Record any differences in
-   [CAVEATS](CAVEATS.md), then remove this entry and its roadmap link.
+   opens the composer with the files attached.
 
-## Mail attachments on Plasma (#657)
+### Mail attachments on Plasma (#657)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#657]
   (Merged).
@@ -412,9 +450,8 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** Dragging local files and prepared copies from the
   **Send by Email** list, refusing a Plasma Impresario attachment reference
   and saving dropped content are implemented and pass their tests in the
-  container, with simulated drag data. This verification does not block the
-  feature; it is recorded as a caveat under
-  [Desktop integration](CAVEATS.md#desktop-integration).
+  container, with simulated drag data.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -430,10 +467,9 @@ Board statuses were last confirmed on 2026-11-27.
    created.
 4. Drag a selection of text with a suggested filename, for example from
    KMail's attachment list, onto a pane and check KIO asks for the file name
-   and saves the content. Record any differences in [CAVEATS](CAVEATS.md),
-   then remove this entry and its roadmap link.
+   and saves the content.
 
-## Mail file preview on Plasma (#658)
+### Mail file preview on Plasma (#658)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#658]
   (Merged).
@@ -444,8 +480,8 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** Parsing headers, bodies, encodings, multipart,
   signed, encrypted and forwarded messages, extraction beside the message,
   the changed-message error and read-only private copies pass their tests in
-  the container. This verification does not block the feature; it is
-  recorded as a caveat under [Desktop integration](CAVEATS.md#desktop-integration).
+  the container.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -458,10 +494,9 @@ Board statuses were last confirmed on 2026-11-27.
    a read-only copy. Save a `.desktop` or shell script attachment and check
    **Open** doesn't run it.
 4. Press **Extract All** twice and check KIO asks how to handle the existing
-   files. Record any differences in [CAVEATS](CAVEATS.md), then remove this
-   entry and its roadmap link.
+   files.
 
-## Shared Activity context on Plasma (#659)
+### Shared Activity context on Plasma (#659)
 
 - **Milestone and issue:** [M27](ROADMAP.md#m27-integrations), [#659]
   (Merged).
@@ -472,8 +507,8 @@ Board statuses were last confirmed on 2026-11-27.
 - **Confirmed state:** Choosing what to report, leaving out temporary files,
   encrypted folders, virtual locations and passwords, reporting pane visits
   and the setting pass their tests in the container with a replaced
-  reporter. This verification does not block the feature; it is recorded as
-  a caveat under [Desktop integration](CAVEATS.md#desktop-integration).
+  reporter.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
@@ -485,10 +520,17 @@ Board statuses were last confirmed on 2026-11-27.
    check new visits don't appear either.
 3. Once Plasma Impresario associates accounts with workspaces, switch
    Activities and check each application applies only its own association.
-   Record any differences in [CAVEATS](CAVEATS.md), then remove this entry
-   and its roadmap link.
 
-## Default file manager on Plasma (#293)
+## M28: Integration settings
+
+Each entry covers a tab of **Preferences**, in the order of its pages: **KDE
+Plasma**, **Applications**, **Remote and Cloud** and **Security**. The
+settings pass their tests in the container; the limitations are recorded under
+[Integration settings](CAVEATS.md#integration-settings). The **Workspace
+Vault** group of **Applications › Editor** ([#566]) is covered with
+[Workspace vault editing](#workspace-vault-editing-565).
+
+### Default file manager on Plasma (#293)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#293]
   (Merged).
@@ -502,16 +544,16 @@ Board statuses were last confirmed on 2026-11-27.
   **Preferences › KDE Plasma › File Manager** offers them.
   `defaultfilemanagertest`, `integrationsettingstest` and
   `filemanagerservicetest`, which claims the service on a private session
-  bus, pass in the container. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  bus, pass in the container.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
 1. On a Plasma 6 session with Plasma Opus installed by `./install.sh` and
    Dolphin as the default, open **Preferences › KDE Plasma › File Manager**
    and check that the status names Dolphin.
-2. Choose **Set Plasma Opus as Default**. Check that System Settings ›
-   Default Applications shows Plasma Opus and that a browser's **Show in
+2. Choose **Set Plasma Opus as Default**. Check that **System Settings ›
+   Default Applications** shows Plasma Opus and that a browser's **Show in
    folder** opens Plasma Opus. With Dolphin running, check the warning; quit
    Dolphin, restart Plasma Opus and check that **Show in folder** reaches it.
 3. Choose **Install Activation File**, quit Plasma Opus and every file
@@ -520,11 +562,9 @@ Board statuses were last confirmed on 2026-11-27.
    File** and check that it no longer does.
 4. Add `inode/directory=org.kde.dolphin.desktop;` to
    `~/.config/kde-mimeapps.list` and check that **Set Plasma Opus as
-   Default** reports it. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and its
-   roadmap link.
+   Default** reports it.
 
-## File chooser settings on Plasma (#292)
+### File chooser settings on Plasma (#292)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#292]
   (Merged).
@@ -537,8 +577,8 @@ Board statuses were last confirmed on 2026-11-27.
   xdg-desktop-portal for both **Preferences › KDE Plasma › File Manager**
   and `--install-portal`/`--uninstall-portal`. `portalsetuptest` and
   `integrationsettingstest`, which replaces the portal check, restart and
-  question, pass in the container. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  question, pass in the container.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -554,11 +594,9 @@ Board statuses were last confirmed on 2026-11-27.
 4. Choose **Restore Previous Chooser** and check that KDE's chooser returns
    and the file matches its backup. Where xdg-desktop-portal does not run
    as a systemd user service, check that the failed restart is reported
-   with the advice to log out and back in. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   with the advice to log out and back in.
 
-## Chooser start folder on Plasma (#750)
+### Chooser start folder on Plasma (#750)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#750]
   (Merged).
@@ -570,8 +608,8 @@ Board statuses were last confirmed on 2026-11-27.
   and remember the folder; `FileChooserPortal` applies **Start folder** from
   **Preferences › KDE Plasma › File Manager**. `filechoosertest`,
   `chooserdialogtest`, including requests over a private session bus, and
-  `integrationsettingstest` pass in the container. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  `integrationsettingstest` pass in the container.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -585,11 +623,9 @@ Board statuses were last confirmed on 2026-11-27.
    application with `GTK_USE_PORTAL=1`, and check which application ID
    `~/.local/state/opus-file-managerstaterc` records under `[FileChooser]`.
 4. Choose **Forget Remembered Folders** and check that the dialogs start in
-   the home folder again. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   the home folder again.
 
-## Operation notifications on Plasma (#392)
+### Operation notifications on Plasma (#392)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#392]
   (Merged).
@@ -600,10 +636,11 @@ Board statuses were last confirmed on 2026-11-27.
   `src/core/operationjob.cpp` reads the settings under **Preferences › KDE
   Plasma › Notifications**, and `OperationJob::track()` leaves operations
   whose setting is cleared unreported. **Configure Plasma Notifications…**
-  runs `kcmshell6 kcm_notifications --args
---desktop-entry=org.kde.opusfilemanager`, or `systemsettings` with the
-  same arguments. `operationjobtest` and `integrationsettingstest` pass in
-  the container. See [Integration settings](CAVEATS.md#integration-settings).
+  runs
+  `kcmshell6 kcm_notifications --args --desktop-entry=org.kde.opusfilemanager`,
+  or `systemsettings` with the same arguments. `operationjobtest` and
+  `integrationsettingstest` pass in the container.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -617,11 +654,9 @@ Board statuses were last confirmed on 2026-11-27.
 3. Choose **Configure Plasma Notifications…** and check that it opens on the
    Plasma Opus entry, with `kcmshell6` and, with it removed from `PATH`,
    with `systemsettings`. Check that the options there change how Plasma
-   shows Plasma Opus's reports. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   shows Plasma Opus's reports.
 
-## Start hidden in tray on Plasma (#290)
+### Start hidden in tray on Plasma (#290)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#290]
   (Merged).
@@ -635,7 +670,7 @@ Board statuses were last confirmed on 2026-11-27.
   tray host can show the icon; `DesktopTray::startHidden()` applies it from
   `main.cpp`. `traypolicytest`, `desktoptraytest` and
   `integrationsettingstest` pass in the container with a simulated tray host.
-  See [Integration settings](CAVEATS.md#integration-settings).
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -650,11 +685,9 @@ Board statuses were last confirmed on 2026-11-27.
 3. Add Plasma Opus under **System Settings › Autostart**, log out and back
    in, and check whether it starts hidden or shows the window because the
    tray was not ready. Check both on Wayland and X11, and that the tab's
-   Wayland note appears only on Wayland. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   Wayland note appears only on Wayland.
 
-## Global shortcut on Plasma (#291)
+### Global shortcut on Plasma (#291)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#291]
   (Merged).
@@ -669,7 +702,8 @@ Board statuses were last confirmed on 2026-11-27.
   `opus-file-managerstaterc`. The tab's key goes to KGlobalAccel with
   `KGlobalAccel::setShortcut()`. `desktoptraytest`, `traypolicytest` and
   `integrationsettingstest` pass in the container, where KGlobalAccel
-  assigns no key. See [Integration settings](CAVEATS.md#integration-settings).
+  assigns no key.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -687,11 +721,9 @@ Board statuses were last confirmed on 2026-11-27.
    longer list it. Check it again, apply, and check that the previous key
    works. Change the key in Plasma's Shortcuts settings while Preferences is
    open, and check that the tab's status follows. Choose **Configure Plasma
-   Shortcuts…** and check that System Settings opens. Record any
-   differences in [CAVEATS](CAVEATS.md#integration-settings), then remove
-   this entry and its roadmap link.
+   Shortcuts…** and check that System Settings opens.
 
-## Activity associations on Plasma (#391)
+### Activity associations on Plasma (#391)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#391]
   (Merged).
@@ -706,7 +738,8 @@ Board statuses were last confirmed on 2026-11-27.
   **Configure Plasma Activities…** opens the `kcm_activities` module through
   `kcmshell6` or System Settings. `integrationsettingstest` and
   `activitycontrollertest` pass in the container with a replaced Activity
-  source. See [Integration settings](CAVEATS.md#integration-settings).
+  source.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -721,11 +754,9 @@ Board statuses were last confirmed on 2026-11-27.
    folders.
 3. Create, rename and remove an Activity with Preferences open, and check
    that the list follows. Choose **Configure Plasma Activities…** and check
-   that Plasma's Activities settings open. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   that Plasma's Activities settings open.
 
-## KDE Connect settings on Plasma (#393)
+### KDE Connect settings on Plasma (#393)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#393]
   (Merged).
@@ -739,7 +770,8 @@ Board statuses were last confirmed on 2026-11-27.
   Device…** off and forgetting the remembered device pass
   `kdeconnectsharetest`, `kdeconnectsharedialogtest` and
   `integrationsettingstest` in the container with a replaced KDE Connect
-  client. See [Integration settings](CAVEATS.md#integration-settings).
+  client.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -750,11 +782,9 @@ Board statuses were last confirmed on 2026-11-27.
 2. With two paired devices that can receive files, send a file to the
    second one, clear **Choose the device the files were last sent to
    again**, apply, and check that **File › Send to Device…** chooses the
-   first device. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   first device.
 
-## KRunner settings on Plasma (#394)
+### KRunner settings on Plasma (#394)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#394]
   (Merged).
@@ -768,8 +798,8 @@ Board statuses were last confirmed on 2026-11-27.
   again when a search session ends. Leaving out what is turned off or
   cleared passes `runnermatchestest`, `opusrunnertest` and
   `integrationsettingstest` in the container, calling the runner directly
-  rather than through KRunner. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  rather than through KRunner.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -781,10 +811,8 @@ Board statuses were last confirmed on 2026-11-27.
    Search**, apply, and check that a new search offers nothing from Plasma
    Opus. Choose **Configure Plasma Search…** and check that Plasma's search
    settings open rather than the tab reporting them as not installed.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings),
-   then remove this entry and its roadmap link.
 
-## Online account settings on Plasma (#371)
+### Online account settings on Plasma (#371)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#371]
   (Merged).
@@ -799,8 +827,8 @@ Board statuses were last confirmed on 2026-11-27.
   Accounts** and the cloud sync accounts menu. Listing, clearing and hiding
   accounts pass `onlineaccountstest`, `onlineaccountsmenutest` and
   `integrationsettingstest` in the container, with accounts written to a
-  temporary libaccounts database. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  temporary libaccounts database.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -816,10 +844,8 @@ Board statuses were last confirmed on 2026-11-27.
 3. Clear the account, apply, and check that the menu and the cloud sync
    accounts menu leave it out while System Settings still lists it. Choose
    **Manage Online Accounts…** and check that the Online Accounts page opens.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings),
-   then remove this entry and its roadmap link.
 
-## KWin script settings on Plasma (#709)
+### KWin script settings on Plasma (#709)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#709]
   (Merged).
@@ -835,8 +861,8 @@ Board statuses were last confirmed on 2026-11-27.
   `kcm_kwin_scripts` and `kcm_kwinrules` modules through `kcmshell6` or System
   Settings. The actions, their reports and the options sent to the script pass
   `kwinscripttest` and `integrationsettingstest` in the container against a
-  fake KWin backend. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  fake KWin backend.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -854,10 +880,8 @@ Board statuses were last confirmed on 2026-11-27.
    that desktop. Choose **Disable** and **Enable**, then **Remove…**, and check
    KWin's script settings after each. Choose **Configure Window Rules…** and
    check that KWin's window rules open.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings),
-   then remove this entry and its roadmap link.
 
-## Drop-down settings on Plasma (#710)
+### Drop-down settings on Plasma (#710)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#710]
   (Merged).
@@ -871,8 +895,8 @@ Board statuses were last confirmed on 2026-11-27.
   action through KGlobalAccel. **Settings › Configure KWin Integration…**
   opens the tab. The options, the shortcut and the menu action pass
   `kwinscripttest`, `integrationsettingstest` and `kwinintegrationtest` in the
-  container against a fake KWin backend and simulated shortcut hooks. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  container against a fake KWin backend and simulated shortcut hooks.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -886,10 +910,8 @@ Board statuses were last confirmed on 2026-11-27.
 3. Check **Hide when another application is activated**, both triggers and a
    workspace, apply, and check each. Choose **Restore Defaults** and apply,
    and check that the shortcut is removed from Plasma's Shortcuts settings.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings),
-   then remove this entry and its roadmap link.
 
-## Baloo search settings on Plasma (#443)
+### Baloo search settings on Plasma (#443)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#443]
   (Merged).
@@ -899,13 +921,13 @@ Board statuses were last confirmed on 2026-11-27.
   settings.
 - **Confirmed state:** `SettingsDialog::createBalooSearchGroup()` in
   `src/app/integrationsettingspages.cpp` stores `SearchOfferRanking` and
-  `SearchOfferLiveFallback` in the `Search` group, which `SearchDefaults::read()`
-  reads and `SearchWidget` applies when the settings are applied. The tab reads
-  the indexer's state through `IndexStatus::Config::read()` and
-  `SystemIndexBackend`, and opens the `kcm_baloofile` module through
-  `kcmshell6` or System Settings. The options pass `searchwidgettest` and
-  `integrationsettingstest` in the container. See
-  [Integration settings](CAVEATS.md#integration-settings).
+  `SearchOfferLiveFallback` in the `Search` group, which
+  `SearchDefaults::read()` reads and `SearchWidget` applies when the
+  settings are applied. The tab reads the indexer's state through
+  `IndexStatus::Config::read()` and `SystemIndexBackend`, and opens the
+  `kcm_baloofile` module through `kcmshell6` or System Settings. The options
+  pass `searchwidgettest` and `integrationsettingstest` in the container.
+- **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -919,10 +941,8 @@ Board statuses were last confirmed on 2026-11-27.
 3. Clear both options, apply, and run an indexed search in the search panel:
    check that **Rank results by similarity** and **Search Current Folder
    Live** are not shown. Check them again, apply, and check that both return.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings),
-   then remove this entry and its roadmap link.
 
-## Office settings on Plasma (#676)
+### Office settings on Plasma (#676)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#676]
   (Merged).
@@ -938,8 +958,8 @@ Board statuses were last confirmed on 2026-11-27.
   a viewer when `DocumentFormats::previewEnabled()` is false. The tab lists
   each kind's first viewer from `KParts::PartLoader::partsForMimeType()` and
   opens the `kcm_filetypes` module. `edittoolstest`, `documentformatstest` and
-  `integrationsettingstest` pass in the container with fake applications. See
-  [Office settings](CAVEATS.md#integration-settings).
+  `integrationsettingstest` pass in the container with fake applications.
+- **Caveat:** [Office settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -952,11 +972,9 @@ Board statuses were last confirmed on 2026-11-27.
 3. Choose LibreOffice, apply, and check that **Edit** opens a local ODT file
    in LibreOffice and reports a document on an SFTP folder. Clear **Preview
    office documents in the preview panel**, apply, and check that local and
-   remote office documents show the message without downloading. Record any
-   differences in [CAVEATS](CAVEATS.md#integration-settings), then remove
-   this entry and its roadmap link.
+   remote office documents show the message without downloading.
 
-## Mail client settings on Plasma (#666)
+### Mail client settings on Plasma (#666)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#666]
   (Merged).
@@ -971,7 +989,7 @@ Board statuses were last confirmed on 2026-11-27.
   `Mail` group. `MainWindow::applySettings()` hides **Send by Email…** and
   `updateActions()` disables it, which also leaves it out of the context
   menus. `integrationsettingstest` passes in the container with fake clients.
-  See [Mail client settings](CAVEATS.md#integration-settings).
+- **Caveat:** [Mail client settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -984,11 +1002,9 @@ Board statuses were last confirmed on 2026-11-27.
    Applications settings open.
 3. Clear **Offer Send by Email for selected files**, apply, and check that
    **File › Send by Email…** and the file context menu no longer offer it.
-   Check it again, apply, and check that both offer it. Record any
-   differences in [CAVEATS](CAVEATS.md#integration-settings), then remove
-   this entry and its roadmap link.
+   Check it again, apply, and check that both offer it.
 
-## Remote connection settings on Plasma (#297)
+### Remote connection settings on Plasma (#297)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#297]
   (Merged).
@@ -1006,23 +1022,21 @@ Board statuses were last confirmed on 2026-11-27.
   and `RemoteDefaultAuthentication` in the `RemoteConnections` group. Profiles
   and URLs never contain passwords. `integrationsettingstest`,
   `remoteprofilestest` and `remoteprofilesdialogtest` pass in the container.
-  See [Remote connection settings](CAVEATS.md#integration-settings).
+- **Caveat:** [Remote connection settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
 1. On Plasma, save an SFTP or WebDAV connection with a password under
    **Preferences › Remote and Cloud › Connections**, open it from **Go ›
    Remote Connections**, and check that KIO asks for the password and offers
-   to keep it in KDE Wallet. Check that `opusfilemanagerrc` contains no
-   password.
+   to keep it in KDE Wallet. Check that `~/.config/opus-file-managerrc`
+   contains no password.
 2. Choose **Open KDE Wallet Manager…** and check that KDE Wallet Manager opens
    and lists the saved password, then remove it there.
 3. Set **Defaults for New Connections**, apply, and check that **Manage Remote
-   Connections…** starts new connections with them. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and its
-   roadmap link.
+   Connections…** starts new connections with them.
 
-## rclone settings on Plasma (#663)
+### rclone settings on Plasma (#663)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#663]
   (Merged).
@@ -1037,7 +1051,8 @@ Board statuses were last confirmed on 2026-11-27.
   on 127.0.0.1 with the password in `RCLONE_PASS`, and `MainWindow` looks the
   password up with `KPasswdServerClient::checkAuthInfo()`, or creates one and
   keeps it with `addAuthInfo()`. `rclonetest` and `integrationsettingstest`
-  pass in the container. See [rclone settings](CAVEATS.md#integration-settings).
+  pass in the container.
+- **Caveat:** [rclone settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1052,11 +1067,9 @@ Board statuses were last confirmed on 2026-11-27.
    **Stop Serving** and check that the panes leave it and rclone stops.
 3. Quit and restart Plasma Opus, serve the remote again, and check that the
    kept password is reused. Clear a remote and the integration, and check the
-   menu. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and its
-   roadmap link.
+   menu.
 
-## Remote drive settings on Plasma (#704)
+### Remote drive settings on Plasma (#704)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#704]
   (Merged).
@@ -1075,12 +1088,12 @@ Board statuses were last confirmed on 2026-11-27.
   `RemoteMountManager` starts sshfs without `-f`, leaves mounts at quit and
   takes over mounts it finds in place, unmounting them with `fusermount -u`.
   `MainWindow::applySettings()` writes or removes
-  `autostart/<desktop file>-remote-drives.desktop`, which starts
+  `autostart/org.kde.opusfilemanager-remote-drives.desktop`, which starts
   `--background-mount`, and `MainWindow::mountRemoteProfilesForWorkspace()`
   mounts the connections covering a workspace's assigned locations.
   `remotemountstest`, `remotemountdialogtest` and `integrationsettingstest`
-  pass in the container. See
-  [Remote drive settings](CAVEATS.md#integration-settings).
+  pass in the container.
+- **Caveat:** [Remote drive settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1105,10 +1118,8 @@ Board statuses were last confirmed on 2026-11-27.
    connections holding a workspace's locations when it is activated**, and
    switch to the workspace from **Go › Workspaces**, an Activity and KRunner.
    Check that the connection mounts each time, with KIO FUSE and with sshfs.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings), then
-   remove this entry and its roadmap link.
 
-## Cloud sync settings on Plasma (#720)
+### Cloud sync settings on Plasma (#720)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#720]
   (Merged).
@@ -1128,8 +1139,8 @@ Board statuses were last confirmed on 2026-11-27.
   `CloudSync::Runner::planRun()` applies the choice to automatic runs and
   `CloudSync::rcloneArguments()` passes it to bisync. `cloudsynctest`,
   `cloudsyncrunnertest`, `cloudsyncdialogtest` and `integrationsettingstest`
-  pass in the container. See
-  [Cloud sync settings](CAVEATS.md#integration-settings).
+  pass in the container.
+- **Caveat:** [Cloud sync settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1143,17 +1154,15 @@ Board statuses were last confirmed on 2026-11-27.
    With **Start Plasma Opus in the system tray at login** under **Remote
    Drives** also checked, check that a single tray instance starts. Clear the
    setting and check that the entry is removed.
-3. With NetworkManager, mark the connection as metered (`nmcli connection
-modify ID connection.metered yes`), check that the tab reports it and that
-   background runs wait, then clear **Pause background synchronization on
-   metered connections** and check that they run.
+3. With NetworkManager, mark the connection as metered with
+   `nmcli connection modify ID connection.metered yes`, check that the tab
+   reports it and that background runs wait, then clear **Pause background
+   synchronization on metered connections** and check that they run.
 4. With rclone 1.66 or later, give an rclone pair **Keep Local Version**,
    change a file on both sides, and check that **Sync Now** keeps the local
-   version and bisync keeps the remote one under a conflict name. Record any
-   differences in [CAVEATS](CAVEATS.md#integration-settings), then remove this
-   entry.
+   version and bisync keeps the remote one under a conflict name.
 
-## rsync settings on Plasma (#366)
+### rsync settings on Plasma (#366)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#366]
   (Merged).
@@ -1168,8 +1177,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   opens, hides **Delete** actions for rsync while deletions aren't allowed,
   and refuses such plans through `RsyncSync::deletionsError()`.
   `rsyncsynctest`, `foldersyncprofilestest`, `foldersyncdialogtest` and
-  `integrationsettingstest` pass in the container. See
-  [rsync settings](CAVEATS.md#integration-settings).
+  `integrationsettingstest` pass in the container.
+- **Caveat:** [rsync settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1183,10 +1192,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
 3. Allow deletions, compare again, plan a deletion and check that the dry
    run lists it and the run removes the file on the host.
 4. Turn rsync off and check that the dialog reports that SSH folders can't be
-   compared. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry.
+   compared.
 
-## Transfer and cache settings on Plasma (#721)
+### Transfer and cache settings on Plasma (#721)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#721]
   (Merged).
@@ -1203,8 +1211,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `MainWindow::applySettings()` passes to `RcloneMounts` and the cloud sync
   scheduler. `DesktopTray` hides **Cloud Activity…** when `ShowInTray` is off.
   `cloudactivitytest`, `cloudactivitydialogtest`, `desktoptraytest` and
-  `integrationsettingstest` pass in the container. See
-  [Transfer and cache settings](CAVEATS.md#integration-settings).
+  `integrationsettingstest` pass in the container.
+- **Caveat:** [Transfer and cache settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1220,10 +1228,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
 4. Turn off **Offer Cloud Activity… in the system tray menu** and check
    that the tray menu hides **Cloud Activity…**, then turn it on again.
 5. Change the limits in **File › Cloud Activity…** and check that
-   Preferences shows them when it opens again. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry.
+   Preferences shows them when it opens again.
 
-## LAN sharing settings on Plasma (#664)
+### LAN sharing settings on Plasma (#664)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#664]
   (Merged).
@@ -1240,7 +1247,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   **Browsers only** and folder pages for **File managers only (WebDAV)**.
   `LanShareDialog` starts from the defaults and adds **Serve to:**.
   `lansharetest`, `lansharedialogtest` and `integrationsettingstest` pass in
-  the container. See [LAN sharing settings](CAVEATS.md#integration-settings).
+  the container.
+- **Caveat:** [LAN sharing settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1256,11 +1264,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    browser gets the explanation for folders but still downloads a file link.
 4. Allow uploads by default into a chosen folder, upload from the phone and
    check that the file arrives in that folder.
-5. Set a short time limit and check that the share stops after it. Record any
-   differences in [CAVEATS](CAVEATS.md#integration-settings), then remove this
-   entry.
+5. Set a short time limit and check that the share stops after it.
 
-## Plasma Vault settings on Plasma (#669)
+### Plasma Vault settings on Plasma (#669)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#669]
   (Merged).
@@ -1275,8 +1281,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `PlasmaVaultMenu::populate()` in `src/app/plasmavaultmenu.cpp` leaves out
   hidden vaults through `PlasmaVaults::shownVaults()` and their state through
   `PlasmaVaults::isLockState()`. `plasmavaultstest`, `plasmavaultmenutest`
-  and `integrationsettingstest` pass in the container. See
-  [Plasma Vault settings](CAVEATS.md#integration-settings).
+  and `integrationsettingstest` pass in the container.
+- **Caveat:** [Plasma Vault settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1292,10 +1298,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
 4. Clear **Offer Plasma Vault's encrypted vaults in Go › Plasma Vaults**,
    check that the menu and any shortcut assigned to it are gone, and that
    `dbus-monitor` shows no `availableDevices` call when Preferences opens.
-   Record any differences in [CAVEATS](CAVEATS.md#integration-settings), then
-   remove this entry and its roadmap link.
 
-## File encryption settings on Plasma (#670)
+### File encryption settings on Plasma (#670)
 
 - **Milestone and issue:** [M28](ROADMAP.md#m28-integration-settings), [#670]
   (Merged).
@@ -1311,7 +1315,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   text format and names, and `FileEncryption::outputName()` in
   `src/core/fileencryption.cpp` names the files. `fileencryptiontest`,
   `fileencryptiondialogtest` and `integrationsettingstest` pass in the
-  container. See [File encryption settings](CAVEATS.md#integration-settings).
+  container.
+- **Caveat:** [File encryption settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
 
@@ -1329,11 +1334,16 @@ modify ID connection.metered yes`), check that the tab reports it and that
 4. Choose `.pgp`, **Marked as decrypted** and the text format, encrypt a
    file for your key, then decrypt it and an `.aes` file, and check the
    names, that GnuPG's password prompt appears and that Kleopatra opens the
-   `.pgp` file. Record any differences in
-   [CAVEATS](CAVEATS.md#integration-settings), then remove this entry and
-   its roadmap link.
+   `.pgp` file.
 
-## Nextcloud accounts on a real server (#588)
+## M29: Nextcloud integration
+
+The steps use a disposable Nextcloud server with synthetic accounts. The
+features pass their tests in the container against local fake servers and
+recorded responses; the limitations are recorded under
+[Nextcloud integration](CAVEATS.md#nextcloud-integration).
+
+### Nextcloud accounts on a real server (#588)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#588]
   (Merged).
@@ -1350,8 +1360,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `Nextcloud::PasswordServerStore`. `NextcloudAccountsDialog` and
   `NextcloudMenu` in `src/app/` provide **Go › Nextcloud** and **Manage
   Nextcloud Accounts…**. `nextcloudaccounttest`, `nextcloudclienttest` and
-  `nextcloudaccountsdialogtest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  `nextcloudaccountsdialogtest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1376,11 +1386,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    under **Preferences › KDE Plasma › Online Accounts**, and check that it is
    listed but can't be removed. Choose **Remove…** › **Revoke and Remove**
    for the signed-in account and check that the server and KDE Wallet no
-   longer have the app password. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
+   longer have the app password.
 
-## Nextcloud browsing on a real server (#365)
+### Nextcloud browsing on a real server (#365)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#365]
   (Merged).
@@ -1395,8 +1403,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   of **Rename…**, **Delete Permanently**, **Cut**, **Paste**, **Create New**,
   **New Folder…**, **Copy to Other Pane** and **Move to Other Pane** to
   disable, with the reason as the tooltip. `nextcloudclienttest` and
-  `nextcloudaccountsdialogtest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  `nextcloudaccountsdialogtest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1417,11 +1425,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    refusal. Change the share to allow editing, reload the folder and check
    that the actions are enabled again.
 5. Repeat with a Nextcloud account from KDE Online Accounts, and note
-   whether the permissions can be read. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
+   whether the permissions can be read.
 
-## Nextcloud previews on a real server (#589)
+### Nextcloud previews on a real server (#589)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#589]
   (Merged).
@@ -1434,8 +1440,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `index.php/core/preview`. `MainWindow` in `src/app/mainwindow.cpp` hands the
   preview to `PreviewPanel::showServerPreview` and the metadata to
   `InformationPanel::setServerMetadata`. `nextcloudassetstest` and
-  `nextcloudpreviewtest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  `nextcloudpreviewtest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1454,11 +1460,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
    web interface and check that the panel shows it within a minute.
 4. Repeat with a shared file, a file on external storage and an account from
    KDE Online Accounts, and note which properties the server withholds.
-   Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
 
-## Nextcloud asset search on a real server (#590)
+### Nextcloud asset search on a real server (#590)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#590]
   (Merged).
@@ -1472,8 +1475,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `PROPFIND`, `PUT`, `DELETE` and `POST` requests through KIO.
   `NextcloudAssetsDialog` and `NextcloudTagsDialog` in `src/app/` and the
   **Nextcloud** context submenu use them. `nextcloudorganizetest` and
-  `nextcloudorganizedialogtest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  `nextcloudorganizedialogtest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1495,11 +1498,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    no server tag appears in the **Tag Panel**.
 5. Repeat with Nextcloud 15, a server with the Collaborative tags app
    disabled, a read-only share and an account from KDE Online Accounts, and
-   check the dialog's notices. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
+   check the dialog's notices.
 
-## Nextcloud Photos on a real server (#671)
+### Nextcloud Photos on a real server (#671)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#671]
   (Merged).
@@ -1517,8 +1518,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `NextcloudAddToAlbumDialog` in `src/app/nextcloudphotosdialog.cpp` provide
   **Go › Nextcloud › _account_ › Photos…** and **Nextcloud › Add to
   Nextcloud Album…**. `nextcloudphotostest` and `nextcloudphotosdialogtest`
-  pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1540,11 +1541,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    disabled **Remove from Album…** and the albums offered by **Add to
    Nextcloud Album…**.
 5. Disable the Photos app and check that the window says Photos is
-   unavailable. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
+   unavailable.
 
-## Nextcloud shares on a real server (#591)
+### Nextcloud shares on a real server (#591)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#591]
   (Merged).
@@ -1563,8 +1562,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   Nextcloud › _account_ › Shares…** and **Nextcloud › Nextcloud Shares…**,
   confirm creating, broadening and revoking shares, and open a reviewed link
   through `SendByEmailDialog::composeMessage`. `nextcloudsharestest` and
-  `nextcloudsharesdialogtest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  `nextcloudsharesdialogtest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1585,10 +1584,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
 5. Sign in as the second user and check **Shared with me**. Enforce link
    passwords and expiry on the server, then disable public links and the
    sharing app, and check the editor's rules and the window's notices.
-   Record any differences in [CAVEATS](CAVEATS.md#nextcloud-integration),
-   then remove this entry and its roadmap link.
 
-## Nextcloud desktop client on Plasma (#592)
+### Nextcloud desktop client on Plasma (#592)
 
 - **Milestone and issue:** [M29](ROADMAP.md#m29-nextcloud-integration), [#592]
   (Merged).
@@ -1607,8 +1604,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `MainWindow::populateNextcloudDesktop` provide **Go › Nextcloud › Desktop
   Client**, and `MainWindow::openNextcloudDesktopClient` starts the client
   from its desktop entry. `nextclouddesktoptest`, `nextclouddesktopmenutest`
-  and `cloudsynctest` pass in the container. See
-  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+  and `cloudsynctest` pass in the container.
+- **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
 
 **Steps to resume:**
 
@@ -1629,11 +1626,15 @@ modify ID connection.metered yes`), check that the tab reports it and that
    record where each keeps its configuration and socket.
 5. Quit the client, open the menu several times and check that
    `nextcloud.cfg` keeps its modification time and that no
-   `nextcloud.cfg.lock` is left behind. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-integration), then remove this entry and
-   its roadmap link.
+   `nextcloud.cfg.lock` is left behind.
 
-## Nextcloud settings on Plasma (#368)
+## M30: Nextcloud settings
+
+These entries cover **Preferences › Remote and Cloud › Nextcloud**. The tab
+is tested in the container only against fake servers; the limitations are
+recorded under [Nextcloud settings](CAVEATS.md#nextcloud-settings).
+
+### Nextcloud settings on Plasma (#368)
 
 - **Milestone and issue:** [M30](ROADMAP.md#m30-nextcloud-settings), [#368]
   (Merged).
@@ -1651,8 +1652,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   Nextcloud** and the desktop client; `NextcloudAssetsDialog::setResultLimit`
   and `NextcloudSharesDialog::setDefaultLinkExpiryDays` apply the limit and
   expiry. `settingstest`, `integrationsettingstest` and the `nextcloud` tests
-  pass in the container. See
-  [Nextcloud settings](CAVEATS.md#nextcloud-settings).
+  pass in the container.
+- **Caveat:** [Nextcloud settings](CAVEATS.md#nextcloud-settings).
 
 **Steps to resume:**
 
@@ -1671,11 +1672,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    [Settings](integrations/nextcloud.md#implemented-features).
 4. Set **New public links expire after** to 7 days and create a link, then
    enforce a 3-day maximum on the server and check that new links start with
-   3 days. Record any differences in
-   [CAVEATS](CAVEATS.md#nextcloud-settings), then remove this entry and its
-   roadmap link.
+   3 days.
 
-## Nextcloud Photos settings on a real server (#672)
+### Nextcloud Photos settings on a real server (#672)
 
 - **Milestone and issue:** [M30](ROADMAP.md#m30-nextcloud-settings), [#672]
   (Merged).
@@ -1691,8 +1690,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `src/app/integrationsettingspages.cpp` provides the group. `MainWindow`
   passes them to `NextcloudPhotosDialog` and `NextcloudAddToAlbumDialog` as
   `NextcloudPhotos::Options`, and offers **Photos…** and **Add to Nextcloud
-  Album…** only when a kind they list is shown. See
-  [Nextcloud Photos settings](CAVEATS.md#nextcloud-settings).
+  Album…** only when a kind they list is shown.
+- **Caveat:** [Nextcloud Photos settings](CAVEATS.md#nextcloud-settings).
 
 **Steps to resume:**
 
@@ -1712,12 +1711,17 @@ modify ID connection.metered yes`), check that the tab reports it and that
 4. Clear **Ask before adding photos to or removing them from your albums**
    and check that an unshared album of your own changes without a question,
    while your album shared with the second user and the album shared with
-   you still ask. Record any differences, in particular whether the server
-   reports `nc:collaborators` for your shared album, in
-   [CAVEATS](CAVEATS.md#nextcloud-settings), then remove this entry and its
-   roadmap link.
+   you still ask. Note whether the server reports `nc:collaborators` for
+   your shared album, and record it in the caveat.
 
-## Keyboard shortcuts on Plasma (#230)
+## M31: Keyboard shortcut settings
+
+The container has only an offscreen platform with synthetic key events, so
+these steps check real keyboards and layouts, input methods, KGlobalAccel and
+Orca on Plasma. The limitations are recorded under
+[Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+
+### Keyboard shortcuts on Plasma (#230)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#230] (Merged).
@@ -1731,7 +1735,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   and conflicts, and `SettingsDialog::createKeyboardShortcutsPage` in
   `src/app/keyboardsettingspages.cpp` provides the tab. `keybindingstest`,
   `settingsdialogtest`, `settingstest` and `mainwindowtest` pass in the
-  container. See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1748,11 +1753,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    tab lists the conflict and which one runs. Stop `kglobalacceld` and check
    that the tab says global shortcuts don't work.
 4. Choose **Reset All Shortcuts…** and check that window shortcuts return to
-   their defaults while global shortcuts are kept. Record any differences in
-   [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   their defaults while global shortcuts are kept.
 
-## Shortcut contexts on Plasma (#233)
+### Shortcut contexts on Plasma (#233)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#233] (Merged).
@@ -1766,7 +1769,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   widget of the main window, and the **Applies in** column and the reserved
   key conflicts are on **Preferences › Keyboard › Shortcuts**.
   `keybindingstest`, `settingsdialogtest` and `mainwindowtest` pass in the
-  container. See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1783,11 +1787,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    method, such as Fcitx 5 or IBus, and check that typing in the location bar
    still works and <kbd>Ctrl</kbd>+<kbd>C</kbd> copies text there.
 4. Open the embedded terminal and check that its keys behave as before.
-   Restore the shortcuts. Record any differences in
-   [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   Restore the shortcuts.
 
-## Shortcut storage on Plasma (#238)
+### Shortcut storage on Plasma (#238)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#238] (Merged).
@@ -1804,12 +1806,13 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `KeyBindings::refusedKeys` give the global shortcut statuses on
   **Preferences › KDE Plasma**. `shortcutstoragetest`, `keybindingstest`,
   `settingsdialogtest`, `settingstest` and `mainwindowtest` pass in the
-  container. See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
 1. On Plasma 6, with shortcuts customized in a Plasma Opus build from before
-   #238, install this one by `./install.sh` and start it. Check that the
+   [#238], install this one by `./install.sh` and start it. Check that the
    shortcuts are kept, that `~/.config/opus-file-managerrc` has them in its
    `Shortcuts` group and that
    `~/.local/share/kxmlgui5/opus-file-manager/opus-file-managerui.rc` no
@@ -1826,10 +1829,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
 4. Log in to a Wayland session of another desktop, such as GNOME, with
    `kglobalacceld` running, and check that both statuses add that the
    shortcut works only if the desktop passes keys on, and whether it does.
-   Record any differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then
-   remove this entry and its roadmap link.
 
-## Alternate and command shortcuts on Plasma (#231)
+### Alternate and command shortcuts on Plasma (#231)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#231] (Merged).
@@ -1842,8 +1843,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   **Configure Keyboard Shortcuts…**, gives commands saved later their stored
   shortcuts and forgets the shortcuts of deleted ones, and
   `src/core/shortcutstorage.cpp` stores every alternate. `mainwindowtest`
-  passes in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  passes in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1856,11 +1857,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    `~/.config/opus-file-managerrc`, restart, check that all three work and
    that **Preferences › Keyboard › Shortcuts** lists them, then change the
    alternate in KDE's editor and check that the third is kept.
-3. Delete the command and check that its entry leaves the group. Record any
-   differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this
-   entry and its roadmap link.
+3. Delete the command and check that its entry leaves the group.
 
-## Keyboard map on Plasma (#232)
+### Keyboard map on Plasma (#232)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#232] (Merged).
@@ -1873,8 +1872,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   <kbd>Shift</kbd> twice, the gallery's keys, the Yazi mode preset and the
   registered global shortcuts; `src/core/keyboardmap.cpp` filters them and
   writes the HTML and PDF reference. `keyboardmaptest`, `mainwindowtest` and
-  `settingsdialogtest` pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  `settingsdialogtest` pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1888,11 +1887,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    none runs, and that <kbd>Escape</kbd> then closes the map.
 3. Export an HTML page and a PDF, open both, print them, and check that the
    tables and key names are legible. With Orca, check that the list and the
-   count line are read. Record any differences in
-   [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   count line are read.
 
-## Navigation shortcuts on Plasma (#236)
+### Navigation shortcuts on Plasma (#236)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#236] (Merged).
@@ -1905,7 +1902,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `WindowShortcuts::applyNavigationKeys` in `src/app/windowshortcuts.cpp`
   adds each free extra key as a default while **Preferences › Keyboard ›
   Navigation** has them on. `navigationshortcutstest`, `mainwindowtest`,
-  `settingsdialogtest` and `settingstest` pass in the container. See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  `settingsdialogtest` and `settingstest` pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1922,11 +1920,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
 3. Give one extra key to a global shortcut in System Settings and check
    whether KWin or Plasma takes it first; give another to a window action in
    KDE's editor and check that its status changes to **Not added**. With
-   Orca, check that the tab's list and statuses are read. Record any
-   differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this
-   entry and its roadmap link.
+   Orca, check that the tab's list and statuses are read.
 
-## Keymap files on Plasma (#237)
+### Keymap files on Plasma (#237)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#237] (Merged).
@@ -1941,8 +1937,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `SettingsDialog::importShortcuts` in `src/app/keyboardsettingspages.cpp`
   saves the shortcuts as **Configure Keyboard Shortcuts…** does.
   `keymapfiletest`, `settingsdialogtest`, `mainwindowtest` and
-  `shortcutstoragetest` pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  `shortcutstoragetest` pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1958,11 +1954,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    Keyboard** update.
 3. Import a file that turns on the extra navigation keys, choose **Apply** in
    Preferences, and check the **Navigation** tab's statuses. With Orca,
-   check that the preview's lists are read. Record any differences in
-   [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   check that the preview's lists are read.
 
-## Command palette on Plasma (#761)
+### Command palette on Plasma (#761)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#761] (Merged).
@@ -1978,8 +1972,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   when it closes. `MainWindow::showCommandPalette` in `src/app/mainwindow.cpp`
   opens it from **Help › Command Palette…**. `commandpalettetest`,
   `mainwindowtest`, `settingsdialogtest`, `settingstest`, `keybindingstest`
-  and `keyboardmaptest` pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  and `keyboardmaptest` pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -1996,11 +1990,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
 3. Check the palette's look, the shortcuts and grey menu paths in Breeze
    light and dark, and that the recently used actions come first after a
    restart and are listed on **Preferences › Keyboard › Command Palette**.
-   With Orca, check that the search field and the list are read. Record any
-   differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this
-   entry and its roadmap link.
+   With Orca, check that the search field and the list are read.
 
-## Vim-style navigation on Plasma (#228)
+### Vim-style navigation on Plasma (#228)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#228] (Merged).
@@ -2017,7 +2009,7 @@ modify ID connection.metered yes`), check that the tab reports it and that
   set `VimNavigation`. `vimnavigationtest`, `vimnavigationuitest`,
   `settingsdialogtest`, `keymapfiletest`, `keyboardmaptest`,
   `mainwindowtest` and the Yazi mode and pane tests pass in the container.
-  See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -2035,11 +2027,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    and the Vim-style keys apply in the other pane. Give **Open Gallery**
    <kbd>G</kbd> and check that the **Vim Mode** tab lists it and that
    <kbd>Ctrl</kbd>+<kbd>D</kbd> still adds to Favorites. With Orca, check
-   that the messages, such as pressing <kbd>h</kbd> at `/`, are read. Record
-   any differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove
-   this entry and its roadmap link.
+   that the messages, such as pressing <kbd>h</kbd> at `/`, are read.
 
-## Vim-style mode indicator on Plasma (#229)
+### Vim-style mode indicator on Plasma (#229)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#229] (Merged).
@@ -2054,8 +2044,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   announces a new mode for the pane being typed in. `FilterBar` keeps the
   filter on <kbd>Escape</kbd> while the keys are on. `vimnavigationtest`,
   `vimnavigationuitest`, `filtertest`, `settingsdialogtest`, `mainwindowtest`
-  and the Yazi mode and pane tests pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  and the Yazi mode and pane tests pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -2071,10 +2061,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
    indicator instead.
 3. With Orca, check that each indicator's name can be read and that a new
    mode and a begun sequence are announced only for the pane being typed in.
-   Record any differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then
-   remove this entry and its roadmap link.
 
-## Shortcut hints on Plasma (#234)
+### Shortcut hints on Plasma (#234)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#234] (Merged).
@@ -2092,8 +2080,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `src/app/windowsequencehints.cpp` the window shortcuts. `shortcuthintstest`,
   `shortcuthintsuitest`, `vimnavigationuitest`, `yazimodeuitest`,
   `keybindingstest`, `keyboardmaptest`, `settingsdialogtest` and
-  `mainwindowtest` pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  `mainwindowtest` pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -2113,11 +2101,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    <kbd>Escape</kbd> cancels without running either, and that the embedded
    terminal and text fields still get their keys.
 3. With Orca, check that the popup's hints are read when it appears and
-   turns a page. Record any differences in
-   [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   turns a page.
 
-## Shortcut hint settings on Plasma (#235)
+### Shortcut hint settings on Plasma (#235)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#235] (Merged).
@@ -2139,7 +2125,7 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `keymapfiletest`, `settingsdialogtest`, `shortcuthintsuitest`,
   `settingstest`, `mainwindowtest`, `keybindingstest`, `keyboardmaptest`,
   `vimnavigation*` and the Yazi mode and pane tests pass in the container.
-  See [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -2161,11 +2147,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
    embedded terminal: check the title and keys, that <kbd>Page Down</kbd> and
    <kbd>Escape</kbd> work in the file view without moving through the items,
    and that typing in the terminal and the location bar is never taken. With
-   Orca, check that the popup is read when it opens. Record any differences
-   in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove this entry and its
-   roadmap link.
+   Orca, check that the popup is read when it opens.
 
-## Keyboard hints on Plasma (#762)
+### Keyboard hints on Plasma (#762)
 
 - **Milestone and issue:** [M31](ROADMAP.md#m31-keyboard-shortcut-settings),
   [#762] (Merged).
@@ -2187,8 +2171,8 @@ modify ID connection.metered yes`), check that the tab reports it and that
   `src/app/keyboardsettingspages.cpp`. `keyboardhintstest`,
   `keymapfiletest`, `settingsdialogtest`, `settingstest`, `mainwindowtest`,
   `keybindingstest`, `keyboardmaptest`, `vimnavigation*` and the Yazi mode
-  tests pass in the container. See
-  [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
+  tests pass in the container.
+- **Caveat:** [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts).
 
 **Steps to resume:**
 
@@ -2206,10 +2190,9 @@ modify ID connection.metered yes`), check that the tab reports it and that
 3. With the focus in the location bar, the filter bar, a rename editor, the
    embedded terminal and an input method such as Fcitx 5 or IBus active,
    press the shortcut and check that typing is never taken. With Orca,
-   check that the number of labels and each label's name are read. Record
-   any differences in [CAVEATS](CAVEATS.md#keyboard-shortcuts), then remove
-   this entry and its roadmap link.
+   check that the number of labels and each label's name are read.
 
+[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
 [#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
 [#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
 [#228]: https://github.com/mikepadiernos/plasma-opus/issues/228
