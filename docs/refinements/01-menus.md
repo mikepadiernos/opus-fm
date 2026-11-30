@@ -3,16 +3,21 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.01 Menus](https://img.shields.io/badge/M32.01-Menus-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** make actions easy to find and accurately scoped without replacing
 KDE integration or user-customized menus and toolbars.
 
+**M32 refinement plans:** **1. Menus** → [2. Layouts](02-layouts.md) →
+[3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
+[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+
 > [!NOTE]
-> This plan is a proposal for review. The [roadmap](../ROADMAP.md#m32-refinements)
-> defines the scope of M32.01; nothing here is implemented yet.
+> **Status:** proposal for review, not implemented. The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
+> issues and the project board track status.
 
 ## Contents
 
@@ -26,10 +31,19 @@ KDE integration or user-customized menus and toolbars.
 ## Problem
 
 The menu bar has **File**, **Edit**, **View**, **Go**, **Tags** and
-**Settings** menus, defined in `src/app/opus-file-managerui.rc`. **File** holds
-34 actions that mix file operations, tools and exports, and **View** holds 52,
-including workspaces, layout, Yazi mode and panel toggles. M32.01 reviews this
-organization as a whole.
+**Settings** menus, plus KDE's **Help** menu, defined in
+`src/app/opus-file-managerui.rc`; the file also adds the keyboard map and
+shortcut hints toggle to **Help**. Counting the actions listed there:
+
+| Menu     | Actions | Contents                                                                                                                                                                                                                                       |
+| -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **File** | 58      | File operations, tools and exports, plus the M27 integrations: mount manager, cloud sync and activity, encryption, network sharing, KDE Connect, email, administrator mode, disk images, app packages and a password-gated folder submenu of 5 |
+| **Edit** | 14      | Undo, clipboard, selection (including Yazi mode selection) and filter actions                                                                                                                                                                  |
+| **View** | 58      | View modes, workspaces, layout, Yazi mode and panel toggles                                                                                                                                                                                    |
+| **Go**   | 28      | Navigation, locations (including Online Accounts, Nextcloud and Plasma Vaults), pane focus, keyboard hints and tabs                                                                                                                            |
+| **Tags** | 11      | Tag assignment, fields, the tag panel and library management                                                                                                                                                                                   |
+
+M32.01 reviews this organization as a whole.
 
 M32.01 asks to:
 
@@ -51,8 +65,8 @@ M32.01 asks to:
 > submenus. Names and order can change; offer only actions supported by the
 > current location, selection and provider. Future features are not required.
 > The tree predates the **Tags** menu, the workspace and Yazi mode actions in
-> **View**, and the search and tag panel toggles; see
-> [Open questions](#open-questions).
+> **View**, the search and tag panel toggles, and the M27 integration actions
+> in **File**; see [Open questions](#open-questions).
 
 #### Main menus
 
@@ -339,6 +353,7 @@ Text editor content
 5. Let users reorder, hide and restore Plasma Opus actions in context menus,
    extending the M02 action choices, with a reset to defaults. Keep KDE
    service-menu order and Dolphin-shared visibility separate. (MiXplorer)
+   ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673))
 6. Exercise mouse and keyboard menu use, empty and mixed selections, remote
    locations, pane changes while a menu is open and restored customizations.
    Add focused regression tests alongside the changes.
@@ -352,6 +367,10 @@ Text editor content
 - Where should the **Tags** menu, workspace and Yazi mode actions, and the
   search and tag panel toggles go? The proposed tree was drafted before they
   merged.
+- Where should the M27 integration actions now in **File** go, such as
+  **Mount Manager**, cloud sync and activity, encryption, network sharing,
+  KDE Connect, email, administrator mode, password-gated folders, disk
+  images and app packages? The proposed tree predates them too.
 
 ---
 

@@ -4,14 +4,15 @@
 [![Roadmap: M21 advanced search](https://img.shields.io/badge/roadmap-M21%20advanced%20search-8957e5?style=flat-square)](ROADMAP.md#m21-advanced-search)
 [![Native tagging](https://img.shields.io/badge/guide-native%20tagging-3daee9?style=flat-square)](tagging.md)
 [![Issue #242](https://img.shields.io/badge/issue-%23242-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/242)
-
+[![Issue #250](https://img.shields.io/badge/issue-%23250-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/250)
 ![Milestone M21](https://img.shields.io/badge/milestone-M21-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
 M21 evaluated Rust for self-contained core logic by reimplementing the
 advanced search query parser ([#242]) behind a narrow C ABI. This document
 records what was built, what the boundary tests found, and the criteria
-later milestones use to decide on Rust.
+later milestones use to decide on Rust. M23 ([#250]) applied those criteria
+to native tagging; see [M23 tagging evaluation](#m23-tagging-evaluation).
 
 > [!NOTE]
 > The prototype is off by default and only built for tests. The C++ parser in
@@ -123,8 +124,9 @@ Corrosion 0.5.2):
 | Source         | 650 lines of Rust for the parser and 150 for the ABI, against 670 lines of C++ for the parser and evaluator                             |
 | Tooling        | `cargo fmt` and `cargo clippy -D warnings` alongside clang-format; a second test runner under ctest                                     |
 
-The source sizes are from M21. Both parsers have since gained the tag and
-`meta:` terms, which is the dual maintenance described next.
+The source sizes and binary sizes are from M21. Both parsers have since
+gained the tag and `meta:` terms, which is the dual maintenance described
+next.
 
 The larger maintenance cost is keeping two implementations equivalent:
 every change to the query syntax or its messages must be made twice and kept

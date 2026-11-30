@@ -3,16 +3,21 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.04 Settings](https://img.shields.io/badge/M32.04-Settings-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
 
+**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
+→ [3. Interaction](03-interaction.md) → **4. Settings** →
+[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+
 > [!NOTE]
-> This plan is a proposal for review. The [roadmap](../ROADMAP.md#m32-refinements)
-> defines the scope of M32.04; nothing here is implemented yet.
+> **Status:** proposal for review, not implemented. The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
+> issues and the project board track status.
 
 ## Contents
 
@@ -26,15 +31,27 @@ without promising rollback of changes owned by other components.
 
 ## Problem
 
-The Preferences dialog has a sidebar of 16 groups, each with one or more tabs:
-**General**, **Translation**, **Backup**, **Interface**, **Themes**,
-**Branding**, **View**, **Yazi Mode**, **Context Menu**, **Archives**,
-**Files**, **Tagging**, **Workspaces**, **Gallery**, **Editor** and **Tools**.
-Several groups hold many tabs (**Tools** has 15, **Themes** 12 and
-**Workspaces** 10), and related settings are spread across groups: the embedded
-terminal and search defaults sit under **Tools**, and previews appear under both
-**Interface** and **Yazi Mode**. There is no settings search or list of
-favourite pages.
+The Preferences dialog (`src/app/settingsdialog.cpp`) has a sidebar of 21
+groups, each with one or more tabs: **General**, **Translation**, **Backup**,
+**Interface**, **Themes**, **Branding**, **View**, **Yazi Mode**,
+**Keyboard**, **Context Menu**, **Archives**, **Files**, **Tagging**,
+**Workspaces**, **Gallery**, **Editor**, **Tools**, **KDE Plasma**,
+**Applications**, **Remote and Cloud** and **Security**. Several groups hold
+many tabs (**Tools** has 15, **Themes** 12, **KDE Plasma** 11 and
+**Workspaces** 10), and related settings are spread across groups: the
+embedded terminal and search defaults sit under **Tools** while the terminal
+component sits under **Applications › Terminal**, and previews appear under
+**Interface** and **Yazi Mode**, with office document previews under
+**Applications › Office**. There is no settings search or list of favourite
+pages.
+
+| Groups added since the tree below was drafted | Tabs                                                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Keyboard** (M31)                            | Shortcuts, Navigation, Vim Mode, Hints, Command Palette, Keyboard Hints                                                            |
+| **KDE Plasma** (M28)                          | File Manager, Notifications, System Tray, Shortcuts, Activities, KDE Connect, KRunner, Online Accounts, Mount Manager, KWin, Baloo |
+| **Applications** (M28)                        | Terminal, Editor, Office, Media, Ebooks and Fonts, Packages, Mail                                                                  |
+| **Remote and Cloud** (M28, M30)               | Connections, rclone, Remote Drives, Sync, Nextcloud, Transfers and Cache, LAN Sharing                                              |
+| **Security** (M28)                            | MCP, Password-Gated Folders, Encryption                                                                                            |
 
 M32.04 asks to:
 
@@ -58,7 +75,13 @@ M32.04 asks to:
 > [!NOTE]
 > This tree is a design proposal, not the current dialog. The current
 > dialog has sidebar groups with tabs; see
-> [Mapping and behaviour](#mapping-and-behaviour).
+> [Mapping and behaviour](#mapping-and-behaviour). The tree predates the
+> **KDE Plasma**, **Applications**, **Remote and Cloud**, **Security** and
+> **Keyboard** groups. It reserves places for some of their settings, now
+> marked as merged, but tabs such as **KWin**, **Mount Manager**,
+> **Command Palette**, **Keyboard Hints**, **Office**, **Media**,
+> **rclone**, **Remote Drives**, **LAN Sharing** and **Encryption** still
+> need mapping.
 
 Inspired by KDE System Settings, add a second navigation column while retaining
 Plasma Opus's existing visual style, theme icons and sidebar customization. This
@@ -100,7 +123,8 @@ and import/export or advanced integrations.
   descendants.
 - `[future: M##]` reserves a place for planned roadmap work; the marker also
   applies to descendants. It does not claim the feature exists or make it a
-  prerequisite for M32.
+  prerequisite for M32. No entry uses it now: the M28, M30 and M31 places it
+  reserved are merged and marked as such.
 
 ```text
 Settings
@@ -244,11 +268,11 @@ Settings
 │       ├── Matching setting
 │       └── Direct navigation
 ├── Workspaces (category)
-│   ├── Management (subpage) [merged: M16; future: M28]
+│   ├── Management (subpage) [merged: M16, M28]
 │   │   ├── Workspaces (tab) [merged: M16]
 │   │   │   ├── Locations
 │   │   │   └── Exclusive location assignments
-│   │   ├── Vault (tab) [future: M28]
+│   │   ├── Vault (tab) [merged: M28]
 │   │   │   ├── Assigned local vault root
 │   │   │   └── Editor, preview and note navigation
 │   │   ├── Startup (tab) [merged: M16]
@@ -258,8 +282,8 @@ Settings
 │   │   ├── Features (tab) [merged: M16]
 │   │   │   ├── Workspace features
 │   │   │   ├── Theme application [merged: M18]
-│   │   │   └── Activity overrides [future: M28]
-│   │   └── Password-gated Folders (tab) [future: M28]
+│   │   │   └── Activity overrides [merged: M28]
+│   │   └── Password-gated Folders (tab) [merged: M28]
 │   │       └── Folder access managed inside Plasma Opus
 │   ├── Layouts (subpage) [merged: M16]
 │   │   ├── Layouts (tab)
@@ -307,7 +331,7 @@ Settings
 │           ├── EXIF and ID3 mappings
 │           ├── Refresh
 │           └── Conflicts
-├── Shortcuts (category) [future: M31]
+├── Shortcuts (category) [merged: M31]
 │   ├── Bindings (subpage)
 │   │   ├── Actions
 │   │   ├── Alternative bindings
@@ -333,41 +357,41 @@ Settings
     ├── KDE Plasma (subpage)
     │   ├── Service Menus (tab)
     │   │   └── Installed service actions and plugins
-    │   ├── System Tray (tab) [future: M28]
+    │   ├── System Tray (tab) [merged: M28]
     │   │   └── Minimize and close behaviour
-    │   ├── Activities (tab) [future: M28]
+    │   ├── Activities (tab) [merged: M28]
     │   │   └── Workspace associations and Activity-specific choices
-    │   ├── Notifications (tab) [future: M28]
+    │   ├── Notifications (tab) [merged: M28]
     │   │   └── Plasma Opus operation events and KDE notification settings
-    │   ├── Global Shortcuts (tab) [future: M28]
+    │   ├── Global Shortcuts (tab) [merged: M28]
     │   │   └── Integration shortcut and KDE shortcut configuration
-    │   ├── Online Accounts (tab) [future: M28]
+    │   ├── Online Accounts (tab) [merged: M28]
     │   │   └── Opt-in access and account visibility
-    │   ├── Baloo (tab) [future: M28]
+    │   ├── Baloo (tab) [merged: M28]
     │   │   └── Search integration and shared indexing controls
-    │   ├── KDE Connect (tab) [future: M28]
+    │   ├── KDE Connect (tab) [merged: M28]
     │   │   └── Sharing and remembered device
-    │   └── KRunner (tab) [future: M28]
+    │   └── KRunner (tab) [merged: M28]
     │       └── Optional runner and exposed workspaces and locations
-    ├── File Manager (subpage) [future: M28]
+    ├── File Manager (subpage) [merged: M28]
     │   └── File chooser portal and default file manager
-    ├── Terminal (subpage) [future: M28]
+    ├── Terminal (subpage) [merged: M28]
     │   └── Embedded and separate terminal providers
-    ├── Editor (subpage) [future: M28]
+    ├── Editor (subpage) [merged: M28]
     │   └── Editor provider and terminal session type
-    ├── Application Packages (subpage) [future: M28]
+    ├── Application Packages (subpage) [merged: M28]
     │   ├── AppImage actions
     │   ├── Flatpak actions
     │   └── Snap actions
-    ├── Remote Connections (subpage) [future: M28]
+    ├── Remote Connections (subpage) [merged: M28]
     │   └── Connection profiles and KDE credential facilities
-    ├── Nextcloud (subpage) [future: M30]
+    ├── Nextcloud (subpage) [merged: M30]
     │   └── Account, asset, sharing and sync integration
-    ├── rsync (subpage) [future: M28]
+    ├── rsync (subpage) [merged: M28]
     │   └── Optional backend and sync defaults
-    ├── Atuin (subpage) [future: M28]
+    ├── Atuin (subpage) [merged: M28]
     │   └── Terminal history action and session
-    └── MCP (subpage) [future: M28]
+    └── MCP (subpage) [merged: M28]
         ├── Access level
         ├── Token
         └── Audit log
@@ -384,8 +408,9 @@ Settings
   File › Views.
 - **Context Menu › Actions** and **Tools › Automation** move to Appearance ›
   Menus; **Context Menu › Service Menus** moves to Integrations › KDE Plasma.
-  Existing service-menu settings remain available without M28. **Archives** and
-  **Files** tabs move to File › Operations. **Gallery** tabs move to Modes ›
+  Service-menu settings stay under **Context Menu › Service Menus** until this
+  reorganization lands. **Archives** and **Files** tabs move to File ›
+  Operations. **Gallery** tabs move to Modes ›
   Gallery. The **Editor** and **KTextEditor** tabs move to Panels › Text
   Editor, and **Tools › Embedded Terminal** moves to Panels › Terminal.
   **Tools › Search** becomes its own Search category below Tools. **Tools ›
@@ -422,14 +447,15 @@ Settings
   placement controls with the [interface design](../philosophy/designs.md).
 - Listing filters and saved selection filters serve different purposes and stay
   distinct. Advanced Search links to the shared search defaults instead of
-  creating a second copy. The integration shortcut arrives with M28; M31 links
-  to it rather than adding a conflicting binding.
-- Future integration and shortcut pages, and existing workspace and tagging
-  pages, reuse shared settings where applicable. Link to the authoritative
-  controls instead of creating conflicting values. Workspace profiles can select
-  features, layout and theme, with optional Activity associations and
-  per-Activity choices once M27 and M28 provide them; keep KDE-owned accounts,
-  credentials and desktop settings under KDE's control.
+  creating a second copy. The integration shortcut arrived with M28 under
+  **KDE Plasma › Shortcuts**; keyboard pages link to it rather than adding a
+  conflicting binding.
+- Integration, keyboard, workspace and tagging pages reuse shared settings
+  where applicable. Link to the authoritative controls instead of creating
+  conflicting values. Workspace profiles can select features, layout and
+  theme, with optional Activity associations and per-Activity choices, which
+  M27 and M28 provide under **KDE Plasma › Activities**; keep KDE-owned
+  accounts, credentials and desktop settings under KDE's control.
 - Until M28, the M27 integrations had interim tabs: **General › System
   Tray** held the tray icon and hiding choices, **Workspaces › Activities**
   turned Activity associations and their offers on, while the associations
@@ -451,8 +477,9 @@ Settings
   ([#295](https://github.com/mikepadiernos/plasma-opus/issues/295)).
 - Integrations › KDE Plasma groups desktop-specific controls; provider choices
   shared with non-KDE applications remain separate. Password-gated folders are
-  placed under Workspaces › Management but are an M28 feature; the gate applies
-  only inside Plasma Opus, not as filesystem security.
+  placed under Workspaces › Management in this tree; today they are the M28
+  **Security › Password-Gated Folders** tab. The gate applies only inside
+  Plasma Opus, not as filesystem security.
 - Search and favourites navigate to the same underlying pages, not duplicate
   settings. The sidebar search entry point and Search › Results use the same
   preference-search results, separately from file search. A result opens its
@@ -476,7 +503,7 @@ Settings
 These are options for review, not changes to the tree above:
 
 - **Applications and integrations:** link File › Operations › Applications with
-  future Integrations controls; keep desktop-wide associations distinct from
+  the M28 **Applications** group; keep desktop-wide associations distinct from
   Plasma Opus-specific preferences.
 
 ## Execution order
@@ -545,6 +572,9 @@ These are options for review, not changes to the tree above:
 - Which future categories should be visible only once their features ship?
 - Should the merged Themes, Yazi Mode, Tagging and Workspaces groups keep their
   current tabs inside the new structure rather than the regrouped tabs above?
+- Where should the M27 to M31 groups (**KDE Plasma**, **Applications**,
+  **Remote and Cloud**, **Security** and **Keyboard**) and their unmapped tabs
+  go in the tree?
 
 ---
 
