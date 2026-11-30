@@ -141,8 +141,10 @@ QString appImageKey(const QString &appImage)
 QString sanitizedName(const QString &name)
 {
     QString result = name.toLower();
-    result.replace(QRegularExpression(QStringLiteral("[^a-z0-9._-]+")), QStringLiteral("-"));
-    result.remove(QRegularExpression(QStringLiteral("^[-.]+|-+$")));
+    static const QRegularExpression unsafe(QStringLiteral("[^a-z0-9._-]+"));
+    static const QRegularExpression edges(QStringLiteral("^[-.]+|-+$"));
+    result.replace(unsafe, QStringLiteral("-"));
+    result.remove(edges);
     return result.isEmpty() ? QStringLiteral("appimage") : result;
 }
 

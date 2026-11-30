@@ -85,7 +85,8 @@ bool matchesText(const Entry &entry, const QString &query)
         haystack.append(shortcut.toString(QKeySequence::PortableText));
     }
     const QString searched = haystack.join(QLatin1Char('\n'));
-    const QStringList words = query.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    static const QRegularExpression whitespace(QStringLiteral("\\s+"));
+    const QStringList words = query.split(whitespace, Qt::SkipEmptyParts);
     for (const QString &word : words) {
         if (!searched.contains(word, Qt::CaseInsensitive)) {
             return false;

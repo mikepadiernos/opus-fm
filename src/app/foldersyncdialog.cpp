@@ -300,7 +300,7 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
     }
     connect(m_backend, &QComboBox::currentIndexChanged, this, [this] {
         // Each backend starts from its own default copy policy.
-        m_copyPolicy->setCurrentIndex(int(usesRsync() ? Settings::rsyncCopyPolicy() : Settings::folderSyncCopyPolicy()));
+        m_copyPolicy->setCurrentIndex(usesRsync() ? int(Settings::rsyncCopyPolicy()) : int(Settings::folderSyncCopyPolicy()));
         if (m_comparison && usesRsync() && !Settings::rsyncAllowDeletions()) {
             bool skipped = false;
             for (qsizetype i = 0; i < m_actions.size(); ++i) {
@@ -343,7 +343,7 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
             m_status->setText(error);
             return;
         }
-        profiles.append({name, options()});
+        profiles.append({name, options(), QString()});
         if (!FolderSyncProfiles::save(group, profiles, &error)) {
             m_status->setText(error);
             return;

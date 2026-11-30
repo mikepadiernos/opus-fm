@@ -1686,7 +1686,8 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
             return;
         }
         QString fileName = selected->text();
-        fileName.replace(QRegularExpression(QStringLiteral(R"([/\\:*?"<>|]+)")), QStringLiteral("-"));
+        static const QRegularExpression unsafe(QStringLiteral(R"([/\\:*?"<>|]+)"));
+        fileName.replace(unsafe, QStringLiteral("-"));
         const QString defaultPath =
             QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(fileName + QStringLiteral(".opus-theme.json"));
         const QString path = QFileDialog::getSaveFileName(this,

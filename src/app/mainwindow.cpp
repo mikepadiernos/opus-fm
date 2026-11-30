@@ -6188,7 +6188,7 @@ void MainWindow::exportListing(bool pdf)
     if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty()) {
         return;
     }
-    const QString destination = dialog.selectedFiles().first();
+    const QString destination = dialog.selectedFiles().constFirst();
     const QString error = pdf ? ListingExport::toPdf(table, destination) : ListingExport::toCsv(table, destination);
     if (!error.isEmpty()) {
         KMessageBox::error(this, i18nc("@info", "Could not export the listing: %1", error));
@@ -6325,7 +6325,7 @@ void MainWindow::createChecksumFile()
     if (chooser.exec() != QDialog::Accepted || chooser.selectedFiles().isEmpty()) {
         return;
     }
-    auto *dialog = new ChecksumDialog(ChecksumDialog::Mode::Create, paths, chooser.selectedFiles().first(), this);
+    auto *dialog = new ChecksumDialog(ChecksumDialog::Mode::Create, paths, chooser.selectedFiles().constFirst(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
 }

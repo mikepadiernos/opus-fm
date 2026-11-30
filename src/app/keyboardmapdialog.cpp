@@ -51,7 +51,7 @@ KeyboardMapDialog::KeyboardMapDialog(KXmlGuiWindow *window, QWidget *parent)
     m_keys = new KKeySequenceWidget(this);
     m_keys->setObjectName(QStringLiteral("keyboardMapKeys"));
     m_keys->setCheckForConflictsAgainst(KKeySequenceWidget::None);
-    m_keys->setModifierlessAllowed(true);
+    m_keys->setPatterns(KKeySequenceRecorder::Key | KKeySequenceRecorder::ModifierAndKey);
     m_keys->setMultiKeyShortcutsAllowed(true);
     m_keys->setClearButtonShown(true);
     m_keys->setToolTip(i18nc("@info:tooltip", "Click, then press a key combination to list the actions it runs and the key sequences it begins"));

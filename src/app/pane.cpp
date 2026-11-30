@@ -2058,7 +2058,7 @@ void Pane::restoreToolbarConfiguration()
     const QStringList hidden = group.readEntry(QStringLiteral("Hidden"), QStringList());
     const bool hasVisibility = group.hasKey(QStringLiteral("Visible"));
     QHash<QString, QAction *> actions;
-    QAction *configure = m_toolBar->actions().last();
+    QAction *configure = m_toolBar->actions().constLast();
     for (QAction *action : m_toolBar->actions()) {
         if (action->objectName() != QLatin1String("paneCustomizeToolbar")) {
             const QString name = action->objectName();
