@@ -1,6 +1,7 @@
 # Plasma design system
 
-**[Documentation](../README.md)** · **[Integrations](../README.md#integrations)** ·
+**[Documentation](../README.md)** ·
+**[Integrations](../README.md#integrations)** ·
 **[Plasma Impresario integration](plasma-impresario.md)** ·
 **[Interface design](../philosophy/designs.md)** ·
 **[Roadmap (themes)](../ROADMAP.md#m17-themes)**
@@ -37,17 +38,25 @@ This contract is based on current implementation in both repositories.
 
 - **Defined in Plasma Impresario:** yes
 - **Defined in Plasma Opus:** yes
-- **Export/import profile interop implemented:** partial cross-repo; shared token overlap exists, full cross-format acceptance should be verified in both apps
-- **Shared contract fully implemented in both apps:** pending synchronized adoption and compatibility tests
+- **Export/import profile interop implemented:** partial cross-repo; shared
+  token overlap exists, full cross-format acceptance should be verified in both
+  apps
+- **Shared contract fully implemented in both apps:** pending synchronized
+  adoption and compatibility tests
 
 ## Design principles
 
-1. **Plasma-first defaults:** if all options are default, the app follows Plasma.
+1. **Plasma-first defaults:** if all options are default, the app follows
+   Plasma.
 2. **Opt-in divergence:** custom app appearance must be explicit and reversible.
-3. **Tokenized settings:** appearance is represented as validated tokens, not ad hoc styling.
-4. **Safe profile exchange:** profile files are data-only JSON; no code execution.
-5. **Graceful fallback:** unknown values are ignored safely; invalid values are rejected.
-6. **Accessibility over effects:** readability wins when high contrast is requested.
+3. **Tokenized settings:** appearance is represented as validated tokens, not ad
+   hoc styling.
+4. **Safe profile exchange:** profile files are data-only JSON; no code
+   execution.
+5. **Graceful fallback:** unknown values are ignored safely; invalid values are
+   rejected.
+6. **Accessibility over effects:** readability wins when high contrast is
+   requested.
 
 ## Foundation tokens (shared)
 
@@ -391,17 +400,28 @@ For both Plasma Impresario and Plasma Opus:
 - [ ] Preserve graceful fallback for unknown future tokens.
 - [ ] Document app-specific tokens as non-shared.
 - [ ] Verify stylesheet safety constraints in both apps.
-- [ ] Verify alias mappings (`MessageListFont`/`FileListFont`, `StripeRows`/`StripeDetailsRows`).
-- [ ] Keep profile exchange explicit (import/export or documented shared location), without writing the other app's private config.
-- [ ] Verify workspace/activity interactions preserve explicit, reversible appearance application.
-- [ ] Keep settings IA aligned: category column + subcategory column + scoped content tabs.
-- [ ] Support settings category label modes including icon + title on the right of the icon.
-- [ ] Keep toolbar customization parity for items and widgets, with reversible behavior.
-- [ ] Provide context menus on major interactive surfaces with stable, context-appropriate option groups.
-- [ ] Keep shared five-region layout + sliding/floating pane model behavior aligned where scope overlaps.
-- [ ] Preserve user customizations by default and limit resets to explicit, scoped actions.
-- [ ] Keep menu/toolbar/context-menu action availability synchronized with active pane, selection and location.
-- [ ] Verify keyboard + screen-reader access for customization and context actions in both apps.
+- [ ] Verify alias mappings (`MessageListFont`/`FileListFont`,
+      `StripeRows`/`StripeDetailsRows`).
+- [ ] Keep profile exchange explicit (import/export or documented shared
+      location), without writing the other app's private config.
+- [ ] Verify workspace/activity interactions preserve explicit, reversible
+      appearance application.
+- [ ] Keep settings IA aligned: category column + subcategory column + scoped
+      content tabs.
+- [ ] Support settings category label modes including icon + title on the right
+      of the icon.
+- [ ] Keep toolbar customization parity for items and widgets, with reversible
+      behavior.
+- [ ] Provide context menus on major interactive surfaces with stable,
+      context-appropriate option groups.
+- [ ] Keep shared five-region layout + sliding/floating pane model behavior
+      aligned where scope overlaps.
+- [ ] Preserve user customizations by default and limit resets to explicit,
+      scoped actions.
+- [ ] Keep menu/toolbar/context-menu action availability synchronized with
+      active pane, selection and location.
+- [ ] Verify keyboard + screen-reader access for customization and context
+      actions in both apps.
 
 ## Recommended next step
 
