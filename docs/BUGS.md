@@ -15,8 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 21 of 23 tracked bugs are merged into `main`. Two test-reliability reports
-> are open: #800 in Backlog and #797 in Development.
+> 21 of 25 tracked bugs are merged into `main`. Four test-reliability reports
+> are open: #803, #802 and #800 in Backlog, and #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-11-29.
 
@@ -34,6 +34,8 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![No][no]   | ![Backlog][backlog]         |
+| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![No][no]   | ![Backlog][backlog]         |
 | [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![No][no]   | ![Backlog][backlog]         |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
 | [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
@@ -91,6 +93,52 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Canceled library refresh marks missing
+
+- **Issue:** [#803][issue-803] ![Backlog][backlog]
+- **Severity:** Low (tests, rarely Cancel in real use)
+- **Summary:** `tagginguitest::canceledRefreshMarksNothingMissing` sometimes
+  finds an entry marked missing after a cancelled refresh, when the suite runs
+  under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
+  full runs. The test passes when run alone.
+- **Steps to reproduce:** In the dev container, repeat
+  `ctest --test-dir build-container -j4 --output-on-failure`.
+- **Expected behaviour:** A cancelled refresh marks nothing missing.
+- **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
+  thread, and the test calls `cancel()` right after it. Under load the worker
+  can finish all 441 entries before the cancel flag is set, so `finish()`
+  applies a complete scan and marks the deleted `keep.txt` missing. Clicking
+  Cancel just as a scan finishes has the same effect.
+- **Resolution:** Not fixed. Proposed: treat the result as cancelled in
+  `finish()` when cancellation was requested before it was applied, or make
+  the test hold the scan until it has cancelled.
+
+### Nextcloud assets dialog stale favourites
+
+- **Issue:** [#802][issue-802] ![Backlog][backlog]
+- **Severity:** Low (tests, possibly the Search and Organize dialog)
+- **Summary:** `nextcloudorganizedialogtest` sometimes lists 2 results where a
+  search or a tag listing expects 500 or 1, when the suite runs under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4`.
+  `searchReportsTruncatedResults` listed 2 results instead of 500, on
+  unmodified `main` and with the [#798][issue-798] changes.
+  `tagModeListsTaggedFiles` listed 2 instead of 1 in 1 of 3 full runs. Both
+  pass when run alone.
+- **Steps to reproduce:** In the dev container, repeat
+  `ctest --test-dir build-container -j4 --output-on-failure`.
+- **Expected behaviour:** The dialog lists only the results of the latest
+  search or tag listing.
+- **Actual behaviour:** The dialog lists 2 results, which matches the test
+  server's favourites listing, and the 20 s `QTRY_COMPARE` times out.
+- **Resolution:** Not fixed. Unconfirmed lead: the dialog saves its mode, and
+  `favouritesAreListedAndChanged` leaves it at Favourites, so a later dialog
+  starts a favourites listing as it opens. That listing is still in flight
+  when the test switches mode and runs another listing. `assetsListed`
+  ignores replies whose request ID isn't the latest, so how the favourites
+  results reach the list is not yet known.
 
 ### Vim go-to-parent selection under load
 
@@ -659,6 +707,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-797]: https://github.com/mikepadiernos/plasma-opus/issues/797
 [issue-798]: https://github.com/mikepadiernos/plasma-opus/issues/798
 [issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
+[issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
+[issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
