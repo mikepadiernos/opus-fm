@@ -1,22 +1,23 @@
-# M32.04 Settings
+# M32.05 Settings
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
-![M32.04 Settings](https://img.shields.io/badge/M32.04-Settings-8957e5?style=flat-square)
+![M32.05 Settings](https://img.shields.io/badge/M32.05-Settings-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
 
-**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
-→ [3. Interaction](03-interaction.md) → **4. Settings** →
-[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
+[2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
+[4. Interaction](03-interaction.md) → **5. Settings** →
+[6. Performance](05-performance.md) → [7. Testing](06-testing.md)
 
 > [!NOTE]
 > **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
 
 ## Contents
@@ -53,7 +54,7 @@ pages.
 | **Remote and Cloud** (M28, M30)               | Connections, rclone, Remote Drives, Sync, Nextcloud, Transfers and Cache, LAN Sharing                                              |
 | **Security** (M28)                            | MCP, Password-Gated Folders, Encryption                                                                                            |
 
-M32.04 asks to:
+M32.05 asks to:
 
 - make persistence and recovery reliable, and report save failures and
   conflicting external changes;
@@ -579,5 +580,5 @@ These are options for review, not changes to the tree above:
 ---
 
 [Refinements index](README.md) · ← Previous:
-[M32.03 Interaction](03-interaction.md) · Next:
-[M32.05 Performance and startup](05-performance.md) →
+[M32.04 Interaction](03-interaction.md) · Next:
+[M32.06 Performance and startup](05-performance.md) →

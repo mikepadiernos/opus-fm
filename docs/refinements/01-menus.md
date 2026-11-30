@@ -1,22 +1,23 @@
-# M32.01 Menus
+# M32.02 Menus
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
-![M32.01 Menus](https://img.shields.io/badge/M32.01-Menus-8957e5?style=flat-square)
+![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** make actions easy to find and accurately scoped without replacing
 KDE integration or user-customized menus and toolbars.
 
-**M32 refinement plans:** **1. Menus** → [2. Layouts](02-layouts.md) →
-[3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
-[5. Performance](05-performance.md) → [6. Testing](06-testing.md)
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
+**2. Menus** → [3. Layouts](02-layouts.md) → [4. Interaction](03-interaction.md)
+→ [5. Settings](04-settings.md) → [6. Performance](05-performance.md) →
+[7. Testing](06-testing.md)
 
 > [!NOTE]
 > **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
 > issues and the project board track status.
 
 ## Contents
@@ -43,9 +44,9 @@ shortcut hints toggle to **Help**. Counting the actions listed there:
 | **Go**   | 28      | Navigation, locations (including Online Accounts, Nextcloud and Plasma Vaults), pane focus, keyboard hints and tabs                                                                                                                            |
 | **Tags** | 11      | Tag assignment, fields, the tag panel and library management                                                                                                                                                                                   |
 
-M32.01 reviews this organization as a whole.
+M32.02 reviews this organization as a whole.
 
-M32.01 asks to:
+M32.02 asks to:
 
 - review main, pane and context menus for logical groups, consistent action
   names and discoverable shortcuts;
@@ -374,4 +375,6 @@ Text editor content
 
 ---
 
-[Refinements index](README.md) · Next: [M32.02 Layouts](02-layouts.md) →
+[Refinements index](README.md) · ← Previous:
+[M32.01 Review and acceptance](00-review-and-acceptance.md) · Next:
+[M32.03 Layouts](02-layouts.md) →

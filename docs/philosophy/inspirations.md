@@ -110,7 +110,7 @@ file manager. Its encrypted containers, file encryption, LAN servers, cloud
 providers, archive editing and file-type categories inform the merged
 [integrations](../ROADMAP.md#m27-integrations); its menu customization informs
 the planned context-menu reordering in
-[M32.01 Menus](../ROADMAP.md#m32-refinements). Plasma Opus adapts them to KDE
+[M32.02 Menus](../ROADMAP.md#m32-refinements). Plasma Opus adapts them to KDE
 facilities, such as Plasma Vault, KIO workers, Ark and KDE's credential
 storage, rather than reimplementing them, and does not copy MiXplorer's mobile
 interface.

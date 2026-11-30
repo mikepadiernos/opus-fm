@@ -1,22 +1,23 @@
-# M32.05 Performance and startup
+# M32.06 Performance and startup
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
-![M32.05 Performance and startup](https://img.shields.io/badge/M32.05-Performance%20and%20startup-8957e5?style=flat-square)
+![M32.06 Performance and startup](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
 **Goal:** measurably improve startup and settings responsiveness while
 preserving behaviour and avoiding unproven language rewrites.
 
-**M32 refinement plans:** [1. Menus](01-menus.md) → [2. Layouts](02-layouts.md)
-→ [3. Interaction](03-interaction.md) → [4. Settings](04-settings.md) →
-**5. Performance** → [6. Testing](06-testing.md)
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
+[2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
+[4. Interaction](03-interaction.md) → [5. Settings](04-settings.md) →
+**6. Performance** → [7. Testing](06-testing.md)
 
 > [!NOTE]
 > **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
 ## Contents
@@ -42,7 +43,7 @@ Plasma: the main window was shown in about 150 ms and Preferences in about
 skips an unneeded tray probe at startup; building pages when first shown is
 left to this plan.
 
-M32.05 asks to:
+M32.06 asks to:
 
 - profile and benchmark cold and warm startup, settings opening and first-page
   readiness, and set targets against that baseline;
@@ -106,5 +107,5 @@ every change against the same baseline under matching conditions.
 
 ---
 
-[Refinements index](README.md) · ← Previous: [M32.04 Settings](04-settings.md)
-· Next: [M32.06 Functional and security testing](06-testing.md) →
+[Refinements index](README.md) · ← Previous: [M32.05 Settings](04-settings.md)
+· Next: [M32.07 Functional and security testing](06-testing.md) →

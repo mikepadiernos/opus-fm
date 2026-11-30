@@ -327,7 +327,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
   their tab is shown, and once per KWin refresh;
   `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp`
   checks that the probe is skipped. The speedup still needs measuring on
-  Plasma. Building settings pages when first shown remains planned in M32.05
+  Plasma. Building settings pages when first shown remains planned in M32.06
   ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
 
 ### Checksum test listing timeout
