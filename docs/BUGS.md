@@ -15,10 +15,10 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 21 of 25 tracked bugs are merged into `main`. Four test-reliability reports
-> are open: #803, #802 and #800 in Backlog, and #797 in Development.
-> Issue states and project statuses were last checked against GitHub on
-> 2026-11-29.
+> 21 of 25 tracked bugs are merged into `main`, and #803 is completed. Three
+> test-reliability reports are open: #802 and #800 in Backlog, and #797 in
+> Development. Issue states and project statuses were last checked against
+> GitHub on 2026-11-30.
 
 ## Contents
 
@@ -34,7 +34,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![No][no]   | ![Backlog][backlog]         |
+| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Completed][completed]     |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![No][no]   | ![Backlog][backlog]         |
 | [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![No][no]   | ![Backlog][backlog]         |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
@@ -93,28 +93,6 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
-
-### Canceled library refresh marks missing
-
-- **Issue:** [#803][issue-803] ![Backlog][backlog]
-- **Severity:** Low (tests, rarely Cancel in real use)
-- **Summary:** `tagginguitest::canceledRefreshMarksNothingMissing` sometimes
-  finds an entry marked missing after a cancelled refresh, when the suite runs
-  under load.
-- **Evidence:** Observed in the headless dev container with `ctest -j4` while
-  verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
-  full runs. The test passes when run alone.
-- **Steps to reproduce:** In the dev container, repeat
-  `ctest --test-dir build-container -j4 --output-on-failure`.
-- **Expected behaviour:** A cancelled refresh marks nothing missing.
-- **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
-  thread, and the test calls `cancel()` right after it. Under load the worker
-  can finish all 441 entries before the cancel flag is set, so `finish()`
-  applies a complete scan and marks the deleted `keep.txt` missing. Clicking
-  Cancel just as a scan finishes has the same effect.
-- **Resolution:** Not fixed. Proposed: treat the result as cancelled in
-  `finish()` when cancellation was requested before it was applied, or make
-  the test hold the scan until it has cancelled.
 
 ### Nextcloud assets dialog stale favourites
 
@@ -194,6 +172,32 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Canceled library refresh marks missing
+
+- **Issue:** [#803][issue-803] ![Completed][completed]
+- **Severity:** Low (rare timing when clicking Cancel; seen in tests)
+- **Summary:** Cancelling a tag library refresh just as its scan finished
+  could still mark entries missing. `tagginguitest` showed it under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
+  full runs, and again in a full `ctest -j6` run while starting M32.01. The
+  test passes when run alone.
+- **Steps to reproduce:** In the dev container, repeat
+  `ctest --test-dir build-container -j4 --output-on-failure`.
+- **Expected behaviour:** A cancelled refresh marks nothing missing.
+- **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
+  thread. If Cancel arrived after the worker finished but before `finish()`
+  ran on the GUI thread, `finish()` applied the complete scan and marked the
+  deleted file missing.
+- **Resolution:** `finish()` now treats the result as cancelled whenever
+  cancellation was requested before it applies the scan, so it records the
+  items found and marks nothing missing. The new
+  `tagginguitest::lateCancelStillMarksNothingMissing` waits for the scan
+  without running the event loop, then cancels; it failed before the fix and
+  passes after it. Found and fixed as part of the
+  [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
+  with repeated `tagginguitest` runs and a full `ctest -j6` run.
 
 ### Shared kiorc test race
 
