@@ -15,10 +15,10 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 21 of 25 tracked bugs are merged into `main`, and #803 is completed. Three
-> test-reliability reports are open: #802 and #800 in Backlog, and #797 in
-> Development. Issue states and project statuses were last checked against
-> GitHub on 2026-11-30.
+> 22 of 25 tracked bugs are merged into `main`, and #802 is completed. Two
+> test-reliability reports are open: #800 in Backlog and #797 in Development.
+> Issue states and project statuses were last checked against GitHub on
+> 2026-11-30.
 
 ## Contents
 
@@ -34,8 +34,8 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Completed][completed]     |
-| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![No][no]   | ![Backlog][backlog]         |
+| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
+| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Completed][completed]     |
 | [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![No][no]   | ![Backlog][backlog]         |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
 | [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
@@ -94,30 +94,6 @@ have more detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Nextcloud assets dialog stale favourites
-
-- **Issue:** [#802][issue-802] ![Backlog][backlog]
-- **Severity:** Low (tests, possibly the Search and Organize dialog)
-- **Summary:** `nextcloudorganizedialogtest` sometimes lists 2 results where a
-  search or a tag listing expects 500 or 1, when the suite runs under load.
-- **Evidence:** Observed in the headless dev container with `ctest -j4`.
-  `searchReportsTruncatedResults` listed 2 results instead of 500, on
-  unmodified `main` and with the [#798][issue-798] changes.
-  `tagModeListsTaggedFiles` listed 2 instead of 1 in 1 of 3 full runs. Both
-  pass when run alone.
-- **Steps to reproduce:** In the dev container, repeat
-  `ctest --test-dir build-container -j4 --output-on-failure`.
-- **Expected behaviour:** The dialog lists only the results of the latest
-  search or tag listing.
-- **Actual behaviour:** The dialog lists 2 results, which matches the test
-  server's favourites listing, and the 20 s `QTRY_COMPARE` times out.
-- **Resolution:** Not fixed. Unconfirmed lead: the dialog saves its mode, and
-  `favouritesAreListedAndChanged` leaves it at Favourites, so a later dialog
-  starts a favourites listing as it opens. That listing is still in flight
-  when the test switches mode and runs another listing. `assetsListed`
-  ignores replies whose request ID isn't the latest, so how the favourites
-  results reach the list is not yet known.
-
 ### Vim go-to-parent selection under load
 
 - **Issue:** [#800][issue-800] ![Backlog][backlog]
@@ -173,9 +149,41 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Nextcloud assets dialog stale favourites
+
+- **Issue:** [#802][issue-802] ![Completed][completed]
+- **Severity:** Low (Search and Organize dialog reopened in Favourites)
+- **Summary:** After the Search and Organize dialog reopened in Favourites
+  mode, switching to Search or Tag could leave **Run** disabled and list the
+  favourites instead. `nextcloudorganizedialogtest` showed it under load.
+- **Evidence:** Observed in the headless dev container with `ctest -j4`.
+  `searchReportsTruncatedResults` listed 2 results instead of 500, on
+  unmodified `main` and with the [#798][issue-798] changes.
+  `tagModeListsTaggedFiles` listed 2 instead of 1 in 1 of 3 full runs. Both
+  pass when run alone.
+- **Steps to reproduce:** Open **Search and Organize** in Favourites mode,
+  close it, open it again and switch to Search or Tag before the favourites
+  finish listing.
+- **Expected behaviour:** The dialog lists only the results of the latest
+  search or tag listing, and **Run** is available after switching mode.
+- **Actual behaviour:** The dialog saves its mode and lists favourites as it
+  opens. Switching mode kept that listing current, so **Run** stayed disabled
+  until it finished and its 2 favourites filled the new mode's results. The
+  tests hit it because an earlier test left the saved mode at Favourites and
+  the tag list could arrive before the favourites.
+- **Resolution:** Switching mode now abandons the listing in flight: its reply
+  is ignored and **Run** is enabled again. The new
+  `switchingModeAbandonsTheOpeningListing` test reopens the dialog in
+  Favourites and searches straight away; it failed before the fix and passes
+  after it. Each test in `nextcloudorganizedialogtest` now also starts from
+  the dialog's default mode. Found and fixed as part of the
+  [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
+  with 3 runs of the test binary and 6 repeats of the Nextcloud, settings,
+  main window and tagging group under `ctest -j6`.
+
 ### Canceled library refresh marks missing
 
-- **Issue:** [#803][issue-803] ![Completed][completed]
+- **Issue:** [#803][issue-803] ![Merged][merged]
 - **Severity:** Low (rare timing when clicking Cancel; seen in tests)
 - **Summary:** Cancelling a tag library refresh just as its scan finished
   could still mark entries missing. `tagginguitest` showed it under load.
