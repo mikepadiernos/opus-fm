@@ -15,7 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 20 of 20 tracked bugs are merged into `main`, and no reports are open.
+> 20 of 22 tracked bugs are merged into `main`; two test-reliability reports
+> are open in Backlog.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-11-29.
 
@@ -31,28 +32,30 @@ tracking rules.
 
 Ordered by issue number, newest first. Each bug links to its report below.
 
-| Issue             | Bug                                                                                                                    | Complete?   | Project status    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------- |
-| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged] |
-| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged] |
-| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged] |
-| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged] |
-| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged] |
-| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged] |
-| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged] |
-| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged] |
-| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged] |
-| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged] |
-| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged] |
-| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged] |
-| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged] |
-| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged] |
-| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged] |
-| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged] |
-| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged] |
-| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged] |
-| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged] |
-| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged] |
+| Issue             | Bug                                                                                                                    | Complete?   | Project status      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------- |
+| [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![No][no]   | ![Backlog][backlog] |
+| [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Backlog][backlog] |
+| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]   |
+| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]   |
+| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]   |
+| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]   |
+| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]   |
+| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]   |
+| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]   |
+| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]   |
+| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]   |
+| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]   |
+| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]   |
+| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]   |
+| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]   |
+| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]   |
+| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]   |
+| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]   |
+| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]   |
+| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]   |
+| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]   |
+| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]   |
 
 ## Status legend
 
@@ -86,7 +89,49 @@ have more detail.
 
 ## Open reports
 
-No reports are open.
+In the same order as the [tracking table](#current-tracked-issues).
+
+### Shared kiorc test race
+
+- **Issue:** [#798][issue-798] ![Backlog][backlog]
+- **Severity:** Low (tests only)
+- **Summary:** `settingsdialogtest`, `settingstest` and `yazimodeuitest` read
+  and write the same test-mode `kiorc`, so they can race when CTest runs them
+  in parallel.
+- **Evidence:** All three enable `QStandardPaths::setTestModeEnabled(true)`,
+  which shares `~/.qttest/config` between test processes. They write or delete
+  the `[Confirmations]` and `[PreviewSettings]` groups, and
+  `tests/CMakeLists.txt` sets no `RESOURCE_LOCK` or `RUN_SERIAL` for them.
+- **Steps to reproduce:** In the dev container, run
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
+'settingsdialog|settingstest|yazimodeui'`.
+- **Expected behaviour:** Each test sees only the `kiorc` values it wrote.
+- **Actual behaviour:** One test can delete or overwrite another's entries
+  between its write and its check, so a check can fail, or a confirmation
+  dialog can appear unexpectedly, depending on scheduling.
+- **Resolution:** Not fixed. Proposed: give the three tests a shared
+  `RESOURCE_LOCK`, or give each test its own configuration folder through
+  `XDG_CONFIG_HOME`.
+
+### Combined panel tree test timeout
+
+- **Issue:** [#797][issue-797] ![Backlog][backlog]
+- **Severity:** Low (tests only, possibly slow roots)
+- **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about
+  1 in 8 runs when the suite runs under load, and passes when run alone.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#752][issue-752] and [#696][issue-696]. The `QTRY_COMPARE` times
+  out before the Root tree's current index reaches the pane's folder.
+- **Steps to reproduce:** In the dev container, run
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
+'combinedpanel|mainwindow|settings'`.
+- **Expected behaviour:** The test passes regardless of machine load.
+- **Actual behaviour:** The folder is in a temporary folder several levels
+  below `/`, so the Root tree lists each ancestor before it can select it,
+  which can exceed `QTRY_COMPARE`'s default 5 s.
+- **Resolution:** Not fixed. Proposed: wait for the tree's listing to complete
+  instead of a fixed timeout, and check whether the reveal should retry when a
+  parent listing finishes late, which would also help slow or network roots.
 
 ## Completed reports
 
@@ -561,6 +606,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-752]: https://github.com/mikepadiernos/plasma-opus/issues/752
 [issue-756]: https://github.com/mikepadiernos/plasma-opus/issues/756
 [issue-785]: https://github.com/mikepadiernos/plasma-opus/issues/785
+[issue-797]: https://github.com/mikepadiernos/plasma-opus/issues/797
+[issue-798]: https://github.com/mikepadiernos/plasma-opus/issues/798
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
