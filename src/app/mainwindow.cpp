@@ -2077,9 +2077,12 @@ void MainWindow::compress()
     const KFileItemList selected = activePane()->view()->selectedItems();
     QStringList sources;
     for (const KFileItem &item : selected) {
-        if (!item.localPath().isEmpty()) {
-            sources.append(item.localPath());
+        if (item.localPath().isEmpty()) {
+            // Leaving remote items out silently would make an incomplete archive.
+            showStatusMessage(i18nc("@info:status", "Select local files or folders to compress."));
+            return;
         }
+        sources.append(item.localPath());
     }
     if (sources.isEmpty()) {
         return;
@@ -4704,7 +4707,12 @@ void MainWindow::updateActions()
                          return item.url().isLocalFile();
                      }));
     actions->action(QStringLiteral("create_symlink"))->setEnabled(selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()));
-    actions->action(QStringLiteral("move_to_trash"))->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
+    QAction *trashAction = actions->action(QStringLiteral("move_to_trash"));
+    trashAction->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
+    // Say why Move to Trash is unavailable instead of leaving it silently disabled.
+    trashAction->setToolTip(hasSelection && props.supportsDeleting() && !props.isLocal()
+                                ? i18nc("@info:tooltip", "Remote locations have no trash. Use Delete Permanently instead.")
+                                : i18nc("@info:tooltip", "Move the selected items to the trash"));
     actions->action(QStringLiteral("delete"))->setEnabled(hasSelection && props.supportsDeleting());
     actions->action(stdName(KStandardAction::Cut))->setEnabled(hasSelection && props.supportsMoving());
     actions->action(stdName(KStandardAction::Copy))->setEnabled(hasSelection);
