@@ -55,6 +55,7 @@
 #include "tagmanagerwidget.h"
 #include "tagpanel.h"
 #include "terminalpanel.h"
+#include "toolbaroverflow.h"
 #include "transferqueue.h"
 #include "transferqueuedialog.h"
 #include "viewsettings.h"
@@ -6630,6 +6631,100 @@ private Q_SLOTS:
         view->clearSelection();
         window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
         QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("folder")));
+    }
+
+    void paneToolbarsNameTheirPaneAndShortcuts()
+    {
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QAction *goBack = window.actionCollection()->action(QStringLiteral("go_back"));
+        QVERIFY(goBack && !goBack->shortcut().isEmpty());
+        QVERIFY(goBack->toolTip().contains(QStringLiteral("active pane")));
+
+        for (Pane *pane : {window.activePane(), window.inactivePane()}) {
+            QAction *back = pane->toolbarAction(QStringLiteral("paneBack"));
+            QAction *zoomIn = pane->toolbarAction(QStringLiteral("paneZoomIn"));
+            QVERIFY(back && zoomIn);
+            // Labels match the window actions they share.
+            QCOMPARE(back->text(), QStringLiteral("Back"));
+            QCOMPARE(pane->toolbarAction(QStringLiteral("paneUp"))->text(), QStringLiteral("Up"));
+            QCOMPARE(pane->toolbarAction(QStringLiteral("paneReload"))->text(), QStringLiteral("Refresh"));
+            QCOMPARE(pane->toolbarAction(QStringLiteral("panePreviews"))->text(), QStringLiteral("Previews"));
+            QVERIFY(back->toolTip().contains(QStringLiteral("this pane")));
+            QVERIFY(back->toolTip().contains(goBack->shortcut().toString(QKeySequence::NativeText)));
+            QVERIFY(zoomIn->toolTip().contains(QStringLiteral("this pane")));
+        }
+
+        // Saved shortcut changes reach the pane tooltips.
+        const QKeySequence original = goBack->shortcut();
+        const QKeySequence changed(Qt::CTRL | Qt::ALT | Qt::Key_B);
+        goBack->setShortcut(changed);
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+        QVERIFY(window.inactivePane()->toolbarAction(QStringLiteral("paneBack"))->toolTip().contains(changed.toString(QKeySequence::NativeText)));
+        goBack->setShortcut(original);
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+        QVERIFY(window.activePane()->toolbarAction(QStringLiteral("paneBack"))->toolTip().contains(original.toString(QKeySequence::NativeText)));
+    }
+
+    void narrowWindowsOverflowToolbarActions()
+    {
+        MainWindow window;
+        window.resize(1100, 500);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QToolButton *mainOverflow = ToolbarOverflow::button(window.toolBar());
+        QToolButton *paneOverflow = ToolbarOverflow::button(window.activePane()->toolBar());
+        QVERIFY(mainOverflow && paneOverflow);
+        QTRY_VERIFY(!mainOverflow->isVisible());
+        QTRY_VERIFY(!paneOverflow->isVisible());
+
+        window.resize(420, 500);
+        QTRY_VERIFY(mainOverflow->isVisible());
+        QTRY_VERIFY(paneOverflow->isVisible());
+        for (QToolButton *overflow : {mainOverflow, paneOverflow}) {
+            QVERIFY(!overflow->toolTip().isEmpty());
+            QVERIFY(!overflow->accessibleName().isEmpty());
+        }
+    }
+
+    void viewTogglesFollowTheActivePane()
+    {
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Pane *left = window.activePane();
+        Pane *right = window.inactivePane();
+        QAction *previews = window.actionCollection()->action(QStringLiteral("show_previews"));
+        QAction *hidden = window.actionCollection()->action(QStringLiteral("show_hidden_files"));
+        QVERIFY(left && right && previews && hidden);
+        const bool leftHidden = left->view()->showHiddenFiles();
+        const bool rightPreviews = right->view()->previewsEnabled();
+
+        // The pane toolbar changes only its pane, and the View menu follows the active pane.
+        left->toolbarAction(QStringLiteral("panePreviews"))->trigger();
+        left->toolbarAction(QStringLiteral("paneHiddenFiles"))->trigger();
+        QCOMPARE(previews->isChecked(), left->view()->previewsEnabled());
+        QCOMPARE(hidden->isChecked(), left->view()->showHiddenFiles());
+        QCOMPARE(right->view()->previewsEnabled(), rightPreviews);
+
+        window.actionCollection()->action(QStringLiteral("switch_pane"))->trigger();
+        QCOMPARE(window.activePane(), right);
+        QCOMPARE(previews->isChecked(), right->view()->previewsEnabled());
+        QCOMPARE(hidden->isChecked(), right->view()->showHiddenFiles());
+
+        // View › Previews changes only the active pane.
+        const bool leftPreviews = left->view()->previewsEnabled();
+        previews->trigger();
+        QCOMPARE(right->view()->previewsEnabled(), !rightPreviews);
+        QCOMPARE(left->view()->previewsEnabled(), leftPreviews);
+        previews->trigger();
+
+        window.actionCollection()->action(QStringLiteral("switch_pane"))->trigger();
+        QCOMPARE(window.activePane(), left);
+        left->toolbarAction(QStringLiteral("panePreviews"))->trigger();
+        left->toolbarAction(QStringLiteral("paneHiddenFiles"))->trigger();
+        QCOMPARE(left->view()->showHiddenFiles(), leftHidden);
     }
 
     void menuBarGroupsEveryAction()
