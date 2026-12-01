@@ -65,6 +65,7 @@ first; related issues follow. The two long sections,
 |                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
 |                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
 |                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
+|                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1684,6 +1685,52 @@ batch is not a rollback. See
   - Parse rsync's per-item errors into a list.
   - Report encryption progress through `KJob` and Plasma's notifications.
   - Check the messages in a Plasma session.
+
+## Application states
+
+A folder list that shows no items says why, and disabled file actions say what
+they need, with these limits
+([#834](https://github.com/mikepadiernos/plasma-opus/issues/834),
+[#465](https://github.com/mikepadiernos/plasma-opus/issues/465)). See
+[interaction](refinements/03-interaction.md#application-states) for what
+changed.
+
+- **Folder list only:** The state message appears in the pane's folder list.
+  The search panel, previews, folder tree, Yazi columns and other panels keep
+  their own empty and error states.
+- **Partly filtered lists:** The filter message appears only when nothing
+  matches. A list where the filter hides some items doesn't say how many it
+  hides.
+- **Hidden files:** Items hidden because **Show Hidden Files** is off aren't
+  counted, so an empty folder notes that hidden files aren't shown even when it
+  has none.
+- **Disabled actions:** Reasons cover file actions that need a selection and
+  actions that need a local folder. Others, such as sending by email, KDE
+  Connect, network sharing, custom commands, tab and layout actions, are still
+  disabled without a reason. Depending on the widget style, menus may not show
+  the status bar tip of a disabled entry.
+- **Error text:** A folder that can't be opened shows KIO's error as given
+  until it is reloaded or the pane leaves it.
+- **Checked headlessly:** The messages, tooltips and accessible descriptions
+  are covered by automated tests in a headless session; they haven't been
+  checked in a Plasma session or with a screen reader.
+
+- **Recommendation:** When a pane shows no items, read the message in the
+  list: clear the filter bar, turn on **Show Hidden Files**, review Ignored
+  names in Preferences, unlock the password-protected folder or use **Reload**,
+  as it suggests. To see how many items a partial filter hides, compare the
+  status bar count with the filter off. When an action is disabled, hover over
+  its toolbar button or menu entry to read what it needs; if no reason appears,
+  check whether the action needs a setting, a local folder or both panes.
+  Report any message that doesn't match what the folder contains.
+  - Comment:
+    [#834.7328527278](https://github.com/mikepadiernos/plasma-opus/issues/834#issuecomment-7328527278)
+- **Proposed improvements:**
+  - Show how many items a partial filter hides, as planned in
+    [#543](https://github.com/mikepadiernos/plasma-opus/issues/543).
+  - Give the remaining disabled actions reasons through `ActionAvailability`.
+  - Use the same state messages in the search panel and Yazi columns.
+  - Check the messages with a screen reader in a Plasma session.
 
 ## Themes
 
@@ -5288,6 +5335,7 @@ dependency and varies with the chosen output method.
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
+[issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
@@ -5372,6 +5420,7 @@ dependency and varies with the chosen output method.
 [issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
 [issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
 [issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
+[issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

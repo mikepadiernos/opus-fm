@@ -2637,8 +2637,9 @@ tracked in [#829]; [Late results](CAVEATS.md#late-results), tracked in
 [#830]; [Destructive confirmations](CAVEATS.md#destructive-confirmations),
 tracked in [#831];
 [Operation source and destination](CAVEATS.md#operation-source-and-destination),
-tracked in [#832]; and [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
-[#833].
+tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
+[#833]; and [Application states](CAVEATS.md#application-states), tracked in
+[#834].
 
 ## Feature references
 
@@ -3301,3 +3302,4 @@ the end of this file.
 [#831]: https://github.com/mikepadiernos/plasma-opus/issues/831
 [#832]: https://github.com/mikepadiernos/plasma-opus/issues/832
 [#833]: https://github.com/mikepadiernos/plasma-opus/issues/833
+[#834]: https://github.com/mikepadiernos/plasma-opus/issues/834
