@@ -4,7 +4,9 @@
 
 #include <KConfigGroup>
 
+#include <QMap>
 #include <QString>
+#include <QStringList>
 
 /**
  * Saved state for items on the main and pane toolbars (#492).
@@ -51,4 +53,47 @@ void setButtonStyle(KConfigGroup own, int style);
 void rememberLabel(KConfigGroup customization, const QString &name, const QString &label);
 /// The remembered label of a custom item, or an empty string.
 QString rememberedLabel(const KConfigGroup &customization, const QString &name);
+
+/**
+ * Before a shared entry changes to @p next, copies the shared values that a
+ * pane toolbar's item relies on into its own entry, so the item keeps its
+ * appearance (#540).
+ * @param own the item's entry on a pane toolbar
+ * @param shared the shared entry as it is now
+ * @param next the shared entry's values after the change; empty when it is
+ *        removed
+ */
+void keepSharedAppearance(KConfigGroup own, const KConfigGroup &shared, const QMap<QString, QString> &next);
+
+/**
+ * Gives a pane toolbar's item its action's own icon, label and button style,
+ * overriding any shared choice.
+ */
+void resetAppearance(KConfigGroup own, const KConfigGroup &shared);
+
+/**
+ * A toolbar's saved settings at one moment, so edits made since can be
+ * reverted (#540). Toolbar edits are saved as they are made.
+ */
+class Snapshot
+{
+public:
+    /// Captures @p group's entries and subgroups, except the top-level @p excluded subgroups.
+    static Snapshot capture(const KConfigGroup &group, const QStringList &excluded = {});
+
+    /**
+     * Replaces @p group's entries and subgroups, except the top-level
+     * @p excluded subgroups, with the captured ones. An empty snapshot clears
+     * the group.
+     */
+    void restore(KConfigGroup group, const QStringList &excluded = {}) const;
+
+    /// The captured entries of the subgroup at @p path, relative to the captured group.
+    QMap<QString, QString> entries(const QStringList &path = {}) const;
+
+    bool operator==(const Snapshot &other) const = default;
+
+private:
+    QMap<QStringList, QMap<QString, QString>> m_groups;
+};
 }
