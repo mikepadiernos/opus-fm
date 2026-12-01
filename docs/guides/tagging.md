@@ -118,7 +118,8 @@ graph TD
 
 ## Tagging files
 
-**Tags › Tag Panel** shows the tag panel to the right of or below the panes.
+**Tags › Tag Panel** shows the tag panel to the right of, below or to the left
+of the panes.
 Its options menu, dragging its title bar or **Show the tag panel** in
 Preferences moves it, and the choice is kept in the `TagPanelPlacement`
 setting. A placement remembered by an earlier version is moved into the
@@ -693,7 +694,7 @@ tags and fields, as described in [Indexing](#indexing).
 
 | Setting                                  | Key                          | Default      | Effect                                                                                                                                                                                                                  |
 | ---------------------------------------- | ---------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Show the tag panel**                   | `TagPanelPlacement`          | On the right | **On the right** or **Below the panes**. The panel's own menu and dragging it change the setting too.                                                                                                                   |
+| **Show the tag panel**                   | `TagPanelPlacement`          | On the right | **On the right**, **Below the panes** or **On the left**. The panel's own menu and dragging it change the setting too.                                                                                                  |
 | **Show tag and group colours**           | `ShowTagColors`              | On           | When off, the tag panel, **Manage Tags…** and the tag and group editors' lists show a plain tag icon instead of colour swatches, for groups too. Colours stay stored and can still be edited.                           |
 | **Give new tags a colour**               | `DefaultTagColor`            | Off          | A colour, stored as `#rrggbb`, for tags created in the tag panel, with **New Tag…** in **Manage Tags…** and by metadata imports. Off, or a stored value that isn't `#rrggbb`, creates tags without a colour.            |
 | **Show the tags of the selected item**   | `ShowTagsInInformationPanel` | On           | Shows the **Tags** row in the Information panel. Library field values are shown either way.                                                                                                                             |
