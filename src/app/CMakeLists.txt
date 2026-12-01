@@ -5,6 +5,8 @@ add_library(opusfm_app STATIC
     activitycontroller.h
     activityreporting.cpp
     activityreporting.h
+    adaptivescrollarea.cpp
+    adaptivescrollarea.h
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp

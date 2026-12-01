@@ -3,6 +3,7 @@
 #include "settingsdialog.h"
 
 #include "activityassociationseditor.h"
+#include "adaptivescrollarea.h"
 #include "appearancedefaults.h"
 #include "ark.h"
 #include "batchrenamedialog.h"
@@ -85,6 +86,7 @@
 #include <QPointer>
 #include <QProcess>
 #include <QPushButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSpinBox>
@@ -471,6 +473,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     connect(numerals, &QLineEdit::textChanged, this, validateNumerals);
     connect(style, &QComboBox::currentIndexChanged, this, validateNumerals);
     validateNumerals();
+    allowShrinking();
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
@@ -494,9 +497,35 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, 
         layout->addWidget(tabWidget, 1);
         layout->addWidget(footer);
     }
-    auto *page = addPage(pageWidget, title);
+    auto *page = addPage(new AdaptiveScrollArea(pageWidget), title);
     m_pageIcons.append({page, iconName});
     return page;
+}
+
+void SettingsDialog::allowShrinking()
+{
+    // The natural size fits every page without scrolling; open at it when the
+    // screen allows.
+    const QSize natural = minimumSizeHint();
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        // KConfigDialog wraps each page in a scroll area whose MinimumExpanding
+        // policy, and in some versions a reserved minimum width, hold the
+        // dialog at the page's size hint. The AdaptiveScrollArea inside sets
+        // the floor instead. A minimum height KConfigDialog sets to work around
+        // a Qt bug is kept.
+        if (auto *wrapper = item->widget()->findChild<QScrollArea *>(QString(), Qt::FindDirectChildrenOnly)) {
+            wrapper->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+            wrapper->setMinimumWidth(0);
+        }
+    }
+    // KPageView recomputes the page stack's minimum, which only grows, from
+    // the pages when the model's layout changes.
+    QAbstractItemModel *model = pageWidget()->model();
+    Q_EMIT model->layoutAboutToBeChanged();
+    Q_EMIT model->layoutChanged();
+    if (const QScreen *display = screen()) {
+        resize(natural.boundedTo(display->availableGeometry().size()).expandedTo(minimumSizeHint()));
+    }
 }
 
 void SettingsDialog::showToolbarPage()

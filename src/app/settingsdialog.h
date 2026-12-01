@@ -196,6 +196,13 @@ private:
                                    QWidget *footer = nullptr);
 
     /**
+     * Lets the dialog shrink below its widest or tallest page, which then
+     * scrolls, while it still opens large enough to show the pages without
+     * scrolling when the screen allows.
+     */
+    void allowShrinking();
+
+    /**
      * Applies the saved sidebar settings: titles beside small icons or below
      * large ones, the icon size, and symbolic page icons at 24 px and below.
      */
