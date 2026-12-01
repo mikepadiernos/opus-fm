@@ -32,6 +32,7 @@ window, panel, toolbar or session choices.
 - [Problem](#problem)
 - [Window restore after display changes](#window-restore-after-display-changes)
 - [Pane and panel recovery](#pane-and-panel-recovery)
+- [Small windows, large text and right-to-left](#small-windows-large-text-and-right-to-left)
 - [Proposal](#proposal)
   - [Five-region layout](#five-region-layout)
   - [Customization mode](#customization-mode)
@@ -141,6 +142,45 @@ covered by `PanelExtentTest`. `DockExtentKeeper` and `RebalancingSplitter` in
 double-clicking dividers, swapping pane sides and resetting docked panels.
 Maximizing and restoring through KWin on a real Plasma session has not been
 verified; the tests resize the window directly.
+
+## Small windows, large text and right-to-left
+
+[#464](https://github.com/mikepadiernos/plasma-opus/issues/464) checks that
+the main window and dialogs stay usable on small screens, with large text and
+in right-to-left layouts. The target is a minimum size that fits 800 × 600 with
+the default font and 1024 × 600 with text 1.5 times larger.
+
+| Window                  | Default font, before | Default font, now | Text 1.5×, before  | Text 1.5×, now |
+| ----------------------- | -------------------- | ----------------- | ------------------ | -------------- |
+| Main window, two panes  | 265 × 375            | Unchanged         | 322 × 422 at 1.75× | Unchanged      |
+| **Preferences**         | 924 × 473            | 760 × 133         | 1164 × 660         | 806 × 152      |
+| Compare and Synchronize | 560 × 563            | 560 × 407         | 754 × 704          | 754 × 517      |
+| Custom Command          | 599 × 478            | Unchanged         | 737 × 555          | Unchanged      |
+
+- **Main window:** at 480 × 400 both panes stay side by side and at least
+  147 pixels wide, and toolbar actions that do not fit move to the overflow
+  menu. Docked panels raise the minimum by their own minimum size; the widest,
+  the Tags panel, needs 695 × 303. Right-to-left layouts have the same sizes.
+- **Preferences:** each page now scrolls in both directions when the dialog is
+  smaller than the page, instead of holding the dialog at the size of its
+  widest and tallest pages. The dialog still opens large enough to show the
+  pages without scrolling when the screen allows. The page list keeps the
+  fixed width KDE Frameworks gives it.
+- **Compare and Synchronize:** the options and help text scroll in a short
+  window, so the results list keeps its room.
+- **Other dialogs:** the 18 other dialogs that open without a backend or account
+  already fit and are smaller than Custom Command. Dialogs for Nextcloud,
+  packages, remote connections, workspaces and keymaps were checked for fixed
+  sizes in the code rather than measured.
+- **Menus** are left to Qt and the Plasma style, which fit them to the screen.
+
+`AdaptiveScrollArea` in `src/app/` is the scroll area both dialogs use; it is
+covered by `AdaptiveLayoutTest`, which also checks the minimum sizes of the
+main window, **Preferences**, Compare and Synchronize and Custom Command with
+the default font, text 1.5 times larger and a right-to-left layout. Fractional
+scaling on real high-DPI displays and real translations on a Plasma session have
+not been verified; the tests scale the font instead. See the
+[small windows caveat](../CAVEATS.md#small-windows-and-large-text).
 
 ## Proposal
 
