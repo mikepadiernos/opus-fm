@@ -202,7 +202,11 @@ Q_SIGNALS:
     void loadingChanged(bool loading);
     void listingReady();
     void historyExpansionFinished();
+    /// Emitted only when the folder itself cannot be listed.
     void listingFailed(const QString &message);
+    /// Emitted when a secondary task fails without affecting the listing, such as
+    /// reading folder metadata, saving a folder format or calculating a folder size.
+    void operationFailed(const QString &message);
     /// Emitted when a drop is refused, with an explanation for the status bar.
     void dropRefused(const QString &message);
     void previewsEnabledChanged(bool enabled);
@@ -304,8 +308,8 @@ private:
     /// The preview plugins set by the settings, before folder thumbnails are removed near locked folders.
     std::optional<QStringList> m_previewPlugins;
     bool m_gateBlocked = false;
-    /// A check started by relistIfFolderStillExists() is running.
-    bool m_checkingDeletedFolder = false;
+    /// The folder whose check, started by relistIfFolderStillExists(), is running.
+    QUrl m_checkingDeletedFolder;
     KFileItemDelegate *m_iconDelegate = nullptr;
     ViewMode m_viewMode = ViewMode::Details;
     int m_detailsIconSize = 0;

@@ -1195,8 +1195,9 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
     const bool folderDeleted = std::any_of(deletedItems.cbegin(), deletedItems.cend(), [&listing](const KFileItem &item) {
         return item.url().adjusted(QUrl::StripTrailingSlash) == listing;
     });
-    // KIO reports the folder deleted more than once for one change.
-    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder) {
+    // KIO reports the folder deleted more than once for one change. A check of
+    // a folder the view has since left doesn't hold back one for the new folder.
+    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder == m_folder) {
         return;
     }
     // KIO forgets a folder when an update of its parent misses it, even if the
@@ -1204,9 +1205,11 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
     // keeping the folder empty, and list it again when it is still there.
     const QUrl folder = m_folder;
     KIO::StatJob *job = KIO::stat(folder, KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
-    m_checkingDeletedFolder = true;
+    m_checkingDeletedFolder = folder;
     connect(job, &KJob::result, this, [this, job, folder] {
-        m_checkingDeletedFolder = false;
+        if (m_checkingDeletedFolder == folder) {
+            m_checkingDeletedFolder.clear();
+        }
         if (job->error() || !job->statResult().isDir() || m_folder != folder) {
             return;
         }
@@ -1919,7 +1922,7 @@ void FolderView::reloadMetadata()
         applyGroupBy(settings.groupBy);
     }
     if (!error.isEmpty()) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
     }
 }
 
@@ -1957,7 +1960,7 @@ void FolderView::clearLocalFolderFormat()
     }
     QString error;
     if (!FolderMetadata::clearFormat(m_folder.toLocalFile(), &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2006,7 +2009,7 @@ void FolderView::setFormatIncludesDescendants(bool include)
     format.includeDescendants = include;
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2037,7 +2040,7 @@ void FolderView::setAutomaticFolderSizes(bool enabled)
     format.hasFolderSizePolicy = true;
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2056,7 +2059,7 @@ void FolderView::clearFolderSizePolicy()
     }
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2098,7 +2101,7 @@ void FolderView::startFolderSizeJobs()
             m_sizeJobs.remove(job);
             m_sizePending.remove(url);
             if (job->error()) {
-                Q_EMIT listingFailed(i18nc("@info:status folder size", "Could not calculate size of %1: %2", url.toDisplayString(), job->errorString()));
+                Q_EMIT operationFailed(i18nc("@info:status folder size", "Could not calculate size of %1: %2", url.toDisplayString(), job->errorString()));
             } else {
                 m_proxy->setFolderSize(url, job->totalSize());
             }
@@ -2315,7 +2318,7 @@ void FolderView::loadFolderFormat()
     m_ruleCalculatesFolderSizes = foundRule && format.calculateFolderSizes;
     m_ruleHasFolderSizePolicy = foundRule && format.hasFolderSizePolicy;
     if (!ruleError.isEmpty()) {
-        Q_EMIT listingFailed(ruleError);
+        Q_EMIT operationFailed(ruleError);
     }
     if (m_formatLocked) {
         format = lockedFormat;
@@ -2398,7 +2401,7 @@ void FolderView::saveFolderFormat()
     }
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     m_formatRuleSource = m_folder.toLocalFile();
