@@ -2212,10 +2212,18 @@ void MainWindow::compress()
     const QString archivePath = directory.filePath(fileName);
 
     auto *watcher = new QFutureWatcher<ArchiveWriter::Volumes>(this);
-    connect(watcher, &QFutureWatcher<ArchiveWriter::Volumes>::finished, this, [this, watcher, fileName] {
+    connect(watcher, &QFutureWatcher<ArchiveWriter::Volumes>::finished, this, [this, watcher, fileName, archivePath] {
         const ArchiveWriter::Volumes written = watcher->result();
         if (!written.error.isEmpty()) {
-            showStatusMessage(i18nc("@info:status", "Could not create %1: %2", fileName, written.error));
+            watcher->deleteLater();
+            // Compression runs in the background, so a status bar message alone is easily missed.
+            const QString kept = QFileInfo::exists(archivePath) ? i18nc("@info %1 is a file name", "%1 remains; see the details for what was left.", fileName)
+                                                                : i18nc("@info", "No incomplete archive was left behind.");
+            KMessageBox::detailedError(this,
+                                       i18nc("@info %1 is a file name, %2 explains what remains", "Could not create %1. %2", fileName, kept),
+                                       written.error,
+                                       i18nc("@title:window", "Compression Failed"));
+            return;
         } else if (written.files.size() > 1) {
             showStatusMessage(i18ncp("@info:status",
                                      "Created %2 in %1 volume, starting with %3",
