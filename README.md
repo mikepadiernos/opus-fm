@@ -297,9 +297,11 @@ language setup.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
   button appearance and lock editing. Toolbar context menus provide editing and
   settings access; the main toolbar also retains KDE's toolbar options. Saved
-  scripts and commands can become main-toolbar buttons; running them still
-  requires preview and confirmation. Buttons that do not fit a narrow window or
-  pane move to the toolbar's **More Toolbar Actions** button. Pane toolbar
+  scripts and commands can become buttons on the main toolbar and either pane
+  toolbar, each with its own label, icon and button style; running them still
+  requires preview and confirmation. A deleted command stays in place as an
+  unavailable item until you remove it. Buttons that do not fit a narrow window
+  or pane move to the toolbar's **More Toolbar Actions** button. Pane toolbar
   tooltips name the pane they affect and the matching shortcut, while main
   toolbar and **View** menu actions apply to the active pane.
 - **Tabs and status:** position tab bars per pane and layout, or keep them
