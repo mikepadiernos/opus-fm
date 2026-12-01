@@ -85,7 +85,8 @@ public:
     QAction *toolbarAction(const QString &name) const;
     QAction *toolbarActionForSharedAction(const QString &name) const;
     QString sharedActionName(QAction *action) const;
-    /// Adds the window's shortcut for each shared action to the tooltip of this pane's equivalent, keyed by window action name.
+    /// Adds the window's shortcut for each shared action, and new_tab's to the new tab button, to the tooltip of this pane's equivalent, keyed by window action
+    /// name.
     void setShortcutHints(const QHash<QString, QKeySequence> &shortcuts);
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
     /// Places @p action at the end of this pane's toolbar, before its Customize Toolbar button.
@@ -423,6 +424,7 @@ private:
     void updateNavigationLayout();
     void configureToolbar();
     void setPaneToolTip(QAction *action, const QString &toolTip);
+    static QString newTabToolTip();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
     void discardCustomToolbarItem(CustomToolbarItem *item);
@@ -442,6 +444,7 @@ private:
     QToolBar *m_toolBar = nullptr;
     QList<QPair<QAction *, bool>> m_defaultToolbarActions;
     QHash<QAction *, QString> m_paneToolTips;
+    QToolButton *m_newTabButton = nullptr;
     QString m_toolbarConfigId;
     QWidget *m_navigationBar = nullptr;
     /// Warns while the current tab lists an admin: folder.

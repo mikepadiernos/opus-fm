@@ -668,6 +668,8 @@ private:
     void syncViewToggles();
     /// Shows the window's shortcuts in the pane toolbar tooltips of the same commands.
     void updatePaneShortcutHints();
+    /// Shows the shortcuts of the window actions that panel buttons such as Open gallery mirror in their tooltips; call once.
+    void showPanelShortcutHints();
     /// Reveals the active pane's folder in the trees and matches its hidden files setting.
     void syncFolderTrees();
     /// Shows the active pane's folder flat or not, and remembers the choice for that folder.

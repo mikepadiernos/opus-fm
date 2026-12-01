@@ -15,6 +15,7 @@
 #include "folderview.h"
 #include "settings.h"
 #include "shortcuthintpopup.h"
+#include "shortcuttooltip.h"
 #include "symbolicicon.h"
 #include "symlinks.h"
 #include "tabcolors.h"
@@ -110,20 +111,25 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_tabBar->setContextMenuPolicy(Qt::CustomContextMenu);
     m_tabBar->installEventFilter(this);
 
-    auto *addTab = new QToolButton(m_tabStrip);
-    addTab->setAutoRaise(true);
-    addTab->setIcon(SymbolicIcon::fromTheme(QStringLiteral("tab-new")));
-    addTab->setToolTip(i18nc("@info:tooltip", "Open a new tab"));
-    connect(addTab, &QToolButton::clicked, this, &Pane::newTab);
+    m_newTabButton = new QToolButton(m_tabStrip);
+    m_newTabButton->setObjectName(QStringLiteral("paneNewTab"));
+    m_newTabButton->setAutoRaise(true);
+    m_newTabButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("tab-new")));
+    m_newTabButton->setToolTip(newTabToolTip());
+    m_newTabButton->setAccessibleName(newTabToolTip());
+    connect(m_newTabButton, &QToolButton::clicked, this, &Pane::newTab);
 
     m_stripLayout = new QHBoxLayout(m_tabStrip);
     m_stripLayout->setContentsMargins(0, 0, 0, 0);
     m_stripLayout->setSpacing(0);
     m_stripLayout->addWidget(m_tabBar, 1);
-    m_stripLayout->addWidget(addTab);
+    m_stripLayout->addWidget(m_newTabButton);
 
     m_toolBar = new QToolBar(this);
     m_toolBar->setObjectName(QStringLiteral("paneToolbar"));
+    // The buttons of both panes share labels, so their containers say which pane they belong to.
+    m_toolBar->setAccessibleName(i18nc("@info:accessible %1 is First Pane or Second Pane", "%1 toolbar", displayName()));
+    m_tabBar->setAccessibleName(i18nc("@info:accessible %1 is First Pane or Second Pane", "%1 tabs", displayName()));
     m_toolBar->setMovable(false);
     m_toolBar->setFloatable(false);
     m_toolBar->setIconSize(QSize(16, 16));
@@ -786,15 +792,15 @@ void Pane::setPaneToolTip(QAction *action, const QString &toolTip)
 void Pane::setShortcutHints(const QHash<QString, QKeySequence> &shortcuts)
 {
     // The window's shortcuts act on the active pane, which a click on this toolbar makes this one.
-    const auto describe = [&shortcuts, this](const QString &base, const QString &sharedName) {
-        const QKeySequence shortcut = shortcuts.value(sharedName);
-        return shortcut.isEmpty()
-            ? base
-            : i18nc("@info:tooltip %1 is a tooltip, %2 a keyboard shortcut", "%1 (%2)", base, shortcut.toString(QKeySequence::NativeText));
-    };
     for (auto it = m_paneToolTips.cbegin(); it != m_paneToolTips.cend(); ++it) {
-        it.key()->setToolTip(describe(it.value(), sharedActionName(it.key())));
+        it.key()->setToolTip(ShortcutToolTip::text(it.value(), shortcuts.value(sharedActionName(it.key()))));
     }
+    m_newTabButton->setToolTip(ShortcutToolTip::text(newTabToolTip(), shortcuts.value(QStringLiteral("new_tab"))));
+}
+
+QString Pane::newTabToolTip()
+{
+    return i18nc("@info:tooltip", "Open a new tab");
 }
 
 void Pane::insertToolbarAction(QAction *action, const QPoint &position)

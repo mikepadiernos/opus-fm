@@ -4,6 +4,8 @@
 
 #include <QMargins>
 
+class QAbstractButton;
+class QAction;
 class QLabel;
 class QString;
 class QToolButton;
@@ -53,4 +55,12 @@ void setupPanelOptionsButton(QToolButton *button, const QString &tooltip);
  * @param tooltip the tooltip and accessible name, such as "Hide terminal panel"
  */
 void setupPanelCloseButton(QToolButton *button, const QString &tooltip);
+
+/**
+ * Makes @p button's tooltip @p tooltip followed by @p action's shortcut, as
+ * toolbar buttons show it, for a button that does what @p action does
+ * without being its button. The tooltip follows changes to the shortcut. An
+ * icon-only button without an accessible name gets @p tooltip as its name.
+ */
+void showShortcutInToolTip(QAbstractButton *button, QAction *action, const QString &tooltip);
 }

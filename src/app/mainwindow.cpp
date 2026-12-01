@@ -187,6 +187,7 @@
 #include <KXMLGUIFactory>
 #include <Solid/Device>
 
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QCheckBox>
@@ -746,6 +747,7 @@ MainWindow::MainWindow(QWidget *parent)
     WindowShortcuts::apply(this);
     ToolbarOverflow::describe(toolBar());
     updatePaneShortcutHints();
+    showPanelShortcutHints();
     // Rebuilding the menus and toolbars gives every action its default shortcuts again.
     connect(guiFactory(), &KXMLGUIFactory::makingChanges, this, [this](bool changing) {
         if (changing) {
@@ -10235,12 +10237,30 @@ void MainWindow::updatePaneShortcutHints()
                                 QStringLiteral("show_hidden_files"),
                                 QStringLiteral("show_filter_bar"),
                                 QStringLiteral("search_folder"),
-                                QStringLiteral("toggle_yazi_mode")}) {
+                                QStringLiteral("toggle_yazi_mode"),
+                                QStringLiteral("new_tab")}) {
         if (const QAction *action = actionCollection()->action(name)) {
             shortcuts.insert(name, action->shortcut());
         }
     }
     for (Pane *pane : {m_left, m_right}) {
         pane->setShortcutHints(shortcuts);
+    }
+}
+
+void MainWindow::showPanelShortcutHints()
+{
+    // Panel buttons that do what a window action does, without being its button.
+    static const QList<QPair<QString, QString>> buttons{
+        {QStringLiteral("previewGallery"), QStringLiteral("open_gallery")},
+        {QStringLiteral("previewClose"), QStringLiteral("show_preview_panel")},
+        {QStringLiteral("searchPanelClose"), QStringLiteral("show_search_panel")},
+        {QStringLiteral("terminalPanelClose"), QStringLiteral("show_embedded_terminal")},
+    };
+    for (const auto &[buttonName, actionName] : buttons) {
+        auto *button = findChild<QAbstractButton *>(buttonName);
+        if (button) {
+            UiConventions::showShortcutInToolTip(button, actionCollection()->action(actionName), button->toolTip());
+        }
     }
 }

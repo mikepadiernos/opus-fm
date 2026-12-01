@@ -393,11 +393,15 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     });
     m_previous->setIcon(SymbolicIcon::fromTheme(QStringLiteral("go-previous")));
     m_previous->setToolTip(i18nc("@info:tooltip", "Previous image"));
+    m_previous->setAccessibleName(m_previous->toolTip());
     m_next->setIcon(SymbolicIcon::fromTheme(QStringLiteral("go-next")));
     m_next->setToolTip(i18nc("@info:tooltip", "Next image"));
+    m_next->setAccessibleName(m_next->toolTip());
     m_gallery->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-media-preview")));
     m_gallery->setToolTip(i18nc("@info:tooltip", "Open gallery"));
+    m_gallery->setAccessibleName(m_gallery->toolTip());
     m_open->setText(i18nc("@action", "Open"));
+    m_open->setToolTip(i18nc("@info:tooltip", "Open the previewed file with its default application"));
     connect(m_previous, &QToolButton::clicked, this, [this] {
         const int index = m_images.indexOf(m_url);
         if (index > 0) {

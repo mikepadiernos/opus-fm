@@ -2,8 +2,10 @@
 
 #include "uiconventions.h"
 
+#include "shortcuttooltip.h"
 #include "symbolicicon.h"
 
+#include <QAction>
 #include <QLabel>
 #include <QToolButton>
 
@@ -51,5 +53,20 @@ void setupPanelOptionsButton(QToolButton *button, const QString &tooltip)
 void setupPanelCloseButton(QToolButton *button, const QString &tooltip)
 {
     setupHeaderButton(button, QStringLiteral("window-close"), tooltip);
+}
+
+void showShortcutInToolTip(QAbstractButton *button, QAction *action, const QString &tooltip)
+{
+    if (!button || !action) {
+        return;
+    }
+    if (button->accessibleName().isEmpty() && button->text().isEmpty()) {
+        button->setAccessibleName(tooltip);
+    }
+    const auto update = [button, action, tooltip] {
+        button->setToolTip(ShortcutToolTip::text(tooltip, action->shortcuts()));
+    };
+    update();
+    QObject::connect(action, &QAction::changed, button, update);
 }
 }
