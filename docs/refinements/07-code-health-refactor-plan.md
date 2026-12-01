@@ -2,7 +2,7 @@
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-6e7781?style=flat-square)](README.md)
-[![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development.md)
+[![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development/README.md)
 
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 

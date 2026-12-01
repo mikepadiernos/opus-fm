@@ -100,14 +100,14 @@ remote operations. The M21 pilot set the criteria for later Rust components;
 M23 applied them and kept the tagging core in C++. Later work, such as
 duplicate detection, rename or sync planning and the M32 performance work, can
 reuse the same criteria without changing KIO's role. See the
-[pilot evaluation](rust-prototype.md) and its
-[M23 tagging evaluation](rust-prototype.md#m23-tagging-evaluation).
+[pilot evaluation](development/rust-prototype.md) and its
+[M23 tagging evaluation](development/rust-prototype.md#m23-tagging-evaluation).
 
 Qt Widgets is the user interface toolkit. Qt Quick may be embedded only for a
 self-contained, optional component that Widgets cannot reasonably provide,
 hosted in a `QQuickWidget` with a Widgets fallback. No Qt Quick code ships
 today: embedded mpv playback (M27) draws into a `QOpenGLWidget` instead. See
-[Qt Widgets and Qt Quick](qt-quick.md) for the decision, the embedding rules
+[Qt Widgets and Qt Quick](development/qt-quick.md) for the decision, the embedding rules
 and the criteria for new candidates.
 
 ## Plasma-native decisions

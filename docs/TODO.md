@@ -1946,7 +1946,7 @@ Orca on Plasma. The limitations are recorded under
    shortcuts, including a key sequence and a saved command's, and choose
    **Export…** on **Preferences › Keyboard › Shortcuts**; check that KDE's
    file dialog opens in Documents with `plasma-opus-keymap.json` and that
-   the file matches [Keymap files](keyboard.md#keymap-files).
+   the file matches [Keymap files](guides/keyboard.md#keymap-files).
 2. With two windows open, give the actions their defaults, then **Import…**
    the file; check the preview's changes, conflicts and **Not Imported**
    list, choose **Apply**, and press the imported keys in both windows on
