@@ -392,13 +392,17 @@ reach.
   - **Verify:** Cancel and save failures do not imply changes were reverted
     when they were not.
   - **Coverage:** Not assessed.
+  - **Note:** Saving or deleting commands updates toolbars only in the window
+    where it happens; other open windows keep their previous saved commands
+    until they are reopened.
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp) and
 [command tests](../tests/customcommandstest.cpp).
-**Caveats:** [backup caveats](CAVEATS.md#settings-backups) and
-[custom commands](CAVEATS.md#custom-commands).
+**Caveats:** [backup caveats](CAVEATS.md#settings-backups),
+[custom commands](CAVEATS.md#custom-commands) and
+[toolbar custom items](CAVEATS.md#toolbar-custom-items).
 
 ## Interface and environment
 

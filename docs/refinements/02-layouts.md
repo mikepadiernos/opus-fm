@@ -29,7 +29,10 @@ window, panel, toolbar or session choices.
 > ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583)) and the
 > [first-run defaults review](#first-run-defaults-review)
 > ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461)) are
-> implemented too. The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
+> implemented too, and so are
+> [toolbar custom items](#toolbar-custom-items)
+> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)). The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
 
@@ -41,6 +44,7 @@ window, panel, toolbar or session choices.
 - [Small windows, large text and right-to-left](#small-windows-large-text-and-right-to-left)
 - [Five-region layout](#five-region-layout)
 - [First-run defaults review](#first-run-defaults-review)
+- [Toolbar custom items](#toolbar-custom-items)
 - [Proposal](#proposal)
   - [Regions](#regions)
   - [Customization mode](#customization-mode)
@@ -263,6 +267,50 @@ is changed.
 `FiveRegionLayoutTest::firstRunLayout` pins these defaults, so a later change
 has to be deliberate. A future change would apply only to new configurations
 or an explicit reset, as the [execution order](#execution-order) requires.
+
+## Toolbar custom items
+
+[#492](https://github.com/mikepadiernos/plasma-opus/issues/492) extends the
+toolbar customizer to custom items: the scripts and commands saved in
+**Scripts and Custom Commands…**. Choose **Customize Main Toolbar** to edit
+the main toolbar and both pane toolbars.
+
+- **Adding:** Drag a saved command from the **Toolbar Actions** list onto the
+  main toolbar or either pane toolbar. A command can be on the main toolbar and
+  on each pane toolbar at once, and dragging it between toolbars moves it.
+  Running it still opens its preview first.
+- **Arranging and removing:** Drag items along a toolbar to reorder them. To
+  remove one, drag it to the **Toolbar Actions** list or right-click it and
+  choose **Remove from Toolbar**, which now works on pane toolbars too. A pane
+  toolbar's **Customize Toolbar** dialog lists custom items with its other
+  entries.
+- **Labels, icons and styles:** Right-click an item while customizing to
+  choose its icon, change or reset its label, or set its button style. Each
+  pane toolbar keeps its own choices. Choices made before this change still
+  apply to a pane toolbar until it gets its own, and the main toolbar keeps its
+  existing ones.
+- **Unavailable items:** When a saved command is deleted, or is missing when a
+  window opens, its items keep their places as “Name (Unavailable)” with a
+  warning icon. Clicking one explains what happened instead of running
+  anything. The saved toolbars keep the item, and it works again when a
+  command with the same name is saved.
+
+Each toolbar's choices are stored separately in `opus-file-managerrc`:
+
+| Choice                                | Stored in                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| Main toolbar items and order          | `[ToolbarCustomization]` `Actions`                                       |
+| Main toolbar labels, icons and styles | `[ToolbarCustomization][Entries][<action>]`                              |
+| Pane toolbar items, order and display | `[PaneToolbars][<pane>]` `Actions`, `Visible` and `Hidden`               |
+| Pane toolbar labels, icons and styles | `[PaneToolbars][<pane>][Entries][<action>]`, then the main toolbar entry |
+| Names shown for unavailable items     | `[ToolbarCustomization][Labels]`                                         |
+
+`ToolbarItemsTest` covers the stored choices.
+`MainWindowTest::savedCommandsKeepTheirPlaceOnEveryToolbar` covers adding a
+command to the main and a pane toolbar, per-toolbar labels, restarts, deleting
+and saving the command again, and removing it from a pane toolbar. See
+[toolbar custom items](../CAVEATS.md#toolbar-custom-items) for the limits,
+including renamed commands and other open windows.
 
 ## Proposal
 

@@ -67,6 +67,7 @@ first; related issues follow. The two long sections,
 |                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
 |                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
 |                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
+|                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1748,6 +1749,45 @@ pane can use.
   - Save the editor's region when its dock is dragged, as the tag panel does.
   - Let the preview and metadata editor docks be dragged between regions.
   - Offer side-column and footer placements for the terminal and search panel.
+
+## Toolbar custom items
+
+Saved commands on the main and pane toolbars have these limits
+([#826](https://github.com/mikepadiernos/plasma-opus/issues/826),
+[#492](https://github.com/mikepadiernos/plasma-opus/issues/492)). See
+[layouts](refinements/02-layouts.md#toolbar-custom-items) for how custom items
+work.
+
+- **Identified by name:** A toolbar item refers to its saved command by name.
+  Renaming a command leaves the item unavailable under the old name; saving a
+  command under the old name again restores it.
+- **Other windows:** Only the window where commands are saved or deleted
+  updates its toolbars at once. Other open windows keep their previous saved
+  commands until they are reopened.
+- **Saved commands only:** Only saved commands keep their place while missing.
+  Other entries that no longer exist, such as an action removed in a later
+  version, are dropped from a toolbar the next time it is saved.
+- **Workspace layouts:** Workspace layouts save each toolbar's items and order,
+  but not item labels, icons or button styles; those stay the same in every
+  layout.
+- **Pane toolbars:** Pane toolbars hold actions and saved commands, but not
+  separators or expanding spaces.
+
+- **Recommendation:** Before renaming a saved command, note which toolbars show
+  it; after renaming, add the command again and remove the unavailable item.
+  Reopen other windows after saving or deleting commands. To remove an item you
+  no longer need, choose **Customize Main Toolbar**, then drag the item to the
+  **Toolbar Actions** list or right-click it and choose **Remove from
+  Toolbar**. Set labels, icons and button styles once; they apply in every
+  workspace layout.
+  - Comment:
+    [#826.7313070283](https://github.com/mikepadiernos/plasma-opus/issues/826#issuecomment-7313070283)
+- **Proposed improvements:**
+  - Give saved commands a stable identifier so renaming keeps their toolbar
+    items.
+  - Notify other windows when saved commands change.
+  - Keep other missing entries in place as unavailable, as saved commands are.
+  - Save item labels, icons and button styles with workspace layouts.
 
 ## Jalali dates
 
@@ -4945,6 +4985,7 @@ dependency and varies with the chosen output method.
 [issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
+[issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -5014,6 +5055,7 @@ dependency and varies with the chosen output method.
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
 [issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
+[issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
