@@ -194,6 +194,8 @@ add_library(opusfm_core STATIC
     onlineaccounts.h
     operationjob.cpp
     operationjob.h
+    panelextent.cpp
+    panelextent.h
     pathfilter.cpp
     pathfilter.h
     navigationhistory.h

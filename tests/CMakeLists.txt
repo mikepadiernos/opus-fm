@@ -159,6 +159,7 @@ ecm_add_tests(
     notevaulttest.cpp
     officeappstest.cpp
     operationjobtest.cpp
+    panelextenttest.cpp
     previewcontenttest.cpp
     rclonetest.cpp
     remotemountstest.cpp
