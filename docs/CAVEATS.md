@@ -62,6 +62,7 @@ first; related issues follow. The two long sections,
 |                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                |
 |                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
 |                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
+|                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1547,6 +1548,50 @@ audited and fixed.
   - Extend the hung remote benchmark to check late results with slow listings.
   - Report secondary folder errors in the file chooser without treating them
     as listing failures.
+
+## Destructive confirmations
+
+Prompts before deleting, replacing or discarding something name what they
+affect, use a button that states the action and keep **Cancel** as the
+default, with these limits
+([#831](https://github.com/mikepadiernos/plasma-opus/issues/831),
+[#487](https://github.com/mikepadiernos/plasma-opus/issues/487)). See
+[interaction](refinements/03-interaction.md#destructive-confirmations) for the
+prompts reviewed.
+
+- **KDE's own prompts:** Deleting files and moving them to the trash use KIO's
+  confirmations, which follow the **Confirmations** options in System Settings
+  › File Management (`ConfirmTrash` and `ConfirmDelete` in `kiorc`). Plasma
+  Opus doesn't customize them, and by default KIO doesn't ask before moving
+  items to the trash.
+- **Duplicate finder asks twice:** With KIO's trash confirmation turned on,
+  moving duplicates to the trash asks in the duplicate finder after rechecking
+  the files, then again in KIO.
+- **Low-risk prompts unchanged:** Some prompts for saved items that are easy
+  to recreate, such as comparison profiles, keep a generic question style.
+- **Typed suffixes:** When a backup, keymap or keyboard map name lacks the
+  expected suffix, Plasma Opus adds it and asks before replacing an existing
+  file. A name typed with a different suffix is saved as typed, and only the
+  file dialog asks about it.
+- **Checked headlessly:** Default buttons, button text and named targets are
+  covered by automated tests in a headless session. Screen-reader output and
+  Plasma's styling of dangerous buttons haven't been checked in a Plasma
+  session.
+
+- **Recommendation:** To be asked before files are deleted or moved to the
+  trash, set the **Confirmations** options in System Settings › File
+  Management. With trash confirmation on, expect two prompts from the
+  duplicate finder. Type the full name and suffix when saving a backup, keymap
+  or keyboard map. Read the named item and action button before confirming;
+  Return and Escape both cancel. Report any destructive prompt that doesn't
+  name what it affects or that confirms on Return.
+  - Comment:
+    [#831.7323982955](https://github.com/mikepadiernos/plasma-opus/issues/831#issuecomment-7323982955)
+- **Proposed improvements:**
+  - Check screen-reader output and dangerous button styling in a Plasma
+    session.
+  - Ask once when trashing duplicates with KIO's trash confirmation on.
+  - Move the remaining generic prompts to `ConfirmPrompt`.
 
 ## Themes
 
@@ -5151,6 +5196,7 @@ dependency and varies with the chosen output method.
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
+[issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -5229,6 +5275,7 @@ dependency and varies with the chosen output method.
 [issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
 [issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
 [issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
+[issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

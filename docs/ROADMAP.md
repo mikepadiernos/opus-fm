@@ -2633,8 +2633,9 @@ tracked in [#825];
 [Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
 [#827]; [Built-in action reference](CAVEATS.md#built-in-action-reference),
 tracked in [#828]; [Visual conventions](CAVEATS.md#visual-conventions),
-tracked in [#829]; and [Late results](CAVEATS.md#late-results), tracked in
-[#830].
+tracked in [#829]; [Late results](CAVEATS.md#late-results), tracked in
+[#830]; and [Destructive confirmations](CAVEATS.md#destructive-confirmations),
+tracked in [#831].
 
 ## Feature references
 
@@ -3294,3 +3295,4 @@ the end of this file.
 [#828]: https://github.com/mikepadiernos/plasma-opus/issues/828
 [#829]: https://github.com/mikepadiernos/plasma-opus/issues/829
 [#830]: https://github.com/mikepadiernos/plasma-opus/issues/830
+[#831]: https://github.com/mikepadiernos/plasma-opus/issues/831

@@ -230,8 +230,9 @@ reach.
 **Tests:** [rename tests](../tests/batchrenametest.cpp) and
 [sync tests](../tests/foldersynctest.cpp).
 **Caveats:** [batch rename](CAVEATS.md#batch-rename),
-[duplicate finder](CAVEATS.md#duplicate-finder) and
-[folder synchronization](CAVEATS.md#folder-synchronization).
+[duplicate finder](CAVEATS.md#duplicate-finder),
+[folder synchronization](CAVEATS.md#folder-synchronization) and
+[destructive confirmations](CAVEATS.md#destructive-confirmations).
 
 ## Archives, checksums and split files
 
