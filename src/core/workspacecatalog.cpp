@@ -74,8 +74,8 @@ bool validLayout(const WorkspaceCatalog::Layout &layout)
     }
     const bool validPresentation = int(p.panePlacement) >= 0 && p.panePlacement <= WorkspaceCatalog::PanePlacement::Window && int(p.panelLayout) >= 0
         && p.panelLayout <= WorkspaceCatalog::PanelLayout::Separate && int(p.previewPlacement) >= 0
-        && p.previewPlacement <= WorkspaceCatalog::PreviewPlacement::Right && int(p.editorPlacement) >= 0
-        && p.editorPlacement <= WorkspaceCatalog::EditorPlacement::Window && p.terminalPlacement >= WorkspaceCatalog::TerminalPlacement::Below
+        && p.previewPlacement <= WorkspaceCatalog::PreviewPlacement::Left && int(p.editorPlacement) >= 0
+        && p.editorPlacement <= WorkspaceCatalog::EditorPlacement::Left && p.terminalPlacement >= WorkspaceCatalog::TerminalPlacement::Below
         && p.terminalPlacement <= WorkspaceCatalog::TerminalPlacement::Right && p.detachedPaneGeometry.width() >= 0 && p.detachedPaneGeometry.height() >= 0
         && ((p.detachedPaneGeometry.width() == 0) == (p.detachedPaneGeometry.height() == 0)) && (!p.editorVisible || p.editorPresent);
     if (!validPresentation) {
@@ -483,8 +483,8 @@ bool readPresentation(const QJsonValue &value, WorkspaceCatalog::Presentation &p
     const auto paneToolbars = object.value(QStringLiteral("paneToolbars"));
     if (!readEnum(object.value(QStringLiteral("panePlacement")), WorkspaceCatalog::PanePlacement::Window, p.panePlacement)
         || !readEnum(object.value(QStringLiteral("panelLayout")), WorkspaceCatalog::PanelLayout::Separate, p.panelLayout)
-        || !readEnum(object.value(QStringLiteral("previewPlacement")), WorkspaceCatalog::PreviewPlacement::Right, p.previewPlacement)
-        || !readEnum(object.value(QStringLiteral("editorPlacement")), WorkspaceCatalog::EditorPlacement::Window, p.editorPlacement) || !previewVisible.isBool()
+        || !readEnum(object.value(QStringLiteral("previewPlacement")), WorkspaceCatalog::PreviewPlacement::Left, p.previewPlacement)
+        || !readEnum(object.value(QStringLiteral("editorPlacement")), WorkspaceCatalog::EditorPlacement::Left, p.editorPlacement) || !previewVisible.isBool()
         || !editorVisible.isBool() || !editorPresent.isBool() || !terminalVisible.isBool() || !windowObjects.isArray()
         || (!terminalPlacement.isUndefined() && !readEnum(terminalPlacement, WorkspaceCatalog::TerminalPlacement::Right, p.terminalPlacement))
         || (!detachedPaneGeometry.isUndefined() && !readRect(detachedPaneGeometry, p.detachedPaneGeometry))) {

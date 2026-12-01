@@ -436,7 +436,7 @@
   </group>
   <group name="Previews">
     <entry name="PreviewPlacement" type="Enum">
-      <choices><choice name="Pane"/><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Pane"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Right</default>
     </entry>
     <entry name="PreviewMediaAutoplay" type="Bool"><default>false</default></entry>
@@ -673,7 +673,7 @@
   </group>
   <group name="MetadataEditor">
     <entry name="MetadataPlacement" type="Enum">
-      <choices><choice name="Window"/><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Window"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Window</default>
     </entry>
     <entry name="MetadataAudioTitle" type="Bool"><default>true</default></entry>
@@ -993,7 +993,7 @@
       <default>Panel</default>
     </entry>
     <entry name="EditorEmbeddedPlacement" type="Enum">
-      <choices><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Below</default>
     </entry>
     <entry name="EditorFontSize" type="Int"><default>12</default><min>6</min><max>72</max></entry>
@@ -1790,10 +1790,11 @@
       <max>10080</max>
     </entry>
     <entry name="TagPanelPlacement" type="Enum">
-      <label>Where the embedded tag panel docks in the window: on the right or below the panes</label>
+      <label>Where the embedded tag panel docks in the window: on the right, below the panes or on the left</label>
       <choices>
         <choice name="Right"/>
         <choice name="Below"/>
+        <choice name="Left"/>
       </choices>
       <default>Right</default>
     </entry>

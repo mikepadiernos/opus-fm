@@ -30,14 +30,17 @@ enum class PanelLayout {
 enum class PreviewPlacement {
     Pane,
     Below,
-    Right
+    Right,
+    // Appended so saved workspace layouts keep their values.
+    Left
 };
 enum class EditorPlacement {
     Panel,
     Below,
     Right,
     Maximized,
-    Window
+    Window,
+    Left
 };
 enum class TerminalPlacement {
     Below,
