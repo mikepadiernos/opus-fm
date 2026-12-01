@@ -79,6 +79,8 @@ add_library(opusfm_app STATIC
     kdeconnectsharedialog.h
     lansharedialog.cpp
     lansharedialog.h
+    dockextentkeeper.cpp
+    dockextentkeeper.h
     dropdownwindow.cpp
     dropdownwindow.h
     diskimagebackend.cpp
@@ -172,6 +174,8 @@ add_library(opusfm_app STATIC
     remoteprofileseditor.h
     previewpanel.cpp
     previewpanel.h
+    rebalancingsplitter.cpp
+    rebalancingsplitter.h
     searchpanel.cpp
     searchpanel.h
     searchstoredialog.cpp

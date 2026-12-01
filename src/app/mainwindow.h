@@ -62,6 +62,7 @@ class IndexBackend;
 class KWinIntegration;
 class CombinedPanel;
 class DesktopTray;
+class DockExtentKeeper;
 class FavoritesModel;
 class WorkspaceLocations;
 class QFileSystemWatcher;
@@ -830,6 +831,7 @@ private:
     QDockWidget *m_tagDock = nullptr;
     KFileCopyToMenu *m_copyToMenu = nullptr;
     KNewFileMenu *m_newFileMenu = nullptr;
+    DockExtentKeeper *m_dockExtents = nullptr;
     QSplitter *m_splitter = nullptr;
     QSplitter *m_workspaceSplitter = nullptr;
     /// Holds the workspace splitter and, when it is placed separately from the terminal, the search panel.

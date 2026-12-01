@@ -32,6 +32,7 @@
 #include "desktoptray.h"
 #include "diskimagebackend.h"
 #include "diskimages.h"
+#include "dockextentkeeper.h"
 #include "doubleshift.h"
 #include "dropdownwindow.h"
 #include "duplicatefinderdialog.h"
@@ -86,6 +87,7 @@
 #include "pathfiltereditor.h"
 #include "plasmavaultmenu.h"
 #include "previewpanel.h"
+#include "rebalancingsplitter.h"
 #include "remotemountdialog.h"
 #include "remotemounts.h"
 #include "remoteprofilesdialog.h"
@@ -586,6 +588,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupPanels();
     setupStatusBar();
     setupActions();
+    m_dockExtents = new DockExtentKeeper(this);
     new ShortcutGuard(this);
     // Installed after the guard, so it sees the keys the guard keeps from shortcuts.
     m_windowSequenceHints = new WindowSequenceHints(this, [this] {
@@ -987,6 +990,9 @@ void MainWindow::childEvent(QChildEvent *event)
     if (event->type() == QEvent::ChildPolished) {
         if (auto *dock = qobject_cast<QDockWidget *>(event->child())) {
             applyPanelOpacity(dock);
+            if (m_dockExtents) {
+                m_dockExtents->watch(dock);
+            }
         }
     }
 }
@@ -1671,10 +1677,13 @@ void MainWindow::saveNewToolbarConfig()
 
 void MainWindow::setupPanes()
 {
-    m_workspaceSplitter = new QSplitter(Qt::Vertical, this);
+    // Double-clicking a divider restores these default weights for the widgets beside it.
+    auto *workspaceSplitter = new RebalancingSplitter(Qt::Vertical, this);
+    workspaceSplitter->setDefaultWeights({3, 1, 1});
+    m_workspaceSplitter = workspaceSplitter;
     m_workspaceSplitter->setObjectName(QStringLiteral("workspaceSplitter"));
     m_workspaceSplitter->setChildrenCollapsible(false);
-    m_splitter = new QSplitter(Qt::Horizontal, m_workspaceSplitter);
+    m_splitter = new RebalancingSplitter(Qt::Horizontal, m_workspaceSplitter);
     m_splitter->setObjectName(QStringLiteral("paneSplitter"));
     m_splitter->setChildrenCollapsible(false);
     m_left = new Pane(m_placesModel, m_tabColors, m_splitter, QStringLiteral("Left"));
@@ -1739,7 +1748,9 @@ void MainWindow::setupPanes()
     m_workspaceSplitter->setStretchFactor(0, 3);
     m_workspaceSplitter->setStretchFactor(1, 1);
     m_workspaceSplitter->setStretchFactor(2, 1);
-    m_searchSplitter = new QSplitter(Qt::Vertical, this);
+    auto *searchSplitter = new RebalancingSplitter(Qt::Vertical, this);
+    searchSplitter->setDefaultWeights({3, 1});
+    m_searchSplitter = searchSplitter;
     m_searchSplitter->setObjectName(QStringLiteral("searchSplitter"));
     m_searchSplitter->setChildrenCollapsible(false);
     m_searchSplitter->addWidget(m_workspaceSplitter);
@@ -9132,6 +9143,21 @@ void MainWindow::resetSplitterSizes()
     for (const auto &dock : std::as_const(m_metadataDocks)) {
         restorePanelDockSize(dock, QStringLiteral("MetadataDock"));
     }
+    // Docked navigation panels return to a fifth of the window and the
+    // Information panel to a quarter, as the other panels do.
+    m_dockExtents->forget();
+    const auto resetDocks = [this](const QList<QDockWidget *> &docks, int fraction) {
+        for (QDockWidget *dock : docks) {
+            if (!dock || dock->isHidden() || dock->isFloating()) {
+                continue;
+            }
+            const Qt::DockWidgetArea area = dockWidgetArea(dock);
+            const bool across = area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea;
+            resizeDocks({dock}, {qMax(1, int(qint64(across ? width() : height()) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
+        }
+    };
+    resetDocks({m_placesDock, m_foldersDock, m_combinedDock}, 2000);
+    resetDocks({m_informationDock}, 2500);
 }
 
 void MainWindow::setStackedLayout(bool stacked)
