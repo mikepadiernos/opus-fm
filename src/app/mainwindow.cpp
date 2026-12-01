@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "metadataeditdialog.h"
 
+#include "actionavailability.h"
 #include "activitycontroller.h"
 #include "activityreporting.h"
 #include "adminmode.h"
@@ -4895,37 +4896,59 @@ void MainWindow::updateActions()
         action->setToolTip(text);
         action->setStatusTip(text);
     }
-    actions->action(QStringLiteral("rename"))->setEnabled(hasSelection && props.supportsMoving());
-    actions->action(QStringLiteral("batch_rename"))
-        ->setEnabled(hasSelection && props.supportsMoving() && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                         return item.url().isLocalFile();
-                     }));
+    // Say why selection actions are unavailable instead of leaving them silently disabled.
+    auto available = [actions, hasSelection](const QString &name, bool enabled, const QString &reason) {
+        ActionAvailability::set(actions->action(name), enabled, hasSelection ? reason : ActionAvailability::selectItemsFirst());
+    };
+    const QString cannotMove = i18nc("@info:tooltip", "The selected items can't be moved or renamed at this location.");
+    available(QStringLiteral("rename"), hasSelection && props.supportsMoving(), cannotMove);
+    const bool allLocal = std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return item.url().isLocalFile();
+    });
+    available(QStringLiteral("batch_rename"),
+              hasSelection && props.supportsMoving() && allLocal,
+              props.supportsMoving() ? ActionAvailability::localItemsOnly() : cannotMove);
     const bool archivable = hasSelection && std::none_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
                                 return item.localPath().isEmpty();
                             });
-    actions->action(QStringLiteral("compress"))->setEnabled(archivable);
-    actions->action(QStringLiteral("add_to_archive"))->setEnabled(archivable);
-    actions->action(QStringLiteral("create_symlink"))->setEnabled(selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()));
+    available(QStringLiteral("compress"), archivable, ActionAvailability::localItemsOnly());
+    available(QStringLiteral("add_to_archive"), archivable, ActionAvailability::localItemsOnly());
+    available(QStringLiteral("create_symlink"),
+              selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()),
+              selected.size() == 1 ? i18nc("@info:tooltip", "This location doesn't support symbolic links.") : ActionAvailability::selectOneItem());
     QAction *trashAction = actions->action(QStringLiteral("move_to_trash"));
     trashAction->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
     // Say why Move to Trash is unavailable instead of leaving it silently disabled.
     trashAction->setToolTip(hasSelection && props.supportsDeleting() && !props.isLocal()
                                 ? i18nc("@info:tooltip", "Remote locations have no trash. Use Delete Permanently instead.")
                                 : i18nc("@info:tooltip", "Move the selected items to the trash"));
-    actions->action(QStringLiteral("delete"))->setEnabled(hasSelection && props.supportsDeleting());
-    actions->action(stdName(KStandardAction::Cut))->setEnabled(hasSelection && props.supportsMoving());
-    actions->action(stdName(KStandardAction::Copy))->setEnabled(hasSelection);
-    actions->action(QStringLiteral("open_terminal"))->setEnabled(activePane()->url().isLocalFile());
+    available(QStringLiteral("delete"),
+              hasSelection && props.supportsDeleting(),
+              i18nc("@info:tooltip", "The selected items can't be deleted at this location."));
+    available(stdName(KStandardAction::Cut), hasSelection && props.supportsMoving(), cannotMove);
+    available(stdName(KStandardAction::Copy), hasSelection, {});
+    const QString localFolderOnly = i18nc("@info:tooltip", "Available only in folders on this computer.");
+    ActionAvailability::set(actions->action(QStringLiteral("open_terminal")), activePane()->url().isLocalFile(), localFolderOnly);
     QAction *actAsAdmin = actions->action(QStringLiteral("act_as_admin"));
     actAsAdmin->setEnabled(AdminMode::canToggle(activePane()->url()));
     actAsAdmin->setChecked(AdminMode::isAdminUrl(activePane()->url()));
-    actions->action(QStringLiteral("open_terminal_with"))->setEnabled(activePane()->url().isLocalFile());
-    actions->action(QStringLiteral("edit_with"))->setEnabled(hasSelection && std::none_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                 return item.isDir();
-                                                             }));
-    actions->action(QStringLiteral("open_in_office"))->setEnabled(hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                      return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
-                                                                  }));
+    ActionAvailability::set(actions->action(QStringLiteral("open_terminal_with")), activePane()->url().isLocalFile(), localFolderOnly);
+    available(QStringLiteral("edit_with"),
+              hasSelection
+                  && std::none_of(selected.cbegin(),
+                                  selected.cend(),
+                                  [](const KFileItem &item) {
+                                      return item.isDir();
+                                  }),
+              i18nc("@info:tooltip", "Select files only; folders can't be opened with an editor."));
+    available(QStringLiteral("open_in_office"),
+              hasSelection
+                  && std::all_of(selected.cbegin(),
+                                 selected.cend(),
+                                 [](const KFileItem &item) {
+                                     return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+                                 }),
+              i18nc("@info:tooltip", "Select office documents only."));
     QAction *editFile = actions->action(QStringLiteral("edit_file"));
     const bool editable = selected.size() == 1 && !selected.first().isDir() && EditTools::category(selected.first().mimetype()) != EditTools::Category::None;
     editFile->setEnabled(editable);
@@ -4951,7 +4974,7 @@ void MainWindow::updateActions()
         action->setEnabled(commandEnabled);
     }
     actions->action(QStringLiteral("content_chart"))->setEnabled(activePane()->url().isValid() && !activePane()->url().isEmpty());
-    actions->action(QStringLiteral("find_duplicates"))->setEnabled(activePane()->url().isLocalFile());
+    ActionAvailability::set(actions->action(QStringLiteral("find_duplicates")), activePane()->url().isLocalFile(), localFolderOnly);
     actions->action(QStringLiteral("compare_pane_folders"))
         ->setEnabled(isDualLayout() && !inactivePane()->isHidden() && activePane()->url().isValid() && !activePane()->url().isEmpty()
                      && inactivePane()->url().isValid() && !inactivePane()->url().isEmpty());
@@ -4960,7 +4983,8 @@ void MainWindow::updateActions()
     const bool localFiles = hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
                                 return item.url().isLocalFile() && item.isFile() && !item.isLink();
                             });
-    actions->action(QStringLiteral("create_checksum"))->setEnabled(localFiles);
+    const QString localFilesReason = i18nc("@info:tooltip", "Select files on this computer only; folders and symbolic links aren't supported.");
+    available(QStringLiteral("create_checksum"), localFiles, localFilesReason);
     actions->action(QStringLiteral("kdeconnect_send"))->setEnabled(hasSelection && Settings::kdeConnectSharing());
     actions->action(QStringLiteral("send_by_email"))
         ->setEnabled(Settings::sendByEmail() && std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
@@ -4973,13 +4997,19 @@ void MainWindow::updateActions()
                                                     return !item.localPath().isEmpty();
                                                 })
                                   : activePane()->url().isLocalFile());
-    actions->action(QStringLiteral("verify_checksum"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("edit_metadata"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("split_file"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("combine_files"))->setEnabled(localFiles);
-    actions->action(QStringLiteral("encryption"))->setEnabled(hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                  return item.url().isLocalFile() && !item.isDir();
-                                                              }));
+    const QString oneLocalFile = localFiles ? i18nc("@info:tooltip", "Select a single file first.") : localFilesReason;
+    available(QStringLiteral("verify_checksum"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("edit_metadata"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("split_file"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("combine_files"), localFiles, localFilesReason);
+    available(QStringLiteral("encryption"),
+              hasSelection
+                  && std::all_of(selected.cbegin(),
+                                 selected.cend(),
+                                 [](const KFileItem &item) {
+                                     return item.url().isLocalFile() && !item.isDir();
+                                 }),
+              i18nc("@info:tooltip", "Select files on this computer only; folders aren't supported."));
     actions->action(QStringLiteral("compare_files"))->setEnabled(!comparisonFiles(activePane(), inactivePane(), isDualLayout()).isEmpty());
     const bool hasMedia = std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
         if (item.isDir() || !item.url().isLocalFile()) {
@@ -4988,21 +5018,30 @@ void MainWindow::updateActions()
         const QString mime = item.mimetype();
         return mime.startsWith(QLatin1String("image/")) || mime.startsWith(QLatin1String("video/"));
     });
-    actions->action(QStringLiteral("open_gallery"))->setEnabled(hasMedia);
-    actions->action(QStringLiteral("test_archive_integrity"))->setEnabled(std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-        return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-    }));
-    actions->action(QStringLiteral("extract_protected_archive"))->setEnabled(std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-        return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-    }));
-    actions->action(QStringLiteral("open_in_ark"))
-        ->setEnabled(selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
-                     && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
-                         || arkBackends().canRead(selected.first().mimetype())));
+    available(QStringLiteral("open_gallery"), hasMedia, i18nc("@info:tooltip", "Select images or videos on this computer."));
+    available(QStringLiteral("test_archive_integrity"),
+              std::any_of(selected.cbegin(),
+                          selected.cend(),
+                          [](const KFileItem &item) {
+                              return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
+                          }),
+              i18nc("@info:tooltip", "Select an archive."));
+    available(QStringLiteral("extract_protected_archive"),
+              std::any_of(selected.cbegin(),
+                          selected.cend(),
+                          [](const KFileItem &item) {
+                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
+                          }),
+              i18nc("@info:tooltip", "Select an archive on this computer."));
+    available(QStringLiteral("open_in_ark"),
+              selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
+                  && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
+                      || arkBackends().canRead(selected.first().mimetype())),
+              i18nc("@info:tooltip", "Select a single archive on this computer."));
     const bool diskImage = !selectedDiskImage().isNull();
-    actions->action(QStringLiteral("mount_disk_image"))->setEnabled(diskImage);
-    actions->action(QStringLiteral("unmount_disk_image"))->setEnabled(diskImage);
-    actions->action(QStringLiteral("application_package"))->setEnabled(!selectedPackage().isNull());
+    available(QStringLiteral("mount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
+    available(QStringLiteral("unmount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
+    available(QStringLiteral("application_package"), !selectedPackage().isNull(), i18nc("@info:tooltip", "Select an application package."));
 
     bool pasteEnabled = false;
     const QString pasteText = FileOperations::pasteActionText(root, &pasteEnabled);

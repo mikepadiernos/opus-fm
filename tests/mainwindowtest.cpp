@@ -2119,6 +2119,33 @@ private Q_SLOTS:
         QVERIFY(view->listingStateText().contains(QStringLiteral("Reload")));
     }
 
+    void disabledSelectionActionsSayWhy()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        view->clearSelection();
+        QAction *rename = window.actionCollection()->action(QStringLiteral("rename"));
+        QAction *checksum = window.actionCollection()->action(QStringLiteral("verify_checksum"));
+        QTRY_VERIFY(!rename->isEnabled());
+        QCOMPARE(rename->toolTip(), QStringLiteral("Select one or more items first."));
+        QCOMPARE(rename->statusTip(), rename->toolTip());
+        QCOMPARE(checksum->toolTip(), QStringLiteral("Select one or more items first."));
+
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        view->selectUrls({file});
+        QTRY_VERIFY(rename->isEnabled());
+        QVERIFY(!rename->toolTip().contains(QStringLiteral("Select")));
+        QVERIFY(checksum->isEnabled());
+
+        view->selectAll();
+        QTRY_VERIFY(view->selectedItems().size() == 2);
+        QTRY_VERIFY(!checksum->isEnabled());
+        QVERIFY2(checksum->toolTip().startsWith(QStringLiteral("Select")), qPrintable(checksum->toolTip()));
+    }
+
     void swappingCurrentTabsPreservesTabsAndLinkedNavigation()
     {
         QTemporaryDir root;

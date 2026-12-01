@@ -1,4 +1,6 @@
 add_library(opusfm_app STATIC
+    actionavailability.cpp
+    actionavailability.h
     activityassociationseditor.cpp
     activityassociationseditor.h
     activitycontroller.cpp
