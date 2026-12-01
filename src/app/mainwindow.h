@@ -653,6 +653,10 @@ private:
     void toggleViewMode();
     void setShowHiddenFiles(bool show);
     void setPreviewsEnabled(bool enabled);
+    /// Shows the active pane's previews and hidden files settings in the View menu.
+    void syncViewToggles();
+    /// Shows the window's shortcuts in the pane toolbar tooltips of the same commands.
+    void updatePaneShortcutHints();
     /// Reveals the active pane's folder in the trees and matches its hidden files setting.
     void syncFolderTrees();
     /// Shows the active pane's folder flat or not, and remembers the choice for that folder.

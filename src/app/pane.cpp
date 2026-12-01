@@ -18,6 +18,7 @@
 #include "symlinks.h"
 #include "tabcolors.h"
 #include "tabmodel.h"
+#include "toolbaroverflow.h"
 #include "vimnavigation.h"
 #include "windoweffects.h"
 #include "yazicolumns.h"
@@ -121,16 +122,30 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_toolBar->setFloatable(false);
     m_toolBar->setIconSize(QSize(16, 16));
     m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    const auto addNavigationAction = [this](const QString &name, const QString &icon, const QString &text) {
+    ToolbarOverflow::describe(m_toolBar);
+    // Labels match the window actions these share; tooltips name the pane they affect.
+    const auto addNavigationAction = [this](const QString &name, const QString &icon, const QString &text, const QString &toolTip) {
         QAction *action = m_toolBar->addAction(SymbolicIcon::fromTheme(icon), text);
         action->setObjectName(name);
-        action->setToolTip(text);
+        setPaneToolTip(action, toolTip);
         return action;
     };
-    m_back = addNavigationAction(QStringLiteral("paneBack"), QStringLiteral("go-previous"), i18nc("@action", "Back"));
-    m_forward = addNavigationAction(QStringLiteral("paneForward"), QStringLiteral("go-next"), i18nc("@action", "Forward"));
-    m_up = addNavigationAction(QStringLiteral("paneUp"), QStringLiteral("go-up"), i18nc("@action", "Parent Folder"));
-    m_reload = addNavigationAction(QStringLiteral("paneReload"), QStringLiteral("view-refresh"), i18nc("@action", "Reload"));
+    m_back = addNavigationAction(QStringLiteral("paneBack"),
+                                 QStringLiteral("go-previous"),
+                                 i18nc("@action", "Back"),
+                                 i18nc("@info:tooltip", "Go back in this pane"));
+    m_forward = addNavigationAction(QStringLiteral("paneForward"),
+                                    QStringLiteral("go-next"),
+                                    i18nc("@action", "Forward"),
+                                    i18nc("@info:tooltip", "Go forward in this pane"));
+    m_up = addNavigationAction(QStringLiteral("paneUp"),
+                               QStringLiteral("go-up"),
+                               i18nc("@action", "Up"),
+                               i18nc("@info:tooltip", "Go to the parent folder in this pane"));
+    m_reload = addNavigationAction(QStringLiteral("paneReload"),
+                                   QStringLiteral("view-refresh"),
+                                   i18nc("@action", "Refresh"),
+                                   i18nc("@info:tooltip", "Refresh this pane"));
     connect(m_back, &QAction::triggered, this, &Pane::goBack);
     connect(m_forward, &QAction::triggered, this, &Pane::goForward);
     connect(m_up, &QAction::triggered, this, &Pane::goUp);
@@ -165,7 +180,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     viewButton->setObjectName(QStringLiteral("paneViewModeButton"));
     viewButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-list-details")));
     viewButton->setText(i18nc("@action", "View Mode"));
-    viewButton->setToolTip(viewButton->text());
+    viewButton->setToolTip(i18nc("@info:tooltip", "Choose how this pane shows its folder"));
     viewButton->setAutoRaise(true);
     viewButton->setMenu(viewMenu);
     viewButton->setPopupMode(QToolButton::InstantPopup);
@@ -174,16 +189,24 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     viewButtonAction->setText(viewButton->text());
     viewButtonAction->setIcon(viewButton->icon());
 
-    const auto addZoomAction = [this](const QString &name, const QString &icon, const QString &label, int steps) {
+    const auto addZoomAction = [this](const QString &name, const QString &icon, const QString &label, const QString &toolTip, int steps) {
         QAction *action = m_toolBar->addAction(SymbolicIcon::fromTheme(icon), label);
         action->setObjectName(name);
-        action->setToolTip(label);
+        setPaneToolTip(action, toolTip);
         connect(action, &QAction::triggered, this, [this, steps] {
             m_view->adjustIconSize(steps);
         });
     };
-    addZoomAction(QStringLiteral("paneZoomOut"), QStringLiteral("zoom-out"), i18nc("@action", "Zoom Out"), -1);
-    addZoomAction(QStringLiteral("paneZoomIn"), QStringLiteral("zoom-in"), i18nc("@action", "Zoom In"), 1);
+    addZoomAction(QStringLiteral("paneZoomOut"),
+                  QStringLiteral("zoom-out"),
+                  i18nc("@action", "Zoom Out"),
+                  i18nc("@info:tooltip", "Make items smaller in this pane"),
+                  -1);
+    addZoomAction(QStringLiteral("paneZoomIn"),
+                  QStringLiteral("zoom-in"),
+                  i18nc("@action", "Zoom In"),
+                  i18nc("@info:tooltip", "Make items larger in this pane"),
+                  1);
 
     QMenu *sortMenu = new QMenu(m_toolBar);
     auto *sortGroup = new QActionGroup(sortMenu);
@@ -215,7 +238,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     sortButton->setObjectName(QStringLiteral("paneSortingButton"));
     sortButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-sort-ascending")));
     sortButton->setText(i18nc("@action", "Sort"));
-    sortButton->setToolTip(sortButton->text());
+    sortButton->setToolTip(i18nc("@info:tooltip", "Choose how this pane sorts its items"));
     sortButton->setAutoRaise(true);
     sortButton->setMenu(sortMenu);
     sortButton->setPopupMode(QToolButton::InstantPopup);
@@ -224,8 +247,9 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     sortButtonAction->setText(sortButton->text());
     sortButtonAction->setIcon(sortButton->icon());
 
-    QAction *previews = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Show Previews"));
+    QAction *previews = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Previews"));
     previews->setObjectName(QStringLiteral("panePreviews"));
+    setPaneToolTip(previews, i18nc("@info:tooltip", "Show previews in this pane"));
     previews->setCheckable(true);
     previews->setChecked(m_view->previewsEnabled());
     connect(previews, &QAction::toggled, m_view, &FolderView::setPreviewsEnabled);
@@ -233,6 +257,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *hiddenFiles = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-hidden")), i18nc("@action", "Show Hidden Files"));
     hiddenFiles->setObjectName(QStringLiteral("paneHiddenFiles"));
+    setPaneToolTip(hiddenFiles, i18nc("@info:tooltip", "Show hidden files in this pane"));
     hiddenFiles->setCheckable(true);
     hiddenFiles->setChecked(m_view->showHiddenFiles());
     connect(hiddenFiles, &QAction::toggled, m_view, &FolderView::setShowHiddenFiles);
@@ -240,15 +265,15 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *filter = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-filter")), i18nc("@action", "Filter"));
     filter->setObjectName(QStringLiteral("paneFilter"));
-    filter->setToolTip(i18nc("@action", "Filter This Pane"));
+    setPaneToolTip(filter, i18nc("@info:tooltip", "Filter this pane"));
     connect(filter, &QAction::triggered, this, &Pane::showFilterBar);
     QAction *search = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("edit-find")), i18nc("@action", "Search"));
     search->setObjectName(QStringLiteral("paneSearch"));
-    search->setToolTip(i18nc("@action", "Search This Pane"));
+    setPaneToolTip(search, i18nc("@info:tooltip", "Search this pane's folder"));
     connect(search, &QAction::triggered, this, &Pane::searchRequested);
     m_yaziToolbarAction = m_toolBar->addAction(yaziModeIcon(), i18nc("@action", "Yazi Mode"));
     m_yaziToolbarAction->setObjectName(QStringLiteral("paneYaziMode"));
-    m_yaziToolbarAction->setToolTip(i18nc("@info:tooltip", "Show this pane's folder in columns with its parent folder"));
+    setPaneToolTip(m_yaziToolbarAction, i18nc("@info:tooltip", "Show this pane's folder in columns with its parent folder"));
     m_yaziToolbarAction->setCheckable(true);
     m_yaziToolbarAction->setProperty(OptionalToolbarAction, true);
     connect(m_yaziToolbarAction, &QAction::triggered, this, &Pane::setYaziMode);
@@ -260,7 +285,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *configure = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("configure")), i18nc("@action", "Customize Toolbar"));
     configure->setObjectName(QStringLiteral("paneCustomizeToolbar"));
-    configure->setToolTip(configure->text());
+    configure->setToolTip(i18nc("@info:tooltip", "Choose and order the buttons on this pane's toolbar"));
     connect(configure, &QAction::triggered, this, &Pane::configureToolbar);
     for (QAction *action : m_toolBar->actions()) {
         m_defaultToolbarActions.append({action, action->isVisible()});
@@ -741,6 +766,26 @@ QString Pane::sharedActionName(QAction *action) const
         {QStringLiteral("paneYaziMode"), QStringLiteral("toggle_yazi_mode")},
     };
     return action ? sharedActions.value(action->objectName()) : QString();
+}
+
+void Pane::setPaneToolTip(QAction *action, const QString &toolTip)
+{
+    m_paneToolTips.insert(action, toolTip);
+    action->setToolTip(toolTip);
+}
+
+void Pane::setShortcutHints(const QHash<QString, QKeySequence> &shortcuts)
+{
+    // The window's shortcuts act on the active pane, which a click on this toolbar makes this one.
+    const auto describe = [&shortcuts, this](const QString &base, const QString &sharedName) {
+        const QKeySequence shortcut = shortcuts.value(sharedName);
+        return shortcut.isEmpty()
+            ? base
+            : i18nc("@info:tooltip %1 is a tooltip, %2 a keyboard shortcut", "%1 (%2)", base, shortcut.toString(QKeySequence::NativeText));
+    };
+    for (auto it = m_paneToolTips.cbegin(); it != m_paneToolTips.cend(); ++it) {
+        it.key()->setToolTip(describe(it.value(), sharedActionName(it.key())));
+    }
 }
 
 void Pane::insertToolbarAction(QAction *action, const QPoint &position)
@@ -2019,7 +2064,7 @@ void Pane::configureToolbar()
         if (action->objectName() == QLatin1String("paneCustomizeToolbar")) {
             continue;
         }
-        auto *item = new QListWidgetItem(action->text(), list);
+        auto *item = new QListWidgetItem(action->icon(), action->text(), list);
         item->setData(Qt::UserRole, action->objectName());
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled);
         item->setCheckState(action->isVisible() ? Qt::Checked : Qt::Unchecked);

@@ -114,6 +114,7 @@
 #include "terminallauncher.h"
 #include "terminalpanel.h"
 #include "toolbarcustomizer.h"
+#include "toolbaroverflow.h"
 #include "transferqueue.h"
 #include "transferqueuedialog.h"
 
@@ -695,12 +696,15 @@ MainWindow::MainWindow(QWidget *parent)
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
     setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
     WindowShortcuts::apply(this);
+    ToolbarOverflow::describe(toolBar());
+    updatePaneShortcutHints();
     // Rebuilding the menus and toolbars gives every action its default shortcuts again.
     connect(guiFactory(), &KXMLGUIFactory::makingChanges, this, [this](bool changing) {
         if (changing) {
             WindowShortcuts::prepareRebuild(this);
         } else {
             WindowShortcuts::apply(this);
+            updatePaneShortcutHints();
         }
     });
     // Made before anything else follows shortcutsSaved, so it all sees the stored shortcuts.
@@ -723,6 +727,8 @@ MainWindow::MainWindow(QWidget *parent)
             }
         }
     });
+    // Runs in every window, including those that only received another window's shortcuts.
+    connect(guiFactory(), &KXMLGUIFactory::shortcutsSaved, this, &MainWindow::updatePaneShortcutHints);
     m_toolbarCustomizer = new ToolbarCustomizer(toolBar(), actionCollection(), this, {m_left, m_right});
     connect(m_toolbarCustomizer, &ToolbarCustomizer::toolbarSettingsRequested, this, &MainWindow::showToolbarSettings);
     connect(guiFactory(), &KXMLGUIFactory::makingChanges, m_toolbarCustomizer, [this](bool changing) {
@@ -1766,6 +1772,17 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::yaziModeChanged, this, [this, pane] {
         if (pane == activePane()) {
             updateActions();
+        }
+    });
+    // The pane toolbar can change these too; keep the View menu on the active pane's state.
+    connect(pane->view(), &FolderView::previewsEnabledChanged, this, [this, pane] {
+        if (pane == activePane()) {
+            syncViewToggles();
+        }
+    });
+    connect(pane->view(), &FolderView::hiddenFilesChanged, this, [this, pane] {
+        if (pane == activePane()) {
+            syncViewToggles();
         }
     });
     connect(pane, &Pane::yaziPreviewChanged, this, [this, pane] {
@@ -3099,6 +3116,7 @@ void MainWindow::setupActions()
     contentChart->setIcon(QIcon::fromTheme(QStringLiteral("view-statistics")));
     QAction *search = actions->addAction(QStringLiteral("search_folder"), this, &MainWindow::showSearch);
     search->setText(i18nc("@action", "Search Current Folder…"));
+    search->setToolTip(i18nc("@info:tooltip", "Search the active pane's folder"));
     search->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
     actions->setDefaultShortcut(search, Qt::CTRL | Qt::ALT | Qt::Key_F);
     QAction *indexStatus = actions->addAction(QStringLiteral("index_status"), this, &MainWindow::showIndexStatus);
@@ -3708,12 +3726,14 @@ void MainWindow::setupActions()
         updateActions();
     });
     compactView->setText(i18nc("@action", "Compact View"));
+    compactView->setToolTip(i18nc("@info:tooltip", "Show the active pane's folder in the compact view"));
     compactView->setIcon(QIcon::fromTheme(QStringLiteral("view-list-tree")));
     QAction *cardView = actions->addAction(QStringLiteral("card_view"), this, [this] {
         activePane()->view()->setViewMode(FolderView::ViewMode::Cards);
         updateActions();
     });
     cardView->setText(i18nc("@action", "Card View"));
+    cardView->setToolTip(i18nc("@info:tooltip", "Show the active pane's folder as cards"));
     cardView->setIcon(QIcon::fromTheme(QStringLiteral("view-grid"), QIcon::fromTheme(QStringLiteral("view-list-icons"))));
 
     m_yaziModeAction =
@@ -3896,10 +3916,12 @@ void MainWindow::setupActions()
 
     m_hiddenFilesAction = new KToggleAction(QIcon::fromTheme(QStringLiteral("view-hidden")), i18nc("@action", "Show Hidden Files"), this);
     actions->addAction(QStringLiteral("show_hidden_files"), m_hiddenFilesAction);
+    m_hiddenFilesAction->setToolTip(i18nc("@info:tooltip", "Show hidden files in the active pane"));
     actions->setDefaultShortcut(m_hiddenFilesAction, Qt::CTRL | Qt::Key_H);
     connect(m_hiddenFilesAction, &KToggleAction::toggled, this, &MainWindow::setShowHiddenFiles);
 
     m_previewsAction = new KToggleAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Previews"), this);
+    m_previewsAction->setToolTip(i18nc("@info:tooltip", "Show previews in the active pane"));
     m_previewsAction->setChecked(true);
     actions->addAction(QStringLiteral("show_previews"), m_previewsAction);
     connect(m_previewsAction, &KToggleAction::toggled, this, &MainWindow::setPreviewsEnabled);
@@ -4006,6 +4028,7 @@ void MainWindow::setupActions()
             activePane()->reload();
         },
         actions);
+    reload->setToolTip(i18nc("@info:tooltip", "Refresh the active pane"));
     // F5 is copy-to-other-pane here, so reload must not keep the F5 default.
     actions->setDefaultShortcut(reload, Qt::CTRL | Qt::Key_R);
 
@@ -4016,6 +4039,7 @@ void MainWindow::setupActions()
             activePane()->goBack();
         },
         actions);
+    back->setToolTip(i18nc("@info:tooltip", "Go back in the active pane"));
     actions->setDefaultShortcut(back, Qt::ALT | Qt::Key_Left);
     QAction *forward = KStandardAction::forward(
         this,
@@ -4023,6 +4047,7 @@ void MainWindow::setupActions()
             activePane()->goForward();
         },
         actions);
+    forward->setToolTip(i18nc("@info:tooltip", "Go forward in the active pane"));
     actions->setDefaultShortcut(forward, Qt::ALT | Qt::Key_Right);
     QAction *up = KStandardAction::up(
         this,
@@ -4030,6 +4055,7 @@ void MainWindow::setupActions()
             activePane()->goUp();
         },
         actions);
+    up->setToolTip(i18nc("@info:tooltip", "Go to the parent folder in the active pane"));
     actions->setDefaultShortcuts(up, {Qt::Key_Backspace, Qt::ALT | Qt::Key_Up});
     KStandardAction::home(
         this,
@@ -4157,6 +4183,7 @@ void MainWindow::setupActions()
         activePane()->newTab();
     });
     newTab->setText(i18nc("@action", "New Tab"));
+    newTab->setToolTip(i18nc("@info:tooltip", "Open a new tab in the active pane"));
     newTab->setIcon(QIcon::fromTheme(QStringLiteral("tab-new")));
     actions->setDefaultShortcut(newTab, Qt::CTRL | Qt::Key_T);
 
@@ -4254,6 +4281,7 @@ void MainWindow::setupActions()
         activePane()->showFilterBar();
     });
     filter->setText(i18nc("@action", "Filter…"));
+    filter->setToolTip(i18nc("@info:tooltip", "Filter the active pane"));
     filter->setIcon(QIcon::fromTheme(QStringLiteral("view-filter")));
     actions->setDefaultShortcut(filter, Qt::CTRL | Qt::Key_F);
     QAction *clearFilter = actions->addAction(QStringLiteral("clear_filter"), this, [this] {
@@ -4413,7 +4441,6 @@ void MainWindow::setActivePane(Pane *pane)
     if (m_dualLayoutAction) {
         toggleLayout(m_dualLayoutAction->isChecked());
     }
-    m_hiddenFilesAction->setChecked(pane->view()->showHiddenFiles());
     syncFolderTrees();
     updateActions();
     updateStatusBar();
@@ -4891,6 +4918,9 @@ void MainWindow::updateActions()
     actions->action(QStringLiteral("automatic_remote_folder_sizes"))->setChecked(Settings::automaticRemoteFolderSizes());
     const bool details = view->viewMode() == FolderView::ViewMode::Details;
     m_viewModeAction->setText(details ? i18nc("@action", "Icons View") : i18nc("@action", "Details View"));
+    m_viewModeAction->setToolTip(details ? i18nc("@info:tooltip", "Show the active pane's folder as icons")
+                                         : i18nc("@info:tooltip", "Show the active pane's folder in the details view"));
+    syncViewToggles();
     m_viewModeAction->setIcon(SymbolicIcon::fromTheme(details ? QStringLiteral("view-list-icons") : QStringLiteral("view-list-details")));
     actions->action(QStringLiteral("calculate_occupied_space"))->setEnabled(!view->rootItem().isNull());
     m_jumpBackAction->setEnabled(m_jumpBackPoints.value(activePane()).isValid());
@@ -9627,8 +9657,10 @@ void MainWindow::applyViewDefaults()
         pane->view()->setSorting(Settings::sortColumn(), order);
         pane->view()->setShowHiddenFiles(Settings::showHiddenFiles());
     }
-    m_previewsAction->setChecked(Settings::showPreviews());
-    setPreviewsEnabled(Settings::showPreviews());
+    for (Pane *pane : {m_left, m_right}) {
+        pane->view()->setPreviewsEnabled(Settings::showPreviews());
+    }
+    syncViewToggles();
 }
 
 void MainWindow::showCommandPalette()
@@ -9819,6 +9851,38 @@ void MainWindow::setShowHiddenFiles(bool show)
 
 void MainWindow::setPreviewsEnabled(bool enabled)
 {
-    m_left->view()->setPreviewsEnabled(enabled);
-    m_right->view()->setPreviewsEnabled(enabled);
+    activePane()->view()->setPreviewsEnabled(enabled);
+}
+
+void MainWindow::syncViewToggles()
+{
+    if (!m_previewsAction || !m_hiddenFilesAction) {
+        return;
+    }
+    const FolderView *view = activePane()->view();
+    const QSignalBlocker blockPreviews(m_previewsAction);
+    const QSignalBlocker blockHidden(m_hiddenFilesAction);
+    m_previewsAction->setChecked(view->previewsEnabled());
+    m_hiddenFilesAction->setChecked(view->showHiddenFiles());
+}
+
+void MainWindow::updatePaneShortcutHints()
+{
+    QHash<QString, QKeySequence> shortcuts;
+    for (const QString &name : {QStringLiteral("go_back"),
+                                QStringLiteral("go_forward"),
+                                QStringLiteral("go_up"),
+                                QStringLiteral("view_redisplay"),
+                                QStringLiteral("show_previews"),
+                                QStringLiteral("show_hidden_files"),
+                                QStringLiteral("show_filter_bar"),
+                                QStringLiteral("search_folder"),
+                                QStringLiteral("toggle_yazi_mode")}) {
+        if (const QAction *action = actionCollection()->action(name)) {
+            shortcuts.insert(name, action->shortcut());
+        }
+    }
+    for (Pane *pane : {m_left, m_right}) {
+        pane->setShortcutHints(shortcuts);
+    }
 }

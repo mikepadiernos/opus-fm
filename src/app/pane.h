@@ -8,6 +8,8 @@
 #include "yazimode.h"
 
 #include <QColor>
+#include <QHash>
+#include <QKeySequence>
 #include <QPair>
 #include <QStringList>
 #include <QUrl>
@@ -80,6 +82,8 @@ public:
     QAction *toolbarAction(const QString &name) const;
     QAction *toolbarActionForSharedAction(const QString &name) const;
     QString sharedActionName(QAction *action) const;
+    /// Adds the window's shortcut for each shared action to the tooltip of this pane's equivalent, keyed by window action name.
+    void setShortcutHints(const QHash<QString, QKeySequence> &shortcuts);
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
     void removeToolbarAction(QAction *action);
     void resetToolbarConfiguration();
@@ -392,6 +396,7 @@ private:
     void updateTabStripVisibility();
     void updateNavigationLayout();
     void configureToolbar();
+    void setPaneToolTip(QAction *action, const QString &toolTip);
     void restoreToolbarConfiguration();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
@@ -409,6 +414,7 @@ private:
     QAction *m_reload = nullptr;
     QToolBar *m_toolBar = nullptr;
     QList<QPair<QAction *, bool>> m_defaultToolbarActions;
+    QHash<QAction *, QString> m_paneToolTips;
     QString m_toolbarConfigId;
     QWidget *m_navigationBar = nullptr;
     /// Warns while the current tab lists an admin: folder.

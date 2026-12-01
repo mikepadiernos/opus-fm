@@ -218,6 +218,8 @@ add_library(opusfm_app STATIC
     terminalpanel.h
     toolbarcustomizer.cpp
     toolbarcustomizer.h
+    toolbaroverflow.cpp
+    toolbaroverflow.h
     transferqueuedialog.cpp
     transferqueuedialog.h
     treelines.cpp
