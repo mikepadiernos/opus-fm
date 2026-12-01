@@ -28,8 +28,9 @@ guided by the [interface design](../philosophy/designs.md).
 > M32.04 is in development; the
 > [interaction plan](03-interaction.md#late-results) records what is
 > implemented so far, including
-> [destructive confirmations](03-interaction.md#destructive-confirmations)
-> and [operation source and destination](03-interaction.md#operation-source-and-destination).
+> [destructive confirmations](03-interaction.md#destructive-confirmations),
+> [operation source and destination](03-interaction.md#operation-source-and-destination)
+> and [batch outcomes](03-interaction.md#batch-outcomes).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

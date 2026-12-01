@@ -365,6 +365,9 @@ System Settings › File Management; see
 **Copy to Other Pane** and **Move to Other Pane** name their source and
 destination folders in their tooltips and in the status bar; see
 [operation source and destination](docs/CAVEATS.md#operation-source-and-destination).
+Stopping a batch, such as a synchronization, transfer, rename or encryption,
+keeps the work already done and says which items were not attempted; see
+[batch outcomes](docs/CAVEATS.md#batch-outcomes).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

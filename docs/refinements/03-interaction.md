@@ -22,7 +22,9 @@ accessible and responsive across pane and panel workflows.
 > review of [destructive confirmations](#destructive-confirmations)
 > ([#487](https://github.com/mikepadiernos/plasma-opus/issues/487)) and
 > [operation source and destination](#operation-source-and-destination)
-> ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542)) are
+> ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542)) and
+> [batch outcomes](#batch-outcomes)
+> ([#488](https://github.com/mikepadiernos/plasma-opus/issues/488)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -33,6 +35,7 @@ accessible and responsive across pane and panel workflows.
 - [Late results](#late-results)
 - [Destructive confirmations](#destructive-confirmations)
 - [Operation source and destination](#operation-source-and-destination)
+- [Batch outcomes](#batch-outcomes)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -165,13 +168,50 @@ colour.
   Pane” or “Folder contents, Second Pane”. Its description says whether it is
   the active pane, whose selection operations use, or the other pane, which
   **Copy to Other Pane** and **Move to Other Pane** use as their destination.
-- **Selection kept:** switching panes with **Switch Pane** or a click keeps each pane's
-  selection, so switching back restores the items an operation uses.
+- **Selection kept:** switching panes with **Switch Pane** or a click keeps
+  each pane's selection, so switching back restores the items an operation uses.
 
 `MainWindowTest` covers the tooltips, accessible names and descriptions, and
 the kept selection. See
 [operation source and destination](../CAVEATS.md#operation-source-and-destination)
 for the limits.
+
+## Batch outcomes
+
+[#488](https://github.com/mikepadiernos/plasma-opus/issues/488) reviewed how
+batch work reports partial completion, skipped items and stopping. Stopping a
+batch is not a rollback: work already done stays done. Each batch now says so,
+and says which items were not attempted.
+
+- **Shared wording:** `BatchOutcome` in `src/core/batchoutcome.cpp` provides
+  the shared texts: _Changes made before stopping were kept; stopping doesn't
+  undo them_, _Stopped after 3 of 10 items_ and _…and N more_ for long lists.
+- **Cloud synchronization:** a partly synchronized run adds its reason to the
+  summary, and a canceled run says whether it changed anything. The skipped
+  items label gives examples such as symbolic links, and **Run Details…** lists
+  every error and skipped item from the last run. The status tooltip caps the
+  error list.
+- **Batch rename:** each row reads **Renamed**, **Unchanged**, **Failed** with
+  the error, or **Not attempted**. The summary counts the renamed items and
+  says the rest were not attempted.
+- **Encryption:** stopping marks the remaining files **Not processed** and
+  counts the files already done and those that failed.
+- **Checksums:** verification states how many files failed, and canceling it
+  says no files were changed.
+- **Transfers:** stopping a queued transfer asks first, with **Stop Transfer**
+  and **Cancel** as the default, and says that copied or moved items stay at
+  the destination.
+- **Folder synchronization and custom commands:** stopping rsync or a custom
+  command says that changes already made are kept; a crashed command is
+  reported as a crash.
+- **Compression:** a failed archive no longer leaves an incomplete file
+  behind, unless the file existed before. The error names the archive and
+  shows the details separately.
+
+`BatchOutcomeTest`, `CloudSyncRunnerTest`, `CloudSyncDialogTest`,
+`BatchRenameTest`, `FileEncryptionTest`, `TransferQueueDialogTest`,
+`CustomCommandDialogTest`, `ArchiveWriterTest` and `MainWindowTest` cover these
+messages. See [batch outcomes](../CAVEATS.md#batch-outcomes) for the limits.
 
 ## Proposal
 
