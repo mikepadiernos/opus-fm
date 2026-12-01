@@ -116,6 +116,7 @@ ecm_add_tests(
     indexstatustest.cpp
     kdeconnectsharetest.cpp
     lansharetest.cpp
+    layoutregionstest.cpp
     mailhandofftest.cpp
     mailmessagetest.cpp
     mediabackendtest.cpp

@@ -85,6 +85,8 @@ add_library(opusfm_core STATIC
     ignorelist.h
     labelcolor.cpp
     labelcolor.h
+    layoutregions.cpp
+    layoutregions.h
     linkednavigation.cpp
     linkednavigation.h
     localizeddates.cpp
