@@ -60,7 +60,8 @@ preview. Both behaviours can be changed in Preferences.
   per-folder formats.
 - **Preview and edit:** preview documents and media, use the image gallery,
   edit text with drafts and edit supported media metadata. Preview, text and
-  metadata panels can be placed beside or below the panes.
+  metadata panels can be placed in the left or right column or below the
+  panes.
 - **Yazi mode**
   [![M25–M26](https://img.shields.io/badge/M25%E2%80%93M26-8957e5?style=flat-square)](docs/ROADMAP.md#m25-yazi-mode):
   an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by the Yazi
@@ -281,7 +282,11 @@ language setup.
 
 ## Customize the interface
 
-- **Panes and panels:** swap current tabs or whole pane sides, dim the
+- **Panes and panels:** arrange the window in a header, three columns and a
+  footer: the file panes fill the middle column, navigation and Information
+  panels dock in either side column, and the preview, editor, metadata and tag
+  panels move to either side column or the footer from their placement menus.
+  Swap current tabs or whole pane sides, dim the
   inactive pane, and save or reset splitter sizes by orientation. Double-click
   a divider to rebalance the panes or panels beside it; docked panels regain
   their size when a maximized window is restored and maximized again. Change
