@@ -4495,6 +4495,148 @@ private Q_SLOTS:
         QVERIFY(!customizer->hasSessionChanges(left->toolBar()));
     }
 
+    void builtInActionsCanBeFoundAndAddedWithoutDragging()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        KConfigGroup paneCustomization = config->group(QStringLiteral("PaneToolbars"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup savedCustomization = backup->group(QStringLiteral("ToolbarCustomization"));
+        KConfigGroup savedPaneCustomization = backup->group(QStringLiteral("PaneToolbars"));
+        customization.copyTo(&savedCustomization);
+        paneCustomization.copyTo(&savedPaneCustomization);
+        KConfigGroup state = KSharedConfig::openStateConfig()->group(QStringLiteral("ToolbarCustomization"));
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            savedCustomization.copyTo(&customization);
+            paneCustomization.deleteGroup();
+            savedPaneCustomization.copyTo(&paneCustomization);
+            config->sync();
+            state.deleteEntry("KnownActions");
+            state.sync();
+        });
+        customization.deleteGroup();
+        paneCustomization.deleteGroup();
+        state.deleteEntry("KnownActions");
+        state.sync();
+        config->sync();
+
+        MainWindow window;
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        window.openUrls({QUrl::fromLocalFile(root.path()), QUrl::fromLocalFile(root.path())});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        // A first run remembers the actions it has, so none of them is new.
+        QTRY_VERIFY(state.hasKey("KnownActions"));
+        QStringList known = state.readEntry("KnownActions", QStringList());
+        QVERIFY(known.contains(QStringLiteral("go_home")));
+        // As if an update had introduced Home.
+        known.removeAll(QStringLiteral("go_home"));
+        state.writeEntry("KnownActions", known);
+
+        QToolBar *toolbar = window.toolBar();
+        Pane *left = window.activePane();
+        QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+        QAction *home = window.actionCollection()->action(QStringLiteral("go_home"));
+        auto *dock = window.findChild<QDockWidget *>(QStringLiteral("toolbarActionsDock"));
+        auto *actionList = window.findChild<QListWidget *>(QStringLiteral("toolbarActionList"));
+        auto *filter = window.findChild<QLineEdit *>(QStringLiteral("toolbarActionFilter"));
+        auto *addButton = window.findChild<QPushButton *>(QStringLiteral("toolbarAddButton"));
+        auto *newNote = window.findChild<QLabel *>(QStringLiteral("toolbarNewActionsNote"));
+        QVERIFY(toolbar && left && customize && home && dock && actionList && filter && addButton && addButton->menu() && newNote);
+        QVERIFY(dock->features() & QDockWidget::DockWidgetFloatable);
+        QVERIFY(!toolbar->actions().contains(home));
+
+        customize->trigger();
+        QVERIFY(customize->isChecked());
+        const auto finish = qScopeGuard([customize] {
+            if (customize->isChecked()) {
+                customize->trigger();
+            }
+        });
+        const auto row = [actionList](const QString &name) {
+            for (int candidate = 0; candidate < actionList->count(); ++candidate) {
+                if (actionList->item(candidate)->data(Qt::UserRole + 1).toString() == name) {
+                    return candidate;
+                }
+            }
+            return -1;
+        };
+
+        // A new action is marked and listed first, with its menu.
+        QCOMPARE(row(QStringLiteral("go_home")), 0);
+        QListWidgetItem *homeItem = actionList->item(0);
+        QVERIFY(homeItem->data(Qt::UserRole + 2).toBool());
+        QVERIFY(homeItem->font().bold());
+        QVERIFY(!newNote->isHidden());
+        const QString goMenu = KLocalizedString::removeAcceleratorMarker(window.findChild<QMenu *>(QStringLiteral("go"))->title());
+        QVERIFY2(homeItem->text().contains(goMenu), qPrintable(homeItem->text()));
+        QVERIFY(!actionList->item(1)->data(Qt::UserRole + 2).toBool());
+
+        // Searching matches the menu as well as the label.
+        filter->setText(goMenu + QStringLiteral(" ") + KLocalizedString::removeAcceleratorMarker(home->text()).left(3));
+        QVERIFY(!homeItem->isHidden());
+        int shown = 0;
+        for (int candidate = 0; candidate < actionList->count(); ++candidate) {
+            shown += actionList->item(candidate)->isHidden() ? 0 : 1;
+        }
+        QVERIFY(shown < actionList->count() / 2);
+        filter->setText(QStringLiteral("no such action at all"));
+        QVERIFY(homeItem->isHidden());
+        filter->clear();
+
+        // Add to Toolbar lists the toolbars that can take the selected item.
+        QVERIFY(!addButton->isEnabled());
+        actionList->setCurrentItem(homeItem);
+        QVERIFY(addButton->isEnabled());
+        const QString leftKey = QStringLiteral("pane:") + left->toolbarConfigId();
+        const auto addEntry = [addButton](const QString &key) -> QAction * {
+            Q_EMIT addButton->menu()->aboutToShow();
+            for (QAction *action : addButton->menu()->actions()) {
+                if (action->objectName() == QStringLiteral("add:") + key) {
+                    return action;
+                }
+            }
+            return nullptr;
+        };
+        QVERIFY(addEntry(QStringLiteral("main")) && addEntry(QStringLiteral("main"))->isEnabled());
+        QVERIFY(addEntry(leftKey) && !addEntry(leftKey)->isEnabled());
+        addEntry(QStringLiteral("main"))->trigger();
+        QCOMPARE(toolbar->actions().last(), home);
+        QVERIFY(customization.readEntry("Actions", QStringList()).contains(QStringLiteral("action:go_home")));
+        QCOMPARE(row(QStringLiteral("go_home")), -1);
+        QVERIFY(newNote->isHidden());
+        QCOMPARE(actionList->currentRow(), 0);
+
+        // A pane toolbar takes the pane's own counterpart, before its Customize Toolbar button.
+        QAction *reload = left->toolbarAction(QStringLiteral("paneReload"));
+        QVERIFY(reload);
+        QVERIFY(row(QStringLiteral("view_redisplay")) >= 0);
+        actionList->setCurrentRow(row(QStringLiteral("view_redisplay")));
+        QVERIFY(!addEntry(leftKey)->isEnabled());
+        left->removeToolbarAction(reload);
+        QVERIFY(addEntry(leftKey)->isEnabled());
+        addEntry(leftKey)->trigger();
+        const QList<QAction *> paneActions = left->toolBar()->actions();
+        QCOMPARE(paneActions.size() >= 2 ? paneActions.at(paneActions.size() - 2) : nullptr, reload);
+        QCOMPARE(paneActions.last()->objectName(), QStringLiteral("paneCustomizeToolbar"));
+        QVERIFY(reload->isVisible());
+
+        // Separators go on the main toolbar only; activating an item adds it there.
+        actionList->setCurrentRow(actionList->count() - 2);
+        QCOMPARE(actionList->currentItem()->data(Qt::UserRole).toString(), QStringLiteral("separator"));
+        QVERIFY(!addEntry(leftKey)->isEnabled());
+        Q_EMIT actionList->itemActivated(actionList->currentItem());
+        QVERIFY(toolbar->actions().last()->isSeparator());
+
+        // Ending the session remembers the new action, so it is not new next time.
+        customize->trigger();
+        QVERIFY(state.readEntry("KnownActions", QStringList()).contains(QStringLiteral("go_home")));
+    }
+
     void toolbarCustomizationsCanResetToDefaults()
     {
         QTemporaryDir backupDir;
