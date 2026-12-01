@@ -2368,7 +2368,7 @@ subsection details.
         destination and consequences where applicable; retain KDE confirmation
         policies and use a safe default without introducing redundant prompts.
         [#487]
-  - [ ] Clarify which pane supplies selected items and which location receives
+  - [x] Clarify which pane supplies selected items and which location receives
         an operation before it runs, using accessible labels rather than colour
         alone. Allow changing the active pane without losing its selection and
         do not change KIO's operation or conflict semantics. [#542]
