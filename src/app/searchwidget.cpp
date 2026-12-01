@@ -267,6 +267,7 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     layout->addWidget(m_filterEditor);
     auto *savedRow = new QHBoxLayout;
     m_saved->setObjectName(QStringLiteral("searchSaved"));
+    m_saved->setAccessibleName(i18nc("@label:listbox", "Saved searches"));
     auto *saveSearch = new QPushButton(i18nc("@action:button", "Save Search…"), this);
     auto *loadSearch = new QPushButton(i18nc("@action:button", "Load"), this);
     auto *updateSearch = new QPushButton(i18nc("@action:button", "Update"), this);
@@ -456,8 +457,10 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     m_progress->hide();
     resultsLayout->addWidget(m_progress);
     m_results->setObjectName(QStringLiteral("searchResults"));
+    m_results->setAccessibleName(i18nc("@label:listbox", "Search results"));
     m_results->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_collection->setObjectName(QStringLiteral("searchCollection"));
+    m_collection->setAccessibleName(i18nc("@label:listbox", "Search collection"));
     m_collection->setSelectionMode(QAbstractItemView::ExtendedSelection);
     applyPresentation();
     connect(m_presentation, &QComboBox::currentIndexChanged, this, &SearchWidget::applyPresentation);

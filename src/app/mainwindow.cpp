@@ -2003,6 +2003,7 @@ void MainWindow::setupPlaces()
 {
     addFileTypePlaces();
     m_placesView = new KFilePlacesView(this);
+    m_placesView->setAccessibleName(i18nc("@label:listbox", "Places"));
     m_placesView->setModel(m_placesModel);
     m_placesView->setDropOnPlaceEnabled(true);
     m_placesView->setAutoResizeItemsEnabled(false);
