@@ -2344,7 +2344,7 @@ subsection details.
         toolbar and either pane toolbar. Preserve per-toolbar placement, labels
         and icons across restarts and report unavailable items without silently
         discarding them. [#492]
-  - [ ] Provide a way to revert a toolbar's edits made during the current
+  - [x] Provide a way to revert a toolbar's edits made during the current
         customization session and to reset an individual toolbar after
         confirmation. Keep other toolbars, menu entries and saved commands
         unchanged; explain which edits have already been saved. [#540]
@@ -2629,9 +2629,11 @@ subsection details.
 tracked in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
 tracked in [#825];
-[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826]; and
+[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826];
 [Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
-[#827].
+[#827]; and
+[Built-in action reference](CAVEATS.md#built-in-action-reference), tracked in
+[#828].
 
 ## Feature references
 
@@ -3288,3 +3290,4 @@ the end of this file.
 [#825]: https://github.com/mikepadiernos/plasma-opus/issues/825
 [#826]: https://github.com/mikepadiernos/plasma-opus/issues/826
 [#827]: https://github.com/mikepadiernos/plasma-opus/issues/827
+[#828]: https://github.com/mikepadiernos/plasma-opus/issues/828
