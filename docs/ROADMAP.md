@@ -2339,7 +2339,7 @@ subsection details.
         Review first-run pane, tab, panel, toolbar and window-layout defaults;
         apply revised defaults only to new configurations or an explicitly
         confirmed reset, never over saved layouts or sessions. [#583] [#461]
-  - [ ] Extend the existing toolbar customizer so users can add, arrange and
+  - [x] Extend the existing toolbar customizer so users can add, arrange and
         remove custom items, including saved commands and scripts, on the main
         toolbar and either pane toolbar. Preserve per-toolbar placement, labels
         and icons across restarts and report unavailable items without silently
@@ -2628,8 +2628,10 @@ subsection details.
 **Caveats:** [Small windows and large text](CAVEATS.md#small-windows-and-large-text),
 tracked in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
-tracked in [#825]; and
-[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826].
+tracked in [#825];
+[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826]; and
+[Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
+[#827].
 
 ## Feature references
 
@@ -3285,3 +3287,4 @@ the end of this file.
 [#824]: https://github.com/mikepadiernos/plasma-opus/issues/824
 [#825]: https://github.com/mikepadiernos/plasma-opus/issues/825
 [#826]: https://github.com/mikepadiernos/plasma-opus/issues/826
+[#827]: https://github.com/mikepadiernos/plasma-opus/issues/827
