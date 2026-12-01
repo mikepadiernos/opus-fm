@@ -61,6 +61,7 @@ first; related issues follow. The two long sections,
 | **Workspaces and panes**    | [Workspace layouts](#workspace-layouts)                                  | [#700][issue-700]                                                                                                |
 |                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                |
 |                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
+|                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1500,6 +1501,52 @@ starting folders and has these limits
 - **Alternative:** Navigate the two locations independently.
   - Comment:
     [#322.7029674758](https://github.com/mikepadiernos/plasma-opus/issues/322#issuecomment-7029674758)
+
+## Late results
+
+Panes, panels and dialogs ignore asynchronous results for a folder, item or
+request they no longer show, with these limits
+([#830](https://github.com/mikepadiernos/plasma-opus/issues/830),
+[#489](https://github.com/mikepadiernos/plasma-opus/issues/489)). See
+[interaction](refinements/03-interaction.md#late-results) for the paths
+audited and fixed.
+
+- **Audited paths only:** The audit covered listings, folder sizes, previews,
+  the gallery, searches, checksums, the font preview, occupied space and
+  Nextcloud requests. Asynchronous work added later needs its own check, and
+  KDE's own dialogs, such as KIO job and properties dialogs, weren't audited.
+- **Status bar messages stay:** A status bar message from earlier work, such
+  as a folder error or an occupied space result, can still appear after
+  navigating. It names what it describes but isn't withdrawn.
+- **Yazi status unlinks for good:** Once a pane leaves the folder of a search
+  started with its Yazi keys, its status row no longer follows that search,
+  even after returning to the folder.
+- **Live search offer:** **Search Current Folder Live** is withdrawn whenever
+  the search panel moves to another folder, even if it later returns to the
+  folder searched.
+- **File chooser:** Unreadable folder metadata and other secondary folder
+  errors are no longer reported in the file chooser, where they were shown as
+  a listing failure.
+- **Local timing only:** The regressions use local folders. Slow remote
+  listings, such as SFTP or WebDAV, haven't been checked for late results.
+
+- **Recommendation:** Read a status bar message with the item or folder it
+  names, since it can describe work started before the last navigation. After
+  leaving the folder of a search started with the Yazi keys, follow and cancel
+  it from the search panel. To repeat an indexed search live in another folder,
+  run the search again there. In the file chooser, open the folder in Plasma
+  Opus to see secondary folder errors. Report any pane, panel or dialog that
+  shows results for an item or folder no longer shown, with the steps and
+  whether the location was remote.
+  - Comment:
+    [#830.7322091022](https://github.com/mikepadiernos/plasma-opus/issues/830#issuecomment-7322091022)
+- **Proposed improvements:**
+  - Withdraw status bar messages tied to a folder when the pane leaves it.
+  - Add a shared request token helper in `src/core/` for asynchronous
+    callbacks.
+  - Extend the hung remote benchmark to check late results with slow listings.
+  - Report secondary folder errors in the file chooser without treating them
+    as listing failures.
 
 ## Themes
 
@@ -5104,6 +5151,7 @@ dependency and varies with the chosen output method.
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
+[issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
@@ -5180,6 +5228,7 @@ dependency and varies with the chosen output method.
 [issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
 [issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
 [issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
+[issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
