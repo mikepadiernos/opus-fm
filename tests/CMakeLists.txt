@@ -94,6 +94,7 @@ ecm_add_tests(
     archivestest.cpp
     arktest.cpp
     atuintest.cpp
+    batchoutcometest.cpp
     batchrenametest.cpp
     batchrenamepresetstest.cpp
     checksumstest.cpp

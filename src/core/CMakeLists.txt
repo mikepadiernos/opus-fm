@@ -21,6 +21,8 @@ add_library(opusfm_core STATIC
     atuin.h
     archivewriter.cpp
     archivewriter.h
+    batchoutcome.cpp
+    batchoutcome.h
     batchrename.cpp
     batchrename.h
     batchrenamepresets.cpp
