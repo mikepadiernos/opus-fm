@@ -29,7 +29,7 @@
   <a href="#safety-and-limitations"><img alt="Safety" src="https://img.shields.io/badge/Safety-bf8700?style=flat-square"></a>
   <a href="docs/ROADMAP.md"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-8957e5?style=flat-square"></a>
   <a href="docs/README.md"><img alt="Docs" src="https://img.shields.io/badge/Docs-3daee9?style=flat-square"></a>
-  <a href="docs/development.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
+  <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
 ![Plasma Opus with stacked panes and an image preview](preview.png)
@@ -63,7 +63,7 @@ preview. Both behaviours can be changed in Preferences.
   metadata panels can be placed beside or below the panes.
 - **Yazi mode**
   [![M25–M26](https://img.shields.io/badge/M25%E2%80%93M26-8957e5?style=flat-square)](docs/ROADMAP.md#m25-yazi-mode):
-  an optional, per-pane [column layout](docs/yazi-mode.md) inspired by the Yazi
+  an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by the Yazi
   terminal file manager, with parent, current and preview columns and
   keyboard-first navigation, including optional Vim-style keys. Toggle it with
   **View › Yazi Mode** and configure it on the **Yazi Mode** page in
@@ -96,7 +96,7 @@ preview. Both behaviours can be changed in Preferences.
   and NOT, and save searches and collections.
 - **Tagging**
   [![M23–M24](https://img.shields.io/badge/M23%E2%80%93M24-8957e5?style=flat-square)](docs/ROADMAP.md#m23-native-tagging):
-  opt-in [tag libraries](docs/tagging.md) in existing folders, with
+  opt-in [tag libraries](docs/guides/tagging.md) in existing folders, with
   hierarchical tags, groups, text and date fields, a tag panel, tag and
   embedded-metadata search criteria, and metadata import, export and restore.
   Use the **Tags** menu and the **Tagging** page in Preferences. Files are
@@ -152,7 +152,7 @@ preview. Both behaviours can be changed in Preferences.
   and regional format overrides; see the [translation guide](po/README.md).
 - **Keyboard**
   [![M31](https://img.shields.io/badge/M31-8957e5?style=flat-square)](docs/ROADMAP.md#m31-keyboard-shortcut-settings):
-  change any action's [shortcuts](docs/keyboard.md), including key sequences
+  change any action's [shortcuts](docs/guides/keyboard.md), including key sequences
   and alternates, in KDE's shortcut editor; **Preferences › Keyboard** lists
   changed and conflicting shortcuts and resets them. Shortcuts are shared by
   every window, and text fields keep their typing keys.
@@ -211,7 +211,7 @@ include, and names the packages to install when something is missing.
 > [!TIP]
 > To build for development, run the tests, use the headless dev container on
 > other hosts such as macOS, run the optional mise tasks or contribute, see
-> the [development guide](docs/development.md). It also describes the project
+> the [development guide](docs/development/README.md). It also describes the project
 > workflow from issue to merge.
 
 ### Arguments
@@ -320,8 +320,8 @@ Preferences also include
 [language and regional formats](docs/ROADMAP.md#m14-translation-settings),
 [workspace settings](docs/ROADMAP.md#m16-workspace-settings),
 [advanced search settings](docs/ROADMAP.md#m22-advanced-search-settings),
-[tagging settings](docs/tagging.md#settings),
-[Yazi mode settings](docs/yazi-mode.md#settings) and
+[tagging settings](docs/guides/tagging.md#settings),
+[Yazi mode settings](docs/guides/yazi-mode.md#settings) and
 [integration settings](docs/integrations/kde-plasma.md) on the **KDE Plasma**,
 **Applications**, **Remote and Cloud** and **Security** pages
 ([M28](docs/ROADMAP.md#m28-integration-settings)).
@@ -347,9 +347,9 @@ for possible scenarios that are not confirmed bugs.
 | Area      | Guide                                                              | What it covers                                                |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Index     | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references       |
-| Features  | [Native tagging](docs/tagging.md)                                  | Library format, tags, fields, search, backups and settings    |
-| Features  | [Yazi mode](docs/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings      |
-| Features  | [Keyboard](docs/keyboard.md)                                       | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
+| Features  | [Native tagging](docs/guides/tagging.md)                                  | Library format, tags, fields, search, backups and settings    |
+| Features  | [Yazi mode](docs/guides/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings      |
+| Features  | [Keyboard](docs/guides/keyboard.md)                                       | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
 | Features  | [Translations](po/README.md)                                       | Catalogues, languages and regional formats                    |
 | Features  | [Branding](docs/BRANDING.md)                                       | Name, logo, icons and startup presentation                    |
 | Features  | [Screenshots](docs/screenshots/README.md)                          | Captured views and how they were made                         |
@@ -362,4 +362,4 @@ for possible scenarios that are not confirmed bugs.
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |
 | Tracking  | [Edge cases](docs/EDGE.md)                                         | Possible scenarios worth testing                              |
-| Develop   | [Development guide](docs/development.md)                           | Building, testing, dev container and project workflow         |
+| Develop   | [Development guide](docs/development/README.md)                           | Building, testing, dev container and project workflow         |

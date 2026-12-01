@@ -1,11 +1,11 @@
 # Optional development tooling for Plasma Opus: https://mise.jdx.dev/
 #
 # mise pins the build tools below and runs the usual CMake workflow as tasks;
-# the plain CMake commands in docs/development.md keep working without it.
+# the plain CMake commands in docs/development/README.md keep working without it.
 # The compiler, Qt 6, KDE Frameworks, Extra CMake Modules, clang-format and the
 # other libraries come from the system or the dev container, because they must
 # match the libraries Plasma Opus links against. See "Development tooling" in
-# docs/development.md for the versions used to reproduce builds.
+# docs/development/README.md for the versions used to reproduce builds.
 
 [tools]
 # The versions in the dev container; any CMake 3.25+ and Ninja also work.

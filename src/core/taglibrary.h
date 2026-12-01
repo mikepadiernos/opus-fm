@@ -16,7 +16,7 @@
 /**
  * Tag libraries: opt-in metadata for the files below an existing local
  * folder. A library is stored as one open, documented JSON document, at its
- * root or privately in Plasma Opus's data folder (see docs/tagging.md),
+ * root or privately in Plasma Opus's data folder (see docs/guides/tagging.md),
  * instead of a sidecar per file. Libraries never read or write the
  * per-folder .mfm.json metadata.
  */

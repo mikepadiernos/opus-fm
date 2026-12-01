@@ -1,10 +1,10 @@
 # Yazi mode
 
-[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap: M25 Yazi mode](https://img.shields.io/badge/roadmap-M25%20Yazi%20mode-8957e5?style=flat-square)](ROADMAP.md#m25-yazi-mode)
-[![Roadmap: M26 Yazi mode settings](https://img.shields.io/badge/roadmap-M26%20Yazi%20mode%20settings-8957e5?style=flat-square)](ROADMAP.md#m26-yazi-mode-settings)
-[![Caveats: Yazi mode](https://img.shields.io/badge/caveats-Yazi%20mode-bf8700?style=flat-square)](CAVEATS.md#yazi-mode)
-[![Caveats: Yazi mode settings](https://img.shields.io/badge/caveats-Yazi%20mode%20settings-bf8700?style=flat-square)](CAVEATS.md#yazi-mode-settings)
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Roadmap: M25 Yazi mode](https://img.shields.io/badge/roadmap-M25%20Yazi%20mode-8957e5?style=flat-square)](../ROADMAP.md#m25-yazi-mode)
+[![Roadmap: M26 Yazi mode settings](https://img.shields.io/badge/roadmap-M26%20Yazi%20mode%20settings-8957e5?style=flat-square)](../ROADMAP.md#m26-yazi-mode-settings)
+[![Caveats: Yazi mode](https://img.shields.io/badge/caveats-Yazi%20mode-bf8700?style=flat-square)](../CAVEATS.md#yazi-mode)
+[![Caveats: Yazi mode settings](https://img.shields.io/badge/caveats-Yazi%20mode%20settings-bf8700?style=flat-square)](../CAVEATS.md#yazi-mode-settings)
 ![Milestones M25–M26](https://img.shields.io/badge/milestones-M25%E2%80%93M26-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
@@ -1444,10 +1444,10 @@ announcements; with older Qt, as alerts from the widget showing the text.
 ## Known limitations
 
 The limitations of Yazi mode and its settings, with recommendations, are
-tracked in [Caveats: Yazi mode](CAVEATS.md#yazi-mode)
+tracked in [Caveats: Yazi mode](../CAVEATS.md#yazi-mode)
 ([#723](https://github.com/mikepadiernos/plasma-opus/issues/723)) and
-[Caveats: Yazi mode settings](CAVEATS.md#yazi-mode-settings)
+[Caveats: Yazi mode settings](../CAVEATS.md#yazi-mode-settings)
 ([#725](https://github.com/mikepadiernos/plasma-opus/issues/725)). The
 milestone plans are in the roadmap under
-[M25: Yazi mode](ROADMAP.md#m25-yazi-mode) and
-[M26: Yazi mode settings](ROADMAP.md#m26-yazi-mode-settings).
+[M25: Yazi mode](../ROADMAP.md#m25-yazi-mode) and
+[M26: Yazi mode settings](../ROADMAP.md#m26-yazi-mode-settings).

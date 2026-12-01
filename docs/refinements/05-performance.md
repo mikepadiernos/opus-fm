@@ -62,7 +62,7 @@ every change against the same baseline under matching conditions.
 - Keep widgets, settings and KIO operations in Qt/KDE. Rust is a candidate only
   for self-contained core logic; the M21 query-parser pilot in
   `rust/searchquery/` (built only with the `OPUSFM_RUST_PROTOTYPE` CMake
-  option) and its [evaluation](../rust-prototype.md) inform that work.
+  option) and its [evaluation](../development/rust-prototype.md) inform that work.
 - Preserve restored sessions, pane readiness, error reporting, unsaved settings
   edits and user-selected startup behaviour.
 - Keep ordinary test pass/fail criteria independent of hardware-specific timing.

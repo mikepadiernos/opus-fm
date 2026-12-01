@@ -1,8 +1,8 @@
 # Development guide
 
-[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Project README](https://img.shields.io/badge/project-README-3daee9?style=flat-square)](../README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](../ROADMAP.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
@@ -145,13 +145,13 @@ packages:
 
 ## Formatting and checks
 
-| Area            | How                                                                                                                                                                                                                                           |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                  |
-| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                  |
-| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container`. Reports go to `build-container/analysis/`; see [static analysis](acceptance/analysis.md) for the configuration and its limits |
-| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../po/README.md)                                                                                                                                             |
-| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](screenshots/README.md)                                                                                                                                                   |
+| Area            | How                                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                     |
+| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                     |
+| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container`. Reports go to `build-container/analysis/`; see [static analysis](../acceptance/analysis.md) for the configuration and its limits |
+| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../../po/README.md)                                                                                                                                             |
+| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](../screenshots/README.md)                                                                                                                                                   |
 
 ## Code conventions
 
@@ -193,7 +193,7 @@ packages:
 
 ## Project workflow
 
-The [roadmap](ROADMAP.md) defines milestones and features, and the
+The [roadmap](../ROADMAP.md) defines milestones and features, and the
 [project board](https://github.com/users/mikepadiernos/projects/3) tracks each
 milestone's parent issue and its feature sub-issues. Items move forward through
 six statuses and never move backward.
@@ -240,10 +240,10 @@ flowchart TD
 
 | Kind         | Issue title and label        | Record in                | Notes                                                                                     |
 | ------------ | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
-| Bug          | `[bug] …`, label `bug`       | [Reported bugs](BUGS.md) | Link the report and issue both ways; update the status when it changes                    |
-| Caveat       | `[caveat] …`, label `caveat` | [Caveats](CAVEATS.md)    | Describe the limitation and a recommendation; post the recommendation as an issue comment |
-| Blocked task | Existing issue or milestone  | [Pending tasks](TODO.md) | Record the blocker, confirmed state and steps to resume; link it from the roadmap         |
-| Edge case    | None until confirmed         | [Edge cases](EDGE.md)    | A possible scenario to test, not a confirmed bug                                          |
+| Bug          | `[bug] …`, label `bug`       | [Reported bugs](../BUGS.md) | Link the report and issue both ways; update the status when it changes                    |
+| Caveat       | `[caveat] …`, label `caveat` | [Caveats](../CAVEATS.md)    | Describe the limitation and a recommendation; post the recommendation as an issue comment |
+| Blocked task | Existing issue or milestone  | [Pending tasks](../TODO.md) | Record the blocker, confirmed state and steps to resume; link it from the roadmap         |
+| Edge case    | None until confirmed         | [Edge cases](../EDGE.md)    | A possible scenario to test, not a confirmed bug                                          |
 
 Every bug and caveat issue is added to the project board. Bug and caveat
 issues stay open until they are resolved, even after a related milestone
@@ -251,11 +251,11 @@ merges.
 
 ## Releases
 
-Start release notes from the [release notes template](releases/TEMPLATE.md).
+Start release notes from the [release notes template](../releases/TEMPLATE.md).
 Published releases are listed on the
 [releases page](https://github.com/mikepadiernos/plasma-opus/releases).
 
 ---
 
-[Documentation index](README.md) · [Project README](../README.md) ·
+[Documentation index](../README.md) · [Project README](../README.md) ·
 [Project instructions](../CLAUDE.md)

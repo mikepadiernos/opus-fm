@@ -22,7 +22,7 @@ Canonical shared contract: `~/Library/.projects/.personal/CLAUDE.md`.
 
 ## Project documentation
 
-- `docs/development.md`: contributor guide to building, testing and the
+- `docs/development/README.md`: contributor guide to building, testing and the
   project workflow. Keep it consistent with these instructions, and keep
   development workflow details there rather than in the root README.
 - `docs/ROADMAP.md`: authoritative milestone and architecture plan.
@@ -64,7 +64,7 @@ integration behaviour on Plasma.
 - Put non-widget logic in `src/core/` and cover it with QtTest in `tests/`.
   Put widgets in `src/app/`.
 - Build the user interface with Qt Widgets. Embed Qt Quick only for optional,
-  self-contained components that meet the criteria in `docs/qt-quick.md`.
+  self-contained components that meet the criteria in `docs/development/qt-quick.md`.
 - Prefer KDE Frameworks facilities to custom implementations, including KIO
   jobs, KXmlGui actions, `KFileItemActions` and `KFilePlacesView`.
 - Localize user-visible strings with `i18n()` or `i18nc()`.

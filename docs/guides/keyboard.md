@@ -1,8 +1,8 @@
 # Keyboard shortcuts
 
-[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap: M31 Keyboard shortcut settings](https://img.shields.io/badge/roadmap-M31%20Keyboard%20shortcut%20settings-8957e5?style=flat-square)](ROADMAP.md#m31-keyboard-shortcut-settings)
-[![Caveats: Keyboard shortcuts](https://img.shields.io/badge/caveats-Keyboard%20shortcuts-bf8700?style=flat-square)](CAVEATS.md#keyboard-shortcuts)
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Roadmap: M31 Keyboard shortcut settings](https://img.shields.io/badge/roadmap-M31%20Keyboard%20shortcut%20settings-8957e5?style=flat-square)](../ROADMAP.md#m31-keyboard-shortcut-settings)
+[![Caveats: Keyboard shortcuts](https://img.shields.io/badge/caveats-Keyboard%20shortcuts-bf8700?style=flat-square)](../CAVEATS.md#keyboard-shortcuts)
 ![Milestone M31](https://img.shields.io/badge/milestone-M31-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
@@ -1248,7 +1248,7 @@ The **Set in** column names pages of Preferences.
 ## Known limitations
 
 The limitations of the keyboard shortcut settings, with recommendations, are
-tracked in [Caveats: Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)
+tracked in [Caveats: Keyboard shortcuts](../CAVEATS.md#keyboard-shortcuts)
 ([#771](https://github.com/mikepadiernos/plasma-opus/issues/771)). The
 milestone plan is in the roadmap under
-[M31: Keyboard shortcut settings](ROADMAP.md#m31-keyboard-shortcut-settings).
+[M31: Keyboard shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings).

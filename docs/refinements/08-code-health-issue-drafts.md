@@ -104,7 +104,7 @@ Create baseline measurements and lightweight guardrails for refactor-only PRs.
 - [ ] Baseline snapshot is documented in
       `docs/refinements/07-code-health-refactor-plan.md` or linked companion
       notes.
-- [ ] PR guardrails are documented in `docs/development.md` and/or issue
+- [ ] PR guardrails are documented in `docs/development/README.md` and/or issue
       checklist.
 - [ ] Child issues for phases 1–6 are created and linked from the parent.
 

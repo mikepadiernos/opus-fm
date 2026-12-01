@@ -482,7 +482,7 @@ these limits, each tracked in its own issue:
 
 ## Yazi mode
 
-The M25 [Yazi mode](yazi-mode.md) has these limits
+The M25 [Yazi mode](guides/yazi-mode.md) has these limits
 ([#723](https://github.com/mikepadiernos/plasma-opus/issues/723)):
 
 - **Scope:** Yazi mode is a native Qt/KDE browsing mode inspired by Yazi. It
@@ -561,7 +561,7 @@ The M25 [Yazi mode](yazi-mode.md) has these limits
 
 ## Yazi mode settings
 
-The M26 [Yazi mode settings](yazi-mode.md#settings) under **Preferences ›
+The M26 [Yazi mode settings](guides/yazi-mode.md#settings) under **Preferences ›
 Yazi Mode** have these limits
 ([#725](https://github.com/mikepadiernos/plasma-opus/issues/725)):
 
@@ -1066,7 +1066,7 @@ Split and combine supports local regular files and has these limits
 
 ## Native tagging
 
-The M23 [native tagging](tagging.md) libraries have these limits
+The M23 [native tagging](guides/tagging.md) libraries have these limits
 ([#714](https://github.com/mikepadiernos/plasma-opus/issues/714)):
 
 - **Libraries and indexing:** Libraries are local folders only. Symbolic links
@@ -1157,7 +1157,7 @@ The M23 [native tagging](tagging.md) libraries have these limits
 
 ## Tagging settings
 
-The M24 [tagging settings](tagging.md#settings) have these limits
+The M24 [tagging settings](guides/tagging.md#settings) have these limits
 ([#716](https://github.com/mikepadiernos/plasma-opus/issues/716)):
 
 - **Private storage:** A private library document is keyed by the library
@@ -4530,7 +4530,7 @@ The M31 keyboard shortcut settings have these limits
     Keyboard Shortcuts…**. To print, filter the list to what you need and
     export a PDF, or export an HTML page and print it from a web browser on
     any page size. For the keys the map doesn't list, see
-    [Where shortcuts apply](keyboard.md#where-shortcuts-apply).
+    [Where shortcuts apply](guides/keyboard.md#where-shortcuts-apply).
   - **Navigation shortcuts:** Turn on the extra keys on **Preferences ›
     Keyboard › Navigation** and check each one's status there; for an action
     whose key wasn't added, or to move the focus out of the embedded

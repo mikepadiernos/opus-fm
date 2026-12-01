@@ -119,7 +119,7 @@ feature and M28 issues add its settings.
 | [Rejected approaches](#rejected-approaches)                                                    | ![Rejected][rejected] | —             | —                                                       |
 
 The development tooling of M27.08 is described in the
-[development guide](../development.md), and the mail features of M27.09 in the
+[development guide](../development/README.md), and the mail features of M27.09 in the
 [Plasma Impresario integration plan](plasma-impresario.md). Several merged
 features still await verification on a Plasma session; their handoffs are in
 [pending tasks](../TODO.md).
@@ -274,7 +274,7 @@ when another application already uses the default.
   a tray can already show the icon; otherwise the window is shown as usual.
 - **Preferences › Keyboard › Shortcuts** shows the global shortcuts with the
   window's own and lists conflicts between them; see
-  [Keyboard shortcuts](../keyboard.md) and [M31][m31].
+  [Keyboard shortcuts](../guides/keyboard.md) and [M31][m31].
 
 #### Plasma Activities
 
