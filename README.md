@@ -326,7 +326,9 @@ language setup.
   optional startup presentation on and chooses its logo
   ([M20](docs/ROADMAP.md#m20-branding-settings)). Edit a workspace's theme
   profile and appearance overrides in **View › Workspaces › Manage
-  Workspaces…**.
+  Workspaces…**. Panels and dialogs share KDE's spacing units, bold headings
+  and flat header buttons, and new tag and folder colours start from the
+  accent colour.
 - **Backup:** back up settings and window and panel layouts, or preview a
   restore that applies on the next launch. Review the
   [backup limitations](docs/CAVEATS.md#settings-backups) before sharing or
