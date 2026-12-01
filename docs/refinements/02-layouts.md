@@ -17,9 +17,12 @@ window, panel, toolbar or session choices.
 
 > [!NOTE]
 > **Status:** in development. Window restore across display changes
-> ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)) is
+> ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)) and pane
+> and panel recovery
+> ([#484](https://github.com/mikepadiernos/plasma-opus/issues/484)) are
 > implemented; see
-> [Window restore after display changes](#window-restore-after-display-changes).
+> [Window restore after display changes](#window-restore-after-display-changes)
+> and [Pane and panel recovery](#pane-and-panel-recovery).
 > The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -28,6 +31,7 @@ window, panel, toolbar or session choices.
 
 - [Problem](#problem)
 - [Window restore after display changes](#window-restore-after-display-changes)
+- [Pane and panel recovery](#pane-and-panel-recovery)
 - [Proposal](#proposal)
   - [Five-region layout](#five-region-layout)
   - [Customization mode](#customization-mode)
@@ -106,6 +110,37 @@ simulated KWin, and `MainWindowTest::fitsTheDetachedPaneToAvailableScreens`
 restores a detached pane saved off-screen. Behaviour on a real Plasma session,
 with physical displays, X11 and Wayland, has not been verified; see the
 [KWin script caveat](../CAVEATS.md#devices-packages-and-kwin).
+
+## Pane and panel recovery
+
+[#484](https://github.com/mikepadiernos/plasma-opus/issues/484) reviews how
+pane and panel sizes behave when the layout changes, and adds ways to recover
+a pane or panel that has become too small to use without resetting every
+size.
+
+| Change                         | Behaviour                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Side-by-side and stacked       | Sizes are saved separately for each orientation, so switching restores the sizes saved for the new one                                     |
+| Maximize and restore           | Docked panels squeezed by a smaller window get the size the user gave them back when the window grows again, in proportion to its new size |
+| Hiding and showing a panel     | Embedded panels keep their saved share while hidden; the panes keep at least 60% of the space they share with embedded panels              |
+| Swapping pane sides            | The panes change places and the dividers stay where they were                                                                              |
+| Double-clicking a divider      | The two widgets beside it return to their default balance: panes split evenly, the panes take three quarters beside the terminal or search |
+| **Reset Pane and Panel Sizes** | Also returns docked navigation panels to a fifth of the window and the Information panel to a quarter                                      |
+
+- **User choices win.** A panel's remembered size is forgotten as soon as the
+  user resizes, moves or floats it, or the sizes are reset, so recovery never
+  undoes a deliberate change.
+- **Minimum sizes:** rebalancing never shrinks a widget below its minimum size;
+  when the space is too small for both, the first widget keeps its minimum.
+- **Saved layouts are unchanged.** Rebalancing and recovery change only the
+  current sizes; **Save Pane and Panel Sizes** stores them as before.
+
+`PanelExtent` in `src/core/` computes the recovered and rebalanced sizes and is
+covered by `PanelExtentTest`. `DockExtentKeeper` and `RebalancingSplitter` in
+`src/app/` apply them; `MainWindowTest` covers recovery after the window grows,
+double-clicking dividers, swapping pane sides and resetting docked panels.
+Maximizing and restoring through KWin on a real Plasma session has not been
+verified; the tests resize the window directly.
 
 ## Proposal
 
