@@ -459,6 +459,12 @@ private:
     void focusTerminal();
     void connectPane(Pane *pane);
     void updateActions();
+    /// The items the window's file actions act on: while a file context menu is open, the items it was
+    /// opened for, so a listing refresh or selection change cannot retarget it; otherwise the active
+    /// pane's selection.
+    KFileItemList actionItems() const;
+    /// Like actionItems(), but the active pane's folder when there are no items.
+    KFileItemList actionItemsOrRoot() const;
     /// Reads the server permissions of the folder shown in @p pane when it belongs to a Nextcloud account.
     void fetchNextcloudPermissions(Pane *pane);
     /// Stores the permissions of @p folder and applies them to the actions.
@@ -840,6 +846,8 @@ private:
     Pane *m_left = nullptr;
     Pane *m_right = nullptr;
     Pane *m_active = nullptr;
+    /// Set while a file context menu is open; see actionItems().
+    std::optional<KFileItemList> m_contextItems;
     PreviewPanel *m_previewPanel = nullptr;
     QDockWidget *m_previewDock = nullptr;
     QList<QPointer<QDockWidget>> m_metadataDocks;

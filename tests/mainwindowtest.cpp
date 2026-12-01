@@ -6627,6 +6627,86 @@ private Q_SLOTS:
         QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("folder")));
     }
 
+    void contextMenuActionsKeepTheirItems()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        const QUrl sub = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")));
+        view->selectUrls({file});
+        const KFileItemList items = view->selectedItems();
+        QCOMPARE(items.size(), 1);
+        QAction *copyPath = window.actionCollection()->action(QStringLiteral("copy_path"));
+        QAction *rename = window.actionCollection()->action(QStringLiteral("rename"));
+        QVERIFY(copyPath && rename);
+        QApplication::clipboard()->clear();
+
+        bool renameEnabledWhileOpen = false;
+        QTimer fallbackClose;
+        fallbackClose.setSingleShot(true);
+        connect(&fallbackClose, &QTimer::timeout, &window, [] {
+            if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                popup->close();
+            }
+        });
+        fallbackClose.start(1000);
+        QTimer::singleShot(0, [&] {
+            auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            QVERIFY(popup);
+            // A selection change while the menu is open must not retarget it.
+            view->clearSelection();
+            renameEnabledWhileOpen = rename->isEnabled();
+            view->selectUrls({sub});
+            copyPath->trigger();
+            popup->close();
+        });
+        Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(1, 1)), items);
+        fallbackClose.stop();
+
+        QVERIFY(renameEnabledWhileOpen);
+        QCOMPARE(QApplication::clipboard()->text(), file.toLocalFile());
+        // Once the menu closes, the actions follow the live selection again.
+        view->clearSelection();
+        QVERIFY(!rename->isEnabled());
+    }
+
+    void actionStateRefreshesAfterListingAndTabChanges()
+    {
+        MainWindow window;
+        FolderView *view = window.activePane()->view();
+        QSignalSpy ready(view, &FolderView::listingReady);
+        window.openUrls({m_a});
+        QVERIFY(ready.wait());
+        // The folder item only exists once the listing is ready.
+        QVERIFY(!view->rootItem().isNull());
+        QVERIFY(window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->isEnabled());
+
+        QAction *compress = window.actionCollection()->action(QStringLiteral("compress"));
+        QAction *addToArchive = window.actionCollection()->action(QStringLiteral("add_to_archive"));
+        QVERIFY(!compress->isEnabled());
+        QVERIFY(!addToArchive->isEnabled());
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")))});
+        QVERIFY(compress->isEnabled());
+        QVERIFY(addToArchive->isEnabled());
+
+        TabModel *tabs = window.activePane()->tabs();
+        const int initialTabs = tabs->count();
+        window.actionCollection()->action(QStringLiteral("new_tab"))->trigger();
+        QTRY_COMPARE(tabs->count(), initialTabs + 1);
+        QAction *closeTab = window.actionCollection()->action(QStringLiteral("close_tab"));
+        QTRY_VERIFY(closeTab->isEnabled());
+        tabs->setPinned(tabs->currentIndex(), true);
+        QVERIFY(!closeTab->isEnabled());
+        tabs->setPinned(tabs->currentIndex(), false);
+        QVERIFY(closeTab->isEnabled());
+        tabs->setLocked(tabs->currentIndex(), true);
+        QVERIFY(!closeTab->isEnabled());
+    }
+
     void filterPersistsWithThePaneSession()
     {
         {

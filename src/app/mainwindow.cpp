@@ -499,9 +499,8 @@ QString labelText(LabelColor color)
  * single selected folder, the locked password-gated folder that hides the
  * shown folder, or the shown folder when nothing is selected.
  */
-QString passwordFolder(Pane *pane)
+QString passwordFolder(Pane *pane, const KFileItemList &selected)
 {
-    const KFileItemList selected = pane->view()->selectedItems();
     QUrl url;
     if (selected.size() == 1 && selected.first().isDir()) {
         url = selected.first().url();
@@ -1839,6 +1838,14 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::statusMessage, this, &MainWindow::showStatusMessage);
     connect(pane->view(), &FolderView::listingReady, this, [this, pane] {
         fetchNextcloudPermissions(pane);
+        if (pane == m_active) {
+            updateActions();
+        }
+    });
+    connect(pane->tabs(), &TabModel::tabStateChanged, this, [this, pane] {
+        if (pane == m_active) {
+            updateActions();
+        }
     });
     connect(pane->view(), &FolderView::itemActivated, this, [this, pane](const KFileItem &item) {
         activatePaneItem(pane, item);
@@ -2074,7 +2081,7 @@ TabColors *MainWindow::tabColors() const
 
 void MainWindow::compress()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     QStringList sources;
     for (const KFileItem &item : selected) {
         if (item.localPath().isEmpty()) {
@@ -2157,7 +2164,7 @@ void MainWindow::compress()
 
 void MainWindow::setSelectionLabel(const QString &label)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2171,7 +2178,7 @@ void MainWindow::setSelectionLabel(const QString &label)
 
 void MainWindow::setSelectionColor(const QString &color)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2185,7 +2192,7 @@ void MainWindow::setSelectionColor(const QString &color)
 
 void MainWindow::setSelectionRating(int rating)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2199,7 +2206,7 @@ void MainWindow::setSelectionRating(int rating)
 
 void MainWindow::setSelectionNote()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty()) {
         return;
     }
@@ -2240,7 +2247,7 @@ void MainWindow::setSelectionNote()
 
 void MainWindow::toggleSelectionPin()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2366,7 +2373,7 @@ void MainWindow::editFolderLook(const QUrl &folder)
 void MainWindow::extractToOtherPane()
 {
     const QUrl destination = inactivePane()->url();
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     for (const KFileItem &item : selected) {
         const QUrl archive = Archives::browseUrl(item.mostLocalUrl(), item.mimetype());
         const bool arkOnly = !archive.isValid() && isArkOnlyArchive(item);
@@ -2406,7 +2413,7 @@ void MainWindow::extractProtectedToOtherPane()
         showStatusMessage(i18nc("@info:status archive extraction", "Password-protected archives require a local destination."));
         return;
     }
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (item.localPath().isEmpty() || Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()) {
             continue;
         }
@@ -2479,7 +2486,7 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
 
 void MainWindow::openInArk()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().localPath().isEmpty()) {
         showStatusMessage(i18nc("@info:status", "Select one local archive to open in Ark."));
         return;
@@ -2500,7 +2507,7 @@ void MainWindow::openInArk()
 
 void MainWindow::addToArchive()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.isEmpty() || std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
             return item.localPath().isEmpty();
         })) {
@@ -2530,7 +2537,7 @@ void MainWindow::addToArchive()
 
 bool MainWindow::addSelectionToArchive(const QString &archivePath)
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     QStringList sources;
     for (const KFileItem &item : selected) {
         if (!item.localPath().isEmpty()) {
@@ -2606,7 +2613,7 @@ void MainWindow::setPackageTools(PackageTools *tools)
 
 KFileItem MainWindow::selectedPackage() const
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().localPath().isEmpty() || !AppPackages::isPackage(selected.first().localPath(), selected.first().mimetype())) {
         return {};
     }
@@ -2824,7 +2831,7 @@ bool MainWindow::searchFileTypeLive(const QUrl &url, const QUrl &folder)
 
 KFileItem MainWindow::selectedDiskImage() const
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().isDir() || selected.first().localPath().isEmpty() || !DiskImages::isDiskImage(selected.first().mimetype())) {
         return {};
     }
@@ -2918,7 +2925,7 @@ void MainWindow::launchArk(const QStringList &arguments)
 
 void MainWindow::addToFavorites()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     bool addedSelection = false;
     for (const KFileItem &item : selected) {
         if (item.isDir()) {
@@ -3284,7 +3291,7 @@ void MainWindow::setupActions()
     }
     connect(openInOfficeMenu, &QMenu::aboutToShow, this, [this, openInOfficeMenu] {
         QList<OfficeApps::Kind> kinds;
-        const KFileItemList items = activePane()->view()->selectedItems();
+        const KFileItemList items = actionItems();
         for (const KFileItem &item : items) {
             const OfficeApps::Kind kind = OfficeApps::kind(item.mimetype());
             if (!kinds.contains(kind)) {
@@ -3318,25 +3325,25 @@ void MainWindow::setupActions()
     actions->addAction(QStringLiteral("act_as_admin"), actAsAdmin);
     connect(actAsAdmin, &KToggleAction::triggered, this, &MainWindow::setActingAsAdministrator);
     QAction *protectFolder = actions->addAction(QStringLiteral("protect_folder"), this, [this] {
-        FolderGateDialog::protect(this, passwordFolder(activePane()));
+        FolderGateDialog::protect(this, passwordFolder(activePane(), actionItems()));
     });
     protectFolder->setText(i18nc("@action", "Protect with Password…"));
     protectFolder->setToolTip(i18nc("@info:tooltip", "Require a password before Plasma Opus shows the selected folder's contents; this is not encryption"));
     protectFolder->setIcon(SymbolicIcon::fromTheme(QStringLiteral("folder-locked")));
     QAction *unlockFolder = actions->addAction(QStringLiteral("unlock_folder"), this, [this] {
-        FolderGateDialog::unlock(this, passwordFolder(activePane()));
+        FolderGateDialog::unlock(this, passwordFolder(activePane(), actionItems()));
     });
     unlockFolder->setText(i18nc("@action", "Unlock…"));
     unlockFolder->setToolTip(i18nc("@info:tooltip", "Enter the password of the selected protected folder to show its contents"));
     unlockFolder->setIcon(SymbolicIcon::fromTheme(QStringLiteral("object-unlocked")));
     QAction *changeFolderPassword = actions->addAction(QStringLiteral("change_folder_password"), this, [this] {
-        FolderGateDialog::changePassword(this, passwordFolder(activePane()));
+        FolderGateDialog::changePassword(this, passwordFolder(activePane(), actionItems()));
     });
     changeFolderPassword->setText(i18nc("@action", "Change Password…"));
     changeFolderPassword->setToolTip(i18nc("@info:tooltip", "Change the password of the selected protected folder"));
     changeFolderPassword->setIcon(SymbolicIcon::fromTheme(QStringLiteral("lock-edit")));
     QAction *removeFolderPassword = actions->addAction(QStringLiteral("remove_folder_password"), this, [this] {
-        FolderGateDialog::removeProtection(this, passwordFolder(activePane()));
+        FolderGateDialog::removeProtection(this, passwordFolder(activePane(), actionItems()));
     });
     removeFolderPassword->setText(i18nc("@action", "Remove Password Protection…"));
     removeFolderPassword->setToolTip(i18nc("@info:tooltip", "Stop requiring a password for the selected protected folder"));
@@ -3444,7 +3451,7 @@ void MainWindow::setupActions()
     actions->addAction(QStringLiteral("select_menu"), selectMenu->menuAction());
 
     QAction *copyPath = actions->addAction(QStringLiteral("copy_path"), this, [this] {
-        const KFileItemList items = activePane()->view()->selectedItemsOrRoot();
+        const KFileItemList items = actionItemsOrRoot();
         QStringList paths;
         for (const KFileItem &item : items) {
             paths.append(item.url().toDisplayString(QUrl::PreferLocalFile));
@@ -4276,7 +4283,7 @@ void MainWindow::setupActions()
                                            return activePane()->url();
                                        },
                                        [this] {
-                                           return activePane()->view()->selectedItems();
+                                           return actionItems();
                                        },
                                        [this](const QString &message) {
                                            showStatusMessage(message);
@@ -4681,11 +4688,33 @@ void MainWindow::saveProperties(KConfigGroup &group)
     Session::save(session, group);
 }
 
+KFileItemList MainWindow::actionItems() const
+{
+    // While a context menu is open, its actions target the items it was
+    // opened for, even if the selection or listing changes underneath it.
+    if (m_contextItems) {
+        return *m_contextItems;
+    }
+    return activePane()->view()->selectedItems();
+}
+
+KFileItemList MainWindow::actionItemsOrRoot() const
+{
+    KFileItemList result = actionItems();
+    if (result.isEmpty()) {
+        const KFileItem root = activePane()->view()->rootItem();
+        if (!root.isNull()) {
+            result.append(root);
+        }
+    }
+    return result;
+}
+
 void MainWindow::updateActions()
 {
     KActionCollection *actions = actionCollection();
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     const bool hasSelection = !selected.isEmpty();
     const KFileItemListProperties props(selected);
     const KFileItem root = view->rootItem();
@@ -4706,6 +4735,11 @@ void MainWindow::updateActions()
         ->setEnabled(hasSelection && props.supportsMoving() && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
                          return item.url().isLocalFile();
                      }));
+    const bool archivable = hasSelection && std::none_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+                                return item.localPath().isEmpty();
+                            });
+    actions->action(QStringLiteral("compress"))->setEnabled(archivable);
+    actions->action(QStringLiteral("add_to_archive"))->setEnabled(archivable);
     actions->action(QStringLiteral("create_symlink"))->setEnabled(selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()));
     QAction *trashAction = actions->action(QStringLiteral("move_to_trash"));
     trashAction->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
@@ -4876,7 +4910,7 @@ void MainWindow::updateFolderGateActions()
 {
     KActionCollection *actions = actionCollection();
     const FolderGates *gates = FolderGates::instance();
-    const QString folder = passwordFolder(activePane());
+    const QString folder = passwordFolder(activePane(), actionItems());
     const bool gate = gates->isGate(folder);
     const bool locked = gate && gates->isGateLocked(folder);
     actions->action(QStringLiteral("protect_folder"))
@@ -4889,7 +4923,7 @@ void MainWindow::updateFolderGateActions()
     // Nothing that reads, copies, moves or deletes the contents of a locked
     // password-gated folder is offered for it, or inside it.
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     const bool folderLocked = view->isGateLocked();
     const bool selectionLocked = std::any_of(selected.cbegin(), selected.cend(), [gates](const KFileItem &item) {
         return gates->touchesLocked(item.url());
@@ -5323,7 +5357,7 @@ void MainWindow::saveSelectionFilter()
 
 void MainWindow::calculateOccupiedSpace()
 {
-    const KFileItemList items = activePane()->view()->selectedItemsOrRoot();
+    const KFileItemList items = actionItemsOrRoot();
     if (items.isEmpty()) {
         return;
     }
@@ -5345,7 +5379,7 @@ void MainWindow::calculateOccupiedSpace()
 
 void MainWindow::testArchiveIntegrity()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         if (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()) {
             continue;
@@ -5557,7 +5591,7 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
 
 void MainWindow::openEditor()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     showEditor(items.size() == 1 && !items.first().isDir() ? items.first().url() : QUrl());
 }
 
@@ -5606,7 +5640,7 @@ bool MainWindow::showEditor(const QUrl &url)
 
 void MainWindow::editFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || items.first().isDir()) {
         showStatusMessage(i18nc("@info:status", "Select one file to edit."));
         return;
@@ -5648,7 +5682,7 @@ void MainWindow::editWithEditor(EditorProviders::Editor editor)
         showStatusMessage(EditorProviders::unavailableReason(editor));
         return;
     }
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QList<QUrl> urls;
     urls.reserve(items.size());
     for (const KFileItem &item : items) {
@@ -5695,7 +5729,7 @@ void MainWindow::editWithEditor(EditorProviders::Editor editor)
 
 void MainWindow::openInOfficeApp(OfficeApps::App app)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QList<QUrl> urls;
     QStringList mimeTypes;
     urls.reserve(items.size());
@@ -5733,7 +5767,7 @@ void MainWindow::updateTerminalPanelVisibility()
 void MainWindow::openGallery()
 {
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     QSet<QUrl> selectedUrls;
     for (const KFileItem &item : selected) {
         selectedUrls.insert(item.url());
@@ -5779,7 +5813,15 @@ void MainWindow::openGallery()
 
 void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFileItemList &items)
 {
+    m_contextItems = items;
+    updateActions();
     QMenu menu(this);
+    const auto releaseItems = qScopeGuard([this] {
+        m_contextItems.reset();
+        if (m_active) {
+            updateActions();
+        }
+    });
     menu.setObjectName(QStringLiteral("fileContextMenu"));
     KActionCollection *actions = actionCollection();
     const KConfigGroup context = KSharedConfig::openConfig()->group(QStringLiteral("ContextMenu"));
@@ -6129,7 +6171,7 @@ void MainWindow::compareFiles()
 
 void MainWindow::createSymlink()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const QUrl target = items.size() == 1 ? items.first().mostLocalUrl() : QUrl();
     if (!Symlinks::supportsLinking(target)) {
         KMessageBox::error(this, i18nc("@info", "Select one file or folder in a location that supports symbolic links."));
@@ -6199,7 +6241,7 @@ void MainWindow::exportListing(bool pdf)
 
 void MainWindow::showContentChart()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const QUrl folder = items.size() == 1 && items.first().isDir() ? items.first().url() : activePane()->url();
     if (!folder.isValid() || folder.isEmpty()) {
         KMessageBox::error(this, i18nc("@info", "No folder is available to scan."));
@@ -6305,7 +6347,7 @@ void MainWindow::showDuplicateFinder()
 
 void MainWindow::createChecksumFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile() && item.isFile() && !item.isLink();
         })) {
@@ -6388,7 +6430,7 @@ void MainWindow::setKdeConnectClient(KdeConnectClient *client)
 
 void MainWindow::sendByEmail()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !Settings::sendByEmail()) {
         return;
     }
@@ -6399,7 +6441,7 @@ void MainWindow::sendByEmail()
 
 void MainWindow::sendToDevice()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !Settings::kdeConnectSharing()) {
         return;
     }
@@ -6457,7 +6499,7 @@ void MainWindow::setActingAsAdministrator(bool enabled)
 void MainWindow::shareOnNetwork()
 {
     QStringList paths;
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         if (!item.localPath().isEmpty()) {
             paths.append(item.localPath());
@@ -7820,7 +7862,7 @@ void MainWindow::mountRemoteProfilesForWorkspace(const QString &workspaceId)
 
 void MainWindow::verifyChecksumFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         KMessageBox::error(this, i18nc("@info", "Select one local checksum file that is not a symbolic link."));
         return;
@@ -7832,7 +7874,7 @@ void MainWindow::verifyChecksumFile()
 
 void MainWindow::splitFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         KMessageBox::error(this, i18nc("@info", "Select one local file that is not a symbolic link."));
         return;
@@ -7844,7 +7886,7 @@ void MainWindow::splitFile()
 
 void MainWindow::combineFiles()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile() && item.isFile() && !item.isLink();
         })) {
@@ -7870,7 +7912,7 @@ void MainWindow::encryptSelection(FileEncryption::Operation operation)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile() || item.isDir()) {
             continue;
         }
@@ -7919,7 +7961,7 @@ void MainWindow::openSelectionInKleopatra(bool decrypt)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile() || item.isDir()) {
             continue;
         }
@@ -7960,7 +8002,7 @@ void MainWindow::updateEncryptionActions()
     using FileEncryption::Kind;
     using FileEncryption::Tool;
     KActionCollection *actions = actionCollection();
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const bool localFiles = !items.isEmpty() && std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
         return item.url().isLocalFile() && !item.isDir();
     });
@@ -8247,34 +8289,34 @@ void MainWindow::syncLinkedPane(Pane *pane, const QUrl &url)
 
 void MainWindow::copyToOtherPane()
 {
-    FileOperations::copy(urlsOf(activePane()->view()->selectedItems()), inactivePane()->url(), this);
+    FileOperations::copy(urlsOf(actionItems()), inactivePane()->url(), this);
 }
 
 void MainWindow::moveToOtherPane()
 {
-    FileOperations::move(urlsOf(activePane()->view()->selectedItems()), inactivePane()->url(), this);
+    FileOperations::move(urlsOf(actionItems()), inactivePane()->url(), this);
 }
 
 void MainWindow::cut()
 {
-    FileOperations::copyToClipboard(urlsOf(activePane()->view()->selectedItems()), true);
+    FileOperations::copyToClipboard(urlsOf(actionItems()), true);
 }
 
 void MainWindow::copy()
 {
-    FileOperations::copyToClipboard(urlsOf(activePane()->view()->selectedItems()), false);
+    FileOperations::copyToClipboard(urlsOf(actionItems()), false);
 }
 
 void MainWindow::paste()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     const QUrl destination = selected.size() == 1 && selected.first().isDir() ? selected.first().targetUrl() : activePane()->url();
     FileOperations::paste(destination, this);
 }
 
 void MainWindow::rename()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() > 1 && std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile();
         })) {
@@ -8288,7 +8330,7 @@ void MainWindow::rename()
 
 void MainWindow::batchRename()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QStringList paths;
     for (const KFileItem &item : items) {
         if (!item.url().isLocalFile()) {
@@ -8308,7 +8350,7 @@ void MainWindow::batchRename()
 
 void MainWindow::editMetadata()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         showStatusMessage(i18nc("@info", "Select one local regular file to edit metadata."));
         return;
@@ -8409,7 +8451,7 @@ void MainWindow::showCustomCommandPreset(const QString &name)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile()) {
             showStatusMessage(i18nc("@info", "Commands require local selected items."));
             return;
@@ -8479,17 +8521,17 @@ void MainWindow::refreshCustomCommandActions()
 
 void MainWindow::trash()
 {
-    FileOperations::trash(urlsOf(activePane()->view()->selectedItems()), this);
+    FileOperations::trash(urlsOf(actionItems()), this);
 }
 
 void MainWindow::deletePermanently()
 {
-    FileOperations::deletePermanently(urlsOf(activePane()->view()->selectedItems()), this);
+    FileOperations::deletePermanently(urlsOf(actionItems()), this);
 }
 
 void MainWindow::showProperties()
 {
-    FileOperations::showProperties(activePane()->view()->selectedItemsOrRoot(), this);
+    FileOperations::showProperties(actionItemsOrRoot(), this);
 }
 
 void MainWindow::openTerminal()
