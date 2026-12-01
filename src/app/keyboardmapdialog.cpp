@@ -2,6 +2,7 @@
 
 #include "keyboardmapdialog.h"
 
+#include "confirmprompt.h"
 #include "doubleshift.h"
 #include "settings.h"
 #include "vimnavigation.h"
@@ -254,9 +255,8 @@ void KeyboardMapDialog::exportReference()
         return;
     }
     const QString suffix = filter == pdfFilter ? QStringLiteral(".pdf") : QStringLiteral(".html");
-    if (!path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive) && !path.endsWith(QLatin1String(".html"), Qt::CaseInsensitive)
-        && !path.endsWith(QLatin1String(".htm"), Qt::CaseInsensitive)) {
-        path += suffix;
+    if (!ConfirmPrompt::completeSavePath(this, path, suffix, {QStringLiteral(".pdf"), QStringLiteral(".html"), QStringLiteral(".htm")})) {
+        return;
     }
     const QString error = exportTo(path);
     if (!error.isEmpty()) {

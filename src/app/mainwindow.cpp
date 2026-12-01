@@ -2661,7 +2661,10 @@ bool MainWindow::addSelectionToArchive(const QString &archivePath)
                                                   sources.size(),
                                                   archive.fileName()),
                                            i18nc("@title:window", "Add to Archive"),
-                                           KGuiItem(i18nc("@action:button", "Add"), QStringLiteral("archive-insert")));
+                                           KGuiItem(i18nc("@action:button", "Add"), QStringLiteral("archive-insert")),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer != KMessageBox::Continue) {
         return false;
     }
@@ -3904,10 +3907,17 @@ void MainWindow::setupActions()
     });
     openFormatSource->setText(i18nc("@action", "Go to Folder Format Source"));
     QAction *clearFormat = actions->addAction(QStringLiteral("clear_folder_format"), this, [this] {
-        if (KMessageBox::warningContinueCancel(
-                this,
-                i18nc("@info", "Remove this folder's saved format? Other supported metadata is kept, but unsupported fields may be discarded."),
-                i18nc("@title:window", "Remove Folder Format"))
+        const QUrl folder = activePane()->url();
+        if (KMessageBox::warningContinueCancel(this,
+                                               i18nc("@info %1 is a folder name",
+                                                     "Remove the saved format of “%1”? Its view then follows an inherited folder rule or the "
+                                                     "default view. Other supported metadata is kept, but unsupported fields may be discarded.",
+                                                     folder.fileName().isEmpty() ? folder.toDisplayString(QUrl::PreferLocalFile) : folder.fileName()),
+                                               i18nc("@title:window", "Remove Folder Format"),
+                                               KGuiItem(i18nc("@action:button", "Remove Format"), QStringLiteral("edit-delete")),
+                                               KStandardGuiItem::cancel(),
+                                               QString(),
+                                               KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue) {
             activePane()->view()->clearLocalFolderFormat();
             updateActions();
@@ -4680,26 +4690,34 @@ void MainWindow::saveSession()
 bool MainWindow::queryClose()
 {
     const auto transfers = FileOperations::transferQueue()->entries();
-    const bool transfersPending = std::any_of(transfers.cbegin(), transfers.cend(), [](const QueuedTransfer *transfer) {
+    const auto pendingTransfers = std::count_if(transfers.cbegin(), transfers.cend(), [](const QueuedTransfer *transfer) {
         return transfer->state() == QueuedTransfer::State::Waiting || transfer->state() == QueuedTransfer::State::Running
             || transfer->state() == QueuedTransfer::State::Paused;
     });
-    if (transfersPending
+    if (pendingTransfers > 0
         && KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info",
-                                                    "Transfers are still queued or running. Closing the application may cancel active transfers "
-                                                    "and discards waiting transfers. Close this window anyway?"),
+                                              i18ncp("@info",
+                                                     "%1 transfer is still queued or running. Closing the application may cancel an active "
+                                                     "transfer and discards a waiting one. Close this window anyway?",
+                                                     "%1 transfers are still queued or running. Closing the application may cancel active "
+                                                     "transfers and discards waiting ones. Close this window anyway?",
+                                                     int(pendingTransfers)),
                                               i18nc("@title:window", "Transfers in Progress"),
-                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
+                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")),
+                                              KStandardGuiItem::cancel(),
+                                              QString(),
+                                              KMessageBox::Notify | KMessageBox::Dangerous)
             != KMessageBox::Continue) {
         return false;
     }
+    const int tabCount = m_left->tabs()->count() + m_right->tabs()->count();
     const bool severalTabs = m_left->tabs()->count() > 1 || m_right->tabs()->count() > 1;
     if (Settings::confirmClosingMultipleTabs() && severalTabs
-        && KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info", "This window has several tabs open. Close them all?"),
-                                              i18nc("@title:window", "Close Tabs"),
-                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
+        && KMessageBox::warningContinueCancel(
+               this,
+               i18ncp("@info", "This window has %1 tab open. Close it?", "This window has %1 tabs open. Close them all?", tabCount),
+               i18nc("@title:window", "Close Tabs"),
+               KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
             != KMessageBox::Continue) {
         return false;
     }

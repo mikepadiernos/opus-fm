@@ -391,7 +391,9 @@ bool ApplicationPackageDialog::confirm(Action action)
     if (m_confirmation) {
         return m_confirmation(title, text, actionText(action));
     }
-    return KMessageBox::warningContinueCancel(this, text, title, KGuiItem(actionText(action), iconName(action))) == KMessageBox::Continue;
+    const KMessageBox::Options options = action == Action::Uninstall ? KMessageBox::Notify | KMessageBox::Dangerous : KMessageBox::Notify;
+    return KMessageBox::warningContinueCancel(this, text, title, KGuiItem(actionText(action), iconName(action)), KStandardGuiItem::cancel(), QString(), options)
+        == KMessageBox::Continue;
 }
 
 bool ApplicationPackageDialog::ensureExecutable()

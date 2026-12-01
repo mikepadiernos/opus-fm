@@ -5,10 +5,12 @@
 #include "settings.h"
 
 #include <KFileItem>
+#include <KGuiItem>
 #include <KIO/Global>
 #include <KIO/ListJob>
 #include <KIO/UDSEntry>
 #include <KLocalizedString>
+#include <KStandardGuiItem>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -244,6 +246,9 @@ DuplicateFinderDialog::DuplicateFinderDialog(const QUrl &folder, QWidget *parent
                                          QMessageBox::Yes | QMessageBox::No,
                                          this);
                 confirmation.setObjectName(QStringLiteral("duplicateFinderTrashConfirmation"));
+                KGuiItem::assign(qobject_cast<QPushButton *>(confirmation.button(QMessageBox::Yes)),
+                                 KGuiItem(i18nc("@action:button", "Move to Trash"), QStringLiteral("user-trash")));
+                KGuiItem::assign(qobject_cast<QPushButton *>(confirmation.button(QMessageBox::No)), KStandardGuiItem::cancel());
                 confirmation.setDefaultButton(QMessageBox::No);
                 confirmation.setTextFormat(Qt::PlainText);
                 if (confirmation.exec() != QMessageBox::Yes) {

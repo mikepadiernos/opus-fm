@@ -370,11 +370,18 @@ bool ChooserDialog::confirmOverwrite(const QList<QUrl> &targets)
     if (m_confirmOverwrite) {
         return m_confirmOverwrite(existing);
     }
+    const QString folder = existing.constFirst().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString(QUrl::PreferLocalFile);
     if (existing.size() == 1) {
         return KMessageBox::warningContinueCancel(this,
-                                                  i18nc("@info", "%1 already exists. Do you want to replace it?", existing.constFirst().fileName()),
+                                                  i18nc("@info %1 is a file name, %2 its folder",
+                                                        "%1 already exists in %2. Replacing it overwrites its contents. Replace it?",
+                                                        existing.constFirst().fileName(),
+                                                        folder),
                                                   i18nc("@title:window", "Replace File"),
-                                                  KStandardGuiItem::overwrite())
+                                                  KStandardGuiItem::overwrite(),
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     }
     QStringList names;
@@ -382,10 +389,17 @@ bool ChooserDialog::confirmOverwrite(const QList<QUrl> &targets)
         names.append(url.fileName());
     }
     return KMessageBox::warningContinueCancelList(this,
-                                                  i18nc("@info", "These files already exist. Do you want to replace them?"),
+                                                  i18ncp("@info %2 is a folder",
+                                                         "%1 file already exists in %2. Replacing it overwrites its contents. Replace it?",
+                                                         "%1 files already exist in %2. Replacing them overwrites their contents. Replace them?",
+                                                         existing.size(),
+                                                         folder),
                                                   names,
                                                   i18nc("@title:window", "Replace Files"),
-                                                  KStandardGuiItem::overwrite())
+                                                  KStandardGuiItem::overwrite(),
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
         == KMessageBox::Continue;
 }
 

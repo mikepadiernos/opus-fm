@@ -8,6 +8,7 @@
 #include "ark.h"
 #include "batchrenamedialog.h"
 #include "colorschemes.h"
+#include "confirmprompt.h"
 #include "contextmenueditor.h"
 #include "customcommanddialog.h"
 #include "density.h"
@@ -273,7 +274,10 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         return KMessageBox::warningContinueCancel(this,
                                                   question,
                                                   i18nc("@title:window", "Reset Keyboard Shortcuts"),
-                                                  KGuiItem(i18nc("@action:button", "Reset Shortcuts"), QStringLiteral("edit-reset")))
+                                                  KGuiItem(i18nc("@action:button", "Reset Shortcuts"), QStringLiteral("edit-reset")),
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     };
     addTabbedPage({{createSettingsDialogPage(), i18nc("@title:tab", "Settings Dialog")}}, i18nc("@title:group", "General"), QStringLiteral("configure"));
@@ -1160,8 +1164,8 @@ void SettingsDialog::createSettingsBackup()
     if (path.isEmpty()) {
         return;
     }
-    if (!path.endsWith(QLatin1String(".tar.gz"), Qt::CaseInsensitive)) {
-        path.append(QStringLiteral(".tar.gz"));
+    if (!ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".tar.gz"))) {
+        return;
     }
     const QString error = SettingsBackup::create(path, KSharedConfig::openConfig(), KSharedConfig::openStateConfig());
     if (!error.isEmpty()) {
@@ -1262,8 +1266,8 @@ void SettingsDialog::exportWorkspaceProfiles()
     if (path.isEmpty()) {
         return;
     }
-    if (!path.endsWith(QLatin1String(".tar.gz"), Qt::CaseInsensitive)) {
-        path.append(QStringLiteral(".tar.gz"));
+    if (!ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".tar.gz"))) {
+        return;
     }
     error = SettingsBackup::createWorkspaceProfiles(path, config, KSharedConfig::openStateConfig(), ids);
     if (!error.isEmpty()) {

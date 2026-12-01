@@ -3,6 +3,7 @@
 #include "settingsdialog.h"
 
 #include "commandpalette.h"
+#include "confirmprompt.h"
 #include "desktoptray.h"
 #include "doubleshift.h"
 #include "keybindings.h"
@@ -219,8 +220,8 @@ QWidget *SettingsDialog::createKeyboardShortcutsPage()
         if (path.isEmpty()) {
             return;
         }
-        if (QFileInfo(path).suffix().isEmpty()) {
-            path += QLatin1String(".json");
+        if (QFileInfo(path).suffix().isEmpty() && !ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".json"))) {
+            return;
         }
         exportShortcuts(path);
     });
