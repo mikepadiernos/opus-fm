@@ -2372,7 +2372,7 @@ subsection details.
         an operation before it runs, using accessible labels rather than colour
         alone. Allow changing the active pane without losing its selection and
         do not change KIO's operation or conflict semantics. [#542]
-  - [ ] Make partial completion, skipped items and failures in batch operations
+  - [x] Make partial completion, skipped items and failures in batch operations
         understandable, with actionable details and a clear distinction between
         cancellation and rollback. Reuse existing KIO reporting where
         appropriate. [#488]
