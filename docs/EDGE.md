@@ -69,41 +69,41 @@ audited against the scenario; it is a gap to check, not proof that coverage
 is missing. The **Manual check** column lists what automated tests cannot
 reach.
 
-| Issue             | Scenario                                                               | Automated                     | Manual check                       |
-| ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ---------------------------------- |
-| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Not assessed][not-assessed] | Not recorded                       |
-| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Not assessed][not-assessed] | Not recorded                       |
-| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Not assessed][not-assessed] | Not recorded                       |
-| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]           | Remote link creation over SFTP     |
-| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Not assessed][not-assessed] | Not recorded                       |
-| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not assessed][not-assessed] | Not recorded                       |
-| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                       |
-| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                       |
-| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Not assessed][not-assessed] | Not recorded                       |
-| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                       |
-| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                       |
-| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Not assessed][not-assessed] | Not recorded                       |
-| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Not assessed][not-assessed] | Not recorded                       |
-| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]           | Not recorded                       |
-| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Not assessed][not-assessed] | Not recorded                       |
-| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                       |
-| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Not assessed][not-assessed] | Not recorded                       |
-| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                       |
-| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Not assessed][not-assessed] | Not recorded                       |
-| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Not assessed][not-assessed] | Not recorded                       |
-| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]           | Changes from another process       |
-| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]           | A real FAT or FUSE destination     |
-| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Not assessed][not-assessed] | Not recorded                       |
-| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Not assessed][not-assessed] | Not recorded                       |
-| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Not assessed][not-assessed] | Not recorded                       |
-| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | Minimap at high DPI; KWin maximize |
-| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Not assessed][not-assessed] | Not recorded                       |
-| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                       |
+| Issue             | Scenario                                                               | Automated                     | Manual check                   |
+| ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------ |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Not assessed][not-assessed] | Not recorded                   |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Not assessed][not-assessed] | Not recorded                   |
+| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]           | Remote link creation over SFTP |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Not assessed][not-assessed] | Not recorded                   |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not assessed][not-assessed] | Not recorded                   |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                   |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                   |
+| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Not assessed][not-assessed] | Not recorded                   |
+| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                   |
+| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                   |
+| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Not assessed][not-assessed] | Not recorded                   |
+| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]           | Not recorded                   |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Not assessed][not-assessed] | Not recorded                   |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                   |
+| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Not assessed][not-assessed] | Not recorded                   |
+| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                   |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Not assessed][not-assessed] | Not recorded                   |
+| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]           | Changes from another process   |
+| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]           | A real FAT or FUSE destination |
+| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Not assessed][not-assessed] | Not recorded                   |
+| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Not assessed][not-assessed] | Not recorded                   |
+| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Not assessed][not-assessed] | Not recorded                   |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | High DPI; translations; KWin   |
+| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Not assessed][not-assessed] | Not recorded                   |
+| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                   |
 
 ## Navigation and sessions
 
@@ -410,9 +410,13 @@ reach.
   - **Coverage:** [Band tests](../tests/minimapbandstest.cpp),
     [panel extent tests](../tests/panelextenttest.cpp) and the
     [main window tests](../tests/mainwindowtest.cpp) cover the minimap and
-    panel recovery behaviour in the notes. Check the minimap's appearance at
-    high DPI and with Plasma's styles, and maximizing and restoring through
-    KWin, manually. The other conditions are not assessed.
+    panel recovery behaviour in the notes.
+    [Adaptive layout tests](../tests/adaptivelayouttest.cpp) cover small
+    windows, text 1.5 times larger and right-to-left layouts for the main
+    window and the largest dialogs. Check the minimap's appearance at high DPI
+    and with Plasma's styles, fractional scaling, real translations, and
+    maximizing and restoring through KWin, manually. Keyboard-only navigation
+    is not assessed.
   - **Note:** The file-list minimap counts every shown item, including the
     children of expanded folders, so a large listing in a short window merges
     several items into each pixel row rather than skipping any. In Compact
@@ -423,6 +427,10 @@ reach.
     meantime. Double-clicking a divider rebalances only the two widgets beside
     it and never shrinks them below their minimum sizes. The tests resize the
     window directly rather than through KWin.
+  - **Note:** **Preferences** pages and the Compare and Synchronize options
+    scroll in both directions when the dialog is smaller than them, so each
+    dialog's minimum size fits 800 × 600 with the default font. The
+    **Preferences** page list keeps the fixed width KDE Frameworks gives it.
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
