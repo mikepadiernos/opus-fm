@@ -289,7 +289,10 @@ language setup.
   button appearance and lock editing. Toolbar context menus provide editing and
   settings access; the main toolbar also retains KDE's toolbar options. Saved
   scripts and commands can become main-toolbar buttons; running them still
-  requires preview and confirmation.
+  requires preview and confirmation. Buttons that do not fit a narrow window or
+  pane move to the toolbar's **More Toolbar Actions** button. Pane toolbar
+  tooltips name the pane they affect and the matching shortcut, while main
+  toolbar and **View** menu actions apply to the active pane.
 - **Tabs and status:** position tab bars per pane and layout, or keep them
   together between stacked panes. Show or hide close buttons and configure
   status-bar indicators and their order.

@@ -124,7 +124,11 @@ See the [shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings) and
 and each pane's own toolbar are editable: entries can be dragged on, off and
 around them directly, including the pane toolbar's location bar and search, and
 between the main toolbar, pane toolbars and hamburger menu. Separators, spacers
-and custom buttons for scripts, commands and presets can be added.
+and custom buttons for scripts, commands and presets can be added. Buttons that
+do not fit move to an overflow button at the end of the toolbar. Pane toolbar
+buttons act on their own pane and say so in their tooltips, with the matching
+window shortcut; main toolbar and menu actions act on the active pane
+([M32.02](../ROADMAP.md#m32-refinements)).
 
 **Target** ([M32.03](../ROADMAP.md#m32-refinements)). Toolbars can be placed in
 any of the five regions. Each column can have toolbars at its top or bottom,

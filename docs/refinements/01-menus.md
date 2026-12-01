@@ -17,10 +17,13 @@ KDE integration or user-customized menus and toolbars.
 
 > [!NOTE]
 > **Status:** in development. Action-state synchronization
-> ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)) and the menu
+> ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
 > reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458))
-> are implemented; see [Implemented menu layout](#implemented-menu-layout).
-> Toolbar discovery and context-menu customization remain. The
+> and toolbar discovery
+> ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460)) are
+> implemented; see [Implemented menu layout](#implemented-menu-layout) and
+> [Toolbar and pane actions](#toolbar-and-pane-actions). Context-menu
+> customization remains. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -32,6 +35,7 @@ KDE integration or user-customized menus and toolbars.
   - [Inventory](#inventory)
   - [Main menus](#main-menus-as-implemented)
   - [Selected-item context menu](#selected-item-context-menu)
+- [Toolbar and pane actions](#toolbar-and-pane-actions)
 - [Proposal](#proposal)
   - [Proposed menu layout](#proposed-menu-layout)
   - [Behaviour and boundaries](#behaviour-and-boundaries)
@@ -182,6 +186,41 @@ Actions appear only when they apply to the selection, as before:
 5. Copy Path, KDE service actions and Properties.
 
 `MainWindowTest::itemContextMenuSeparatesGroups` checks the grouping.
+
+## Toolbar and pane actions
+
+[#460](https://github.com/mikepadiernos/plasma-opus/issues/460) started from a
+review of the main and pane toolbars at window widths from 1,100 down to 300
+pixels:
+
+- **Overflow already worked.** Both toolbars are `QToolBar`s, which move the
+  buttons that do not fit into an overflow button, and a pane narrower than its
+  toolbar plus 180 pixels already moves its location bar below the toolbar. The
+  overflow button had no tooltip or accessible name, so a screen reader
+  announced an unnamed button. `ToolbarOverflow::describe()` now names it **More
+  Toolbar Actions** on the main toolbar and on each pane toolbar.
+- **The affected pane was not always clear.** Pane toolbar buttons act on their
+  own pane, even when it is inactive, while main toolbar and menu actions act on
+  the active pane; their tooltips repeated their labels. Pane toolbar tooltips
+  now say "this pane", and main toolbar and **View** and **Go** actions say "the
+  active pane".
+- **Shortcuts were hidden on pane toolbars.** KXmlGui adds an action's shortcut
+  to its toolbar tooltip, but pane toolbar actions have no shortcuts of their
+  own. Their tooltips now show the matching window shortcut, such as "Go back in
+  this pane (Alt+Left)", and follow shortcut changes once they are saved.
+- **Names differed.** Pane toolbar **Parent Folder**, **Reload** and **Show
+  Previews** are now **Up**, **Refresh** and **Previews**, as in the menus.
+  Saved pane toolbars keep working because they store action names, not labels.
+  The pane toolbar's **Customize Toolbar** dialog shows each entry's icon.
+- **View menu toggles were out of step.** **View › Previews** turned previews on
+  or off in both panes but showed neither pane's state, and **View › Show Hidden
+  Files** did not follow the pane toolbar's button. Both now apply to and show
+  the active pane, as **Show Hidden Files** already applied.
+
+`MainWindowTest` covers these in `paneToolbarsNameTheirPaneAndShortcuts`,
+`narrowWindowsOverflowToolbarActions` and `viewTogglesFollowTheActivePane`.
+Toolbar placement, per-region toolbars and reset are part of the [layouts
+plan](02-layouts.md).
 
 ## Proposal
 
