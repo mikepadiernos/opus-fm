@@ -234,6 +234,8 @@ add_library(opusfm_app STATIC
     transferqueuedialog.h
     treelines.cpp
     treelines.h
+    uiconventions.cpp
+    uiconventions.h
     windoweffects.cpp
     windoweffects.h
     windowsequencehints.cpp
