@@ -8,6 +8,8 @@
 #include "colorschemes.h"
 #include "combinedpanel.h"
 #include "compressdialog.h"
+#include "contextmenueditor.h"
+#include "contextmenulayout.h"
 #include "customstylesheet.h"
 #include "density.h"
 #include "detailsview.h"
@@ -3530,6 +3532,136 @@ private Q_SLOTS:
         QVERIFY(!changed.contains(QStringLiteral("Delete Permanently")));
         QVERIFY(changed.contains(QStringLiteral("Copy To")));
         QVERIFY(changed.contains(QStringLiteral("Move To")));
+    }
+
+    void contextMenuOrderAndVisibilityApply()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+
+        // Opens the context menu for the items and returns its entries, with separators as "-".
+        const auto menuTexts = [view](const KFileItemList &items) {
+            QStringList texts;
+            auto *poll = new QTimer;
+            QObject::connect(poll, &QTimer::timeout, poll, [poll, &texts] {
+                auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                if (!menu) {
+                    return;
+                }
+                const auto actions = menu->actions();
+                for (const QAction *action : actions) {
+                    texts.append(action->isSeparator() ? QStringLiteral("-") : action->text().remove(u'&'));
+                }
+                poll->deleteLater();
+                menu->close();
+            });
+            poll->start(20);
+            Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(10, 10)), items);
+            return texts;
+        };
+
+        const QStringList defaults = menuTexts({KFileItem(m_b)});
+        QCOMPARE(defaults.first(), QStringLiteral("Open"));
+        QCOMPARE(defaults.last(), QStringLiteral("Properties"));
+        QVERIFY(defaults.contains(QStringLiteral("Batch Rename…")));
+        QVERIFY(defaults.indexOf(QStringLiteral("Cut")) < defaults.indexOf(QStringLiteral("Rename…")));
+
+        QStringList order = ContextMenuLayout::defaultOrder();
+        order.move(order.indexOf(QStringLiteral("properties")), 0);
+        order.move(order.indexOf(QStringLiteral("rename")), 1);
+        order.move(order.indexOf(QStringLiteral("copy_path")), order.indexOf(QStringLiteral("new_menu")));
+        Settings::setContextMenuOrder(ContextMenuLayout::stored(order));
+        // The service-menu entry cannot be hidden from this list.
+        Settings::setHiddenContextActions({QStringLiteral("batch_rename"), ContextMenuLayout::ServiceMenus.toString()});
+
+        const QStringList changed = menuTexts({KFileItem(m_b)});
+        QCOMPARE(changed.first(), QStringLiteral("Properties"));
+        // Properties and Rename are in different groups.
+        QCOMPARE(changed.at(1), QStringLiteral("-"));
+        QCOMPARE(changed.at(2), QStringLiteral("Rename…"));
+        QVERIFY(changed.indexOf(QStringLiteral("Rename…")) < changed.indexOf(QStringLiteral("Open")));
+        QVERIFY(!changed.contains(QStringLiteral("Batch Rename…")));
+        QVERIFY(changed.contains(QStringLiteral("Create Symbolic Link…")));
+
+        // The empty-space menu uses the same order for the entries that apply to it.
+        const QStringList empty = menuTexts({});
+        QCOMPARE(empty.first(), QStringLiteral("Properties"));
+        QVERIFY(empty.indexOf(QStringLiteral("Copy Path")) >= 0);
+        QVERIFY(empty.indexOf(QStringLiteral("Copy Path")) < empty.indexOf(QStringLiteral("Paste")));
+        QVERIFY(!empty.contains(QStringLiteral("Rename…")));
+    }
+
+    void contextMenuEditorReordersAndResets()
+    {
+        MainWindow window;
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *editor = dialog.findChild<ContextMenuEditor *>(QStringLiteral("contextMenuEditor"));
+        auto *field = dialog.findChild<ContextMenuOrderField *>(QStringLiteral("kcfg_ContextMenuOrder"));
+        auto *list = dialog.findChild<HiddenItemsList *>(QStringLiteral("kcfg_HiddenContextActions"));
+        auto *up = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuMoveUp"));
+        auto *down = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuMoveDown"));
+        auto *reset = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuReset"));
+        QVERIFY(editor && field && list && up && down && reset);
+        QCOMPARE(editor->list(), list);
+        QCOMPARE(editor->orderField(), field);
+        QCOMPARE(editor->shownOrder(), ContextMenuLayout::defaultOrder());
+        QVERIFY(field->order().isEmpty());
+        const auto row = [list](const QString &id) {
+            for (int index = 0; index < list->count(); ++index) {
+                if (list->item(index)->data(Qt::UserRole).toString() == id) {
+                    return index;
+                }
+            }
+            return -1;
+        };
+        QVERIFY(!(list->item(row(ContextMenuLayout::ServiceMenus.toString()))->flags() & Qt::ItemIsUserCheckable));
+        QVERIFY(list->item(row(QStringLiteral("rename")))->flags() & Qt::ItemIsUserCheckable);
+
+        list->setCurrentRow(0);
+        QVERIFY(!up->isEnabled());
+        QVERIFY(down->isEnabled());
+        const int properties = row(QStringLiteral("properties"));
+        list->setCurrentRow(properties);
+        QVERIFY(!down->isEnabled());
+        QSignalSpy changed(field, &ContextMenuOrderField::orderChanged);
+        up->click();
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(row(QStringLiteral("properties")), properties - 1);
+        QCOMPARE(list->currentRow(), properties - 1);
+        list->item(row(QStringLiteral("rename")))->setCheckState(Qt::Unchecked);
+        QVERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QStringList expected = ContextMenuLayout::defaultOrder();
+        expected.swapItemsAt(expected.size() - 1, expected.size() - 2);
+        QCOMPARE(Settings::contextMenuOrder(), expected);
+        QCOMPARE(Settings::hiddenContextActions(), QStringList{QStringLiteral("rename")});
+
+        // A reopened dialog shows the saved order.
+        {
+            SettingsDialog reopened(placesOf(window), &window);
+            auto *saved = reopened.findChild<ContextMenuEditor *>(QStringLiteral("contextMenuEditor"));
+            QVERIFY(saved);
+            QCOMPARE(saved->shownOrder(), expected);
+        }
+
+        reset->click();
+        QCOMPARE(editor->shownOrder(), ContextMenuLayout::defaultOrder());
+        QVERIFY(list->hiddenItems().isEmpty());
+        QVERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QVERIFY(Settings::contextMenuOrder().isEmpty());
+        QVERIFY(Settings::hiddenContextActions().isEmpty());
+
+        // Restore Defaults also resets the order.
+        editor->setOrder(expected);
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QCOMPARE(Settings::contextMenuOrder(), expected);
+        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QVERIFY(Settings::contextMenuOrder().isEmpty());
     }
 
     void contextListsAndTransferMenusApply()

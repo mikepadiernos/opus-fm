@@ -96,6 +96,7 @@ ecm_add_tests(
     cloudsynctest.cpp
     cloudsyncrunnertest.cpp
     commandpalettetest.cpp
+    contextmenulayouttest.cpp
     customcommandstest.cpp
     diskimagestest.cpp
     favoritesmodeltest.cpp
