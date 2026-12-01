@@ -2324,7 +2324,7 @@ subsection details.
         or scale changes while preserving saved geometry for when the display
         returns. Do not override placement decisions owned by the window
         manager. [#483]
-  - [ ] Review splitter and panel behaviour when changing orientation,
+  - [x] Review splitter and panel behaviour when changing orientation,
         maximizing, hiding panels or swapping panes. Preserve each applicable
         saved layout and make it easy to recover a pane or panel that has become
         too small to use. [#484]
