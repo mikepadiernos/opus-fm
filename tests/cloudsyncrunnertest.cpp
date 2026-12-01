@@ -152,6 +152,23 @@ private Q_SLOTS:
         QCOMPARE(summary(report), QStringLiteral("Up to date"));
     }
 
+    void summarizesPartialAndCanceledRuns()
+    {
+        Report report;
+        report.outcome = Report::Outcome::Canceled;
+        QCOMPARE(summary(report), QStringLiteral("Canceled before changing anything"));
+        report.uploaded = 2;
+        const QString canceled = summary(report);
+        QVERIFY2(canceled.startsWith(QStringLiteral("Canceled after: 2 uploaded.")), qPrintable(canceled));
+        QVERIFY(canceled.contains(QStringLiteral("doesn't undo")));
+
+        report.outcome = Report::Outcome::Partial;
+        report.errors.append({QStringLiteral("a.txt"), QStringLiteral("Offline"), ErrorKind::Offline});
+        QCOMPARE(summary(report), QStringLiteral("Partly synchronized: 2 uploaded, 1 error"));
+        report.message = QStringLiteral("The connection was lost.");
+        QCOMPARE(summary(report), QStringLiteral("Partly synchronized: 2 uploaded, 1 error. The connection was lost."));
+    }
+
     void twoWayChanges()
     {
         QVERIFY(writeFile(local(QStringLiteral("a.txt")), "one", 10));

@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -375,6 +376,36 @@ private Q_SLOTS:
         QCOMPARE(QFile(path(QStringLiteral("remote/a.txt"))).size(), 5);
         QCOMPARE(QFile(path(QStringLiteral("local/b.txt"))).size(), 6);
         QVERIFY2(pairs->topLevelItem(0)->text(3).startsWith(QStringLiteral("Synchronized")), qPrintable(pairs->topLevelItem(0)->text(3)));
+
+        // Skipped items are counted in the tooltip and listed in the run details.
+        QVERIFY(!button(&dialog, "cloudSyncDetails")->isEnabled());
+        QVERIFY(QFile::link(path(QStringLiteral("local/a.txt")), path(QStringLiteral("local/link.txt"))));
+        button(&dialog, "cloudSyncNow")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!sched->lastReport(id).skipped.isEmpty(), 60000);
+        QTRY_COMPARE(sched->state(id), Scheduler::State::Idle);
+        QVERIFY(pairs->topLevelItem(0)->toolTip(3).contains(QStringLiteral("1 item skipped")));
+        QVERIFY(button(&dialog, "cloudSyncDetails")->isEnabled());
+        QStringList listed;
+        auto *poll = new QTimer(&dialog);
+        poll->setInterval(20);
+        connect(poll, &QTimer::timeout, poll, [poll, &listed] {
+            auto *box = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!box) {
+                return;
+            }
+            poll->stop();
+            if (auto *list = box->findChild<QListWidget *>()) {
+                for (int row = 0; row < list->count(); ++row) {
+                    listed.append(list->item(row)->text());
+                }
+            }
+            box->reject();
+        });
+        poll->start();
+        button(&dialog, "cloudSyncDetails")->click();
+        QTRY_VERIFY(!QApplication::activeModalWidget());
+        QVERIFY2(listed.join(QLatin1Char('\n')).contains(QStringLiteral("link.txt")), qPrintable(listed.join(QLatin1Char('\n'))));
+        QVERIFY(QFile::remove(path(QStringLiteral("local/link.txt"))));
 
         // Reviewing on request shows a preview without changing anything.
         QVERIFY(writeFile(path(QStringLiteral("local/c.txt")), "new"));

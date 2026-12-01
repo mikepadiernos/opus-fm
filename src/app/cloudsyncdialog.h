@@ -121,6 +121,7 @@ private:
     void refresh();
     void updateRow(const QString &id);
     void updateButtons();
+    void showRunDetails();
     QString currentId() const;
     QTreeWidgetItem *itemFor(const QString &id) const;
     void addPair();
@@ -139,6 +140,7 @@ private:
     QPushButton *m_syncNow;
     QPushButton *m_review;
     QPushButton *m_cancel;
+    QPushButton *m_details;
     QPushButton *m_pause;
     QPushButton *m_pauseAccount;
     QLabel *m_message;

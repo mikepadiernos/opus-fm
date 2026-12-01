@@ -3,6 +3,7 @@
 #include "cloudsyncdialog.h"
 
 #include "appidentity.h"
+#include "batchoutcome.h"
 #include "confirmprompt.h"
 #include "onlineaccounts.h"
 #include "settings.h"
@@ -12,6 +13,7 @@
 #include <KFile>
 #include <KGuiItem>
 #include <KLocalizedString>
+#include <KMessageBox>
 #include <KProtocolInfo>
 #include <KUrlRequester>
 
@@ -528,14 +530,15 @@ CloudSyncReviewDialog::CloudSyncReviewDialog(const Pair &pair, const Report &rep
     m_changes->setVisible(!report.preview.isEmpty());
 
     if (!report.skipped.isEmpty()) {
+        // Skips include changes this mode leaves alone and symbolic links, which are never synchronized.
         auto *skipped = new QLabel(i18ncp("@info",
-                                          "%1 change on the other side is left alone in this mode.",
-                                          "%1 changes on the other side are left alone in this mode.",
+                                          "%1 item won't be synchronized, such as a change this mode leaves alone or a symbolic link.",
+                                          "%1 items won't be synchronized, such as changes this mode leaves alone or symbolic links.",
                                           report.skipped.size()),
                                    this);
         skipped->setObjectName(QStringLiteral("cloudSyncSkipped"));
         skipped->setWordWrap(true);
-        skipped->setToolTip(report.skipped.mid(0, 20).join(QLatin1Char('\n')));
+        skipped->setToolTip(BatchOutcome::capped(report.skipped, 20).join(QLatin1Char('\n')));
         layout->addWidget(skipped);
     }
 
@@ -633,6 +636,7 @@ CloudSyncPairsWidget::CloudSyncPairsWidget(Scheduler *scheduler, KSharedConfig::
     , m_syncNow(new QPushButton(SymbolicIcon::fromTheme(QStringLiteral("folder-sync")), i18nc("@action:button", "Sync Now"), this))
     , m_review(new QPushButton(SymbolicIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action:button", "Review…"), this))
     , m_cancel(new QPushButton(SymbolicIcon::fromTheme(QStringLiteral("process-stop")), i18nc("@action:button", "Stop"), this))
+    , m_details(new QPushButton(SymbolicIcon::fromTheme(QStringLiteral("documentinfo")), i18nc("@action:button", "Run Details…"), this))
     , m_pause(new QPushButton(this))
     , m_pauseAccount(new QPushButton(this))
     , m_message(new QLabel(this))
@@ -652,6 +656,8 @@ CloudSyncPairsWidget::CloudSyncPairsWidget(Scheduler *scheduler, KSharedConfig::
     m_syncNow->setObjectName(QStringLiteral("cloudSyncNow"));
     m_review->setObjectName(QStringLiteral("cloudSyncReview"));
     m_cancel->setObjectName(QStringLiteral("cloudSyncCancel"));
+    m_details->setObjectName(QStringLiteral("cloudSyncDetails"));
+    m_details->setToolTip(i18nc("@info:tooltip", "List every error and skipped item from the last synchronization"));
     m_pause->setObjectName(QStringLiteral("cloudSyncPause"));
     m_pauseAccount->setObjectName(QStringLiteral("cloudSyncPauseAccount"));
     m_message->setObjectName(QStringLiteral("cloudSyncMessage"));
@@ -665,7 +671,7 @@ CloudSyncPairsWidget::CloudSyncPairsWidget(Scheduler *scheduler, KSharedConfig::
         side->addWidget(button);
     }
     side->addSpacing(UiConventions::SectionSpacing);
-    for (QPushButton *button : {m_syncNow, m_review, m_cancel, m_pause, m_pauseAccount}) {
+    for (QPushButton *button : {m_syncNow, m_review, m_cancel, m_details, m_pause, m_pauseAccount}) {
         side->addWidget(button);
     }
     side->addStretch();
@@ -699,6 +705,7 @@ CloudSyncPairsWidget::CloudSyncPairsWidget(Scheduler *scheduler, KSharedConfig::
             m_scheduler->cancel(id);
         }
     });
+    connect(m_details, &QPushButton::clicked, this, &CloudSyncPairsWidget::showRunDetails);
     connect(m_pause, &QPushButton::clicked, this, [this] {
         if (!m_scheduler) {
             return;
@@ -835,11 +842,13 @@ void CloudSyncPairsWidget::updateRow(const QString &id)
     item->setText(StatusColumn, status);
     item->setIcon(StatusColumn, icon.isEmpty() ? QIcon() : SymbolicIcon::fromTheme(icon));
     QStringList details{status};
+    QStringList errors;
     for (const ItemError &error : std::as_const(report.errors)) {
-        if (details.size() > 10) {
-            break;
-        }
-        details.append(error.path.isEmpty() ? error.message : i18nc("@info:tooltip %1 path, %2 error", "%1: %2", error.path, error.message));
+        errors.append(error.path.isEmpty() ? error.message : i18nc("@info:tooltip %1 path, %2 error", "%1: %2", error.path, error.message));
+    }
+    details += BatchOutcome::capped(errors, 10);
+    if (!report.skipped.isEmpty() && report.outcome != Report::Outcome::NeedsReview) {
+        details.append(i18ncp("@info:tooltip", "%1 item skipped", "%1 items skipped", report.skipped.size()));
     }
     if (report.freeBytes >= 0) {
         details.append(i18nc("@info:tooltip", "%1 free on the remote", QLocale().formattedDataSize(report.freeBytes)));
@@ -865,6 +874,8 @@ void CloudSyncPairsWidget::updateButtons()
     m_syncNow->setEnabled(selected && state == Scheduler::State::Idle);
     m_review->setEnabled(selected && state == Scheduler::State::Idle);
     m_cancel->setEnabled(selected && state != Scheduler::State::Idle);
+    const Report last = selected ? m_scheduler->lastReport(id) : Report();
+    m_details->setEnabled(selected && state == Scheduler::State::Idle && (!last.errors.isEmpty() || !last.skipped.isEmpty()));
     m_pause->setEnabled(selected);
     m_pauseAccount->setEnabled(selected);
     const bool paused = selected && pair->paused;
@@ -874,6 +885,38 @@ void CloudSyncPairsWidget::updateButtons()
     m_pauseAccount->setText(accountPaused ? i18nc("@action:button", "Resume Account") : i18nc("@action:button", "Pause Account"));
     m_pauseAccount->setIcon(SymbolicIcon::fromTheme(accountPaused ? QStringLiteral("media-playback-start") : QStringLiteral("media-playback-pause")));
     m_pauseAccount->setToolTip(selected ? i18nc("@info:tooltip %1 is an account", "Pause or resume every pair of %1", accountDisplayName(*pair)) : QString());
+}
+
+void CloudSyncPairsWidget::showRunDetails()
+{
+    const QString id = currentId();
+    if (!m_scheduler || id.isEmpty() || !m_scheduler->pair(id)) {
+        return;
+    }
+    const Report report = m_scheduler->lastReport(id);
+    QStringList lines;
+    for (const ItemError &error : std::as_const(report.errors)) {
+        lines.append(error.path.isEmpty() ? error.message : i18nc("@item %1 path, %2 error", "%1: %2", error.path, error.message));
+    }
+    lines += report.skipped;
+    if (lines.isEmpty()) {
+        return;
+    }
+    const QString title = i18nc("@title:window", "Synchronization Details");
+    if (report.errors.isEmpty()) {
+        KMessageBox::informationList(this,
+                                     i18nc("@info %1 is the run summary", "%1\n\nThese items were skipped and stay as they are:", summary(report)),
+                                     lines,
+                                     title);
+    } else {
+        KMessageBox::errorList(this,
+                               i18nc("@info %1 is the run summary",
+                                     "%1\n\nThese items failed or were skipped. Other changes from the run were kept; synchronize again after fixing "
+                                     "the errors.",
+                                     summary(report)),
+                               lines,
+                               title);
+    }
 }
 
 QString CloudSyncPairsWidget::currentId() const
