@@ -4819,6 +4819,43 @@ KFileItemList MainWindow::actionItemsOrRoot() const
     return result;
 }
 
+namespace
+{
+QString folderLabel(const QUrl &url)
+{
+    const QString name = url.adjusted(QUrl::StripTrailingSlash).fileName();
+    return name.isEmpty() ? url.toDisplayString(QUrl::PreferLocalFile) : name;
+}
+
+/// Names the source and destination of Copy or Move to Other Pane, so neither is ambiguous.
+QString otherPaneTransferText(bool move, int count, const Pane *source, const Pane *destination)
+{
+    const QString from = folderLabel(source->url());
+    const QString to = folderLabel(destination->url());
+    if (count == 0) {
+        return move
+            ? i18nc("@info:tooltip %1 is a folder, %2 is First Pane or Second Pane", "Move the selected items to “%1” (%2)", to, destination->displayName())
+            : i18nc("@info:tooltip %1 is a folder, %2 is First Pane or Second Pane", "Copy the selected items to “%1” (%2)", to, destination->displayName());
+    }
+    return move ? i18ncp("@info %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                         "Move %1 item from “%2” (%3) to “%4” (%5)",
+                         "Move %1 items from “%2” (%3) to “%4” (%5)",
+                         count,
+                         from,
+                         source->displayName(),
+                         to,
+                         destination->displayName())
+                : i18ncp("@info %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                         "Copy %1 item from “%2” (%3) to “%4” (%5)",
+                         "Copy %1 items from “%2” (%3) to “%4” (%5)",
+                         count,
+                         from,
+                         source->displayName(),
+                         to,
+                         destination->displayName());
+}
+} // namespace
+
 void MainWindow::updateActions()
 {
     KActionCollection *actions = actionCollection();
@@ -4837,8 +4874,19 @@ void MainWindow::updateActions()
     actions->action(QStringLiteral("swap_pane_sides"))->setEnabled(bothVisible);
     const bool swapWholeSides = Settings::paneSwapMode() == Settings::EnumPaneSwapMode::WholeSides;
     actions->action(QStringLiteral("swap_panes"))->setEnabled(swapWholeSides ? bothVisible : currentTabsCanSwap);
-    actions->action(QStringLiteral("copy_to_other_pane"))->setEnabled(hasSelection);
-    actions->action(QStringLiteral("move_to_other_pane"))->setEnabled(hasSelection && props.supportsMoving());
+    QAction *copyToOther = actions->action(QStringLiteral("copy_to_other_pane"));
+    QAction *moveToOther = actions->action(QStringLiteral("move_to_other_pane"));
+    copyToOther->setEnabled(hasSelection);
+    moveToOther->setEnabled(hasSelection && props.supportsMoving());
+    // Name both folders, since the destination may be off screen or in a hidden pane.
+    const QString hiddenNote = isDualLayout() && !inactivePane()->isHidden()
+        ? QString()
+        : QLatin1Char(' ') + i18nc("@info:tooltip", "The other pane is hidden in the current layout.");
+    for (QAction *action : {copyToOther, moveToOther}) {
+        const QString text = otherPaneTransferText(action == moveToOther, selected.size(), activePane(), inactivePane()) + hiddenNote;
+        action->setToolTip(text);
+        action->setStatusTip(text);
+    }
     actions->action(QStringLiteral("rename"))->setEnabled(hasSelection && props.supportsMoving());
     actions->action(QStringLiteral("batch_rename"))
         ->setEnabled(hasSelection && props.supportsMoving() && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
@@ -8517,12 +8565,36 @@ void MainWindow::syncLinkedPane(Pane *pane, const QUrl &url)
 
 void MainWindow::copyToOtherPane()
 {
-    FileOperations::copy(urlsOf(actionItems()), inactivePane()->url(), this);
+    const KFileItemList items = actionItems();
+    if (items.isEmpty()) {
+        return;
+    }
+    showStatusMessage(i18ncp("@info:status %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                             "Copying %1 item from “%2” (%3) to “%4” (%5)",
+                             "Copying %1 items from “%2” (%3) to “%4” (%5)",
+                             items.size(),
+                             folderLabel(activePane()->url()),
+                             activePane()->displayName(),
+                             folderLabel(inactivePane()->url()),
+                             inactivePane()->displayName()));
+    FileOperations::copy(urlsOf(items), inactivePane()->url(), this);
 }
 
 void MainWindow::moveToOtherPane()
 {
-    FileOperations::move(urlsOf(actionItems()), inactivePane()->url(), this);
+    const KFileItemList items = actionItems();
+    if (items.isEmpty()) {
+        return;
+    }
+    showStatusMessage(i18ncp("@info:status %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                             "Moving %1 item from “%2” (%3) to “%4” (%5)",
+                             "Moving %1 items from “%2” (%3) to “%4” (%5)",
+                             items.size(),
+                             folderLabel(activePane()->url()),
+                             activePane()->displayName(),
+                             folderLabel(inactivePane()->url()),
+                             inactivePane()->displayName()));
+    FileOperations::move(urlsOf(items), inactivePane()->url(), this);
 }
 
 void MainWindow::cut()

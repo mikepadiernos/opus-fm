@@ -1864,6 +1864,19 @@ NameFilter FolderView::nameFilter() const
     return m_proxy->nameFilter();
 }
 
+void FolderView::setAccessibleContext(const QString &name, const QString &description)
+{
+    for (QAbstractItemView *view : {static_cast<QAbstractItemView *>(m_details),
+                                    static_cast<QAbstractItemView *>(m_icons),
+                                    static_cast<QAbstractItemView *>(m_compact),
+                                    static_cast<QAbstractItemView *>(m_cards)}) {
+        if (view) {
+            view->setAccessibleName(name);
+            view->setAccessibleDescription(description);
+        }
+    }
+}
+
 void FolderView::setNameFilter(const NameFilter &filter)
 {
     if (filter == m_proxy->nameFilter()) {

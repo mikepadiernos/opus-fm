@@ -147,6 +147,8 @@ public:
     void cancelHistoryExpansion();
 
     QAbstractItemView *currentView() const;
+    /// Names the item views for assistive technology, for example with the pane they belong to.
+    void setAccessibleContext(const QString &name, const QString &description);
 
     NameFilter nameFilter() const;
     /**

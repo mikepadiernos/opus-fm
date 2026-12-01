@@ -94,6 +94,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     , m_colors(colors)
     , m_view(new FolderView(this))
 {
+    updateAccessibleContext();
     m_dimEffect = new QGraphicsOpacityEffect(this);
     m_dimEffect->setObjectName(QStringLiteral("inactivePaneEffect"));
     m_dimEffect->setOpacity(0.65);
@@ -907,6 +908,19 @@ bool Pane::isActive() const
     return m_active;
 }
 
+QString Pane::displayName() const
+{
+    return m_toolbarConfigId == QLatin1String("Right") ? i18nc("@title", "Second Pane") : i18nc("@title", "First Pane");
+}
+
+void Pane::updateAccessibleContext()
+{
+    // Screen readers announce which pane the list belongs to and whether operations act on it.
+    m_view->setAccessibleContext(i18nc("@info:accessible %1 is First Pane or Second Pane", "Folder contents, %1", displayName()),
+                                 m_active ? i18nc("@info:accessible", "Active pane. Operations use the items selected here.")
+                                          : i18nc("@info:accessible", "Other pane. Copy to Other Pane and Move to Other Pane use this folder."));
+}
+
 void Pane::setActive(bool active)
 {
     if (active == m_active) {
@@ -916,6 +930,7 @@ void Pane::setActive(bool active)
     m_dimEffect->setEnabled(m_inactiveDimming && !active);
     m_navigator->setActive(active);
     updateBackgroundTint();
+    updateAccessibleContext();
     // Keep the focus in the parent or preview column when that activated the pane.
     QWidget *focus = QApplication::focusWidget();
     const bool focusInOtherColumn = focus && m_yaziColumns->isAncestorOf(focus) && focus != m_view && !m_view->isAncestorOf(focus);

@@ -118,6 +118,8 @@ public:
 
     bool isActive() const;
     void setActive(bool active);
+    /// "First Pane" or "Second Pane", matching the names in menus and Preferences.
+    QString displayName() const;
     void setInactiveDimming(bool enabled, int opacityPercent = 65);
     /**
      * Tints the folder view's background, keeping view text readable.
@@ -380,6 +382,7 @@ protected:
 
 private:
     void updateBackgroundTint();
+    void updateAccessibleContext();
     /// Applies a saved preview choice (1, 0 or -1 for the setting) without marking the workspace changed.
     void restoreYaziPreview(int choice);
     void applyYaziPreview(bool visible);

@@ -2031,6 +2031,55 @@ private Q_SLOTS:
         QVERIFY(inactiveEffect->isEnabled());
     }
 
+    void otherPaneOperationsNameSourceAndDestination()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        window.show();
+        window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(true);
+        auto *first = window.activePane();
+        auto *second = window.inactivePane();
+        QVERIFY(first->displayName() != second->displayName());
+        QTRY_COMPARE(first->view()->itemCount(), 2);
+        QAbstractItemView *firstList = first->view()->currentView();
+        QAbstractItemView *secondList = second->view()->currentView();
+        QVERIFY(firstList->accessibleName().contains(first->displayName()));
+        QVERIFY(secondList->accessibleName().contains(second->displayName()));
+        QVERIFY(firstList->accessibleDescription().startsWith(QStringLiteral("Active pane")));
+        QVERIFY(secondList->accessibleDescription().startsWith(QStringLiteral("Other pane")));
+
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        first->view()->selectUrls({file});
+        QAction *copy = window.actionCollection()->action(QStringLiteral("copy_to_other_pane"));
+        QAction *move = window.actionCollection()->action(QStringLiteral("move_to_other_pane"));
+        QTRY_VERIFY(copy->isEnabled());
+        for (QAction *action : {copy, move}) {
+            const QString tip = action->toolTip();
+            QVERIFY2(tip.contains(QStringLiteral("1 item from “a” (%1)").arg(first->displayName())), qPrintable(tip));
+            QVERIFY2(tip.contains(QStringLiteral("to “b” (%1)").arg(second->displayName())), qPrintable(tip));
+            QVERIFY(!tip.contains(QStringLiteral("hidden")));
+            QCOMPARE(action->statusTip(), tip);
+        }
+        QVERIFY(copy->toolTip().startsWith(QStringLiteral("Copy ")));
+        QVERIFY(move->toolTip().startsWith(QStringLiteral("Move ")));
+
+        // Switching panes swaps source and destination and keeps the first pane's selection.
+        window.actionCollection()->action(QStringLiteral("switch_pane"))->trigger();
+        QCOMPARE(window.activePane(), second);
+        QVERIFY(firstList->accessibleDescription().startsWith(QStringLiteral("Other pane")));
+        QVERIFY(secondList->accessibleDescription().startsWith(QStringLiteral("Active pane")));
+        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “a” (%1)").arg(first->displayName())));
+        QCOMPARE(first->view()->selectedItems().size(), 1);
+        window.actionCollection()->action(QStringLiteral("switch_pane"))->trigger();
+        QCOMPARE(window.activePane(), first);
+        QCOMPARE(first->view()->selectedItems().size(), 1);
+        QCOMPARE(first->view()->selectedItems().first().url(), file);
+        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “b”")));
+
+        window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(false);
+        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("hidden")));
+    }
+
     void swappingCurrentTabsPreservesTabsAndLinkedNavigation()
     {
         QTemporaryDir root;
