@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.04 Interaction](https://img.shields.io/badge/M32.04-Interaction-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** make the application's state and consequences understandable,
 accessible and responsive across pane and panel workflows.
@@ -16,13 +16,17 @@ accessible and responsive across pane and panel workflows.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development. Protection against
+> [late results](#late-results)
+> ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489)) is
+> implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
 
 ## Contents
 
 - [Problem](#problem)
+- [Late results](#late-results)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -52,6 +56,42 @@ M32.04 asks to:
 - compare images side by side and hand documents to an external viewer at
   the previewed page;
 - add subtle, optional animations and focused interaction tests.
+
+## Late results
+
+[#489](https://github.com/mikepadiernos/plasma-opus/issues/489) audited the
+asynchronous work that reports back to a pane, panel or dialog: listings,
+folder sizes, previews, the gallery, searches, checksums, the font preview and
+Nextcloud requests. Most of it already ignored results for a folder, item or
+request that is no longer shown. These paths did not:
+
+- **Secondary folder errors:** unreadable folder metadata, a folder format that
+  can't be saved or a folder size that can't be calculated was reported as a
+  listing failure. The pane then dropped a pending reveal, so items it was
+  asked to select, for example by **Show in Folder** in the search panel or by
+  another application, were not selected. These errors now only appear in the
+  status bar; a folder that can't be listed is still treated as before.
+- **Live search offer:** after an indexed search, **Search Current Folder
+  Live** ran in whichever folder the search panel followed by then. Moving the
+  panel to another folder now withdraws the offer. The workspace offer is
+  unaffected, because it doesn't depend on the folder.
+- **Yazi search status:** the Yazi status row kept reporting a search started
+  with its keys after the pane moved to another folder. Leaving the folder now
+  clears the row and stops it following that search; the search panel still
+  shows the outcome.
+- **Occupied space:** **Calculate Occupied Space** now names the item, or
+  counts the items, it measured, since the result can arrive after the
+  selection or folder changes. Errors name them too.
+- **Font installer:** a failure to start the font installer is shown only if
+  the same font is still previewed.
+- **Cancellation:** progress from a search or checksum operation that is being
+  canceled no longer replaces **Canceling…** before the work stops.
+- **Deleted folder check:** when KIO reports the shown folder deleted, the view
+  checks whether it still exists. A check still running for a folder the view
+  has left no longer holds back the check for the new folder.
+
+`MainWindowTest`, `SearchWidgetTest` and `YaziModeUiTest` cover the first four.
+See [late results](../CAVEATS.md#late-results) for the limits.
 
 ## Proposal
 

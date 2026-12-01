@@ -137,7 +137,8 @@ reach.
 [linked navigation](../src/core/linkednavigation.cpp) and
 [pane](../src/app/pane.cpp).
 **Tests:** [session tests](../tests/sessiontest.cpp).
-**Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation).
+**Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation) and
+[late results](CAVEATS.md#late-results).
 
 ## File operations and transfers
 
