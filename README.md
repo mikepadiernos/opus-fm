@@ -282,7 +282,9 @@ language setup.
 ## Customize the interface
 
 - **Panes and panels:** swap current tabs or whole pane sides, dim the
-  inactive pane, and save or reset splitter sizes by orientation. Change
+  inactive pane, and save or reset splitter sizes by orientation. Double-click
+  a divider to rebalance the panes or panels beside it; docked panels regain
+  their size when a maximized window is restored and maximized again. Change
   combined panel section order, visibility and titles; embedded panel titles
   can be hidden separately from navigation-panel titles.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
@@ -347,9 +349,9 @@ for possible scenarios that are not confirmed bugs.
 | Area      | Guide                                                              | What it covers                                                |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Index     | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references       |
-| Features  | [Native tagging](docs/guides/tagging.md)                                  | Library format, tags, fields, search, backups and settings    |
-| Features  | [Yazi mode](docs/guides/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings      |
-| Features  | [Keyboard](docs/guides/keyboard.md)                                       | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
+| Features  | [Native tagging](docs/guides/tagging.md)                           | Library format, tags, fields, search, backups and settings    |
+| Features  | [Yazi mode](docs/guides/yazi-mode.md)                              | Per-pane column browsing, keys, persistence and settings      |
+| Features  | [Keyboard](docs/guides/keyboard.md)                                | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
 | Features  | [Translations](po/README.md)                                       | Catalogues, languages and regional formats                    |
 | Features  | [Branding](docs/BRANDING.md)                                       | Name, logo, icons and startup presentation                    |
 | Features  | [Screenshots](docs/screenshots/README.md)                          | Captured views and how they were made                         |
@@ -362,4 +364,4 @@ for possible scenarios that are not confirmed bugs.
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |
 | Tracking  | [Edge cases](docs/EDGE.md)                                         | Possible scenarios worth testing                              |
-| Develop   | [Development guide](docs/development/README.md)                           | Building, testing, dev container and project workflow         |
+| Develop   | [Development guide](docs/development/README.md)                    | Building, testing, dev container and project workflow         |
