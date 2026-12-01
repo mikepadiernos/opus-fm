@@ -2352,7 +2352,7 @@ subsection details.
         customized toolbars, including actions introduced by updates. Offer a
         searchable, labelled reference as a sliding or floating pane without
         requiring a reset or automatically changing saved layouts. [#539]
-  - [ ] Harmonize spacing, alignment, icons, labels and visual hierarchy across
+  - [x] Harmonize spacing, alignment, icons, labels and visual hierarchy across
         windows, panels, menus and dialogs. Follow the active KDE theme and icon
         conventions without hard-coding colours or replacing user-selected
         styling. [#462]
