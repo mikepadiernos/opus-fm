@@ -67,6 +67,7 @@ first; related issues follow. The two long sections,
 |                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
 |                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
 |                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
+|                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1778,6 +1779,46 @@ changed.
   - Extend the name audit to every dialog.
   - Measure name contrast against the pane tint and the selection.
   - Check the focus, names and contrast with Orca in a Plasma session.
+
+## Icon-only controls
+
+Shortcuts in the tooltips of icon-only controls have these limits
+([#836](https://github.com/mikepadiernos/plasma-opus/issues/836),
+[#485](https://github.com/mikepadiernos/plasma-opus/issues/485)). See
+[interaction](refinements/03-interaction.md#icon-only-controls) for what
+changed.
+
+- **Scope:** Only buttons that do what a window action does show a shortcut.
+  The filter bar's scope and close buttons, panel options menus and the pane
+  **View Mode** and **Sort** menus have none, because no window action does
+  what they do. <kbd>Esc</kbd> in the filter field closes the filter bar, but
+  the close button's tooltip doesn't say so, because Vim-style navigation
+  makes <kbd>Esc</kbd> leave the field instead.
+- **One shortcut:** A tooltip names the first assigned shortcut. Alternate
+  shortcuts aren't listed.
+- **Action buttons:** Main toolbar buttons and the Yazi mode status button are
+  their action's own button. KDE's tooltip helper adds their shortcut when the
+  tooltip appears, so the stored tooltip, and what a screen reader reads, has
+  no shortcut.
+- **Screen readers:** Screen-reader names leave out the shortcut. Qt passes
+  the tooltip, with the shortcut, as the accessible description when a button
+  has none, but this hasn't been checked with Orca.
+- **Checked headlessly:** The tooltips and names were checked in a headless
+  session only, not in a Plasma session.
+
+- **Recommendation:** Hover over a button to see its shortcut, or open **Help ›
+  Keyboard Map…** and type the action's name to find its keys. Change a
+  shortcut in **Settings › Configure Keyboard Shortcuts…** or **Preferences ›
+  Keyboard**; the tooltips of the pane toolbars, the new tab button and the
+  panel buttons follow it. In the filter field, press <kbd>Esc</kbd> to close
+  the filter bar; with Vim-style navigation, <kbd>Esc</kbd> leaves the field
+  and keeps the filter, and **Clear and close the filter** closes it.
+  - Comment:
+    [#836.7329627086](https://github.com/mikepadiernos/plasma-opus/issues/836#issuecomment-7329627086)
+- **Proposed improvements:**
+  - List alternate shortcuts in the tooltip.
+  - Give the filter bar's close button a tooltip that follows the Esc setting.
+  - Check the descriptions with Orca in a Plasma session.
 
 ## Themes
 
@@ -5384,6 +5425,7 @@ dependency and varies with the chosen output method.
 [issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
+[issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
@@ -5470,6 +5512,7 @@ dependency and varies with the chosen output method.
 [issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
 [issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
 [issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
+[issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

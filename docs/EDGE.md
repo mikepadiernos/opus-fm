@@ -452,6 +452,12 @@ reach.
     column and footer. The first-run layout reviewed in
     [#461](https://github.com/mikepadiernos/plasma-opus/issues/461) is pinned
     by a test, so changing a default is deliberate.
+  - **Note:** Icon-only buttons that mirror a window action, such as the new
+    tab button and the panel close buttons, name its shortcut in their
+    tooltip and follow shortcut changes;
+    [workflow accessibility tests](../tests/workflowaccessibilitytest.cpp)
+    cover them. See [icon-only controls](CAVEATS.md#icon-only-controls) for
+    the limits.
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
