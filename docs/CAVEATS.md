@@ -68,6 +68,7 @@ first; related issues follow. The two long sections,
 |                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
 |                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
 |                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
+|                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1788,6 +1789,43 @@ work.
   - Notify other windows when saved commands change.
   - Keep other missing entries in place as unavailable, as saved commands are.
   - Save item labels, icons and button styles with workspace layouts.
+
+## Toolbar revert and reset
+
+Reverting and resetting toolbars has these limits
+([#827](https://github.com/mikepadiernos/plasma-opus/issues/827),
+[#540](https://github.com/mikepadiernos/plasma-opus/issues/540)). See
+[layouts](refinements/02-layouts.md#toolbar-revert-and-reset) for how revert
+and reset work.
+
+- **Session only:** **Revert Changes** restores a toolbar as it was when
+  **Customize Main Toolbar** was chosen. Edits are saved as they are made, so
+  once customization ends they can no longer be reverted; only **Reset This
+  Toolbar…** remains.
+- **Pane buttons on the main toolbar:** Reverting or resetting a pane toolbar
+  leaves that pane's buttons on the main toolbar, so they stay off the pane
+  toolbar until they are dragged back.
+- **Workspace layouts:** Revert and reset change the current toolbars only. A
+  workspace layout that saved toolbar items brings its items back the next time
+  it is loaded.
+- **Other windows:** Revert and reset apply to the window where they are
+  chosen. Other open windows keep their toolbars until they are reopened.
+
+- **Recommendation:** Revert unwanted edits before closing the **Toolbar
+  Actions** panel; after that, use **Reset This Toolbar…** from the toolbar's
+  context menu and customize it again. After reverting or resetting a pane
+  toolbar, drag any of its buttons you want back from the main toolbar to the
+  pane toolbar. To keep a reverted or reset toolbar in a workspace layout, save
+  the layout again. Reopen other windows to see the change.
+  - Comment:
+    [#827.7313676811](https://github.com/mikepadiernos/plasma-opus/issues/827#issuecomment-7313676811)
+- **Proposed improvements:**
+  - Keep each toolbar's previous state after customization ends, so the last
+    session can be reverted later.
+  - Offer to return a pane's buttons from the main toolbar when its pane toolbar
+    is reset.
+  - Offer to update the active workspace layout after a revert or reset.
+  - Notify other windows when toolbars change.
 
 ## Jalali dates
 
@@ -4986,6 +5024,7 @@ dependency and varies with the chosen output method.
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
+[issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -5056,6 +5095,7 @@ dependency and varies with the chosen output method.
 [issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
 [issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
 [issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
+[issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

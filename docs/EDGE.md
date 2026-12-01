@@ -394,15 +394,17 @@ reach.
   - **Coverage:** Not assessed.
   - **Note:** Saving or deleting commands updates toolbars only in the window
     where it happens; other open windows keep their previous saved commands
-    until they are reopened.
+    until they are reopened. Reverting or resetting a toolbar likewise changes
+    only the window where it is chosen.
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp) and
 [command tests](../tests/customcommandstest.cpp).
 **Caveats:** [backup caveats](CAVEATS.md#settings-backups),
-[custom commands](CAVEATS.md#custom-commands) and
-[toolbar custom items](CAVEATS.md#toolbar-custom-items).
+[custom commands](CAVEATS.md#custom-commands),
+[toolbar custom items](CAVEATS.md#toolbar-custom-items) and
+[toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset).
 
 ## Interface and environment
 

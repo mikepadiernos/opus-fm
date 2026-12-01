@@ -31,7 +31,9 @@ window, panel, toolbar or session choices.
 > ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461)) are
 > implemented too, and so are
 > [toolbar custom items](#toolbar-custom-items)
-> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)). The
+> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)) and
+> [toolbar revert and reset](#toolbar-revert-and-reset)
+> ([#540](https://github.com/mikepadiernos/plasma-opus/issues/540)). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -45,6 +47,7 @@ window, panel, toolbar or session choices.
 - [Five-region layout](#five-region-layout)
 - [First-run defaults review](#first-run-defaults-review)
 - [Toolbar custom items](#toolbar-custom-items)
+- [Toolbar revert and reset](#toolbar-revert-and-reset)
 - [Proposal](#proposal)
   - [Regions](#regions)
   - [Customization mode](#customization-mode)
@@ -312,6 +315,44 @@ and saving the command again, and removing it from a pane toolbar. See
 [toolbar custom items](../CAVEATS.md#toolbar-custom-items) for the limits,
 including renamed commands and other open windows.
 
+## Toolbar revert and reset
+
+[#540](https://github.com/mikepadiernos/plasma-opus/issues/540) adds ways to
+undo toolbar edits one toolbar at a time. Toolbar edits are saved as they are
+made, and the **Toolbar Actions** panel now says so.
+
+| Action             | Where                                                                                                       | Restores                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Revert Changes** | The **Toolbar Actions** panel's **Revert Changes** menu, or **Revert Changes to This Toolbar** on a toolbar | The toolbar as it was when **Customize Main Toolbar** was chosen                   |
+| **Reset Toolbar**  | The **Toolbar Actions** panel's **Reset Toolbar** menu, or **Reset This Toolbar…** on a toolbar             | The toolbar's default items, labels, icons and button styles, after a confirmation |
+
+- **One toolbar at a time:** each menu lists the main toolbar and both pane
+  toolbars. **Revert Changes** is available only for toolbars changed since
+  customizing began, and only while customizing. **Reset This Toolbar…** is
+  also on a toolbar's context menu outside customization, and is unavailable
+  while toolbars are locked. The confirmation defaults to **No**.
+- **Other choices are kept:** menu customizations, the names kept for
+  unavailable items, the other toolbars and saved commands are not changed.
+- **Shared choices:** pane toolbar items that still use the main toolbar's
+  labels, icons or styles keep their appearance when the main toolbar is
+  reverted or reset, because those choices are copied to the pane toolbar
+  first. Resetting a pane toolbar gives its items their own default
+  appearance rather than the main toolbar's choices.
+- **Pane buttons on the main toolbar** stay there when their pane toolbar is
+  reverted or reset. Pane buttons that a main toolbar revert or reset removes
+  go back to their pane toolbar.
+- **The session ends** when customization does: closing the panel or choosing
+  **Customize Main Toolbar** again makes the current toolbars the starting
+  point for the next session.
+
+`ToolbarItems::Snapshot` in `src/core/` captures and restores a toolbar's
+saved settings; `ToolbarItemsTest` covers it and the shared choices.
+`MainWindowTest::toolbarEditsCanBeRevertedAndResetPerToolbar` reverts and
+resets the main and a pane toolbar and checks that the other toolbar, the
+menus and the shared choices are kept. See
+[toolbar revert and reset](../CAVEATS.md#toolbar-revert-and-reset) for the
+limits.
+
 ## Proposal
 
 ### Regions
@@ -525,7 +566,9 @@ overflow keyboard accessible and make action target panes clear.
 - ~~Which first-run defaults should change, and which should remain as they
   are?~~ All remain; see the
   [first-run defaults review](#first-run-defaults-review).
-- What should toolbar edit reversion include after an explicit save?
+- ~~What should toolbar edit reversion include after an explicit save?~~ Edits
+  are saved as they are made, so reversion covers the current customization
+  session; see [toolbar revert and reset](#toolbar-revert-and-reset).
 - How should unavailable custom items be presented without losing them?
 - Should the proposed search and tag panel toolbars replace or extend the
   controls those panels already have?
