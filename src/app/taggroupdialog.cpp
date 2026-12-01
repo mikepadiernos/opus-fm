@@ -47,7 +47,7 @@ TagGroupDialog::TagGroupDialog(const TagLibrary::Library &library, const TagLibr
     m_useColor->setChecked(!group.color.isEmpty());
     m_color->setObjectName(QStringLiteral("tagGroupColor"));
     m_color->setAccessibleName(i18nc("@info:accessible", "Group colour"));
-    m_color->setColor(group.color.isEmpty() ? QColor(QStringLiteral("#3daee9")) : QColor(group.color));
+    m_color->setColor(group.color.isEmpty() ? palette().color(QPalette::Highlight) : QColor(group.color));
     m_color->setEnabled(m_useColor->isChecked());
     m_tagFilter->setObjectName(QStringLiteral("tagGroupTagFilter"));
     m_tagFilter->setPlaceholderText(i18nc("@info:placeholder", "Filter tags…"));

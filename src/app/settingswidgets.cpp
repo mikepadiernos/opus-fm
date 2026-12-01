@@ -652,7 +652,7 @@ void AccentColorChooser::refresh()
 TagColorChooser::TagColorChooser(QWidget *parent)
     : QWidget(parent)
     , m_enabled(new QCheckBox(i18nc("@option:check", "Give new tags a colour:"), this))
-    , m_button(new KColorButton(QColor(QStringLiteral("#3daee9")), this))
+    , m_button(new KColorButton(palette().color(QPalette::Highlight), this))
 {
     setProperty("kcfg_propertyNotify", QByteArray(SIGNAL(colorChanged())));
     m_enabled->setObjectName(QStringLiteral("defaultTagColorEnabled"));
@@ -991,8 +991,8 @@ RuleListEditor::RuleListEditor(Kind kind, QWidget *parent)
         connect(this, &RuleListEditor::rulesChanged, this, &RuleListEditor::updateContrast);
     }
     auto *buttons = new QHBoxLayout;
-    auto *add = new QPushButton(i18nc("@action:button", "Add..."), this);
-    auto *edit = new QPushButton(i18nc("@action:button", "Edit..."), this);
+    auto *add = new QPushButton(i18nc("@action:button", "Add…"), this);
+    auto *edit = new QPushButton(i18nc("@action:button", "Edit…"), this);
     auto *remove = new QPushButton(i18nc("@action:button", "Remove"), this);
     buttons->addWidget(add);
     buttons->addWidget(edit);
@@ -1123,7 +1123,7 @@ QIcon colorSwatch(const QColor &color)
     swatch.fill(Qt::transparent);
     QPainter painter(&swatch);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(QPen(QColor(127, 127, 127), 1));
+    painter.setPen(QPen(QApplication::palette().color(QPalette::Mid), 1));
     painter.setBrush(color);
     painter.drawEllipse(QRectF(1.5, 1.5, 13, 13));
     return QIcon(swatch);
@@ -1135,7 +1135,7 @@ FolderColorRuleDialog::FolderColorRuleDialog(QWidget *parent)
     , m_match(new QComboBox(this))
     , m_pattern(new QLineEdit(this))
     , m_browse(new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), i18nc("@action:button", "Browse…"), this))
-    , m_color(new KColorButton(QColor(0x3d, 0xae, 0xe9), this))
+    , m_color(new KColorButton(palette().color(QPalette::Highlight), this))
     , m_subfolders(new QCheckBox(i18nc("@option:check", "Also colour subfolders"), this))
     , m_contrast(createContrastNotice(QStringLiteral("folderColourContrastNotice"), true, this))
 {

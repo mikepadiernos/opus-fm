@@ -96,7 +96,7 @@ TagEditDialog::TagEditDialog(const TagLibrary::Library &library, const TagLibrar
     m_useColor->setChecked(!tag.color.isEmpty());
     m_color->setObjectName(QStringLiteral("tagColor"));
     m_color->setAccessibleName(i18nc("@info:accessible", "Tag colour"));
-    m_color->setColor(tag.color.isEmpty() ? QColor(QStringLiteral("#3daee9")) : QColor(tag.color));
+    m_color->setColor(tag.color.isEmpty() ? palette().color(QPalette::Highlight) : QColor(tag.color));
     m_color->setEnabled(m_useColor->isChecked());
     m_parentFilter->setObjectName(QStringLiteral("tagParentFilter"));
     m_parentFilter->setPlaceholderText(i18nc("@info:placeholder", "Filter tags…"));
