@@ -2331,7 +2331,7 @@ subsection details.
   - [x] Adapt panes, panels, dialogs and menus to small windows, high DPI, long
         translations and right-to-left layouts. Keep both panes and essential
         controls accessible without discarding user-selected layouts. [#464]
-  - [ ] Implement the five-region [interface design](philosophy/designs.md),
+  - [x] Implement the five-region [interface design](philosophy/designs.md),
         with file panes in the middle column, sidebar panes in either side
         column and embedded panes in either side column, the middle column or
         footer. Preserve existing placements and saved layouts, and integrate
@@ -2626,9 +2626,10 @@ subsection details.
         resolve or triage them. [#491]
 
 **Caveats:** [Small windows and large text](CAVEATS.md#small-windows-and-large-text),
-tracked in [#824]; and
+tracked in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
-tracked in [#825].
+tracked in [#825]; and
+[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826].
 
 ## Feature references
 
@@ -3283,3 +3284,4 @@ the end of this file.
 [#812]: https://github.com/mikepadiernos/plasma-opus/issues/812
 [#824]: https://github.com/mikepadiernos/plasma-opus/issues/824
 [#825]: https://github.com/mikepadiernos/plasma-opus/issues/825
+[#826]: https://github.com/mikepadiernos/plasma-opus/issues/826
