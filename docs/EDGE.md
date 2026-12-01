@@ -100,7 +100,7 @@ reach.
 | [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Not assessed][not-assessed] | Not recorded                       |
 | [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Not assessed][not-assessed] | Not recorded                       |
 | [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                       |
-| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | Minimap at high DPI, Plasma styles |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | Minimap at high DPI; KWin maximize |
 | [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                       |
 | [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Not assessed][not-assessed] | Not recorded                       |
 | [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                       |
@@ -407,15 +407,22 @@ reach.
     layouts, long translations and keyboard-only navigation.
   - **Verify:** Focus, labels, both panes and essential actions remain usable
     without discarding customized layouts.
-  - **Coverage:** [Band tests](../tests/minimapbandstest.cpp) and the
-    [main window tests](../tests/mainwindowtest.cpp) cover the minimap
-    behaviour in the note. Check the minimap's appearance at high DPI and
-    with Plasma's styles manually. The other conditions are not assessed.
+  - **Coverage:** [Band tests](../tests/minimapbandstest.cpp),
+    [panel extent tests](../tests/panelextenttest.cpp) and the
+    [main window tests](../tests/mainwindowtest.cpp) cover the minimap and
+    panel recovery behaviour in the notes. Check the minimap's appearance at
+    high DPI and with Plasma's styles, and maximizing and restoring through
+    KWin, manually. The other conditions are not assessed.
   - **Note:** The file-list minimap counts every shown item, including the
     children of expanded folders, so a large listing in a short window merges
     several items into each pixel row rather than skipping any. In Compact
     view it follows the horizontal scrollbar, so the top and bottom of the
     minimap reach the first and last columns.
+  - **Note:** Docked panels squeezed by a smaller window regain their size
+    when it grows again, unless the user resized, moved or floated them in the
+    meantime. Double-clicking a divider rebalances only the two widgets beside
+    it and never shrinks them below their minimum sizes. The tests resize the
+    window directly rather than through KWin.
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
@@ -439,10 +446,12 @@ reach.
     KDE-controlled displays.
   - **Coverage:** Not assessed.
 
-**Sources:** [terminal panel](../src/app/terminalpanel.cpp) and
-[file-list minimap](../src/app/filelistminimap.cpp).
+**Sources:** [terminal panel](../src/app/terminalpanel.cpp),
+[file-list minimap](../src/app/filelistminimap.cpp) and
+[panel recovery](../src/app/dockextentkeeper.cpp).
 **Tests:** [terminal tests](../tests/terminalpaneltest.cpp),
 [band tests](../tests/minimapbandstest.cpp),
+[panel extent tests](../tests/panelextenttest.cpp),
 [main window tests](../tests/mainwindowtest.cpp) and
 [date tests](../tests/localizeddatestest.cpp).
 **Caveats:** [embedded terminal](CAVEATS.md#embedded-terminal),
