@@ -277,6 +277,8 @@ add_library(opusfm_core STATIC
     vimnavigation.h
     wikilinks.cpp
     wikilinks.h
+    windowfit.cpp
+    windowfit.h
     workspacecatalog.cpp
     workspacecatalog.h
     workspaceappearance.cpp

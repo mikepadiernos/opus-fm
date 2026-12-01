@@ -427,6 +427,8 @@ private:
     bool restoreWorkspaceLayout(const WorkspaceCatalog::Layout &layout, QString &error, bool &changed);
     void restoreWorkspacePanePlacement(WorkspaceCatalog::PanePlacement placement);
     void restoreWorkspaceEditor(const WorkspaceCatalog::Presentation &presentation);
+    /// Applies a workspace's detached pane geometry, fitted to the screens that are available now.
+    void restoreDetachedPaneGeometry(const QRect &requested);
     void setupActions();
     void setupPanes();
     void updateTerminalPlacement();
@@ -835,6 +837,9 @@ private:
     QTabWidget *m_paneTabs = nullptr;
     QWidget *m_rightPlaceholder = nullptr;
     QPointer<QMainWindow> m_rightWindow;
+    /// The detached pane geometry a workspace asked for, and what it was fitted to on the current screens.
+    QRect m_rightWindowRequestedGeometry;
+    QRect m_rightWindowAppliedGeometry;
     TerminalPanel *m_terminalPanel = nullptr;
     SearchPanel *m_searchPanel = nullptr;
     /// Opens search on two Shift taps, while enabled and available.

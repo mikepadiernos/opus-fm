@@ -122,6 +122,7 @@
 #include "themeprofiles.h"
 #include "viewsettings.h"
 #include "windoweffects.h"
+#include "windowfit.h"
 #include "windowsequencehints.h"
 #include "windowshortcuts.h"
 #include "workspaceappearance.h"
@@ -214,6 +215,7 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScopedValueRollback>
+#include <QScreen>
 #include <QScrollArea>
 #include <QSet>
 #include <QSignalBlocker>
@@ -1430,7 +1432,7 @@ bool MainWindow::captureWorkspaceLayout(WorkspaceCatalog::Layout &layout, QStrin
     presentation.terminalPlacement =
         m_workspaceSplitter->orientation() == Qt::Horizontal ? WorkspaceCatalog::TerminalPlacement::Right : WorkspaceCatalog::TerminalPlacement::Below;
     if (m_rightWindow) {
-        presentation.detachedPaneGeometry = m_rightWindow->geometry();
+        presentation.detachedPaneGeometry = WindowFit::geometryToSave(m_rightWindowRequestedGeometry, m_rightWindowAppliedGeometry, m_rightWindow->geometry());
     }
     presentation.toolbarActions = m_toolbarCustomizer->toolbarConfiguration();
     presentation.paneToolbars.insert(QStringLiteral("Left"), {m_left->toolbarActions(), m_left->visibleToolbarActions(), m_left->hiddenToolbarActions()});
@@ -1591,7 +1593,7 @@ bool MainWindow::restoreWorkspaceLayout(const WorkspaceCatalog::Layout &layout, 
         return false;
     }
     if (p.panePlacement == WorkspaceCatalog::PanePlacement::Window && m_rightWindow && !p.detachedPaneGeometry.isEmpty()) {
-        m_rightWindow->setGeometry(p.detachedPaneGeometry);
+        restoreDetachedPaneGeometry(p.detachedPaneGeometry);
     }
     if (p.toolbarActions) {
         m_toolbarCustomizer->setToolbarConfiguration(*p.toolbarActions);
@@ -8298,6 +8300,27 @@ void MainWindow::moveSecondPaneToTab()
     updateActions();
 }
 
+void MainWindow::restoreDetachedPaneGeometry(const QRect &requested)
+{
+    QList<QRect> available;
+    const auto screens = QGuiApplication::screens();
+    for (const QScreen *screen : screens) {
+        available.append(screen->availableGeometry());
+    }
+    // The saved geometry may belong to a display that is now disconnected or
+    // smaller, so keep the window on a screen that exists.
+    const QRect fitted = WindowFit::fitted(requested, available);
+    if (KWindowSystem::isPlatformWayland()) {
+        // The compositor places windows on Wayland; only the size applies.
+        m_rightWindow->resize(fitted.size());
+        m_rightWindowAppliedGeometry = QRect(m_rightWindow->geometry().topLeft(), fitted.size());
+    } else {
+        m_rightWindow->setGeometry(fitted);
+        m_rightWindowAppliedGeometry = fitted;
+    }
+    m_rightWindowRequestedGeometry = requested;
+}
+
 void MainWindow::popOutSecondPane()
 {
     if (m_rightWindow) {
@@ -8328,6 +8351,8 @@ void MainWindow::popOutSecondPane()
     window->installEventFilter(this);
     window->setCentralWidget(m_right);
     m_rightWindow = window;
+    m_rightWindowRequestedGeometry = QRect();
+    m_rightWindowAppliedGeometry = QRect();
     m_dualLayoutAction->setChecked(false);
     m_movingSecondPane = false;
     setActivePane(m_right);
