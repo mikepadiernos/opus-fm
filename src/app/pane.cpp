@@ -835,6 +835,18 @@ void Pane::removeToolbarAction(QAction *action)
     saveCurrentToolbarConfiguration();
 }
 
+void Pane::returnToolbarAction(QAction *action)
+{
+    if (!action || m_toolBar->actions().contains(action) || toolbarAction(action->objectName()) != action) {
+        return;
+    }
+    const QList<QAction *> actions = m_toolBar->actions();
+    m_toolBar->insertAction(actions.isEmpty() ? nullptr : actions.constLast(), action);
+    action->setVisible(true);
+    // Listing the action in the saved order also removes it from the hidden entries.
+    saveCurrentToolbarConfiguration();
+}
+
 CustomToolbarItem *Pane::addCustomToolbarItem(const QString &name)
 {
     const KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));

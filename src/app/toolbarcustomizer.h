@@ -2,8 +2,11 @@
 
 #pragma once
 
+#include "toolbaritems.h"
+
 #include <KConfigGroup>
 
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QPair>
@@ -48,6 +51,15 @@ public:
     void keepCustomItem(QAction *action);
     /// Connects unavailable custom items on every toolbar to saved commands that exist again.
     void refreshCustomItems();
+    /**
+     * Whether @p toolbar has changed since customization began. Toolbar edits
+     * are saved as they are made, so this compares saved settings.
+     */
+    bool hasSessionChanges(QToolBar *toolbar) const;
+    /// Restores @p toolbar as it was when customization began, leaving other toolbars and menus unchanged.
+    void revertToolbar(QToolBar *toolbar);
+    /// Restores @p toolbar's default items and appearance, leaving other toolbars and menus unchanged.
+    void resetToolbar(QToolBar *toolbar);
 
 Q_SIGNALS:
     void editingChanged(bool editing);
@@ -88,6 +100,16 @@ private:
     void saveMenuCustomizations(QMenu *menu);
     void restoreMenuCustomizations();
     void removeToolbarItem(const QString &kind, const QString &name);
+    QString toolbarKey(QToolBar *toolbar) const;
+    QString toolbarTitle(QToolBar *toolbar) const;
+    KConfigGroup toolbarGroup(QToolBar *toolbar) const;
+    ToolbarItems::Snapshot captureToolbar(QToolBar *toolbar) const;
+    Pane *paneOwning(QAction *action) const;
+    void populateSessionMenu(QMenu *menu, bool reset);
+    void confirmResetToolbar(QToolBar *toolbar);
+    void restoreMainToolbar(const ToolbarItems::Snapshot *snapshot);
+    void restorePaneToolbar(Pane *pane, const ToolbarItems::Snapshot *snapshot);
+    void rebuildDefaultToolbar();
 
     QPointer<KToolBar> m_toolbar;
     KActionCollection *m_actions = nullptr;
@@ -110,6 +132,8 @@ private:
     QList<ToolbarSnapshot> m_defaultToolbarActions;
     QList<MenuSnapshot> m_defaultMenus;
     QList<EditorAlias> m_editorAliases;
+    /// Each toolbar's saved settings when customization began, by toolbarKey().
+    QHash<QString, ToolbarItems::Snapshot> m_sessionSnapshots;
     QPointer<QAction> m_pressedAction;
     QPointer<QMenu> m_pressedMenu;
     QPoint m_pressPosition;

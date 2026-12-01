@@ -90,6 +90,11 @@ public:
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
     void removeToolbarAction(QAction *action);
     /**
+     * Puts back one of this pane's actions, such as one that was on the main
+     * toolbar, at the end of this pane's toolbar.
+     */
+    void returnToolbarAction(QAction *action);
+    /**
      * Creates a custom item, such as a saved command, for this pane's toolbar
      * without placing it; insertToolbarAction() places it. The item runs the
      * window action that the resolver returns for @p name, or stays
@@ -101,6 +106,8 @@ public:
     /// Reconnects custom items to their window actions after saved commands change.
     void resolveCustomToolbarItems();
     void resetToolbarConfiguration();
+    /// Applies the saved toolbar configuration, if any, to the toolbar.
+    void restoreToolbarConfiguration();
     QStringList toolbarActions() const;
     QStringList visibleToolbarActions() const;
     QStringList hiddenToolbarActions() const;
@@ -411,7 +418,6 @@ private:
     void updateNavigationLayout();
     void configureToolbar();
     void setPaneToolTip(QAction *action, const QString &toolTip);
-    void restoreToolbarConfiguration();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
     void discardCustomToolbarItem(CustomToolbarItem *item);

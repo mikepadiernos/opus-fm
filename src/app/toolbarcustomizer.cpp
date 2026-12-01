@@ -35,6 +35,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QPushButton>
 #include <QScopedValueRollback>
 #include <QTimer>
 #include <QToolButton>
@@ -49,6 +50,14 @@ namespace
 constexpr auto ToolbarMimeType = "application/x-opus-toolbar-item";
 constexpr auto ToolbarGroup = "ToolbarCustomization";
 constexpr auto EntriesGroup = "Entries";
+constexpr auto PaneToolbarsGroup = "PaneToolbars";
+constexpr auto CustomizeToolbarAction = "paneCustomizeToolbar";
+
+// Menus and the remembered labels of saved commands belong to no single toolbar.
+QStringList mainToolbarExcludedGroups()
+{
+    return {QStringLiteral("Menus"), QStringLiteral("Labels")};
+}
 
 QByteArray mimePayload(const QString &source, const QString &kind, const QString &name)
 {
@@ -97,6 +106,27 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     m_actionList->viewport()->setAcceptDrops(false);
     m_actionList->viewport()->installEventFilter(this);
     layout->addWidget(m_actionList);
+    auto *savedNote = new QLabel(i18nc("@info",
+                                       "Changes are saved as you make them. Revert Changes restores a toolbar as it was when you began customizing; "
+                                       "Reset Toolbar restores its default items and appearance. Other toolbars and menus stay as they are."),
+                                 contents);
+    savedNote->setObjectName(QStringLiteral("toolbarSavedNote"));
+    savedNote->setWordWrap(true);
+    layout->addWidget(savedNote);
+    auto *sessionButtons = new QHBoxLayout;
+    for (const bool reset : {false, true}) {
+        auto *button = new QPushButton(reset ? i18nc("@action:button", "Reset Toolbar") : i18nc("@action:button", "Revert Changes"), contents);
+        button->setObjectName(reset ? QStringLiteral("toolbarResetButton") : QStringLiteral("toolbarRevertButton"));
+        auto *menu = new QMenu(button);
+        menu->setObjectName(reset ? QStringLiteral("toolbarResetMenu") : QStringLiteral("toolbarRevertMenu"));
+        connect(menu, &QMenu::aboutToShow, this, [this, menu, reset] {
+            populateSessionMenu(menu, reset);
+        });
+        button->setMenu(menu);
+        sessionButtons->addWidget(button);
+    }
+    sessionButtons->addStretch();
+    layout->addLayout(sessionButtons);
     m_dock->setWidget(contents);
     window->addDockWidget(Qt::RightDockWidgetArea, m_dock);
     m_dock->hide();
@@ -150,6 +180,12 @@ void ToolbarCustomizer::setEditing(bool editing)
         return;
     }
     m_editing = editing;
+    m_sessionSnapshots.clear();
+    if (editing) {
+        for (QToolBar *toolbar : toolbars()) {
+            m_sessionSnapshots.insert(toolbarKey(toolbar), captureToolbar(toolbar));
+        }
+    }
     m_actionList->viewport()->setAcceptDrops(editing);
     for (QToolBar *toolbar : toolbars()) {
         toolbar->setAcceptDrops(editing);
@@ -363,6 +399,33 @@ void ToolbarCustomizer::resetToDefaults()
         pane->resetToolbarConfiguration();
     }
 
+    rebuildDefaultToolbar();
+
+    for (const MenuSnapshot &snapshot : std::as_const(m_defaultMenus)) {
+        if (snapshot.menu) {
+            for (QAction *action : snapshot.menu->actions()) {
+                snapshot.menu->removeAction(action);
+            }
+        }
+    }
+    for (const MenuSnapshot &snapshot : std::as_const(m_defaultMenus)) {
+        if (snapshot.menu) {
+            for (QAction *action : snapshot.actions) {
+                snapshot.menu->addAction(action);
+            }
+        }
+    }
+
+    m_restoring = false;
+    config->sync();
+    installButtonFilter(nullptr);
+    applyAppearanceSettings();
+    populateActions();
+}
+
+void ToolbarCustomizer::rebuildDefaultToolbar()
+{
+    const QScopedValueRollback<bool> restoring(m_restoring, true);
     const QList<QAction *> currentActions = m_toolbar->actions();
     m_toolbar->clear();
     for (QAction *action : currentActions) {
@@ -385,24 +448,201 @@ void ToolbarCustomizer::resetToDefaults()
             action->setProperty("toolbarCustomizerOwned", true);
         }
     }
+}
 
-    for (const MenuSnapshot &snapshot : std::as_const(m_defaultMenus)) {
-        if (snapshot.menu) {
-            for (QAction *action : snapshot.menu->actions()) {
-                snapshot.menu->removeAction(action);
+QString ToolbarCustomizer::toolbarKey(QToolBar *toolbar) const
+{
+    const Pane *pane = paneFor(toolbar);
+    return pane ? QStringLiteral("pane:") + pane->toolbarConfigId() : QStringLiteral("main");
+}
+
+QString ToolbarCustomizer::toolbarTitle(QToolBar *toolbar) const
+{
+    const Pane *pane = paneFor(toolbar);
+    if (!pane) {
+        return i18nc("@title", "Main Toolbar");
+    }
+    return pane->toolbarConfigId() == QLatin1String("Left") ? i18nc("@title", "First Pane Toolbar") : i18nc("@title", "Second Pane Toolbar");
+}
+
+KConfigGroup ToolbarCustomizer::toolbarGroup(QToolBar *toolbar) const
+{
+    const KSharedConfig::Ptr config = KSharedConfig::openConfig();
+    if (const Pane *pane = paneFor(toolbar)) {
+        return config->group(QLatin1String(PaneToolbarsGroup)).group(pane->toolbarConfigId());
+    }
+    return config->group(QLatin1String(ToolbarGroup));
+}
+
+ToolbarItems::Snapshot ToolbarCustomizer::captureToolbar(QToolBar *toolbar) const
+{
+    return ToolbarItems::Snapshot::capture(toolbarGroup(toolbar), paneFor(toolbar) ? QStringList() : mainToolbarExcludedGroups());
+}
+
+Pane *ToolbarCustomizer::paneOwning(QAction *action) const
+{
+    const QStringList parts = action ? action->property("toolbarTransferId").toString().split(QLatin1Char(':')) : QStringList();
+    if (parts.size() != 3 || parts.first() != QLatin1String("pane")) {
+        return nullptr;
+    }
+    for (Pane *pane : m_panes) {
+        if (pane->toolbarConfigId() == parts.at(1) && pane->toolbarAction(parts.at(2)) == action) {
+            return pane;
+        }
+    }
+    return nullptr;
+}
+
+bool ToolbarCustomizer::hasSessionChanges(QToolBar *toolbar) const
+{
+    const auto it = m_sessionSnapshots.constFind(toolbarKey(toolbar));
+    return toolbar && it != m_sessionSnapshots.cend() && !(captureToolbar(toolbar) == *it);
+}
+
+void ToolbarCustomizer::revertToolbar(QToolBar *toolbar)
+{
+    if (!toolbar || !hasSessionChanges(toolbar)) {
+        return;
+    }
+    const ToolbarItems::Snapshot snapshot = m_sessionSnapshots.value(toolbarKey(toolbar));
+    if (Pane *pane = paneFor(toolbar)) {
+        restorePaneToolbar(pane, &snapshot);
+    } else if (toolbar == m_toolbar) {
+        restoreMainToolbar(&snapshot);
+    }
+}
+
+void ToolbarCustomizer::resetToolbar(QToolBar *toolbar)
+{
+    if (Pane *pane = paneFor(toolbar)) {
+        restorePaneToolbar(pane, nullptr);
+    } else if (toolbar && toolbar == m_toolbar) {
+        restoreMainToolbar(nullptr);
+    }
+}
+
+void ToolbarCustomizer::confirmResetToolbar(QToolBar *toolbar)
+{
+    const QPointer<QToolBar> guarded(toolbar);
+    QMessageBox question(QMessageBox::Question,
+                         i18nc("@title:window", "Reset Toolbar"),
+                         i18nc("@info %1 is a toolbar name",
+                               "Reset the %1 to its default items, labels, icons and button styles? "
+                               "Other toolbars, menus and saved commands are not changed.",
+                               toolbarTitle(toolbar)),
+                         QMessageBox::Yes | QMessageBox::No,
+                         m_window);
+    question.setObjectName(QStringLiteral("toolbarResetConfirmation"));
+    question.setDefaultButton(QMessageBox::No);
+    question.button(QMessageBox::Yes)->setText(i18nc("@action:button", "Reset Toolbar"));
+    if (question.exec() == QMessageBox::Yes && guarded) {
+        resetToolbar(guarded);
+    }
+}
+
+void ToolbarCustomizer::populateSessionMenu(QMenu *menu, bool reset)
+{
+    menu->clear();
+    for (QToolBar *toolbar : toolbars()) {
+        const QString title = toolbarTitle(toolbar);
+        QAction *entry = menu->addAction(reset ? i18nc("@action:inmenu %1 is a toolbar name", "%1…", title) : title);
+        const QString key = toolbarKey(toolbar);
+        entry->setObjectName((reset ? QStringLiteral("reset:") : QStringLiteral("revert:")) + key);
+        entry->setEnabled(reset ? !Settings::lockToolbars() : hasSessionChanges(toolbar));
+        connect(entry, &QAction::triggered, this, [this, key, reset] {
+            for (QToolBar *candidate : toolbars()) {
+                if (toolbarKey(candidate) == key) {
+                    reset ? confirmResetToolbar(candidate) : revertToolbar(candidate);
+                    return;
+                }
+            }
+        });
+    }
+}
+
+void ToolbarCustomizer::restoreMainToolbar(const ToolbarItems::Snapshot *snapshot)
+{
+    ++m_saveGeneration;
+    m_saveScheduled = false;
+    const QScopedValueRollback<bool> restoring(m_restoring, true);
+    KConfigGroup group = toolbarGroup(m_toolbar);
+    const KConfigGroup entries = group.group(QLatin1String(EntriesGroup));
+    // Pane toolbar items that use the main toolbar's choices keep their appearance.
+    for (Pane *pane : std::as_const(m_panes)) {
+        for (QAction *action : pane->toolBar()->actions()) {
+            const QString name = action->objectName();
+            if (!name.isEmpty() && name != QLatin1String(CustomizeToolbarAction)) {
+                const KConfigGroup own = entryGroups(action, pane->toolBar()).first;
+                ToolbarItems::keepSharedAppearance(own,
+                                                   entries.group(name),
+                                                   snapshot ? snapshot->entries({QLatin1String(EntriesGroup), name}) : QMap<QString, QString>());
             }
         }
     }
-    for (const MenuSnapshot &snapshot : std::as_const(m_defaultMenus)) {
-        if (snapshot.menu) {
-            for (QAction *action : snapshot.actions) {
-                snapshot.menu->addAction(action);
+    QList<QPair<Pane *, QAction *>> paneButtons;
+    for (QAction *action : m_toolbar->actions()) {
+        if (Pane *pane = paneOwning(action)) {
+            paneButtons.append({pane, action});
+        }
+    }
+    (snapshot ? *snapshot : ToolbarItems::Snapshot()).restore(group, mainToolbarExcludedGroups());
+    if (group.hasKey("Actions")) {
+        // Pane buttons that are on their pane toolbars now stay there.
+        QStringList items = group.readEntry("Actions", QStringList());
+        items.removeIf([this](const QString &item) {
+            QAction *action = item.startsWith(QLatin1String("action:pane:")) ? actionForPersistenceName(item.mid(7)) : nullptr;
+            const Pane *pane = paneOwning(action);
+            return pane && pane->toolBar()->actions().contains(action) && action->isVisible();
+        });
+        group.writeEntry("Actions", items);
+        group.sync();
+        restoreToolbar();
+    } else {
+        rebuildDefaultToolbar();
+    }
+    // Pane buttons that leave the main toolbar go back to their pane toolbars.
+    for (const auto &[pane, action] : std::as_const(paneButtons)) {
+        if (!m_toolbar->actions().contains(action)) {
+            pane->returnToolbarAction(action);
+        }
+    }
+    installButtonFilter(nullptr);
+    applyAppearanceSettings();
+    populateActions();
+}
+
+void ToolbarCustomizer::restorePaneToolbar(Pane *pane, const ToolbarItems::Snapshot *snapshot)
+{
+    ++m_saveGeneration;
+    m_saveScheduled = false;
+    const QScopedValueRollback<bool> restoring(m_restoring, true);
+    QList<QAction *> onMainToolbar;
+    for (QAction *action : m_toolbar->actions()) {
+        if (paneOwning(action) == pane) {
+            onMainToolbar.append(action);
+        }
+    }
+    pane->resetToolbarConfiguration();
+    KConfigGroup group = toolbarGroup(pane->toolBar());
+    if (snapshot) {
+        snapshot->restore(group);
+        pane->restoreToolbarConfiguration();
+    } else {
+        // A reset item looks as its action does, even where the main toolbar has its own choices.
+        const KConfigGroup shared = toolbarGroup(m_toolbar).group(QLatin1String(EntriesGroup));
+        for (QAction *action : pane->toolBar()->actions()) {
+            const QString name = action->objectName();
+            if (!name.isEmpty() && name != QLatin1String(CustomizeToolbarAction) && shared.group(name).exists()) {
+                ToolbarItems::resetAppearance(group.group(QLatin1String(EntriesGroup)).group(name), shared.group(name));
             }
         }
     }
-
-    m_restoring = false;
-    config->sync();
+    // The main toolbar keeps the pane's buttons that are on it.
+    for (QAction *action : std::as_const(onMainToolbar)) {
+        pane->removeToolbarAction(action);
+        action->setVisible(true);
+    }
+    pane->resolveCustomToolbarItems();
     installButtonFilter(nullptr);
     applyAppearanceSettings();
     populateActions();
@@ -604,11 +844,29 @@ void ToolbarCustomizer::showToolbarMenu(QToolBar *toolbar, const QPoint &globalP
         }
     }
     menu.addSeparator();
+    QAction *revert = nullptr;
+    if (m_editing) {
+        revert = menu.addAction(i18nc("@action:inmenu", "Revert Changes to This Toolbar"));
+        revert->setObjectName(QStringLiteral("toolbarRevertChanges"));
+        revert->setEnabled(hasSessionChanges(toolbar));
+    }
+    QAction *reset = menu.addAction(i18nc("@action:inmenu", "Reset This Toolbar…"));
+    reset->setObjectName(QStringLiteral("toolbarResetToolbar"));
+    reset->setEnabled(!Settings::lockToolbars());
+    menu.addSeparator();
     QAction *settings = menu.addAction(i18nc("@action:inmenu", "Toolbar Settings…"));
     settings->setObjectName(QStringLiteral("toolbarSettings"));
     connect(settings, &QAction::triggered, this, &ToolbarCustomizer::toolbarSettingsRequested);
     QPointer<QToolBar> guardedToolbar(toolbar);
-    if (menu.exec(globalPosition) == nativeMenu && nativeMenu && guardedToolbar) {
+    QAction *chosen = menu.exec(globalPosition);
+    if (!guardedToolbar || !chosen) {
+        return;
+    }
+    if (chosen == revert) {
+        revertToolbar(guardedToolbar);
+    } else if (chosen == reset) {
+        confirmResetToolbar(guardedToolbar);
+    } else if (chosen == nativeMenu && nativeMenu) {
         m_forwardingNativeMenu = true;
         QContextMenuEvent event(QContextMenuEvent::Mouse, guardedToolbar->mapFromGlobal(globalPosition), globalPosition);
         QApplication::sendEvent(guardedToolbar, &event);
@@ -1023,6 +1281,9 @@ void ToolbarCustomizer::applyAppearance(QAction *action)
     }
     if (appearance.buttonStyle != -1) {
         button->setToolButtonStyle(static_cast<Qt::ToolButtonStyle>(appearance.buttonStyle));
+    } else {
+        // A button whose own style was reset follows its toolbar again.
+        button->setToolButtonStyle(toolbar->toolButtonStyle());
     }
 }
 
@@ -1086,11 +1347,10 @@ void ToolbarCustomizer::saveToolbar()
 
 void ToolbarCustomizer::restoreToolbar()
 {
-    m_restoring = true;
+    const QScopedValueRollback<bool> restoring(m_restoring, true);
     const KConfigGroup group = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup));
     if (!group.hasKey("Actions")) {
         installButtonFilter(nullptr);
-        m_restoring = false;
         return;
     }
     const QStringList items = group.readEntry("Actions", QStringList());
@@ -1140,12 +1400,11 @@ void ToolbarCustomizer::restoreToolbar()
         }
     }
     for (QAction *action : defaultActions) {
-        if (qobject_cast<CustomToolbarItem *>(action) && !m_toolbar->actions().contains(action)) {
+        if ((qobject_cast<CustomToolbarItem *>(action) || action->property("toolbarCustomizerOwned").toBool()) && !m_toolbar->actions().contains(action)) {
             action->deleteLater();
         }
     }
     installButtonFilter(nullptr);
-    m_restoring = false;
 }
 
 void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoint &position, QToolBar *target)
