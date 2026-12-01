@@ -189,7 +189,8 @@ reach.
 **Tests:** [queue tests](../tests/transferqueuetest.cpp),
 [symbolic-link tests](../tests/symlinkstest.cpp) and
 [dialog tests](../tests/symlinkdialogtest.cpp).
-**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue).
+**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue) and
+[batch outcomes](CAVEATS.md#batch-outcomes).
 
 ## Rename, duplicates and synchronization
 

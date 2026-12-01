@@ -64,6 +64,7 @@ first; related issues follow. The two long sections,
 |                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
 |                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
 |                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
+|                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1637,6 +1638,52 @@ for what changed.
   - Confirm the destination before F5 or F6 runs when the other pane is
     hidden.
   - Check screen-reader output in a Plasma session.
+
+## Batch outcomes
+
+Batch work says what it finished, what it skipped and what stopping keeps,
+with these limits
+([#833](https://github.com/mikepadiernos/plasma-opus/issues/833),
+[#488](https://github.com/mikepadiernos/plasma-opus/issues/488)). Stopping a
+batch is not a rollback. See
+[interaction](refinements/03-interaction.md#batch-outcomes) for what changed.
+
+- **KIO operations:** Copying, moving, deleting and trashing still report
+  through KIO's progress notification and error dialogs. Plasma Opus doesn't
+  list which items succeeded, failed or were skipped.
+- **Skipped transfers:** A queued transfer whose conflicts were skipped,
+  automatically or by choice, ends as **Completed**; the queue doesn't count
+  the skipped items.
+- **Checksum verification:** Canceling verification discards the results
+  already checked.
+- **rsync output:** Folder synchronization shows rsync's own messages for
+  items it couldn't transfer, without a per-item list.
+- **Long lists:** Cloud synchronization caps its error tooltip and lists every
+  item in **Run Details…**, but other lists, such as Nextcloud tag results,
+  aren't capped.
+- **Encryption progress:** Encryption and decryption show their progress only
+  in their dialog, not in Plasma's notifications.
+- **Checked headlessly:** The messages are covered by automated tests in a
+  headless session; they haven't been checked in a Plasma session.
+
+- **Recommendation:** Treat stopping as “stop here”, not “undo”. After
+  stopping or a partial run, check the destination before running the batch
+  again: copied, moved, renamed, encrypted and synchronized items stay as they
+  are. In batch rename, rows marked **Not attempted** can be renamed by running
+  it again; in encryption, rows marked **Not processed** were left unchanged.
+  For cloud synchronization, open **Run Details…** to see every error and
+  skipped item. For KIO copies and moves, read the Plasma notification, and
+  for queued transfers set the conflict policy to **Ask** to see which items
+  are skipped. Verify checksums again after canceling to see every result.
+  Report any batch that says it kept or skipped something it didn't.
+  - Comment:
+    [#833.7328149399](https://github.com/mikepadiernos/plasma-opus/issues/833#issuecomment-7328149399)
+- **Proposed improvements:**
+  - Count skipped items in the transfer queue and show them in its status.
+  - Keep checksum results checked before canceling.
+  - Parse rsync's per-item errors into a list.
+  - Report encryption progress through `KJob` and Plasma's notifications.
+  - Check the messages in a Plasma session.
 
 ## Themes
 
@@ -5242,6 +5289,7 @@ dependency and varies with the chosen output method.
 [issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
+[issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -5323,6 +5371,7 @@ dependency and varies with the chosen output method.
 [issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
 [issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
 [issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
+[issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
