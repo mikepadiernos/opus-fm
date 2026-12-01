@@ -2376,7 +2376,7 @@ subsection details.
         understandable, with actionable details and a clear distinction between
         cancellation and rollback. Reuse existing KIO reporting where
         appropriate. [#488]
-  - [ ] Explain loading, empty, filtered, unavailable and error states. Show
+  - [x] Explain loading, empty, filtered, unavailable and error states. Show
         progress and cancellation where supported, explain disabled actions and
         avoid duplicate KIO notifications or hidden failures. [#465]
   - [ ] Review keyboard navigation, focus restoration, screen-reader names and
