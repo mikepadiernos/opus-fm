@@ -2638,8 +2638,9 @@ tracked in [#829]; [Late results](CAVEATS.md#late-results), tracked in
 tracked in [#831];
 [Operation source and destination](CAVEATS.md#operation-source-and-destination),
 tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
-[#833]; and [Application states](CAVEATS.md#application-states), tracked in
-[#834].
+[#833]; [Application states](CAVEATS.md#application-states), tracked in
+[#834]; and [Workflow accessibility](CAVEATS.md#workflow-accessibility),
+tracked in [#835].
 
 ## Feature references
 
@@ -3303,3 +3304,4 @@ the end of this file.
 [#832]: https://github.com/mikepadiernos/plasma-opus/issues/832
 [#833]: https://github.com/mikepadiernos/plasma-opus/issues/833
 [#834]: https://github.com/mikepadiernos/plasma-opus/issues/834
+[#835]: https://github.com/mikepadiernos/plasma-opus/issues/835

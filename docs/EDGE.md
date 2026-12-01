@@ -139,8 +139,9 @@ reach.
 **Tests:** [session tests](../tests/sessiontest.cpp).
 **Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation),
 [late results](CAVEATS.md#late-results),
-[operation source and destination](CAVEATS.md#operation-source-and-destination)
-and [application states](CAVEATS.md#application-states).
+[operation source and destination](CAVEATS.md#operation-source-and-destination),
+[application states](CAVEATS.md#application-states) and
+[workflow accessibility](CAVEATS.md#workflow-accessibility).
 
 ## File operations and transfers
 

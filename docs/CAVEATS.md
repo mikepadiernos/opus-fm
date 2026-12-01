@@ -66,6 +66,7 @@ first; related issues follow. The two long sections,
 |                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
 |                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
 |                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
+|                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1731,6 +1732,52 @@ changed.
   - Give the remaining disabled actions reasons through `ActionAvailability`.
   - Use the same state messages in the search panel and Yazi columns.
   - Check the messages with a screen reader in a Plasma session.
+
+## Workflow accessibility
+
+Keyboard focus, screen-reader names and contrast across the pane and panel
+workflows have these limits
+([#835](https://github.com/mikepadiernos/plasma-opus/issues/835),
+[#463](https://github.com/mikepadiernos/plasma-opus/issues/463)). See
+[interaction](refinements/03-interaction.md#workflow-accessibility) for what
+changed.
+
+- **Audited views:** The automated name check covers the main window with every
+  panel shown, the filter bar, Yazi mode and the command palette, and
+  Preferences. Dialogs opened from menus, such as **Rename…**, batch rename,
+  synchronization or Nextcloud dialogs, rely on their own tests and aren't part
+  of this audit.
+- **Information panel:** Without a selection, the Information panel has no
+  control that takes the keyboard focus, so <kbd>Tab</kbd> passes over it.
+- **Focus return:** The focus goes back to the active pane when a panel hides
+  while it has the focus. Closing a dialog still relies on Qt returning the
+  focus to where it was. A floating panel returns the focus to the main window
+  only if KWin lets the window activate.
+- **Contrast reference:** Coloured file names are measured against the colour
+  scheme's view background, not a pane tint, an alternate row colour or the
+  selection. Folder icon tints and tag swatches aren't adjusted. The colour
+  shown in the colour picker is the stored colour, so it can differ from the
+  adjusted text.
+- **Checked headlessly:** The focus, name and contrast checks run in a headless
+  session with Qt's default palette. They haven't been checked in a Plasma
+  session with Breeze, Breeze Dark or a high-contrast scheme, or with Orca.
+
+- **Recommendation:** Move between regions with **Focus First Pane**, **Focus
+  Second Pane**, **Focus Preview Panel** and **Focus Embedded Terminal**, and
+  give them keys in **Preferences › Keyboard › Navigation**. To read the
+  Information panel without a selection, select an item first or use the
+  screen reader's review mode. If a coloured name is still hard to read, for
+  example under a pane tint or on the selection, choose a darker or lighter
+  colour, or set **Tint pane background** to **No tint**. For the most
+  contrast, use a high-contrast Plasma colour scheme; Plasma Opus then follows
+  its colours and suspends tints, blur and translucency. Report any dialog
+  control that a screen reader announces without a name.
+  - Comment:
+    [#835.7329235024](https://github.com/mikepadiernos/plasma-opus/issues/835#issuecomment-7329235024)
+- **Proposed improvements:**
+  - Extend the name audit to every dialog.
+  - Measure name contrast against the pane tint and the selection.
+  - Check the focus, names and contrast with Orca in a Plasma session.
 
 ## Themes
 
@@ -5334,6 +5381,7 @@ dependency and varies with the chosen output method.
 [issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
+[issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
@@ -5421,6 +5469,7 @@ dependency and varies with the chosen output method.
 [issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
 [issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
 [issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
+[issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
