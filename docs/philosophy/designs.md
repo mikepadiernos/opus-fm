@@ -99,7 +99,7 @@ context and avoid intercepting text entry or terminal input; see the
   | Tag panel        | Assigns tags and filters by them                                                         | On the right or below the panes                                                                                                                                                                                                                                 | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
   | Office documents | Previews documents, spreadsheets and presentations; editing opens a separate application | Read-only in the preview panel when a document viewer component for the format is installed; **Open in Office Application** opens LibreOffice, Calligra or ONLYOFFICE. No embedded editor; see [Desktop integration caveats](../CAVEATS.md#desktop-integration) | [M27](../ROADMAP.md#m27-integrations)        | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
-  The search panel is toggled with **Show Search Panel**, and the tag panel
+  The search panel is toggled with **Search Panel**, and the tag panel
   with **Tags › Tag Panel**; tags themselves are managed in
   **Tags › Manage Tags…**. See the [tagging guide](../tagging.md).
 
@@ -155,16 +155,16 @@ a KDE Plasma Activity with settings selected per Activity.
 | Activity associations                       | [M27](../ROADMAP.md#m27-integrations), [M28](../ROADMAP.md#m28-integration-settings)                                             | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 | Local note vault                            | [#565](https://github.com/mikepadiernos/plasma-opus/issues/565), [#566](https://github.com/mikepadiernos/plasma-opus/issues/566) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
-Plasma Opus provides workspace management through **View › Workspaces…**, with
-location assignments, saved layouts, explicit pane and tab snapshots, linked
-task profiles, appearance overrides and workspace settings. Tag groups belong to
-the separate native tagging system. See the
-[workspace](../ROADMAP.md#m15-workspaces),
-[workspace settings](../ROADMAP.md#m16-workspace-settings),
-[native tagging](../ROADMAP.md#m23-native-tagging) and
-[Activity integration](../ROADMAP.md#m27-integrations) milestones, and the
-[layout caveat](../CAVEATS.md#workspace-layouts). Activity associations are
-edited in **View › Activity Associations…** and configured under
+Plasma Opus provides workspace management through **View › Workspaces › Manage
+Workspaces…**, with location assignments, saved layouts, explicit pane and tab
+snapshots, linked task profiles, appearance overrides and workspace settings.
+Tag groups belong to the separate native tagging system. See the
+[workspace](../ROADMAP.md#m15-workspaces), [workspace
+settings](../ROADMAP.md#m16-workspace-settings), [native
+tagging](../ROADMAP.md#m23-native-tagging) and [Activity
+integration](../ROADMAP.md#m27-integrations) milestones, and the [layout
+caveat](../CAVEATS.md#workspace-layouts). Activity associations are edited in
+**View › Workspaces › Activity Associations…** and configured under
 **Preferences › KDE Plasma › Activities**.
 
 A workspace can attach a theme profile and selected appearance options, such as

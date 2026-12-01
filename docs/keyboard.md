@@ -127,15 +127,14 @@ Dolphin and Kate:
   already has, and offers to take it from that action.
 - **Defaults.** It restores one action's default shortcuts, or every action's.
 
-The dialog lists every window action, including those on no menu or
-toolbar, and their shortcuts work anywhere in the window. It lists each saved
-command as **Saved Command:** and its name, so a command saved in **File ›
-Scripts and Custom Commands…** or **Preferences › Tools › Automation** can
-have its own shortcut. The shortcut opens the command with its preview, as
-its toolbar button does, and never runs it straight away. The window where a
-command is saved or deleted lists the change at once; deleting a command
-removes its shortcut, and saving it under another name makes a new command
-without one.
+The dialog lists every window action, including those on no menu or toolbar, and
+their shortcuts work anywhere in the window. It lists each saved command as
+**Saved Command:** and its name, so a command saved in **Tools › Scripts and
+Custom Commands…** or **Preferences › Tools › Automation** can have its own
+shortcut. The shortcut opens the command with its preview, as its toolbar button
+does, and never runs it straight away. The window where a command is saved or
+deleted lists the change at once; deleting a command removes its shortcut, and
+saving it under another name makes a new command without one.
 
 Shortcuts take effect as soon as the dialog saves them, in every open Plasma
 Opus window, and are kept in Plasma Opus's configuration file (see
@@ -289,10 +288,10 @@ ranger and Yazi do. It is off by default. **View › Vim-Style Navigation**
 the setting at once and says so in the status bar.
 
 The keys work in every view mode, but only while a pane's file view has the
-keyboard focus. A pane in [Yazi mode](yazi-mode.md#keyboard) uses its Yazi
-mode key preset instead, the standard or the Yazi-style keys, and gets the
-Vim-style navigation keys back when it leaves Yazi mode. The two settings are
-independent: **View › Vim-Style Keys in Yazi Mode** chooses the Yazi mode
+keyboard focus. A pane in [Yazi mode](yazi-mode.md#keyboard) uses its Yazi mode
+key preset instead, the standard or the Yazi-style keys, and gets the Vim-style
+navigation keys back when it leaves Yazi mode. The two settings are independent:
+**View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** chooses the Yazi mode
 preset, and **View › Vim-Style Navigation** the keys outside Yazi mode.
 
 | Keys                                                 | Command                                          |
@@ -630,9 +629,9 @@ any key.
 | Filter            | **Filter…**                 | Edit | <kbd>Ctrl</kbd>+<kbd>F</kbd>                    |                                                |
 | Filter            | **Clear Filter**            | Edit | None                                            |                                                |
 | Preview Panel     | **Preview Panel**           | View | <kbd>F3</kbd>                                   |                                                |
-| Preview Panel     | **Focus Preview Panel**     | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
-| Embedded Terminal | **Show Embedded Terminal**  | View | None                                            |                                                |
-| Embedded Terminal | **Focus Embedded Terminal** | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
+| Preview Panel     | **Focus Preview Panel**     | Go   | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
+| Embedded Terminal | **Embedded Terminal**       | View | None                                            |                                                |
+| Embedded Terminal | **Focus Embedded Terminal** | Go   | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
 
 The defaults are those of a new configuration; <kbd>Tab</kbd> switches panes
 only while **Preferences › Interface › Folders and Tabs** says so.

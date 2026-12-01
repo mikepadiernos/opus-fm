@@ -47,7 +47,7 @@ KDE Frameworks widgets such as the `KPageDialog` page list.
 | Lists in the combined side panel were unnamed                              | Each section's list takes the section header's name, and keeps it when the title changes (`src/app/combinedpanel.cpp`)           |
 | Folder trees were unnamed                                                  | Each tree is named "Folders in Home", "Folders in Root" or "Folders in" its root location (`src/app/foldertree.cpp`)             |
 | **Move to Trash** was disabled on remote locations without a reason        | Its tooltip says "Remote locations have no trash. Use Delete Permanently instead." (`src/app/mainwindow.cpp`, [#465][issue-465]) |
-| **File › Compress…** did nothing for remote items                          | The status bar says "Select local files or folders to compress.", as **Add to Archive…** already did (finding F14)               |
+| **File › Archive › Compress…** did nothing for remote items                | The status bar says "Select local files or folders to compress.", as **Add to Archive…** already did (finding F14)               |
 
 ## Routed to other subsections
 

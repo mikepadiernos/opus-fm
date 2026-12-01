@@ -288,7 +288,7 @@ entries' implementation blockers are resolved, and only verification remains.
 
 **Steps to resume:**
 
-1. On a Plasma 6 session, open **File › Mount Manager…** with a USB drive, an
+1. On a Plasma 6 session, open **Tools › Mount Manager…** with a USB drive, an
    optical disc, a network or FUSE mount and an fstab entry marked `user`.
 2. Mount, unmount and eject each one, cancel and deny an authorization
    prompt, and unmount a drive with a file open in another application.
@@ -421,19 +421,19 @@ entries' implementation blockers are resolved, and only verification remains.
 - **Blocker:** The development container has no mail client, no Plasma
   Impresario and no XDG Email portal, so real composers and the sandboxed
   path cannot be tried there.
-- **Confirmed state:** **File › Send by Email…** and its dialog are
-  implemented and pass their tests in the container. A fake `mailto:`
-  handler records the `mailto:` URL it receives, remote files are copied
-  from a `tar:` archive through KIO, and a fake handler with Plasma
-  Impresario's desktop ID checks the warning. The portal call is covered
-  only by a unit test of its options.
+- **Confirmed state:** **File › Send and Share › Send by Email…** and its dialog
+  are implemented and pass their tests in the container. A fake `mailto:`
+  handler records the `mailto:` URL it receives, remote files are copied from a
+  `tar:` archive through KIO, and a fake handler with Plasma Impresario's
+  desktop ID checks the warning. The portal call is covered only by a unit test
+  of its options.
 - **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
-1. On a Plasma 6 session, set KMail as the email client under **System
-   Settings › Default Applications**. Select two local files and a folder,
-   choose **File › Send by Email…**, and check the folder is listed as
+1. On a Plasma 6 session, set KMail as the email client under **System Settings
+   › Default Applications**. Select two local files and a folder, choose **File
+   › Send and Share › Send by Email…**, and check the folder is listed as
    skipped and KMail's composer opens with both files attached. Close the
    composer without sending.
 2. Repeat with Thunderbird as the email client, then with a file on an
@@ -459,9 +459,9 @@ entries' implementation blockers are resolved, and only verification remains.
 
 **Steps to resume:**
 
-1. On a Plasma 6 session with Plasma Impresario as the email client, select
-   a local file and a file on an SFTP or SMB location and choose **File ›
-   Send by Email…**.
+1. On a Plasma 6 session with Plasma Impresario as the email client, select a
+   local file and a file on an SFTP or SMB location and choose **File › Send and
+   Share › Send by Email…**.
 2. Tick the consent box, wait for the copy, then drag both items from the
    list into Plasma Impresario's composer and check both are attached.
    Close the dialog and check the copy is still attached when the message
@@ -747,10 +747,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 
 **Steps to resume:**
 
-1. On a Plasma 6 session with at least two Activities, open **View ›
-   Activity Associations** and check that **Preferences › KDE Plasma ›
-   Activities** opens with every Activity listed and the current one
-   selected.
+1. On a Plasma 6 session with at least two Activities, open **View › Workspaces
+   › Activity Associations…** and check that **Preferences › KDE Plasma ›
+   Activities** opens with every Activity listed and the current one selected.
 2. Check **Associate workspaces and default folders with Plasma
    Activities**, choose a workspace, **Selected** behaviours and folders for
    another Activity, and apply. Switch to that Activity and check that the
@@ -767,14 +766,13 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 - **Blocker:** The development container has no KDE Connect and no System
   Settings, so **Configure KDE Connect…** cannot open KDE Connect's settings
   there.
-- **Confirmed state:** `SettingsDialog::createKdeConnectIntegrationPage()`
-  in `src/app/integrationsettingspages.cpp` opens the `kcm_kdeconnect`
-  module through `kcmshell6` or System Settings, looking for it among both
-  the QML and the QWidgets System Settings modules. Turning **File › Send to
-  Device…** off and forgetting the remembered device pass
+- **Confirmed state:** `SettingsDialog::createKdeConnectIntegrationPage()` in
+  `src/app/integrationsettingspages.cpp` opens the `kcm_kdeconnect` module
+  through `kcmshell6` or System Settings, looking for it among both the QML and
+  the QWidgets System Settings modules. Turning **File › Send and Share › Send
+  to Device…** off and forgetting the remembered device pass
   `kdeconnectsharetest`, `kdeconnectsharedialogtest` and
-  `integrationsettingstest` in the container with a replaced KDE Connect
-  client.
+  `integrationsettingstest` in the container with a replaced KDE Connect client.
 - **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
@@ -783,10 +781,10 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
    KDE Plasma › KDE Connect**, choose **Configure KDE Connect…** and check
    that KDE Connect's settings open rather than the tab reporting them as
    not installed.
-2. With two paired devices that can receive files, send a file to the
-   second one, clear **Choose the device the files were last sent to
-   again**, apply, and check that **File › Send to Device…** chooses the
-   first device.
+2. With two paired devices that can receive files, send a file to the second
+   one, clear **Choose the device the files were last sent to again**, apply,
+   and check that **File › Send and Share › Send to Device…** chooses the first
+   device.
 
 ### KRunner settings on Plasma (#394)
 
@@ -1005,8 +1003,8 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 2. Choose **Configure Default Applications…** and check that Plasma's Default
    Applications settings open.
 3. Clear **Offer Send by Email for selected files**, apply, and check that
-   **File › Send by Email…** and the file context menu no longer offer it.
-   Check it again, apply, and check that both offer it.
+   **File › Send and Share › Send by Email…** and the file context menu no
+   longer offer it. Check it again, apply, and check that both offer it.
 
 ### Remote connection settings on Plasma (#297)
 
@@ -1134,7 +1132,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
   arguments.
 - **Confirmed state:** `SettingsDialog::createSyncIntegrationPage()` in
   `src/app/integrationsettingspages.cpp` embeds `CloudSyncPairsWidget` from
-  `src/app/cloudsyncdialog.cpp`, the pair list of **File › Cloud Sync…**, and
+  `src/app/cloudsyncdialog.cpp`, the pair list of **Tools › Cloud Sync…**, and
   stores the `CloudSync` group's `CloudSyncAtLogin`, `CloudSyncPauseOnMetered`
   and `CloudSyncCheckInterval`. `MainWindow::applySettings()` writes or removes
   `autostart/org.kde.opusfilemanager-cloud-sync.desktop`, which starts
@@ -1149,7 +1147,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, add a pair under **Preferences › Remote and Cloud › Sync**, check
-   that it appears in **File › Cloud Sync…** at once, and that cancelling
+   that it appears in **Tools › Cloud Sync…** at once, and that cancelling
    Preferences keeps it.
 2. Check **Start Plasma Opus in the system tray at login to synchronize pairs
    in the background**, apply, and check that **Open Autostart Settings…**
@@ -1187,9 +1185,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, with rsync and ksshaskpass installed and an SSH host that has
-   rsync, save a profile with filters in **File › Compare and Synchronize
-   Folders…** and choose it under **Preferences › Remote and Cloud › Sync ›
-   rsync Backend**.
+   rsync, save a profile with filters in **Tools › Compare › Compare and
+   Synchronize Folders…** and choose it under **Preferences › Remote and Cloud ›
+   Sync › rsync Backend**.
 2. Show the host in one pane through `sftp:/`, open the dialog, and check
    that it starts with rsync, loads the profile and uses **Only replace older
    files**. Compare, and check that no **Delete** action is offered.
@@ -1231,7 +1229,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
    uses the same bandwidth limit and parallel transfers.
 4. Turn off **Offer Cloud Activity… in the system tray menu** and check
    that the tray menu hides **Cloud Activity…**, then turn it on again.
-5. Change the limits in **File › Cloud Activity…** and check that
+5. Change the limits in **Tools › Cloud Activity…** and check that
    Preferences shows them when it opens again.
 
 ### LAN sharing settings on Plasma (#664)
@@ -1257,9 +1255,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, with a VPN or virtual-machine interface up, clear it under
-   **Preferences › Remote and Cloud › LAN Sharing** and check that **File ›
-   Share on Local Network…** starts with only the other private addresses
-   checked.
+   **Preferences › Remote and Cloud › LAN Sharing** and check that **File › Send
+   and Share › Share on Local Network…** starts with only the other private
+   addresses checked.
 2. Set a fixed port, open it with `sudo firewall-cmd --add-port=PORT/tcp` or
    `sudo ufw allow PORT/tcp`, and connect from a phone over HTTPS, comparing
    the certificate's fingerprint with the window's.
@@ -1853,7 +1851,7 @@ Orca on Plasma. The limitations are recorded under
 **Steps to resume:**
 
 1. On Plasma 6 with Plasma Opus installed by `./install.sh`, save a command
-   in **File › Scripts and Custom Commands…**, give **Saved Command:** and its
+   in **Tools › Scripts and Custom Commands…**, give **Saved Command:** and its
    name a shortcut and an alternate in **Configure Keyboard Shortcuts…**, and
    check that both open its preview without running it while it is on no
    toolbar.

@@ -137,7 +137,7 @@ tracked in its own issue:
   ([#732][issue-732])
 
   - **Recommendation:** Keep the parts together and open the first with 7-Zip,
-    or join them with **File › Combine Files**, naming the result after the
+    or join them with **Tools › Combine Files…**, naming the result after the
     original archive. Check free space before splitting.
     - Comment: [#732.7200937321][comment-732]
   - **Alternative:** For RAR multi-volume archives, choose **More Options in
@@ -156,8 +156,8 @@ tracked in its own issue:
     enter passwords at its prompt rather than putting them in command arguments.
     - Comment: [#36.7021740511][comment-36]
     - Comment: [#255.7021741358][comment-255]
-  - **Alternative:** Try standalone Ark with its 7z backend, or **File › Open
-    in Ark**.
+  - **Alternative:** Try standalone Ark with its 7z backend, or **File › Archive
+    › Open in Ark**.
     - Comment:
       [#36.7029665511](https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7029665511)
   - **Ark:** **More Options in Ark…** creates encrypted 7z archives through
@@ -171,19 +171,19 @@ Plasma Opus hands archives to Ark, KDE's archiving tool, when it is installed
 ([#313][issue-313], [#280](https://github.com/mikepadiernos/plasma-opus/issues/280),
 [#647](https://github.com/mikepadiernos/plasma-opus/issues/647)):
 
-- **Current behaviour:** **File › Open in Ark** opens one local archive in
-  Ark's own window, where entries can be added, renamed or removed and
-  encrypted archives opened with Ark's password prompt. **Extract to Other
-  Pane** uses Ark only for local formats that no KIO archive worker can
-  browse, such as RAR. It creates a new, uniquely named folder in the other
-  pane's local folder and runs Ark in batch mode there, so nothing existing is
-  overwritten. **More Options in Ark…** in the Compress dialog opens Ark's own
-  Compress dialog for the selection, with encrypted 7z, encrypted file names,
-  compression levels and multi-volume archives where the installed backends
-  support them. **File › Add to Archive…** adds the selection to an archive
-  Ark can write, after a confirmation. Plasma Opus reads which formats Ark can
-  open and write from Ark's installed backend plugins and the programs they
-  need, and refuses formats Ark can only extract, such as RAR without `rar`.
+- **Current behaviour:** **File › Archive › Open in Ark** opens one local
+  archive in Ark's own window, where entries can be added, renamed or removed
+  and encrypted archives opened with Ark's password prompt. **Extract to Other
+  Pane** uses Ark only for local formats that no KIO archive worker can browse,
+  such as RAR. It creates a new, uniquely named folder in the other pane's local
+  folder and runs Ark in batch mode there, so nothing existing is overwritten.
+  **More Options in Ark…** in the Compress dialog opens Ark's own Compress
+  dialog for the selection, with encrypted 7z, encrypted file names, compression
+  levels and multi-volume archives where the installed backends support them.
+  **File › Archive › Add to Archive…** adds the selection to an archive Ark can
+  write, after a confirmation. Plasma Opus reads which formats Ark can open and
+  write from Ark's installed backend plugins and the programs they need, and
+  refuses formats Ark can only extract, such as RAR without `rar`.
 - **Limits:** Ark reports its own progress, password prompts and errors;
   Plasma Opus reports only a missing Ark or a failed start. If Ark fails or is
   cancelled, the new folder stays, possibly empty. **Add to Archive** changes
@@ -531,7 +531,7 @@ The M25 [Yazi mode](yazi-mode.md) has these limits
     you need its plugins or configuration.
   - **Locations:** Browse unsupported locations in the normal view; the mode
     resumes at the next supported folder. Hide the preview with **View › Yazi
-    Preview** in slow remote folders.
+    Mode Options › Yazi Preview** in slow remote folders.
   - **Preview:** Switch the column to file information (<kbd>i</kbd> with
     Vim-style keys) on slow connections, and open large files with **Open
     With**.
@@ -576,10 +576,10 @@ Yazi Mode** have these limits
   as 180, 540 and 360. The narrow-pane limits are fixed: the preview column
   hides below about 480 pixels and the parent column below about 320.
 - **Keyboard:** Preset keys can't be edited one by one. The conflict review
-  checks the window that opened Preferences, leaves out shortcuts that only
-  work while their own widget has focus and sees shortcut edits only after
-  they are saved. **View › Vim-Style Keys in Yazi Mode** switches presets
-  without reviewing conflicts.
+  checks the window that opened Preferences, leaves out shortcuts that only work
+  while their own widget has focus and sees shortcut edits only after they are
+  saved. **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** switches
+  presets without reviewing conflicts.
 - **Preview:** There is no Yazi-specific size, provider or remote-download
   setting. Remote preview downloads stop at fixed caps (8 MiB for images,
   128 MiB for other files) and ignore **Show previews in remote folders**;
@@ -795,7 +795,7 @@ have these limits
     or date, and add a name or content term when an indexed search reaches
     the 200,000-match limit.
   - **Index status:** Check Baloo's indexing configuration and status in
-    **File › Indexing Status…**, and use **Check Index Coverage** to confirm
+    **Tools › Indexing Status…**, and use **Check Index Coverage** to confirm
     that a folder's files are indexed, or `balooctl6 status` for details
     Baloo doesn't expose to applications.
   - **Indexed metadata and ranking:** Use whole words in indexed `meta:`
@@ -1785,15 +1785,14 @@ improvements** for each topic; all of them link to the same issue comment.
   Activities**. Without the Activities service, nothing is offered and
   removed Activities cannot be told apart from existing ones.
   ([#387](https://github.com/mikepadiernos/plasma-opus/issues/387))
-- **KDE Connect sharing:** **File › Send to Device…** sends only local
-  regular files; folders, remote KIO locations and special files are listed
-  as unsupported and skipped. A successful reply from KDE Connect means it
-  accepted the files, not that they arrived: the transfer's progress, result
+- **KDE Connect sharing:** **File › Send and Share › Send to Device…** sends
+  only local regular files; folders, remote KIO locations and special files are
+  listed as unsupported and skipped. A successful reply from KDE Connect means
+  it accepted the files, not that they arrived: the transfer's progress, result
   and any failure appear only in KDE Connect's notifications, not in Plasma
   Opus. Device states are read when the dialog opens or KDE Connect reports a
-  change, with short blocking D-Bus calls. The action is not in the file
-  context menu, where KDE Connect's own **Send to** service menu may already
-  appear.
+  change, with short blocking D-Bus calls. The action is not in the file context
+  menu, where KDE Connect's own **Send to** service menu may already appear.
   ([#389](https://github.com/mikepadiernos/plasma-opus/issues/389))
 - **KRunner:** The plugin works only from an installed build: KRunner
   finds it through the installed plugin file and starts the helper through
@@ -1881,9 +1880,9 @@ improvements** for each topic; all of them link to the same issue comment.
   - **Plasma Activities:** Turn associations on and choose each Activity's
     workspace, behaviours and folders under **Preferences › KDE Plasma ›
     Activities**. To apply the current Activity's association at any time,
-    including at start or after choosing **Not Now**, use **View › Apply
-    Activity Association**. Close default-folder tabs you no longer need, and
-    clear associations of removed Activities once they are not coming back.
+    including at start or after choosing **Not Now**, use **View › Workspaces ›
+    Apply Activity Association**. Close default-folder tabs you no longer need,
+    and clear associations of removed Activities once they are not coming back.
   - **KDE Connect sharing:** To send a folder, compress it first with
     **Compress…** and send the archive; copy remote files to a local folder
     before sending. Watch KDE Connect's notification to confirm delivery. If a
@@ -1913,7 +1912,7 @@ improvements** for each topic; all of them link to the same issue comment.
     which restores the previous `kde-portals.conf`.
   - **File-type categories:** Open a category from the main window's Places,
     not from a file dialog. If indexed results look incomplete, open
-    **File › Indexing Status…** to check the indexer and the folder's
+    **Tools › Indexing Status…** to check the indexer and the folder's
     coverage, or choose **Search a Folder Live…** to read the files directly.
     Clear a category you don't use under **Preferences › KDE Plasma ›
     Baloo**, and check it there to restore it. For other sizes or formats,
@@ -2513,7 +2512,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     for changes in both directions, run two plans. Back up data whose
     permissions or ownership matter, and allow deletions under **Preferences ›
     Remote and Cloud › Sync** only for folders you have backed up.
-  - **Cloud sync:** Add pairs under **File › Cloud Sync…** or **Preferences ›
+  - **Cloud sync:** Add pairs under **Tools › Cloud Sync…** or **Preferences ›
     Remote and Cloud › Sync**, and check **Synchronize in the background after
     login** so they run on their intervals. Read the first run's review and any
     large deletion before choosing **Synchronize**. Choose a backup mode when
@@ -2523,7 +2522,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     Rename one side of a file-and-folder conflict, and move whole folders with
     the remote's own tools to avoid copying them again. Check the tray icon or
     the dialog for pairs that need attention.
-  - **Cloud activity:** Open **File › Cloud Activity…**, or **Cloud
+  - **Cloud activity:** Open **Tools › Cloud Activity…**, or **Cloud
     Activity…** in the tray menu, to follow transfers and errors. Set a
     bandwidth limit when uploads slow other traffic and an offline cache large
     enough for the files you reopen, in the window or under **Preferences ›
@@ -2532,7 +2531,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     or logging out; if you continue without waiting, mount the remote again
     later to finish uploading. Before importing definitions on another computer,
     configure the same rclone remotes there, then sign in to each connection and
-    resume the imported pairs under **File › Cloud Sync…**.
+    resume the imported pairs under **Tools › Cloud Sync…**.
   - Comment: [#728.7196797397][comment-728]
 - **Proposed improvements:**
   - **Remote connections:** Show saved connections in Places, test a connection
@@ -2670,28 +2669,26 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
 
 ### Mail and Plasma Impresario
 
-- **Send by Email:** **File › Send by Email…** opens a new message in
-  the default mail client, chosen in System Settings › Default
-  Applications, and never sends it. **Preferences › Applications › Mail**
-  names the client, turns the action off and can skip remote files
-  ([Mail client and remote file settings](#mail-settings)). Folders
-  and missing, unreadable or special files are listed and skipped. Unless
-  remote files are skipped, a remote file is attached only after you allow
-  a private local copy, which is downloaded into a temporary folder that
-  only you can read and kept until Plasma Opus quits, because the mail
-  client may read it later. Most clients receive the
-  files as `attach` parameters in a `mailto:` URL, and Thunderbird through
-  its own command line; whether they are attached is up to the client, so
-  Plasma Opus reports that the composer opened, not what it attached. A
+- **Send by Email:** **File › Send and Share › Send by Email…** opens a new
+  message in the default mail client, chosen in System Settings › Default
+  Applications, and never sends it. **Preferences › Applications › Mail** names
+  the client, turns the action off and can skip remote files ([Mail client and
+  remote file settings](#mail-settings)). Folders and missing, unreadable or
+  special files are listed and skipped. Unless remote files are skipped, a
+  remote file is attached only after you allow a private local copy, which is
+  downloaded into a temporary folder that only you can read and kept until
+  Plasma Opus quits, because the mail client may read it later. Most clients
+  receive the files as `attach` parameters in a `mailto:` URL, and Thunderbird
+  through its own command line; whether they are attached is up to the client,
+  so Plasma Opus reports that the composer opened, not what it attached. A
   client that is registered but fails to start is not reported. Plasma
-  Impresario currently ignores attachments from other applications, so
-  Plasma Opus warns before and after opening it and asks you to drag the
-  files from the dialog's list into its composer instead. Inside
-  a Flatpak or Snap sandbox, the XDG Email portal attaches the files
-  instead, and Plasma Opus reports only that the portal accepted the
-  request. The container used for development has no mail client or
-  portal, so both await
-  [verification on Plasma](TODO.md#send-by-email-on-plasma-656).
+  Impresario currently ignores attachments from other applications, so Plasma
+  Opus warns before and after opening it and asks you to drag the files from the
+  dialog's list into its composer instead. Inside a Flatpak or Snap sandbox, the
+  XDG Email portal attaches the files instead, and Plasma Opus reports only that
+  the portal accepted the request. The container used for development has no
+  mail client or portal, so both await [verification on
+  Plasma](TODO.md#send-by-email-on-plasma-656).
   ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656))
 - **Mail attachments:** Local files in the **Send by Email** list can be
   dragged into any composer. A remote file can be dragged only after its
@@ -3159,12 +3156,11 @@ The behaviour these settings control is described under
 
 - **Recommendation:**
   - **Mount manager display:** Keep **Show only removable devices** checked
-    under **Preferences › KDE Plasma › Mount Manager** for a short **Go ›
-    Mount Points** menu of USB drives and discs, and use **File › Mount
-    Manager…** for other disks. Clear **Hide pseudo, snap and other system
-    file systems** only to check what is mounted where, and clear **Show the
-    Mount Points menu on the main toolbar** if you reach devices from the
-    Places panel instead.
+    under **Preferences › KDE Plasma › Mount Manager** for a short **Go › Mount
+    Points** menu of USB drives and discs, and use **Tools › Mount Manager…**
+    for other disks. Clear **Hide pseudo, snap and other system file systems**
+    only to check what is mounted where, and clear **Show the Mount Points menu
+    on the main toolbar** if you reach devices from the Places panel instead.
   - **KWin script management:** Choose **Install and Enable** under
     **Preferences › KDE Plasma › KWin** in a Plasma session, and **Update** when
     it appears after upgrading Plasma Opus. Clear the behaviours you do not want
@@ -3219,7 +3215,7 @@ The behaviour these settings control is described under
 - **Terminal provider settings:** **Separate terminal** under
   **Preferences › Applications › Terminal** chooses what **Open Terminal
   Here** opens, on the toolbar and in the folder context menus, after
-  **Apply** or **OK**. **File › Open Terminal With** still offers every
+  **Apply** or **OK**. **Tools › Open Terminal With** still offers every
   terminal, and running an executable in a terminal still uses KDE's default
   terminal. The tab marks the terminals that aren't installed, checking
   `PATH` and the installed components. A chosen terminal that
@@ -3322,12 +3318,12 @@ The behaviour these settings control is described under
 
 - **Recommendation:**
   - **Terminal provider settings:** Choose the terminal you use most as
-    **Separate terminal** under **Preferences › Applications › Terminal**,
-    for example Yakuake for a drop-down terminal, or keep **Default
-    Terminal** to follow **System Settings › Default Applications**. Pick one
-    the tab doesn't mark as not installed, and use **File › Open Terminal
-    With** for a one-off choice. Choose **Embedded terminal** there as well,
-    then open a new session in the terminal panel.
+    **Separate terminal** under **Preferences › Applications › Terminal**, for
+    example Yakuake for a drop-down terminal, or keep **Default Terminal** to
+    follow **System Settings › Default Applications**. Pick one the tab doesn't
+    mark as not installed, and use **Tools › Open Terminal With** for a one-off
+    choice. Choose **Embedded terminal** there as well, then open a new session
+    in the terminal panel.
   - **Atuin history settings:** Choose **The current session, or a new one
     when it is busy** under **Preferences › Applications › Terminal** to
     search history while a long command runs, or **A new session** to keep
@@ -3458,21 +3454,20 @@ The behaviour these settings control is described under
   Discover and `appimageupdatetool` are in `PATH`. In the container it is
   verified with the tools missing or simulated.
   ([#296](https://github.com/mikepadiernos/plasma-opus/issues/296))
-- **Archive settings:** The **Creation** group under **Preferences ›
-  Archives › Defaults**, an existing page rather than a new **Applications**
-  tab, sets only what the **Compress** dialog starts with; each archive can
-  still be changed there. The settings apply from the next **Compress** after
-  **Apply** or **OK**. The volume size, from 1 MiB, applies only when
-  splitting is checked, here or in the dialog, and split archives keep the
-  limits of [Split archives](#archives). Clearing **Offer a password for ZIP
-  archives** hides the password fields, so ZIP archives are written
-  unencrypted; there is no setting to require a password, and 7z archives
-  are always written without one. The settings don't apply to **More Options
-  in Ark…** or **File › Add to Archive…**, which use Ark's own options. The
-  group reports whether Ark is installed and can write encrypted 7z archives,
-  checking when Preferences opens. The container has no Ark, so only the
-  missing-Ark report is verified there.
-  ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
+- **Archive settings:** The **Creation** group under **Preferences › Archives ›
+  Defaults**, an existing page rather than a new **Applications** tab, sets only
+  what the **Compress** dialog starts with; each archive can still be changed
+  there. The settings apply from the next **Compress** after **Apply** or
+  **OK**. The volume size, from 1 MiB, applies only when splitting is checked,
+  here or in the dialog, and split archives keep the limits of [Split
+  archives](#archives). Clearing **Offer a password for ZIP archives** hides the
+  password fields, so ZIP archives are written unencrypted; there is no setting
+  to require a password, and 7z archives are always written without one. The
+  settings don't apply to **More Options in Ark…** or **File › Archive › Add to
+  Archive…**, which use Ark's own options. The group reports whether Ark is
+  installed and can write encrypted 7z archives, checking when Preferences
+  opens. The container has no Ark, so only the missing-Ark report is verified
+  there. ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
 
 - **Recommendation:**
   - **Office settings:** Choose the office application you use most under
@@ -3526,20 +3521,19 @@ The behaviour these settings control is described under
 ### Mail settings
 
 - **Mail client settings:** The **Client** group under **Preferences ›
-  Applications › Mail** names the default mail client, the `mailto:`
-  handler that KDE's application list resolves, and reports when none is set
-  or when the client can't receive attached files, such as Plasma
-  Impresario. It reads the client again each time the tab is shown, so it
-  doesn't follow a change made in System Settings while the tab stays open.
-  **Configure Default Applications…** opens Plasma's Default Applications
-  settings, or reports that they aren't installed; Plasma Opus never changes
-  the default itself. Inside a Flatpak or Snap sandbox the tab can't see the
-  client and says that the desktop portal chooses it. Clearing **Offer Send
-  by Email for selected files** hides **File › Send by Email…** and leaves it
-  out of the context menus after **Apply** or **OK**; a **Send by Email**
-  window that is already open stays usable. The container has no mail client
-  or System Settings, so the client is verified with a fake one and opening
-  Default Applications only by its absence
+  Applications › Mail** names the default mail client, the `mailto:` handler
+  that KDE's application list resolves, and reports when none is set or when the
+  client can't receive attached files, such as Plasma Impresario. It reads the
+  client again each time the tab is shown, so it doesn't follow a change made in
+  System Settings while the tab stays open. **Configure Default Applications…**
+  opens Plasma's Default Applications settings, or reports that they aren't
+  installed; Plasma Opus never changes the default itself. Inside a Flatpak or
+  Snap sandbox the tab can't see the client and says that the desktop portal
+  chooses it. Clearing **Offer Send by Email for selected files** hides **File ›
+  Send and Share › Send by Email…** and leaves it out of the context menus after
+  **Apply** or **OK**; a **Send by Email** window that is already open stays
+  usable. The container has no mail client or System Settings, so the client is
+  verified with a fake one and opening Default Applications only by its absence
   ([Plasma check](TODO.md#mail-client-settings-on-plasma-666)).
   ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666))
 - **Remote mail file settings:** **Remote files** in the **Remote Files**
@@ -3675,7 +3669,7 @@ The behaviour these settings control is described under
   only with fakes ([Plasma check](TODO.md#remote-drive-settings-on-plasma-704)).
   ([#704](https://github.com/mikepadiernos/plasma-opus/issues/704))
 - **Cloud sync settings:** The pair list under **Preferences › Remote and
-  Cloud › Sync** is the one in **File › Cloud Sync…**: adding, editing,
+  Cloud › Sync** is the one in **Tools › Cloud Sync…**: adding, editing,
   removing, pausing and synchronizing pairs take effect immediately, even if
   Preferences is cancelled, and the list appears only when Preferences is opened
   from a Plasma Opus window. No supported remote reports changes, so every pair
@@ -3696,34 +3690,34 @@ The behaviour these settings control is described under
   login uses its own autostart entry beside the one **Remote Drives** writes;
   both start the same tray instance. While the setting is checked, each
   **Apply** or **OK** writes the entry again, even if it was removed in Plasma's
-  Autostart settings, and an entry made from **File › Cloud Sync…** before the
+  Autostart settings, and an entry made from **Tools › Cloud Sync…** before the
   setting existed turns it on. The container has no Plasma session or
   NetworkManager, so starting at login and metered detection are tested only
   with a test-mode autostart folder and a fake check ([Plasma
   check](TODO.md#cloud-sync-settings-on-plasma-720)).
   ([#720](https://github.com/mikepadiernos/plasma-opus/issues/720))
 - **rsync settings:** The **rsync Backend** group under **Preferences › Remote
-  and Cloud › Sync** sets how **File › Compare and Synchronize Folders…**
-  starts; a dialog already open keeps its backend, filters and copy policy,
-  although its runs follow the current deletion setting. The comparison profile
-  is loaded only when the dialog starts with rsync, for a folder on an SSH host
-  or with **Synchronize local folders with rsync by default**; switching to
-  rsync later keeps the dialog's filters and applies only the copy policy, and
-  switching back applies the built-in default from **Tools › Folder Sync**. A
-  deleted profile isn't loaded: the dialog reports it and the tab lists it as
-  **Unavailable profile**. While deletions aren't allowed, rsync offers no
-  **Delete** actions, planned deletions become **Skip** when switching to rsync,
-  and plans with deletions are refused; once allowed, rsync's deletions are
-  permanent and skip the trash. Turning rsync off also stops comparisons with
-  folders on SSH hosts, which only rsync reaches. The dry run and confirmation
-  can't be turned off, the copy speed limit under **Tools › Folder Sync** is
-  shared with the built-in backend, and cloud sync pairs never use rsync. The
-  container has rsync but no SSH host or ksshaskpass, so the settings are tested
-  with local folders and an unreachable SSH address ([Plasma
+  and Cloud › Sync** sets how **Tools › Compare › Compare and Synchronize
+  Folders…** starts; a dialog already open keeps its backend, filters and copy
+  policy, although its runs follow the current deletion setting. The comparison
+  profile is loaded only when the dialog starts with rsync, for a folder on an
+  SSH host or with **Synchronize local folders with rsync by default**;
+  switching to rsync later keeps the dialog's filters and applies only the copy
+  policy, and switching back applies the built-in default from **Tools › Folder
+  Sync**. A deleted profile isn't loaded: the dialog reports it and the tab
+  lists it as **Unavailable profile**. While deletions aren't allowed, rsync
+  offers no **Delete** actions, planned deletions become **Skip** when switching
+  to rsync, and plans with deletions are refused; once allowed, rsync's
+  deletions are permanent and skip the trash. Turning rsync off also stops
+  comparisons with folders on SSH hosts, which only rsync reaches. The dry run
+  and confirmation can't be turned off, the copy speed limit under **Tools ›
+  Folder Sync** is shared with the built-in backend, and cloud sync pairs never
+  use rsync. The container has rsync but no SSH host or ksshaskpass, so the
+  settings are tested with local folders and an unreachable SSH address ([Plasma
   check](TODO.md#rsync-settings-on-plasma-366)).
   ([#366](https://github.com/mikepadiernos/plasma-opus/issues/366))
 - **Transfer and cache settings:** The limits under **Preferences › Remote and
-  Cloud › Transfers and Cache** are the ones in **File › Cloud Activity…**:
+  Cloud › Transfers and Cache** are the ones in **Tools › Cloud Activity…**:
   applying Preferences updates the window, and a change in the window updates
   the settings, but Preferences, while open, keeps showing the values it opened
   with and writes them back when another change is applied. The limits apply
@@ -3739,18 +3733,18 @@ The behaviour these settings control is described under
   opened for that long leave the cache at rclone's next check, even when it has
   room, while files waiting to upload stay. Hiding **Cloud Activity…** removes
   it only from the tray menu, which appears only while the tray icon is shown or
-  pairs synchronize in the background; **File › Cloud Activity…** stays. The
+  pairs synchronize in the background; **Tools › Cloud Activity…** stays. The
   container has no rclone, FUSE or Plasma tray, so the limits are tested as the
   generated rclone options and the tray menu with a fake tray host ([Plasma
   check](TODO.md#transfer-and-cache-settings-on-plasma-721)).
   ([#721](https://github.com/mikepadiernos/plasma-opus/issues/721))
-- **LAN sharing settings:** The choices under **Preferences › Remote and
-  Cloud › LAN Sharing** apply when **File › Share on Local Network…** opens;
-  running shares and open windows keep their choices. Choices made in the window
-  apply to that share only, and the window no longer remembers the last share's
-  port, HTTPS, time limit or upload folder. Interfaces are matched by name, so
-  an interface that is renamed or added later starts checked, and cleared
-  interfaces that disappear stay cleared. Public addresses always start
+- **LAN sharing settings:** The choices under **Preferences › Remote and Cloud ›
+  LAN Sharing** apply when **File › Send and Share › Share on Local Network…**
+  opens; running shares and open windows keep their choices. Choices made in the
+  window apply to that share only, and the window no longer remembers the last
+  share's port, HTTPS, time limit or upload folder. Interfaces are matched by
+  name, so an interface that is renamed or added later starts checked, and
+  cleared interfaces that disappear stay cleared. Public addresses always start
   unchecked. With **Browsers only**, file managers can't browse folders but can
   still download a file through its link; with **File managers only (WebDAV)**,
   browsers get no folder pages or upload form but can still download files
@@ -3806,15 +3800,15 @@ The behaviour these settings control is described under
   - **rsync settings:** Keep deletions turned off and **Only replace older
     files** chosen unless one folder should mirror the other, and allow
     deletions only for folders you have backed up. Save a profile with the
-    filters you use for SSH hosts in **File › Compare and Synchronize Folders…**
-    and choose it as the comparison profile, and turn on rsync for local folders
-    only when you want rsync's itemized dry run for them too.
+    filters you use for SSH hosts in **Tools › Compare › Compare and Synchronize
+    Folders…** and choose it as the comparison profile, and turn on rsync for
+    local folders only when you want rsync's itemized dry run for them too.
   - **Transfer and cache settings:** Set a bandwidth limit below your upload
     speed when mounted remotes slow other traffic, and keep four or fewer
     parallel transfers for providers that limit requests. Size the offline cache
     for the files you reopen, divided among the remotes you mount at once, and
     keep cached files for 24 hours or more to work offline through a day. Change
-    the limits with Preferences closed when using **File › Cloud Activity…**,
+    the limits with Preferences closed when using **Tools › Cloud Activity…**,
     then unmount and mount remotes again. For davfs2 mounts, set the cache in
     `davfs2.conf`.
   - **LAN sharing settings:** Keep HTTPS on and the time limit at 30 minutes or
@@ -3853,7 +3847,7 @@ The behaviour these settings control is described under
     own speed limit.
   - **Transfer and cache settings:** Apply new limits to running mounts through
     rclone's remote control instead of waiting for the next mount, follow
-    changes made in **File › Cloud Activity…** while Preferences is open, show
+    changes made in **Tools › Cloud Activity…** while Preferences is open, show
     how much of the cache each remote uses, and limit the bandwidth of KIO FUSE
     mounts and KIO pairs.
   - **LAN sharing settings:** Choose interfaces by the network they connect to

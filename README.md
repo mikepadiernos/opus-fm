@@ -305,7 +305,8 @@ language setup.
   [M18](docs/ROADMAP.md#m18-theme-settings)). The **Branding** page turns the
   optional startup presentation on and chooses its logo
   ([M20](docs/ROADMAP.md#m20-branding-settings)). Edit a workspace's theme
-  profile and appearance overrides in **View › Workspaces…**.
+  profile and appearance overrides in **View › Workspaces › Manage
+  Workspaces…**.
 - **Backup:** back up settings and window and panel layouts, or preview a
   restore that applies on the next launch. Review the
   [backup limitations](docs/CAVEATS.md#settings-backups) before sharing or
