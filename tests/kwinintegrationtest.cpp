@@ -143,7 +143,7 @@ private Q_SLOTS:
 
     void bundlesTheScriptPackage()
     {
-        QCOMPARE(KWinIntegration::bundledVersion(), 1);
+        QCOMPARE(KWinIntegration::bundledVersion(), 2);
         QTemporaryDir dir;
         const QString root = KWinIntegration::extractPackage(dir.path());
         QCOMPARE(root, dir.path() + QLatin1String("/opusfilemanager"));
@@ -164,12 +164,12 @@ private Q_SLOTS:
         QCOMPARE(kwin.placement(QStringLiteral("w1"))->geometry.x(), 25);
 
         QVERIFY(kwin.restoreWorkspace(QStringLiteral("w1")));
-        const QJsonObject first = parse(kwin.Sync(QStringLiteral("1")));
+        const QJsonObject first = parse(kwin.Sync(QString::number(KWinIntegration::bundledVersion())));
         QCOMPARE(first.value(QStringLiteral("pid")).toInteger(), QCoreApplication::applicationPid());
         const QJsonArray commands = first.value(QStringLiteral("commands")).toArray();
         QCOMPARE(commands.size(), 1);
         QCOMPARE(commands.first().toObject().value(QStringLiteral("type")).toString(), QStringLiteral("restore"));
-        QVERIFY(parse(kwin.Sync(QStringLiteral("1"))).value(QStringLiteral("commands")).toArray().isEmpty());
+        QVERIFY(parse(kwin.Sync(QString::number(KWinIntegration::bundledVersion()))).value(QStringLiteral("commands")).toArray().isEmpty());
 
         kwin.setOptions({.restoreWindows = false});
         QVERIFY(!kwin.restoreWorkspace(QStringLiteral("w1")));
@@ -238,11 +238,11 @@ private Q_SLOTS:
         QVERIFY(!kwin.statusText().isEmpty());
         m_fake->running = true;
         m_fake->loaded = true;
-        m_fake->installed = 1;
+        m_fake->installed = KWinIntegration::bundledVersion();
         m_fake->enabled = true;
         QCOMPARE(kwin.status(), KWinScript::Status::NotRunning);
         QVERIFY(!kwin.scriptActive());
-        kwin.Sync(QStringLiteral("1"));
+        kwin.Sync(QString::number(KWinIntegration::bundledVersion()));
         QCOMPARE(kwin.status(), KWinScript::Status::Running);
         QVERIFY(kwin.scriptActive());
     }
@@ -255,7 +255,7 @@ private Q_SLOTS:
         QVERIFY(m_fake->sourceComplete);
         QVERIFY(!m_fake->installedAsUpdate);
         QVERIFY(m_fake->pendingInstall);
-        m_fake->installed = 1;
+        m_fake->installed = KWinIntegration::bundledVersion();
         std::exchange(m_fake->pendingInstall, {})(QString());
         QCOMPARE(finished.size(), 1);
         QVERIFY(finished.first().first().toString().isEmpty());

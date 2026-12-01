@@ -123,6 +123,7 @@
 #include <QRadioButton>
 #include <QRegularExpression>
 #include <QScopeGuard>
+#include <QScreen>
 #include <QScrollBar>
 #include <QShortcut>
 #include <QSignalSpy>
@@ -1178,6 +1179,100 @@ private Q_SLOTS:
         QAction *selector = window.actionCollection()->action(QStringLiteral("workspace_selector"));
         QVERIFY(selector);
         QTRY_VERIFY(selector->text().contains(QStringLiteral("Runner")));
+    }
+
+    void fitsTheDetachedPaneToAvailableScreens()
+    {
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup group = config->group(QStringLiteral("Workspaces"));
+        const bool hadCatalog = group.hasKey("Catalog");
+        const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
+        group.deleteEntry("Catalog");
+        QVERIFY(group.sync());
+        const bool confirmOverwrite = Settings::confirmWorkspaceLayoutOverwrite();
+        Settings::setConfirmWorkspaceLayoutOverwrite(false);
+        const auto restore = qScopeGuard([config, hadCatalog, previousCatalog, confirmOverwrite] {
+            Settings::setConfirmWorkspaceLayoutOverwrite(confirmOverwrite);
+            config->reparseConfiguration();
+            KConfigGroup saved = config->group(QStringLiteral("Workspaces"));
+            if (hadCatalog) {
+                saved.writeEntry("Catalog", previousCatalog);
+            } else {
+                saved.deleteEntry("Catalog");
+            }
+            saved.sync();
+        });
+        const auto answerYes = [] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                box->button(QMessageBox::Yes)->click();
+            }
+        };
+
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        window.show();
+        QTRY_VERIFY(window.isVisible());
+        window.actionCollection()->action(QStringLiteral("move_second_pane_to_window"))->trigger();
+        window.actionCollection()->action(QStringLiteral("manage_workspaces"))->trigger();
+        auto *dialog = window.findChild<WorkspaceDialog *>(QStringLiteral("workspaceDialog"));
+        QVERIFY(dialog);
+        dialog->findChild<QLineEdit *>(QStringLiteral("workspaceName"))->setText(QStringLiteral("Docked"));
+        dialog->findChild<QLineEdit *>(QStringLiteral("workspaceShortLabel"))->setText(QStringLiteral("D"));
+        dialog->findChild<QPushButton *>(QStringLiteral("workspaceCreate"))->click();
+        dialog->close();
+        delete dialog;
+
+        // Saved while the pane window was on a display that is now disconnected.
+        const QRect offScreen(50000, 40000, 500, 300);
+        config->reparseConfiguration();
+        WorkspaceCatalog::Catalog catalog;
+        QString error;
+        QVERIFY2(WorkspaceCatalog::load(config->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
+        QCOMPARE(catalog.workspaces.size(), 1);
+        auto updated = catalog;
+        WorkspaceCatalog::Layout layout = *updated.workspaces.first().layout;
+        QVERIFY(layout.presentation);
+        QCOMPARE(layout.presentation->panePlacement, WorkspaceCatalog::PanePlacement::Window);
+        layout.presentation->detachedPaneGeometry = offScreen;
+        QVERIFY(WorkspaceCatalog::setLayout(updated, updated.workspaces.first().id, layout, error));
+        QVERIFY2(WorkspaceCatalog::saveIfUnchanged(config->group(QStringLiteral("Workspaces")), catalog, updated, error), qPrintable(error));
+
+        QTimer::singleShot(0, &window, answerYes);
+        window.openWorkspace(updated.workspaces.first().id);
+        if (auto *opened = window.findChild<WorkspaceDialog *>(QStringLiteral("workspaceDialog"))) {
+            opened->close();
+            delete opened;
+        }
+        auto *detached = window.findChild<QMainWindow *>(QStringLiteral("secondPaneWindow"));
+        QVERIFY(detached);
+        const QRect available = QGuiApplication::primaryScreen()->availableGeometry();
+        QVERIFY2(available.contains(detached->geometry()),
+                 qPrintable(QStringLiteral("%1 outside %2").arg(QDebug::toString(detached->geometry()), QDebug::toString(available))));
+        QCOMPARE(detached->size(), offScreen.size().boundedTo(available.size()));
+
+        const auto savedGeometry = [&] {
+            window.actionCollection()->action(QStringLiteral("manage_workspaces"))->trigger();
+            auto *manage = window.findChild<WorkspaceDialog *>(QStringLiteral("workspaceDialog"));
+            manage->findChild<QListWidget *>(QStringLiteral("workspaceList"))->setCurrentRow(0);
+            manage->findChild<QPushButton *>(QStringLiteral("workspaceSaveLayout"))->click();
+            manage->close();
+            delete manage;
+            config->reparseConfiguration();
+            WorkspaceCatalog::Catalog reloaded;
+            QString loadError;
+            WorkspaceCatalog::load(config->group(QStringLiteral("Workspaces")), reloaded, loadError);
+            return reloaded.workspaces.isEmpty() || !reloaded.workspaces.first().layout
+                ? QRect()
+                : reloaded.workspaces.first().layout->presentation->detachedPaneGeometry;
+        };
+        // The fitted window keeps the saved geometry for when the display returns.
+        QCOMPARE(savedGeometry(), offScreen);
+
+        // Once the user moves the window, its new geometry is saved.
+        const QRect moved(available.topLeft() + QPoint(10, 20), QSize(400, 250));
+        detached->setGeometry(moved);
+        QCOMPARE(savedGeometry(), detached->geometry());
+        detached->close();
     }
 
     void appliesTheActiveWorkspaceVaultToEditors()

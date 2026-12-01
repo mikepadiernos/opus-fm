@@ -192,6 +192,7 @@ ecm_add_tests(
     vaultsettingstest.cpp
     viewsettingstest.cpp
     wikilinkstest.cpp
+    windowfittest.cpp
     workspaceappearancetest.cpp
     workspacecatalogtest.cpp
     workspacerestoretest.cpp
