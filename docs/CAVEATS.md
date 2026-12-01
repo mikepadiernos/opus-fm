@@ -66,6 +66,7 @@ first; related issues follow. The two long sections,
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
 |                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
 |                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
+|                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1707,6 +1708,46 @@ for the measured sizes.
     icons in a small dialog.
   - Drop the page minimum height once supported Qt versions include the fix
     KDE Frameworks works around.
+
+## Region placement varies by pane
+
+The five-region layout gives the preview, editor, metadata editor and tag panel
+a left-column placement
+([#825](https://github.com/mikepadiernos/plasma-opus/issues/825),
+[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)). See
+[layouts](refinements/02-layouts.md#five-region-layout) for the regions each
+pane can use.
+
+- **Middle column only:** The terminal and search panel stay in the middle
+  column, beside or below the file panes. They cannot move to a side column or
+  the footer.
+- **No middle column:** The metadata editor and tag panel cannot replace a file
+  pane; they use the side columns, the footer or, for the metadata editor, a
+  separate window.
+- **Dragging:** The tag panel and the navigation panels keep the region they
+  are dragged to. The docked editor can be dragged while its title bar is
+  shown, but it returns to its saved placement the next time it opens. The
+  preview and metadata editor move only through their **Placement** menus or
+  **Preferences**.
+- **Unverified conditions:** Left-column panels in right-to-left layouts, and
+  the full-width footer on a real Plasma session with KWin, have not been
+  verified; the automated tests run headless.
+
+- **Recommendation:** Choose each panel's region from its **Placement** menu or
+  in **Preferences**; that choice is saved and restored. Drag only the tag
+  panel and navigation panels between regions. If the editor reopens somewhere
+  other than where you dragged it, choose the region from its **Placement**
+  menu. To keep the terminal or search panel apart from the file panes, use
+  **Below** or **Right** in their settings. Check left-column panels in
+  right-to-left layouts and the full-width footer on your own Plasma session,
+  and report problems with a screenshot, the layout direction and the panels
+  involved.
+  - Comment:
+    [#825.7312045565](https://github.com/mikepadiernos/plasma-opus/issues/825#issuecomment-7312045565)
+- **Proposed improvements:**
+  - Save the editor's region when its dock is dragged, as the tag panel does.
+  - Let the preview and metadata editor docks be dragged between regions.
+  - Offer side-column and footer placements for the terminal and search panel.
 
 ## Jalali dates
 
@@ -4911,6 +4952,7 @@ dependency and varies with the chosen output method.
 [issue-566]: https://github.com/mikepadiernos/plasma-opus/issues/566
 [issue-577]: https://github.com/mikepadiernos/plasma-opus/issues/577
 [issue-578]: https://github.com/mikepadiernos/plasma-opus/issues/578
+[issue-583]: https://github.com/mikepadiernos/plasma-opus/issues/583
 [issue-609]: https://github.com/mikepadiernos/plasma-opus/issues/609
 [issue-647]: https://github.com/mikepadiernos/plasma-opus/issues/647
 [issue-648]: https://github.com/mikepadiernos/plasma-opus/issues/648
@@ -4971,6 +5013,7 @@ dependency and varies with the chosen output method.
 [issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
+[issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
