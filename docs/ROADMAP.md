@@ -2379,7 +2379,7 @@ subsection details.
   - [x] Explain loading, empty, filtered, unavailable and error states. Show
         progress and cancellation where supported, explain disabled actions and
         avoid duplicate KIO notifications or hidden failures. [#465]
-  - [ ] Review keyboard navigation, focus restoration, screen-reader names and
+  - [x] Review keyboard navigation, focus restoration, screen-reader names and
         contrast across workflows. Reuse M31 shortcuts and KDE accessibility
         facilities without intercepting text or terminal input. [#463]
   - [ ] Give icon-only controls meaningful tooltips and accessible names,
