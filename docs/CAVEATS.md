@@ -63,6 +63,7 @@ first; related issues follow. The two long sections,
 |                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
 |                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
 |                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
+|                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1592,6 +1593,50 @@ prompts reviewed.
     session.
   - Ask once when trashing duplicates with KIO's trash confirmation on.
   - Move the remaining generic prompts to `ConfirmPrompt`.
+
+## Operation source and destination
+
+**Copy to Other Pane** and **Move to Other Pane** name their source and
+destination, and each pane's folder list has an accessible name and
+description, with these limits
+([#832](https://github.com/mikepadiernos/plasma-opus/issues/832),
+[#542](https://github.com/mikepadiernos/plasma-opus/issues/542)). See
+[interaction](refinements/03-interaction.md#operation-source-and-destination)
+for what changed.
+
+- **Tooltips in menus:** The source and destination appear in the toolbar
+  button tooltip and in the status bar tip shown while hovering over a menu
+  entry. Qt doesn't show tooltips for menu entries by default, and a keyboard
+  shortcut such as F5 or F6 shows neither before the operation runs.
+- **Transient status message:** The message naming both folders when the
+  operation starts disappears after a few seconds. KIO's progress notification
+  and conflict dialogs are unchanged and name items in their own terms.
+- **No persistent label:** The panes have no visible source or destination
+  label. The active pane is shown by focus, its highlighted location bar and
+  optional inactive-pane dimming; screen readers announce its role through the
+  folder list's accessible description.
+- **Hidden other pane:** In the single-pane layout, the operations still use
+  the hidden pane's folder. The tooltip says that the other pane is hidden,
+  but nothing else shows the destination.
+- **Checked headlessly:** The tooltips, accessible names and kept selection
+  are covered by automated tests in a headless session. Screen-reader output
+  hasn't been checked in a Plasma session.
+
+- **Recommendation:** Before pressing F5 or F6, check which pane is active: it
+  has the keyboard focus and the highlighted location bar, and **Dim Inactive
+  Pane** makes the other pane easier to tell apart. Hover over the toolbar
+  button or menu entry to read the source and destination; the status bar
+  repeats them when the operation starts. In the single-pane layout, switch to
+  the dual layout first to see the destination. With a screen reader, read the
+  folder list's description to learn whether a pane is active. Report any case
+  where the named source or destination differs from the folders used.
+  - Comment:
+    [#832.7324440244](https://github.com/mikepadiernos/plasma-opus/issues/832#issuecomment-7324440244)
+- **Proposed improvements:**
+  - Add an optional visible source and destination label to the panes.
+  - Confirm the destination before F5 or F6 runs when the other pane is
+    hidden.
+  - Check screen-reader output in a Plasma session.
 
 ## Themes
 
@@ -5201,6 +5246,7 @@ dependency and varies with the chosen output method.
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
+[issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -5276,6 +5322,7 @@ dependency and varies with the chosen output method.
 [issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
 [issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
 [issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
+[issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

@@ -2634,8 +2634,10 @@ tracked in [#825];
 [#827]; [Built-in action reference](CAVEATS.md#built-in-action-reference),
 tracked in [#828]; [Visual conventions](CAVEATS.md#visual-conventions),
 tracked in [#829]; [Late results](CAVEATS.md#late-results), tracked in
-[#830]; and [Destructive confirmations](CAVEATS.md#destructive-confirmations),
-tracked in [#831].
+[#830]; [Destructive confirmations](CAVEATS.md#destructive-confirmations),
+tracked in [#831]; and
+[Operation source and destination](CAVEATS.md#operation-source-and-destination),
+tracked in [#832].
 
 ## Feature references
 
@@ -3296,3 +3298,4 @@ the end of this file.
 [#829]: https://github.com/mikepadiernos/plasma-opus/issues/829
 [#830]: https://github.com/mikepadiernos/plasma-opus/issues/830
 [#831]: https://github.com/mikepadiernos/plasma-opus/issues/831
+[#832]: https://github.com/mikepadiernos/plasma-opus/issues/832
