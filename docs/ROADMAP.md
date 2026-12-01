@@ -2361,7 +2361,7 @@ subsection details.
 
   See the [interaction plan](refinements/03-interaction.md).
 
-  - [ ] Prevent late listing, preview and search results from updating the wrong
+  - [x] Prevent late listing, preview and search results from updating the wrong
         pane, tab or dialog after navigation, cancellation or closure. Retain
         the user's current selection and focus where possible. [#489]
   - [ ] Review destructive-operation confirmations to identify affected items,
