@@ -727,6 +727,13 @@ ecm_add_test(fiveregionlayouttest.cpp
     GUI
 )
 
+ecm_add_test(uiconventionstest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+target_compile_definitions(uiconventionstest PRIVATE OPUSFM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+
 if(OPUSFM_RUST_PROTOTYPE)
     ecm_add_test(rustsearchquerytest.cpp
         LINK_LIBRARIES opusfm_core opus_searchquery Qt6::Test Qt6::Concurrent
