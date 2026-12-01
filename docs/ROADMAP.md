@@ -2300,7 +2300,7 @@ subsection details.
 
   See the [menus plan](refinements/01-menus.md).
 
-  - [ ] Synchronize menu and toolbar action state with the active pane,
+  - [x] Synchronize menu and toolbar action state with the active pane,
         selection and location as tabs change or listings refresh. Keep
         context-menu actions targeted at the selection for which they were
         opened. [#482]
