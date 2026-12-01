@@ -30,8 +30,9 @@ guided by the [interface design](../philosophy/designs.md).
 > implemented so far, including
 > [destructive confirmations](03-interaction.md#destructive-confirmations),
 > [operation source and destination](03-interaction.md#operation-source-and-destination),
-> [batch outcomes](03-interaction.md#batch-outcomes) and
-> [application states](03-interaction.md#application-states).
+> [batch outcomes](03-interaction.md#batch-outcomes),
+> [application states](03-interaction.md#application-states) and
+> [workflow accessibility](03-interaction.md#workflow-accessibility).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

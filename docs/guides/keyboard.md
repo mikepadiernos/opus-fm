@@ -653,6 +653,10 @@ only while **Preferences › Interface › Folders and Tabs** says so.
   focus into it. Pressed again while the panel has the focus, either goes
   back to the active pane. The Yazi mode preview column has its own action,
   **Focus Preview Column**.
+- Closing a panel that has the keyboard focus, such as the Places, Tags,
+  preview, search or terminal panel, with its action or its close button,
+  moves the focus to the active pane's file view rather than to the next
+  control in the window.
 
 The tab lists each action under its area with its current shortcuts, its
 extra key and the key's status:

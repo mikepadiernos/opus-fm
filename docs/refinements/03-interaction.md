@@ -26,7 +26,9 @@ accessible and responsive across pane and panel workflows.
 > [batch outcomes](#batch-outcomes)
 > ([#488](https://github.com/mikepadiernos/plasma-opus/issues/488)) and
 > [application states](#application-states)
-> ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465)) are
+> ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465)) and
+> [workflow accessibility](#workflow-accessibility)
+> ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -39,6 +41,7 @@ accessible and responsive across pane and panel workflows.
 - [Operation source and destination](#operation-source-and-destination)
 - [Batch outcomes](#batch-outcomes)
 - [Application states](#application-states)
+- [Workflow accessibility](#workflow-accessibility)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -249,6 +252,38 @@ need.
 `ListingStateTest` covers the messages and their order, and `MainWindowTest`
 covers the folder list states and the disabled action reasons. See
 [application states](../CAVEATS.md#application-states) for the limits.
+
+## Workflow accessibility
+
+[#463](https://github.com/mikepadiernos/plasma-opus/issues/463) reviewed
+keyboard focus, screen-reader names and contrast across the pane and panel
+workflows, building on the M31 navigation actions and the
+[M32.01 consistency checks](00-review-and-acceptance.md).
+
+- **Focus after closing a panel:** closing the Places, Tags, Information,
+  preview, editor, search or terminal panel while it has the keyboard focus,
+  with its action or its close button, moves the focus to the active pane's
+  file view. Before, Qt moved it to the next control in the window, such as a
+  location bar button or the Yazi mode status button. The active pane stays
+  the same.
+- **Region shortcuts:** **Focus First Pane**, **Focus Second Pane**, **Focus
+  Preview Panel** and **Focus Embedded Terminal** reach each region, and the
+  last two give the focus back to the active pane when pressed again. They are
+  unchanged and still never take keys from text fields or the terminal.
+- **Screen-reader names:** with every panel shown, in Yazi mode and with the
+  command palette open, every control that takes the keyboard focus has a
+  name. The Places panel, the search results and collection lists, the saved
+  searches list and the saved path filter list had none and now do.
+- **Contrast:** coloured file names, from **File Colour**, file type colour
+  rules or labels, and coloured tab text keep their hue but are darkened or
+  lightened to at least 4.5:1 against the view or tab bar background, as
+  folder name colours already were. The chosen colour is stored unchanged, so
+  it reads well again in another colour scheme.
+
+`WorkflowAccessibilityTest` covers the focus return for each panel and for a
+dock's close button, the region shortcuts, the names in every panel and in
+the keyboard modes, and the name contrast. See
+[workflow accessibility](../CAVEATS.md#workflow-accessibility) for the limits.
 
 ## Proposal
 
