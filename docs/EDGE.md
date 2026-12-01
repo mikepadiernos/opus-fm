@@ -413,10 +413,14 @@ reach.
     panel recovery behaviour in the notes.
     [Adaptive layout tests](../tests/adaptivelayouttest.cpp) cover small
     windows, text 1.5 times larger and right-to-left layouts for the main
-    window and the largest dialogs. Check the minimap's appearance at high DPI
-    and with Plasma's styles, fractional scaling, real translations, and
-    maximizing and restoring through KWin, manually. Keyboard-only navigation
-    is not assessed.
+    window and the largest dialogs.
+    [Five-region layout tests](../tests/fiveregionlayouttest.cpp) and
+    [layout region tests](../tests/layoutregionstest.cpp) cover left-column
+    placements, per-region panel sizes, earlier saved placements and the
+    first-run layout. Check the minimap's appearance at high DPI and with
+    Plasma's styles, fractional scaling, real translations, left-column panels
+    in right-to-left layouts, and maximizing and restoring through KWin,
+    manually. Keyboard-only navigation is not assessed.
   - **Note:** The file-list minimap counts every shown item, including the
     children of expanded folders, so a large listing in a short window merges
     several items into each pixel row rather than skipping any. In Compact
@@ -431,6 +435,11 @@ reach.
     scroll in both directions when the dialog is smaller than them, so each
     dialog's minimum size fits 800 × 600 with the default font. The
     **Preferences** page list keeps the fixed width KDE Frameworks gives it.
+  - **Note:** Panel placements saved before the left column existed keep their
+    regions, and each panel keeps a separate size for the left column, right
+    column and footer. The first-run layout reviewed in
+    [#461](https://github.com/mikepadiernos/plasma-opus/issues/461) is pinned
+    by a test, so changing a default is deliberate.
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
