@@ -10,6 +10,7 @@
 #include "customcommanddialog.h"
 #include "customcommands.h"
 #include "diskimagebackend.h"
+#include "dockextentkeeper.h"
 #include "duplicatefinderdialog.h"
 #include "editorpanel.h"
 #include "effectiveappearance.h"
@@ -2097,7 +2098,14 @@ private Q_SLOTS:
         QCOMPARE(splitter->widget(1), second);
         auto *swap = window.actionCollection()->action(QStringLiteral("swap_pane_sides"));
         QVERIFY(swap && swap->isEnabled());
+        QList<int> uneven = splitter->sizes();
+        uneven[0] = (uneven.at(0) + uneven.at(1)) * 2 / 3;
+        uneven[1] = splitter->sizes().at(0) + splitter->sizes().at(1) - uneven.at(0);
+        splitter->setSizes(uneven);
+        const QList<int> dividers = splitter->sizes();
         swap->trigger();
+        // The panes change places, but the dividers stay where the user put them.
+        QCOMPARE(splitter->sizes(), dividers);
         QCOMPARE(splitter->widget(0), second);
         QCOMPARE(splitter->widget(1), first);
         QCOMPARE(window.activePane(), first);
@@ -4372,6 +4380,114 @@ private Q_SLOTS:
         QVERIFY(restoredToolbar);
         QVERIFY(!restoredPane->findChild<QAction *>(QStringLiteral("paneHiddenFiles"))->isVisible());
         QCOMPARE(restoredToolbar->actions().first()->objectName(), QStringLiteral("paneViewModeButton"));
+    }
+
+    void dockedPanelsRecoverTheirSizeWhenTheWindowGrows()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto state = KSharedConfig::openStateConfig();
+        KConfigGroup sizes = state->group(QStringLiteral("SplitterSizes"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("state")));
+        KConfigGroup savedSizes = backup->group(QStringLiteral("SplitterSizes"));
+        sizes.copyTo(&savedSizes);
+        const auto cleanup = qScopeGuard([&] {
+            sizes.deleteGroup();
+            savedSizes.copyTo(&sizes);
+            state->sync();
+        });
+        // The window saves its dock layout when it closes; keep the enlarged panel from later tests.
+        QList<std::pair<KConfigGroup, KConfigGroup>> windowStates;
+        for (const auto &config : {KSharedConfig::openConfig(), state}) {
+            KConfigGroup group = config->group(QStringLiteral("MainWindow"));
+            KConfigGroup saved = backup->group(QStringLiteral("MainWindow%1").arg(windowStates.size()));
+            group.copyTo(&saved);
+            windowStates.append({group, saved});
+        }
+        const auto restoreWindowState = qScopeGuard([&windowStates] {
+            for (auto &[group, saved] : windowStates) {
+                group.deleteGroup();
+                saved.copyTo(&group);
+                group.config()->sync();
+            }
+        });
+
+        MainWindow window;
+        window.resize(2400, 1000);
+        window.openUrls({m_a, m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *places = window.findChild<QDockWidget *>(QStringLiteral("placesDock"));
+        auto *keeper = window.findChild<DockExtentKeeper *>();
+        QVERIFY(places && keeper);
+        places->show();
+        QTRY_VERIFY(places->isVisible() && !places->isFloating());
+        window.resizeDocks({places}, {1500}, Qt::Horizontal);
+        QTRY_VERIFY(qAbs(places->width() - 1500) < 20);
+        const int chosen = places->width();
+
+        // Restoring a maximized window squeezes the panel, and maximizing it again returns the size.
+        window.resize(1000, 1000);
+        QTRY_COMPARE(window.width(), 1000);
+        QTRY_VERIFY(places->width() < chosen);
+        QVERIFY(keeper->remembers(places));
+        window.resize(2400, 1000);
+        QTRY_COMPARE(window.width(), 2400);
+        QTRY_VERIFY(qAbs(places->width() - chosen) < 20);
+        QTRY_VERIFY(!keeper->remembers(places));
+
+        // A size the user chooses while the panel is squeezed replaces the remembered one.
+        window.resize(1000, 1000);
+        QTRY_VERIFY(keeper->remembers(places));
+        window.resizeDocks({places}, {200}, Qt::Horizontal);
+        QTRY_VERIFY(!keeper->remembers(places));
+        const int squeezedChoice = places->width();
+        window.resize(2400, 1000);
+        QTRY_COMPARE(window.width(), 2400);
+        QCoreApplication::processEvents();
+        QVERIFY(places->width() < squeezedChoice + 20);
+
+        // Resetting the sizes includes the docked navigation panels.
+        window.resizeDocks({places}, {1500}, Qt::Horizontal);
+        QTRY_VERIFY(places->width() > 1000);
+        window.actionCollection()->action(QStringLiteral("reset_splitter_sizes"))->trigger();
+        QTRY_VERIFY(qAbs(places->width() - 480) < 40);
+    }
+
+    void doubleClickingADividerRebalancesItsNeighbours()
+    {
+        MainWindow window;
+        window.resize(1600, 1000);
+        window.openUrls({m_a, m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(true);
+        auto *panes = window.findChild<QSplitter *>(QStringLiteral("paneSplitter"));
+        auto *workspace = window.findChild<QSplitter *>(QStringLiteral("workspaceSplitter"));
+        QVERIFY(panes && workspace);
+        QTRY_VERIFY(panes->widget(1)->isVisible());
+
+        QList<int> sizes = panes->sizes();
+        const int total = sizes.at(0) + sizes.at(1);
+        sizes[0] = total * 3 / 4;
+        sizes[1] = total - sizes.at(0);
+        panes->setSizes(sizes);
+        QCOMPARE(panes->sizes().at(0), total * 3 / 4);
+        QSignalSpy moved(panes, &QSplitter::splitterMoved);
+        QVERIFY(!panes->handle(1)->toolTip().isEmpty());
+        QTest::mouseDClick(panes->handle(1), Qt::LeftButton);
+        QVERIFY(qAbs(panes->sizes().at(0) - panes->sizes().at(1)) <= 1);
+        QCOMPARE(panes->sizes().at(0) + panes->sizes().at(1), total);
+        QCOMPARE(moved.count(), 1);
+
+        // The terminal returns to a quarter of the space it shares with the panes.
+        workspace->widget(1)->show();
+        QTRY_VERIFY(workspace->widget(1)->isVisible());
+        const int height = workspace->sizes().at(0) + workspace->sizes().at(1);
+        workspace->setSizes({height / 2, height - height / 2, workspace->sizes().at(2)});
+        QTest::mouseDClick(workspace->handle(1), Qt::LeftButton);
+        QVERIFY(qAbs(workspace->sizes().at(0) - height * 3 / 4) <= 1);
+        workspace->widget(1)->hide();
     }
 
     void splitterSizesAreSavedPerLayout()
