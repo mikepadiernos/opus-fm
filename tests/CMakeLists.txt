@@ -719,6 +719,12 @@ ecm_add_test(adaptivelayouttest.cpp
     GUI
 )
 
+ecm_add_test(fiveregionlayouttest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 if(OPUSFM_RUST_PROTOTYPE)
     ecm_add_test(rustsearchquerytest.cpp
         LINK_LIBRARIES opusfm_core opus_searchquery Qt6::Test Qt6::Concurrent
