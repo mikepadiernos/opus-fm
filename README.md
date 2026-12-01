@@ -368,6 +368,9 @@ destination folders in their tooltips and in the status bar; see
 Stopping a batch, such as a synchronization, transfer, rename or encryption,
 keeps the work already done and says which items were not attempted; see
 [batch outcomes](docs/CAVEATS.md#batch-outcomes).
+A folder list that shows no items says why, such as loading, an error, an
+empty folder or a filter, and disabled file actions say what they need; see
+[application states](docs/CAVEATS.md#application-states).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

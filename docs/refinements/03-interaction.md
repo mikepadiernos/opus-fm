@@ -24,7 +24,9 @@ accessible and responsive across pane and panel workflows.
 > [operation source and destination](#operation-source-and-destination)
 > ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542)) and
 > [batch outcomes](#batch-outcomes)
-> ([#488](https://github.com/mikepadiernos/plasma-opus/issues/488)) are
+> ([#488](https://github.com/mikepadiernos/plasma-opus/issues/488)) and
+> [application states](#application-states)
+> ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -36,6 +38,7 @@ accessible and responsive across pane and panel workflows.
 - [Destructive confirmations](#destructive-confirmations)
 - [Operation source and destination](#operation-source-and-destination)
 - [Batch outcomes](#batch-outcomes)
+- [Application states](#application-states)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -212,6 +215,40 @@ and says which items were not attempted.
 `BatchRenameTest`, `FileEncryptionTest`, `TransferQueueDialogTest`,
 `CustomCommandDialogTest`, `ArchiveWriterTest` and `MainWindowTest` cover these
 messages. See [batch outcomes](../CAVEATS.md#batch-outcomes) for the limits.
+
+## Application states
+
+[#465](https://github.com/mikepadiernos/plasma-opus/issues/465) made a folder
+list that shows no items say why, and made disabled file actions say what they
+need.
+
+- **Folder list states:** instead of a blank list, the pane says that the
+  folder is loading, can't be opened, is locked, is empty, or hides everything
+  it contains. A folder that can't be opened keeps KIO's error and suggests
+  **Reload**, so the failure stays visible after the status bar message
+  disappears. An empty folder notes when hidden files aren't shown.
+- **Filtered and hidden items:** when the filter bar hides every item, the
+  message names the filter and suggests clearing it. When Ignored names, the
+  **Hide in parent folder** option or a locked password-protected folder hides
+  everything, the message counts the hidden items and names those causes. A
+  flat list says that the folder and its subfolders have no files.
+- **Quick listings:** the loading message appears only after 300 ms, so quick
+  listings don't flash it.
+- **Pointer and screen readers:** the message doesn't take clicks, drops or
+  context menus from the list below it, and it is added to the folder list's
+  accessible description.
+- **Disabled actions:** file actions that need a selection, such as
+  **Rename**, **Delete Permanently**, **Compress**, checksums, encryption and
+  archive tools, say in their tooltip and status bar tip what to select, for
+  example _Select one or more items first_ or _Select a single file first_.
+  Actions that need a local folder, such as **Open Terminal Here** and **Find
+  Duplicate Files**, say so. The default tips return once the action is available.
+- **Unchanged:** KIO still reports copying, moving and deleting through Plasma's
+  notifications; Plasma Opus doesn't add a second progress display.
+
+`ListingStateTest` covers the messages and their order, and `MainWindowTest`
+covers the folder list states and the disabled action reasons. See
+[application states](../CAVEATS.md#application-states) for the limits.
 
 ## Proposal
 
