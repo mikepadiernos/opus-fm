@@ -2328,7 +2328,7 @@ subsection details.
         maximizing, hiding panels or swapping panes. Preserve each applicable
         saved layout and make it easy to recover a pane or panel that has become
         too small to use. [#484]
-  - [ ] Adapt panes, panels, dialogs and menus to small windows, high DPI, long
+  - [x] Adapt panes, panels, dialogs and menus to small windows, high DPI, long
         translations and right-to-left layouts. Keep both panes and essential
         controls accessible without discarding user-selected layouts. [#464]
   - [ ] Implement the five-region [interface design](philosophy/designs.md),
@@ -2624,6 +2624,11 @@ subsection details.
         experienced workflows, including keyboard and assistive-technology use.
         Track confusing steps and regressions with reproducible examples and
         resolve or triage them. [#491]
+
+**Caveats:** [Small windows and large text](CAVEATS.md#small-windows-and-large-text),
+tracked in [#824]; and
+[Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
+tracked in [#825].
 
 ## Feature references
 
@@ -3276,3 +3281,5 @@ the end of this file.
 [#810]: https://github.com/mikepadiernos/plasma-opus/issues/810
 [#811]: https://github.com/mikepadiernos/plasma-opus/issues/811
 [#812]: https://github.com/mikepadiernos/plasma-opus/issues/812
+[#824]: https://github.com/mikepadiernos/plasma-opus/issues/824
+[#825]: https://github.com/mikepadiernos/plasma-opus/issues/825
