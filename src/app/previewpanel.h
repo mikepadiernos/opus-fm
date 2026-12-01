@@ -40,7 +40,9 @@ public:
     enum class Placement {
         Pane,
         Below,
-        Right
+        Right,
+        // Appended so saved placements keep their values.
+        Left
     };
     explicit PreviewPanel(QWidget *parent = nullptr);
     ~PreviewPanel() override;

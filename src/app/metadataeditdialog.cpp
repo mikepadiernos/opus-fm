@@ -75,6 +75,7 @@ MetadataEditDialog::MetadataEditDialog(const QString &path, QWidget *parent)
     };
     addPlacement(QStringLiteral("metadataPlaceWindow"), i18nc("@action", "Separate Window"), Placement::Window);
     addPlacement(QStringLiteral("metadataPlaceBelow"), i18nc("@action", "Below Panes"), Placement::Below);
+    addPlacement(QStringLiteral("metadataPlaceLeft"), i18nc("@action", "Left of Panes"), Placement::Left);
     addPlacement(QStringLiteral("metadataPlaceRight"), i18nc("@action", "Right of Panes"), Placement::Right);
     placement->setMenu(menu);
     layout->addWidget(placement, 0, Qt::AlignRight);

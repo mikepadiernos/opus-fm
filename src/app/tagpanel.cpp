@@ -86,11 +86,14 @@ TagPanel::TagPanel(QWidget *parent)
     m_options->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(m_options);
     auto *placements = new QActionGroup(menu);
-    m_placeRight = menu->addAction(i18nc("@action", "Right of Panes"));
-    m_placeRight->setObjectName(QStringLiteral("tagPanelPlaceRight"));
+    // In the same order as the other panels' placement menus.
     m_placeBelow = menu->addAction(i18nc("@action", "Below Panes"));
     m_placeBelow->setObjectName(QStringLiteral("tagPanelPlaceBelow"));
-    for (QAction *action : {m_placeRight, m_placeBelow}) {
+    m_placeLeft = menu->addAction(i18nc("@action", "Left of Panes"));
+    m_placeLeft->setObjectName(QStringLiteral("tagPanelPlaceLeft"));
+    m_placeRight = menu->addAction(i18nc("@action", "Right of Panes"));
+    m_placeRight->setObjectName(QStringLiteral("tagPanelPlaceRight"));
+    for (QAction *action : {m_placeBelow, m_placeLeft, m_placeRight}) {
         action->setCheckable(true);
         placements->addAction(action);
     }
@@ -103,6 +106,9 @@ TagPanel::TagPanel(QWidget *parent)
     });
     connect(m_placeBelow, &QAction::triggered, this, [this] {
         Q_EMIT placementRequested(Placement::Below);
+    });
+    connect(m_placeLeft, &QAction::triggered, this, [this] {
+        Q_EMIT placementRequested(Placement::Left);
     });
     connect(hide, &QAction::triggered, this, &TagPanel::closeRequested);
     m_options->setMenu(menu);
@@ -362,7 +368,7 @@ void TagPanel::reload()
 
 void TagPanel::setPlacement(Placement placement)
 {
-    (placement == Placement::Below ? m_placeBelow : m_placeRight)->setChecked(true);
+    (placement == Placement::Below ? m_placeBelow : placement == Placement::Left ? m_placeLeft : m_placeRight)->setChecked(true);
 }
 
 void TagPanel::setTitleVisible(bool visible)

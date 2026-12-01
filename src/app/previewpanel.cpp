@@ -368,6 +368,7 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     };
     addPlacement(QStringLiteral("previewPlacePane"), i18nc("@action", "Pane"), Placement::Pane);
     addPlacement(QStringLiteral("previewPlaceBelow"), i18nc("@action", "Below Panes"), Placement::Below);
+    addPlacement(QStringLiteral("previewPlaceLeft"), i18nc("@action", "Left of Panes"), Placement::Left);
     addPlacement(QStringLiteral("previewPlaceRight"), i18nc("@action", "Right of Panes"), Placement::Right);
     m_placement->setMenu(placementMenu);
     m_previous->setObjectName(QStringLiteral("previewPrevious"));

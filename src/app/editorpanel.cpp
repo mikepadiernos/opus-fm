@@ -139,6 +139,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     };
     addPlacement(i18nc("@action", "Side Panel"), QStringLiteral("editorPlacePanel"), Placement::Panel);
     addPlacement(i18nc("@action", "Below Panes"), QStringLiteral("editorPlaceBelow"), Placement::Below);
+    addPlacement(i18nc("@action", "Left of Panes"), QStringLiteral("editorPlaceLeft"), Placement::Left);
     addPlacement(i18nc("@action", "Right of Panes"), QStringLiteral("editorPlaceRight"), Placement::Right);
     addPlacement(i18nc("@action", "Maximized"), QStringLiteral("editorPlaceMaximized"), Placement::Maximized);
     addPlacement(i18nc("@action", "Separate Window"), QStringLiteral("editorPlaceWindow"), Placement::Window);
