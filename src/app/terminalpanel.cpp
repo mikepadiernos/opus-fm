@@ -6,6 +6,7 @@
 #include "atuin.h"
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KLocalizedString>
 #include <KParts/PartLoader>
@@ -47,22 +48,18 @@ TerminalPanel::TerminalPanel(QWidget *parent)
     auto *header = new QWidget(this);
     header->setObjectName(QStringLiteral("terminalPanelHeader"));
     auto *headerLayout = new QHBoxLayout(header);
-    headerLayout->setContentsMargins(8, 0, 8, 0);
+    headerLayout->setContentsMargins(UiConventions::headerMargins());
     m_title->setObjectName(QStringLiteral("terminalPanelTitle"));
+    UiConventions::makeHeading(m_title);
     headerLayout->addWidget(m_title, 1);
     auto *menuButton = new QToolButton(header);
     menuButton->setObjectName(QStringLiteral("terminalPanelMenuButton"));
-    menuButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("application-menu")));
-    menuButton->setToolTip(i18nc("@info:tooltip", "Terminal panel options"));
-    menuButton->setAccessibleName(i18nc("@action", "Terminal panel options"));
-    menuButton->setPopupMode(QToolButton::InstantPopup);
+    UiConventions::setupPanelOptionsButton(menuButton, i18nc("@info:tooltip", "Terminal panel options"));
     menuButton->setMenu(m_panelMenu);
     headerLayout->addWidget(menuButton);
     auto *close = new QToolButton(header);
     close->setObjectName(QStringLiteral("terminalPanelClose"));
-    close->setIcon(SymbolicIcon::fromTheme(QStringLiteral("window-close")));
-    close->setToolTip(i18nc("@info:tooltip", "Hide terminal panel"));
-    close->setAccessibleName(i18nc("@action", "Hide terminal panel"));
+    UiConventions::setupPanelCloseButton(close, i18nc("@info:tooltip", "Hide terminal panel"));
     connect(close, &QToolButton::clicked, this, &TerminalPanel::closeRequested);
     headerLayout->addWidget(close);
     m_layout->addWidget(header);
@@ -71,13 +68,11 @@ TerminalPanel::TerminalPanel(QWidget *parent)
     m_status->setWordWrap(true);
     m_status->setTextFormat(Qt::PlainText);
     auto *statusLayout = new QHBoxLayout(m_statusRow);
-    statusLayout->setContentsMargins(8, 0, 8, 0);
+    statusLayout->setContentsMargins(UiConventions::headerMargins());
     statusLayout->addWidget(m_status, 1);
     auto *dismiss = new QToolButton(m_statusRow);
     dismiss->setObjectName(QStringLiteral("terminalPanelDismissStatus"));
-    dismiss->setIcon(SymbolicIcon::fromTheme(QStringLiteral("window-close")));
-    dismiss->setToolTip(i18nc("@info:tooltip", "Dismiss terminal message"));
-    dismiss->setAccessibleName(i18nc("@action", "Dismiss terminal message"));
+    UiConventions::setupPanelCloseButton(dismiss, i18nc("@info:tooltip", "Dismiss terminal message"));
     connect(dismiss, &QToolButton::clicked, this, &TerminalPanel::dismissStatus);
     statusLayout->addWidget(dismiss);
     m_statusRow->hide();

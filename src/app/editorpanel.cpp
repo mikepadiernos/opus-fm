@@ -5,6 +5,7 @@
 #include "markdownexport.h"
 #include "safetextdocument.h"
 #include "settings.h"
+#include "uiconventions.h"
 #include "vaultsettings.h"
 #include "wikilinks.h"
 
@@ -83,6 +84,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     m_document->setModifiedOnDiskWarning(true);
     m_title->setObjectName(QStringLiteral("editorTitle"));
     m_title->setTextFormat(Qt::PlainText);
+    UiConventions::makeHeading(m_title);
     auto *open = new QPushButton(i18nc("@action", "Open…"), this);
     open->setObjectName(QStringLiteral("editorOpen"));
     m_openButton = open;
@@ -160,7 +162,10 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     m_header->addWidget(placement);
     m_header->addWidget(hide);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(qMax(8, layout->contentsMargins().left()), -1, qMax(8, layout->contentsMargins().right()), -1);
+    layout->setContentsMargins(qMax(UiConventions::LargeSpacing, layout->contentsMargins().left()),
+                               -1,
+                               qMax(UiConventions::LargeSpacing, layout->contentsMargins().right()),
+                               -1);
     layout->addLayout(m_header);
     m_recovery = new QWidget(this);
     m_recovery->setObjectName(QStringLiteral("editorDraftRecovery"));

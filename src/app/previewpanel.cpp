@@ -17,6 +17,7 @@
 #include "mediaview.h"
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KFileMetaData/PropertyInfo>
 #include <KIO/Global>
@@ -313,6 +314,7 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     setMinimumWidth(240);
     m_title->setTextFormat(Qt::PlainText);
     m_title->setObjectName(QStringLiteral("previewTitle"));
+    UiConventions::makeHeading(m_title);
     m_title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_message->setTextFormat(Qt::PlainText);
     m_message->setObjectName(QStringLiteral("previewMessage"));
@@ -340,19 +342,14 @@ PreviewPanel::PreviewPanel(QWidget *parent)
 
     m_close = new QToolButton(this);
     m_close->setObjectName(QStringLiteral("previewClose"));
-    m_close->setIcon(SymbolicIcon::fromTheme(QStringLiteral("window-close")));
-    m_close->setToolTip(i18nc("@info:tooltip", "Close preview"));
-    m_close->setAccessibleName(i18nc("@action", "Close preview"));
+    UiConventions::setupPanelCloseButton(m_close, i18nc("@info:tooltip", "Hide preview panel"));
     connect(m_close, &QToolButton::clicked, this, &PreviewPanel::closeRequested);
     m_header = new QHBoxLayout;
     m_header->setObjectName(QStringLiteral("previewHeaderLayout"));
     m_header->addWidget(m_title, 1);
     m_placement = new QToolButton(this);
     m_placement->setObjectName(QStringLiteral("previewPlacement"));
-    m_placement->setIcon(SymbolicIcon::fromTheme(QStringLiteral("configure")));
-    m_placement->setToolTip(i18nc("@info:tooltip", "Preview panel placement"));
-    m_placement->setAccessibleName(i18nc("@action", "Preview panel placement"));
-    m_placement->setPopupMode(QToolButton::InstantPopup);
+    UiConventions::setupPanelOptionsButton(m_placement, i18nc("@info:tooltip", "Preview panel placement"));
     auto *placementMenu = new QMenu(m_placement);
     m_placementActions = new QActionGroup(placementMenu);
     m_placementActions->setExclusive(true);
@@ -477,7 +474,10 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     m_content->addWidget(m_text);
     m_content->addWidget(m_renderedText);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(qMax(8, layout->contentsMargins().left()), -1, qMax(8, layout->contentsMargins().right()), -1);
+    layout->setContentsMargins(qMax(UiConventions::LargeSpacing, layout->contentsMargins().left()),
+                               -1,
+                               qMax(UiConventions::LargeSpacing, layout->contentsMargins().right()),
+                               -1);
     layout->addLayout(m_header);
     layout->addWidget(m_editNotice);
     layout->addWidget(m_content, 1);
