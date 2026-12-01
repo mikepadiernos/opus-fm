@@ -15,6 +15,9 @@
 #include <QUrl>
 #include <QWidget>
 
+#include <functional>
+
+class CustomToolbarItem;
 class FilterBar;
 class FolderView;
 class KFilePlacesModel;
@@ -86,6 +89,17 @@ public:
     void setShortcutHints(const QHash<QString, QKeySequence> &shortcuts);
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
     void removeToolbarAction(QAction *action);
+    /**
+     * Creates a custom item, such as a saved command, for this pane's toolbar
+     * without placing it; insertToolbarAction() places it. The item runs the
+     * window action that the resolver returns for @p name, or stays
+     * unavailable until resolveCustomToolbarItems() finds one.
+     */
+    CustomToolbarItem *addCustomToolbarItem(const QString &name);
+    /// Sets how custom items find their window actions, and resolves them.
+    void setCustomItemResolver(const std::function<QAction *(const QString &)> &resolver);
+    /// Reconnects custom items to their window actions after saved commands change.
+    void resolveCustomToolbarItems();
     void resetToolbarConfiguration();
     QStringList toolbarActions() const;
     QStringList visibleToolbarActions() const;
@@ -400,12 +414,14 @@ private:
     void restoreToolbarConfiguration();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
+    void discardCustomToolbarItem(CustomToolbarItem *item);
     void updateTabText(int index);
     void updateNavigationButtons();
     void showTabContextMenu(int index, const QPoint &globalPos);
     static QString tabTitle(const QUrl &url);
 
     TabModel *m_tabs = nullptr;
+    std::function<QAction *(const QString &)> m_customItemResolver;
     QTabBar *m_tabBar = nullptr;
     QWidget *m_tabStrip = nullptr;
     QAction *m_back = nullptr;

@@ -2,8 +2,11 @@
 
 #pragma once
 
+#include <KConfigGroup>
+
 #include <QList>
 #include <QObject>
+#include <QPair>
 #include <QPoint>
 #include <QPointer>
 #include <QStringList>
@@ -38,6 +41,13 @@ public:
     void toolbarRebuilt(KToolBar *toolbar);
     QStringList toolbarConfiguration() const;
     void setToolbarConfiguration(const QStringList &actions);
+    /**
+     * Keeps a saved command's place on the main toolbar before its action is
+     * deleted, with an unavailable item that is saved under the same name.
+     */
+    void keepCustomItem(QAction *action);
+    /// Connects unavailable custom items on every toolbar to saved commands that exist again.
+    void refreshCustomItems();
 
 Q_SIGNALS:
     void editingChanged(bool editing);
@@ -59,6 +69,11 @@ private:
     QList<QToolBar *> toolbars() const;
     QAction *actionForButton(QObject *button) const;
     QAction *actionForPersistenceName(const QString &name) const;
+    QAction *toolbarItem(const QString &name) const;
+    QAction *mainToolbarCustomItem(const QString &name);
+    QPair<KConfigGroup, KConfigGroup> entryGroups(QAction *action, QToolBar *toolbar) const;
+    QToolBar *toolbarFor(QAction *action) const;
+    Pane *paneFor(QToolBar *toolbar) const;
     QString persistenceName(QAction *action) const;
     QString kindForAction(QAction *action) const;
     void startActionDrag(QAction *action, QToolBar *toolbar);

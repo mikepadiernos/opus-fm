@@ -5,6 +5,7 @@
 #include "adminmode.h"
 #include "appearancestyle.h"
 #include "colorschemes.h"
+#include "customtoolbaritem.h"
 
 #include "filetypeplaces.h"
 #include "filterbar.h"
@@ -18,6 +19,7 @@
 #include "symlinks.h"
 #include "tabcolors.h"
 #include "tabmodel.h"
+#include "toolbaritems.h"
 #include "toolbaroverflow.h"
 #include "vimnavigation.h"
 #include "windoweffects.h"
@@ -817,6 +819,12 @@ void Pane::removeToolbarAction(QAction *action)
     if (!action || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
         return;
     }
+    if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+        // A removed custom item is gone rather than hidden, so it isn't listed as a hidden built-in entry.
+        discardCustomToolbarItem(item);
+        saveCurrentToolbarConfiguration();
+        return;
+    }
     m_toolBar->removeAction(action);
     KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("PaneToolbars")).group(m_toolbarConfigId);
     QStringList hidden = group.readEntry(QStringLiteral("Hidden"), QStringList());
@@ -825,6 +833,38 @@ void Pane::removeToolbarAction(QAction *action)
     }
     group.writeEntry(QStringLiteral("Hidden"), hidden);
     saveCurrentToolbarConfiguration();
+}
+
+CustomToolbarItem *Pane::addCustomToolbarItem(const QString &name)
+{
+    const KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
+    auto *item = new CustomToolbarItem(name, ToolbarItems::rememberedLabel(customization, name), this);
+    item->setProperty("toolbarTransferId", QStringLiteral("pane:%1:%2").arg(m_toolbarConfigId, name));
+    item->setSource(m_customItemResolver ? m_customItemResolver(name) : nullptr);
+    return item;
+}
+
+void Pane::setCustomItemResolver(const std::function<QAction *(const QString &)> &resolver)
+{
+    m_customItemResolver = resolver;
+    resolveCustomToolbarItems();
+}
+
+void Pane::resolveCustomToolbarItems()
+{
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            item->setSource(m_customItemResolver ? m_customItemResolver(item->objectName()) : nullptr);
+        }
+    }
+}
+
+void Pane::discardCustomToolbarItem(CustomToolbarItem *item)
+{
+    m_toolBar->removeAction(item);
+    // toolbarAction() also finds actions off the toolbar by name, so the discarded item must not answer to it.
+    item->setObjectName(QString());
+    item->deleteLater();
 }
 
 QUrl Pane::url() const
@@ -1137,6 +1177,11 @@ void Pane::setFollowSymlinks(bool follow)
 void Pane::resetToolbarConfiguration()
 {
     KSharedConfig::openConfig()->group(QStringLiteral("PaneToolbars")).group(m_toolbarConfigId).deleteGroup();
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            discardCustomToolbarItem(item);
+        }
+    }
     m_toolBar->clear();
     for (const auto &[action, visible] : std::as_const(m_defaultToolbarActions)) {
         action->setVisible(visible);
@@ -2102,8 +2147,20 @@ void Pane::restoreToolbarConfiguration()
     const QStringList visible = group.readEntry(QStringLiteral("Visible"), QStringList());
     const QStringList hidden = group.readEntry(QStringLiteral("Hidden"), QStringList());
     const bool hasVisibility = group.hasKey(QStringLiteral("Visible"));
-    QHash<QString, QAction *> actions;
     QAction *configure = m_toolBar->actions().constLast();
+    // Custom items follow the saved order: unlisted ones go, and listed ones are
+    // kept even while their command is missing, so the toolbar doesn't lose them.
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action); item && !order.contains(item->objectName())) {
+            discardCustomToolbarItem(item);
+        }
+    }
+    for (const QString &name : order) {
+        if (ToolbarItems::isCustomItem(name) && !toolbarAction(name)) {
+            m_toolBar->insertAction(configure, addCustomToolbarItem(name));
+        }
+    }
+    QHash<QString, QAction *> actions;
     for (QAction *action : m_toolBar->actions()) {
         if (action->objectName() != QLatin1String("paneCustomizeToolbar")) {
             const QString name = action->objectName();
@@ -2184,10 +2241,14 @@ void Pane::saveCurrentToolbarConfiguration()
 {
     QStringList order;
     QStringList visible;
+    KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
     for (QAction *action : m_toolBar->actions()) {
         const QString name = action->objectName();
         if (name.isEmpty() || name == QLatin1String("paneCustomizeToolbar")) {
             continue;
+        }
+        if (const auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            ToolbarItems::rememberLabel(customization, name, item->label());
         }
         order.append(name);
         if (action->isVisible()) {

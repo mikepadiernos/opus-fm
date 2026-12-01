@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "toolbarcustomizer.h"
+#include "customtoolbaritem.h"
 #include "pane.h"
 #include "settings.h"
+#include "toolbaritems.h"
 
 #include <KActionCollection>
 #include <KConfigGroup>
@@ -10,6 +12,7 @@
 #include <KSharedConfig>
 #include <KToolBar>
 
+#include <QActionEvent>
 #include <QActionGroup>
 #include <QApplication>
 #include <QContextMenuEvent>
@@ -32,6 +35,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QScopedValueRollback>
 #include <QTimer>
 #include <QToolButton>
 #include <QUuid>
@@ -110,6 +114,9 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
                 action->setProperty("toolbarTransferId", QStringLiteral("pane:%1:%2").arg(pane->toolbarConfigId(), action->objectName()));
             }
         }
+        pane->setCustomItemResolver([collection = QPointer<KActionCollection>(m_actions)](const QString &name) -> QAction * {
+            return collection ? collection->action(name) : nullptr;
+        });
     }
     for (QToolBar *candidate : toolbars()) {
         candidate->setAcceptDrops(false);
@@ -229,7 +236,8 @@ bool ToolbarCustomizer::prepareKdeToolbarEditor(QDomDocument &document)
                     icon = button->icon();
                 }
                 auto *alias = new QAction(icon, action->text(), this);
-                alias->setIconText(settings.readEntry("ButtonText", action->iconText()));
+                const QString label = ToolbarItems::appearance(settings, settings).label;
+                alias->setIconText(label.isEmpty() ? action->iconText() : label);
                 name = QStringLiteral("opus_toolbar_editor_") + QString::fromLatin1(name.toUtf8().toHex());
                 if (m_actions->action(name)) {
                     delete alias;
@@ -455,6 +463,15 @@ bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
                 showToolbarMenu(targetToolbar, static_cast<QContextMenuEvent *>(event)->globalPos());
                 return true;
             }
+        }
+        if (targetToolbar != m_toolbar && event->type() == QEvent::ActionAdded) {
+            // Pane toolbars gain custom items when a saved layout is applied, outside this customizer.
+            const QPointer<QAction> added = static_cast<QActionEvent *>(event)->action();
+            QTimer::singleShot(0, this, [this, added] {
+                if (added) {
+                    installButtonFilter(added);
+                }
+            });
         }
         if (targetToolbar == m_toolbar && !m_restoring && !m_saveScheduled
             && (event->type() == QEvent::ActionAdded || event->type() == QEvent::ActionRemoved)) {
@@ -717,6 +734,71 @@ QAction *ToolbarCustomizer::actionForPersistenceName(const QString &name) const
     return m_actions->action(name);
 }
 
+QAction *ToolbarCustomizer::toolbarItem(const QString &name) const
+{
+    if (QAction *action = actionForPersistenceName(name)) {
+        return action;
+    }
+    // An unavailable custom item has no window action, only its place on the main toolbar.
+    for (QAction *action : m_toolbar->actions()) {
+        if (qobject_cast<CustomToolbarItem *>(action) && action->objectName() == name) {
+            return action;
+        }
+    }
+    return nullptr;
+}
+
+QAction *ToolbarCustomizer::mainToolbarCustomItem(const QString &name)
+{
+    if (QAction *action = toolbarItem(name)) {
+        return action;
+    }
+    const KConfigGroup customization = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup));
+    auto *item = new CustomToolbarItem(name, ToolbarItems::rememberedLabel(customization, name), this);
+    item->setProperty("toolbarCustomizerOwned", true);
+    return item;
+}
+
+void ToolbarCustomizer::keepCustomItem(QAction *action)
+{
+    if (!action || !m_toolbar || !m_toolbar->actions().contains(action) || !ToolbarItems::isCustomItem(action->objectName())) {
+        return;
+    }
+    KConfigGroup customization = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup));
+    ToolbarItems::rememberLabel(customization, action->objectName(), action->iconText());
+    auto *item = new CustomToolbarItem(action->objectName(), action->iconText(), this);
+    item->setProperty("toolbarCustomizerOwned", true);
+    // The swap keeps the saved name in place, so the toolbar isn't saved again.
+    const QScopedValueRollback<bool> restoring(m_restoring, true);
+    m_toolbar->insertAction(action, item);
+    m_toolbar->removeAction(action);
+    installButtonFilter(item);
+}
+
+void ToolbarCustomizer::refreshCustomItems()
+{
+    if (m_toolbar) {
+        const QScopedValueRollback<bool> restoring(m_restoring, true);
+        for (QAction *action : m_toolbar->actions()) {
+            if (!qobject_cast<CustomToolbarItem *>(action)) {
+                continue;
+            }
+            if (QAction *source = m_actions->action(action->objectName())) {
+                if (!m_toolbar->actions().contains(source)) {
+                    m_toolbar->insertAction(action, source);
+                }
+                m_toolbar->removeAction(action);
+                action->deleteLater();
+            }
+        }
+    }
+    for (Pane *pane : std::as_const(m_panes)) {
+        pane->resolveCustomToolbarItems();
+    }
+    installButtonFilter(nullptr);
+    populateActions();
+}
+
 QString ToolbarCustomizer::persistenceName(QAction *action) const
 {
     const QString transferId = action->property("toolbarTransferId").toString();
@@ -794,11 +876,31 @@ void ToolbarCustomizer::showActionMenu(QAction *action, const QPoint &globalPosi
     if (action->isSeparator() || kindForAction(action) == QLatin1String("spacer")) {
         return;
     }
+    QToolBar *toolbar = toolbarFor(action);
+    if (!toolbar) {
+        return;
+    }
+    // Each toolbar keeps its own choices; a pane toolbar falls back to the shared ones.
+    const QPointer<QAction> guarded(action);
+    const auto appearance = [this, guarded, toolbar] {
+        const auto [own, shared] = entryGroups(guarded, toolbar);
+        return ToolbarItems::appearance(own, shared);
+    };
+    const auto ownEntry = [this, guarded, toolbar] {
+        return entryGroups(guarded, toolbar).first;
+    };
     QMenu menu(m_window);
+    menu.setObjectName(QStringLiteral("toolbarActionMenu"));
     QAction *remove = menu.addAction(i18nc("@action:inmenu", "Remove from Toolbar"));
+    remove->setObjectName(QStringLiteral("toolbarRemoveItem"));
     menu.addSeparator();
     QAction *chooseIcon = menu.addAction(i18nc("@action:inmenu", "Choose Icon…"));
     QAction *resetIcon = menu.addAction(i18nc("@action:inmenu", "Use Default Icon"));
+    QAction *changeLabel = menu.addAction(i18nc("@action:inmenu", "Change Label…"));
+    changeLabel->setObjectName(QStringLiteral("toolbarChangeLabel"));
+    QAction *resetLabel = menu.addAction(i18nc("@action:inmenu", "Use Default Label"));
+    resetLabel->setObjectName(QStringLiteral("toolbarDefaultLabel"));
+    resetLabel->setEnabled(!appearance().label.isEmpty());
     QMenu *styleMenu = menu.addMenu(i18nc("@menu", "Button Style"));
     styleMenu->setObjectName(QStringLiteral("toolbarButtonStyleMenu"));
     auto *styleGroup = new QActionGroup(styleMenu);
@@ -809,23 +911,56 @@ void ToolbarCustomizer::showActionMenu(QAction *action, const QPoint &globalPosi
         {Qt::ToolButtonTextBesideIcon, i18nc("@item:inmenu", "Text Beside Icon")},
         {Qt::ToolButtonTextUnderIcon, i18nc("@item:inmenu", "Text Under Icon")},
     };
-    const KConfigGroup entry = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(action->objectName());
-    const int currentStyle = entry.readEntry("ButtonStyle", -1);
+    const int currentStyle = appearance().buttonStyle;
     for (const auto &[style, label] : styles) {
         QAction *styleAction = styleMenu->addAction(label);
         styleAction->setCheckable(true);
         styleAction->setChecked(currentStyle == style);
         styleGroup->addAction(styleAction);
-        connect(styleAction, &QAction::triggered, this, [this, action, style] {
-            KConfigGroup group = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(action->objectName());
-            group.writeEntry("ButtonStyle", static_cast<int>(style));
-            group.sync();
-            applyAppearance(action);
+        connect(styleAction, &QAction::triggered, this, [this, guarded, ownEntry, style] {
+            if (guarded) {
+                ToolbarItems::setButtonStyle(ownEntry(), static_cast<int>(style));
+                applyAppearance(guarded);
+            }
         });
     }
+    connect(changeLabel, &QAction::triggered, this, [this, guarded, appearance, ownEntry] {
+        if (!guarded) {
+            return;
+        }
+        const auto *custom = qobject_cast<CustomToolbarItem *>(guarded.data());
+        const QString defaultLabel = custom ? custom->label() : guarded->iconText();
+        const QString current = appearance().label;
+        QInputDialog dialog(m_window);
+        dialog.setObjectName(QStringLiteral("toolbarLabelDialog"));
+        dialog.setWindowTitle(i18nc("@title:window", "Change Toolbar Label"));
+        dialog.setLabelText(i18nc("@label:textbox", "Label:"));
+        dialog.setTextValue(current.isEmpty() ? defaultLabel : current);
+        if (dialog.exec() != QDialog::Accepted || !guarded) {
+            return;
+        }
+        const QString label = dialog.textValue().trimmed();
+        // An empty label or the default one returns to the action's own label as it changes.
+        ToolbarItems::setLabel(ownEntry(), label == defaultLabel ? QString() : label);
+        applyAppearance(guarded);
+    });
+    connect(resetLabel, &QAction::triggered, this, [this, guarded, ownEntry] {
+        if (guarded) {
+            ToolbarItems::setLabel(ownEntry(), QString());
+            applyAppearance(guarded);
+        }
+    });
     QAction *chosen = menu.exec(globalPosition);
+    if (!guarded) {
+        return;
+    }
     if (chosen == remove) {
-        removeToolbarItem(kindForAction(action), kindForAction(action) == QLatin1String("action") ? action->objectName() : QString());
+        if (Pane *pane = paneFor(toolbar)) {
+            pane->removeToolbarAction(action);
+            populateActions();
+        } else {
+            removeToolbarItem(kindForAction(action), action->objectName());
+        }
     } else if (chosen == chooseIcon) {
         QStringList iconNames;
         for (QAction *candidate : m_actions->actions()) {
@@ -840,55 +975,89 @@ void ToolbarCustomizer::showActionMenu(QAction *action, const QPoint &globalPosi
         dialog.setLabelText(i18nc("@label", "Icon theme name:"));
         dialog.setComboBoxItems(iconNames);
         dialog.setComboBoxEditable(true);
-        dialog.setTextValue(entry.readEntry("IconName", action->icon().name()));
-        if (dialog.exec() == QDialog::Accepted && !dialog.textValue().trimmed().isEmpty()) {
+        const QString currentIcon = appearance().iconName;
+        dialog.setTextValue(currentIcon.isEmpty() ? action->icon().name() : currentIcon);
+        if (dialog.exec() == QDialog::Accepted && guarded && !dialog.textValue().trimmed().isEmpty()) {
             const QString iconName = dialog.textValue().trimmed();
             if (!QIcon::hasThemeIcon(iconName)) {
                 QMessageBox::warning(m_window,
                                      i18nc("@title:window", "Icon Not Found"),
                                      i18nc("@info", "The current icon theme does not provide “%1”.", iconName));
             } else {
-                KConfigGroup group =
-                    KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(action->objectName());
-                group.writeEntry("IconName", iconName);
-                group.sync();
+                ToolbarItems::setIconName(ownEntry(), iconName);
                 applyAppearance(action);
             }
         }
     } else if (chosen == resetIcon) {
-        KConfigGroup group = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(action->objectName());
-        group.deleteEntry("IconName");
-        group.sync();
+        ToolbarItems::setIconName(ownEntry(), QString());
         applyAppearance(action);
     }
 }
 
 void ToolbarCustomizer::applyAppearance(QAction *action)
 {
-    const KConfigGroup entry = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(action->objectName());
-    const QString iconName = entry.readEntry("IconName", QString());
-    for (QToolBar *toolbar : toolbars()) {
-        if (toolbar->actions().contains(action)) {
-            if (auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(action))) {
-                if (iconName.isEmpty()) {
-                    button->setIcon(action->icon());
-                } else {
-                    const QIcon icon = QIcon::fromTheme(iconName);
-                    if (icon.isNull()) {
-                        qWarning() << "Configured toolbar icon is unavailable in the current theme:" << iconName;
-                    } else {
-                        button->setIcon(icon);
-                    }
-                }
-                const int style = entry.readEntry("ButtonStyle", -1);
-                button->setText(entry.readEntry("ButtonText", action->iconText()));
-                if (style >= Qt::ToolButtonIconOnly && style <= Qt::ToolButtonTextUnderIcon) {
-                    button->setToolButtonStyle(static_cast<Qt::ToolButtonStyle>(style));
-                }
-            }
-            break;
+    QToolBar *toolbar = toolbarFor(action);
+    auto *button = toolbar ? qobject_cast<QToolButton *>(toolbar->widgetForAction(action)) : nullptr;
+    if (!button) {
+        return;
+    }
+    const auto [own, shared] = entryGroups(action, toolbar);
+    const ToolbarItems::Appearance appearance = ToolbarItems::appearance(own, shared);
+    const auto *custom = qobject_cast<CustomToolbarItem *>(action);
+    const bool unavailable = custom && !custom->isAvailable();
+    QIcon icon = action->icon();
+    // An unavailable item keeps its warning icon so the problem stays visible.
+    if (!appearance.iconName.isEmpty() && !unavailable) {
+        const QIcon themed = QIcon::fromTheme(appearance.iconName);
+        if (themed.isNull()) {
+            qWarning() << "Configured toolbar icon is unavailable in the current theme:" << appearance.iconName;
+        } else {
+            icon = themed;
         }
     }
+    button->setIcon(icon);
+    if (appearance.label.isEmpty()) {
+        button->setText(action->iconText());
+    } else {
+        button->setText(unavailable ? CustomToolbarItem::unavailableLabel(appearance.label) : appearance.label);
+    }
+    if (appearance.buttonStyle != -1) {
+        button->setToolButtonStyle(static_cast<Qt::ToolButtonStyle>(appearance.buttonStyle));
+    }
+}
+
+QToolBar *ToolbarCustomizer::toolbarFor(QAction *action) const
+{
+    if (!action) {
+        return nullptr;
+    }
+    for (QToolBar *toolbar : toolbars()) {
+        if (toolbar && toolbar->actions().contains(action)) {
+            return toolbar;
+        }
+    }
+    return nullptr;
+}
+
+Pane *ToolbarCustomizer::paneFor(QToolBar *toolbar) const
+{
+    for (Pane *pane : m_panes) {
+        if (pane->toolBar() == toolbar) {
+            return pane;
+        }
+    }
+    return nullptr;
+}
+
+QPair<KConfigGroup, KConfigGroup> ToolbarCustomizer::entryGroups(QAction *action, QToolBar *toolbar) const
+{
+    const QString name = action ? action->objectName() : QString();
+    const KSharedConfig::Ptr config = KSharedConfig::openConfig();
+    const KConfigGroup shared = config->group(QLatin1String(ToolbarGroup)).group(QLatin1String(EntriesGroup)).group(name);
+    if (const Pane *pane = paneFor(toolbar)) {
+        return {config->group(QStringLiteral("PaneToolbars")).group(pane->toolbarConfigId()).group(QLatin1String(EntriesGroup)).group(name), shared};
+    }
+    return {shared, shared};
 }
 
 void ToolbarCustomizer::saveToolbar()
@@ -901,6 +1070,11 @@ void ToolbarCustomizer::saveToolbar()
             const QString name = persistenceName(action);
             if (!name.isEmpty()) {
                 items.append(QStringLiteral("action:") + name);
+            }
+            if (ToolbarItems::isCustomItem(name)) {
+                // Names the item if its command goes missing later.
+                const auto *custom = qobject_cast<CustomToolbarItem *>(action);
+                ToolbarItems::rememberLabel(group, name, custom ? custom->label() : action->iconText());
             }
         } else {
             items.append(kind);
@@ -953,12 +1127,21 @@ void ToolbarCustomizer::restoreToolbar()
                 }
                 m_toolbar->addAction(action);
                 restoredAny = true;
+            } else if (ToolbarItems::isCustomItem(item.mid(7))) {
+                // A saved command that is missing keeps its place instead of being dropped by the next save.
+                m_toolbar->addAction(mainToolbarCustomItem(item.mid(7)));
+                restoredAny = true;
             }
         }
     }
     if (!items.isEmpty() && !restoredAny) {
         for (QAction *action : defaultActions) {
             m_toolbar->addAction(action);
+        }
+    }
+    for (QAction *action : defaultActions) {
+        if (qobject_cast<CustomToolbarItem *>(action) && !m_toolbar->actions().contains(action)) {
+            action->deleteLater();
         }
     }
     installButtonFilter(nullptr);
@@ -1010,7 +1193,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
                 return;
             }
         } else {
-            sourceAction = actionForPersistenceName(name);
+            sourceAction = toolbarItem(name);
         }
         if (!sourceAction) {
             return;
@@ -1029,7 +1212,19 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
                 return;
             }
         }
-        if (targetPane) {
+        auto *customItem = qobject_cast<CustomToolbarItem *>(sourceAction);
+        const QString customName = customItem ? customItem->objectName() : sourceAction->objectName();
+        if (ToolbarItems::isCustomItem(customName)) {
+            // Each pane shows a saved command through its own item; the main toolbar shows the command itself.
+            if (targetPane) {
+                action = targetPane->toolbarAction(customName);
+                if (!action) {
+                    action = targetPane->addCustomToolbarItem(customName);
+                }
+            } else {
+                action = customItem && customItem->source() ? customItem->source() : mainToolbarCustomItem(customName);
+            }
+        } else if (targetPane) {
             if (sourcePane) {
                 const QString sharedName = sourcePane->sharedActionName(sourceAction);
                 action = sharedName.isEmpty() ? targetPane->toolbarAction(sourceAction->objectName()) : targetPane->toolbarActionForSharedAction(sharedName);
@@ -1137,6 +1332,9 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
     }
     if (source == QLatin1String("toolbar") && target != m_toolbar) {
         m_toolbar->removeAction(sourceAction);
+        if (qobject_cast<CustomToolbarItem *>(sourceAction)) {
+            sourceAction->deleteLater();
+        }
     } else if (sourcePane && sourcePane != targetPane && sourceAction != action) {
         sourcePane->removeToolbarAction(sourceAction);
     } else if (sourcePane && targetPane != sourcePane && sourceAction == action) {
@@ -1167,7 +1365,7 @@ void ToolbarCustomizer::removeToolbarItem(const QString &kind, const QString &na
 {
     QAction *action = nullptr;
     if (kind == QLatin1String("action")) {
-        action = actionForPersistenceName(name);
+        action = toolbarItem(name);
     } else {
         for (QAction *candidate : m_toolbar->actions()) {
             if (kindForAction(candidate) == kind && (name.isEmpty() || candidate->objectName() == name)) {

@@ -8702,6 +8702,10 @@ void MainWindow::refreshCustomCommandActions()
             it = m_customCommandActions.erase(it);
             // A command saved again under this name starts without the deleted one's shortcuts.
             WindowShortcuts::forget(action->objectName());
+            if (m_toolbarCustomizer) {
+                // Toolbars keep the command's place, shown as unavailable, until it is saved again.
+                m_toolbarCustomizer->keepCustomItem(action);
+            }
             actionCollection()->removeAction(action);
         } else {
             ++it;
@@ -8710,6 +8714,9 @@ void MainWindow::refreshCustomCommandActions()
     if (factory()) {
         // A saved command's stored shortcut may be one of the extra navigation keys.
         WindowShortcuts::applyNavigationKeys(this);
+    }
+    if (m_toolbarCustomizer) {
+        m_toolbarCustomizer->refreshCustomItems();
     }
     if (m_active) {
         updateActions();

@@ -41,6 +41,8 @@ add_library(opusfm_app STATIC
     customcommanddialog.h
     customstylesheet.cpp
     customstylesheet.h
+    customtoolbaritem.cpp
+    customtoolbaritem.h
     densitydelegate.cpp
     densitydelegate.h
     desktoptray.cpp
