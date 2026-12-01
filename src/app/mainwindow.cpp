@@ -820,6 +820,10 @@ MainWindow::MainWindow(QWidget *parent)
         connect(dock, &QDockWidget::visibilityChanged, this, scheduleWorkspaceIndicator);
         connect(dock, &QDockWidget::dockLocationChanged, this, scheduleWorkspaceIndicator);
         connect(dock, &QDockWidget::topLevelChanged, this, scheduleWorkspaceIndicator);
+        returnFocusWhenHidden(dock);
+    }
+    for (QWidget *panel : std::initializer_list<QWidget *>{m_previewPanel, m_terminalPanel, m_searchPanel}) {
+        returnFocusWhenHidden(panel);
     }
     connect(m_toolbarCustomizer, &ToolbarCustomizer::editingChanged, this, scheduleWorkspaceIndicator);
     refreshWorkspaceSelector();
@@ -4565,6 +4569,14 @@ void MainWindow::focusPreviewPanel()
     }
 }
 
+void MainWindow::returnFocusWhenHidden(QWidget *panel)
+{
+    if (panel && !panel->property("opusReturnsFocus").toBool()) {
+        panel->setProperty("opusReturnsFocus", true);
+        panel->installEventFilter(this);
+    }
+}
+
 void MainWindow::focusTerminal()
 {
     if (m_terminalPanelAction->isChecked() && m_terminalPanel->hasKeyboardFocus()) {
@@ -5706,6 +5718,8 @@ void MainWindow::setupEditor()
     setDockTitleVisible(m_editorDock, Settings::embeddedPanelTitlesVisible());
     addDockWidget(Qt::BottomDockWidgetArea, m_editorDock);
     m_editorDock->hide();
+    returnFocusWhenHidden(m_editor);
+    returnFocusWhenHidden(m_editorDock);
     m_editorWindow = new QDialog(this, Qt::Window);
     m_editorWindow->setObjectName(QStringLiteral("editorWindow"));
     m_editorWindow->setWindowTitle(i18nc("@title:window", "Editor"));
@@ -9968,6 +9982,19 @@ void MainWindow::rememberPlacesShown(bool shown)
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
+    // Qt sends the hide event before it moves the focus out of the widget, so
+    // the active pane takes the focus instead of the next control in the chain.
+    if (event->type() == QEvent::Hide && !event->spontaneous() && watched->property("opusReturnsFocus").toBool()) {
+        auto *panel = static_cast<QWidget *>(watched);
+        const QWidget *focus = QApplication::focusWidget();
+        QWidget *view = activePane()->view()->currentView();
+        if (focus && (focus == panel || panel->isAncestorOf(focus)) && view->isVisible() && !panel->isAncestorOf(view)) {
+            if (view->window() != focus->window()) {
+                view->window()->activateWindow();
+            }
+            view->setFocus(Qt::OtherFocusReason);
+        }
+    }
     if (watched == m_placesDock && event->type() == QEvent::Close) {
         rememberPlacesShown(false);
     }

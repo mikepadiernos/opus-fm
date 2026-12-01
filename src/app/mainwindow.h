@@ -460,6 +460,12 @@ private:
     void focusPreviewPanel();
     /// Shows the embedded terminal and gives its session the keyboard focus, or gives the focus back to the active pane when the terminal has it.
     void focusTerminal();
+    /**
+     * Gives the keyboard focus back to the active pane's view whenever
+     * @p panel hides while it, or one of its children, has the focus, instead
+     * of leaving it on whichever control Qt picks next.
+     */
+    void returnFocusWhenHidden(QWidget *panel);
     void connectPane(Pane *pane);
     void updateActions();
     /// The items the window's file actions act on: while a file context menu is open, the items it was
