@@ -113,6 +113,7 @@
 #include <QListWidget>
 #include <QMediaPlayer>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
@@ -3470,8 +3471,12 @@ private Q_SLOTS:
         // Each new action is in a menu, and has no shortcut until the user gives it one.
         const QList<std::pair<QString, QStringList>> menus{
             {QStringLiteral("edit"), {QStringLiteral("deselect_all"), QStringLiteral("invert_selection"), QStringLiteral("clear_filter")}},
-            {QStringLiteral("view"), {QStringLiteral("focus_preview_panel"), QStringLiteral("focus_terminal")}},
-            {QStringLiteral("go"), {QStringLiteral("focus_first_pane"), QStringLiteral("focus_second_pane"), QStringLiteral("activate_last_tab")}},
+            {QStringLiteral("go"),
+             {QStringLiteral("focus_first_pane"),
+              QStringLiteral("focus_second_pane"),
+              QStringLiteral("focus_preview_panel"),
+              QStringLiteral("focus_terminal"),
+              QStringLiteral("activate_last_tab")}},
         };
         for (const auto &[menuName, names] : menus) {
             auto *menu = qobject_cast<QMenu *>(window.guiFactory()->container(menuName, &window));
@@ -6627,6 +6632,73 @@ private Q_SLOTS:
         QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("folder")));
     }
 
+    void menuBarGroupsEveryAction()
+    {
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        QStringList order;
+        QSet<QAction *> reachable;
+        QHash<QString, int> topLevelEntries;
+        std::function<void(QMenu *)> walk = [&](QMenu *menu) {
+            const QList<QAction *> entries = menu->actions();
+            for (QAction *entry : entries) {
+                reachable.insert(entry);
+                if (entry->menu()) {
+                    walk(entry->menu());
+                }
+            }
+        };
+        const QList<QAction *> menus = window.menuBar()->actions();
+        for (QAction *menuAction : menus) {
+            QMenu *menu = menuAction->menu();
+            if (!menu) {
+                continue;
+            }
+            order.append(menu->objectName());
+            const QList<QAction *> entries = menu->actions();
+            topLevelEntries.insert(menu->objectName(), std::count_if(entries.cbegin(), entries.cend(), [](QAction *entry) {
+                                       return !entry->isSeparator();
+                                   }));
+            walk(menu);
+        }
+        QCOMPARE(order,
+                 (QStringList{QStringLiteral("file"),
+                              QStringLiteral("edit"),
+                              QStringLiteral("view"),
+                              QStringLiteral("go"),
+                              QStringLiteral("tags"),
+                              QStringLiteral("tools"),
+                              QStringLiteral("settings"),
+                              QStringLiteral("help")}));
+        // Long flat menus hide actions; group them in submenus instead.
+        for (auto it = topLevelEntries.cbegin(); it != topLevelEntries.cend(); ++it) {
+            QVERIFY2(it.value() <= 36, qPrintable(QStringLiteral("%1 has %2 entries").arg(it.key()).arg(it.value())));
+        }
+
+        // Shortcut-only, toolbar-only and lazily populated submenu actions.
+        static const QStringList outsideMenus{
+            QStringLiteral("hamburger_menu"),
+            QStringLiteral("toggle_window_visibility"),
+            QStringLiteral("search_toolbar"),
+            QStringLiteral("reset_toolbar_customization"),
+            QStringLiteral("manage_remote_connections"),
+            QStringLiteral("manage_online_accounts"),
+            QStringLiteral("manage_nextcloud_accounts"),
+        };
+        QStringList missing;
+        const QList<QAction *> all = window.actionCollection()->actions();
+        for (QAction *action : all) {
+            const QString name = action->objectName();
+            if (reachable.contains(action) || outsideMenus.contains(name) || name.startsWith(QLatin1String("activate_tab_"))) {
+                continue;
+            }
+            missing.append(name);
+        }
+        QVERIFY2(missing.isEmpty(), qPrintable(missing.join(QLatin1String(", "))));
+    }
+
     void contextMenuActionsKeepTheirItems()
     {
         MainWindow window;
@@ -6672,6 +6744,69 @@ private Q_SLOTS:
         // Once the menu closes, the actions follow the live selection again.
         view->clearSelection();
         QVERIFY(!rename->isEnabled());
+    }
+
+    void itemContextMenuSeparatesGroups()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")))});
+        const KFileItemList items = view->selectedItems();
+        QCOMPARE(items.size(), 1);
+        KActionCollection *actions = window.actionCollection();
+
+        // The menu owns its separators and is gone once exec() returns, so
+        // inspect it while it is open.
+        QList<QStringList> groups;
+        QTimer fallbackClose;
+        fallbackClose.setSingleShot(true);
+        connect(&fallbackClose, &QTimer::timeout, &window, [] {
+            if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                popup->close();
+            }
+        });
+        fallbackClose.start(1000);
+        QTimer::singleShot(0, [&] {
+            auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            QVERIFY(popup);
+            QStringList group;
+            const QList<QAction *> entries = popup->actions();
+            for (QAction *entry : entries) {
+                if (entry->isSeparator()) {
+                    groups.append(group);
+                    group.clear();
+                } else if (!entry->objectName().isEmpty() && actions->action(entry->objectName()) == entry) {
+                    group.append(entry->objectName());
+                }
+            }
+            groups.append(group);
+            popup->close();
+        });
+        Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(1, 1)), items);
+        fallbackClose.stop();
+
+        const auto groupOf = [&groups](const char *name) {
+            for (qsizetype i = 0; i < groups.size(); ++i) {
+                if (groups.at(i).contains(QLatin1String(name))) {
+                    return i;
+                }
+            }
+            return qsizetype(-1);
+        };
+        QStringList described;
+        for (const QStringList &group : std::as_const(groups)) {
+            described.append(group.join(QLatin1Char(' ')));
+        }
+        const qsizetype trash = groupOf("move_to_trash");
+        const qsizetype occupied = groupOf("calculate_occupied_space");
+        const qsizetype compress = groupOf("compress");
+        const qsizetype properties = groupOf("properties");
+        QVERIFY2(trash >= 0 && occupied > trash && compress > occupied && properties > compress, qPrintable(described.join(QLatin1String(" | "))));
+        QCOMPARE(groups.last(), QStringList{QStringLiteral("properties")});
     }
 
     void actionStateRefreshesAfterListingAndTabChanges()

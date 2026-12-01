@@ -3198,7 +3198,7 @@ private Q_SLOTS:
                 QVERIFY2(notice && notice->wordWrap(), name);
             }
             const QString contentNotice = page->findChild<QLabel *>(QStringLiteral("yaziPreviewContentNotice"))->text();
-            for (const char *part : {"View › File Information in Yazi Preview", "Columns tab"}) {
+            for (const char *part : {"View › Yazi Mode Options › File Information in Yazi Preview", "Columns tab"}) {
                 QVERIFY2(contentNotice.contains(QString::fromUtf8(part)), part);
             }
             const QString settingsNotice = page->findChild<QLabel *>(QStringLiteral("yaziPreviewSettingsNotice"))->text();

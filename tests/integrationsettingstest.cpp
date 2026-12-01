@@ -756,7 +756,7 @@ private Q_SLOTS:
         source->current = QStringLiteral("home");
         source->names = {{QStringLiteral("home"), QStringLiteral("Home")}, {QStringLiteral("work"), QStringLiteral("Work")}};
         window.activityController()->setSource(source);
-        // View › Activity Associations opens the tab.
+        // View › Workspaces › Activity Associations… opens the tab.
         window.showActivityAssociations();
         auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)));
         QVERIFY(dialog);
@@ -3301,7 +3301,7 @@ private Q_SLOTS:
             dialog.button(QDialogButtonBox::Apply)->click();
         };
 
-        // The pair editor of File › Cloud Sync… adds a pair at once, using the default interval.
+        // The pair editor of Tools › Cloud Sync… adds a pair at once, using the default interval.
         page->findChild<QPushButton *>(QStringLiteral("cloudSyncAdd"))->click();
         CloudSyncPairDialog *editor = nullptr;
         QTRY_VERIFY((editor = dialog.findChild<CloudSyncPairDialog *>()) && editor->isVisible());
@@ -3744,7 +3744,7 @@ private Q_SLOTS:
         // The tray menu offers Cloud Activity… only while the setting is checked.
         DesktopTray *tray = window.desktopTray();
         inTray->setChecked(false);
-        QVERIFY2(panelStatus->text().contains(QStringLiteral("only in the File menu")), qPrintable(panelStatus->text()));
+        QVERIFY2(panelStatus->text().contains(QStringLiteral("only in the Tools menu")), qPrintable(panelStatus->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(!Settings::cloudActivityInTray());
@@ -3803,7 +3803,7 @@ private Q_SLOTS:
             QVERIFY(page->isAncestorOf(widget));
         }
 
-        // The defaults match what File › Share on Local Network… started with before.
+        // The defaults match what File › Send and Share › Share on Local Network… started with before.
         QCOMPARE(protocol->currentIndex(), int(Settings::EnumLanShareProtocol::BrowsersAndWebDav));
         QVERIFY(https->isChecked());
         QCOMPARE(port->value(), 0);
@@ -3814,7 +3814,7 @@ private Q_SLOTS:
         QCOMPARE(interfaces->count(), LanShare::networkInterfaces().size());
         QVERIFY2(interfacesStatus->text().contains(QStringLiteral("Public addresses")), qPrintable(interfacesStatus->text()));
         QVERIFY2(uploadsStatus->text().contains(QStringLiteral("read-only")), qPrintable(uploadsStatus->text()));
-        QVERIFY(note->text().contains(QStringLiteral("File › Share on Local Network…")));
+        QVERIFY(note->text().contains(QStringLiteral("File › Send and Share › Share on Local Network…")));
 
         // The status follows the choices.
         https->setChecked(false);
