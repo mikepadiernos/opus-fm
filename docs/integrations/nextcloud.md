@@ -234,7 +234,7 @@ reveals a file. The context menu of items in one Nextcloud account adds a
   tag, because the server creates it at once and shows it to every user.
   Choosing **OK** saves only the changes, and lists any that fail.
 - **Separate from local tags:** server tags are labelled **Nextcloud tags
-  (server)** and kept apart from [Plasma Opus tags](../tagging.md); they
+  (server)** and kept apart from [Plasma Opus tags](../guides/tagging.md); they
   aren't stored locally or listed in the **Tag Panel**.
 - **Availability:** search needs WebDAV search, from Nextcloud 15, and tags
   need the Collaborative tags app; the dialog disables a feature the server

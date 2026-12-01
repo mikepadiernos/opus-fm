@@ -101,13 +101,13 @@ context and avoid intercepting text entry or terminal input; see the
 
   The search panel is toggled with **Show Search Panel**, and the tag panel
   with **Tags › Tag Panel**; tags themselves are managed in
-  **Tags › Manage Tags…**. See the [tagging guide](../tagging.md).
+  **Tags › Manage Tags…**. See the [tagging guide](../guides/tagging.md).
 
 - **Sliding panes** (target) can be revealed or hidden independently of the
   fixed regions. The which-key-inspired shortcut hints and the planned toolbar
   action reference can be shown as sliding panes.
 - **Floating panes** (target) can be positioned independently of the fixed
-  regions. The [shortcut hints](../keyboard.md#shortcut-hints) already float
+  regions. The [shortcut hints](../guides/keyboard.md#shortcut-hints) already float
   over the active pane while a key sequence waits, sliding up into place
   when animations are on.
 

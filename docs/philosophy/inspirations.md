@@ -85,7 +85,7 @@ viewers, flat browsing, automation and metadata. Its workflows inform
 [shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings), which
 summarize customized and conflicting shortcuts around KDE's editor and list
 every key in a searchable, printable keyboard map; see
-[Keyboard shortcuts](../keyboard.md). Its
+[Keyboard shortcuts](../guides/keyboard.md). Its
 [manual](https://docs.dopus.com/doku.php?id=introduction) also informs planned
 [interface refinements](../ROADMAP.md#m32-refinements), such as contextual help,
 filter visibility and discoverable customization. These are adapted to Linux and
@@ -177,10 +177,10 @@ informed the merged
 document and image viewer built with Qt 6 and MuPDF. Plasma Opus already
 previews PDFs, ebooks, comics and DjVu through Okular's viewer component, so
 Lektra informs workflows rather than replacing that preview. Its command
-palette informs the [command palette](../keyboard.md#command-palette), built on
+palette informs the [command palette](../guides/keyboard.md#command-palette), built on
 KDE's `KCommandBar` as in Dolphin and Kate, which finds menu, toolbar and saved
 command actions by name and runs them in the active pane. Its link hints inform
-the [keyboard hints](../keyboard.md#keyboard-hints) of
+the [keyboard hints](../guides/keyboard.md#keyboard-hints) of
 [M31](../ROADMAP.md#m31-keyboard-shortcut-settings), which label the active
 pane's visible items, location segments, tabs and places with short home-row
 key sequences to type instead of clicking. Its synchronized views and
@@ -218,7 +218,7 @@ security boundary.
 [native tagging system](../ROADMAP.md#m23-native-tagging): opt-in libraries,
 tags with aliases and parent relationships, custom fields and combined searches.
 Plasma Opus integrates these workflows without requiring TagStudio or moving
-files; see the [tagging guide](../tagging.md).
+files; see the [tagging guide](../guides/tagging.md).
 
 ## Yazi — keyboard-first browsing
 
@@ -226,15 +226,15 @@ files; see the [tagging guide](../tagging.md).
 [Yazi mode](../ROADMAP.md#m25-yazi-mode) with keyboard-first navigation, folder
 context and previews. Plasma Opus reuses its own KDE file operations rather
 than embedding Yazi or assuming plugin compatibility; see the
-[Yazi mode guide](../yazi-mode.md). The optional
-[Vim-style navigation](../keyboard.md#vim-style-navigation) of
+[Yazi mode guide](../guides/yazi-mode.md). The optional
+[Vim-style navigation](../guides/keyboard.md#vim-style-navigation) of
 [M31](../ROADMAP.md#m31-keyboard-shortcut-settings) brings the same key
 matching, counts and commands to the panes outside Yazi mode.
 
 ## which-key.nvim — shortcut discovery
 
 [which-key.nvim](https://github.com/folke/which-key.nvim) inspires the
-[shortcut hints](../keyboard.md#shortcut-hints) of
+[shortcut hints](../guides/keyboard.md#shortcut-hints) of
 [shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings): while a
 Vim-style, Yazi mode or window shortcut sequence waits for its next key, a
 floating popup over the pane lists the keys that can follow it, grouped, with
