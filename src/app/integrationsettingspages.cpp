@@ -714,8 +714,8 @@ QWidget *SettingsDialog::createActivitiesIntegrationPage()
     associationsLayout->addWidget(m_activityAssociations);
     auto *note = new QLabel(i18nc("@info",
                                   "Each Activity can name a workspace, the workspace behaviors to use when switching to it and a default "
-                                  "folder for each pane. Associations are only offered, never applied without asking; View › Apply "
-                                  "Activity Association applies the current one at any time. Plasma Opus never creates, removes or switches "
+                                  "folder for each pane. Associations are only offered, never applied without asking; View › Workspaces › "
+                                  "Apply Activity Association applies the current one at any time. Plasma Opus never creates, removes or switches "
                                   "Activities, nor changes their settings."));
     note->setWordWrap(true);
     associationsLayout->addWidget(note);
@@ -763,7 +763,8 @@ QWidget *SettingsDialog::createKdeConnectIntegrationPage()
     auto *sharing = new QGroupBox(i18nc("@title:group", "Sharing"));
     sharing->setObjectName(QStringLiteral("kdeConnectSharingGroup"));
     auto *sharingLayout = new QVBoxLayout(sharing);
-    auto *enabled = checkBox(QStringLiteral("KdeConnectSharing"), i18nc("@option:check", "Offer File › Send to Device… to send files with KDE Connect"));
+    auto *enabled =
+        checkBox(QStringLiteral("KdeConnectSharing"), i18nc("@option:check", "Offer File › Send and Share › Send to Device… to send files with KDE Connect"));
     auto *remember = checkBox(QStringLiteral("KdeConnectRememberDevice"), i18nc("@option:check", "Choose the device the files were last sent to again"));
     sharingLayout->addWidget(enabled);
     sharingLayout->addWidget(remember);
@@ -1078,7 +1079,7 @@ QWidget *SettingsDialog::createMountManagerIntegrationPage()
     toolbar->setToolTip(i18nc("@info:tooltip", "Adds or removes the Mount Points entry, like the main toolbar editor on the Toolbars page"));
     displayLayout->addWidget(toolbar);
     auto *note = new QLabel(i18nc("@info",
-                                  "File › Mount Manager… can still show every device while it is open. "
+                                  "Tools › Mount Manager… can still show every device while it is open. "
                                   "The root folder and system file systems are never unmounted from Plasma Opus."));
     note->setWordWrap(true);
     displayLayout->addWidget(note);
@@ -2998,7 +2999,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     }
     auto *pairsNote = new QLabel(i18nc("@info",
                                        "Each pair has its own mode, filters, deletion handling and conflict choice; choose Edit… to change them. "
-                                       "Changes to pairs take effect immediately, even if Preferences is cancelled, as in File › Cloud Sync…. "
+                                       "Changes to pairs take effect immediately, even if Preferences is cancelled, as in Tools › Cloud Sync…. "
                                        "Passwords are never saved with a pair."));
     pairsNote->setWordWrap(true);
     pairsLayout->addWidget(pairsNote);
@@ -3037,7 +3038,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     auto *rsyncLayout = new QVBoxLayout(rsyncGroup);
     auto *rsyncEnabled = checkBox(QStringLiteral("RsyncEnabled"), i18nc("@option:check", "Offer rsync for folder synchronization and SSH folders"));
     rsyncEnabled->setToolTip(i18nc("@info:tooltip",
-                                   "Offers rsync under Synchronize with in File › Compare and Synchronize Folders…. Folders on SSH hosts "
+                                   "Offers rsync under Synchronize with in Tools › Compare › Compare and Synchronize Folders…. Folders on SSH hosts "
                                    "can be compared only with rsync."));
     rsyncLayout->addWidget(rsyncEnabled);
     auto *rsyncSettings = new QWidget;
@@ -3067,7 +3068,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     rsyncLayout->addWidget(rsyncStatus);
     auto *rsyncNote = new QLabel(i18nc("@info",
                                        "rsync always checks the plan with a dry run and asks for confirmation before it changes files. Save "
-                                       "comparison profiles in File › Compare and Synchronize Folders…; the copy speed limit in Tools › "
+                                       "comparison profiles in Tools › Compare › Compare and Synchronize Folders…; the copy speed limit in Tools › "
                                        "Folder Sync also applies to rsync. Cloud sync pairs don't use rsync."));
     rsyncNote->setObjectName(QStringLiteral("rsyncBackendNote"));
     rsyncNote->setWordWrap(true);
@@ -3554,11 +3555,11 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
         if (trayIcon && !trayIcon->isChecked()) {
             panelStatus->setText(i18nc("@info",
                                        "The system tray icon is turned off in KDE Plasma › System Tray, so the tray menu appears only while "
-                                       "pairs synchronize in the background. File › Cloud Activity… is always available."));
+                                       "pairs synchronize in the background. Tools › Cloud Activity… is always available."));
         } else if (inTray->isChecked()) {
-            panelStatus->setText(i18nc("@info", "The tray menu offers Cloud Activity…, as does File › Cloud Activity…."));
+            panelStatus->setText(i18nc("@info", "The tray menu offers Cloud Activity…, as does Tools › Cloud Activity…."));
         } else {
-            panelStatus->setText(i18nc("@info", "Cloud Activity… is offered only in the File menu."));
+            panelStatus->setText(i18nc("@info", "Cloud Activity… is offered only in the Tools menu."));
         }
     };
     transfersGroup->refresh = refreshTransfers;
@@ -3653,7 +3654,7 @@ QWidget *SettingsDialog::createLanSharingIntegrationPage()
     layout->addWidget(uploadsGroup);
 
     auto *note = new QLabel(i18nc("@info",
-                                  "File › Share on Local Network… starts with these choices, and each share can change them before it starts. "
+                                  "File › Send and Share › Share on Local Network… starts with these choices, and each share can change them before it starts. "
                                   "Shares that are running keep their choices. Plasma Opus never opens firewall ports."));
     note->setObjectName(QStringLiteral("lanShareDefaultsNote"));
     note->setWordWrap(true);

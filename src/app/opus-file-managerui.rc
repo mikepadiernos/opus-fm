@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE gui SYSTEM "kpartgui.dtd">
-<gui name="opus-file-manager" version="81" translationDomain="opus-file-manager">
+<gui name="opus-file-manager" version="82" translationDomain="opus-file-manager">
   <MenuBar>
     <Menu name="file">
       <text>&amp;File</text>
@@ -9,36 +9,35 @@
       <Separator/>
       <Action name="copy_to_other_pane"/>
       <Action name="move_to_other_pane"/>
-      <Action name="compress"/>
-      <Action name="add_to_archive"/>
-      <Action name="extract_to_other_pane"/>
-      <Action name="extract_protected_archive"/>
-      <Action name="test_archive_integrity"/>
-      <Action name="open_in_ark"/>
-      <Action name="mount_disk_image"/>
-      <Action name="unmount_disk_image"/>
-      <Action name="application_package"/>
       <Action name="rename"/>
       <Action name="batch_rename"/>
-      <Action name="edit_metadata"/>
       <Action name="create_symlink"/>
       <Action name="move_to_trash"/>
       <Action name="delete"/>
       <Separator/>
-      <Action name="open_terminal"/>
-      <Action name="open_terminal_with"/>
-      <Action name="search_terminal_history"/>
-      <Action name="custom_command"/>
-      <Action name="transfer_queue"/>
-      <Action name="open_editor"/>
-      <Action name="edit_file"/>
-      <Action name="edit_with"/>
-      <Action name="open_in_office"/>
-      <Action name="kdeconnect_send"/>
-      <Action name="send_by_email"/>
-      <Action name="share_on_network"/>
-      <Action name="mount_manager"/>
-      <Action name="act_as_admin"/>
+      <Menu name="archive">
+        <text context="@title:menu">Archive</text>
+        <Action name="compress"/>
+        <Action name="add_to_archive"/>
+        <Separator/>
+        <Action name="extract_to_other_pane"/>
+        <Action name="extract_protected_archive"/>
+        <Action name="test_archive_integrity"/>
+        <Action name="open_in_ark"/>
+      </Menu>
+      <Menu name="disk_images_packages">
+        <text context="@title:menu">Disk Images and Packages</text>
+        <Action name="mount_disk_image"/>
+        <Action name="unmount_disk_image"/>
+        <Separator/>
+        <Action name="application_package"/>
+      </Menu>
+      <Menu name="send_share">
+        <text context="@title:menu">Send and Share</text>
+        <Action name="kdeconnect_send"/>
+        <Action name="send_by_email"/>
+        <Action name="share_on_network"/>
+      </Menu>
       <Menu name="folder_password">
         <text>Password Protection</text>
         <Action name="protect_folder"/>
@@ -47,25 +46,18 @@
         <Action name="remove_folder_password"/>
         <Action name="lock_protected_folders"/>
       </Menu>
-      <Action name="compare_files"/>
-      <Action name="export_listing"/>
-      <Action name="export_listing_csv"/>
-      <Action name="export_listing_pdf"/>
-      <Action name="properties"/>
-      <Action name="calculate_occupied_space"/>
-      <Action name="content_chart"/>
-      <Action name="search_folder"/>
-      <Action name="index_status"/>
-      <Action name="find_duplicates"/>
-      <Action name="compare_pane_folders"/>
-      <Action name="compare_folders_filtered"/>
-      <Action name="cloud_sync"/>
-      <Action name="cloud_activity"/>
-      <Action name="create_checksum"/>
-      <Action name="verify_checksum"/>
-      <Action name="split_file"/>
-      <Action name="combine_files"/>
       <Action name="encryption"/>
+      <Action name="act_as_admin"/>
+      <Separator/>
+      <Menu name="export">
+        <text context="@title:menu">Export</text>
+        <Action name="export_listing"/>
+        <Action name="export_listing_csv"/>
+        <Action name="export_listing_pdf"/>
+      </Menu>
+      <Separator/>
+      <Action name="edit_metadata"/>
+      <Action name="properties"/>
       <Separator/>
       <Action name="file_quit"/>
     </Menu>
@@ -83,6 +75,7 @@
       <Action name="invert_selection"/>
       <Action name="select_menu"/>
       <Action name="selection_mode"/>
+      <Separator/>
       <Action name="yazi_toggle_selection"/>
       <Action name="yazi_visual_selection"/>
       <Separator/>
@@ -91,66 +84,92 @@
     </Menu>
     <Menu name="view">
       <text>&amp;View</text>
-      <Action name="workspace_selector"/>
-      <Action name="restore_workspace_layout"/>
-      <Action name="manage_workspaces"/>
-      <Action name="activity_associations"/>
-      <Action name="apply_activity_association"/>
-      <Action name="toggle_drop_down"/>
+      <Action name="toggle_view_mode"/>
+      <Action name="compact_view"/>
+      <Action name="card_view"/>
+      <Separator/>
+      <Action name="show_previews"/>
+      <Action name="selection_markers"/>
+      <Action name="show_hidden_files"/>
+      <Action name="show_flat"/>
+      <Menu name="folder_format">
+        <text context="@title:menu">Folder Format</text>
+        <Action name="folder_format_source"/>
+        <Action name="open_folder_format_source"/>
+        <Separator/>
+        <Action name="lock_folder_format"/>
+        <Action name="inherit_folder_format"/>
+        <Action name="clear_folder_format"/>
+      </Menu>
+      <Menu name="folder_sizes">
+        <text context="@title:menu">Folder Sizes</text>
+        <Action name="calculate_folder_sizes"/>
+        <Separator/>
+        <Action name="automatic_folder_sizes"/>
+        <Action name="default_folder_size_policy"/>
+        <Separator/>
+        <Action name="automatic_local_folder_sizes"/>
+        <Action name="automatic_remote_folder_sizes"/>
+      </Menu>
       <Separator/>
       <Action name="dual_layout"/>
       <Action name="stacked_layout"/>
       <Action name="swap_panes"/>
-      <Action name="swap_current_tabs"/>
-      <Action name="swap_pane_sides"/>
-      <Action name="move_second_pane"/>
-      <Action name="move_second_pane_to_tab"/>
-      <Action name="move_second_pane_to_window"/>
-      <Action name="restore_second_pane"/>
-      <Action name="save_splitter_sizes"/>
-      <Action name="reset_splitter_sizes"/>
-      <Action name="move_pane_divider_back"/>
-      <Action name="move_pane_divider_forward"/>
-      <Action name="customize_combined_panel"/>
-      <Action name="tab_bar_position"/>
-      <Action name="stacked_tab_bars_together"/>
-      <Action name="show_tab_close_buttons"/>
-      <Action name="dim_inactive_pane"/>
       <Action name="link_panes"/>
-      <Action name="toggle_view_mode"/>
-      <Action name="compact_view"/>
-      <Action name="card_view"/>
-      <Action name="toggle_yazi_mode"/>
-      <Action name="toggle_yazi_preview"/>
-      <Action name="toggle_yazi_preview_information"/>
-      <Action name="toggle_yazi_parent_column"/>
-      <Action name="toggle_yazi_vim_keys"/>
-      <Action name="toggle_vim_navigation"/>
-      <Action name="folder_format_source"/>
-      <Action name="open_folder_format_source"/>
-      <Action name="clear_folder_format"/>
-      <Action name="lock_folder_format"/>
-      <Action name="inherit_folder_format"/>
-      <Action name="calculate_folder_sizes"/>
-      <Action name="automatic_folder_sizes"/>
-      <Action name="default_folder_size_policy"/>
-      <Action name="automatic_local_folder_sizes"/>
-      <Action name="automatic_remote_folder_sizes"/>
-      <Action name="selection_markers"/>
-      <Action name="show_previews"/>
-      <Action name="show_preview_panel"/>
-      <Action name="focus_preview_panel"/>
-      <Action name="show_information_panel"/>
-      <Action name="show_embedded_terminal"/>
-      <Action name="focus_terminal"/>
-      <Action name="show_search_panel"/>
-      <Action name="open_gallery"/>
-      <Action name="show_hidden_files"/>
-      <Action name="show_flat"/>
+      <Action name="dim_inactive_pane"/>
+      <Menu name="pane_arrangement">
+        <text context="@title:menu">Pane Arrangement</text>
+        <Action name="swap_current_tabs"/>
+        <Action name="swap_pane_sides"/>
+        <Separator/>
+        <Action name="move_second_pane"/>
+        <Action name="move_second_pane_to_tab"/>
+        <Action name="move_second_pane_to_window"/>
+        <Action name="restore_second_pane"/>
+        <Separator/>
+        <Action name="move_pane_divider_back"/>
+        <Action name="move_pane_divider_forward"/>
+        <Action name="save_splitter_sizes"/>
+        <Action name="reset_splitter_sizes"/>
+      </Menu>
+      <Menu name="tab_bar">
+        <text context="@title:menu">Tab Bar</text>
+        <Action name="tab_bar_position"/>
+        <Action name="stacked_tab_bars_together"/>
+        <Action name="show_tab_close_buttons"/>
+      </Menu>
       <Separator/>
       <Action name="panel_layout"/>
       <Action name="show_places"/>
+      <Action name="show_preview_panel"/>
+      <Action name="show_information_panel"/>
+      <Action name="show_search_panel"/>
+      <Action name="show_tag_panel"/>
+      <Action name="show_embedded_terminal"/>
+      <Action name="customize_combined_panel"/>
       <Separator/>
+      <Action name="toggle_yazi_mode"/>
+      <Menu name="yazi_options">
+        <text context="@title:menu">Yazi Mode Options</text>
+        <Action name="toggle_yazi_preview"/>
+        <Action name="toggle_yazi_preview_information"/>
+        <Action name="toggle_yazi_parent_column"/>
+        <Action name="toggle_yazi_vim_keys"/>
+      </Menu>
+      <Action name="toggle_vim_navigation"/>
+      <Separator/>
+      <Menu name="workspaces">
+        <text context="@title:menu">Workspaces</text>
+        <Action name="workspace_selector"/>
+        <Action name="restore_workspace_layout"/>
+        <Action name="manage_workspaces"/>
+        <Separator/>
+        <Action name="activity_associations"/>
+        <Action name="apply_activity_association"/>
+      </Menu>
+      <Action name="toggle_drop_down"/>
+      <Separator/>
+      <Action name="open_gallery"/>
       <Action name="view_redisplay"/>
     </Menu>
     <Menu name="go">
@@ -161,6 +180,7 @@
       <Action name="go_home"/>
       <Action name="jump_back"/>
       <Action name="popular_folders"/>
+      <Separator/>
       <Action name="mount_points"/>
       <Action name="remote_connections"/>
       <Action name="cloud_storage"/>
@@ -171,9 +191,12 @@
       <Separator/>
       <Action name="edit_location"/>
       <Action name="add_to_favorites"/>
+      <Separator/>
       <Action name="switch_pane"/>
       <Action name="focus_first_pane"/>
       <Action name="focus_second_pane"/>
+      <Action name="focus_preview_panel"/>
+      <Action name="focus_terminal"/>
       <Action name="keyboard_hints"/>
       <Menu name="yazi_columns">
         <text context="@title:menu">Yazi Columns</text>
@@ -188,6 +211,43 @@
       <Action name="next_tab"/>
       <Action name="previous_tab"/>
       <Action name="activate_last_tab"/>
+    </Menu>
+    <Menu name="tools">
+      <text>&amp;Tools</text>
+      <Action name="search_folder"/>
+      <Action name="index_status"/>
+      <Separator/>
+      <Action name="find_duplicates"/>
+      <Action name="content_chart"/>
+      <Action name="calculate_occupied_space"/>
+      <Menu name="compare">
+        <text context="@title:menu">Compare</text>
+        <Action name="compare_files"/>
+        <Action name="compare_pane_folders"/>
+        <Action name="compare_folders_filtered"/>
+      </Menu>
+      <Menu name="checksums">
+        <text context="@title:menu">Checksums</text>
+        <Action name="create_checksum"/>
+        <Action name="verify_checksum"/>
+      </Menu>
+      <Action name="split_file"/>
+      <Action name="combine_files"/>
+      <Separator/>
+      <Action name="open_terminal"/>
+      <Action name="open_terminal_with"/>
+      <Action name="search_terminal_history"/>
+      <Action name="custom_command"/>
+      <Separator/>
+      <Action name="open_editor"/>
+      <Action name="edit_file"/>
+      <Action name="edit_with"/>
+      <Action name="open_in_office"/>
+      <Separator/>
+      <Action name="mount_manager"/>
+      <Action name="cloud_sync"/>
+      <Action name="cloud_activity"/>
+      <Action name="transfer_queue"/>
     </Menu>
     <Menu name="tags">
       <text>&amp;Tags</text>

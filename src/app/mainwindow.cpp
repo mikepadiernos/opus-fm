@@ -3013,7 +3013,7 @@ void MainWindow::setupActions()
     QAction *restoreWorkspace = actions->addAction(QStringLiteral("restore_workspace_layout"), this, &MainWindow::restoreActiveWorkspaceLayout);
     restoreWorkspace->setText(i18nc("@action", "Restore Saved Workspace Layout…"));
     QAction *workspaces = actions->addAction(QStringLiteral("manage_workspaces"), this, &MainWindow::showWorkspaces);
-    workspaces->setText(i18nc("@action", "Workspaces…"));
+    workspaces->setText(i18nc("@action", "Manage Workspaces…"));
     workspaces->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-grid")));
     QAction *activityAssociations = actions->addAction(QStringLiteral("activity_associations"), this, &MainWindow::showActivityAssociations);
     activityAssociations->setText(i18nc("@action", "Activity Associations…"));
@@ -3556,7 +3556,7 @@ void MainWindow::setupActions()
         m_right->setInactiveDimming(enabled, Settings::inactivePaneOpacity());
     });
 
-    m_terminalPanelAction = new KToggleAction(i18nc("@action", "Show Embedded Terminal"), this);
+    m_terminalPanelAction = new KToggleAction(i18nc("@action", "Embedded Terminal"), this);
     actions->addAction(QStringLiteral("show_embedded_terminal"), m_terminalPanelAction);
     connect(m_terminalPanel, &TerminalPanel::closeRequested, this, [this] {
         m_terminalPanelAction->setChecked(false);
@@ -3584,7 +3584,7 @@ void MainWindow::setupActions()
     terminalHistory->setToolTip(i18nc("@info:tooltip", "Open Atuin's command history search in the embedded terminal without running the chosen command"));
     terminalHistory->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
 
-    m_searchPanelAction = new KToggleAction(i18nc("@action", "Show Search Panel"), this);
+    m_searchPanelAction = new KToggleAction(i18nc("@action", "Search Panel"), this);
     m_searchPanelAction->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
     actions->addAction(QStringLiteral("show_search_panel"), m_searchPanelAction);
     connect(m_searchPanel, &SearchPanel::closeRequested, this, [this] {
@@ -3692,7 +3692,7 @@ void MainWindow::setupActions()
     });
 
     QAction *showPlaces = m_placesDock->toggleViewAction();
-    showPlaces->setText(i18nc("@action", "Show Places Panel"));
+    showPlaces->setText(i18nc("@action", "Places Panel"));
     showPlaces->setIcon(QIcon::fromTheme(QStringLiteral("compass")));
     actions->addAction(QStringLiteral("show_places"), showPlaces);
     actions->setDefaultShortcut(showPlaces, Qt::Key_F9);
@@ -5989,25 +5989,14 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     if (visible("delete") && Settings::showDelete()) {
         menu.addAction(actions->action(QStringLiteral("delete")));
     }
+    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+        return !item.localPath().isEmpty();
+    });
     menu.addSeparator();
+    // Folder tools
     if (singleFolder && items.first().isLocalFile() && visible("terminal") && Settings::showOpenTerminal()) {
         menu.addAction(actions->action(QStringLiteral("open_terminal")));
         menu.addAction(actions->action(QStringLiteral("open_terminal_with")));
-    }
-    if (singleFolder && !FolderGates::localPath(items.first().url()).isEmpty()) {
-        if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
-            menu.addAction(actions->action(QStringLiteral("change_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("remove_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("lock_protected_folders")));
-        } else {
-            menu.addAction(actions->action(QStringLiteral("protect_folder")));
-        }
-    }
-    if (actions->action(QStringLiteral("encryption"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("encryption")));
-    }
-    if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("send_by_email")));
     }
     if (singleFolder) {
         menu.addAction(actions->action(QStringLiteral("content_chart")));
@@ -6019,17 +6008,39 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
             });
         }
     }
-
-    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-        return !item.localPath().isEmpty();
+    menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
+    menu.addSeparator();
+    // Archives, disk images and packages
+    const bool anyArchive = std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
+        return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
     });
+    if (anyArchive) {
+        menu.addAction(actions->action(QStringLiteral("extract_to_other_pane")));
+        menu.addAction(actions->action(QStringLiteral("extract_protected_archive")));
+        menu.addAction(actions->action(QStringLiteral("test_archive_integrity")));
+        if (items.size() == 1) {
+            menu.addAction(actions->action(QStringLiteral("open_in_ark")));
+        }
+    }
+    if (allLocal) {
+        menu.addAction(actions->action(QStringLiteral("compress")));
+        if (Ark::isInstalled()) {
+            menu.addAction(actions->action(QStringLiteral("add_to_archive")));
+        }
+    }
+    if (items.size() == 1 && !selectedDiskImage().isNull()) {
+        const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
+        menu.addAction(actions->action(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image")));
+    }
+    if (items.size() == 1 && !selectedPackage().isNull()) {
+        menu.addAction(actions->action(QStringLiteral("application_package")));
+    }
+    menu.addSeparator();
+    // Tags, metadata and Nextcloud
     if (allLocal && actions->action(QStringLiteral("assign_tags"))->isEnabled()) {
         menu.addAction(actions->action(QStringLiteral("assign_tags")));
         menu.addAction(actions->action(QStringLiteral("edit_fields")));
         menu.addAction(actions->action(QStringLiteral("import_metadata")));
-    }
-    if (!allLocal) {
-        addNextcloudItemMenu(&menu, items);
     }
     if (allLocal) {
         QMenu *metadata = menu.addMenu(i18nc("@menu", "Metadata"));
@@ -6075,31 +6086,27 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
         QAction *pin = metadata->addAction(i18nc("@action:inmenu", "Toggle Pin"));
         connect(pin, &QAction::triggered, this, &MainWindow::toggleSelectionPin);
     }
-    const bool anyArchive = std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
-        return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
-    });
-    if (anyArchive) {
-        menu.addAction(actions->action(QStringLiteral("extract_to_other_pane")));
-        menu.addAction(actions->action(QStringLiteral("extract_protected_archive")));
-        menu.addAction(actions->action(QStringLiteral("test_archive_integrity")));
-        if (items.size() == 1) {
-            menu.addAction(actions->action(QStringLiteral("open_in_ark")));
+    if (!allLocal) {
+        addNextcloudItemMenu(&menu, items);
+    }
+    menu.addSeparator();
+    // Protect and share
+    if (singleFolder && !FolderGates::localPath(items.first().url()).isEmpty()) {
+        if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
+            menu.addAction(actions->action(QStringLiteral("change_folder_password")));
+            menu.addAction(actions->action(QStringLiteral("remove_folder_password")));
+            menu.addAction(actions->action(QStringLiteral("lock_protected_folders")));
+        } else {
+            menu.addAction(actions->action(QStringLiteral("protect_folder")));
         }
     }
-    if (items.size() == 1 && !selectedDiskImage().isNull()) {
-        const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
-        menu.addAction(actions->action(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image")));
+    if (actions->action(QStringLiteral("encryption"))->isEnabled()) {
+        menu.addAction(actions->action(QStringLiteral("encryption")));
     }
-    if (items.size() == 1 && !selectedPackage().isNull()) {
-        menu.addAction(actions->action(QStringLiteral("application_package")));
+    if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
+        menu.addAction(actions->action(QStringLiteral("send_by_email")));
     }
-    if (allLocal) {
-        menu.addAction(actions->action(QStringLiteral("compress")));
-        if (Ark::isInstalled()) {
-            menu.addAction(actions->action(QStringLiteral("add_to_archive")));
-        }
-    }
-    menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
+    menu.addSeparator();
     if (visible("copy_path") && Settings::showCopyPath()) {
         menu.addAction(actions->action(QStringLiteral("copy_path")));
     }

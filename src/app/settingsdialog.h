@@ -365,7 +365,7 @@ private:
      * and offered, each Activity's association, and Activity usage reports.
      */
     QWidget *createActivitiesIntegrationPage();
-    /// The KDE Plasma › KDE Connect tab: whether File › Send to Device… is offered and remembers the device used last.
+    /// The KDE Plasma › KDE Connect tab: whether File › Send and Share › Send to Device… is offered and remembers the device used last.
     QWidget *createKdeConnectIntegrationPage();
     /**
      * The KDE Plasma › KRunner tab: whether the KRunner plugin offers
@@ -472,8 +472,8 @@ private:
     QWidget *createRemoteDrivesIntegrationPage();
     /**
      * The Remote and Cloud › Sync tab: the cloud sync pairs, managed as in
-     * File › Cloud Sync…, and when they synchronize in the background, and
-     * the rsync backend of File › Compare and Synchronize Folders….
+     * Tools › Cloud Sync…, and when they synchronize in the background, and
+     * the rsync backend of Tools › Compare › Compare and Synchronize Folders….
      */
     QWidget *createSyncIntegrationPage();
     /**
@@ -484,13 +484,13 @@ private:
     QWidget *createNextcloudIntegrationPage();
     /**
      * The Remote and Cloud › Transfers and Cache tab: the limits of rclone
-     * mounts and rclone sync pairs, also set in File › Cloud Activity…, and
+     * mounts and rclone sync pairs, also set in Tools › Cloud Activity…, and
      * whether the tray menu offers Cloud Activity….
      */
     QWidget *createTransfersIntegrationPage();
     /**
-     * The Remote and Cloud › LAN Sharing tab: the choices that File › Share
-     * on Local Network… starts with.
+     * The Remote and Cloud › LAN Sharing tab: the choices that File › Send and
+     * Share › Share on Local Network… starts with.
      */
     QWidget *createLanSharingIntegrationPage();
     /**

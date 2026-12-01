@@ -990,10 +990,11 @@ QWidget *SettingsDialog::createWorkspaceIndicatorsPage()
     layout->addWidget(checkBox(QStringLiteral("ShowWorkspaceUnsavedIndicator"),
                                i18nc("@option:check", "Mark the active workspace with * when the window differs from its saved layout")));
     layout->addWidget(checkBox(QStringLiteral("ConfirmWorkspaceLayoutRestore"), i18nc("@option:check", "Ask before returning to the saved workspace layout")));
-    auto *notice = new QLabel(i18nc("@info",
-                                    "The selector shows the active workspace. View, Workspaces… always stays available, so workspaces can be "
-                                    "managed and switched wherever the selector is placed."),
-                              page);
+    auto *notice =
+        new QLabel(i18nc("@info",
+                         "The selector shows the active workspace. View › Workspaces › Manage Workspaces… always stays available, so workspaces can be "
+                         "managed and switched wherever the selector is placed."),
+                   page);
     notice->setWordWrap(true);
     layout->addWidget(notice);
     layout->addStretch();
@@ -2764,7 +2765,7 @@ QWidget *SettingsDialog::createFolderFormatsPage()
     auto *form = new QFormLayout(page);
     form->addRow({}, checkBox(QStringLiteral("AutomaticLocalFolderSizes"), i18nc("@option:check", "Automatically calculate local folder sizes")));
     form->addRow({}, checkBox(QStringLiteral("AutomaticRemoteFolderSizes"), i18nc("@option:check", "Automatically calculate remote folder sizes")));
-    auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in the View menu."), page);
+    auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in View › Folder Format."), page);
     description->setWordWrap(true);
     form->addRow(description);
     return page;
@@ -2814,10 +2815,11 @@ QWidget *SettingsDialog::createYaziColumnsPage()
     auto *shownLayout = new QVBoxLayout(shown);
     shownLayout->addWidget(checkBox(QStringLiteral("YaziParentColumnVisible"), i18nc("@option:check", "Show the parent column")));
     shownLayout->addWidget(checkBox(QStringLiteral("YaziPreviewVisible"), i18nc("@option:check", "Show the preview column")));
-    shownLayout->addWidget(notice(QStringLiteral("yaziShownColumnsNotice"),
-                                  i18nc("@info",
-                                        "The current folder's column is always shown. A pane whose parent or preview column was shown or hidden "
-                                        "with View › Yazi Parent Column or View › Yazi Preview keeps its own choice.")));
+    shownLayout->addWidget(
+        notice(QStringLiteral("yaziShownColumnsNotice"),
+               i18nc("@info",
+                     "The current folder's column is always shown. A pane whose parent or preview column was shown or hidden "
+                     "with View › Yazi Mode Options › Yazi Parent Column or View › Yazi Mode Options › Yazi Preview keeps its own choice.")));
     layout->addWidget(shown);
 
     auto *widths = new QGroupBox(i18nc("@title:group", "Column Widths"), page);
@@ -2878,8 +2880,8 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
     presetLayout->addWidget(m_yaziKeyPreset);
     presetLayout->addWidget(notice(QStringLiteral("yaziKeyPresetNotice"),
                                    i18nc("@info",
-                                         "The preset applies to both panes whenever they are in Yazi mode. View › Vim-Style Keys in "
-                                         "Yazi Mode switches between the presets too. The keys of a preset are fixed and can't be "
+                                         "The preset applies to both panes whenever they are in Yazi mode. View › Yazi Mode Options › Vim-Style Keys "
+                                         "in Yazi Mode switches between the presets too. The keys of a preset are fixed and can't be "
                                          "changed one by one.")));
     layout->addWidget(preset);
 
@@ -2950,7 +2952,7 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
         m_confirmedYaziKeyPreset = -1;
         updateYaziKeyPreview();
     });
-    // View › Vim-Style Keys in Yazi Mode saves the preset while the dialog may be open; show it unless the preset was changed here.
+    // View › Yazi Mode Options › Vim-Style Keys in Yazi Mode saves the preset while the dialog may be open; show it unless the preset was changed here.
     m_savedYaziKeyPreset = Settings::yaziKeyPreset();
     connect(Settings::self(), &Settings::configChanged, m_yaziKeyPreset, [this] {
         const int saved = Settings::yaziKeyPreset();
@@ -3122,7 +3124,7 @@ QWidget *SettingsDialog::createYaziPreviewPage()
     contentLayout->addLayout(contentForm);
     contentLayout->addWidget(notice(QStringLiteral("yaziPreviewContentNotice"),
                                     i18nc("@info",
-                                          "A pane switched with View › File Information in Yazi Preview, or with i with the "
+                                          "A pane switched with View › Yazi Mode Options › File Information in Yazi Preview, or with i with the "
                                           "Yazi-style keys, keeps its own choice; other open panes follow this one when it is "
                                           "applied. Whether the preview column is shown is set on the Columns tab.")));
     layout->addWidget(content);
@@ -3200,7 +3202,7 @@ QWidget *SettingsDialog::createYaziWorkspaceLayoutsPage()
                                      i18nc("@info",
                                            "Whether new workspaces include the Yazi mode behavior is chosen with the other behaviors "
                                            "they start with, under Workspaces › Behaviors. Existing workspaces keep their own "
-                                           "choice; change it in View › Workspaces…, under Workspace Behaviors.")));
+                                           "choice; change it in View › Workspaces › Manage Workspaces…, under Workspace Behaviors.")));
     auto *showBehaviors = new QPushButton(i18nc("@action:button", "Go to Workspaces › Behaviors"), defaults);
     showBehaviors->setObjectName(QStringLiteral("yaziShowWorkspaceBehaviors"));
     connect(showBehaviors, &QPushButton::clicked, this, [this] {

@@ -798,7 +798,7 @@
   </group>
   <group name="KdeConnect">
     <entry name="KdeConnectSharing" type="Bool">
-      <label>Offer File › Send to Device… to send files with KDE Connect</label>
+      <label>Offer File › Send and Share › Send to Device… to send files with KDE Connect</label>
       <default>true</default>
     </entry>
     <entry name="KdeConnectRememberDevice" type="Bool">
@@ -2121,7 +2121,7 @@
       <default>true</default>
     </entry>
   </group>
-  <!-- The starting choices of File › Share on Local Network…, read by LanShare::defaultsFromSettings(). -->
+  <!-- The starting choices of File › Send and Share › Share on Local Network…, read by LanShare::defaultsFromSettings(). -->
   <group name="LanShare">
     <entry name="LanShareProtocol" key="Protocol" type="Enum">
       <label>Whether shares serve folder pages to browsers, WebDAV to file managers or both</label>
