@@ -91,6 +91,8 @@ add_library(opusfm_core STATIC
     layoutregions.h
     linkednavigation.cpp
     linkednavigation.h
+    listingstate.cpp
+    listingstate.h
     localizeddates.cpp
     localizeddates.h
     localizednumbers.cpp
