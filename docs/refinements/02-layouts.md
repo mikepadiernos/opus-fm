@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.03 Layouts](https://img.shields.io/badge/M32.03-Layouts-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** improve first-run layouts and customization without losing existing
 window, panel, toolbar or session choices.
@@ -16,13 +16,18 @@ window, panel, toolbar or session choices.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
-> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
-> issues and the project board track status.
+> **Status:** in development. Window restore across display changes
+> ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)) is
+> implemented; see
+> [Window restore after display changes](#window-restore-after-display-changes).
+> The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
+> issues and the project board track status. The [Proposal](#proposal) is kept
+> as the original design.
 
 ## Contents
 
 - [Problem](#problem)
+- [Window restore after display changes](#window-restore-after-display-changes)
 - [Proposal](#proposal)
   - [Five-region layout](#five-region-layout)
   - [Customization mode](#customization-mode)
@@ -57,6 +62,50 @@ M32.03 asks to:
 - extend the toolbar customizer with custom items, per-toolbar revert and reset,
   and a searchable reference of built-in actions;
 - harmonize spacing, alignment, icons, labels and visual hierarchy.
+
+## Window restore after display changes
+
+[#483](https://github.com/mikepadiernos/plasma-opus/issues/483) keeps restored
+windows visible when the displays have changed since a placement was saved:
+a display was disconnected, or its resolution or scale changed. Saved
+placements are kept for when the display returns, and KWin keeps deciding where
+windows go on Wayland.
+
+| Window                | Saved by                                      | Restored on a changed display                                                                                       |
+| --------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Main window size      | KDE Frameworks, for each screen configuration | Unchanged: KDE restores the size saved for the current configuration, and KWin places the window                    |
+| Main window placement | The KWin script, for each workspace           | Placed on its current output when the saved output is missing, then moved and shrunk to fit that output's work area |
+| Detached second pane  | The workspace layout                          | Moved onto the screen it overlaps most, or the first screen, and shrunk to fit; on Wayland only the size applies    |
+
+- **Fitting:** a window that already lies inside a work area is restored
+  unchanged. Otherwise it keeps its size where it fits, moves just far enough
+  to lie inside the area and shrinks only when it is larger than the area. A
+  tile saved on a missing output is not applied.
+- **Saved placements are kept.** While a restored window keeps its fitted
+  geometry, saving the workspace keeps the original geometry, so it applies
+  again on the next restore once the display is back. Moving or resizing the
+  window saves its new geometry.
+- **Disconnected displays:** when KWin moves the main window off a display that
+  was removed, the KWin script no longer records that move as the workspace's
+  placement. Until the user moves or resizes the window, the script keeps
+  reporting the saved output and geometry, while virtual desktop and
+  keep-above changes are still saved. When KWin moves the window back to its
+  saved output, its placement there is recorded again.
+- **Window manager placement:** Plasma Opus does not move windows when a
+  display returns, and only sets the size of the detached pane window on
+  Wayland, where KWin owns window positions.
+
+The KWin script package is now version 2. An installed version 1 is reported
+under **Preferences › KDE Plasma › KWin**, where **Update** installs the new
+version.
+
+`WindowFit` in `src/core/` fits a rectangle to the available work areas and
+decides which geometry to save; it is covered by `WindowFitTest`.
+`KWinScriptJsTest` covers fitted restores and disconnected displays against a
+simulated KWin, and `MainWindowTest::fitsTheDetachedPaneToAvailableScreens`
+restores a detached pane saved off-screen. Behaviour on a real Plasma session,
+with physical displays, X11 and Wayland, has not been verified; see the
+[KWin script caveat](../CAVEATS.md#devices-packages-and-kwin).
 
 ## Proposal
 

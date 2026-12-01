@@ -1420,11 +1420,18 @@ visibility. They have these limits
   linked panes must be unlinked first.
 - **Older snapshots:** Older snapshots may require replacement before they can
   be applied.
+- **Changed displays:** A detached pane saved on a display that is now missing
+  or smaller opens fitted onto an available screen, and saving the layout keeps
+  its original geometry until the window is moved or resized
+  ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)). On
+  Wayland, only its size is restored; KWin chooses its position.
 
 - **Recommendation:** Save editor drafts separately and start a terminal session
   before switching to a layout that shows it. Finish metadata and toolbar edits,
   and unlink panes when prompted. Replace older snapshots with **Save Current
-  Layout**. Explicitly switch to apply a saved layout after startup.
+  Layout**. Explicitly switch to apply a saved layout after startup. To stop
+  using a display, move or resize the detached pane window, then choose **Save
+  Current Layout**.
   - Comment:
     [#700.7163113449](https://github.com/mikepadiernos/plasma-opus/issues/700#issuecomment-7163113449)
 
@@ -2012,6 +2019,12 @@ improvements** for each topic; all of them link to the same issue comment.
   shortcut list. Only the main window's placement is kept, one per workspace,
   without its maximized or full-screen state; a placement is kept only once
   the window has been moved, resized or retiled with that workspace current.
+  A placement is applied when Plasma Opus starts or switches workspaces, not
+  when a display returns. When its output is missing or smaller, the window
+  is fitted into the work area of the output it is on, and when KWin moves
+  the window off a disconnected display, the saved placement is kept until
+  the window is moved or resized. Script version 2 adds this; an installed
+  version 1 keeps the earlier behaviour until it is updated.
   Tiled companions are only Plasma Opus's own detached windows, such as the
   gallery and the popped-out second pane; terminals, editors and other
   applications it opens are separate processes and are not placed.
@@ -2061,7 +2074,10 @@ improvements** for each topic; all of them link to the same issue comment.
     contacted Plasma Opus, press **Refresh**, or **Disable** and **Enable** it
     there. Run Plasma Opus outside Flatpak for window management. Leave the
     processing shortcut unassigned. Use **Configure Window Rules…** there for
-    placements the script does not restore, such as maximized state.
+    placements the script does not restore, such as maximized state. When the
+    status reports an older script version, choose **Update** there. After
+    reconnecting a display, switch to the workspace again to restore its
+    placement.
   - **Drop-down window:** Turn it on and choose a global shortcut under
     **Preferences › KDE Plasma › KWin**, and install the KWin script there
     so it keeps above other windows and out of the taskbar. Enable **Sliding
@@ -2079,8 +2095,9 @@ improvements** for each topic; all of them link to the same issue comment.
     installing, show tool progress, update or remove AppImage menu entries when
     the file moves, and recognize custom Flatpak installations.
   - **KWin script:** Verify the script on X11 and Wayland with each supported
-    Plasma release, keep maximized and full-screen state, and record a placement
-    when a workspace is saved as well as when the window moves. Ask KWin to
+    Plasma release, keep maximized and full-screen state, record a placement
+    when a workspace is saved as well as when the window moves, and offer to
+    restore a kept placement when its display returns. Ask KWin to
     place other applications started from Plasma Opus, such as terminals and
     editors, through XDG activation tokens.
   - **Drop-down window:** Roll the drop-down window up instead of closing it,
