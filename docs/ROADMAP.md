@@ -2308,7 +2308,7 @@ subsection details.
         action names and discoverable shortcuts. Reuse KXmlGui and KDE actions
         while preserving customized menus and destructive-action confirmations.
         [#458]
-  - [ ] Make toolbar and pane actions consistent and discoverable, with overflow
+  - [x] Make toolbar and pane actions consistent and discoverable, with overflow
         in narrow windows and a clear indication of the affected pane. Preserve
         toolbar customization and shortcut bindings. [#460]
   - [ ] Reorder, hide and restore Plasma Opus actions in context menus,
