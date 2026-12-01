@@ -123,6 +123,7 @@
 #include "transferqueuedialog.h"
 
 #include "themeprofiles.h"
+#include "uiconventions.h"
 #include "viewsettings.h"
 #include "windoweffects.h"
 #include "windowfit.h"
@@ -3018,8 +3019,8 @@ void MainWindow::setupStatusBar()
     setStatusBar(new PaddedStatusBar(this));
     auto *indicators = new QWidget(this);
     m_statusBarLayout = new QHBoxLayout(indicators);
-    m_statusBarLayout->setContentsMargins(8, 0, 8, 0);
-    m_statusBarLayout->setSpacing(8);
+    m_statusBarLayout->setContentsMargins(UiConventions::headerMargins());
+    m_statusBarLayout->setSpacing(UiConventions::LargeSpacing);
     m_itemsLabel = new QLabel(indicators);
     m_itemsLabel->setObjectName(QStringLiteral("itemsLabel"));
     m_messageLabel = new QLabel(indicators);
@@ -3033,8 +3034,8 @@ void MainWindow::setupStatusBar()
         auto *bar = new QWidget(pane);
         bar->setObjectName(QStringLiteral("paneStatusBar"));
         auto *layout = new QHBoxLayout(bar);
-        layout->setContentsMargins(8, 0, 8, 0);
-        layout->setSpacing(8);
+        layout->setContentsMargins(UiConventions::headerMargins());
+        layout->setSpacing(UiConventions::LargeSpacing);
         auto *items = new QLabel(bar);
         items->setObjectName(pane == m_left ? QStringLiteral("leftItemsLabel") : QStringLiteral("rightItemsLabel"));
         auto *freeSpace = new QLabel(bar);

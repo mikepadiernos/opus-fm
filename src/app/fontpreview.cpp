@@ -4,6 +4,7 @@
 #include "documentformats.h"
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KConfigGroup>
 #include <KIO/CommandLauncherJob>
@@ -53,9 +54,7 @@ FontPreview::FontPreview(QWidget *parent)
     m_name->setObjectName(QStringLiteral("fontPreviewName"));
     m_name->setWordWrap(true);
     m_name->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    QFont nameFont = m_name->font();
-    nameFont.setBold(true);
-    m_name->setFont(nameFont);
+    UiConventions::makeHeading(m_name);
     header->addWidget(m_name, 1);
     m_install = new QToolButton(this);
     m_install->setObjectName(QStringLiteral("fontPreviewInstall"));

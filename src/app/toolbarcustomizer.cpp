@@ -6,6 +6,7 @@
 #include "settings.h"
 #include "toolbaritems.h"
 #include "toolbarreference.h"
+#include "uiconventions.h"
 
 #include <KActionCollection>
 #include <KConfigGroup>
@@ -94,7 +95,7 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     m_dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetFloatable);
     auto *contents = new QWidget(m_dock);
     auto *layout = new QVBoxLayout(contents);
-    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setContentsMargins(UiConventions::panelMargins());
     auto *instructions = new QLabel(i18nc("@info",
                                           "Drag actions onto a toolbar, or select one and choose Add to Toolbar. Drag toolbar entries away to remove "
                                           "them. Right-click a toolbar entry to change its appearance."),

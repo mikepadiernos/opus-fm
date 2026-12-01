@@ -3,6 +3,7 @@
 #include "shortcuthintpopup.h"
 
 #include "appearancestyle.h"
+#include "uiconventions.h"
 #include "yazicolumns.h"
 
 #include <KLocalizedString>
@@ -40,9 +41,7 @@ ShortcutHintPopup::ShortcutHintPopup(QWidget *parent)
     setAccessibleName(i18nc("@info:accessibility", "Shortcut hints"));
     auto *layout = new QVBoxLayout(this);
     m_title->setObjectName(QStringLiteral("shortcutHintTitle"));
-    QFont titleFont = m_title->font();
-    titleFont.setBold(true);
-    m_title->setFont(titleFont);
+    UiConventions::makeHeading(m_title);
     layout->addWidget(m_title);
     m_gridLayout->setContentsMargins(0, 0, 0, 0);
     m_gridLayout->setVerticalSpacing(0);

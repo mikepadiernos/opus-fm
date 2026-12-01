@@ -8,6 +8,7 @@
 #include "namefilter.h"
 #include "symbolicicon.h"
 #include "transferqueue.h"
+#include "uiconventions.h"
 #include "yazikeys.h"
 #include "yazimode.h"
 #include "yazipreview.h"
@@ -110,7 +111,7 @@ YaziColumns::YaziColumns(QWidget *parent)
     m_parentNote->setWordWrap(true);
     m_parentNote->setAlignment(Qt::AlignCenter);
     m_parentNote->setForegroundRole(QPalette::PlaceholderText);
-    m_parentNote->setContentsMargins(6, 6, 6, 6);
+    m_parentNote->setContentsMargins(UiConventions::MediumSpacing, UiConventions::MediumSpacing, UiConventions::MediumSpacing, UiConventions::MediumSpacing);
     m_parentNote->hide();
     m_parentTimeout = new QTimer(this);
     m_parentTimeout->setSingleShot(true);
@@ -150,7 +151,7 @@ YaziColumns::YaziColumns(QWidget *parent)
     m_indicator->setBackgroundRole(QPalette::Highlight);
     m_indicator->setForegroundRole(QPalette::HighlightedText);
     m_indicator->setAutoFillBackground(true);
-    m_indicator->setContentsMargins(6, 0, 6, 0);
+    m_indicator->setContentsMargins(UiConventions::MediumSpacing, 0, UiConventions::MediumSpacing, 0);
 
     m_selectionLabel = new QLabel(this);
     m_selectionLabel->setObjectName(QStringLiteral("yaziSelectionIndicator"));
@@ -251,8 +252,8 @@ YaziColumns::YaziColumns(QWidget *parent)
     m_statusRow->setAccessibleDescription(
         i18nc("@info:accessibility", "The mode, the selection, the filter, searches, transfers and the sorting of the current column"));
     m_statusLayout = new QHBoxLayout(m_statusRow);
-    m_statusLayout->setContentsMargins(2, 2, 2, 2);
-    m_statusLayout->setSpacing(6);
+    m_statusLayout->setContentsMargins(UiConventions::compactMargins());
+    m_statusLayout->setSpacing(UiConventions::MediumSpacing);
     m_statusLayout->addWidget(m_indicator);
     m_statusLayout->addWidget(m_locationLabel, 1);
     m_statusLayout->addWidget(m_selectionLabel);

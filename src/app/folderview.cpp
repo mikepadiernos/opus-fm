@@ -25,6 +25,7 @@
 #include "settings.h"
 #include "symbolicicon.h"
 #include "tagsearch.h"
+#include "uiconventions.h"
 #include "viewsettings.h"
 
 #include <KCategorizedSortFilterProxyModel>
@@ -884,7 +885,7 @@ FolderView::FolderView(QWidget *parent)
     m_icons->setWordWrap(true);
     m_icons->setIconSize(QSize(64, 64));
     m_icons->setGridSize(QSize(112, 112));
-    m_icons->setSpacing(4);
+    m_icons->setSpacing(UiConventions::SmallSpacing);
     setupView(m_icons);
 
     m_compact->setModel(m_proxy);

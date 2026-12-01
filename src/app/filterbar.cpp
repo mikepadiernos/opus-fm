@@ -4,6 +4,7 @@
 
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KLocalizedString>
 
@@ -59,7 +60,7 @@ FilterBar::FilterBar(QWidget *parent)
     connect(closeButton, &QToolButton::clicked, this, &FilterBar::close);
 
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(2, 2, 2, 2);
+    layout->setContentsMargins(UiConventions::compactMargins());
     layout->addWidget(m_text, 1);
     layout->addWidget(m_scopeButton);
     layout->addWidget(closeButton);

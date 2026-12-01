@@ -6,6 +6,7 @@
 #include "onlineaccounts.h"
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KFile>
 #include <KLocalizedString>
@@ -487,9 +488,7 @@ CloudSyncReviewDialog::CloudSyncReviewDialog(const Pair &pair, const Report &rep
     auto *heading = new QLabel(i18nc("@info %1 local folder, %2 remote location", "%1 and %2", pair.localPath, remoteDisplayName(pair)), this);
     heading->setTextFormat(Qt::PlainText);
     heading->setWordWrap(true);
-    QFont bold = heading->font();
-    bold.setBold(true);
-    heading->setFont(bold);
+    UiConventions::makeHeading(heading);
     layout->addWidget(heading);
     if (!report.message.isEmpty()) {
         auto *message = new QLabel(report.message, this);
@@ -657,7 +656,7 @@ CloudSyncPairsWidget::CloudSyncPairsWidget(Scheduler *scheduler, KSharedConfig::
     for (QPushButton *button : {m_add, m_edit, m_remove}) {
         side->addWidget(button);
     }
-    side->addSpacing(12);
+    side->addSpacing(UiConventions::SectionSpacing);
     for (QPushButton *button : {m_syncNow, m_review, m_cancel, m_pause, m_pauseAccount}) {
         side->addWidget(button);
     }

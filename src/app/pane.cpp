@@ -21,6 +21,7 @@
 #include "tabmodel.h"
 #include "toolbaritems.h"
 #include "toolbaroverflow.h"
+#include "uiconventions.h"
 #include "vimnavigation.h"
 #include "windoweffects.h"
 #include "yazicolumns.h"
@@ -304,7 +305,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_breadcrumbBar = new QWidget(this);
     m_breadcrumbBar->setObjectName(QStringLiteral("paneAbbreviatedBreadcrumbs"));
     m_breadcrumbLayout = new QHBoxLayout(m_breadcrumbBar);
-    m_breadcrumbLayout->setContentsMargins(2, 0, 2, 0);
+    m_breadcrumbLayout->setContentsMargins(UiConventions::TinySpacing, 0, UiConventions::TinySpacing, 0);
     m_breadcrumbLayout->setSpacing(0);
     m_locationStack->addWidget(m_breadcrumbBar);
     auto *locationMenu = new QMenu(this);
@@ -414,7 +415,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_vimModeBar = new QWidget(this);
     m_vimModeBar->setObjectName(QStringLiteral("vimModeBar"));
     auto *vimModeLayout = new QHBoxLayout(m_vimModeBar);
-    vimModeLayout->setContentsMargins(2, 1, 2, 1);
+    vimModeLayout->setContentsMargins(UiConventions::TinySpacing, 1, UiConventions::TinySpacing, 1);
     m_vimModeIndicator = new QLabel(m_vimModeBar);
     m_vimModeIndicator->setObjectName(QStringLiteral("vimModeIndicator"));
     m_vimModeIndicator->setAccessibleDescription(i18nc("@info:accessibility", "Where this pane's keys go while Vim-style navigation is on"));
@@ -423,7 +424,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_vimModeIndicator->setBackgroundRole(QPalette::Highlight);
     m_vimModeIndicator->setForegroundRole(QPalette::HighlightedText);
     m_vimModeIndicator->setAutoFillBackground(true);
-    m_vimModeIndicator->setContentsMargins(6, 0, 6, 0);
+    m_vimModeIndicator->setContentsMargins(UiConventions::MediumSpacing, 0, UiConventions::MediumSpacing, 0);
     vimModeLayout->addWidget(m_vimModeIndicator);
     vimModeLayout->addStretch();
     m_vimModeBar->hide();
