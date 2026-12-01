@@ -657,6 +657,10 @@ only while **Preferences › Interface › Folders and Tabs** says so.
   preview, search or terminal panel, with its action or its close button,
   moves the focus to the active pane's file view rather than to the next
   control in the window.
+- Icon-only buttons that do what an action does, such as the new tab button
+  beside the tabs and the preview panel's **Open gallery** button, name that
+  action's current shortcut in their tooltip, as toolbar buttons do. See
+  [icon-only controls](../CAVEATS.md#icon-only-controls) for the limits.
 
 The tab lists each action under its area with its current shortcuts, its
 extra key and the key's status:

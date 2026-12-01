@@ -28,7 +28,9 @@ accessible and responsive across pane and panel workflows.
 > [application states](#application-states)
 > ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465)) and
 > [workflow accessibility](#workflow-accessibility)
-> ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463)) are
+> ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463)) and
+> [icon-only controls](#icon-only-controls)
+> ([#485](https://github.com/mikepadiernos/plasma-opus/issues/485)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -42,6 +44,7 @@ accessible and responsive across pane and panel workflows.
 - [Batch outcomes](#batch-outcomes)
 - [Application states](#application-states)
 - [Workflow accessibility](#workflow-accessibility)
+- [Icon-only controls](#icon-only-controls)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -284,6 +287,36 @@ workflows, building on the M31 navigation actions and the
 dock's close button, the region shortcuts, the names in every panel and in
 the keyboard modes, and the name contrast. See
 [workflow accessibility](../CAVEATS.md#workflow-accessibility) for the limits.
+
+## Icon-only controls
+
+[#485](https://github.com/mikepadiernos/plasma-opus/issues/485) reviewed the
+controls that show only an icon. KDE's main toolbar buttons already add their
+action's shortcut to the tooltip, and the pane toolbars did the same for the
+window actions they share. Buttons that do what a window action does without
+being its button didn't.
+
+- **Shortcuts in tooltips:** the new tab button beside each pane's tabs and the
+  preview panel's **Open gallery** button, and the close buttons of the preview,
+  search and terminal panels, now add the shortcut of **New Tab**, **Open
+  Gallery**, **Preview Panel**, **Search Panel** or **Embedded Terminal**, for
+  example _Open a new tab (Ctrl+T)_. A shortcut changed in **Settings ›
+  Configure Keyboard Shortcuts…** replaces the old one, and a removed
+  shortcut leaves the plain tooltip.
+- **Screen-reader names:** the new tab button and the preview panel's previous
+  image, next image and gallery buttons are named after their tooltip, without
+  the shortcut. The **Open** button in the preview panel has a tooltip.
+- **Pane context:** each pane's toolbar and tab bar are named “First Pane
+  toolbar” and “First Pane tabs”, or “Second Pane …”, so a screen reader can
+  tell apart buttons that both panes label the same way.
+- **Shared wording:** `ShortcutToolTip` in `src/core/shortcuttooltip.cpp`
+  formats _tooltip (shortcut)_ for the pane toolbars and these buttons, and
+  `UiConventions::showShortcutInToolTip()` keeps a button's tooltip in step
+  with its action.
+
+`ShortcutToolTipTest` covers the wording and `WorkflowAccessibilityTest`
+covers the tooltips, their updates and the names. See
+[icon-only controls](../CAVEATS.md#icon-only-controls) for the limits.
 
 ## Proposal
 

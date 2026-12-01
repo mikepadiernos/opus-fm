@@ -169,9 +169,10 @@ preview. Both behaviours can be changed in Preferences.
   - **Share:** export shortcuts to a keymap file, and preview changes and
     conflicts before importing one.
   - **Focus:** closing a panel that has the keyboard focus returns it to the
-    active pane, and coloured file names and tabs stay readable in every
-    colour scheme; see
-    [workflow accessibility](docs/CAVEATS.md#workflow-accessibility).
+    active pane, coloured file names and tabs stay readable in every colour
+    scheme, and icon-only buttons name their shortcut in the tooltip; see
+    [workflow accessibility](docs/CAVEATS.md#workflow-accessibility) and
+    [icon-only controls](docs/CAVEATS.md#icon-only-controls).
 
 ## Screenshots
 

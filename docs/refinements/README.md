@@ -31,8 +31,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [destructive confirmations](03-interaction.md#destructive-confirmations),
 > [operation source and destination](03-interaction.md#operation-source-and-destination),
 > [batch outcomes](03-interaction.md#batch-outcomes),
-> [application states](03-interaction.md#application-states) and
-> [workflow accessibility](03-interaction.md#workflow-accessibility).
+> [application states](03-interaction.md#application-states),
+> [workflow accessibility](03-interaction.md#workflow-accessibility) and
+> [icon-only controls](03-interaction.md#icon-only-controls).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).
