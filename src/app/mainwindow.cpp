@@ -68,6 +68,7 @@
 
 #include "labelcolor.h"
 #include "lansharedialog.h"
+#include "layoutregions.h"
 #include "libraryautorefresh.h"
 #include "libraryregistry.h"
 #include "linkednavigation.h"
@@ -274,6 +275,43 @@ static_assert(int(WorkspaceCatalog::EditorPlacement::Below) == int(EditorPanel::
 static_assert(int(WorkspaceCatalog::EditorPlacement::Right) == int(EditorPanel::Placement::Right));
 static_assert(int(WorkspaceCatalog::EditorPlacement::Maximized) == int(EditorPanel::Placement::Maximized));
 static_assert(int(WorkspaceCatalog::EditorPlacement::Window) == int(EditorPanel::Placement::Window));
+static_assert(int(WorkspaceCatalog::PreviewPlacement::Left) == int(PreviewPanel::Placement::Left));
+static_assert(int(WorkspaceCatalog::EditorPlacement::Left) == int(EditorPanel::Placement::Left));
+// Settings store these placements by name; casts between them rely on the same order.
+static_assert(int(Settings::EnumPreviewPlacement::Left) == int(PreviewPanel::Placement::Left));
+static_assert(int(Settings::EnumMetadataPlacement::Left) == int(MetadataEditDialog::Placement::Left));
+static_assert(int(Settings::EnumTagPanelPlacement::Below) == int(TagPanel::Placement::Below));
+static_assert(int(Settings::EnumTagPanelPlacement::Left) == int(TagPanel::Placement::Left));
+
+/// Whether the editor placement docks it in a side column or the footer.
+bool editorDocked(EditorPanel::Placement placement)
+{
+    return placement == EditorPanel::Placement::Below || placement == EditorPanel::Placement::Right || placement == EditorPanel::Placement::Left;
+}
+
+EditorPanel::Placement editorDockedPlacement(int embedded)
+{
+    switch (embedded) {
+    case Settings::EnumEditorEmbeddedPlacement::Right:
+        return EditorPanel::Placement::Right;
+    case Settings::EnumEditorEmbeddedPlacement::Left:
+        return EditorPanel::Placement::Left;
+    default:
+        return EditorPanel::Placement::Below;
+    }
+}
+
+Settings::EnumEditorEmbeddedPlacement::type editorEmbeddedPlacement(EditorPanel::Placement placement)
+{
+    switch (placement) {
+    case EditorPanel::Placement::Right:
+        return Settings::EnumEditorEmbeddedPlacement::Right;
+    case EditorPanel::Placement::Left:
+        return Settings::EnumEditorEmbeddedPlacement::Left;
+    default:
+        return Settings::EnumEditorEmbeddedPlacement::Below;
+    }
+}
 
 class PaddedStatusBar : public QStatusBar
 {
@@ -1447,9 +1485,9 @@ bool MainWindow::captureWorkspaceLayout(WorkspaceCatalog::Layout &layout, QStrin
     presentation.terminalVisible = m_terminalPanelAction->isChecked();
     presentation.editorPresent = m_editor;
     if (m_editor) {
-        presentation.editorVisible = m_editorPlacement == EditorPanel::Placement::Panel                                ? !m_editor->isHidden()
-            : m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right ? !m_editorDock->isHidden()
-                                                                                                                       : !m_editorWindow->isHidden();
+        presentation.editorVisible = m_editorPlacement == EditorPanel::Placement::Panel ? !m_editor->isHidden()
+            : editorDocked(m_editorPlacement)                                           ? !m_editorDock->isHidden()
+                                                                                        : !m_editorWindow->isHidden();
     }
     const auto recordNames = [&presentation](const auto &widgets) {
         for (const auto *widget : widgets) {
@@ -1699,8 +1737,11 @@ void MainWindow::setupPanes()
     m_previewPanel->hide();
     m_previewDock = new QDockWidget(i18nc("@title:window", "Preview"), this);
     m_previewDock->setObjectName(QStringLiteral("previewDock"));
-    m_previewDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_previewDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Preview));
     m_previewDock->setFeatures(QDockWidget::DockWidgetClosable);
+    // The footer spans the window under all three columns (#583).
+    setCorner(Qt::BottomLeftCorner, Qt::BottomDockWidgetArea);
+    setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
     addDockWidget(Qt::BottomDockWidgetArea, m_previewDock);
     m_previewDock->hide();
     m_splitter->setStretchFactor(0, 1);
@@ -1958,7 +1999,7 @@ void MainWindow::setupPlaces()
     m_placesDock = new QDockWidget(i18nc("@title:window", "Places"), this);
     m_placesDock->setObjectName(QStringLiteral("placesDock"));
     m_placesDock->setWidget(m_placesView);
-    m_placesDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    m_placesDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Navigation));
     m_placesDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
     addDockWidget(Qt::LeftDockWidgetArea, m_placesDock);
 
@@ -1987,7 +2028,8 @@ void MainWindow::setupPanels()
         auto *dock = new QDockWidget(title, this);
         dock->setObjectName(objectName);
         dock->setWidget(widget);
-        dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+        // The Information panel shares the side columns with the navigation panels.
+        dock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Navigation));
         dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
         addDockWidget(Qt::LeftDockWidgetArea, dock);
         return dock;
@@ -2055,20 +2097,20 @@ void MainWindow::setupPanels()
     m_tagDock = new QDockWidget(i18nc("@title:window", "Tags"), this);
     m_tagDock->setObjectName(QStringLiteral("tagDock"));
     m_tagDock->setWidget(m_tagPanel);
-    m_tagDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_tagDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Tags));
     m_tagDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
     TaggingSettings::migrateTagPanelPlacement();
-    const bool tagsBelow = Settings::tagPanelPlacement() == Settings::EnumTagPanelPlacement::Below;
-    addDockWidget(tagsBelow ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_tagDock);
-    m_tagPanel->setPlacement(tagsBelow ? TagPanel::Placement::Below : TagPanel::Placement::Right);
+    const auto tagPlacement = static_cast<TagPanel::Placement>(Settings::tagPanelPlacement());
+    addDockWidget(LayoutRegions::placementDockArea(tagPlacement), m_tagDock);
+    m_tagPanel->setPlacement(tagPlacement);
     m_tagDock->hide();
     connect(m_tagPanel, &TagPanel::placementRequested, this, &MainWindow::setTagPanelPlacement);
     connect(m_tagPanel, &TagPanel::closeRequested, m_tagDock, &QDockWidget::hide);
     connect(m_tagDock, &QDockWidget::dockLocationChanged, this, [this](Qt::DockWidgetArea area) {
-        if (area == Qt::RightDockWidgetArea || area == Qt::BottomDockWidgetArea) {
-            const bool below = area == Qt::BottomDockWidgetArea;
-            m_tagPanel->setPlacement(below ? TagPanel::Placement::Below : TagPanel::Placement::Right);
-            saveTagPanelPlacement(below);
+        if (LayoutRegions::dockAreas(LayoutRegions::Pane::Tags).testFlag(area)) {
+            const auto placement = LayoutRegions::dockPlacement(area, TagPanel::Placement::Right);
+            m_tagPanel->setPlacement(placement);
+            saveTagPanelPlacement(placement);
         }
     });
     connect(m_tagDock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
@@ -5535,7 +5577,7 @@ void MainWindow::setupEditor()
     m_editor->hide();
     m_editorDock = new QDockWidget(i18nc("@title:window", "Editor"), this);
     m_editorDock->setObjectName(QStringLiteral("editorDock"));
-    m_editorDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_editorDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Editor));
     setDockTitleVisible(m_editorDock, Settings::embeddedPanelTitlesVisible());
     addDockWidget(Qt::BottomDockWidgetArea, m_editorDock);
     m_editorDock->hide();
@@ -5551,9 +5593,9 @@ void MainWindow::setupEditor()
             break;
         case EditorPanel::Placement::Below:
         case EditorPanel::Placement::Right:
+        case EditorPanel::Placement::Left:
             Settings::setEditorOpening(Settings::EnumEditorOpening::Embedded);
-            Settings::setEditorEmbeddedPlacement(placement == EditorPanel::Placement::Below ? Settings::EnumEditorEmbeddedPlacement::Below
-                                                                                            : Settings::EnumEditorEmbeddedPlacement::Right);
+            Settings::setEditorEmbeddedPlacement(editorEmbeddedPlacement(placement));
             break;
         case EditorPanel::Placement::Maximized:
             Settings::setEditorOpening(Settings::EnumEditorOpening::Maximized);
@@ -5572,6 +5614,7 @@ void MainWindow::setupEditor()
             break;
         case EditorPanel::Placement::Below:
         case EditorPanel::Placement::Right:
+        case EditorPanel::Placement::Left:
             savePanelDockSize(m_editorDock, QStringLiteral("EditorDock"));
             m_editorDock->hide();
             break;
@@ -5586,8 +5629,7 @@ void MainWindow::setupEditor()
         if (m_movingEditor) {
             return;
         }
-        if (m_editorDock->isHidden() && m_editorDock->widget() == m_editor
-            && (m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right)) {
+        if (m_editorDock->isHidden() && m_editorDock->widget() == m_editor && editorDocked(m_editorPlacement)) {
             savePanelDockSize(m_editorDock, QStringLiteral("EditorDock"));
         }
         toggleLayout(m_dualLayoutAction->isChecked());
@@ -5611,7 +5653,8 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
         break;
     case EditorPanel::Placement::Below:
     case EditorPanel::Placement::Right:
-        addDockWidget(placement == EditorPanel::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_editorDock);
+    case EditorPanel::Placement::Left:
+        addDockWidget(LayoutRegions::placementDockArea(placement), m_editorDock);
         m_editorDock->setWidget(m_editor);
         m_editorDock->show();
         m_editor->show();
@@ -5627,8 +5670,7 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
         }
         break;
     }
-    const bool embedded =
-        placement == EditorPanel::Placement::Panel || placement == EditorPanel::Placement::Below || placement == EditorPanel::Placement::Right;
+    const bool embedded = placement == EditorPanel::Placement::Panel || editorDocked(placement);
     m_editor->setPanelTitleVisible(!embedded || Settings::embeddedPanelTitlesVisible());
     toggleLayout(m_dualLayoutAction->isChecked());
     restoreSplitterSizes(true, false);
@@ -5647,7 +5689,7 @@ bool MainWindow::showEditor(const QUrl &url)
         setupEditor();
     }
     const bool alreadyOpen = (m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden())
-        || ((m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right) && !m_editorDock->isHidden())
+        || (editorDocked(m_editorPlacement) && !m_editorDock->isHidden())
         || ((m_editorPlacement == EditorPanel::Placement::Maximized || m_editorPlacement == EditorPanel::Placement::Window) && !m_editorWindow->isHidden());
     if (!url.isEmpty() && !m_editor->openUrl(url)) {
         return false;
@@ -5668,8 +5710,7 @@ bool MainWindow::showEditor(const QUrl &url)
     }
     switch (Settings::editorOpening()) {
     case Settings::EnumEditorOpening::Embedded:
-        setEditorPlacement(Settings::editorEmbeddedPlacement() == Settings::EnumEditorEmbeddedPlacement::Right ? EditorPanel::Placement::Right
-                                                                                                               : EditorPanel::Placement::Below);
+        setEditorPlacement(editorDockedPlacement(Settings::editorEmbeddedPlacement()));
         break;
     case Settings::EnumEditorOpening::Maximized:
         setEditorPlacement(EditorPanel::Placement::Maximized);
@@ -8520,7 +8561,7 @@ void MainWindow::openMetadataEditor(const QString &path)
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     auto *dock = new MetadataDock(dialog, this);
     dock->setObjectName(QStringLiteral("metadataEditorDock%1").arg(++m_metadataDockSerial));
-    dock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    dock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Metadata));
     dock->setFeatures(QDockWidget::DockWidgetClosable);
     setDockTitleVisible(dock, Settings::embeddedPanelTitlesVisible());
     m_metadataDocks.append(dock);
@@ -8552,7 +8593,7 @@ void MainWindow::setMetadataPlacement(MetadataEditDialog *dialog, QDockWidget *d
         dialog->setParent(this, Qt::Dialog);
         dialog->show();
     } else {
-        addDockWidget(placement == MetadataEditDialog::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, dock);
+        addDockWidget(LayoutRegions::placementDockArea(placement), dock);
         dialog->setParent(dock, Qt::Widget);
         dock->setWidget(dialog);
         dock->show();
@@ -8579,7 +8620,7 @@ void MainWindow::setPreviewPlacement(PreviewPanel::Placement placement)
     if (placement == PreviewPanel::Placement::Pane) {
         m_splitter->insertWidget(2, m_previewPanel);
     } else {
-        addDockWidget(placement == PreviewPanel::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_previewDock);
+        addDockWidget(LayoutRegions::placementDockArea(placement), m_previewDock);
         m_previewDock->setWidget(m_previewPanel);
     }
     m_previewPanel->setPlacement(placement);
@@ -8848,8 +8889,7 @@ void MainWindow::toggleLayout(bool dual)
     const bool rightWasVisible = !m_secondPaneInTab && !m_rightWindow && !m_right->isHidden();
     const bool preview = m_previewPanelAction && m_previewPanelAction->isChecked();
     const bool editorEmbedded = m_editor
-        && ((m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden())
-            || ((m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right) && !m_editorDock->isHidden()));
+        && ((m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden()) || (editorDocked(m_editorPlacement) && !m_editorDock->isHidden()));
     const bool terminalShown = (m_terminalPanelAction && m_terminalPanelAction->isChecked()) || (m_searchPanelAction && m_searchPanelAction->isChecked());
     const bool previewInPane = preview && m_previewPlacement == PreviewPanel::Placement::Pane;
     m_left->setVisible((dual && (!previewInPane || editorEmbedded || terminalShown)) || activePane() == m_left);
@@ -8916,11 +8956,12 @@ void MainWindow::saveSplitterSizes()
          {{m_splitter, QStringLiteral("Workspace")}, {m_terminalPanel, QStringLiteral("Terminal")}, {m_searchPanel, QStringLiteral("Search")}});
     save(m_searchSplitter, {{m_workspaceSplitter, QStringLiteral("SearchWorkspace")}, {m_searchPanel, QStringLiteral("SeparateSearch")}});
     if (m_editorDock && !m_editorDock->isHidden() && !m_editorDock->isFloating()) {
-        const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-        const int dimension = right ? width() : height();
+        const Qt::DockWidgetArea area = dockWidgetArea(m_editorDock);
+        const bool across = LayoutRegions::sizedAcross(area);
+        const int dimension = across ? width() : height();
         if (dimension > 0) {
-            group.writeEntry(right ? "EditorDockRight" : "EditorDockBelow",
-                             qBound(1, int(qint64(right ? m_editorDock->width() : m_editorDock->height()) * 10000 / dimension), 6000));
+            group.writeEntry(LayoutRegions::dockSizeKey(QStringLiteral("EditorDock"), area),
+                             qBound(1, int(qint64(across ? m_editorDock->width() : m_editorDock->height()) * 10000 / dimension), 6000));
         }
     }
     if (!m_previewDock->isHidden()) {
@@ -9050,12 +9091,13 @@ void MainWindow::restoreEditorDockSize()
     }
     const KConfigGroup group =
         KSharedConfig::openStateConfig()->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-    const char *key = right ? "EditorDockRight" : "EditorDockBelow";
+    const Qt::DockWidgetArea area = dockWidgetArea(m_editorDock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const QString key = LayoutRegions::dockSizeKey(QStringLiteral("EditorDock"), area);
     if (group.hasKey(key)) {
         const int fraction = qBound(1, group.readEntry(key, 2500), 6000);
-        const int dimension = right ? width() : height();
-        resizeDocks({m_editorDock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, right ? Qt::Horizontal : Qt::Vertical);
+        const int dimension = across ? width() : height();
+        resizeDocks({m_editorDock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
     }
 }
 
@@ -9064,15 +9106,15 @@ void MainWindow::savePanelDockSize(QDockWidget *dock, const QString &name)
     if (!dock || dock->isFloating()) {
         return;
     }
-    const bool right = dockWidgetArea(dock) == Qt::RightDockWidgetArea;
-    const int dimension = right ? width() : height();
+    const Qt::DockWidgetArea area = dockWidgetArea(dock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const int dimension = across ? width() : height();
     if (dimension <= 0) {
         return;
     }
     const auto state = KSharedConfig::openStateConfig();
     KConfigGroup group = state->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    group.writeEntry(name + (right ? QStringLiteral("Right") : QStringLiteral("Below")),
-                     qBound(1, int(qint64(right ? dock->width() : dock->height()) * 10000 / dimension), 6000));
+    group.writeEntry(LayoutRegions::dockSizeKey(name, area), qBound(1, int(qint64(across ? dock->width() : dock->height()) * 10000 / dimension), 6000));
     state->sync();
 }
 
@@ -9083,12 +9125,13 @@ void MainWindow::restorePanelDockSize(QDockWidget *dock, const QString &name)
     }
     const KConfigGroup group =
         KSharedConfig::openStateConfig()->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    const bool right = dockWidgetArea(dock) == Qt::RightDockWidgetArea;
-    const QString key = name + (right ? QStringLiteral("Right") : QStringLiteral("Below"));
+    const Qt::DockWidgetArea area = dockWidgetArea(dock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const QString key = LayoutRegions::dockSizeKey(name, area);
     if (group.hasKey(key)) {
-        const int dimension = right ? width() : height();
+        const int dimension = across ? width() : height();
         const int fraction = qBound(1, group.readEntry(key, 2500), 6000);
-        resizeDocks({dock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, right ? Qt::Horizontal : Qt::Vertical);
+        resizeDocks({dock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
     }
 }
 
@@ -9122,21 +9165,21 @@ void MainWindow::resetSplitterSizes()
     const auto state = KSharedConfig::openStateConfig();
     KConfigGroup group = state->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
     group.deleteGroup();
-    group.writeEntry("EditorDockRight", 2500);
-    group.writeEntry("EditorDockBelow", 2500);
-    group.writeEntry("PreviewDockRight", 2500);
-    group.writeEntry("PreviewDockBelow", 2500);
-    group.writeEntry("MetadataDockRight", 2500);
-    group.writeEntry("MetadataDockBelow", 2500);
-    group.writeEntry("TagDockRight", 2000);
-    group.writeEntry("TagDockBelow", 2000);
+    for (const auto &[name, fraction] : {std::pair{QStringLiteral("EditorDock"), 2500},
+                                         std::pair{QStringLiteral("PreviewDock"), 2500},
+                                         std::pair{QStringLiteral("MetadataDock"), 2500},
+                                         std::pair{QStringLiteral("TagDock"), 2000}}) {
+        for (const Qt::DockWidgetArea area : {Qt::LeftDockWidgetArea, Qt::RightDockWidgetArea, Qt::BottomDockWidgetArea}) {
+            group.writeEntry(LayoutRegions::dockSizeKey(name, area), fraction);
+        }
+    }
     state->sync();
     m_splitter->setSizes(QList<int>(m_splitter->count(), 1));
     m_workspaceSplitter->setSizes({3, 1, 1});
     m_searchSplitter->setSizes({3, 1});
     if (m_editorDock && !m_editorDock->isHidden() && !m_editorDock->isFloating()) {
-        const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-        resizeDocks({m_editorDock}, {qMax(1, (right ? width() : height()) / 4)}, right ? Qt::Horizontal : Qt::Vertical);
+        const bool across = LayoutRegions::sizedAcross(dockWidgetArea(m_editorDock));
+        resizeDocks({m_editorDock}, {qMax(1, (across ? width() : height()) / 4)}, across ? Qt::Horizontal : Qt::Vertical);
     }
     restorePanelDockSize(m_previewDock, QStringLiteral("PreviewDock"));
     restorePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
@@ -9151,8 +9194,7 @@ void MainWindow::resetSplitterSizes()
             if (!dock || dock->isHidden() || dock->isFloating()) {
                 continue;
             }
-            const Qt::DockWidgetArea area = dockWidgetArea(dock);
-            const bool across = area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea;
+            const bool across = LayoutRegions::sizedAcross(dockWidgetArea(dock));
             resizeDocks({dock}, {qMax(1, int(qint64(across ? width() : height()) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
         }
     };
@@ -9298,23 +9340,22 @@ void MainWindow::reloadLibraryViews(const QString &root)
 
 void MainWindow::setTagPanelPlacement(TagPanel::Placement placement)
 {
-    const bool below = placement == TagPanel::Placement::Below;
     const bool shown = !m_tagDock->isHidden();
     if (shown) {
         savePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
     }
-    addDockWidget(below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_tagDock);
+    addDockWidget(LayoutRegions::placementDockArea(placement), m_tagDock);
     m_tagDock->setVisible(shown);
     m_tagPanel->setPlacement(placement);
-    saveTagPanelPlacement(below);
+    saveTagPanelPlacement(placement);
     restorePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
 }
 
 void MainWindow::applyTagSettings()
 {
-    const bool below = Settings::tagPanelPlacement() == Settings::EnumTagPanelPlacement::Below;
-    if ((dockWidgetArea(m_tagDock) == Qt::BottomDockWidgetArea) != below) {
-        setTagPanelPlacement(below ? TagPanel::Placement::Below : TagPanel::Placement::Right);
+    const auto placement = static_cast<TagPanel::Placement>(Settings::tagPanelPlacement());
+    if (dockWidgetArea(m_tagDock) != LayoutRegions::placementDockArea(placement)) {
+        setTagPanelPlacement(placement);
     }
     // Tag colours may have been shown or hidden.
     if (!m_tagDock->isHidden()) {
@@ -9328,11 +9369,10 @@ void MainWindow::applyTagSettings()
     }
 }
 
-void MainWindow::saveTagPanelPlacement(bool below)
+void MainWindow::saveTagPanelPlacement(TagPanel::Placement placement)
 {
-    const auto placement = below ? Settings::EnumTagPanelPlacement::Below : Settings::EnumTagPanelPlacement::Right;
-    if (Settings::tagPanelPlacement() != placement) {
-        Settings::setTagPanelPlacement(placement);
+    if (Settings::tagPanelPlacement() != int(placement)) {
+        Settings::setTagPanelPlacement(static_cast<Settings::EnumTagPanelPlacement::type>(placement));
         Settings::self()->save();
     }
 }
@@ -9758,8 +9798,7 @@ void MainWindow::applyEmbeddedPanelTitles()
         setDockTitleVisible(dock, visible);
     }
     if (m_editor) {
-        const bool embedded = m_editorPlacement == EditorPanel::Placement::Panel || m_editorPlacement == EditorPanel::Placement::Below
-            || m_editorPlacement == EditorPanel::Placement::Right;
+        const bool embedded = m_editorPlacement == EditorPanel::Placement::Panel || editorDocked(m_editorPlacement);
         m_editor->setPanelTitleVisible(!embedded || visible);
     }
 }

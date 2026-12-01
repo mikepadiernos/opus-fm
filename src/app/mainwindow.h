@@ -610,7 +610,7 @@ private:
     void setMetadataPlacement(MetadataEditDialog *dialog, QDockWidget *dock, MetadataEditDialog::Placement placement);
     void setTagPanelPlacement(TagPanel::Placement placement);
     /// Stores the tag panel placement in the TagPanelPlacement setting.
-    void saveTagPanelPlacement(bool below);
+    void saveTagPanelPlacement(TagPanel::Placement placement);
     /// Applies Preferences › Tagging › Tags to the tag panel and open tag managers.
     void applyTagSettings();
     /// Shows the active pane's folder and selection in the tag panel while it is shown.
