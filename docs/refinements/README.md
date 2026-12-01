@@ -27,7 +27,8 @@ guided by the [interface design](../philosophy/designs.md).
 > what is implemented so far.
 > M32.04 is in development; the
 > [interaction plan](03-interaction.md#late-results) records what is
-> implemented so far.
+> implemented so far, including
+> [destructive confirmations](03-interaction.md#destructive-confirmations).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

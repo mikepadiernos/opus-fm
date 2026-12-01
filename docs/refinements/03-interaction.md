@@ -18,7 +18,9 @@ accessible and responsive across pane and panel workflows.
 > [!NOTE]
 > **Status:** in development. Protection against
 > [late results](#late-results)
-> ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489)) is
+> ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489)) and the
+> review of [destructive confirmations](#destructive-confirmations)
+> ([#487](https://github.com/mikepadiernos/plasma-opus/issues/487)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -27,6 +29,7 @@ accessible and responsive across pane and panel workflows.
 
 - [Problem](#problem)
 - [Late results](#late-results)
+- [Destructive confirmations](#destructive-confirmations)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -92,6 +95,52 @@ request that is no longer shown. These paths did not:
 
 `MainWindowTest`, `SearchWidgetTest` and `YaziModeUiTest` cover the first four.
 See [late results](../CAVEATS.md#late-results) for the limits.
+
+## Destructive confirmations
+
+[#487](https://github.com/mikepadiernos/plasma-opus/issues/487) reviewed the
+prompts shown before work that deletes, replaces or discards something. Each
+one now names the affected item or target, uses a button that states the
+action, such as **Remove Pair**, **Replace Original** or **Synchronize**,
+instead of a generic **Yes** or **Continue**, and keeps **Cancel** as the
+default, so pressing Return doesn't confirm.
+
+- **Shared prompt:** `ConfirmPrompt::ask()` in `src/app/confirmprompt.cpp`
+  shows a plain-text warning with a named action button and **Cancel** as the
+  default. Workspaces, path filters, batch renaming, metadata editing and cloud
+  synchronization pairs use it.
+- **Dangerous actions:** KDE message boxes for irreversible actions are marked
+  dangerous, which makes **Cancel** their default. This covers closing the
+  window with queued transfers, adding to an archive in place, removing a
+  folder format, uninstalling an application package, replacing an image's
+  original or discarding its edits, discarding editor drafts and visual edits,
+  deleting tags, tag groups and tag fields, forgetting library entries,
+  resetting shortcuts, removing remote connections and replacing files from
+  the file chooser.
+- **Named targets:** prompts name the file, folder, image, workspace,
+  connection or pair they affect, and count items where several are affected,
+  for example the number of pending transfers or open tabs when closing the
+  window and the number of files a batch rename changes.
+- **New confirmations:** removing a remote connection, removing a cloud
+  synchronization pair and discarding a saved editor draft now ask first.
+  Removing a pair keeps both folders; adding it again treats the next run as a
+  first synchronization.
+- **Synchronization plans:** folder synchronization names both folders and
+  confirms with **Synchronize**. The cloud synchronization review makes
+  **Cancel** the default when the plan deletes items.
+- **Completed file names:** when a backup, keymap or keyboard map export adds
+  a missing suffix, it asks before replacing an existing file with the
+  completed name, which the file dialog didn't check.
+- **Unchanged:** deleting and moving files to the trash still follow KIO's
+  confirmation settings in System Settings › File Management, and the
+  duplicate finder keeps its own prompt because KIO doesn't ask before moving
+  items to the trash by default.
+
+`ConfirmPromptTest`, `CloudSyncDialogTest`, `EditorPanelTest`,
+`RemoteProfilesDialogTest` and `IntegrationSettingsTest` cover the new
+prompts and safe defaults. See
+[destructive confirmations](../CAVEATS.md#destructive-confirmations) for the
+limits.
 
 ## Proposal
 
