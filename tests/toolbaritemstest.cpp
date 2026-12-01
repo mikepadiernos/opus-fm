@@ -109,6 +109,76 @@ private Q_SLOTS:
         ToolbarItems::rememberLabel(customization(), u"go_home"_s, u"Home"_s);
         QVERIFY(ToolbarItems::rememberedLabel(customization(), u"go_home"_s).isEmpty());
     }
+
+    void snapshotsRestoreEntriesAndSubgroups()
+    {
+        KConfigGroup group = customization();
+        group.writeEntry("Actions", QStringList{u"action:go_back"_s, u"separator"_s, u"action:a,b"_s});
+        ToolbarItems::setLabel(shared(u"go_back"_s), u"Back"_s);
+        ToolbarItems::setLabel(shared(u"go_up"_s), QString());
+        ToolbarItems::rememberLabel(customization(), u"custom_command_preset_0a1b"_s, u"Build"_s);
+        group.group(u"Menus"_s).group(u"file"_s).writeEntry("Order", QStringList{u"new_tab"_s});
+        const QStringList excluded{u"Menus"_s, u"Labels"_s};
+        const ToolbarItems::Snapshot before = ToolbarItems::Snapshot::capture(group, excluded);
+        QCOMPARE(before.entries({u"Entries"_s, u"go_back"_s}).value(u"ButtonText"_s), u"Back"_s);
+        QVERIFY(before.entries({u"Menus"_s, u"file"_s}).isEmpty());
+
+        group.writeEntry("Actions", QStringList{u"action:go_up"_s});
+        ToolbarItems::setLabel(shared(u"go_back"_s), u"Previous"_s);
+        ToolbarItems::setIconName(shared(u"go_home"_s), u"user-home"_s);
+        group.group(u"Menus"_s).group(u"file"_s).writeEntry("Order", QStringList{u"quit"_s});
+        QVERIFY(!(ToolbarItems::Snapshot::capture(group, excluded) == before));
+
+        before.restore(group, excluded);
+        QCOMPARE(group.readEntry("Actions", QStringList()), (QStringList{u"action:go_back"_s, u"separator"_s, u"action:a,b"_s}));
+        QCOMPARE(shared(u"go_back"_s).readEntry("ButtonText", QString()), u"Back"_s);
+        // An empty value, which overrides a shared choice, survives.
+        QVERIFY(shared(u"go_up"_s).hasKey("ButtonText"));
+        QVERIFY(!shared(u"go_home"_s).exists());
+        QVERIFY(ToolbarItems::Snapshot::capture(group, excluded) == before);
+        // Excluded groups keep their current state.
+        QCOMPARE(group.group(u"Menus"_s).group(u"file"_s).readEntry("Order", QStringList()), QStringList{u"quit"_s});
+        QCOMPARE(ToolbarItems::rememberedLabel(customization(), u"custom_command_preset_0a1b"_s), u"Build"_s);
+
+        // An empty snapshot clears the group.
+        ToolbarItems::Snapshot().restore(group, excluded);
+        QVERIFY(!group.hasKey("Actions"));
+        QVERIFY(!shared(u"go_back"_s).exists());
+        QCOMPARE(ToolbarItems::rememberedLabel(customization(), u"custom_command_preset_0a1b"_s), u"Build"_s);
+    }
+
+    void paneItemsKeepSharedChoicesWhenTheyChange()
+    {
+        ToolbarItems::setIconName(shared(u"paneBack"_s), u"go-previous"_s);
+        ToolbarItems::setLabel(shared(u"paneBack"_s), u"Back"_s);
+        ToolbarItems::setLabel(pane(u"paneBack"_s), u"Previous"_s);
+        const ToolbarItems::Appearance before = ToolbarItems::appearance(pane(u"paneBack"_s), shared(u"paneBack"_s));
+
+        // The shared entry is about to go and gain a button style.
+        ToolbarItems::keepSharedAppearance(pane(u"paneBack"_s), shared(u"paneBack"_s), {{u"ButtonStyle"_s, u"2"_s}});
+        shared(u"paneBack"_s).deleteGroup();
+        ToolbarItems::setButtonStyle(shared(u"paneBack"_s), Qt::ToolButtonTextBesideIcon);
+        const ToolbarItems::Appearance after = ToolbarItems::appearance(pane(u"paneBack"_s), shared(u"paneBack"_s));
+        QCOMPARE(after.iconName, before.iconName);
+        QCOMPARE(after.label, before.label);
+        QCOMPARE(after.buttonStyle, before.buttonStyle);
+
+        // Values that do not change are still shared.
+        ToolbarItems::keepSharedAppearance(pane(u"go_up"_s), shared(u"go_up"_s), {});
+        QVERIFY(!pane(u"go_up"_s).exists());
+    }
+
+    void resetPaneItemsIgnoreSharedChoices()
+    {
+        ToolbarItems::setIconName(shared(u"paneBack"_s), u"go-previous"_s);
+        ToolbarItems::setButtonStyle(shared(u"paneBack"_s), Qt::ToolButtonTextOnly);
+        ToolbarItems::setLabel(pane(u"paneBack"_s), u"Previous"_s);
+        ToolbarItems::resetAppearance(pane(u"paneBack"_s), shared(u"paneBack"_s));
+        const ToolbarItems::Appearance appearance = ToolbarItems::appearance(pane(u"paneBack"_s), shared(u"paneBack"_s));
+        QVERIFY(appearance.iconName.isEmpty());
+        QVERIFY(appearance.label.isEmpty());
+        QCOMPARE(appearance.buttonStyle, -1);
+    }
 };
 
 QTEST_GUILESS_MAIN(ToolbarItemsTest)

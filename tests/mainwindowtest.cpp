@@ -57,6 +57,7 @@
 #include "tagmanagerwidget.h"
 #include "tagpanel.h"
 #include "terminalpanel.h"
+#include "toolbarcustomizer.h"
 #include "toolbaroverflow.h"
 #include "transferqueue.h"
 #include "transferqueuedialog.h"
@@ -4357,6 +4358,141 @@ private Q_SLOTS:
         QCoreApplication::processEvents();
         QVERIFY(lockedMenuChecked);
         dialog->close();
+    }
+
+    void toolbarEditsCanBeRevertedAndResetPerToolbar()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        KConfigGroup paneCustomization = config->group(QStringLiteral("PaneToolbars"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup savedCustomization = backup->group(QStringLiteral("ToolbarCustomization"));
+        KConfigGroup savedPaneCustomization = backup->group(QStringLiteral("PaneToolbars"));
+        customization.copyTo(&savedCustomization);
+        paneCustomization.copyTo(&savedPaneCustomization);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            savedCustomization.copyTo(&customization);
+            paneCustomization.deleteGroup();
+            savedPaneCustomization.copyTo(&paneCustomization);
+            config->sync();
+        });
+        customization.deleteGroup();
+        paneCustomization.deleteGroup();
+        // A choice made before pane toolbars kept their own, and a menu customization.
+        const KConfigGroup sharedBack = customization.group(QStringLiteral("Entries")).group(QStringLiteral("paneBack"));
+        ToolbarItems::setLabel(sharedBack, QStringLiteral("Shared Back"));
+        KConfigGroup goMenuGroup = customization.group(QStringLiteral("Menus")).group(QStringLiteral("go"));
+        goMenuGroup.writeEntry(QStringLiteral("Order"), QStringList{QStringLiteral("go_home")});
+        config->sync();
+
+        MainWindow window;
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        window.openUrls({QUrl::fromLocalFile(root.path()), QUrl::fromLocalFile(root.path())});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *customizer = window.findChild<ToolbarCustomizer *>();
+        QToolBar *toolbar = window.toolBar();
+        Pane *left = window.activePane();
+        Pane *right = nullptr;
+        for (Pane *pane : window.findChildren<Pane *>()) {
+            if (pane != left && pane->toolBar()) {
+                right = pane;
+            }
+        }
+        QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+        QVERIFY(customizer && toolbar && left && right && customize);
+        QAction *back = left->toolbarAction(QStringLiteral("paneBack"));
+        QAction *reload = left->toolbarAction(QStringLiteral("paneReload"));
+        // Resetting a pane toolbar rebuilds its buttons, so look the button up each time.
+        const auto backText = [left, back] {
+            auto *button = qobject_cast<QToolButton *>(left->toolBar()->widgetForAction(back));
+            return button ? button->text() : QString();
+        };
+        QVERIFY(back && reload);
+        QCOMPARE(backText(), QStringLiteral("Shared Back"));
+        const QList<QAction *> defaultToolbarActions = toolbar->actions();
+        const QList<QAction *> defaultPaneActions = left->toolBar()->actions();
+        const QList<QAction *> otherPaneActions = right->toolBar()->actions();
+        QVERIFY(defaultToolbarActions.size() > 1);
+
+        customize->trigger();
+        QVERIFY(customize->isChecked());
+        const auto finish = qScopeGuard([customize] {
+            if (customize->isChecked()) {
+                customize->trigger();
+            }
+        });
+        auto *revertButton = window.findChild<QPushButton *>(QStringLiteral("toolbarRevertButton"));
+        auto *resetButton = window.findChild<QPushButton *>(QStringLiteral("toolbarResetButton"));
+        QVERIFY(revertButton && revertButton->menu() && resetButton && resetButton->menu());
+        QVERIFY(window.findChild<QLabel *>(QStringLiteral("toolbarSavedNote")));
+        const auto sessionEntry = [](QPushButton *button, const QString &name) -> QAction * {
+            Q_EMIT button->menu()->aboutToShow();
+            for (QAction *action : button->menu()->actions()) {
+                if (action->objectName() == name) {
+                    return action;
+                }
+            }
+            return nullptr;
+        };
+        const QString leftKey = QStringLiteral("pane:") + left->toolbarConfigId();
+        QVERIFY(sessionEntry(revertButton, QStringLiteral("revert:main")));
+        QVERIFY(!sessionEntry(revertButton, QStringLiteral("revert:main"))->isEnabled());
+
+        // Edits are saved as they are made.
+        toolbar->removeAction(defaultToolbarActions.first());
+        QTRY_VERIFY(customization.hasKey(QStringLiteral("Actions")));
+        left->removeToolbarAction(reload);
+        QVERIFY(customizer->hasSessionChanges(toolbar));
+        QVERIFY(customizer->hasSessionChanges(left->toolBar()));
+        QVERIFY(!customizer->hasSessionChanges(right->toolBar()));
+        QVERIFY(sessionEntry(revertButton, QStringLiteral("revert:main"))->isEnabled());
+        QVERIFY(sessionEntry(revertButton, QStringLiteral("revert:") + leftKey)->isEnabled());
+
+        // Reverting one toolbar leaves the others as they are.
+        sessionEntry(revertButton, QStringLiteral("revert:main"))->trigger();
+        QCOMPARE(toolbar->actions(), defaultToolbarActions);
+        QVERIFY(!customizer->hasSessionChanges(toolbar));
+        QVERIFY(!left->toolBar()->actions().contains(reload));
+        customizer->revertToolbar(left->toolBar());
+        QCOMPARE(left->toolBar()->actions(), defaultPaneActions);
+        QVERIFY(!customizer->hasSessionChanges(left->toolBar()));
+        QCOMPARE(right->toolBar()->actions(), otherPaneActions);
+
+        // Resetting the main toolbar keeps the pane toolbars' appearance and the menus.
+        customizer->resetToolbar(toolbar);
+        QVERIFY(!customization.group(QStringLiteral("Entries")).exists());
+        QCOMPARE(goMenuGroup.readEntry(QStringLiteral("Order"), QStringList()), QStringList{QStringLiteral("go_home")});
+        QCOMPARE(backText(), QStringLiteral("Shared Back"));
+        QCOMPARE(toolbar->actions(), defaultToolbarActions);
+
+        // Resetting a pane toolbar asks first, then gives its items their own appearance.
+        QTimer::singleShot(0, [] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            QCOMPARE(dialog->objectName(), QStringLiteral("toolbarResetConfirmation"));
+            QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
+            dialog->button(QMessageBox::Yes)->click();
+        });
+        sessionEntry(resetButton, QStringLiteral("reset:") + leftKey)->trigger();
+        QCOMPARE(backText(), back->iconText());
+        QCOMPARE(left->toolBar()->actions(), defaultPaneActions);
+        QCOMPARE(toolbar->actions(), defaultToolbarActions);
+
+        // Reverting the main toolbar brings back its shared choice without changing the pane toolbar.
+        QVERIFY(customizer->hasSessionChanges(toolbar));
+        customizer->revertToolbar(toolbar);
+        QCOMPARE(sharedBack.readEntry(QStringLiteral("ButtonText"), QString()), QStringLiteral("Shared Back"));
+        QCOMPARE(backText(), back->iconText());
+        QVERIFY(!customizer->hasSessionChanges(toolbar));
+
+        // The session ends when customization does.
+        customize->trigger();
+        QVERIFY(!customizer->hasSessionChanges(left->toolBar()));
     }
 
     void toolbarCustomizationsCanResetToDefaults()
