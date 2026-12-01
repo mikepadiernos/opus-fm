@@ -1,8 +1,8 @@
 # Rust query-parser prototype
 
-[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap: M21 advanced search](https://img.shields.io/badge/roadmap-M21%20advanced%20search-8957e5?style=flat-square)](ROADMAP.md#m21-advanced-search)
-[![Native tagging](https://img.shields.io/badge/guide-native%20tagging-3daee9?style=flat-square)](tagging.md)
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Roadmap: M21 advanced search](https://img.shields.io/badge/roadmap-M21%20advanced%20search-8957e5?style=flat-square)](../ROADMAP.md#m21-advanced-search)
+[![Native tagging](https://img.shields.io/badge/guide-native%20tagging-3daee9?style=flat-square)](../guides/tagging.md)
 [![Issue #242](https://img.shields.io/badge/issue-%23242-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/242)
 [![Issue #250](https://img.shields.io/badge/issue-%23250-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/250)
 ![Milestone M21](https://img.shields.io/badge/milestone-M21-8957e5?style=flat-square)
@@ -178,7 +178,7 @@ cost M21 identified, and another reason not to split the search logic.
 
 Revisit this decision if profiling shows that loading, matching or saving very
 large libraries, with hundreds of thousands of entries, is CPU-bound. Because
-the [library format](tagging.md#library-format) is open and documented, a
+the [library format](../guides/tagging.md#library-format) is open and documented, a
 later implementation in any language can read and write it.
 
 [#242]: https://github.com/mikepadiernos/plasma-opus/issues/242

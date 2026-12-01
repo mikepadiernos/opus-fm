@@ -1,10 +1,10 @@
 # Native tagging
 
-[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap: M23 native tagging](https://img.shields.io/badge/roadmap-M23%20native%20tagging-8957e5?style=flat-square)](ROADMAP.md#m23-native-tagging)
-[![Roadmap: M24 tagging settings](https://img.shields.io/badge/roadmap-M24%20tagging%20settings-8957e5?style=flat-square)](ROADMAP.md#m24-tagging-settings)
-[![Caveats: native tagging](https://img.shields.io/badge/caveats-native%20tagging-bf8700?style=flat-square)](CAVEATS.md#native-tagging)
-[![Caveats: tagging settings](https://img.shields.io/badge/caveats-tagging%20settings-bf8700?style=flat-square)](CAVEATS.md#tagging-settings)
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Roadmap: M23 native tagging](https://img.shields.io/badge/roadmap-M23%20native%20tagging-8957e5?style=flat-square)](../ROADMAP.md#m23-native-tagging)
+[![Roadmap: M24 tagging settings](https://img.shields.io/badge/roadmap-M24%20tagging%20settings-8957e5?style=flat-square)](../ROADMAP.md#m24-tagging-settings)
+[![Caveats: native tagging](https://img.shields.io/badge/caveats-native%20tagging-bf8700?style=flat-square)](../CAVEATS.md#native-tagging)
+[![Caveats: tagging settings](https://img.shields.io/badge/caveats-tagging%20settings-bf8700?style=flat-square)](../CAVEATS.md#tagging-settings)
 ![Milestones M23–M24](https://img.shields.io/badge/milestones-M23%E2%80%93M24-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
@@ -47,7 +47,7 @@ text and date fields and file entries in one open JSON document. There are no
 per-file sidecars.
 
 The implementation is C++ in `src/core/`; see the
-[Rust evaluation](rust-prototype.md#m23-tagging-evaluation) for why.
+[Rust evaluation](../development/rust-prototype.md#m23-tagging-evaluation) for why.
 
 ### At a glance
 
@@ -958,12 +958,12 @@ The main limits to keep in mind:
   [Where libraries are kept](#where-libraries-are-kept).
 
 Every limitation, with recommendations, is tracked in
-[Caveats: Native tagging](CAVEATS.md#native-tagging)
+[Caveats: Native tagging](../CAVEATS.md#native-tagging)
 ([#714](https://github.com/mikepadiernos/plasma-opus/issues/714)) and
-[Caveats: Tagging settings](CAVEATS.md#tagging-settings)
+[Caveats: Tagging settings](../CAVEATS.md#tagging-settings)
 ([#716](https://github.com/mikepadiernos/plasma-opus/issues/716)). The
 milestone plans are in the roadmap under
-[M23: Native tagging](ROADMAP.md#m23-native-tagging) and
-[M24: Tagging settings](ROADMAP.md#m24-tagging-settings).
+[M23: Native tagging](../ROADMAP.md#m23-native-tagging) and
+[M24: Tagging settings](../ROADMAP.md#m24-tagging-settings).
 
 [TagStudio]: https://github.com/TagStudioDev/TagStudio
