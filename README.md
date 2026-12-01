@@ -362,6 +362,9 @@ affect, state the action on their button and default to **Cancel**. Deleting
 files and moving them to the trash follow the **Confirmations** options in
 System Settings › File Management; see
 [destructive confirmations](docs/CAVEATS.md#destructive-confirmations).
+**Copy to Other Pane** and **Move to Other Pane** name their source and
+destination folders in their tooltips and in the status bar; see
+[operation source and destination](docs/CAVEATS.md#operation-source-and-destination).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

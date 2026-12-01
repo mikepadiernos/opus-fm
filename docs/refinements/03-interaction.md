@@ -20,7 +20,9 @@ accessible and responsive across pane and panel workflows.
 > [late results](#late-results)
 > ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489)) and the
 > review of [destructive confirmations](#destructive-confirmations)
-> ([#487](https://github.com/mikepadiernos/plasma-opus/issues/487)) are
+> ([#487](https://github.com/mikepadiernos/plasma-opus/issues/487)) and
+> [operation source and destination](#operation-source-and-destination)
+> ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -30,6 +32,7 @@ accessible and responsive across pane and panel workflows.
 - [Problem](#problem)
 - [Late results](#late-results)
 - [Destructive confirmations](#destructive-confirmations)
+- [Operation source and destination](#operation-source-and-destination)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -141,6 +144,34 @@ default, so pressing Return doesn't confirm.
 prompts and safe defaults. See
 [destructive confirmations](../CAVEATS.md#destructive-confirmations) for the
 limits.
+
+## Operation source and destination
+
+[#542](https://github.com/mikepadiernos/plasma-opus/issues/542) made the pane
+that supplies items and the folder that receives them clear before **Copy to
+Other Pane** (F5) or **Move to Other Pane** (F6) runs, without relying on
+colour.
+
+- **Named folders:** the tooltip and status bar tip of both actions name the
+  number of selected items, the source folder and pane, and the destination
+  folder and pane, for example _Copy 2 items from “Photos” (First Pane) to
+  “Backup” (Second Pane)_. Without a selection they name the destination.
+- **Hidden other pane:** in the single-pane layout, the tooltip adds that the
+  other pane is hidden, since the operations still use its folder.
+- **Start message:** when the operation starts, the status bar names the item
+  count and both folders and panes. KIO's progress and conflict handling are
+  unchanged.
+- **Screen readers:** each pane's folder list is named “Folder contents, First
+  Pane” or “Folder contents, Second Pane”. Its description says whether it is
+  the active pane, whose selection operations use, or the other pane, which
+  **Copy to Other Pane** and **Move to Other Pane** use as their destination.
+- **Selection kept:** switching panes with **Switch Pane** or a click keeps each pane's
+  selection, so switching back restores the items an operation uses.
+
+`MainWindowTest` covers the tooltips, accessible names and descriptions, and
+the kept selection. See
+[operation source and destination](../CAVEATS.md#operation-source-and-destination)
+for the limits.
 
 ## Proposal
 
