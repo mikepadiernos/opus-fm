@@ -69,6 +69,7 @@ first; related issues follow. The two long sections,
 |                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
 |                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
 |                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             |
+|                             | [Built-in action reference](#built-in-action-reference)                  | [#828][issue-828], [#539][issue-539]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1826,6 +1827,45 @@ and reset work.
     is reset.
   - Offer to update the active workspace layout after a revert or reset.
   - Notify other windows when toolbars change.
+
+## Built-in action reference
+
+The searchable action reference in the **Toolbar Actions** panel has these
+limits ([#828](https://github.com/mikepadiernos/plasma-opus/issues/828),
+[#539](https://github.com/mikepadiernos/plasma-opus/issues/539)). See
+[layouts](refinements/02-layouts.md#built-in-action-reference) for how the
+reference works.
+
+- **New by name:** Actions are remembered by their internal names, so a
+  renamed action is marked **New**, and a removed action that returns later
+  isn't.
+- **First run and upgrades:** The first run, including the first run after
+  upgrading from a version without the reference, records the current actions
+  and marks nothing new.
+- **While customizing only:** The reference is available only while
+  **Customize Main Toolbar** is active.
+- **Menu paths:** The menu shown for an action comes from the menu bar only.
+  Actions found only in context menus, the hamburger menu or with a shortcut
+  show no menu, and menus that fill themselves only as they are shown may list
+  no entries.
+- **Pane toolbars:** A pane toolbar takes only actions with a pane
+  counterpart, such as **Back** or **Reload**, and saved commands; other
+  actions can be added to the main toolbar only.
+
+- **Recommendation:** Search rather than relying on the menu shown: the
+  search field also matches the internal name, shortcut and description.
+  Treat **New** as a hint for actions added since the last customization, not
+  a changelog, and check the release notes after an upgrade. Add an action
+  that a pane toolbar can't take to the main toolbar.
+  - Comment:
+    [#828.7320966757](https://github.com/mikepadiernos/plasma-opus/issues/828#issuecomment-7320966757)
+- **Proposed improvements:**
+  - Record the version that introduced each action, so new actions survive
+    renames and first runs after upgrades.
+  - Include context menu and hamburger menu paths.
+  - Offer the reference outside customization, such as from the command
+    palette.
+  - Let pane toolbars host any window action.
 
 ## Jalali dates
 
@@ -5024,6 +5064,7 @@ dependency and varies with the chosen output method.
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
+[issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
@@ -5096,6 +5137,7 @@ dependency and varies with the chosen output method.
 [issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
 [issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
 [issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
+[issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

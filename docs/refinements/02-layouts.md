@@ -31,9 +31,11 @@ window, panel, toolbar or session choices.
 > ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461)) are
 > implemented too, and so are
 > [toolbar custom items](#toolbar-custom-items)
-> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)) and
+> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)),
 > [toolbar revert and reset](#toolbar-revert-and-reset)
-> ([#540](https://github.com/mikepadiernos/plasma-opus/issues/540)). The
+> ([#540](https://github.com/mikepadiernos/plasma-opus/issues/540)) and the
+> [built-in action reference](#built-in-action-reference)
+> ([#539](https://github.com/mikepadiernos/plasma-opus/issues/539)). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -48,6 +50,7 @@ window, panel, toolbar or session choices.
 - [First-run defaults review](#first-run-defaults-review)
 - [Toolbar custom items](#toolbar-custom-items)
 - [Toolbar revert and reset](#toolbar-revert-and-reset)
+- [Built-in action reference](#built-in-action-reference)
 - [Proposal](#proposal)
   - [Regions](#regions)
   - [Customization mode](#customization-mode)
@@ -351,6 +354,47 @@ saved settings; `ToolbarItemsTest` covers it and the shared choices.
 resets the main and a pane toolbar and checks that the other toolbar, the
 menus and the shared choices are kept. See
 [toolbar revert and reset](../CAVEATS.md#toolbar-revert-and-reset) for the
+limits.
+
+## Built-in action reference
+
+[#539](https://github.com/mikepadiernos/plasma-opus/issues/539) turns the
+**Toolbar Actions** list into a searchable reference of the built-in actions
+that are not on a toolbar yet, so they can be added to customized toolbars
+without resetting them. Choose **Customize Main Toolbar** to open it.
+
+- **Labelled entries:** each action shows its label and, below it, the menu
+  that contains it, such as **Go**, and its shortcut. Its tooltip adds the
+  action's description. Actions are sorted by label.
+- **Search:** the search field matches every word typed against the label,
+  menu, shortcut, description and internal name, ignoring case and accents.
+- **New actions:** actions that were not available the last time the toolbars
+  were customized, such as those introduced by an update, are listed first in
+  bold and marked **New**, and a note above the list counts them. They stay
+  marked until customization ends. A first run marks nothing new.
+- **Adding without dragging:** select an action and choose **Add to Toolbar**,
+  or right-click it, to add it to the end of the main toolbar or a pane toolbar.
+  Pressing <kbd>Enter</kbd> or double-clicking adds it to the main toolbar. A
+  pane toolbar takes only actions that have a pane counterpart, such as
+  **Back** or **Reload**, and saved commands; separators and expanding spaces go
+  on the main toolbar only. Toolbars that cannot take the selected item are
+  unavailable in the menu.
+- **Sliding or floating:** the panel docks on the left or right of the window
+  and can be detached as a floating window.
+- **Saved layouts are unchanged:** the reference adds an action only when it
+  is chosen, and never rearranges or resets a toolbar.
+
+The actions known at the end of each customization session are kept in the
+`[ToolbarCustomization]` `KnownActions` entry of the state file
+`opus-file-managerstaterc`, not with the toolbar settings.
+
+`ToolbarReference` in `src/core/` matches searches, finds new actions and
+sorts entries; it is covered by `ToolbarReferenceTest`.
+`MainWindowTest::builtInActionsCanBeFoundAndAddedWithoutDragging` marks an
+action new, searches by menu, adds actions to the main and a pane toolbar and
+a separator by keyboard, and checks that ending the session remembers the new
+action. See
+[built-in action reference](../CAVEATS.md#built-in-action-reference) for the
 limits.
 
 ## Proposal
