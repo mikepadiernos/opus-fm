@@ -2,9 +2,11 @@
 
 #include "batchrenamedialog.h"
 
+#include "confirmprompt.h"
 #include "imagedetails.h"
 #include "librarymovetracker.h"
 
+#include <KGuiItem>
 #include <KLocalizedString>
 
 #include <QComboBox>
@@ -492,15 +494,23 @@ void BatchRenameDialog::apply()
     if (!m_plan.valid() || m_previewWatcher.isRunning() || m_applyWatcher.isRunning()) {
         return;
     }
-    if (QMessageBox::question(
+    int count = 0;
+    for (const auto &row : std::as_const(m_plan.rows)) {
+        if (row.source != row.destination) {
+            ++count;
+        }
+    }
+    if (!ConfirmPrompt::ask(
             this,
+            QMessageBox::Question,
             i18nc("@title:window", "Confirm Batch Rename"),
-            i18nc("@info",
-                  "Rename the previewed items? Completed renames cannot be undone by this tool. "
-                  "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items."),
-            QMessageBox::Yes | QMessageBox::No,
-            QMessageBox::No)
-        != QMessageBox::Yes) {
+            i18ncp("@info",
+                   "Rename %1 previewed item? Completed renames cannot be undone by this tool. "
+                   "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items.",
+                   "Rename %1 previewed items? Completed renames cannot be undone by this tool. "
+                   "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items.",
+                   count),
+            KGuiItem(i18nc("@action:button", "Rename"), QStringLiteral("edit-rename")))) {
         return;
     }
     const auto plan = m_plan;

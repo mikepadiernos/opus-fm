@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "workspacedialog.h"
+#include "confirmprompt.h"
 #include "foldersyncprofiles.h"
 #include "savedsearches.h"
 #include "settings.h"
@@ -9,7 +10,9 @@
 #include "workspacerestore.h"
 
 #include <KConfig>
+#include <KGuiItem>
 #include <KLocalizedString>
+#include <KStandardGuiItem>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -27,6 +30,17 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+
+namespace
+{
+QString workspaceName(const WorkspaceCatalog::Catalog &catalog, const QString &id)
+{
+    const auto it = std::find_if(catalog.workspaces.cbegin(), catalog.workspaces.cend(), [&id](const auto &workspace) {
+        return workspace.id == id;
+    });
+    return it == catalog.workspaces.cend() ? QString() : it->name;
+}
+}
 
 WorkspaceDialog::WorkspaceDialog(KConfigGroup group,
                                  CaptureLayout capture,
@@ -326,12 +340,21 @@ void WorkspaceDialog::assignSelectedLocation()
     auto updated = m_catalog;
     QString error;
     if (!owner.isEmpty() && owner != workspaceId) {
-        if (QMessageBox::question(this,
-                                  i18nc("@title:window", "Reassign Saved Location"),
-                                  i18nc("@info", "Move this location's assignment to the selected workspace? No files will be moved."),
-                                  QMessageBox::Yes | QMessageBox::No,
-                                  QMessageBox::No)
-            != QMessageBox::Yes) {
+        QString title;
+        for (const auto &location : m_locations->locations()) {
+            if (location.id == id) {
+                title = location.title;
+            }
+        }
+        if (!ConfirmPrompt::ask(this,
+                                QMessageBox::Question,
+                                i18nc("@title:window", "Reassign Saved Location"),
+                                i18nc("@info %1 is a location, %2 and %3 are workspace names",
+                                      "Move the assignment of “%1” from the workspace “%2” to “%3”? No files will be moved.",
+                                      title,
+                                      workspaceName(m_catalog, owner),
+                                      workspaceName(m_catalog, workspaceId)),
+                                KGuiItem(i18nc("@action:button", "Reassign"), QStringLiteral("go-jump")))) {
             return;
         }
         if (!WorkspaceCatalog::unassignLocation(updated, id, error)) {
@@ -568,12 +591,13 @@ void WorkspaceDialog::deleteWorkspace()
         m_status->setText(i18nc("@info", "Select a workspace first."));
         return;
     }
-    if (QMessageBox::question(this,
-                              i18nc("@title:window", "Delete Workspace"),
-                              i18nc("@info", "Delete this workspace? Its files, locations and tags will not be deleted."),
-                              QMessageBox::Yes | QMessageBox::No,
-                              QMessageBox::No)
-        != QMessageBox::Yes) {
+    if (!ConfirmPrompt::ask(this,
+                            QMessageBox::Warning,
+                            i18nc("@title:window", "Delete Workspace"),
+                            i18nc("@info",
+                                  "Delete the workspace “%1”? Its files, locations and tags will not be deleted. This cannot be undone.",
+                                  workspaceName(m_catalog, id)),
+                            KStandardGuiItem::del())) {
         return;
     }
     auto updated = m_catalog;
@@ -612,15 +636,21 @@ bool WorkspaceDialog::confirmSwitch()
     if (mode == Settings::EnumConfirmWorkspaceSwitch::WhenUnsaved && !unsaved) {
         return true;
     }
+    const QString name = workspaceName(m_catalog, selectedId());
     const QString text = unsaved
         ? i18nc("@info",
-                "Switch to this workspace? The current layout, panes and tabs have changes that are not saved in a workspace. The workspace's "
-                "selected state will replace them. Running file transfers continue.")
+                "Switch to the workspace “%1”? The current layout, panes and tabs have changes that are not saved in a workspace. The "
+                "workspace's selected state will replace them. Running file transfers continue.",
+                name)
         : i18nc("@info",
-                "Switch to this workspace? Its selected layout, pane, tab and location-bar state will replace the current state. Running file "
-                "transfers continue.");
-    return QMessageBox::question(this, i18nc("@title:window", "Switch Workspace"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
-        == QMessageBox::Yes;
+                "Switch to the workspace “%1”? Its selected layout, pane, tab and location-bar state will replace the current state. Running "
+                "file transfers continue.",
+                name);
+    return ConfirmPrompt::ask(this,
+                              unsaved ? QMessageBox::Warning : QMessageBox::Question,
+                              i18nc("@title:window", "Switch Workspace"),
+                              text,
+                              KGuiItem(i18nc("@action:button", "Switch"), QStringLiteral("go-jump")));
 }
 
 bool WorkspaceDialog::confirmUnavailable(const WorkspaceCatalog::Layout &layout)
@@ -731,12 +761,14 @@ void WorkspaceDialog::saveLayout()
         return;
     }
     if (Settings::confirmWorkspaceLayoutOverwrite()
-        && QMessageBox::question(this,
-                                 i18nc("@title:window", "Save Workspace Layout"),
-                                 i18nc("@info", "Replace the selected workspace's saved layout with the current window layout?"),
-                                 QMessageBox::Yes | QMessageBox::No,
-                                 QMessageBox::No)
-            != QMessageBox::Yes) {
+        && !ConfirmPrompt::ask(this,
+                               QMessageBox::Warning,
+                               i18nc("@title:window", "Save Workspace Layout"),
+                               i18nc("@info",
+                                     "Replace the saved layout of the workspace “%1” with the current window layout? The previous layout cannot be "
+                                     "restored.",
+                                     workspaceName(m_catalog, id)),
+                               KGuiItem(i18nc("@action:button", "Replace Layout"), QStringLiteral("document-save")))) {
         return;
     }
     auto updated = m_catalog;
