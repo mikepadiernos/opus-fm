@@ -788,6 +788,7 @@ void FileEncryptionRunner::finishFile(int exitCode, bool crashed)
         const QString program = QFileInfo(process->program()).fileName();
         if (m_canceled && crashed) {
             outcome.message = i18nc("@info", "Canceled");
+            outcome.canceled = true;
         } else if (failedToStart) {
             outcome.message = i18nc("@info %1 is a command", "%1 could not be started.", program);
         } else if (crashed) {
