@@ -60,7 +60,8 @@ ChecksumDialog::ChecksumDialog(Mode mode, const QStringList &paths, const QStrin
     connect(&m_watcher, &QFutureWatcher<Checksums::Result>::finished, this, [this, mode] {
         m_cancel->setEnabled(false);
         if (m_watcher.isCanceled()) {
-            m_status->setText(i18nc("@info", "Canceled. If creation had already finished, the checksum file may still exist."));
+            m_status->setText(mode == Mode::Create ? i18nc("@info", "Canceled. If creation had already finished, the checksum file may still exist.")
+                                                   : i18nc("@info", "Verification canceled. No files were changed; verify again to see every result."));
             return;
         }
         const Checksums::Result result = m_watcher.result();
@@ -83,7 +84,11 @@ ChecksumDialog::ChecksumDialog(Mode mode, const QStringList &paths, const QStrin
         if (mode == Mode::Create) {
             m_status->setText(i18nc("@info", "Checksum file created."));
         } else if (failures) {
-            m_status->setText(i18np("Verification finished: %1 file failed.", "Verification finished: %1 files failed.", failures));
+            m_status->setText(i18ncp("@info",
+                                     "Verification finished: %1 of %2 files failed.",
+                                     "Verification finished: %1 of %2 files failed.",
+                                     failures,
+                                     result.entries.size()));
             if (m_job) {
                 m_job->finish(i18np("%1 file failed verification.", "%1 files failed verification.", failures));
             }

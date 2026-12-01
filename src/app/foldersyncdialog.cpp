@@ -3,6 +3,7 @@
 #include "foldersyncdialog.h"
 
 #include "adaptivescrollarea.h"
+#include "batchoutcome.h"
 #include "remotemounts.h"
 #include "settings.h"
 
@@ -919,7 +920,14 @@ void FolderSyncDialog::synchronizeWithRsync(const RsyncSync::Transfer &transfer)
         m_rsync.clear();
         const QStringList lines = process->allLines();
         const RsyncSync::Summary summary = RsyncSync::summarize(transfer, lines);
-        const QString error = process->succeeded() ? QString() : process->errorText();
+        QString error = process->succeeded() ? QString() : process->errorText();
+        if (process->wasCanceled()) {
+            // The status line shows only the first line of the error, so the note joins it there.
+            const QString first = error.section(QLatin1Char('\n'), 0, 0);
+            const QString rest = error.section(QLatin1Char('\n'), 1);
+            error = (first.isEmpty() ? BatchOutcome::keptAfterStop() : first + QLatin1Char(' ') + BatchOutcome::keptAfterStop())
+                + (rest.isEmpty() ? QString() : QLatin1Char('\n') + rest);
+        }
         if (m_syncJob) {
             if (process->wasCanceled()) {
                 m_syncJob->cancel();

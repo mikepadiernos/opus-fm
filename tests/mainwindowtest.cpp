@@ -6843,7 +6843,7 @@ private Q_SLOTS:
         verify->trigger();
         dialog = window.findChild<ChecksumDialog *>(QStringLiteral("checksumDialog"));
         QVERIFY(dialog);
-        QTRY_COMPARE(dialog->findChild<QLabel *>(QStringLiteral("checksumStatus"))->text(), QStringLiteral("Verification finished: 1 file failed."));
+        QTRY_COMPARE(dialog->findChild<QLabel *>(QStringLiteral("checksumStatus"))->text(), QStringLiteral("Verification finished: 1 of 1 files failed."));
     }
 
     void relistsFolderReportedDeletedWhileItExists()

@@ -2,6 +2,8 @@
 
 #include "customcommanddialog.h"
 
+#include "batchoutcome.h"
+
 #include <KLocalizedString>
 
 #include <QComboBox>
@@ -283,6 +285,7 @@ CustomCommandDialog::CustomCommandDialog(const QString &folder, const QStringLis
     connect(buttons, &QDialogButtonBox::rejected, this, &CustomCommandDialog::reject);
     connect(m_stop, &QPushButton::clicked, this, [this] {
         const qint64 pid = m_process.processId();
+        m_stopRequested = true;
         m_process.terminate();
         m_stop->setEnabled(false);
         m_status->setText(i18nc("@info", "Stopping the command; child processes may continue."));
@@ -314,12 +317,16 @@ CustomCommandDialog::CustomCommandDialog(const QString &folder, const QStringLis
         m_options->setEnabled(true);
         m_previewButton->setEnabled(true);
         m_stop->setEnabled(false);
-        m_status->setText(exitStatus == QProcess::CrashExit ? i18nc("@info", "The command crashed or was stopped.")
-                                                            : i18nc("@info", "The command exited with code %1.", code));
+        if (m_stopRequested) {
+            m_status->setText(i18nc("@info %1 explains that changes are kept", "The command was stopped. %1", BatchOutcome::keptAfterStop()));
+        } else {
+            m_status->setText(exitStatus == QProcess::CrashExit ? i18nc("@info", "The command crashed.")
+                                                                : i18nc("@info", "The command exited with code %1.", code));
+        }
         if (m_outputTruncated) {
             m_status->setText(m_status->text() + QLatin1Char(' ') + i18nc("@info", "Output was truncated."));
         }
-        if (!m_processError.isEmpty()) {
+        if (!m_processError.isEmpty() && !m_stopRequested) {
             m_status->setText(m_status->text() + QLatin1Char(' ') + m_processError);
         }
     });
@@ -450,6 +457,7 @@ void CustomCommandDialog::run()
     m_output->clear();
     m_outputBytes = 0;
     m_outputTruncated = false;
+    m_stopRequested = false;
     m_decoder.resetState();
     m_processError.clear();
     m_options->setEnabled(false);
