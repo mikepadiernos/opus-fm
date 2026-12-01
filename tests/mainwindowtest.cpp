@@ -9,6 +9,7 @@
 #include "contentchartdialog.h"
 #include "customcommanddialog.h"
 #include "customcommands.h"
+#include "customtoolbaritem.h"
 #include "diskimagebackend.h"
 #include "dockextentkeeper.h"
 #include "duplicatefinderdialog.h"
@@ -3992,8 +3993,15 @@ private Q_SLOTS:
         QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
         QVERIFY(action && button && customize);
 
-        KConfigGroup appearance =
+        // Each pane toolbar keeps its own choices rather than sharing them with the main toolbar.
+        KConfigGroup appearance = KSharedConfig::openConfig()
+                                      ->group(QStringLiteral("PaneToolbars"))
+                                      .group(pane->toolbarConfigId())
+                                      .group(QStringLiteral("Entries"))
+                                      .group(action->objectName());
+        const KConfigGroup shared =
             KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization")).group(QStringLiteral("Entries")).group(action->objectName());
+        const int sharedStyle = shared.readEntry(QStringLiteral("ButtonStyle"), -1);
         const bool hadStyle = appearance.hasKey(QStringLiteral("ButtonStyle"));
         const int savedStyle = appearance.readEntry(QStringLiteral("ButtonStyle"), -1);
         const auto cleanup = qScopeGuard([&] {
@@ -4036,7 +4044,193 @@ private Q_SLOTS:
         fallbackClose.stop();
 
         QCOMPARE(appearance.readEntry(QStringLiteral("ButtonStyle"), -1), static_cast<int>(Qt::ToolButtonTextOnly));
+        QCOMPARE(shared.readEntry(QStringLiteral("ButtonStyle"), -1), sharedStyle);
         QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextOnly);
+    }
+
+    void savedCommandsKeepTheirPlaceOnEveryToolbar()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        const QStringList groups{QStringLiteral("CustomCommands"), QStringLiteral("ToolbarCustomization"), QStringLiteral("PaneToolbars")};
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        for (const QString &name : groups) {
+            KConfigGroup saved = backup->group(name);
+            config->group(name).copyTo(&saved);
+            config->deleteGroup(name);
+        }
+        const auto cleanup = qScopeGuard([&] {
+            for (const QString &name : groups) {
+                config->deleteGroup(name);
+                KConfigGroup restored = config->group(name);
+                backup->group(name).copyTo(&restored);
+            }
+            config->sync();
+        });
+        KConfigGroup commands = config->group(QStringLiteral("CustomCommands"));
+        const CustomCommands::Command command{QStringLiteral("Build docs"), QStringLiteral("/bin/echo"), {QStringLiteral("{dir}")}, {}};
+        const CustomCommands::Command other{QStringLiteral("Other command"), QStringLiteral("/bin/echo"), {}, {}};
+        QString error;
+        QVERIFY2(CustomCommands::save(commands, {command, other}, &error), qPrintable(error));
+        const QString name =
+            QStringLiteral("custom_command_preset_") + QString::fromLatin1(QCryptographicHash::hash(command.name.toUtf8(), QCryptographicHash::Sha256).toHex());
+
+        const auto drop = [](QWidget *target, const QString &source, const QString &name, const QPointF &position) {
+            QMimeData mimeData;
+            mimeData.setData(QStringLiteral("application/x-opus-toolbar-item"), (source + QStringLiteral("\naction\n") + name).toUtf8());
+            QDragEnterEvent enter(position.toPoint(), Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(target, &enter);
+            QDropEvent event(position, Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(target, &event);
+            return enter.isAccepted() && event.isAccepted();
+        };
+        const auto buttonText = [](QToolBar *toolbar, QAction *action) {
+            auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(action));
+            return button ? button->text() : QString();
+        };
+        const auto mainItem = [&name](MainWindow &window) -> QAction * {
+            const QList<QAction *> actions = window.toolBar()->actions();
+            const auto it = std::find_if(actions.cbegin(), actions.cend(), [&name](QAction *action) {
+                return action->objectName() == name;
+            });
+            return it == actions.cend() ? nullptr : *it;
+        };
+        const auto paneItem = [&name](Pane *pane) {
+            QAction *action = pane->toolbarAction(name);
+            return pane->toolBar()->actions().contains(action) ? qobject_cast<CustomToolbarItem *>(action) : nullptr;
+        };
+        // As the commands dialog announces commands saved or deleted there.
+        const auto announce = [](MainWindow &window) {
+            window.actionCollection()->action(QStringLiteral("custom_command"))->trigger();
+            QPointer<CustomCommandDialog> dialog = window.findChild<CustomCommandDialog *>(QStringLiteral("customCommandDialog"));
+            QVERIFY(dialog);
+            Q_EMIT dialog->presetsChanged();
+            dialog->close();
+            QTRY_VERIFY(dialog.isNull());
+        };
+
+        QString paneId;
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+            auto *actionList = window.findChild<QListWidget *>(QStringLiteral("toolbarActionList"));
+            QVERIFY(customize && actionList);
+            customize->trigger();
+            const auto stopEditing = qScopeGuard([customize] {
+                if (customize->isChecked()) {
+                    customize->trigger();
+                }
+            });
+            Pane *pane = window.activePane();
+            paneId = pane->toolbarConfigId();
+            QAction *saved = window.actionCollection()->action(name);
+            QVERIFY(saved);
+
+            // A saved command can be added to the main toolbar and to a pane toolbar.
+            QVERIFY(drop(window.toolBar(), QStringLiteral("palette"), name, QPointF(0, 0)));
+            QCOMPARE(mainItem(window), saved);
+            QVERIFY(drop(pane->toolBar(), QStringLiteral("palette"), name, QPointF(0, 0)));
+            CustomToolbarItem *item = paneItem(pane);
+            QVERIFY(item);
+            QCOMPARE(item->source(), saved);
+            QCOMPARE(buttonText(pane->toolBar(), item), command.name);
+            QVERIFY(pane->toolbarActions().contains(name));
+            QVERIFY(!pane->hiddenToolbarActions().contains(name));
+
+            // Labels belong to one toolbar.
+            QTimer fallbackClose;
+            fallbackClose.setSingleShot(true);
+            connect(&fallbackClose, &QTimer::timeout, &window, [] {
+                if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                    popup->close();
+                }
+            });
+            fallbackClose.start(2000);
+            QTimer::singleShot(0, [] {
+                auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                QVERIFY(popup);
+                auto *changeLabel = popup->findChild<QAction *>(QStringLiteral("toolbarChangeLabel"));
+                QVERIFY(changeLabel);
+                QTimer::singleShot(0, [] {
+                    auto *input = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+                    QVERIFY(input);
+                    input->setTextValue(QStringLiteral("Docs"));
+                    input->accept();
+                });
+                changeLabel->trigger();
+                popup->close();
+            });
+            QWidget *button = pane->toolBar()->widgetForAction(item);
+            QContextMenuEvent contextMenu(QContextMenuEvent::Mouse, QPoint(1, 1), button->mapToGlobal(QPoint(1, 1)));
+            QApplication::sendEvent(button, &contextMenu);
+            fallbackClose.stop();
+            QCOMPARE(buttonText(pane->toolBar(), item), QStringLiteral("Docs"));
+            QCOMPARE(buttonText(window.toolBar(), saved), command.name);
+        }
+
+        // Placement and labels are kept across restarts.
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.show();
+            Pane *pane = window.activePane();
+            QCOMPARE(pane->toolbarConfigId(), paneId);
+            QAction *saved = window.actionCollection()->action(name);
+            QCOMPARE(mainItem(window), saved);
+            CustomToolbarItem *item = paneItem(pane);
+            QVERIFY(item);
+            QCOMPARE(item->source(), saved);
+            QCOMPARE(buttonText(pane->toolBar(), item), QStringLiteral("Docs"));
+
+            // A deleted command stays on its toolbars as unavailable, and its place is still saved.
+            QVERIFY2(CustomCommands::save(commands, {other}, &error), qPrintable(error));
+            announce(window);
+            auto *placeholder = qobject_cast<CustomToolbarItem *>(mainItem(window));
+            QVERIFY(placeholder);
+            QVERIFY(!placeholder->isAvailable());
+            QCOMPARE(buttonText(window.toolBar(), placeholder), QStringLiteral("Build docs (Unavailable)"));
+            QCOMPARE(paneItem(pane), item);
+            QVERIFY(!item->isAvailable());
+            QCOMPARE(buttonText(pane->toolBar(), item), QStringLiteral("Docs (Unavailable)"));
+            QTRY_VERIFY(config->group(QStringLiteral("ToolbarCustomization")).readEntry("Actions", QStringList()).contains(QStringLiteral("action:") + name));
+            QVERIFY(pane->toolbarActions().contains(name));
+        }
+
+        // Unavailable items are restored by name, and work again once the command is saved again.
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.show();
+            Pane *pane = window.activePane();
+            auto *placeholder = qobject_cast<CustomToolbarItem *>(mainItem(window));
+            QVERIFY(placeholder);
+            QCOMPARE(placeholder->label(), command.name);
+            CustomToolbarItem *item = paneItem(pane);
+            QVERIFY(item && !item->isAvailable());
+
+            QVERIFY2(CustomCommands::save(commands, {command, other}, &error), qPrintable(error));
+            announce(window);
+            QAction *saved = window.actionCollection()->action(name);
+            QVERIFY(saved);
+            QCOMPARE(mainItem(window), saved);
+            QCOMPARE(item->source(), saved);
+            QCOMPARE(buttonText(pane->toolBar(), item), QStringLiteral("Docs"));
+
+            // Removing an item from a pane toolbar discards it rather than hiding it.
+            QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+            auto *actionList = window.findChild<QListWidget *>(QStringLiteral("toolbarActionList"));
+            customize->trigger();
+            QVERIFY(drop(actionList->viewport(), QStringLiteral("pane"), QStringLiteral("pane:%1:%2").arg(paneId, name), QPointF(0, 0)));
+            customize->trigger();
+            QVERIFY(!paneItem(pane));
+            QVERIFY(!pane->toolbarActions().contains(name));
+            QVERIFY(!pane->hiddenToolbarActions().contains(name));
+            QCOMPARE(mainItem(window), saved);
+        }
     }
 
     void toolbarContextMenusOpenToolbarSettings()
