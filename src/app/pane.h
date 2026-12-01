@@ -88,6 +88,8 @@ public:
     /// Adds the window's shortcut for each shared action to the tooltip of this pane's equivalent, keyed by window action name.
     void setShortcutHints(const QHash<QString, QKeySequence> &shortcuts);
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
+    /// Places @p action at the end of this pane's toolbar, before its Customize Toolbar button.
+    void appendToolbarAction(QAction *action);
     void removeToolbarAction(QAction *action);
     /**
      * Puts back one of this pane's actions, such as one that was on the main

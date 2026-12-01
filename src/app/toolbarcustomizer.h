@@ -3,6 +3,7 @@
 #pragma once
 
 #include "toolbaritems.h"
+#include "toolbarreference.h"
 
 #include <KConfigGroup>
 
@@ -20,12 +21,15 @@ class KToolBar;
 class Pane;
 class QDockWidget;
 class QDomDocument;
+class QLabel;
 class QLineEdit;
 class QListWidget;
+class QListWidgetItem;
 class QMainWindow;
 class QMenu;
 class QMenuBar;
 class QMimeData;
+class QPushButton;
 class QToolBar;
 
 class ToolbarCustomizer : public QObject
@@ -95,7 +99,7 @@ private:
     void applyAppearance(QAction *action);
     void saveToolbar();
     void restoreToolbar();
-    void handleToolbarDrop(const QMimeData *mimeData, const QPoint &position, QToolBar *target);
+    void handleToolbarDrop(const QMimeData *mimeData, const QPoint &position, QToolBar *target, bool append = false);
     void handleMenuDrop(QMenu *target, const QMimeData *mimeData, const QPoint &position);
     void saveMenuCustomizations(QMenu *menu);
     void restoreMenuCustomizations();
@@ -110,6 +114,17 @@ private:
     void restoreMainToolbar(const ToolbarItems::Snapshot *snapshot);
     void restorePaneToolbar(Pane *pane, const ToolbarItems::Snapshot *snapshot);
     void rebuildDefaultToolbar();
+    /// The built-in actions that the reference tracks, so actions introduced by updates can be marked new.
+    QStringList referenceNames() const;
+    /// Remembers the current built-in actions, so they are no longer marked new.
+    void rememberReferenceNames();
+    /// The menus that contain each menu bar action, such as "View › Sort By".
+    QHash<QAction *, QString> menuLocations() const;
+    bool canAddItem(QListWidgetItem *item, QToolBar *toolbar) const;
+    /// Adds a listed action, separator or spacer to the end of @p toolbar without dragging.
+    void addItem(QListWidgetItem *item, QToolBar *toolbar);
+    void populateAddMenu(QMenu *menu, bool prefixed);
+    void updateAddButton();
 
     QPointer<KToolBar> m_toolbar;
     KActionCollection *m_actions = nullptr;
@@ -118,6 +133,12 @@ private:
     QDockWidget *m_dock = nullptr;
     QLineEdit *m_filter = nullptr;
     QListWidget *m_actionList = nullptr;
+    QPushButton *m_addButton = nullptr;
+    QLabel *m_newActionsNote = nullptr;
+    /// The reference entries of the listed actions, by name, for searching.
+    QHash<QString, ToolbarReference::Entry> m_referenceEntries;
+    /// Built-in actions that were not available when the toolbars were last customized.
+    QStringList m_newActions;
     QList<Pane *> m_panes;
     struct ToolbarSnapshot {
         QPointer<QAction> action;

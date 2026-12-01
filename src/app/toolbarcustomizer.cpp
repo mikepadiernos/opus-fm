@@ -5,6 +5,7 @@
 #include "pane.h"
 #include "settings.h"
 #include "toolbaritems.h"
+#include "toolbarreference.h"
 
 #include <KActionCollection>
 #include <KConfigGroup>
@@ -24,6 +25,7 @@
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
+#include <QFont>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -44,6 +46,7 @@
 #include <QWidgetAction>
 
 #include <algorithm>
+#include <functional>
 
 namespace
 {
@@ -52,6 +55,7 @@ constexpr auto ToolbarGroup = "ToolbarCustomization";
 constexpr auto EntriesGroup = "Entries";
 constexpr auto PaneToolbarsGroup = "PaneToolbars";
 constexpr auto CustomizeToolbarAction = "paneCustomizeToolbar";
+constexpr auto KnownActionsKey = "KnownActions";
 
 // Menus and the remembered labels of saved commands belong to no single toolbar.
 QStringList mainToolbarExcludedGroups()
@@ -87,25 +91,60 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
 {
     m_dock->setObjectName(QStringLiteral("toolbarActionsDock"));
     m_dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
-    m_dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
+    m_dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable | QDockWidget::DockWidgetFloatable);
     auto *contents = new QWidget(m_dock);
     auto *layout = new QVBoxLayout(contents);
     layout->setContentsMargins(8, 8, 8, 8);
-    auto *instructions = new QLabel(
-        i18nc("@info", "Drag actions onto the toolbar. Drag toolbar entries away to remove them. Right-click a toolbar entry to change its appearance."),
-        contents);
+    auto *instructions = new QLabel(i18nc("@info",
+                                          "Drag actions onto a toolbar, or select one and choose Add to Toolbar. Drag toolbar entries away to remove "
+                                          "them. Right-click a toolbar entry to change its appearance."),
+                                    contents);
     instructions->setWordWrap(true);
     layout->addWidget(instructions);
-    m_filter->setPlaceholderText(i18nc("@placeholder", "Filter actions"));
+    m_filter->setPlaceholderText(i18nc("@placeholder", "Search by name, menu or shortcut"));
     m_filter->setObjectName(QStringLiteral("toolbarActionFilter"));
     m_filter->setClearButtonEnabled(true);
     layout->addWidget(m_filter);
+    m_newActionsNote = new QLabel(contents);
+    m_newActionsNote->setObjectName(QStringLiteral("toolbarNewActionsNote"));
+    m_newActionsNote->setWordWrap(true);
+    m_newActionsNote->hide();
+    layout->addWidget(m_newActionsNote);
     m_actionList->setObjectName(QStringLiteral("toolbarActionList"));
+    m_actionList->setAccessibleName(i18nc("@info:whatsthis", "Toolbar actions"));
     m_actionList->setSelectionMode(QAbstractItemView::SingleSelection);
     m_actionList->setDragDropMode(QAbstractItemView::NoDragDrop);
+    m_actionList->setContextMenuPolicy(Qt::CustomContextMenu);
     m_actionList->viewport()->setAcceptDrops(false);
     m_actionList->viewport()->installEventFilter(this);
     layout->addWidget(m_actionList);
+    m_addButton = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "Add to Toolbar"), contents);
+    m_addButton->setObjectName(QStringLiteral("toolbarAddButton"));
+    auto *addMenu = new QMenu(m_addButton);
+    addMenu->setObjectName(QStringLiteral("toolbarAddMenu"));
+    connect(addMenu, &QMenu::aboutToShow, this, [this, addMenu] {
+        populateAddMenu(addMenu, false);
+    });
+    m_addButton->setMenu(addMenu);
+    auto *addButtons = new QHBoxLayout;
+    addButtons->addWidget(m_addButton);
+    addButtons->addStretch();
+    layout->addLayout(addButtons);
+    connect(m_actionList, &QListWidget::currentItemChanged, this, &ToolbarCustomizer::updateAddButton);
+    connect(m_actionList, &QListWidget::itemActivated, this, [this](QListWidgetItem *item) {
+        addItem(item, m_toolbar);
+    });
+    connect(m_actionList, &QWidget::customContextMenuRequested, this, [this](const QPoint &position) {
+        QListWidgetItem *item = m_actionList->itemAt(position);
+        if (!m_editing || !item) {
+            return;
+        }
+        m_actionList->setCurrentItem(item);
+        QMenu menu(m_actionList);
+        menu.setObjectName(QStringLiteral("toolbarActionListMenu"));
+        populateAddMenu(&menu, true);
+        menu.exec(m_actionList->viewport()->mapToGlobal(position));
+    });
     auto *savedNote = new QLabel(i18nc("@info",
                                        "Changes are saved as you make them. Revert Changes restores a toolbar as it was when you began customizing; "
                                        "Reset Toolbar restores its default items and appearance. Other toolbars and menus stay as they are."),
@@ -166,6 +205,12 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     restoreMenuCustomizations();
     restoreToolbar();
     populateActions();
+    // Remember the actions of a first run once the window has added them, so a later update's actions can be marked new.
+    QTimer::singleShot(0, this, [this] {
+        if (!KSharedConfig::openStateConfig()->group(QLatin1String(ToolbarGroup)).hasKey(KnownActionsKey)) {
+            rememberReferenceNames();
+        }
+    });
 }
 
 void ToolbarCustomizer::setEditing(bool editing)
@@ -185,7 +230,15 @@ void ToolbarCustomizer::setEditing(bool editing)
         for (QToolBar *toolbar : toolbars()) {
             m_sessionSnapshots.insert(toolbarKey(toolbar), captureToolbar(toolbar));
         }
+        const KConfigGroup state = KSharedConfig::openStateConfig()->group(QLatin1String(ToolbarGroup));
+        m_newActions = ToolbarReference::newNames(state.readEntry(KnownActionsKey, QStringList()), referenceNames());
+        populateActions();
+    } else {
+        // Actions shown during this session are no longer new.
+        rememberReferenceNames();
+        m_newActions.clear();
     }
+    updateAddButton();
     m_actionList->viewport()->setAcceptDrops(editing);
     for (QToolBar *toolbar : toolbars()) {
         toolbar->setAcceptDrops(editing);
@@ -876,7 +929,11 @@ void ToolbarCustomizer::showToolbarMenu(QToolBar *toolbar, const QPoint &globalP
 void ToolbarCustomizer::populateActions()
 {
     m_actionList->clear();
+    m_referenceEntries.clear();
     const QList<QToolBar *> availableToolbars = toolbars();
+    const QHash<QAction *, QString> locations = menuLocations();
+    QList<ToolbarReference::Entry> entries;
+    QHash<QString, QAction *> actionsByName;
     for (QAction *action : m_actions->actions()) {
         const QString name = action->objectName();
         if (name.isEmpty() || action->text().isEmpty() || action->isSeparator() || name == QLatin1String("customize_main_toolbar")
@@ -885,16 +942,183 @@ void ToolbarCustomizer::populateActions()
                })) {
             continue;
         }
-        auto *item = new QListWidgetItem(action->icon(), action->text(), m_actionList);
+        ToolbarReference::Entry entry;
+        entry.name = name;
+        entry.label = KLocalizedString::removeAcceleratorMarker(action->text());
+        entry.location = locations.value(action);
+        entry.shortcut = action->shortcut().toString(QKeySequence::NativeText);
+        const QString toolTip = KLocalizedString::removeAcceleratorMarker(action->toolTip());
+        entry.description = toolTip != entry.label ? toolTip : action->statusTip();
+        entry.isNew = m_newActions.contains(name);
+        entries.append(entry);
+        actionsByName.insert(name, action);
+    }
+    ToolbarReference::sort(entries);
+    int newCount = 0;
+    for (const ToolbarReference::Entry &entry : std::as_const(entries)) {
+        QStringList details;
+        if (entry.isNew) {
+            details.append(i18nc("@item:inlistbox marks an action added since the toolbars were last customized", "New"));
+            ++newCount;
+        }
+        if (!entry.location.isEmpty()) {
+            details.append(entry.location);
+        }
+        if (!entry.shortcut.isEmpty()) {
+            details.append(entry.shortcut);
+        }
+        const QString text =
+            details.isEmpty() ? entry.label : entry.label + QLatin1Char('\n') + details.join(i18nc("@item:inlistbox separator between action details", " · "));
+        auto *item = new QListWidgetItem(actionsByName.value(entry.name)->icon(), text, m_actionList);
         item->setData(Qt::UserRole, QStringLiteral("action"));
-        item->setData(Qt::UserRole + 1, name);
+        item->setData(Qt::UserRole + 1, entry.name);
+        item->setData(Qt::UserRole + 2, entry.isNew);
+        QStringList toolTip{entry.label};
+        if (!entry.location.isEmpty()) {
+            toolTip.append(i18nc("@info:tooltip %1 is a menu path", "Menu: %1", entry.location));
+        }
+        if (!entry.shortcut.isEmpty()) {
+            toolTip.append(i18nc("@info:tooltip %1 is a keyboard shortcut", "Shortcut: %1", entry.shortcut));
+        }
+        if (!entry.description.isEmpty()) {
+            toolTip.append(entry.description);
+        }
+        item->setToolTip(toolTip.join(QLatin1Char('\n')));
+        if (entry.isNew) {
+            QFont font = item->font();
+            font.setBold(true);
+            item->setFont(font);
+        }
+        m_referenceEntries.insert(entry.name, entry);
     }
     for (const auto &[kind, label] : {qMakePair(QStringLiteral("separator"), i18nc("@item:inlistbox", "Separator")),
                                       qMakePair(QStringLiteral("spacer"), i18nc("@item:inlistbox", "Expanding Spacer"))}) {
         auto *item = new QListWidgetItem(label, m_actionList);
         item->setData(Qt::UserRole, kind);
     }
+    m_newActionsNote->setText(i18ncp("@info",
+                                     "One action is new since you last customized the toolbars; it is listed first.",
+                                     "%1 actions are new since you last customized the toolbars; they are listed first.",
+                                     newCount));
+    m_newActionsNote->setVisible(newCount > 0);
     filterActions(m_filter->text());
+    updateAddButton();
+}
+
+QStringList ToolbarCustomizer::referenceNames() const
+{
+    QStringList names;
+    for (QAction *action : m_actions->actions()) {
+        const QString name = action->objectName();
+        // Saved commands are the user's own, so they are never new.
+        if (!name.isEmpty() && !action->text().isEmpty() && !action->isSeparator() && name != QLatin1String("customize_main_toolbar")
+            && !ToolbarItems::isCustomItem(name)) {
+            names.append(name);
+        }
+    }
+    return names;
+}
+
+void ToolbarCustomizer::rememberReferenceNames()
+{
+    KConfigGroup state = KSharedConfig::openStateConfig()->group(QLatin1String(ToolbarGroup));
+    state.writeEntry(KnownActionsKey, ToolbarReference::knownNames(state.readEntry(KnownActionsKey, QStringList()), referenceNames()));
+    state.sync();
+}
+
+QHash<QAction *, QString> ToolbarCustomizer::menuLocations() const
+{
+    QHash<QAction *, QString> result;
+    if (!m_menuBar) {
+        return result;
+    }
+    const std::function<void(const QList<QAction *> &, const QString &, int)> walk = [&](const QList<QAction *> &actions, const QString &path, int depth) {
+        for (QAction *action : actions) {
+            if (QMenu *menu = action->menu()) {
+                const QString title = KLocalizedString::removeAcceleratorMarker(menu->title());
+                if (depth < 8 && !title.isEmpty()) {
+                    walk(menu->actions(), path.isEmpty() ? title : i18nc("@item:inlistbox %1 is a menu, %2 its submenu", "%1 › %2", path, title), depth + 1);
+                }
+            } else if (!path.isEmpty() && !result.contains(action)) {
+                result.insert(action, path);
+            }
+        }
+    };
+    walk(m_menuBar->actions(), QString(), 0);
+    return result;
+}
+
+bool ToolbarCustomizer::canAddItem(QListWidgetItem *item, QToolBar *toolbar) const
+{
+    if (!item || !toolbar) {
+        return false;
+    }
+    const QString kind = item->data(Qt::UserRole).toString();
+    const QString name = item->data(Qt::UserRole + 1).toString();
+    Pane *pane = paneFor(toolbar);
+    if (!pane) {
+        return toolbar == m_toolbar;
+    }
+    if (kind != QLatin1String("action")) {
+        // Pane toolbars have no separators or expanding spaces.
+        return false;
+    }
+    if (ToolbarItems::isCustomItem(name)) {
+        QAction *existing = pane->toolbarAction(name);
+        return !existing || !pane->toolBar()->actions().contains(existing);
+    }
+    // A pane toolbar takes only the pane's own counterparts of window actions.
+    QAction *counterpart = pane->toolbarActionForSharedAction(name);
+    const QList<QToolBar *> availableToolbars = toolbars();
+    return counterpart && std::none_of(availableToolbars.cbegin(), availableToolbars.cend(), [counterpart](QToolBar *candidate) {
+               return candidate->actions().contains(counterpart);
+           });
+}
+
+void ToolbarCustomizer::addItem(QListWidgetItem *item, QToolBar *toolbar)
+{
+    if (!m_editing || !canAddItem(item, toolbar)) {
+        return;
+    }
+    const int row = m_actionList->row(item);
+    QMimeData mimeData;
+    mimeData.setData(QLatin1String(ToolbarMimeType),
+                     mimePayload(QStringLiteral("palette"), item->data(Qt::UserRole).toString(), item->data(Qt::UserRole + 1).toString()));
+    handleToolbarDrop(&mimeData, QPoint(), toolbar, true);
+    // Keep the keyboard's place in the list, which was rebuilt without the added action.
+    for (int candidate = qMin(row, m_actionList->count() - 1); candidate >= 0; --candidate) {
+        if (!m_actionList->item(candidate)->isHidden()) {
+            m_actionList->setCurrentRow(candidate);
+            break;
+        }
+    }
+}
+
+void ToolbarCustomizer::populateAddMenu(QMenu *menu, bool prefixed)
+{
+    menu->clear();
+    for (QToolBar *toolbar : toolbars()) {
+        const QString title = toolbarTitle(toolbar);
+        QAction *entry = menu->addAction(prefixed ? i18nc("@action:inmenu %1 is a toolbar name", "Add to %1", title) : title);
+        const QString key = toolbarKey(toolbar);
+        entry->setObjectName(QStringLiteral("add:") + key);
+        QListWidgetItem *item = m_actionList->currentItem();
+        entry->setEnabled(m_editing && item && !item->isHidden() && canAddItem(item, toolbar));
+        connect(entry, &QAction::triggered, this, [this, key] {
+            for (QToolBar *candidate : toolbars()) {
+                if (toolbarKey(candidate) == key) {
+                    addItem(m_actionList->currentItem(), candidate);
+                    return;
+                }
+            }
+        });
+    }
+}
+
+void ToolbarCustomizer::updateAddButton()
+{
+    QListWidgetItem *item = m_actionList->currentItem();
+    m_addButton->setEnabled(m_editing && item && !item->isHidden());
 }
 
 QList<QMenu *> ToolbarCustomizer::menus() const
@@ -915,8 +1139,13 @@ void ToolbarCustomizer::filterActions(const QString &text)
 {
     for (int row = 0; row < m_actionList->count(); ++row) {
         QListWidgetItem *item = m_actionList->item(row);
-        item->setHidden(!item->text().contains(text, Qt::CaseInsensitive));
+        ToolbarReference::Entry entry = m_referenceEntries.value(item->data(Qt::UserRole + 1).toString());
+        if (item->data(Qt::UserRole).toString() != QLatin1String("action")) {
+            entry.label = item->text();
+        }
+        item->setHidden(!ToolbarReference::matches(entry, text));
     }
+    updateAddButton();
 }
 
 void ToolbarCustomizer::installButtonFilter(QAction *action)
@@ -1407,7 +1636,7 @@ void ToolbarCustomizer::restoreToolbar()
     installButtonFilter(nullptr);
 }
 
-void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoint &position, QToolBar *target)
+void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoint &position, QToolBar *target, bool append)
 {
     QStringList parts;
     if (!parsePayload(mimeData, &parts)) {
@@ -1570,7 +1799,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
     }
 
     QAction *before = nullptr;
-    for (QAction *candidate : target->actions()) {
+    for (QAction *candidate : append ? QList<QAction *>() : target->actions()) {
         if (candidate == action) {
             continue;
         }
@@ -1584,7 +1813,11 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
     }
 
     if (targetPane) {
-        targetPane->insertToolbarAction(action, position);
+        if (append) {
+            targetPane->appendToolbarAction(action);
+        } else {
+            targetPane->insertToolbarAction(action, position);
+        }
     } else {
         target->removeAction(action);
         target->insertAction(before, action);

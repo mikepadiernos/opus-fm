@@ -62,6 +62,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 static YaziMode::PreviewContent settingsPreviewContent()
 {
     return Settings::yaziPreviewContent() == Settings::EnumYaziPreviewContent::Information ? YaziMode::PreviewContent::Information
@@ -750,7 +752,9 @@ QAction *Pane::toolbarActionForSharedAction(const QString &name) const
         {QStringLiteral("search_folder"), QStringLiteral("paneSearch")},
         {QStringLiteral("toggle_yazi_mode"), QStringLiteral("paneYaziMode")},
     };
-    return toolbarAction(sharedActions.value(name));
+    const QString paneName = sharedActions.value(name);
+    // Without a counterpart, an empty name would match the first unnamed action.
+    return paneName.isEmpty() ? nullptr : toolbarAction(paneName);
 }
 
 QString Pane::sharedActionName(QAction *action) const
@@ -814,6 +818,22 @@ void Pane::insertToolbarAction(QAction *action, const QPoint &position)
     saveCurrentToolbarConfiguration();
 }
 
+void Pane::appendToolbarAction(QAction *action)
+{
+    if (!action || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
+        return;
+    }
+    m_toolBar->removeAction(action);
+    const QList<QAction *> actions = m_toolBar->actions();
+    const auto configure = std::find_if(actions.cbegin(), actions.cend(), [](QAction *candidate) {
+        return candidate->objectName() == QLatin1String("paneCustomizeToolbar");
+    });
+    m_toolBar->insertAction(configure == actions.cend() ? nullptr : *configure, action);
+    action->setVisible(true);
+    // Listing the action in the saved order also removes it from the hidden entries.
+    saveCurrentToolbarConfiguration();
+}
+
 void Pane::removeToolbarAction(QAction *action)
 {
     if (!action || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
@@ -840,11 +860,7 @@ void Pane::returnToolbarAction(QAction *action)
     if (!action || m_toolBar->actions().contains(action) || toolbarAction(action->objectName()) != action) {
         return;
     }
-    const QList<QAction *> actions = m_toolBar->actions();
-    m_toolBar->insertAction(actions.isEmpty() ? nullptr : actions.constLast(), action);
-    action->setVisible(true);
-    // Listing the action in the saved order also removes it from the hidden entries.
-    saveCurrentToolbarConfiguration();
+    appendToolbarAction(action);
 }
 
 CustomToolbarItem *Pane::addCustomToolbarItem(const QString &name)
