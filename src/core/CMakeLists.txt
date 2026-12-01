@@ -267,6 +267,8 @@ add_library(opusfm_core STATIC
     tagsearch.h
     themeprofiles.cpp
     themeprofiles.h
+    toolbaritems.cpp
+    toolbaritems.h
     treemap.cpp
     treemap.h
     transferqueue.cpp

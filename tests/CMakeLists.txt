@@ -188,6 +188,7 @@ ecm_add_tests(
     taglibrarytest.cpp
     terminalproviderstest.cpp
     themeprofilestest.cpp
+    toolbaritemstest.cpp
     treemaptest.cpp
     transferqueuetest.cpp
     traypolicytest.cpp
