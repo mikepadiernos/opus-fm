@@ -307,13 +307,18 @@ void LibraryReviewDialog::confirmRemove()
     const QString text = entry->folder
         ? xi18nc("@info",
                  "Forget <filename>%1</filename> and the missing entries inside it? Their tags and fields are removed from the library. No files "
-                 "are deleted.",
+                 "are deleted. This cannot be undone.",
                  entry->path)
-        : xi18nc("@info", "Forget <filename>%1</filename>? Its tags and fields are removed from the library. No files are deleted.", entry->path);
+        : xi18nc("@info",
+                 "Forget <filename>%1</filename>? Its tags and fields are removed from the library. No files are deleted. This cannot be undone.",
+                 entry->path);
     if (KMessageBox::warningContinueCancel(this,
                                            text,
                                            i18nc("@title:window", "Forget Entry"),
-                                           KGuiItem(i18nc("@action:button", "Forget Entry"), QStringLiteral("list-remove")))
+                                           KGuiItem(i18nc("@action:button", "Forget Entry"), QStringLiteral("list-remove")),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous)
         == KMessageBox::Continue) {
         removeSelected();
     }
