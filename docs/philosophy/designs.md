@@ -29,7 +29,7 @@ workspaces, and how it relates to what exists today.
 
 ## Interface structure
 
-**Target.** The interface has five regions: a header, three columns and a
+**Current.** The interface has five regions: a header, three columns and a
 footer. The middle column holds the file-management workspace; the side columns
 provide space for supporting panels.
 
@@ -46,19 +46,26 @@ provide space for supporting panels.
 └────────────────────────────────────────────────────────────┘
 ```
 
-This is a structural illustration, not a fixed arrangement of panels. Implement
-the structure as part of the [layout refinements](../refinements/02-layouts.md)
+This is a structural illustration, not a fixed arrangement of panels; layouts
+and panel placement stay configurable. The
+[layout refinements](../refinements/02-layouts.md#five-region-layout)
 ([M32.03](../ROADMAP.md#m32-refinements),
-[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)), while keeping
-layouts and panel placement configurable.
+[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)) map the regions
+onto the window:
 
-**Current.** The menu bar and main toolbar sit above the two file panes.
-Sidebar panels dock on the left or right, and embedded tools open below or to
-the right of the panes, as listed under [Panes](#panes).
+- **Header:** the menu bar and main toolbar.
+- **Left and right columns:** the window's left and right dock areas, shared by
+  sidebar panes and docked embedded panes.
+- **Middle column:** the two file panes, with the embedded terminal, search
+  panel, the preview in a pane and the editor side panel beside or below them.
+- **Footer:** the bottom dock area, which spans the window under all three
+  columns, above the status bar.
 
-Sliding panes and floating panes are additional parts of the target interface.
-They are not assigned to any of the five fixed regions: sliding panes can be
-revealed or hidden, while floating panes can be positioned independently.
+Which regions each pane can use is listed under [Panes](#panes).
+
+Sliding panes and floating panes sit outside the five fixed regions: sliding
+panes can be revealed or hidden, while floating panes can be positioned
+independently.
 
 Each area of the application should be accessible or activated with a
 configurable keyboard binding, including the header, columns, footer and their
@@ -85,31 +92,33 @@ context and avoid intercepting text entry or terminal input; see the
   sections are not additional standalone panels. **View › Panels** switches
   between **Combined Panel** and **Separate Places and Folders**.
 
-- **Embedded panes** provide tools or content within the application. The
-  target design allows them in the left column, right column, middle column or
-  footer. Current placement options vary by tool:
+- **Embedded panes** provide tools or content within the application, in the
+  left column, right column, middle column or footer. Placement options vary by
+  tool:
 
   | Pane             | Purpose                                                                                  | Current placement                                                                                                                                                                                                                                               | Milestone                                    | Status                                                                  |
   | ---------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-  | Preview          | Previews files and media                                                                 | In a pane, below the panes or right of the panes                                                                                                                                                                                                                | [M05](../ROADMAP.md#m05-preview-and-gallery) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-  | Text editor      | Edits text and drafts                                                                    | Side panel, a separate embedded area below or to the right, a maximized or separate window                                                                                                                                                                      | [M07](../ROADMAP.md#m07-editor)              | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-  | Metadata editor  | Edits supported media metadata                                                           | Separate window, below or right                                                                                                                                                                                                                                 | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-  | Terminal         | Hosts Konsole sessions                                                                   | Automatic (right for stacked panes), below both panes or right of both panes                                                                                                                                                                                    | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-  | Search           | Searches and displays results                                                            | With the embedded terminal, below the panes or right of the panes                                                                                                                                                                                               | [M21](../ROADMAP.md#m21-advanced-search)     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-  | Tag panel        | Assigns tags and filters by them                                                         | On the right or below the panes                                                                                                                                                                                                                                 | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Preview          | Previews files and media                                                                 | Middle column (in a pane), left or right column, or footer                                                                                                                                                                                                      | [M05](../ROADMAP.md#m05-preview-and-gallery) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Text editor      | Edits text and drafts                                                                    | Middle column (side panel), left or right column, footer, or a maximized or separate window                                                                                                                                                                     | [M07](../ROADMAP.md#m07-editor)              | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Metadata editor  | Edits supported media metadata                                                           | Separate window, left or right column, or footer                                                                                                                                                                                                                | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Terminal         | Hosts Konsole sessions                                                                   | Middle column: automatic (right for stacked panes), below both panes or right of both panes                                                                                                                                                                     | [M09](../ROADMAP.md#m09-tools)               | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Search           | Searches and displays results                                                            | Middle column: with the embedded terminal, below the panes or right of the panes                                                                                                                                                                                | [M21](../ROADMAP.md#m21-advanced-search)     | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+  | Tag panel        | Assigns tags and filters by them                                                         | Left or right column, or footer                                                                                                                                                                                                                                 | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
   | Office documents | Previews documents, spreadsheets and presentations; editing opens a separate application | Read-only in the preview panel when a document viewer component for the format is installed; **Open in Office Application** opens LibreOffice, Calligra or ONLYOFFICE. No embedded editor; see [Desktop integration caveats](../CAVEATS.md#desktop-integration) | [M27](../ROADMAP.md#m27-integrations)        | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
   The search panel is toggled with **Search Panel**, and the tag panel
   with **Tags › Tag Panel**; tags themselves are managed in
   **Tags › Manage Tags…**. See the [tagging guide](../guides/tagging.md).
 
-- **Sliding panes** (target) can be revealed or hidden independently of the
-  fixed regions. The which-key-inspired shortcut hints and the planned toolbar
-  action reference can be shown as sliding panes.
-- **Floating panes** (target) can be positioned independently of the fixed
-  regions. The [shortcut hints](../guides/keyboard.md#shortcut-hints) already float
-  over the active pane while a key sequence waits, sliding up into place
-  when animations are on.
+- **Sliding panes** (current) can be revealed or hidden independently of the
+  fixed regions. The which-key-inspired
+  [shortcut hints](../guides/keyboard.md#shortcut-hints) float over the active
+  pane while a key sequence waits, sliding up into place when animations are
+  on. The planned toolbar action reference (target) can be shown as a sliding
+  pane.
+- **Floating panes** (current) can be positioned independently of the fixed
+  regions: the second file pane can pop out into its own window, and the editor
+  and metadata editor can open in a separate window.
 
 For any file that can be viewed, offer editing when a suitable editing tool is
 available. Use a supported embedded provider or open a separate application;
