@@ -2,6 +2,7 @@
 
 #include "foldersyncdialog.h"
 
+#include "adaptivescrollarea.h"
 #include "remotemounts.h"
 #include "settings.h"
 
@@ -184,14 +185,22 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
     profileRow->addWidget(load);
     profileRow->addWidget(remove);
     form->addRow(i18nc("@label", "Profiles:"), profileRow);
-    layout->addWidget(m_options);
+    auto *setup = new QWidget(this);
+    auto *setupLayout = new QVBoxLayout(setup);
+    setupLayout->setContentsMargins(0, 0, 0, 0);
+    setupLayout->addWidget(m_options);
     auto *help = new QLabel(i18nc("@info",
                                   "Patterns are case-sensitive and match relative paths. Excluded folders are not traversed. "
                                   "Symbolic links are never followed; without content comparison, matching size and time do not prove equal contents. "
                                   "Every item starts as Skip. Plan copies in either direction or select individual actions, including missing parent folders."),
-                            this);
+                            setup);
     help->setWordWrap(true);
-    layout->addWidget(help);
+    setupLayout->addWidget(help);
+    // The setup scrolls in a short window, so the results keep their room.
+    auto *setupScroll = new AdaptiveScrollArea(setup, this);
+    setupScroll->setObjectName(QStringLiteral("folderSyncSetup"));
+    setupScroll->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    layout->addWidget(setupScroll);
     m_status->setObjectName(QStringLiteral("folderSyncStatus"));
     m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true);
