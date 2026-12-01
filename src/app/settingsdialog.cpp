@@ -1646,10 +1646,12 @@ QWidget *SettingsDialog::createMetadataEditorPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     auto *placement = new QFormLayout;
-    placement->addRow(
-        i18nc("@label:listbox", "Open metadata editor in:"),
-        comboBox(QStringLiteral("MetadataPlacement"),
-                 {i18nc("@item:inlistbox", "Separate window"), i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")}));
+    placement->addRow(i18nc("@label:listbox", "Open metadata editor in:"),
+                      comboBox(QStringLiteral("MetadataPlacement"),
+                               {i18nc("@item:inlistbox", "Separate window"),
+                                i18nc("@item:inlistbox", "Below panes"),
+                                i18nc("@item:inlistbox", "Right of panes"),
+                                i18nc("@item:inlistbox", "Left of panes")}));
     layout->addLayout(placement);
     layout->addWidget(new QLabel(i18nc("@label", "Initially displayed audio fields:"), page));
     layout->addWidget(checkBox(QStringLiteral("MetadataAudioTitle"), i18nc("@option:check", "Title")));
@@ -1837,7 +1839,8 @@ QWidget *SettingsDialog::createEditorPage()
                               i18nc("@item:inlistbox", "Maximized window"),
                               i18nc("@item:inlistbox", "Separate window")});
     auto *placement =
-        comboBox(QStringLiteral("EditorEmbeddedPlacement"), {i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")});
+        comboBox(QStringLiteral("EditorEmbeddedPlacement"),
+                 {i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes"), i18nc("@item:inlistbox", "Left of panes")});
     connect(opening, &QComboBox::currentIndexChanged, placement, [placement](int index) {
         placement->setEnabled(index == Settings::EnumEditorOpening::Embedded);
     });
@@ -3333,7 +3336,10 @@ QWidget *SettingsDialog::createPreviewsPage()
     auto *form = new QFormLayout(page);
     form->addRow(i18nc("@label:listbox", "Preview panel placement:"),
                  comboBox(QStringLiteral("PreviewPlacement"),
-                          {i18nc("@item:inlistbox", "Pane"), i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")}));
+                          {i18nc("@item:inlistbox", "Pane"),
+                           i18nc("@item:inlistbox", "Below panes"),
+                           i18nc("@item:inlistbox", "Right of panes"),
+                           i18nc("@item:inlistbox", "Left of panes")}));
     form->addRow(QString(), checkBox(QStringLiteral("ShowPreviews"), i18nc("@option:check", "Show previews in new windows")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowRemotePreviews"), i18nc("@option:check", "Show previews in remote folders")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewMediaAutoplay"), i18nc("@option:check", "Automatically play audio and video previews")));
@@ -3694,9 +3700,10 @@ QWidget *SettingsDialog::createTaggingTagsPage()
 
     auto *panel = new QGroupBox(i18nc("@title:group", "Tag Panel"), page);
     auto *panelForm = new QFormLayout(panel);
-    QComboBox *placement =
-        comboBox(QStringLiteral("TagPanelPlacement"),
-                 {i18nc("@item:inlistbox tag panel placement", "On the right"), i18nc("@item:inlistbox tag panel placement", "Below the panes")});
+    QComboBox *placement = comboBox(QStringLiteral("TagPanelPlacement"),
+                                    {i18nc("@item:inlistbox tag panel placement", "On the right"),
+                                     i18nc("@item:inlistbox tag panel placement", "Below the panes"),
+                                     i18nc("@item:inlistbox tag panel placement", "On the left")});
     placement->setToolTip(i18nc("@info:tooltip", "The tag panel's own placement menu and dragging the panel also change this"));
     panelForm->addRow(i18nc("@label:listbox", "Show the tag panel:"), placement);
     layout->addWidget(panel);

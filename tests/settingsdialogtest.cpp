@@ -479,7 +479,8 @@ private Q_SLOTS:
         QVERIFY(page->findChild<QLabel *>(QStringLiteral("taggingChildTagsHelp"))->text().contains(QStringLiteral("tag=")));
 
         // Defaults: the panel on the right, colours shown, no colour for new tags, direct tags only and child tags matched.
-        QCOMPARE(placement->count(), 2);
+        QCOMPARE(placement->count(), 3);
+        QCOMPARE(placement->itemText(int(Settings::EnumTagPanelPlacement::Left)), QStringLiteral("On the left"));
         QCOMPARE(placement->currentIndex(), int(Settings::EnumTagPanelPlacement::Right));
         QVERIFY(showColors->isChecked());
         QVERIFY(defaultColor->color().isEmpty());
