@@ -903,6 +903,8 @@ private:
     bool m_reportToolbarSearch = false;
     /// The pane whose Yazi search keys opened the search panel; its Yazi status row follows the search.
     QPointer<Pane> m_yaziSearchPane;
+    /// The folder m_yaziSearchPane showed when its search was opened; navigating away unlinks the status row.
+    QUrl m_yaziSearchUrl;
     QAction *m_viewModeAction = nullptr;
     QAction *m_selectionModeAction = nullptr;
     QAction *m_selectionMarkersAction = nullptr;

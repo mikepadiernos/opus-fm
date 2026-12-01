@@ -215,8 +215,9 @@ void FontPreview::install()
     }
     auto *job = new KIO::CommandLauncherJob(installer, DocumentFormats::fontInstallArguments({m_source}), this);
     job->setDesktopName(QStringLiteral("org.kde.kfontinst"));
-    connect(job, &KJob::result, this, [this](KJob *finished) {
-        if (finished->error()) {
+    connect(job, &KJob::result, this, [this, source = m_source](KJob *finished) {
+        // Another font may be shown by the time the installer fails to start.
+        if (finished->error() && source == m_source) {
             m_status->setText(i18nc("@info %1 is the error", "Could not start the font installer: %1", finished->errorString()));
             m_status->show();
         }

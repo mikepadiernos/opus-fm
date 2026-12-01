@@ -1878,6 +1878,11 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::urlChanged, this, [this, pane](const QUrl &url) {
         syncLinkedPane(pane, url);
         recordFolderVisit(pane, url);
+        if (m_yaziSearchPane == pane && !url.matches(m_yaziSearchUrl, QUrl::StripTrailingSlash)) {
+            // The status row describes a search of the folder the pane has left.
+            pane->yaziColumns()->clearSearchStatus();
+            m_yaziSearchPane = nullptr;
+        }
         pane->view()->setFlat(m_flatLocations.contains(flatKey(url)));
         const bool clearedHoveredInformation = m_hoveredInformationPane == pane;
         if (clearedHoveredInformation) {
@@ -5451,15 +5456,21 @@ void MainWindow::calculateOccupiedSpace()
         return;
     }
     showStatusMessage(i18nc("@info:status", "Calculating occupied space…"));
+    // The result can arrive after other navigation, so name what was measured.
+    const QString subject = items.size() == 1 ? items.first().name() : i18ncp("@info:status", "%1 item", "%1 items", items.size());
     KIO::DirectorySizeJob *job = KIO::directorySize(items);
     KJobWidgets::setWindow(job, this);
-    connect(job, &KJob::result, this, [this, job] {
+    connect(job, &KJob::result, this, [this, job, subject] {
         if (job->error()) {
-            showStatusMessage(job->errorString());
+            showStatusMessage(i18nc("@info:status %1 is a name or item count, %2 the error",
+                                    "Could not calculate the occupied space of %1: %2",
+                                    subject,
+                                    job->errorString()));
             return;
         }
-        showStatusMessage(i18nc("@info:status occupied size",
-                                "%1 occupied in %2 and %3",
+        showStatusMessage(i18nc("@info:status occupied size; %1 is a name or item count",
+                                "%1: %2 occupied in %3 and %4",
+                                subject,
                                 KIO::convertSize(job->totalSize()),
                                 i18ncp("@info:status", "%1 file", "%1 files", job->totalFiles()),
                                 i18ncp("@info:status", "%1 folder", "%1 folders", job->totalSubdirs())));
@@ -6461,6 +6472,7 @@ void MainWindow::showYaziSearch(Pane *pane, bool contents)
         return;
     }
     m_yaziSearchPane = pane;
+    m_yaziSearchUrl = pane->url();
     search->prepareFolderSearch(contents ? LiveSearch::Field::Contents : LiveSearch::Field::FileName);
     if (const QString limitation = search->locationLimitation(); !limitation.isEmpty()) {
         pane->yaziColumns()->setSearchStatus(limitation, false);
