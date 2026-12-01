@@ -2320,7 +2320,7 @@ subsection details.
 
   See the [layouts plan](refinements/02-layouts.md).
 
-  - [ ] Restore windows to a usable, visible position after monitor, resolution
+  - [x] Restore windows to a usable, visible position after monitor, resolution
         or scale changes while preserving saved geometry for when the display
         returns. Do not override placement decisions owned by the window
         manager. [#483]
