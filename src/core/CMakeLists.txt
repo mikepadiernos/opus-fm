@@ -249,6 +249,8 @@ add_library(opusfm_core STATIC
     shortcuthints.h
     shortcutstorage.cpp
     shortcutstorage.h
+    shortcuttooltip.cpp
+    shortcuttooltip.h
     session.h
     tabcolors.cpp
     tabcolors.h

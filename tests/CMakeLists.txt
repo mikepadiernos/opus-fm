@@ -178,6 +178,7 @@ ecm_add_tests(
     sharedsearchtest.cpp
     shortcuthintstest.cpp
     shortcutstoragetest.cpp
+    shortcuttooltiptest.cpp
     sessiontest.cpp
     savedpathfilterstest.cpp
     savedsearchestest.cpp
