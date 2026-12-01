@@ -300,7 +300,10 @@ language setup.
   scripts and commands can become buttons on the main toolbar and either pane
   toolbar, each with its own label, icon and button style; running them still
   requires preview and confirmation. A deleted command stays in place as an
-  unavailable item until you remove it. Buttons that do not fit a narrow window
+  unavailable item until you remove it. **Revert Changes** undoes one
+  toolbar's edits from the current customization session, and **Reset This
+  Toolbar…** restores one toolbar's defaults after confirmation without
+  changing the others or the menus. Buttons that do not fit a narrow window
   or pane move to the toolbar's **More Toolbar Actions** button. Pane toolbar
   tooltips name the pane they affect and the matching shortcut, while main
   toolbar and **View** menu actions apply to the active pane.
