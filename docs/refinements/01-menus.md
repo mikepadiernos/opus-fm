@@ -18,12 +18,14 @@ KDE integration or user-customized menus and toolbars.
 > [!NOTE]
 > **Status:** in development. Action-state synchronization
 > ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
-> reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458))
-> and toolbar discovery
-> ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460)) are
-> implemented; see [Implemented menu layout](#implemented-menu-layout) and
-> [Toolbar and pane actions](#toolbar-and-pane-actions). Context-menu
-> customization remains. The
+> reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)),
+> toolbar discovery
+> ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460)) and
+> context-menu customization
+> ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673)) are
+> implemented; see [Implemented menu layout](#implemented-menu-layout),
+> [Toolbar and pane actions](#toolbar-and-pane-actions) and
+> [Context-menu customization](#context-menu-customization). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -36,6 +38,7 @@ KDE integration or user-customized menus and toolbars.
   - [Main menus](#main-menus-as-implemented)
   - [Selected-item context menu](#selected-item-context-menu)
 - [Toolbar and pane actions](#toolbar-and-pane-actions)
+- [Context-menu customization](#context-menu-customization)
 - [Proposal](#proposal)
   - [Proposed menu layout](#proposed-menu-layout)
   - [Behaviour and boundaries](#behaviour-and-boundaries)
@@ -185,7 +188,9 @@ Actions appear only when they apply to the selection, as before:
 4. Password protection, encryption and Send by Email.
 5. Copy Path, KDE service actions and Properties.
 
-`MainWindowTest::itemContextMenuSeparatesGroups` checks the grouping.
+`MainWindowTest::itemContextMenuSeparatesGroups` checks the grouping. This is
+the default order; [Context-menu customization](#context-menu-customization)
+lets users change it.
 
 ## Toolbar and pane actions
 
@@ -221,6 +226,55 @@ pixels:
 `narrowWindowsOverflowToolbarActions` and `viewTogglesFollowTheActivePane`.
 Toolbar placement, per-region toolbars and reset are part of the [layouts
 plan](02-layouts.md).
+
+## Context-menu customization
+
+[#673](https://github.com/mikepadiernos/plasma-opus/issues/673) extends the M02
+action choices on **Preferences › Context Menu › Actions**. The list of entries
+is now in menu order:
+
+- **Show or hide:** check an entry to show it. Hidden entries are stored in
+  `HiddenContextActions`, as before, so existing choices are kept.
+- **Reorder:** drag an entry, or select it and use **Move Up** or **Move
+  Down**. The order is stored in `ContextMenuOrder`; an empty value is the
+  default order, so later releases can change the default for users who have
+  not customized it.
+- **Reset:** restores the default order and shows every entry. **Defaults** in
+  the dialog also resets them, together with the rest of the page.
+
+One order serves both file-listing menus. Each menu shows the entries that
+apply to it, such as **Create New** and **Reload** on empty space or **Cut** and
+**Rename** for selected items, in the saved order. Entries keep their group, and
+a separator is shown wherever consecutive entries belong to different groups,
+so moving **Properties** to the top gives it a separator of its own. The other
+options on the page, such as **Delete Permanently** or the **Copy To** and
+**Move To** menus, still decide whether an entry has anything to show.
+
+Boundaries:
+
+- **KDE service menus move as one block.** The **KDE Service Menus and
+  Plugins** entry can be moved but not hidden here. Its contents keep the order
+  KDE gives them, and the **Service Menus** tab keeps choosing which of them
+  Plasma Opus shows, separately from Dolphin's settings.
+- **Entries are groups of related actions** where those actions always appear
+  together: **Open Terminal Here** with **Open Terminal With**, the archive
+  actions, and the password-protection actions, for example. Each KDE-provided
+  section, such as **Open With** or the **Metadata** submenu, stays intact.
+- **Edit is now its own entry.** **Edit** and **Edit With** were shown or
+  hidden with **Open With**; they now have an entry of their own, so a saved
+  choice to hide **Open With** no longer hides them.
+- **The locked-folder menu is fixed.** A password-gated folder that is locked
+  shows only its unlock and password actions, plus **Rename** and
+  **Properties** when they are shown, in a fixed order.
+- **Other context menus are unchanged.** Tab, header, panel, toolbar, terminal
+  and editor menus are not customized here.
+
+`ContextMenuLayout` in `src/core/` owns the entry ids, their groups and the
+handling of saved orders: unknown or repeated ids are dropped, and an entry
+added by a later release appears next to its default neighbour. It is covered
+by `ContextMenuLayoutTest`. `SettingsTest::contextMenuOrderAndVisibilityApply`
+checks both menus, and `SettingsTest::contextMenuEditorReordersAndResets`
+checks the editor, Reset and **Defaults**.
 
 ## Proposal
 
