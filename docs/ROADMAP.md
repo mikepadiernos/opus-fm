@@ -2348,7 +2348,7 @@ subsection details.
         customization session and to reset an individual toolbar after
         confirmation. Keep other toolbars, menu entries and saved commands
         unchanged; explain which edits have already been saved. [#540]
-  - [ ] Make built-in toolbar actions easy to find and add to existing
+  - [x] Make built-in toolbar actions easy to find and add to existing
         customized toolbars, including actions introduced by updates. Offer a
         searchable, labelled reference as a sliding or floating pane without
         requiring a reset or automatically changing saved layouts. [#539]
@@ -2631,9 +2631,9 @@ tracked in [#824];
 tracked in [#825];
 [Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826];
 [Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
-[#827]; and
-[Built-in action reference](CAVEATS.md#built-in-action-reference), tracked in
-[#828].
+[#827]; [Built-in action reference](CAVEATS.md#built-in-action-reference),
+tracked in [#828]; and [Visual conventions](CAVEATS.md#visual-conventions),
+tracked in [#829].
 
 ## Feature references
 
@@ -3291,3 +3291,4 @@ the end of this file.
 [#826]: https://github.com/mikepadiernos/plasma-opus/issues/826
 [#827]: https://github.com/mikepadiernos/plasma-opus/issues/827
 [#828]: https://github.com/mikepadiernos/plasma-opus/issues/828
+[#829]: https://github.com/mikepadiernos/plasma-opus/issues/829
