@@ -3,7 +3,9 @@
 #include "remoteprofilesdialog.h"
 
 #include <KSharedConfig>
+#include <QApplication>
 #include <QComboBox>
+#include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -13,6 +15,9 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
+
+#include <functional>
 
 using RemoteProfiles::Authentication;
 using RemoteProfiles::Profile;
@@ -86,6 +91,19 @@ private Q_SLOTS:
 
         list->setCurrentRow(0);
         QCOMPARE(name->text(), QStringLiteral("Web server"));
+        QString question;
+        // KMessageBox gives Continue and Cancel the Yes and No roles.
+        answerWhenShown(QDialogButtonBox::No, [&question](QWidget *prompt) {
+            for (const QLabel *label : prompt->findChildren<QLabel *>()) {
+                question += label->text();
+            }
+        });
+        remove->click();
+        QVERIFY2(question.contains(QStringLiteral("Web server")), qPrintable(question));
+        QCOMPARE(RemoteProfiles::load(group()).size(), 1);
+        QCOMPARE(list->count(), 1);
+
+        answerWhenShown(QDialogButtonBox::Yes);
         remove->click();
         QVERIFY(RemoteProfiles::load(group()).isEmpty());
         QCOMPARE(list->count(), 0);
@@ -163,6 +181,27 @@ private Q_SLOTS:
     }
 
 private:
+    // Polls because the prompt can appear after a zero-delay timer has already fired.
+    static void answerWhenShown(QDialogButtonBox::StandardButton button, const std::function<void(QWidget *)> &check = {})
+    {
+        auto *timer = new QTimer;
+        timer->setInterval(20);
+        QObject::connect(timer, &QTimer::timeout, [timer, button, check] {
+            QWidget *prompt = QApplication::activeModalWidget();
+            auto *buttons = prompt ? prompt->findChild<QDialogButtonBox *>() : nullptr;
+            if (!buttons || !buttons->button(button)) {
+                return;
+            }
+            timer->stop();
+            timer->deleteLater();
+            if (check) {
+                check(prompt);
+            }
+            buttons->button(button)->click();
+        });
+        timer->start();
+    }
+
     KConfigGroup group() const
     {
         return m_config->group(QStringLiteral("RemoteProfiles"));

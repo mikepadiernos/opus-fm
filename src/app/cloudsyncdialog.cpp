@@ -3,12 +3,14 @@
 #include "cloudsyncdialog.h"
 
 #include "appidentity.h"
+#include "confirmprompt.h"
 #include "onlineaccounts.h"
 #include "settings.h"
 #include "symbolicicon.h"
 #include "uiconventions.h"
 
 #include <KFile>
+#include <KGuiItem>
 #include <KLocalizedString>
 #include <KProtocolInfo>
 #include <KUrlRequester>
@@ -597,7 +599,13 @@ CloudSyncReviewDialog::CloudSyncReviewDialog(const Pair &pair, const Report &rep
     QPushButton *synchronize = buttons->addButton(i18nc("@action:button", "Synchronize"), QDialogButtonBox::AcceptRole);
     synchronize->setObjectName(QStringLiteral("cloudSyncConfirm"));
     synchronize->setIcon(SymbolicIcon::fromTheme(QStringLiteral("folder-sync")));
-    synchronize->setDefault(true);
+    // Enter must not run a plan that deletes items, so Cancel stays the default then.
+    if (deletions) {
+        synchronize->setAutoDefault(false);
+        buttons->button(QDialogButtonBox::Cancel)->setDefault(true);
+    } else {
+        synchronize->setDefault(true);
+    }
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
@@ -952,8 +960,24 @@ void CloudSyncPairsWidget::removePair()
     if (!m_scheduler || id.isEmpty()) {
         return;
     }
+    const QList<Pair> current = m_scheduler->pairs();
+    const auto removed = std::find_if(current.cbegin(), current.cend(), [&id](const Pair &pair) {
+        return pair.id == id;
+    });
+    if (removed != current.cend()
+        && !ConfirmPrompt::ask(this,
+                               QMessageBox::Warning,
+                               i18nc("@title:window", "Remove Synchronization Pair"),
+                               i18nc("@info %1 local folder, %2 remote location",
+                                     "Stop synchronizing %1 and %2? Both folders and their files are kept. If you add the pair again, its next "
+                                     "synchronization is treated as a first synchronization.",
+                                     removed->localPath,
+                                     remoteDisplayName(*removed)),
+                               KGuiItem(i18nc("@action:button", "Remove Pair"), QStringLiteral("list-remove")))) {
+        return;
+    }
     // Removing a pair keeps both folders; only the pair and its snapshot go.
-    QList<Pair> pairs = m_scheduler->pairs();
+    QList<Pair> pairs = current;
     pairs.removeIf([&id](const Pair &pair) {
         return pair.id == id;
     });

@@ -73,6 +73,7 @@
 
 #include <KToolBar>
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
@@ -89,6 +90,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -102,6 +104,7 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
 
@@ -2816,9 +2819,21 @@ private Q_SLOTS:
         }
         QVERIFY2(names.contains(QStringLiteral("NAS")), qPrintable(names.join(QLatin1Char(','))));
 
-        // Remove takes effect immediately too.
+        // Remove takes effect immediately too, after confirmation.
         QCOMPARE(list->currentItem()->text(), QStringLiteral("NAS"));
+        QTimer poll;
+        poll.setInterval(20);
+        connect(&poll, &QTimer::timeout, this, [&poll] {
+            QWidget *prompt = QApplication::activeModalWidget();
+            auto *buttons = prompt ? prompt->findChild<QDialogButtonBox *>() : nullptr;
+            if (buttons && buttons->button(QDialogButtonBox::Yes)) {
+                poll.stop();
+                buttons->button(QDialogButtonBox::Yes)->click();
+            }
+        });
+        poll.start();
         page->findChild<QPushButton *>(QStringLiteral("remoteProfileRemove"))->click();
+        poll.stop();
         saved = RemoteProfiles::load(profilesGroup);
         QCOMPARE(saved.size(), 2);
         QCOMPARE(saved.at(0).name, QStringLiteral("Build"));
@@ -3346,7 +3361,17 @@ private Q_SLOTS:
 
         // Removing the pair takes effect at once, even if Preferences is cancelled.
         pairs->setCurrentItem(pairs->topLevelItem(0));
+        QTimer confirmRemoval;
+        confirmRemoval.setInterval(20);
+        connect(&confirmRemoval, &QTimer::timeout, this, [&confirmRemoval] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                confirmRemoval.stop();
+                box->button(QMessageBox::Yes)->click();
+            }
+        });
+        confirmRemoval.start();
         page->findChild<QPushButton *>(QStringLiteral("cloudSyncRemove"))->click();
+        confirmRemoval.stop();
         QVERIFY(scheduler->pairs().isEmpty());
         dialog.reject();
         QVERIFY(CloudSync::load(config->group(QStringLiteral("CloudSyncPairs"))).isEmpty());
