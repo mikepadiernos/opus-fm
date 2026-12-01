@@ -7139,6 +7139,29 @@ private Q_SLOTS:
         QVERIFY(!window.statusBar()->currentMessage().isEmpty());
     }
 
+    void secondaryFolderErrorsKeepThePendingReveal()
+    {
+        // Unreadable folder metadata is reported, but it is not a listing
+        // failure, so the items asked for are still selected.
+        QFile metadata(m_root.filePath(QStringLiteral("a/.mfm.json")));
+        QVERIFY(metadata.open(QIODevice::WriteOnly));
+        QCOMPARE(metadata.write("{invalid"), 8);
+        metadata.close();
+        MainWindow window;
+        window.openUrls({m_b, m_c});
+        Pane *pane = window.activePane();
+        QSignalSpy listing(pane->view(), &FolderView::listingFailed);
+        QSignalSpy secondary(pane->view(), &FolderView::operationFailed);
+        QSignalSpy status(pane, &Pane::statusMessage);
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        pane->revealUrls(m_a, {file});
+        QTRY_COMPARE(pane->view()->selectedItems().size(), 1);
+        QCOMPARE(pane->view()->selectedItems().first().url(), file);
+        QVERIFY(!secondary.isEmpty());
+        QVERIFY(listing.isEmpty());
+        QVERIFY(status.contains(QVariantList{secondary.constFirst().constFirst()}));
+    }
+
     void displayStyleIsIndependentPerPane()
     {
         MainWindow window;
@@ -7310,6 +7333,8 @@ private Q_SLOTS:
         window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
         QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("occupied in")));
         QVERIFY2(window.statusBar()->currentMessage().contains(QStringLiteral("5 B")), qPrintable(window.statusBar()->currentMessage()));
+        // The result names what was measured, as it may arrive after the selection changes.
+        QVERIFY(window.statusBar()->currentMessage().startsWith(QStringLiteral("file.txt: ")));
 
         view->clearSelection();
         window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();

@@ -3383,6 +3383,19 @@ private Q_SLOTS:
         QVERIFY(search->search(QStringLiteral("file")));
         QTRY_COMPARE(finished.count(), 3);
         QVERIFY(columns->searchIndicator()->isHidden());
+
+        // Once the pane leaves the folder, the row stops following the search.
+        QVERIFY(focusItems());
+        pressOnFocus(Qt::Key_S);
+        QTRY_COMPARE(requested.count(), 3);
+        QVERIFY(search->search(QStringLiteral("file")));
+        QTRY_COMPARE(finished.count(), 4);
+        QVERIFY(columns->searchIndicator()->isVisible());
+        pane->setUrl(m_b);
+        QTRY_VERIFY(columns->searchIndicator()->isHidden());
+        QVERIFY(search->search(QStringLiteral("file")));
+        QTRY_COMPARE(finished.count(), 5);
+        QVERIFY(columns->searchIndicator()->isHidden());
     }
 
     void largeFoldersStayResponsive()
