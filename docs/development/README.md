@@ -166,6 +166,12 @@ packages:
 - **Icons:** use Plasma's active icon theme through `QIcon::fromTheme()`. At 24
   logical pixels or smaller, prefer `-symbolic` variants through
   `SymbolicIcon::fromTheme()` or `SymbolicIcon::wrap()`.
+- **Visual conventions:** take margins and spacing from the `UiConventions`
+  units in `src/app/uiconventions.h`, mark headings with
+  `UiConventions::makeHeading()` and set up panel header option and hide
+  buttons with its helpers. Take colours from the palette or the user, and
+  write ellipses as `…`. `UiConventionsTest` checks the sources for literal
+  spacing, literal colours and `...`.
 - **Settings:** store settings in KConfig and session state through
   `KSharedConfig::openStateConfig()`.
 - **Complexity:** keep files and classes focused by feature domain. When a file
@@ -238,8 +244,8 @@ flowchart TD
 
 ## Bugs, caveats and pending work
 
-| Kind         | Issue title and label        | Record in                | Notes                                                                                     |
-| ------------ | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| Kind         | Issue title and label        | Record in                   | Notes                                                                                     |
+| ------------ | ---------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
 | Bug          | `[bug] …`, label `bug`       | [Reported bugs](../BUGS.md) | Link the report and issue both ways; update the status when it changes                    |
 | Caveat       | `[caveat] …`, label `caveat` | [Caveats](../CAVEATS.md)    | Describe the limitation and a recommendation; post the recommendation as an issue comment |
 | Blocked task | Existing issue or milestone  | [Pending tasks](../TODO.md) | Record the blocker, confirmed state and steps to resume; link it from the roadmap         |

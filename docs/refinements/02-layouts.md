@@ -35,7 +35,9 @@ window, panel, toolbar or session choices.
 > [toolbar revert and reset](#toolbar-revert-and-reset)
 > ([#540](https://github.com/mikepadiernos/plasma-opus/issues/540)) and the
 > [built-in action reference](#built-in-action-reference)
-> ([#539](https://github.com/mikepadiernos/plasma-opus/issues/539)). The
+> ([#539](https://github.com/mikepadiernos/plasma-opus/issues/539)), and the
+> [visual conventions](#visual-conventions)
+> ([#462](https://github.com/mikepadiernos/plasma-opus/issues/462)). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -51,6 +53,7 @@ window, panel, toolbar or session choices.
 - [Toolbar custom items](#toolbar-custom-items)
 - [Toolbar revert and reset](#toolbar-revert-and-reset)
 - [Built-in action reference](#built-in-action-reference)
+- [Visual conventions](#visual-conventions)
 - [Proposal](#proposal)
   - [Regions](#regions)
   - [Customization mode](#customization-mode)
@@ -396,6 +399,41 @@ a separator by keyboard, and checks that ending the session remembers the new
 action. See
 [built-in action reference](../CAVEATS.md#built-in-action-reference) for the
 limits.
+
+## Visual conventions
+
+[#462](https://github.com/mikepadiernos/plasma-opus/issues/462) gives panels,
+dialogs and bars one set of spacing, heading and header conventions, taken
+from KDE rather than chosen per widget. Fonts, colours and icons still come
+from the active style, colour scheme and icon theme.
+
+- **Spacing:** margins and gaps use Kirigami's units, which Plasma
+  applications share: 4 logical pixels between closely related controls, 6 in
+  compact rows and 8 around panel contents and between status bar items.
+  Single-line bars below a view use half the small unit, and groups of
+  buttons in a column are 12 apart. The values are unchanged; they now come
+  from one place.
+- **Headings:** panel titles in the preview, editor, search, terminal and tag
+  panels, the Information panel's **Nextcloud server** group, the Yazi
+  preview's information title, the shortcut hints title, the font preview's
+  name and the synchronization review heading use the bold variant of the
+  current font, so titles stand apart from the content below them.
+- **Panel headers:** each panel's options or placement menu uses the theme's
+  application menu icon, and its hide button the window close icon. Both are
+  flat buttons whose tooltip is also their accessible name. The preview
+  panel's placement button no longer uses the configure icon, and its close
+  button is now **Hide preview panel**, like the other panels.
+- **Labels:** ellipses are written as `…`, including on the **Add…** and
+  **Edit…** buttons of the ignored names, extension colours and selection
+  filter lists in **Preferences**.
+- **Colours:** new tags, tag groups and folder colour rules suggest the
+  accent colour rather than Breeze's blue, and colour swatches are outlined
+  with the colour scheme's mid tone. Image backdrops remain neutral greys.
+
+`UiConventions` in `src/app/uiconventions.h` holds the units and helpers.
+`UiConventionsTest` checks that the panels share the header conventions and
+scans `src/app/*.cpp` for literal spacing, literal colours and `...`. See
+[visual conventions](../CAVEATS.md#visual-conventions) for the limits.
 
 ## Proposal
 

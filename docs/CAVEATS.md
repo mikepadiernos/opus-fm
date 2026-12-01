@@ -70,6 +70,7 @@ first; related issues follow. The two long sections,
 |                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
 |                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             |
 |                             | [Built-in action reference](#built-in-action-reference)                  | [#828][issue-828], [#539][issue-539]                                                                             |
+|                             | [Visual conventions](#visual-conventions)                                | [#829][issue-829], [#462][issue-462]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1866,6 +1867,45 @@ reference works.
   - Offer the reference outside customization, such as from the command
     palette.
   - Let pane toolbars host any window action.
+
+## Visual conventions
+
+The shared spacing, heading, panel header and colour conventions have these
+limits ([#829](https://github.com/mikepadiernos/plasma-opus/issues/829),
+[#462](https://github.com/mikepadiernos/plasma-opus/issues/462)). See
+[layouts](refinements/02-layouts.md#visual-conventions) for the conventions.
+
+- **Checked headlessly:** The conventions are checked in the headless
+  container with the Fusion style. Breeze, other styles, fractional scaling
+  and long translations haven't been compared side by side on Plasma.
+- **Source checks only:** `UiConventionsTest` looks for literal spacing,
+  literal colours and `...` in `src/app/*.cpp` line by line. Values built in
+  other ways, `.ui` files, KDE's own dialogs and fixed sizes such as minimum
+  widths aren't checked.
+- **Fixed units:** Spacing uses Kirigami's fixed units rather than the active
+  style's layout metrics, so a style with wider spacing still gets these
+  values inside panels.
+- **Editor header:** The editor panel keeps its text buttons, including
+  **Placement** and **Hide**, rather than the icon buttons of the other panel
+  headers.
+- **Colour defaults:** New tags, tag groups and folder colour rules start from
+  the accent colour, so their suggested colour differs between colour schemes.
+
+- **Recommendation:** On Plasma, compare the preview, search, terminal, tag
+  and Information panels with Breeze at 100% and a fractional scale, and with
+  a long translation, and report any panel whose header, padding or headings
+  differ from the others. Choose a tag or folder colour explicitly when it
+  must stay the same across colour schemes. When adding widgets, use
+  `UiConventions` rather than literal margins and run `UiConventionsTest`.
+  - Comment:
+    [#829.7321528587](https://github.com/mikepadiernos/plasma-opus/issues/829#issuecomment-7321528587)
+- **Proposed improvements:**
+  - Take spacing from the active style's layout metrics where they are larger
+    than the Kirigami units.
+  - Give the editor panel the same icon header buttons as the other panels.
+  - Add screenshot comparisons of the panel headers on Plasma to the
+    acceptance records.
+  - Extend the source checks to `.ui` files and fixed widget sizes.
 
 ## Jalali dates
 
@@ -5062,6 +5102,7 @@ dependency and varies with the chosen output method.
 [issue-441]: https://github.com/mikepadiernos/plasma-opus/issues/441
 [issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
+[issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -5138,6 +5179,7 @@ dependency and varies with the chosen output method.
 [issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
 [issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
 [issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
+[issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
