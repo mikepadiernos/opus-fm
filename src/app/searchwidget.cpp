@@ -789,6 +789,10 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     connect(m_field, &QComboBox::activated, this, describeQuery);
     connect(m_cancel, &QPushButton::clicked, this, &SearchWidget::cancel);
     connect(&m_watcher, &QFutureWatcher<LiveSearch::Result>::progressValueChanged, this, [this](int count) {
+        if (m_canceled && m_canceled->load()) {
+            // Keep the cancellation notice until the search stops.
+            return;
+        }
         m_status->setText(m_scope->currentIndex() != Indexed
                               ? i18np("Searching: %1 entry scanned.", "Searching: %1 entries scanned.", count)
                               : i18np("Searching: %1 indexed match retrieved.", "Searching: %1 indexed matches retrieved.", count));
@@ -875,6 +879,10 @@ bool SearchWidget::setFolder(const QUrl &folder)
 {
     if (m_watcher.isRunning()) {
         return false;
+    }
+    if (folder != m_folder && !m_lastWorkspaceOnly) {
+        // The live fallback offers to repeat the last search in the folder it ran for.
+        m_liveFallback->hide();
     }
     m_folder = folder;
     m_folderLabel->setText(folder.toDisplayString());

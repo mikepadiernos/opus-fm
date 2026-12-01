@@ -52,6 +52,9 @@ ChecksumDialog::ChecksumDialog(Mode mode, const QStringList &paths, const QStrin
     connect(&m_watcher, &QFutureWatcher<Checksums::Result>::progressRangeChanged, m_progress, &QProgressBar::setRange);
     connect(&m_watcher, &QFutureWatcher<Checksums::Result>::progressValueChanged, m_progress, &QProgressBar::setValue);
     connect(&m_watcher, &QFutureWatcher<Checksums::Result>::progressTextChanged, this, [this](const QString &name) {
+        if (m_watcher.isCanceled()) {
+            return;
+        }
         m_status->setText(i18nc("@info", "Processing: %1", name));
     });
     connect(&m_watcher, &QFutureWatcher<Checksums::Result>::finished, this, [this, mode] {
