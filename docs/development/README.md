@@ -15,7 +15,7 @@ the project workflow from issue to merge. To install Plasma Opus for everyday
 use, see [Install](../README.md#install) in the project README.
 
 > [!NOTE]
-> The [project instructions](../CLAUDE.md) are the authoritative rules; this
+> The [project instructions](../../CLAUDE.md) are the authoritative rules; this
 > guide summarizes them. If the two disagree, follow the project instructions
 > and update this guide.
 
@@ -258,4 +258,4 @@ Published releases are listed on the
 ---
 
 [Documentation index](../README.md) · [Project README](../README.md) ·
-[Project instructions](../CLAUDE.md)
+[Project instructions](../../CLAUDE.md)

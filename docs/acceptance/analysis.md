@@ -2,7 +2,7 @@
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Acceptance index](https://img.shields.io/badge/acceptance-index-3daee9?style=flat-square)](README.md)
-[![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development.md)
+[![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development/README.md)
 [![Issue #811](https://img.shields.io/badge/issue-%23811-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/811)
 ![M32.01 Static analysis](https://img.shields.io/badge/M32.01-Static%20analysis-8957e5?style=flat-square)
 

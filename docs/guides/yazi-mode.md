@@ -974,7 +974,7 @@ is the workspace's **Yazi mode** behavior:
   Layouts** chooses. Their **Yazi mode** check box shows the **Window and
   panel layout** choice, and saving the workspace's behaviors with it
   unchanged keeps them that way; changing it stores the choice.
-- A [Plasma Activity association](integrations/kde-plasma.md#plasma-activities)
+- A [Plasma Activity association](../integrations/kde-plasma.md#plasma-activities)
   that applies **Selected** behaviors has its own **Yazi mode** check box in
   **Preferences › KDE Plasma › Activities**, used instead of the workspace's
   when the association is applied. Associations saved before it existed follow

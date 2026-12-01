@@ -528,7 +528,7 @@ For every action and key, including those of other places, use the
 **Go › Keyboard Hints**, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> by
 default, puts a short label of one or more letters on everything in the
 active pane that you could click to move around, as the link hints of
-[Lektra](philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
+[Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
 and of keyboard-driven web browsers do. Type a label's letters to go there
 without the mouse. It labels:
 
@@ -1154,7 +1154,7 @@ version.
 describes, so another KDE application could use the same format with its own
 name and actions. Plasma Opus refuses a keymap for another application, and
 doesn't yet share keymaps with Plasma Impresario; see
-[Share Vim mode and shortcuts](integrations/plasma-impresario.md#share-vim-mode-and-shortcuts).
+[Share Vim mode and shortcuts](../integrations/plasma-impresario.md#share-vim-mode-and-shortcuts).
 
 ### Related entries
 
