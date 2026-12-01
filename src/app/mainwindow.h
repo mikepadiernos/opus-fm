@@ -530,6 +530,8 @@ private:
     /// Where a menu that a Yazi mode key opens should appear: below @p pane's focused item.
     QPoint yaziMenuPosition(Pane *pane) const;
     void addTransferMenu(QMenu *menu, const KFileItemList &items, bool move);
+    /// Adds the label, file colour, rating, note and pin submenu for the selection.
+    void addMetadataMenu(QMenu *menu);
     void activateItem(const KFileItem &item);
     void activatePaneItem(Pane *pane, const KFileItem &item);
     void updatePreviewPanel();

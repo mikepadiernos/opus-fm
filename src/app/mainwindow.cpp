@@ -25,6 +25,7 @@
 #include "commandpalettebar.h"
 #include "compressdialog.h"
 #include "contentchartdialog.h"
+#include "contextmenulayout.h"
 #include "customcommanddialog.h"
 #include "customstylesheet.h"
 #include "density.h"
@@ -199,6 +200,7 @@
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLayout>
@@ -233,6 +235,7 @@
 #endif
 
 #include <algorithm>
+#include <functional>
 
 // The XMLGUI rc file is compiled into the static library; make sure the
 // linker keeps it even though nothing else references the resource.
@@ -5859,41 +5862,73 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     const auto visible = [&hidden](const char *id) {
         return !hidden.contains(QLatin1String(id));
     };
+    const auto add = [&menu, actions](const QString &name) {
+        menu.addAction(actions->action(name));
+    };
+    // Builders for the entries that apply to this menu, emitted in the saved order with a
+    // separator between groups. QMenu collapses repeated separators left by empty entries.
+    QHash<QString, std::function<void()>> entries;
+    const auto populate = [&menu, &entries, &hidden] {
+        QString lastGroup;
+        const QStringList order = ContextMenuLayout::normalized(Settings::contextMenuOrder());
+        for (const QString &id : order) {
+            const auto entry = entries.constFind(id);
+            if (entry == entries.cend() || (ContextMenuLayout::isHideable(id) && hidden.contains(id))) {
+                continue;
+            }
+            const QString group = ContextMenuLayout::group(id);
+            if (!lastGroup.isEmpty() && group != lastGroup) {
+                menu.addSeparator();
+            }
+            lastGroup = group;
+            (*entry)();
+        }
+    };
 
     if (items.isEmpty()) {
-        if (visible("new_menu")) {
+        QAction *folderLook = nullptr;
+        entries.insert(QStringLiteral("new_menu"), [this, pane, &menu] {
             m_newFileMenu->setWorkingDirectory(pane->url());
             m_newFileMenu->checkUpToDate();
             menu.addAction(m_newFileMenu);
-        }
-        menu.addSeparator();
-        if (visible("paste")) {
+        });
+        entries.insert(QStringLiteral("paste"), [this, &menu] {
             menu.addAction(m_pasteAction);
+        });
+        if (context.readEntry("ShowOpenInNewTab", true)) {
+            entries.insert(QStringLiteral("new_tab"), [add] {
+                add(QStringLiteral("new_tab"));
+            });
         }
-        if (visible("new_tab") && context.readEntry("ShowOpenInNewTab", true)) {
-            menu.addAction(actions->action(QStringLiteral("new_tab")));
+        entries.insert(QStringLiteral("refresh"), [add] {
+            add(stdName(KStandardAction::Redisplay));
+        });
+        if (Settings::showOpenTerminal()) {
+            entries.insert(QStringLiteral("terminal"), [add] {
+                add(QStringLiteral("open_terminal"));
+                add(QStringLiteral("open_terminal_with"));
+            });
         }
-        menu.addSeparator();
-        if (visible("refresh")) {
-            menu.addAction(actions->action(stdName(KStandardAction::Redisplay)));
-        }
-        if (visible("terminal") && Settings::showOpenTerminal()) {
-            menu.addAction(actions->action(QStringLiteral("open_terminal")));
-            menu.addAction(actions->action(QStringLiteral("open_terminal_with")));
-        }
-        menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
-        menu.addAction(actions->action(QStringLiteral("content_chart")));
-        QAction *folderLook = nullptr;
+        entries.insert(QStringLiteral("occupied_space"), [add] {
+            add(QStringLiteral("calculate_occupied_space"));
+        });
+        entries.insert(QStringLiteral("content_chart"), [add] {
+            add(QStringLiteral("content_chart"));
+        });
         if (pane->url().isLocalFile()) {
-            folderLook = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
+            entries.insert(QStringLiteral("folder_look"), [&menu, &folderLook] {
+                folderLook = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
+            });
         }
-        if (visible("copy_path") && Settings::showCopyPath()) {
-            menu.addAction(actions->action(QStringLiteral("copy_path")));
+        if (Settings::showCopyPath()) {
+            entries.insert(QStringLiteral("copy_path"), [add] {
+                add(QStringLiteral("copy_path"));
+            });
         }
-        menu.addSeparator();
-        if (visible("properties")) {
-            menu.addAction(actions->action(QStringLiteral("properties")));
-        }
+        entries.insert(QStringLiteral("properties"), [add] {
+            add(QStringLiteral("properties"));
+        });
+        populate();
         if (menu.exec(globalPos) == folderLook && folderLook) {
             editFolderLook(pane->url());
         }
@@ -5926,21 +5961,31 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     }
 
     QAction *openAction = nullptr;
-    if (visible("open")) {
-        openAction = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Open"));
-    }
     QAction *openInTab = nullptr;
     QAction *openInOtherPane = nullptr;
-    if (singleFolder) {
-        if (visible("open_in_tab") && Settings::showOpenInNewTab()) {
-            openInTab = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-new")), i18nc("@action:inmenu", "Open in New Tab"));
-        }
-        if (m_dualLayoutAction->isChecked() && visible("open_in_other_pane") && Settings::showOpenInOtherPane()) {
-            openInOtherPane = menu.addAction(QIcon::fromTheme(QStringLiteral("view-split-left-right")), i18nc("@action:inmenu", "Open in Other Pane"));
-        }
-    }
     m_fileItemActions->setItemListProperties(props);
-    if (visible("open_with")) {
+    const bool filesOnly = std::none_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+        return item.isDir();
+    });
+    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+        return !item.localPath().isEmpty();
+    });
+    const bool singleLocalFolder = singleFolder && items.first().isLocalFile();
+
+    entries.insert(QStringLiteral("open"), [&menu, &openAction] {
+        openAction = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Open"));
+    });
+    if (singleFolder && Settings::showOpenInNewTab()) {
+        entries.insert(QStringLiteral("open_in_tab"), [&menu, &openInTab] {
+            openInTab = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-new")), i18nc("@action:inmenu", "Open in New Tab"));
+        });
+    }
+    if (singleFolder && m_dualLayoutAction->isChecked() && Settings::showOpenInOtherPane()) {
+        entries.insert(QStringLiteral("open_in_other_pane"), [&menu, &openInOtherPane] {
+            openInOtherPane = menu.addAction(QIcon::fromTheme(QStringLiteral("view-split-left-right")), i18nc("@action:inmenu", "Open in Other Pane"));
+        });
+    }
+    entries.insert(QStringLiteral("open_with"), [this, &menu, &items] {
         m_fileItemActions->insertOpenWithActionsTo(nullptr, &menu, QStringList());
         const bool mediaSelection = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             const QString mime = item.mimetype();
@@ -5956,198 +6001,190 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
                 }
             });
         }
-        const bool filesOnly = std::none_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-            return item.isDir();
-        });
-        if (filesOnly) {
+    });
+    if (filesOnly) {
+        entries.insert(QStringLiteral("edit"), [add, &items] {
             if (items.size() == 1 && EditTools::category(items.first().mimetype()) != EditTools::Category::None) {
-                menu.addAction(actions->action(QStringLiteral("edit_file")));
+                add(QStringLiteral("edit_file"));
             }
-            menu.addAction(actions->action(QStringLiteral("edit_with")));
-        }
-        const bool officeOnly = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-            return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+            add(QStringLiteral("edit_with"));
         });
-        if (officeOnly) {
-            menu.addAction(actions->action(QStringLiteral("open_in_office")));
-        }
+    }
+    if (std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+            return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+        })) {
+        entries.insert(QStringLiteral("open_in_office"), [add] {
+            add(QStringLiteral("open_in_office"));
+        });
     }
 
-    menu.addSeparator();
-    if (visible("cut")) {
-        menu.addAction(actions->action(stdName(KStandardAction::Cut)));
+    entries.insert(QStringLiteral("cut"), [add] {
+        add(stdName(KStandardAction::Cut));
+    });
+    entries.insert(QStringLiteral("copy"), [add] {
+        add(stdName(KStandardAction::Copy));
+    });
+    if (singleFolder) {
+        entries.insert(QStringLiteral("paste"), [this, &menu] {
+            menu.addAction(m_pasteAction);
+        });
     }
-    if (visible("copy")) {
-        menu.addAction(actions->action(stdName(KStandardAction::Copy)));
-    }
-    if (singleFolder && visible("paste")) {
-        menu.addAction(m_pasteAction);
-    }
-    if (visible("copy_to")) {
+    entries.insert(QStringLiteral("copy_to"), [this, add, &menu, &items] {
         if (Settings::copyToSubmenu()) {
             addTransferMenu(&menu, items, false);
         } else if (Settings::showCopyToOtherPane()) {
-            menu.addAction(actions->action(QStringLiteral("copy_to_other_pane")));
+            add(QStringLiteral("copy_to_other_pane"));
         }
-    }
-    if (visible("move_to")) {
+    });
+    entries.insert(QStringLiteral("move_to"), [this, add, &menu, &items] {
         if (Settings::moveToSubmenu()) {
             addTransferMenu(&menu, items, true);
         } else if (Settings::showMoveToOtherPane()) {
-            menu.addAction(actions->action(QStringLiteral("move_to_other_pane")));
+            add(QStringLiteral("move_to_other_pane"));
         }
-    }
-    if (Settings::showCopyMoveToMenus()) {
-        QList<QUrl> urls;
-        urls.reserve(items.size());
-        for (const KFileItem &item : items) {
-            urls.append(item.url());
-        }
-        m_copyToMenu->setUrls(urls);
-        m_copyToMenu->setReadOnly(!props.supportsMoving());
-        m_copyToMenu->addActionsTo(&menu);
-    }
-    menu.addSeparator();
-    if (visible("rename")) {
-        menu.addAction(actions->action(QStringLiteral("rename")));
-    }
-    menu.addAction(actions->action(QStringLiteral("batch_rename")));
-    menu.addAction(actions->action(QStringLiteral("create_symlink")));
-    if (visible("trash")) {
-        menu.addAction(actions->action(QStringLiteral("move_to_trash")));
-    }
-    if (visible("delete") && Settings::showDelete()) {
-        menu.addAction(actions->action(QStringLiteral("delete")));
-    }
-    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-        return !item.localPath().isEmpty();
     });
-    menu.addSeparator();
-    // Folder tools
-    if (singleFolder && items.first().isLocalFile() && visible("terminal") && Settings::showOpenTerminal()) {
-        menu.addAction(actions->action(QStringLiteral("open_terminal")));
-        menu.addAction(actions->action(QStringLiteral("open_terminal_with")));
+    if (Settings::showCopyMoveToMenus()) {
+        entries.insert(QStringLiteral("copy_move_menus"), [this, &menu, &items, &props] {
+            m_copyToMenu->setUrls(urlsOf(items));
+            m_copyToMenu->setReadOnly(!props.supportsMoving());
+            m_copyToMenu->addActionsTo(&menu);
+        });
+    }
+
+    entries.insert(QStringLiteral("rename"), [add] {
+        add(QStringLiteral("rename"));
+    });
+    entries.insert(QStringLiteral("batch_rename"), [add] {
+        add(QStringLiteral("batch_rename"));
+    });
+    entries.insert(QStringLiteral("create_symlink"), [add] {
+        add(QStringLiteral("create_symlink"));
+    });
+    entries.insert(QStringLiteral("trash"), [add] {
+        add(QStringLiteral("move_to_trash"));
+    });
+    if (Settings::showDelete()) {
+        entries.insert(QStringLiteral("delete"), [add] {
+            add(QStringLiteral("delete"));
+        });
+    }
+
+    if (singleLocalFolder && Settings::showOpenTerminal()) {
+        entries.insert(QStringLiteral("terminal"), [add] {
+            add(QStringLiteral("open_terminal"));
+            add(QStringLiteral("open_terminal_with"));
+        });
     }
     if (singleFolder) {
-        menu.addAction(actions->action(QStringLiteral("content_chart")));
-        menu.addAction(actions->action(QStringLiteral("add_to_favorites")));
-        if (items.first().isLocalFile()) {
+        entries.insert(QStringLiteral("content_chart"), [add] {
+            add(QStringLiteral("content_chart"));
+        });
+        entries.insert(QStringLiteral("add_to_favorites"), [add] {
+            add(QStringLiteral("add_to_favorites"));
+        });
+    }
+    if (singleLocalFolder) {
+        entries.insert(QStringLiteral("folder_look"), [this, &menu, &items] {
             QAction *look = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
             connect(look, &QAction::triggered, this, [this, url = items.first().targetUrl()] {
                 editFolderLook(url);
             });
-        }
+        });
     }
-    menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
-    menu.addSeparator();
-    // Archives, disk images and packages
-    const bool anyArchive = std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
-        return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
+    entries.insert(QStringLiteral("occupied_space"), [add] {
+        add(QStringLiteral("calculate_occupied_space"));
     });
-    if (anyArchive) {
-        menu.addAction(actions->action(QStringLiteral("extract_to_other_pane")));
-        menu.addAction(actions->action(QStringLiteral("extract_protected_archive")));
-        menu.addAction(actions->action(QStringLiteral("test_archive_integrity")));
-        if (items.size() == 1) {
-            menu.addAction(actions->action(QStringLiteral("open_in_ark")));
-        }
+
+    // Archives, disk images and packages
+    if (std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
+            return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
+        })) {
+        entries.insert(QStringLiteral("archives"), [add, &items] {
+            add(QStringLiteral("extract_to_other_pane"));
+            add(QStringLiteral("extract_protected_archive"));
+            add(QStringLiteral("test_archive_integrity"));
+            if (items.size() == 1) {
+                add(QStringLiteral("open_in_ark"));
+            }
+        });
     }
     if (allLocal) {
-        menu.addAction(actions->action(QStringLiteral("compress")));
-        if (Ark::isInstalled()) {
-            menu.addAction(actions->action(QStringLiteral("add_to_archive")));
-        }
+        entries.insert(QStringLiteral("compress"), [add] {
+            add(QStringLiteral("compress"));
+            if (Ark::isInstalled()) {
+                add(QStringLiteral("add_to_archive"));
+            }
+        });
     }
     if (items.size() == 1 && !selectedDiskImage().isNull()) {
-        const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
-        menu.addAction(actions->action(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image")));
+        entries.insert(QStringLiteral("disk_image"), [this, add, &items] {
+            const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
+            add(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image"));
+        });
     }
     if (items.size() == 1 && !selectedPackage().isNull()) {
-        menu.addAction(actions->action(QStringLiteral("application_package")));
+        entries.insert(QStringLiteral("application_package"), [add] {
+            add(QStringLiteral("application_package"));
+        });
     }
-    menu.addSeparator();
+
     // Tags, metadata and Nextcloud
     if (allLocal && actions->action(QStringLiteral("assign_tags"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("assign_tags")));
-        menu.addAction(actions->action(QStringLiteral("edit_fields")));
-        menu.addAction(actions->action(QStringLiteral("import_metadata")));
+        entries.insert(QStringLiteral("tags"), [add] {
+            add(QStringLiteral("assign_tags"));
+            add(QStringLiteral("edit_fields"));
+            add(QStringLiteral("import_metadata"));
+        });
     }
     if (allLocal) {
-        QMenu *metadata = menu.addMenu(i18nc("@menu", "Metadata"));
-        QMenu *labels = metadata->addMenu(i18nc("@menu", "Label"));
-        QAction *clearLabel = labels->addAction(i18nc("@action:inmenu", "No Label"));
-        connect(clearLabel, &QAction::triggered, this, [this] {
-            setSelectionLabel(QString());
+        entries.insert(QStringLiteral("metadata"), [this, &menu] {
+            addMetadataMenu(&menu);
         });
-        for (LabelColor color : LabelColors::all()) {
-            const QString key = LabelColors::key(color);
-            QAction *label = labels->addAction(labelText(color));
-            connect(label, &QAction::triggered, this, [this, key] {
-                setSelectionLabel(key);
-            });
-        }
-
-        QMenu *colors = metadata->addMenu(i18nc("@menu", "File Colour"));
-        QAction *clearColor = colors->addAction(i18nc("@action:inmenu", "No Colour"));
-        connect(clearColor, &QAction::triggered, this, [this] {
-            setSelectionColor(QString());
+    } else {
+        entries.insert(QStringLiteral("nextcloud"), [this, &menu, &items] {
+            addNextcloudItemMenu(&menu, items);
         });
-        for (LabelColor color : LabelColors::all()) {
-            const QString value = LabelColors::rgb(color).name();
-            QAction *entry = colors->addAction(labelText(color));
-            connect(entry, &QAction::triggered, this, [this, value] {
-                setSelectionColor(value);
-            });
-        }
-
-        QMenu *ratings = metadata->addMenu(i18nc("@menu", "Rating"));
-        QAction *clearRating = ratings->addAction(i18nc("@action:inmenu", "No Rating"));
-        connect(clearRating, &QAction::triggered, this, [this] {
-            setSelectionRating(0);
-        });
-        for (int rating = 1; rating <= 5; ++rating) {
-            QAction *entry = ratings->addAction(i18ncp("@action:inmenu", "%1 Star", "%1 Stars", rating));
-            connect(entry, &QAction::triggered, this, [this, rating] {
-                setSelectionRating(rating);
-            });
-        }
-        QAction *note = metadata->addAction(i18nc("@action:inmenu", "Edit Note…"));
-        connect(note, &QAction::triggered, this, &MainWindow::setSelectionNote);
-        QAction *pin = metadata->addAction(i18nc("@action:inmenu", "Toggle Pin"));
-        connect(pin, &QAction::triggered, this, &MainWindow::toggleSelectionPin);
     }
-    if (!allLocal) {
-        addNextcloudItemMenu(&menu, items);
-    }
-    menu.addSeparator();
+
     // Protect and share
     if (singleFolder && !FolderGates::localPath(items.first().url()).isEmpty()) {
-        if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
-            menu.addAction(actions->action(QStringLiteral("change_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("remove_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("lock_protected_folders")));
-        } else {
-            menu.addAction(actions->action(QStringLiteral("protect_folder")));
-        }
+        entries.insert(QStringLiteral("protect"), [add, gates, &items] {
+            if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
+                add(QStringLiteral("change_folder_password"));
+                add(QStringLiteral("remove_folder_password"));
+                add(QStringLiteral("lock_protected_folders"));
+            } else {
+                add(QStringLiteral("protect_folder"));
+            }
+        });
     }
     if (actions->action(QStringLiteral("encryption"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("encryption")));
+        entries.insert(QStringLiteral("encryption"), [add] {
+            add(QStringLiteral("encryption"));
+        });
     }
     if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("send_by_email")));
+        entries.insert(QStringLiteral("send_by_email"), [add] {
+            add(QStringLiteral("send_by_email"));
+        });
     }
-    menu.addSeparator();
-    if (visible("copy_path") && Settings::showCopyPath()) {
-        menu.addAction(actions->action(QStringLiteral("copy_path")));
+    if (Settings::showCopyPath()) {
+        entries.insert(QStringLiteral("copy_path"), [add] {
+            add(QStringLiteral("copy_path"));
+        });
     }
-
+    // KDE service-menu order and visibility are managed separately; only the block's position is customizable.
     // Mount Disk Image replaces the Mount ISO plugin's own entries, which report no errors.
-    m_fileItemActions->addActionsTo(&menu, KFileItemActions::MenuActionSource::All, {}, Settings::hiddenServiceActions() + QStringList{DiskImages::pluginId()});
-
-    menu.addSeparator();
-    if (visible("properties")) {
-        menu.addAction(actions->action(QStringLiteral("properties")));
-    }
+    entries.insert(ContextMenuLayout::ServiceMenus.toString(), [this, &menu] {
+        m_fileItemActions->addActionsTo(&menu,
+                                        KFileItemActions::MenuActionSource::All,
+                                        {},
+                                        Settings::hiddenServiceActions() + QStringList{DiskImages::pluginId()});
+    });
+    entries.insert(QStringLiteral("properties"), [add] {
+        add(QStringLiteral("properties"));
+    });
+    populate();
 
     QAction *chosen = menu.exec(globalPos);
     if (chosen && chosen == openAction) {
@@ -6163,6 +6200,52 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     } else if (chosen && chosen == openInOtherPane) {
         inactivePane()->setUrl(items.first().targetUrl());
     }
+}
+
+void MainWindow::addMetadataMenu(QMenu *menu)
+{
+    QMenu *metadata = menu->addMenu(i18nc("@menu", "Metadata"));
+    QMenu *labels = metadata->addMenu(i18nc("@menu", "Label"));
+    QAction *clearLabel = labels->addAction(i18nc("@action:inmenu", "No Label"));
+    connect(clearLabel, &QAction::triggered, this, [this] {
+        setSelectionLabel(QString());
+    });
+    for (LabelColor color : LabelColors::all()) {
+        const QString key = LabelColors::key(color);
+        QAction *label = labels->addAction(labelText(color));
+        connect(label, &QAction::triggered, this, [this, key] {
+            setSelectionLabel(key);
+        });
+    }
+
+    QMenu *colors = metadata->addMenu(i18nc("@menu", "File Colour"));
+    QAction *clearColor = colors->addAction(i18nc("@action:inmenu", "No Colour"));
+    connect(clearColor, &QAction::triggered, this, [this] {
+        setSelectionColor(QString());
+    });
+    for (LabelColor color : LabelColors::all()) {
+        const QString value = LabelColors::rgb(color).name();
+        QAction *entry = colors->addAction(labelText(color));
+        connect(entry, &QAction::triggered, this, [this, value] {
+            setSelectionColor(value);
+        });
+    }
+
+    QMenu *ratings = metadata->addMenu(i18nc("@menu", "Rating"));
+    QAction *clearRating = ratings->addAction(i18nc("@action:inmenu", "No Rating"));
+    connect(clearRating, &QAction::triggered, this, [this] {
+        setSelectionRating(0);
+    });
+    for (int rating = 1; rating <= 5; ++rating) {
+        QAction *entry = ratings->addAction(i18ncp("@action:inmenu", "%1 Star", "%1 Stars", rating));
+        connect(entry, &QAction::triggered, this, [this, rating] {
+            setSelectionRating(rating);
+        });
+    }
+    QAction *note = metadata->addAction(i18nc("@action:inmenu", "Edit Note…"));
+    connect(note, &QAction::triggered, this, &MainWindow::setSelectionNote);
+    QAction *pin = metadata->addAction(i18nc("@action:inmenu", "Toggle Pin"));
+    connect(pin, &QAction::triggered, this, &MainWindow::toggleSelectionPin);
 }
 
 void MainWindow::addTransferMenu(QMenu *menu, const KFileItemList &items, bool move)

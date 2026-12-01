@@ -1348,6 +1348,10 @@
     <entry name="CopyToSubmenu" type="Bool"><default>false</default></entry>
     <entry name="MoveToSubmenu" type="Bool"><default>false</default></entry>
     <entry name="HiddenContextActions" type="StringList"><default></default></entry>
+    <entry name="ContextMenuOrder" type="StringList">
+      <label>Order of the Plasma Opus context-menu entries; empty for the default order</label>
+      <default></default>
+    </entry>
     <entry name="HiddenServiceActions" type="StringList"><default></default></entry>
   </group>
   <group name="SettingsDialog">

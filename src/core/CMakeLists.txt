@@ -39,6 +39,8 @@ add_library(opusfm_core STATIC
     colorschemes.h
     commandpalette.cpp
     commandpalette.h
+    contextmenulayout.cpp
+    contextmenulayout.h
     customcommands.cpp
     customcommands.h
     defaultfilemanager.cpp

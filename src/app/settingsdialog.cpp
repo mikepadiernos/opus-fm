@@ -7,6 +7,7 @@
 #include "ark.h"
 #include "batchrenamedialog.h"
 #include "colorschemes.h"
+#include "contextmenueditor.h"
 #include "customcommanddialog.h"
 #include "density.h"
 #include "desktoptray.h"
@@ -4142,31 +4143,16 @@ QWidget *SettingsDialog::createContextMenuActionsPage()
     form->addRow(QString(), checkBox(QStringLiteral("ShowDelete"), i18nc("@option:check", "Delete Permanently")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowOpenTerminal"), i18nc("@option:check", "Open Terminal Here")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowCopyPath"), i18nc("@option:check", "Copy Path")));
-    auto *list = new HiddenItemsList;
-    const QList<std::pair<QString, QString>> entries{
-        {QStringLiteral("open"), i18nc("@item:inlistbox", "Open")},
-        {QStringLiteral("open_in_tab"), i18nc("@item:inlistbox", "Open in New Tab")},
-        {QStringLiteral("open_in_other_pane"), i18nc("@item:inlistbox", "Open in Other Pane")},
-        {QStringLiteral("open_with"), i18nc("@item:inlistbox", "Open With")},
-        {QStringLiteral("new_menu"), i18nc("@item:inlistbox", "Create New")},
-        {QStringLiteral("new_tab"), i18nc("@item:inlistbox", "New Tab")},
-        {QStringLiteral("cut"), i18nc("@item:inlistbox", "Cut")},
-        {QStringLiteral("copy"), i18nc("@item:inlistbox", "Copy")},
-        {QStringLiteral("paste"), i18nc("@item:inlistbox", "Paste")},
-        {QStringLiteral("copy_to"), i18nc("@item:inlistbox", "Plasma Opus Copy to Other Pane / Copy To")},
-        {QStringLiteral("move_to"), i18nc("@item:inlistbox", "Plasma Opus Move to Other Pane / Move To")},
-        {QStringLiteral("rename"), i18nc("@item:inlistbox", "Rename")},
-        {QStringLiteral("trash"), i18nc("@item:inlistbox", "Move to Trash")},
-        {QStringLiteral("delete"), i18nc("@item:inlistbox", "Delete Permanently")},
-        {QStringLiteral("refresh"), i18nc("@item:inlistbox", "Reload")},
-        {QStringLiteral("terminal"), i18nc("@item:inlistbox", "Open Terminal Here")},
-        {QStringLiteral("copy_path"), i18nc("@item:inlistbox", "Copy Path")},
-        {QStringLiteral("properties"), i18nc("@item:inlistbox", "Properties")},
-    };
-    for (const auto &[id, label] : entries) {
-        list->addItem(id, label);
-    }
-    form->addRow(i18nc("@label", "Show these actions:"), bound(list, QStringLiteral("HiddenContextActions"), "hiddenItems"));
+    auto *editor = new ContextMenuEditor;
+    editor->setObjectName(QStringLiteral("contextMenuEditor"));
+    bound(editor->list(), QStringLiteral("HiddenContextActions"), "hiddenItems");
+    bound(editor->orderField(), QStringLiteral("ContextMenuOrder"), "order");
+    auto *hint = new QLabel(i18nc("@info",
+                                  "Check the entries to show and drag them, or use Move Up and Move Down, to change their order. Each menu "
+                                  "shows the entries that apply to it, separated by group. The options above still apply."));
+    hint->setWordWrap(true);
+    form->addRow(i18nc("@label", "Entries, in menu order:"), editor);
+    form->addRow(QString(), hint);
     return page;
 }
 

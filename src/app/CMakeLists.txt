@@ -31,6 +31,8 @@ add_library(opusfm_app STATIC
     contentheight.h
     contentchartdialog.cpp
     contentchartdialog.h
+    contextmenueditor.cpp
+    contextmenueditor.h
     cushiontreemap.cpp
     cushiontreemap.h
     customcommanddialog.cpp
