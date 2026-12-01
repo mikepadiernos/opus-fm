@@ -111,6 +111,8 @@ private Q_SLOTS:
         conflict.close();
         const auto rejected = BatchRename::apply(plan);
         QVERIFY(!rejected.error.isEmpty());
+        QVERIFY(rejected.failed.isEmpty());
+        QVERIFY(!rejected.canceled);
         QVERIFY(QFile::exists(first.fileName()));
         QVERIFY(conflict.open(QIODevice::ReadOnly));
         QCOMPARE(conflict.readAll(), QByteArray("preserve"));
@@ -122,6 +124,8 @@ private Q_SLOTS:
         });
         QCOMPARE(partial.renamed, QStringList{plan.rows.first().destination});
         QVERIFY(!partial.error.isEmpty());
+        QVERIFY(partial.canceled);
+        QVERIFY(partial.failed.isEmpty());
         QVERIFY(QFile::exists(plan.rows.first().destination));
         QVERIFY(QFile::exists(second.fileName()));
     }
@@ -143,6 +147,9 @@ private Q_SLOTS:
             return false;
         });
         QVERIFY(!result.error.isEmpty());
+        // The row that failed is named, so the dialog can tell it from rows never attempted.
+        QCOMPARE(result.failed, source.fileName());
+        QVERIFY(!result.canceled);
         QVERIFY(QFile::exists(source.fileName()));
         QFile destination(plan.rows.first().destination);
         QVERIFY(destination.open(QIODevice::ReadOnly));

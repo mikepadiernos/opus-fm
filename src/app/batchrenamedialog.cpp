@@ -2,6 +2,7 @@
 
 #include "batchrenamedialog.h"
 
+#include "batchoutcome.h"
 #include "confirmprompt.h"
 #include "imagedetails.h"
 #include "librarymovetracker.h"
@@ -369,7 +370,7 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
     connect(&m_applyWatcher, &QFutureWatcher<BatchRename::Result>::finished, this, [this] {
         const auto result = m_applyWatcher.result();
         if (m_applyJob) {
-            if (m_canceled && m_canceled->load() && result.error.isEmpty()) {
+            if (result.canceled || (m_canceled && m_canceled->load() && result.error.isEmpty())) {
                 m_applyJob->cancel();
             } else if (!result.error.isEmpty()) {
                 m_applyJob->finish(i18np("Renaming stopped after one item. Details are shown in Plasma Opus.",
@@ -386,17 +387,34 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
             }
         }
         LibraryMoveTracker::instance()->apply(moves);
+        int changing = 0;
         for (int i = 0; i < m_plan.rows.size(); ++i) {
             const auto &row = m_plan.rows.at(i);
-            const QString state = result.renamed.contains(row.destination) ? i18nc("@info:status", "Renamed")
-                : row.source == row.destination                            ? i18nc("@info:status", "Unchanged")
-                                                                           : i18nc("@info:status", "Not renamed");
-            m_results->topLevelItem(i)->setText(2, state);
+            changing += row.source != row.destination;
+            QTreeWidgetItem *item = m_results->topLevelItem(i);
+            if (result.renamed.contains(row.destination)) {
+                item->setText(2, i18nc("@info:status", "Renamed"));
+            } else if (row.source == row.destination) {
+                item->setText(2, i18nc("@info:status", "Unchanged"));
+            } else if (!result.failed.isEmpty() && row.source == result.failed) {
+                item->setText(2, i18nc("@info:status %1 is the error", "Failed: %1", result.error));
+                item->setToolTip(2, result.error);
+            } else {
+                // Renaming stops at the first problem, so later rows were never tried.
+                item->setText(2, i18nc("@info:status", "Not attempted"));
+            }
         }
-        m_status->setText(
-            result.error.isEmpty()
-                ? i18np("Renamed %1 item.", "Renamed %1 items.", result.renamed.size())
-                : i18nc("@info", "%1 Completed renames: %2. Close and review the filesystem before trying again.", result.error, result.renamed.size()));
+        if (result.error.isEmpty()) {
+            m_status->setText(i18np("Renamed %1 item.", "Renamed %1 items.", result.renamed.size()));
+        } else if (result.canceled) {
+            m_status->setText(BatchOutcome::stoppedAfter(result.renamed.size(), changing));
+        } else {
+            m_status->setText(i18nc("@info %1 is the error, %2 renamed items, %3 items to rename",
+                                    "%1 Renamed %2 of %3 items; the rest were not attempted. Close and review the filesystem before trying again.",
+                                    result.error,
+                                    result.renamed.size(),
+                                    changing));
+        }
     });
     if (!manageOnly && presetError.isEmpty()) {
         const QString name = m_config->group(QStringLiteral("BatchRenamePresets")).readEntry("DefaultPreset", QString());
