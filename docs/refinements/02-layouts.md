@@ -22,8 +22,14 @@ window, panel, toolbar or session choices.
 > ([#484](https://github.com/mikepadiernos/plasma-opus/issues/484)) are
 > implemented; see
 > [Window restore after display changes](#window-restore-after-display-changes)
-> and [Pane and panel recovery](#pane-and-panel-recovery).
-> The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
+> and [Pane and panel recovery](#pane-and-panel-recovery). Small windows,
+> large text and right-to-left layouts
+> ([#464](https://github.com/mikepadiernos/plasma-opus/issues/464)), the
+> [five-region layout](#five-region-layout)
+> ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583)) and the
+> [first-run defaults review](#first-run-defaults-review)
+> ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461)) are
+> implemented too. The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
 
@@ -33,8 +39,10 @@ window, panel, toolbar or session choices.
 - [Window restore after display changes](#window-restore-after-display-changes)
 - [Pane and panel recovery](#pane-and-panel-recovery)
 - [Small windows, large text and right-to-left](#small-windows-large-text-and-right-to-left)
+- [Five-region layout](#five-region-layout)
+- [First-run defaults review](#first-run-defaults-review)
 - [Proposal](#proposal)
-  - [Five-region layout](#five-region-layout)
+  - [Regions](#regions)
   - [Customization mode](#customization-mode)
   - [Proposed toolbar layouts](#proposed-toolbar-layouts)
 - [Execution order](#execution-order)
@@ -182,9 +190,83 @@ scaling on real high-DPI displays and real translations on a Plasma session have
 not been verified; the tests scale the font instead. See the
 [small windows caveat](../CAVEATS.md#small-windows-and-large-text).
 
+## Five-region layout
+
+[#583](https://github.com/mikepadiernos/plasma-opus/issues/583) maps the
+five-region [interface structure](../philosophy/designs.md#interface-structure)
+onto the main window:
+
+- **Header:** the menu bar and main toolbar.
+- **Left and right columns:** the window's left and right dock areas.
+- **Middle column:** the file panes, with the terminal, search panel, the preview
+  in a pane and the editor side panel beside or below them.
+- **Footer:** the bottom dock area. It now takes both bottom corners, so a
+  panel placed there spans the window under all three columns instead of
+  stopping at the side columns.
+
+| Pane            | Left column | Middle column   | Right column | Footer | Outside the regions            |
+| --------------- | ----------- | --------------- | ------------ | ------ | ------------------------------ |
+| File panes      | No          | Yes             | No           | No     | The second pane pops out       |
+| Navigation      | Yes         | No              | Yes          | No     | No                             |
+| Information     | Yes         | No              | Yes          | No     | No                             |
+| Preview         | **New**     | Yes, in a pane  | Yes          | Yes    | No                             |
+| Text editor     | **New**     | Yes, side panel | Yes          | Yes    | Maximized or a separate window |
+| Metadata editor | **New**     | No              | Yes          | Yes    | A separate window              |
+| Terminal        | No          | Yes             | No           | No     | No                             |
+| Search          | No          | Yes             | No           | No     | No                             |
+| Tag panel       | **New**     | No              | Yes          | Yes    | No                             |
+
+- **Left of Panes:** the preview, editor, metadata editor and tag panel gain
+  a left-column placement in their **Placement** menus and in **Preferences**.
+  Dragging the tag panel into the left column saves that placement, as it
+  already did for the right column and footer.
+- **Saved placements are kept.** The new placement is appended to each stored
+  choice, so existing values keep their meaning, and each docked panel's size
+  is saved separately for the left column, right column and footer.
+- **Sliding and floating panes:** the shortcut hints slide over the active pane,
+  and the second file pane, the editor and the metadata editor can open in
+  windows of their own.
+- **Not changed:** the terminal and search panel stay in the middle column,
+  beside or below the file panes, and the metadata editor and tag panel cannot
+  replace a file pane. See the
+  [region placement caveat](../CAVEATS.md#region-placement-varies-by-pane).
+
+`LayoutRegions` in `src/core/` defines the regions, which regions each pane
+can use and the dock area and size key for each; it is covered by
+`LayoutRegionsTest`. `FiveRegionLayoutTest` places each of these panels in the
+left column and checks that the footer spans the window, that each column and
+the footer keep their own panel sizes, that earlier placements keep their
+regions and that dragging the tag panel saves its placement. The
+[customization mode](#customization-mode) proposal stays outside this roadmap
+item.
+
+## First-run defaults review
+
+[#461](https://github.com/mikepadiernos/plasma-opus/issues/461) reviewed the
+layout a new configuration starts with against the five regions. The defaults
+were last set deliberately, so the review keeps them; no saved configuration
+is changed.
+
+| Part            | Default                                                      | Why it stays                                                     |
+| --------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| File panes      | Two panes, stacked, in the middle column                     | Both panes stay wide enough for detailed views on most screens   |
+| Navigation      | The Explorer, docked in the left column                      | Keeps Favorites, Places and the Tree together in one panel       |
+| Information     | Hidden; opens in the right column                            | Keeps the panes wide until details are needed                    |
+| Preview         | Hidden; opens in the right column                            | Sits opposite the navigation, beside the selected files          |
+| Text editor     | Opens as a side panel in the middle column                   | Keeps the file panes in view while editing                       |
+| Metadata editor | Opens in a separate window                                   | Editing metadata is occasional and needs room for its fields     |
+| Tag panel       | Hidden; opens in the right column                            | Groups the supporting panels on the side opposite the navigation |
+| Terminal        | Automatic: beside stacked panes and below side-by-side panes | Gives the terminal the longer free edge of the panes             |
+| Search          | Shares the terminal's place                                  | Keeps a single tool area beside the panes                        |
+| Header          | Menu bar and main toolbar shown                              | Keeps every command discoverable on first run                    |
+
+`FiveRegionLayoutTest::firstRunLayout` pins these defaults, so a later change
+has to be deliberate. A future change would apply only to new configurations
+or an explicit reset, as the [execution order](#execution-order) requires.
+
 ## Proposal
 
-### Five-region layout
+### Regions
 
 Implement the five-region [interface structure](../philosophy/designs.md).
 Keep file panes in the middle column, sidebar panes in either side column, and
@@ -368,7 +450,7 @@ overflow keyboard accessible and make action target panes clear.
    overriding window-manager placement.
    ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483),
    [#484](https://github.com/mikepadiernos/plasma-opus/issues/484))
-4. Implement the [five-region layout](#five-region-layout) and
+4. Implement the [five-region layout](#regions) and
    [customization mode](#customization-mode), preserving existing placements
    and saved layouts.
    ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583))
@@ -392,7 +474,9 @@ overflow keyboard accessible and make action target panes clear.
 
 ## Open questions
 
-- Which first-run defaults should change, and which should remain as they are?
+- ~~Which first-run defaults should change, and which should remain as they
+  are?~~ All remain; see the
+  [first-run defaults review](#first-run-defaults-review).
 - What should toolbar edit reversion include after an explicit save?
 - How should unavailable custom items be presented without losing them?
 - Should the proposed search and tag panel toolbars replace or extend the
