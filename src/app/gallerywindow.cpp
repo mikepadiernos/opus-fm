@@ -13,6 +13,7 @@
 #include "symbolicicon.h"
 
 #include <KFileMetaData/PropertyInfo>
+#include <KGuiItem>
 #include <KIO/Global>
 #include <KJob>
 #include <KLocalizedString>
@@ -1279,9 +1280,20 @@ void GalleryWindow::replaceOriginal()
         return;
     }
     const bool changed = original.size() != m_originalSize || original.lastModified() != m_originalModified;
-    const QString warning = changed ? i18nc("@info", "The original file has changed on disk. Replace it anyway? Its metadata will not be preserved.")
-                                    : i18nc("@info", "Replace the original file? Its metadata will not be preserved.");
-    if (KMessageBox::warningContinueCancel(this, warning, i18nc("@title:window", "Replace Original"), KStandardGuiItem::cont(), KStandardGuiItem::cancel())
+    const QString warning = changed ? i18nc("@info",
+                                            "The original file “%1” has changed on disk. Replace it with the edited image anyway? "
+                                            "Its metadata will not be preserved. This cannot be undone.",
+                                            original.fileName())
+                                    : i18nc("@info",
+                                            "Replace the original file “%1” with the edited image? Its metadata will not be preserved. This cannot be undone.",
+                                            original.fileName());
+    if (KMessageBox::warningContinueCancel(this,
+                                           warning,
+                                           i18nc("@title:window", "Replace Original"),
+                                           KGuiItem(i18nc("@action:button", "Replace Original"), QStringLiteral("document-save")),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous)
         != KMessageBox::Continue) {
         return;
     }
@@ -1301,12 +1313,16 @@ void GalleryWindow::replaceOriginal()
 
 bool GalleryWindow::confirmDiscard()
 {
+    const QString name = m_urls.value(m_index).fileName();
     if (m_editing) {
         return KMessageBox::warningContinueCancel(this,
-                                                  i18nc("@info", "An image edit is still running. Close and discard it?"),
+                                                  name.isEmpty() ? i18nc("@info", "An image edit is still running. Close and discard it?")
+                                                                 : i18nc("@info", "An edit of “%1” is still running. Close and discard it?", name),
                                                   i18nc("@title:window", "Image Edit in Progress"),
                                                   KStandardGuiItem::discard(),
-                                                  KStandardGuiItem::cancel())
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     }
     if (!m_modified) {
@@ -1316,10 +1332,12 @@ bool GalleryWindow::confirmDiscard()
         toggleSlideshow();
     }
     return KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info", "Discard the unsaved image edits?"),
+                                              i18nc("@info", "Discard the unsaved edits to “%1”? This cannot be undone.", name),
                                               i18nc("@title:window", "Unsaved Image Edits"),
                                               KStandardGuiItem::discard(),
-                                              KStandardGuiItem::cancel())
+                                              KStandardGuiItem::cancel(),
+                                              QString(),
+                                              KMessageBox::Notify | KMessageBox::Dangerous)
         == KMessageBox::Continue;
 }
 

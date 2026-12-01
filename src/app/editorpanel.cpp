@@ -10,10 +10,12 @@
 #include "wikilinks.h"
 
 #include <KConfigGroup>
+#include <KGuiItem>
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KSharedConfig>
+#include <KStandardGuiItem>
 #include <KTextEditor/Document>
 #include <KTextEditor/Editor>
 #include <KTextEditor/View>
@@ -325,9 +327,14 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
         syncVisual();
     });
     connect(m_visualDiscard, &QPushButton::clicked, this, [this] {
-        if (KMessageBox::warningContinueCancel(this,
-                                               i18nc("@info", "Discard the visual edits that could not be synchronized?"),
-                                               i18nc("@title:window", "Discard Visual Edits"))
+        if (KMessageBox::warningContinueCancel(
+                this,
+                i18nc("@info", "Discard the visual edits to “%1” that could not be synchronized? This cannot be undone.", m_document->documentName()),
+                i18nc("@title:window", "Discard Visual Edits"),
+                KStandardGuiItem::discard(),
+                KStandardGuiItem::cancel(),
+                QString(),
+                KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue) {
             m_visualPending = false;
             m_visualEditing = false;
@@ -505,8 +512,16 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
         }
         if (m_document->isModified()
             && KMessageBox::warningContinueCancel(this,
-                                                  i18nc("@info", "Replace the current unsaved editor contents with this draft?"),
-                                                  i18nc("@title:window", "Restore Draft"))
+                                                  i18nc("@info",
+                                                        "Replace the current unsaved contents of “%1” with the draft from %2? "
+                                                        "The unsaved contents will be lost.",
+                                                        m_document->documentName(),
+                                                        LocalizedDates::dateTime(QDateTime::fromMSecsSinceEpoch(m_availableDrafts.at(index).timestamp))),
+                                                  i18nc("@title:window", "Restore Draft"),
+                                                  KGuiItem(i18nc("@action:button", "Replace Contents"), QStringLiteral("document-revert")),
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
                 != KMessageBox::Continue) {
             return;
         }
@@ -521,7 +536,20 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
         if (index < 0 || index >= m_availableDrafts.size()) {
             return;
         }
-        const auto &draft = m_availableDrafts.at(index);
+        const auto draft = m_availableDrafts.at(index);
+        if (KMessageBox::warningContinueCancel(this,
+                                               i18nc("@info",
+                                                     "Permanently discard the draft of “%1” from %2? This cannot be undone.",
+                                                     m_document->documentName(),
+                                                     LocalizedDates::dateTime(QDateTime::fromMSecsSinceEpoch(draft.timestamp))),
+                                               i18nc("@title:window", "Discard Draft"),
+                                               KStandardGuiItem::discard(),
+                                               KStandardGuiItem::cancel(),
+                                               QString(),
+                                               KMessageBox::Notify | KMessageBox::Dangerous)
+            != KMessageBox::Continue) {
+            return;
+        }
         const QString error = m_drafts.remove(draft.id, &draft);
         setDraftError(error);
         if (error.isEmpty()) {
