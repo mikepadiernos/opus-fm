@@ -2304,7 +2304,7 @@ subsection details.
         selection and location as tabs change or listings refresh. Keep
         context-menu actions targeted at the selection for which they were
         opened. [#482]
-  - [ ] Review main, pane and context menus for logical groups, consistent
+  - [x] Review main, pane and context menus for logical groups, consistent
         action names and discoverable shortcuts. Reuse KXmlGui and KDE actions
         while preserving customized menus and destructive-action confirmations.
         [#458]
