@@ -286,7 +286,9 @@ language setup.
   a divider to rebalance the panes or panels beside it; docked panels regain
   their size when a maximized window is restored and maximized again. Change
   combined panel section order, visibility and titles; embedded panel titles
-  can be hidden separately from navigation-panel titles.
+  can be hidden separately from navigation-panel titles. Both panes stay side
+  by side in small windows, and **Preferences** and other large dialogs scroll
+  rather than outgrow small screens, large text or long translations.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
   button appearance and lock editing. Toolbar context menus provide editing and
   settings access; the main toolbar also retains KDE's toolbar options. Saved
