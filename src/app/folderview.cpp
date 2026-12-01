@@ -18,6 +18,7 @@
 #include "hiddenfolders.h"
 #include "ignorelist.h"
 #include "labelcolor.h"
+#include "listingstate.h"
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "mailhandoff.h"
@@ -64,6 +65,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QListView>
 #include <QLocale>
 #include <QMenu>
@@ -85,6 +87,21 @@
 
 namespace
 {
+/// Adds why the view is empty, if it is, to the pane's accessible description.
+/// @p state is a title, then optional lines of explanation.
+QString describedState(const QString &description, const QString &state)
+{
+    if (state.isEmpty()) {
+        return description;
+    }
+    QStringList lines = state.split(QLatin1Char('\n'));
+    if (!lines.first().endsWith(QChar(0x2026))) {
+        lines.first() += QLatin1Char('.');
+    }
+    const QString spoken = lines.join(QLatin1Char(' '));
+    return description.isEmpty() ? spoken : description + QLatin1Char(' ') + spoken;
+}
+
 const QList<QPair<int, QString>> OptionalColumns{
     {KDirModel::Type, QStringLiteral("type")},
     {KDirModel::Size, QStringLiteral("size")},
@@ -808,6 +825,7 @@ FolderView::FolderView(QWidget *parent)
     , m_lister(new KDirLister(this))
     , m_model(new KDirModel(this))
     , m_proxy(new NameFilterProxyModel(this))
+    , m_loadingMessageDelay(new QTimer(this))
     , m_sizeRefreshTimer(new QTimer(this))
     , m_stack(new QStackedWidget(this))
     , m_details(new DetailsView(this))
@@ -996,6 +1014,8 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = true;
+            m_listingError.clear();
+            m_loadingMessageDelay->start();
         }
         Q_EMIT loadingChanged(true);
     });
@@ -1032,6 +1052,12 @@ FolderView::FolderView(QWidget *parent)
         Q_EMIT redirected(newUrl);
     });
     connect(m_lister, &KDirLister::jobError, this, [this](KIO::Job *job) {
+        // Errors listing an expanded subfolder leave the shown folder's items in place.
+        const auto *simple = qobject_cast<KIO::SimpleJob *>(job);
+        const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (!simple || simple->url().adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_listingError = job->errorString();
+        }
         m_loading = false;
         Q_EMIT loadingChanged(false);
         Q_EMIT listingFailed(job->errorString());
@@ -1054,6 +1080,15 @@ FolderView::FolderView(QWidget *parent)
         scheduleFolderSizeRefresh();
     });
     connect(m_lister, &KDirLister::clear, this, &FolderView::itemCountChanged);
+
+    m_loadingMessageDelay->setSingleShot(true);
+    m_loadingMessageDelay->setInterval(300);
+    connect(m_loadingMessageDelay, &QTimer::timeout, this, &FolderView::updateListingState);
+    connect(this, &FolderView::itemCountChanged, this, &FolderView::updateListingState);
+    connect(this, &FolderView::loadingChanged, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::rowsInserted, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::rowsRemoved, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::modelReset, this, &FolderView::updateListingState);
 
     connect(m_details->selectionModel(), &QItemSelectionModel::selectionChanged, this, &FolderView::selectionChanged);
     connect(m_details->selectionModel(), &QItemSelectionModel::selectionChanged, this, &FolderView::selectedItemsChanged);
@@ -1111,6 +1146,7 @@ FolderView::~FolderView()
     cancelFolderSizeJobs();
     // ~KCoreDirLister emits clear() while ~QWidget deletes children, after this type is gone.
     m_lister->disconnect(this);
+    m_proxy->disconnect(this);
 }
 
 void FolderView::setupView(QAbstractItemView *view)
@@ -1143,6 +1179,18 @@ void FolderView::setupView(QAbstractItemView *view)
     view->setFocusPolicy(Qt::StrongFocus);
     view->viewport()->installEventFilter(this);
     view->installEventFilter(this);
+
+    auto *state = new QLabel(view->viewport());
+    state->setObjectName(QStringLiteral("listingState"));
+    state->setAlignment(Qt::AlignCenter);
+    state->setWordWrap(true);
+    state->setTextFormat(Qt::RichText);
+    state->setForegroundRole(QPalette::PlaceholderText);
+    state->setMargin(UiConventions::SectionSpacing);
+    // Clicks, drops and context menus reach the empty view below.
+    state->setAttribute(Qt::WA_TransparentForMouseEvents);
+    state->hide();
+    m_stateLabels.insert(view->viewport(), state);
 
     connect(view, &QAbstractItemView::activated, this, &FolderView::onActivated);
     connect(view, &QAbstractItemView::customContextMenuRequested, this, &FolderView::onContextMenu);
@@ -1180,6 +1228,7 @@ void FolderView::openListing()
     // it is read, counted or previewed until it is unlocked.
     m_gateBlocked = FolderGates::instance()->isLocked(m_folder);
     m_proxy->setGateBlocked(m_gateBlocked);
+    m_listingError.clear();
     applyPreviewPlugins();
     if (m_gateBlocked) {
         m_lister->stop();
@@ -1187,6 +1236,7 @@ void FolderView::openListing()
         return;
     }
     m_lister->openUrl(m_flat ? FlatView::listingUrl(m_folder) : m_folder);
+    updateListingState();
 }
 
 void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
@@ -1872,8 +1922,51 @@ void FolderView::setAccessibleContext(const QString &name, const QString &descri
                                     static_cast<QAbstractItemView *>(m_cards)}) {
         if (view) {
             view->setAccessibleName(name);
-            view->setAccessibleDescription(description);
+            view->setAccessibleDescription(describedState(description, m_listingStateText));
         }
+    }
+    m_accessibleDescription = description;
+}
+
+QString FolderView::listingStateText() const
+{
+    return m_listingStateText;
+}
+
+void FolderView::updateListingState()
+{
+    ListingState::Input input;
+    input.loading = m_loading && !m_loadingMessageDelay->isActive();
+    input.error = m_listingError;
+    input.locked = m_gateBlocked;
+    input.flat = m_flat;
+    input.listed = m_gateBlocked ? 0 : m_model->rowCount();
+    input.shown = m_proxy->rowCount();
+    input.filter = m_proxy->nameFilter().text();
+    input.hiddenFilesShown = m_lister->showHiddenFiles();
+    const ListingState::Message message = ListingState::describe(input);
+    const QString text = message.hint.isEmpty() ? message.title : message.title + QLatin1Char('\n') + message.hint;
+    if (text == m_listingStateText) {
+        return;
+    }
+    m_listingStateText = text;
+    QString html;
+    if (!message.isEmpty()) {
+        html = QStringLiteral("<p><big>%1</big></p>").arg(message.title.toHtmlEscaped());
+        if (!message.hint.isEmpty()) {
+            html += QStringLiteral("<p>%1</p>").arg(message.hint.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
+        }
+    }
+    for (auto it = m_stateLabels.cbegin(); it != m_stateLabels.cend(); ++it) {
+        it.value()->setText(html);
+        it.value()->setGeometry(it.key()->rect());
+        it.value()->setVisible(!message.isEmpty());
+    }
+    for (QAbstractItemView *view : {static_cast<QAbstractItemView *>(m_details),
+                                    static_cast<QAbstractItemView *>(m_icons),
+                                    static_cast<QAbstractItemView *>(m_compact),
+                                    static_cast<QAbstractItemView *>(m_cards)}) {
+        view->setAccessibleDescription(describedState(m_accessibleDescription, text));
     }
 }
 
@@ -2681,6 +2774,11 @@ bool FolderView::handleDrop(QAbstractItemView *view, QEvent *event)
 
 bool FolderView::eventFilter(QObject *watched, QEvent *event)
 {
+    if (event->type() == QEvent::Resize && watched->isWidgetType()) {
+        if (QLabel *state = m_stateLabels.value(static_cast<QWidget *>(watched))) {
+            state->setGeometry(static_cast<QWidget *>(watched)->rect());
+        }
+    }
     auto *view = qobject_cast<QAbstractItemView *>(watched);
     if (!view) {
         view = qobject_cast<QAbstractItemView *>(watched->parent());

@@ -2080,6 +2080,45 @@ private Q_SLOTS:
         QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("hidden")));
     }
 
+    void emptyFilteredAndFailedListingsExplainThemselves()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("empty")));
+        const QUrl empty = QUrl::fromLocalFile(root.filePath(QStringLiteral("empty")));
+        MainWindow window;
+        window.openUrls({empty});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_VERIFY(!view->isLoading());
+        QTRY_VERIFY2(view->listingStateText().startsWith(QStringLiteral("This folder is empty")), qPrintable(view->listingStateText()));
+        auto *state = view->currentView()->viewport()->findChild<QLabel *>(QStringLiteral("listingState"));
+        QVERIFY(state);
+        QVERIFY(state->isVisible());
+        QVERIFY(state->testAttribute(Qt::WA_TransparentForMouseEvents));
+        QVERIFY(state->text().contains(QStringLiteral("This folder is empty")));
+        QVERIFY2(view->currentView()->accessibleDescription().contains(QStringLiteral("This folder is empty.")),
+                 qPrintable(view->currentView()->accessibleDescription()));
+
+        QFile file(root.filePath(QStringLiteral("empty/notes.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        QTRY_COMPARE(view->itemCount(), 1);
+        QVERIFY(view->listingStateText().isEmpty());
+        QVERIFY(!state->isVisible());
+        QVERIFY(!view->currentView()->accessibleDescription().contains(QStringLiteral("empty")));
+
+        view->setNameFilter(NameFilter(QStringLiteral("zzz")));
+        QTRY_COMPARE(view->listingStateText().section(QLatin1Char('\n'), 0, 0), QStringLiteral("No items match “zzz”"));
+        QVERIFY(state->isVisible());
+        view->setNameFilter(NameFilter());
+        QVERIFY(view->listingStateText().isEmpty());
+
+        window.activePane()->setUrl(QUrl::fromLocalFile(root.filePath(QStringLiteral("missing"))));
+        QTRY_VERIFY2(view->listingStateText().startsWith(QStringLiteral("Could not open this folder\n")), qPrintable(view->listingStateText()));
+        QVERIFY(view->listingStateText().contains(QStringLiteral("Reload")));
+    }
+
     void swappingCurrentTabsPreservesTabsAndLinkedNavigation()
     {
         QTemporaryDir root;

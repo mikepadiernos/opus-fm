@@ -9,6 +9,7 @@
 
 #include <KFileItem>
 
+#include <QHash>
 #include <QSet>
 #include <QUrl>
 #include <QWidget>
@@ -25,6 +26,7 @@ class DetailsView;
 class FileListMinimap;
 class NameFilterProxyModel;
 class QHeaderView;
+class QLabel;
 class QAbstractItemView;
 class QListView;
 class QStackedWidget;
@@ -149,6 +151,8 @@ public:
     QAbstractItemView *currentView() const;
     /// Names the item views for assistive technology, for example with the pane they belong to.
     void setAccessibleContext(const QString &name, const QString &description);
+    /// Why the view shows no items, such as loading, an error or a filter; empty while items are shown.
+    QString listingStateText() const;
 
     NameFilter nameFilter() const;
     /**
@@ -268,6 +272,8 @@ private:
     void applyCardPreferences();
     void updateCardLayout();
     KFileItem itemAt(QAbstractItemView *view, const QPoint &viewportPos) const;
+    /// Shows why the view is empty over each view's items, and in its accessible description.
+    void updateListingState();
 
     KDirLister *m_lister = nullptr;
     KDirModel *m_model = nullptr;
@@ -276,6 +282,13 @@ private:
     QUrl m_folder;
     bool m_flat = false;
     bool m_loading = false;
+    /// Why the shown folder could not be listed; cleared when it is listed again.
+    QString m_listingError;
+    /// Delays the loading message so quick listings don't flash it.
+    QTimer *m_loadingMessageDelay = nullptr;
+    QString m_listingStateText;
+    QString m_accessibleDescription;
+    QHash<QWidget *, QLabel *> m_stateLabels;
     bool m_informationHoverEnabled = false;
     bool m_historyExpanding = false;
     quint64 m_historyExpansionGeneration = 0;
