@@ -6,6 +6,7 @@
 
 #include "appearancestyle.h"
 #include "carddelegate.h"
+#include "colorschemes.h"
 #include "density.h"
 #include "detailsview.h"
 #include "filecolorrules.h"
@@ -466,18 +467,21 @@ public:
             const QString color = metadata.value(QStringLiteral("colors")).toObject().value(name).toString();
             const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
             if (role == Qt::ForegroundRole && index.column() == KDirModel::Name) {
+                // User-chosen colours keep their hue but stay readable as text
+                // on the current colour scheme's view background.
+                const QColor base = QApplication::palette().color(QPalette::Base);
                 if (Settings::showFileColors() && !color.isEmpty()) {
-                    return QColor(color);
+                    return ColorSchemes::readable(QColor(color), base, 4.5);
                 }
                 const QColor extensionColor = m_fileColors.colorForFileName(name);
                 if (extensionColor.isValid()) {
-                    return extensionColor;
+                    return ColorSchemes::readable(extensionColor, base, 4.5);
                 }
                 const QColor labelColor = LabelColors::rgb(LabelColors::fromKey(label));
                 if (Settings::showFileLabels() && labelColor.isValid()) {
-                    return labelColor;
+                    return ColorSchemes::readable(labelColor, base, 4.5);
                 }
-                if (const QColor folderColor = FolderColors::nameColor(item, QApplication::palette().color(QPalette::Base)); folderColor.isValid()) {
+                if (const QColor folderColor = FolderColors::nameColor(item, base); folderColor.isValid()) {
                     return folderColor;
                 }
             }

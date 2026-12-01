@@ -2524,7 +2524,10 @@ void Pane::updateTabText(int index)
     const QColor window = m_tabBar->palette().color(QPalette::Window);
     const AppearanceStyle::TabColorStrength strength = AppearanceStyle::configured().tabColorStrength;
     QColor textColor = tabColor;
-    if (tabColor.isValid() && strength != AppearanceStyle::TabColorStrength::Text) {
+    if (tabColor.isValid() && strength == AppearanceStyle::TabColorStrength::Text) {
+        // Coloured text keeps its hue but stays readable on the tab bar.
+        textColor = ColorSchemes::readable(tabColor, window, 4.5);
+    } else if (tabColor.isValid()) {
         // The style fills the tab with its colour, so the text only needs to stay readable on the fill.
         // The active tab's fill is the strongest, so text readable there is readable on every tab.
         const QColor fill = AppearanceStyle::tabColorFill(window, tabColor, strength, true);

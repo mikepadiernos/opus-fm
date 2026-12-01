@@ -591,7 +591,8 @@ private Q_SLOTS:
         QVERIFY(model->index(0, 0).data(Qt::ToolTipRole).toString().contains(QStringLiteral("Pinned")));
         Settings::setShowFileColors(false);
         view.reloadListingSettings();
-        QCOMPARE(model->index(0, 0).data(Qt::ForegroundRole).value<QColor>(), LabelColors::rgb(LabelColor::Blue));
+        QCOMPARE(model->index(0, 0).data(Qt::ForegroundRole).value<QColor>(),
+                 ColorSchemes::readable(LabelColors::rgb(LabelColor::Blue), QApplication::palette().color(QPalette::Base), 4.5));
         Settings::setShowFileLabels(false);
         Settings::setShowFileRatings(false);
         Settings::setShowFilePins(false);

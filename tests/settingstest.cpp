@@ -2583,7 +2583,9 @@ private Q_SLOTS:
         auto *bar = window.activePane()->findChild<QTabBar *>();
         QVERIFY(bar && bar->count() > 0);
         const int current = bar->currentIndex();
-        QTRY_COMPARE(bar->tabTextColor(current), red);
+        // Coloured text keeps its hue but stays readable on the tab bar.
+        const QColor redText = ColorSchemes::readable(red, bar->palette().color(QPalette::Window), 4.5);
+        QTRY_COMPARE(bar->tabTextColor(current), redText);
         QVERIFY(!bar->tabData(current).isValid());
         const QImage plainStatus = window.statusBar()->grab().toImage();
 
@@ -2658,7 +2660,7 @@ private Q_SLOTS:
         Settings::setTabColorStrength(Settings::EnumTabColorStrength::Text);
         window.applySettings();
         QVERIFY(!bar->tabData(current).isValid());
-        QCOMPARE(bar->tabTextColor(current), red);
+        QCOMPARE(bar->tabTextColor(current), redText);
 
         // Shaded status bars get a background and a divider.
         const QImage shadedStatus = window.statusBar()->grab().toImage();
