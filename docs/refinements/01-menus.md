@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
-![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
+![Completed](https://img.shields.io/badge/Completed-2ea44f?style=flat-square)
 
 **Goal:** make actions easy to find and accurately scoped without replacing
 KDE integration or user-customized menus and toolbars.
@@ -16,7 +16,7 @@ KDE integration or user-customized menus and toolbars.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** in development. Action-state synchronization
+> **Status:** completed. Action-state synchronization
 > ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
 > reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)),
 > toolbar discovery

@@ -2311,7 +2311,7 @@ subsection details.
   - [x] Make toolbar and pane actions consistent and discoverable, with overflow
         in narrow windows and a clear indication of the affected pane. Preserve
         toolbar customization and shortcut bindings. [#460]
-  - [ ] Reorder, hide and restore Plasma Opus actions in context menus,
+  - [x] Reorder, hide and restore Plasma Opus actions in context menus,
         extending the M02 action choices, with a reset to defaults. Keep KDE
         service-menu order and Dolphin-shared visibility separate. (MiXplorer)
         [#673]
