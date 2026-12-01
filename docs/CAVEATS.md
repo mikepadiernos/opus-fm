@@ -65,6 +65,7 @@ first; related issues follow. The two long sections,
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
 |                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
+|                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -1670,6 +1671,42 @@ Native Qt/KDE dock titles and column headers follow the active widget style
   these controls.
   - Comment:
     [#560.7071231166](https://github.com/mikepadiernos/plasma-opus/issues/560#issuecomment-7071231166)
+
+## Small windows and large text
+
+The main window and the largest dialogs fit small screens, large text and
+right-to-left layouts, and **Preferences** pages scroll when the dialog is
+smaller than them
+([#824](https://github.com/mikepadiernos/plasma-opus/issues/824),
+[#464](https://github.com/mikepadiernos/plasma-opus/issues/464)). See
+[layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
+for the measured sizes.
+
+- **Preferences height:** Newer KDE Frameworks versions keep each
+  **Preferences** page at least about 24 lines tall to work around a Qt bug.
+  With large text, the dialog can then be taller than a 600-pixel screen. KDE
+  Frameworks 6.32 does not set this minimum.
+- **Page list width:** The **Preferences** page list keeps the fixed width KDE
+  Frameworks gives it, about 300 pixels, so with long translations the pages
+  have less room and scroll sideways sooner.
+- **Unverified conditions:** Fractional scaling on real high-DPI displays and
+  real translations on a Plasma session have not been verified; the automated
+  tests scale the font instead.
+
+- **Recommendation:** If **Preferences** is taller than the screen, move it
+  with Meta+drag to reach its buttons, or lower the font size while changing
+  settings; every page scrolls, so its controls stay reachable. With long
+  translations or a narrow screen, scroll the page sideways or search for the
+  setting. Check fractional scaling and your language on your own Plasma
+  session, and report clipped controls with a screenshot, the scale factor and
+  the language.
+  - Comment:
+    [#824.7311562654](https://github.com/mikepadiernos/plasma-opus/issues/824#issuecomment-7311562654)
+- **Proposed improvements:**
+  - Replace the fixed-width page list with one that narrows or collapses to
+    icons in a small dialog.
+  - Drop the page minimum height once supported Qt versions include the fix
+    KDE Frameworks works around.
 
 ## Jalali dates
 
@@ -4866,6 +4903,7 @@ dependency and varies with the chosen output method.
 [issue-441]: https://github.com/mikepadiernos/plasma-opus/issues/441
 [issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
+[issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -4932,6 +4970,7 @@ dependency and varies with the chosen output method.
 [issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
+[issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
