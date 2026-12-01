@@ -12,7 +12,7 @@
 How to build, test and contribute to Plasma Opus: build and test commands, the
 headless dev container, optional mise tasks, formatting, code conventions and
 the project workflow from issue to merge. To install Plasma Opus for everyday
-use, see [Install](../README.md#install) in the project README.
+use, see [Install](../../README.md#install) in the project README.
 
 > [!NOTE]
 > The [project instructions](../../CLAUDE.md) are the authoritative rules; this
@@ -49,7 +49,7 @@ it does not install them. `./install.sh --check` configures a release build
 without compiling and reports the toolchain and the optional features it will
 include; when configuring fails, it names the packages to install. For
 runtime dependencies such as Konsole and ExifTool, see
-[Optional integrations](../README.md#optional-integrations).
+[Optional integrations](../../README.md#optional-integrations).
 
 ## Build and test
 
@@ -61,7 +61,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
 Folders or URLs passed to the binary open as described in
-[Arguments](../README.md#arguments).
+[Arguments](../../README.md#arguments).
 
 | CMake option                 | Effect                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
