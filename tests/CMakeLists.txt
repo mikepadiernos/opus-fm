@@ -20,6 +20,11 @@ ecm_add_test(brandingtest.cpp
     NAME_PREFIX "opusfm-"
 )
 target_compile_definitions(brandingtest PRIVATE OPUSFM_LOGO_FILE="${PROJECT_SOURCE_DIR}/src/app/branding/plasma-opus-logo.svg")
+ecm_add_test(confirmprompttest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
 ecm_add_test(startuppresentationtest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"

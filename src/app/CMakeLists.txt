@@ -29,6 +29,8 @@ add_library(opusfm_app STATIC
     commandpalettebar.h
     compressdialog.cpp
     compressdialog.h
+    confirmprompt.cpp
+    confirmprompt.h
     contentheight.cpp
     contentheight.h
     contentchartdialog.cpp
