@@ -3,7 +3,8 @@
 // Workflow accessibility review for M32.04 (#463): keyboard focus returns to
 // the active pane when the panel holding it closes, the M31 region shortcuts
 // reach each region, screen readers can name the controls of every panel and
-// coloured file names stay readable on the view background.
+// coloured file names stay readable on the view background. Icon-only
+// controls that mirror a window action show its shortcut (#485).
 
 #include "colorschemes.h"
 #include "commandpalette.h"
@@ -12,9 +13,11 @@
 #include "mainwindow.h"
 #include "pane.h"
 #include "settings.h"
+#include "shortcuttooltip.h"
 
 #include <KActionCollection>
 #include <KSharedConfig>
+#include <KXMLGUIFactory>
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -30,6 +33,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolBar>
 #include <QToolButton>
 
 using namespace Qt::StringLiterals;
@@ -277,6 +281,77 @@ private Q_SLOTS:
         QTRY_VERIFY(window.findChild<QWidget *>(u"commandPalette"_s));
         const QStringList unnamed = unnamedControls(&window);
         QVERIFY2(unnamed.isEmpty(), qPrintable(u"\n"_s + unnamed.join(u'\n')));
+    }
+
+    void iconOnlyControlsShowTheirShortcuts()
+    {
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(m_root.filePath(u"a"_s)), QUrl::fromLocalFile(m_root.filePath(u"b"_s))});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        KActionCollection *actions = window.actionCollection();
+        const QList<Pane *> panes = window.findChildren<Pane *>();
+        QCOMPARE(panes.size(), 2);
+
+        // Both panes' buttons share labels, so their containers name the pane.
+        QStringList toolbars;
+        for (const Pane *pane : panes) {
+            toolbars.append(pane->toolBar()->accessibleName());
+            QVERIFY(!pane->tabBar()->accessibleName().isEmpty());
+        }
+        QCOMPARE(QSet<QString>(toolbars.cbegin(), toolbars.cend()).size(), 2);
+
+        // The new tab button mirrors New Tab, and follows a saved change to its shortcut.
+        QAction *newTab = actions->action(u"new_tab"_s);
+        QAction *goUp = actions->action(u"go_up"_s);
+        const QList<QKeySequence> newTabShortcuts = newTab->shortcuts();
+        const QList<QKeySequence> goUpShortcuts = goUp->shortcuts();
+        for (const Pane *pane : panes) {
+            auto *button = pane->findChild<QToolButton *>(u"paneNewTab"_s);
+            QVERIFY(button);
+            QCOMPARE(button->accessibleName(), u"Open a new tab"_s);
+            QCOMPARE(button->toolTip(), ShortcutToolTip::text(u"Open a new tab"_s, newTab->shortcuts()));
+        }
+        const QKeySequence changed(Qt::CTRL | Qt::ALT | Qt::Key_N);
+        newTab->setShortcut(changed);
+        goUp->setShortcuts(QList<QKeySequence>{});
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+        for (const Pane *pane : panes) {
+            QCOMPARE(pane->findChild<QToolButton *>(u"paneNewTab"_s)->toolTip(), ShortcutToolTip::text(u"Open a new tab"_s, changed));
+            QCOMPARE(pane->toolbarAction(u"paneUp"_s)->toolTip(), u"Go to the parent folder in this pane"_s);
+        }
+        newTab->setShortcuts(newTabShortcuts);
+        goUp->setShortcuts(goUpShortcuts);
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+
+        // Panel buttons that mirror a window action follow its shortcut as it changes.
+        const QList<QPair<QString, QString>> mirrors{
+            {u"previewGallery"_s, u"open_gallery"_s},
+            {u"previewClose"_s, u"show_preview_panel"_s},
+            {u"searchPanelClose"_s, u"show_search_panel"_s},
+            {u"terminalPanelClose"_s, u"show_embedded_terminal"_s},
+        };
+        for (const auto &[buttonName, actionName] : mirrors) {
+            auto *button = window.findChild<QAbstractButton *>(buttonName);
+            QAction *action = actions->action(actionName);
+            QVERIFY2(button && action, qPrintable(buttonName));
+            const QString base = button->accessibleName();
+            QVERIFY2(!base.isEmpty(), qPrintable(buttonName));
+            QCOMPARE(button->toolTip(), ShortcutToolTip::text(base, action->shortcuts()));
+            const QList<QKeySequence> original = action->shortcuts();
+            action->setShortcut(changed);
+            QCOMPARE(button->toolTip(), ShortcutToolTip::text(base, changed));
+            action->setShortcuts(QList<QKeySequence>{});
+            QCOMPARE(button->toolTip(), base);
+            action->setShortcuts(original);
+        }
+
+        // The preview panel's other buttons have names and tooltips of their own.
+        for (const QString &name : {u"previewPrevious"_s, u"previewNext"_s}) {
+            auto *button = window.findChild<QAbstractButton *>(name);
+            QVERIFY2(button && !button->accessibleName().isEmpty(), qPrintable(name));
+        }
+        QVERIFY(!window.findChild<QAbstractButton *>(u"previewOpen"_s)->toolTip().isEmpty());
     }
 
     void colouredFileNamesStayReadable()
