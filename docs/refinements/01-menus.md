@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** make actions easy to find and accurately scoped without replacing
 KDE integration or user-customized menus and toolbars.
@@ -16,13 +16,22 @@ KDE integration or user-customized menus and toolbars.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development. Action-state synchronization
+> ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)) and the menu
+> reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458))
+> are implemented; see [Implemented menu layout](#implemented-menu-layout).
+> Toolbar discovery and context-menu customization remain. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
-> issues and the project board track status.
+> issues and the project board track status. The [Proposal](#proposal) is kept
+> as the original design.
 
 ## Contents
 
 - [Problem](#problem)
+- [Implemented menu layout](#implemented-menu-layout)
+  - [Inventory](#inventory)
+  - [Main menus](#main-menus-as-implemented)
+  - [Selected-item context menu](#selected-item-context-menu)
 - [Proposal](#proposal)
   - [Proposed menu layout](#proposed-menu-layout)
   - [Behaviour and boundaries](#behaviour-and-boundaries)
@@ -31,10 +40,11 @@ KDE integration or user-customized menus and toolbars.
 
 ## Problem
 
-The menu bar has **File**, **Edit**, **View**, **Go**, **Tags** and
-**Settings** menus, plus KDE's **Help** menu, defined in
+Before M32.02, the menu bar had **File**, **Edit**, **View**, **Go**, **Tags**
+and **Settings** menus, plus KDE's **Help** menu, defined in
 `src/app/opus-file-managerui.rc`; the file also adds the keyboard map and
-shortcut hints toggle to **Help**. Counting the actions listed there:
+shortcut hints toggle to **Help**. Counting the actions listed there at the
+time:
 
 | Menu     | Actions | Contents                                                                                                                                                                                                                                       |
 | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,12 +66,130 @@ M32.02 asks to:
   narrow windows;
 - let users reorder, hide and restore Plasma Opus actions in context menus.
 
+## Implemented menu layout
+
+[#458](https://github.com/mikepadiernos/plasma-opus/issues/458) reorganized the
+menus in `src/app/opus-file-managerui.rc` (version 82) without renaming any
+action. Shortcuts and main toolbar customization are stored outside the menu
+layout, so they are kept; because the version increased, KXmlGui replaces a
+saved copy of the older menu layout with the new one.
+
+### Inventory
+
+Walking the menu bar of a running window
+(`MainWindowTest::menuBarGroupsEveryAction`) shows that every action in the
+action collection is reachable from a menu, except these:
+
+- `activate_tab_1` to `activate_tab_9`: shortcut-only tab switching.
+- `hamburger_menu`, `search_toolbar` and `reset_toolbar_customization`: toolbar
+  and toolbar-context actions.
+- `toggle_window_visibility`: the system tray action.
+- `manage_remote_connections`, `manage_online_accounts` and
+  `manage_nextcloud_accounts`: entries of the lazily populated **Go** submenus.
+
+The test also fixes the menu order and limits each menu to 36 top-level
+entries, so a new action has to be placed in a group rather than appended to a
+long flat list. Top-level entries, counting each submenu once:
+
+| Menu         | Top level | Actions | Submenus                                                                              |
+| ------------ | --------- | ------- | ------------------------------------------------------------------------------------- |
+| **File**     | 19        | 34      | Archive, Disk Images and Packages, Send and Share, Password Protection, Export        |
+| **Edit**     | 14        | 14      | None                                                                                  |
+| **View**     | 31        | 57      | Folder Format, Folder Sizes, Pane Arrangement, Tab Bar, Yazi Mode Options, Workspaces |
+| **Go**       | 28        | 30      | Yazi Columns, plus the lazily populated location submenus                             |
+| **Tags**     | 11        | 11      | None                                                                                  |
+| **Tools**    | 21        | 24      | Compare, Checksums                                                                    |
+| **Settings** | 3         | 3       | KDE adds its own configuration actions                                                |
+| **Help**     | 2         | 2       | KDE adds its own help and About actions                                               |
+
+Label changes: **Show Places Panel**, **Show Search Panel** and **Show Embedded
+Terminal** became **Places Panel**, **Search Panel** and **Embedded Terminal**,
+matching the other panel toggles, and the workspace dialog action became
+**Manage Workspaces…** inside **View › Workspaces**. Submenus no longer carry
+icons of their own.
+
+### Main menus as implemented
+
+```text
+Main menus
+├── File
+│   ├── Create New, New Folder
+│   ├── Copy or Move to Other Pane, Rename, Batch Rename,
+│   │   Create Symbolic Link, Move to Trash, Delete Permanently
+│   ├── Archive
+│   │   ├── Compress, Add to Archive
+│   │   └── Extract to Other Pane, Extract Protected Archive,
+│   │       Test Archive Integrity, Open in Ark
+│   ├── Disk Images and Packages
+│   ├── Send and Share
+│   │   └── Send to Device, Send by Email, Share on Local Network
+│   ├── Password Protection
+│   ├── Encryption, Act as Administrator
+│   ├── Export
+│   │   └── Export Listing, as CSV, as PDF
+│   ├── Edit Metadata, Properties
+│   └── Quit
+├── Edit
+│   ├── Undo
+│   ├── Cut, Copy, Paste, Copy Path
+│   ├── Selection actions and Selection Mode
+│   ├── Yazi mode selection
+│   └── Filter Bar, Clear Filter
+├── View
+│   ├── View modes and file display toggles
+│   ├── Folder Format
+│   ├── Folder Sizes
+│   ├── Pane layout, swap, link and dimming
+│   ├── Pane Arrangement
+│   ├── Tab Bar
+│   ├── Panel layout and panel toggles, including Tag Panel
+│   ├── Yazi Mode, Yazi Mode Options, Vim-style navigation
+│   ├── Workspaces
+│   │   └── Workspace selector, Restore Layout, Manage Workspaces,
+│   │       Activity associations
+│   ├── Show or Hide Drop-Down Window
+│   └── Open Gallery, Reload
+├── Go
+│   ├── History, Up, Home, Jump Back, Popular Folders
+│   ├── Mount Points, remote, cloud, Online Accounts, Nextcloud,
+│   │   Plasma Vaults and Network locations
+│   ├── Edit Location, Add to Favorites
+│   ├── Pane and panel focus, Keyboard Hints, Yazi Columns
+│   └── Tabs
+├── Tags
+├── Tools
+│   ├── Search Folder, Indexing Status
+│   ├── Find Duplicates, Content Chart, Calculate Occupied Space,
+│   │   Compare, Checksums, Split File, Combine Files
+│   ├── Terminal, Atuin history and Custom Commands
+│   ├── Editors and office applications
+│   └── Mount Manager, Cloud Sync, Cloud Activity, Transfer Queue
+├── Settings
+└── Help
+```
+
+### Selected-item context menu
+
+The file-listing menu for selected items keeps the KDE-provided open, Open With
+and clipboard sections, then separates the Plasma Opus actions into groups.
+Actions appear only when they apply to the selection, as before:
+
+1. Folder tools: terminal, Content Chart, favorites, Folder Look and Calculate
+   Occupied Space.
+2. Archives, disk images and application packages.
+3. Tags, metadata and Nextcloud actions for remote items.
+4. Password protection, encryption and Send by Email.
+5. Copy Path, KDE service actions and Properties.
+
+`MainWindowTest::itemContextMenuSeparatesGroups` checks the grouping.
+
 ## Proposal
 
 ### Proposed menu layout
 
 > [!NOTE]
-> This editable design is not the current menu order. Branches labelled
+> This is the original proposal, not the current menu order; see
+> [Implemented menu layout](#implemented-menu-layout). Branches labelled
 > _group_ organize actions visually and do not necessarily require nested
 > submenus. Names and order can change; offer only actions supported by the
 > current location, selection and provider. Future features are not required.
@@ -361,17 +489,24 @@ Text editor content
 
 ## Open questions
 
+The menu reorganization answered the placement questions:
+
+- **Tags** stays a top-level menu after **Go**, and **Tag Panel** is also listed
+  with the other panels in **View**.
+- Workspace actions are grouped in **View › Workspaces**; Yazi mode stays in
+  **View** with its options in **View › Yazi Mode Options**, and its column
+  focus actions in **Go › Yazi Columns**.
+- The M27 integrations are split by what they act on: selection-based actions
+  stay in **File** submenus (**Archive**, **Disk Images and Packages**, **Send
+  and Share**, **Password Protection**), while Mount Manager, cloud sync and
+  activity, and the transfer queue moved to **Tools**.
+
+These remain open:
+
 - Which current actions are hard to find or named inconsistently?
 - Which menu changes should be defaults for new users only, rather than
   modifications to saved layouts?
 - Which KDE-provided menus must remain untouched?
-- Where should the **Tags** menu, workspace and Yazi mode actions, and the
-  search and tag panel toggles go? The proposed tree was drafted before they
-  merged.
-- Where should the M27 integration actions now in **File** go, such as
-  **Mount Manager**, cloud sync and activity, encryption, network sharing,
-  KDE Connect, email, administrator mode, password-gated folders, disk
-  images and app packages? The proposed tree predates them too.
 
 ---
 
