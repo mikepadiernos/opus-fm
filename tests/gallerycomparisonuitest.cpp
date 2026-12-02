@@ -419,38 +419,19 @@ private Q_SLOTS:
         gallery->close();
         QTRY_VERIFY(gallery.isNull());
 
-        // One selected image opens the folder's images and is compared with the next.
+        // One selected image opens on its own; Compare then pairs it with the next.
         view->selectUrls({url(QStringLiteral("beta.png"))});
         QTRY_VERIFY(action->isEnabled());
         action->trigger();
         gallery = window.findChild<GalleryWindow *>(QStringLiteral("galleryWindow"));
         QVERIFY(gallery);
+        QVERIFY(!gallery->isComparing());
+        QVERIFY(comparisonOf(gallery)->isHidden());
+        QVERIFY(gallery->findChild<QLabel *>(QStringLiteral("galleryTitle"))->text().startsWith(QStringLiteral("beta.png")));
+        trigger(gallery, QStringLiteral("gallery_compare"));
         QVERIFY(gallery->isComparing());
         QCOMPARE(comparisonOf(gallery)->url(ImageComparisonView::Left), url(QStringLiteral("beta.png")));
         QCOMPARE(comparisonOf(gallery)->url(ImageComparisonView::Right), url(QStringLiteral("gamma.png")));
-        gallery->close();
-        QTRY_VERIFY(gallery.isNull());
-    }
-
-    void mainWindowShowsALoneImageOnItsOwn()
-    {
-        QTemporaryDir dir;
-        QVERIFY(dir.isValid());
-        QVERIFY(QFile::copy(path(QStringLiteral("alpha.png")), dir.filePath(QStringLiteral("only.png"))));
-        MainWindow window;
-        window.openUrls({QUrl::fromLocalFile(dir.path())});
-        window.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&window));
-        FolderView *view = window.activePane()->view();
-        QTRY_COMPARE(view->itemCount(), 1);
-        view->selectUrls({QUrl::fromLocalFile(dir.filePath(QStringLiteral("only.png")))});
-        QAction *action = window.actionCollection()->action(QStringLiteral("compare_images"));
-        QTRY_VERIFY(action->isEnabled());
-        action->trigger();
-        QPointer<GalleryWindow> gallery = window.findChild<GalleryWindow *>(QStringLiteral("galleryWindow"));
-        QVERIFY(gallery);
-        QVERIFY(!gallery->isComparing());
-        QVERIFY(comparisonOf(gallery)->isHidden());
         gallery->close();
         QTRY_VERIFY(gallery.isNull());
     }
