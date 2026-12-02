@@ -50,7 +50,9 @@ without promising rollback of changes owned by other components.
 > [responsive status](#responsive-status)
 > ([#399](https://github.com/mikepadiernos/plasma-opus/issues/399)) and
 > [remote folders](#remote-folders)
-> ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748)) are
+> ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748)) and
+> [the thumbnail cache](#thumbnail-cache)
+> ([#749](https://github.com/mikepadiernos/plasma-opus/issues/749)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -75,6 +77,7 @@ without promising rollback of changes owned by other components.
 - [Favourite pages](#favourite-pages)
 - [Responsive status](#responsive-status)
 - [Remote folders](#remote-folders)
+- [Thumbnail cache](#thumbnail-cache)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -816,6 +819,43 @@ and system mounts, mount-point prefixes and the table set for tests, and
 `SettingsTest` a folder on an rclone mount, the settings applied to it and
 both notes. See
 [Remote folder classification](../CAVEATS.md#remote-folder-classification).
+
+## Thumbnail cache
+
+[#749](https://github.com/mikepadiernos/plasma-opus/issues/749) shows how
+much space the thumbnail cache uses on **Interface › Previews** and offers to
+clear it. The cache is the freedesktop.org one in `$XDG_CACHE_HOME/thumbnails`,
+usually `~/.cache/thumbnails`, which Dolphin and other applications share, and
+a note under the size says so and that thumbnails are made again as folders
+are viewed.
+
+| State     | Shown                                                                      |
+| --------- | -------------------------------------------------------------------------- |
+| Measuring | "Measuring the thumbnail cache…", before the first size and after clearing |
+| Measured  | The size and number of thumbnails, or that the cache is empty              |
+| Clearing  | "Clearing the thumbnail cache…", with **Clear Cache…** unavailable         |
+| Cleared   | How much was freed, and how many files couldn't be removed, if any         |
+
+- **Measuring:** The cache is measured off the GUI thread each time the tab
+  is shown. Measuring again keeps the last size until the new one arrives.
+- **Clearing:** **Clear Cache…** is available when the cache has files. It
+  asks first, giving the number of thumbnails and their size, then removes
+  the files off the GUI thread and measures the cache again.
+- **What is removed:** Every file under the folder, at any depth, including
+  failed-thumbnail markers. The folders stay, so applications writing
+  thumbnails still find them. Symbolic links are removed, not followed.
+- **Not a setting:** Clearing happens at once, so **Apply** stays as it was
+  and **Cancel** doesn't undo it; the button says so in its tooltip, as other
+  buttons that act at once do.
+
+`ThumbnailCache` in `src/core/thumbnailcache.h` finds, measures and clears
+the cache, and `ThumbnailCacheWidget` in `src/app/thumbnailcachewidget.h`
+shows it with `StatusReader`. `ThumbnailCacheTest` covers the folder,
+missing and empty caches, every size folder, symbolic links and files that
+can't be removed; `ThumbnailCacheWidgetTest` measuring when shown, declining,
+clearing and an empty cache; and `SettingsTest` the row on **Interface ›
+Previews** and that clearing doesn't enable **Apply**. See
+[Thumbnail cache](../CAVEATS.md#thumbnail-cache).
 
 ## Proposal
 

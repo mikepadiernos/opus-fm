@@ -805,6 +805,23 @@ reach.
     the settings applied to it and both notes. Real mounts on Plasma aren't
     covered; see
     [Remote folder classification](CAVEATS.md#remote-folder-classification).
+- **Thumbnail cache** · [#749][issue-749]
+  - **Exercise:** Browse a few folders of images, then open **Interface ›
+    Previews**. Click **Clear Cache…**, cancel, click it again and confirm.
+    Switch to another tab and back, then view the image folders again.
+  - **Verify:** The size and number of thumbnails are shown, and the
+    question names Dolphin and the size. Cancelling keeps the cache;
+    confirming says how much was freed, that the cache is empty and leaves
+    **Apply** as it was. The size grows again as folders are viewed, and
+    shows when the tab is shown again.
+  - **Coverage:** [thumbnail cache tests](../tests/thumbnailcachetest.cpp)
+    cover the folder, missing and empty caches, every size folder, symbolic
+    links and files that can't be removed;
+    [thumbnail cache widget tests](../tests/thumbnailcachewidgettest.cpp)
+    measuring when shown, declining, clearing and an empty cache; and
+    [settings tests](../tests/settingstest.cpp) the row and that clearing
+    doesn't enable **Apply**. A large cache and Dolphin running on Plasma
+    aren't covered; see [Thumbnail cache](CAVEATS.md#thumbnail-cache).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -816,7 +833,8 @@ reach.
 [settings help](../src/core/settingshelp.cpp),
 [settings pages](../src/core/settingspages.cpp),
 [status reader](../src/core/statusreader.cpp),
-[mount table](../src/core/mounttable.cpp) and
+[mount table](../src/core/mounttable.cpp),
+[thumbnail cache](../src/core/thumbnailcache.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -841,6 +859,8 @@ reach.
 [Preferences favourite tests](../tests/settingsfavoritestest.cpp),
 [status reader tests](../tests/statusreadertest.cpp),
 [mount table tests](../tests/mounttabletest.cpp),
+[thumbnail cache tests](../tests/thumbnailcachetest.cpp),
+[thumbnail cache widget tests](../tests/thumbnailcachewidgettest.cpp),
 [settings tests](../tests/settingstest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
@@ -863,6 +883,7 @@ reach.
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages),
 [Preferences responsive status](CAVEATS.md#preferences-responsive-status),
 [remote folder classification](CAVEATS.md#remote-folder-classification),
+[thumbnail cache](CAVEATS.md#thumbnail-cache),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -980,6 +1001,7 @@ reach.
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
+[issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
