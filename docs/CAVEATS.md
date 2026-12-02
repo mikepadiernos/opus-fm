@@ -115,6 +115,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
 |                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
 |                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
+|                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6591,6 +6592,60 @@ they match.
     context menu actions.
   - Check the note and announcement on Plasma with Breeze and Orca.
 
+## Preferences scope and precedence
+
+Preferences says on each setting whose saved value is only a default what can
+take its place, and in which order, and which settings the active workspace
+overrides now
+([#871](https://github.com/mikepadiernos/plasma-opus/issues/871),
+[#395](https://github.com/mikepadiernos/plasma-opus/issues/395)). See
+[settings](refinements/04-settings.md#scope-and-precedence) for the settings
+and their order.
+
+- **Only workspace appearance is shown live:** The notes say what can take a
+  setting's place. Only the active workspace's appearance is shown as applying
+  now. A pane's locked format, the current folder's saved format, a
+  workspace's own behaviors and a pane's own Yazi or location bar choice
+  aren't, because they belong to each window and pane, which Preferences
+  can't see.
+- **One window's workspace:** The workspace appearance in effect is shared by
+  every window, as the last window to apply it set it, and the notice names
+  the saved active workspace. With several windows on different workspaces,
+  it describes one of them.
+- **Refreshed with the catalog:** The notes and notices follow the workspace
+  when Preferences opens and when the workspace catalog changes. A workspace
+  appearance previewed in the workspace editor while Preferences is open isn't
+  shown until it is saved, and notices added after the first settings search
+  aren't found by it until Preferences is opened again.
+- **Listed by hand:** The settings with a source are listed in
+  `SettingsScope`. Every appearance setting a workspace can override is
+  included automatically, but a new setting that a pane, folder or operation
+  can override must be added to the list.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips and notices on Plasma's styles, and the descriptions with Orca,
+  weren't checked.
+
+- **Recommendation:** Read a setting's tooltip to see what can take its place,
+  then check those first: **View › Folder Format** for a pane's locked format
+  or the folder's saved one, the workspace editor for a workspace's appearance
+  and behaviors, and the pane itself for its Yazi and location bar choices. A
+  notice at the top of a tab means the active workspace overrides settings
+  there; to change what the window shows, edit the workspace's appearance
+  rather than the default. After previewing a workspace's appearance, save it
+  or close and reopen Preferences to update the notices. With several windows
+  on different workspaces, check the workspace editor for the workspace each
+  window shows.
+  - Comment:
+    [#871.7350105791](https://github.com/mikepadiernos/plasma-opus/issues/871#issuecomment-7350105791)
+- **Proposed improvements:**
+  - Pass Preferences a read-only view of the window that opened it, so it can
+    show the pane's locked format, the current folder's format and the
+    workspace's behaviors as applying now.
+  - Keep the workspace appearance per window, and refresh the notes and
+    notices when it changes, including previews.
+  - Check the tooltips, notices and descriptions on Plasma with Breeze and
+    Orca.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6868,6 +6923,8 @@ dependency and varies with the chosen output method.
 [issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
 [issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
 [issue-870]: https://github.com/mikepadiernos/plasma-opus/issues/870
+[issue-871]: https://github.com/mikepadiernos/plasma-opus/issues/871
+[issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
