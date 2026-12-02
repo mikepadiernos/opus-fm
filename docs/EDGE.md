@@ -644,6 +644,20 @@ reach.
     reasons, announcements and the page and tab keys. Orca and focus
     indicators on Plasma aren't covered; see
     [Preferences accessibility](CAVEATS.md#preferences-accessibility).
+- **Small windows and long translations** · [#226][issue-226]
+  - **Exercise:** Shrink Preferences to its smallest size with the default
+    font, text 1.5 times larger, a right-to-left layout and a long
+    translation, at scale factors of 1 to 2, and visit every page and tab.
+  - **Verify:** The dialog stops at 40 characters by 10 lines of page and
+    fits the screen; each page scrolls once, in both directions. Wrapped
+    descriptions and messages show all their lines, no control is cut off or
+    squeezed, the current tab is shown in full with arrow buttons for the
+    rest, and the page names fit the sidebar.
+  - **Coverage:** [Preferences layout tests](../tests/settingslayouttest.cpp)
+    check every page and tab in each variant, and CTest runs them again at
+    scale factors of 1.5 and 2. Real translations, windows opened from
+    Preferences and Plasma's styles aren't covered; see
+    [Preferences small windows](CAVEATS.md#preferences-small-windows).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -658,6 +672,7 @@ reach.
 [Preferences effects tests](../tests/settingseffecttest.cpp),
 [settings restore tests](../tests/settingsrestoretest.cpp),
 [Preferences accessibility tests](../tests/settingsaccessibilitytest.cpp),
+[Preferences layout tests](../tests/settingslayouttest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -669,6 +684,7 @@ reach.
 [Preferences effects](CAVEATS.md#preferences-effects),
 [settings restore preview](CAVEATS.md#settings-restore-preview),
 [Preferences accessibility](CAVEATS.md#preferences-accessibility),
+[Preferences small windows](CAVEATS.md#preferences-small-windows),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -784,6 +800,7 @@ reach.
 [issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
 [issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
 [issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
+[issue-226]: https://github.com/mikepadiernos/plasma-opus/issues/226
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496

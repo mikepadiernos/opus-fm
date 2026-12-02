@@ -174,7 +174,7 @@ the default font and 1024 × 600 with text 1.5 times larger.
 | Window                  | Default font, before | Default font, now | Text 1.5×, before  | Text 1.5×, now |
 | ----------------------- | -------------------- | ----------------- | ------------------ | -------------- |
 | Main window, two panes  | 265 × 375            | Unchanged         | 322 × 422 at 1.75× | Unchanged      |
-| **Preferences**         | 924 × 473            | 760 × 133         | 1164 × 660         | 806 × 152      |
+| **Preferences**         | 924 × 473            | 594 × 255         | 1164 × 660         | 714 × 344      |
 | Compare and Synchronize | 560 × 563            | 560 × 407         | 754 × 704          | 754 × 517      |
 | Custom Command          | 599 × 478            | Unchanged         | 737 × 555          | Unchanged      |
 
@@ -186,7 +186,10 @@ the default font and 1024 × 600 with text 1.5 times larger.
   smaller than the page, instead of holding the dialog at the size of its
   widest and tallest pages. The dialog still opens large enough to show the
   pages without scrolling when the screen allows. The page list keeps the
-  fixed width KDE Frameworks gives it.
+  fixed width KDE Frameworks gives it. The sizes for **Preferences** are those
+  after [#226](https://github.com/mikepadiernos/plasma-opus/issues/226), which
+  stopped pages shrinking below 40 characters by 10 lines; see
+  [small windows and long translations](04-settings.md#small-windows-and-long-translations).
 - **Compare and Synchronize:** the options and help text scroll in a short
   window, so the results list keeps its room.
 - **Other dialogs:** the 18 other dialogs that open without a backend or account

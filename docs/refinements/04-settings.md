@@ -32,7 +32,9 @@ without promising rollback of changes owned by other components.
 > [reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
 > ([#398](https://github.com/mikepadiernos/plasma-opus/issues/398)) and
 > [keyboard and screen readers](#keyboard-and-screen-readers)
-> ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225)) are
+> ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225)) and
+> [small windows and long translations](#small-windows-and-long-translations)
+> ([#226](https://github.com/mikepadiernos/plasma-opus/issues/226)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -48,6 +50,7 @@ without promising rollback of changes owned by other components.
 - [Immediate and shared effects](#immediate-and-shared-effects)
 - [Reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
 - [Keyboard and screen readers](#keyboard-and-screen-readers)
+- [Small windows and long translations](#small-windows-and-long-translations)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -415,6 +418,42 @@ control on every page has a name and is in the <kbd>Tab</kbd> order, and
 covers the naming rules, errors and reasons on folder fields, announcements
 and the page and tab keys; see
 [Preferences accessibility](../CAVEATS.md#preferences-accessibility).
+
+## Small windows and long translations
+
+[#226](https://github.com/mikepadiernos/plasma-opus/issues/226) checks every
+page and tab of Preferences at the dialog's smallest size and fixes what was
+cut off. [Small windows, large text and right-to-left](02-layouts.md#small-windows-large-text-and-right-to-left)
+already made the pages scroll.
+
+- **One scroll area per page:** KDE Frameworks wraps each page in a scroll
+  area of its own, which let the dialog shrink below the smallest useful page,
+  40 characters by 10 lines, and scrolled each page inside a second scroll
+  area. Each page's own scroll area now takes the wrapper's place, so a page
+  scrolls once, in both directions, and the dialog stops at that size. This
+  also drops the minimum page height newer KDE Frameworks versions set.
+- **Wrapped text:** A page with tabs didn't get the height its wrapped text
+  needs at the width it's given, so the bottom lines of long descriptions,
+  and the controls below them, were squeezed or cut off, as on **Translation**,
+  **Backup** and **Keyboard**. A page now grows to fit and scrolls instead.
+- **Messages:** A wrapped message, such as the contrast warning beside the
+  colour palette, now shows all its lines in a narrow column; KDE Frameworks
+  keeps its text at the height it would have at its preferred width.
+- **Tabs:** A page's tabs always scroll with arrow buttons when they don't
+  fit, whatever the widget style prefers, so a long translation of a page
+  with many tabs, such as **Tools**, doesn't widen the dialog.
+
+The smallest size is now 594 × 255 with the default font, in a right-to-left
+layout and with every text half as long again, and 714 × 344 with text 1.5
+times larger. `SettingsLayoutTest` opens Preferences at that size with the
+default font, text 1.5 times larger, a right-to-left layout and a
+pseudo-translation that lengthens every label, button, group, tab, list item
+and page name by half, in both directions. On every page and tab it checks
+that the page gets at least its minimum size, that no control is cut off by
+its parent or squeezed below the size its layout gives it, that the current
+tab is shown in full and that the page names fit the sidebar. CTest runs it
+again at scale factors of 1.5 and 2. See
+[Preferences small windows](../CAVEATS.md#preferences-small-windows).
 
 ## Proposal
 
