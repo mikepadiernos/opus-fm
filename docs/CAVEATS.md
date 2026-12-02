@@ -117,6 +117,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
 |                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
 |                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
+|                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6700,6 +6701,49 @@ settings and their notes.
     can't fall behind.
   - Check the tooltips and descriptions on Plasma with Breeze and Orca.
 
+## Preferences contextual help
+
+Preferences gives concise contextual help on settings whose effect their label
+and options don't make obvious, ahead of any precedence or later-effect note in
+their tooltip, **What's This?** and accessible description
+([#873](https://github.com/mikepadiernos/plasma-opus/issues/873),
+[#227](https://github.com/mikepadiernos/plasma-opus/issues/227)). See
+[settings](refinements/04-settings.md#contextual-help) for the settings that
+have help.
+
+- **Listed by hand:** The help lives in `SettingsHelp`, one sentence or two per
+  setting, written from the code that reads it. A change to that code doesn't
+  update the help; the tests check that each text exists, is short and reaches
+  its control, and a few facts against the code, not every sentence.
+- **Selected settings only:** 27 settings have help. Settings whose label says
+  enough, and those whose page already has a note, such as the system tray,
+  the terminal panel and digit shapes, have none.
+- **Tooltips, not inline text:** The help is shown on hover, by **What's
+  This?** and to screen readers, not under each control, so it isn't visible
+  at a glance or on touch screens.
+- **Labels unchanged:** Where the help shows that a label overstates a
+  setting, such as "Allow writing library values into files' embedded
+  metadata", which only turns on **Edit Embedded Metadata…** in the **Import
+  Embedded Metadata** window, the label is unchanged.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips on Plasma's styles, and the descriptions with Orca, weren't
+  checked.
+
+- **Recommendation:** Hover a setting, or let a screen reader read its
+  description, to see the help. The settings search also finds a setting by
+  its help text.
+  - Comment:
+    [#873.7351698507](https://github.com/mikepadiernos/plasma-opus/issues/873#issuecomment-7351698507)
+- **Proposed improvements:**
+  - Update a setting's text in `src/core/settingshelp.cpp` with any change to
+    the code that reads it, and add help with each new setting whose label
+    doesn't make its effect obvious.
+  - Relabel settings whose help corrects their label, starting with the
+    embedded metadata one.
+  - Show the help under the control on touch screens, where the pages have
+    room.
+  - Check the tooltips and descriptions on Plasma with Breeze and Orca.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6980,6 +7024,8 @@ dependency and varies with the chosen output method.
 [issue-871]: https://github.com/mikepadiernos/plasma-opus/issues/871
 [issue-872]: https://github.com/mikepadiernos/plasma-opus/issues/872
 [issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
+[issue-873]: https://github.com/mikepadiernos/plasma-opus/issues/873
+[issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
