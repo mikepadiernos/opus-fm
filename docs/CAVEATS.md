@@ -83,6 +83,7 @@ first; related issues follow. The two long sections,
 |                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
 |                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             |
 |                             | [Single compressed files](#single-compressed-files)                      | [#855][issue-855], [#746][issue-746]                                                                             |
+|                             | [Redo for file operations](#redo-for-file-operations)                    | [#856][issue-856], [#747][issue-747]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2522,6 +2523,57 @@ changed.
     the suffix-less name.
   - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
   - Remove a partial file when an extraction fails.
+
+## Redo for file operations
+
+Plasma Opus offers **Edit › Undo** for file operations but no Redo
+([#856](https://github.com/mikepadiernos/plasma-opus/issues/856),
+[#747](https://github.com/mikepadiernos/plasma-opus/issues/747)). The redo KIO
+added in KDE Frameworks 6.17 was evaluated and doesn't meet the roadmap's
+condition of repeating an undone operation only after checking that the
+affected items haven't changed. See
+[interaction](refinements/03-interaction.md#redo-evaluation) for the
+evaluation.
+
+- **Deletes a replacement:** Redoing the move of a symbolic link across file
+  systems deletes whatever is at the link's original path, without checking
+  that it's still the link. A regular file saved there after the undo is lost.
+- **Acts on a replacement:** Redo doesn't check that the items it moves,
+  renames, copies or trashes are the ones that were undone. A file that took
+  the original name after the undo is moved or trashed instead, and a changed
+  source is copied as it is now.
+- **Partial redo:** When a step fails, for example because an item now exists
+  at the destination, the steps before it stay done and the operation is
+  dropped from both histories, so Undo can't reverse them.
+- **No reliable guard:** KIO keeps the contents of its undo history private,
+  and records paste, drop, rename, batch rename and trash inside its own jobs.
+  Plasma Opus can't see exactly what a redo would do, so it can't check it
+  first.
+- **Shared history:** KIO's undo history is per process. Undo in Plasma Opus
+  doesn't affect Dolphin's history or the other way round.
+- **Checked headlessly:** Checked with local folders, a second file system and
+  the trash in a headless session. Remote locations weren't checked; the
+  decision doesn't depend on them.
+
+- **Recommendation:** To repeat an undone operation, run it again from the
+  menu, a shortcut or drag and drop, so KIO's conflict handling and the
+  transfer queue apply as usual. Before undoing a large or mixed operation you
+  may want again, note what it was, or use **Tools › Operations…** to see its
+  sources and destination. Avoid redoing in another file manager after undoing
+  in Plasma Opus; KIO's history is per application, so its Redo can't see that
+  operation. Where another KDE application offers KIO's Redo, don't use it
+  after moving symbolic links between file systems, and check the original
+  locations first.
+  - Comment:
+    [#856.7338811539](https://github.com/mikepadiernos/plasma-opus/issues/856#issuecomment-7338811539)
+- **Proposed improvements:**
+  - Ask KIO to check that a link's original path is still the link before
+    deleting it, and to stop a redo when an item it would read has changed
+    since the undo.
+  - Ask KIO to keep a partial redo in the undo history, or to expose the steps
+    of an undo command, so a client can check them first.
+  - Re-evaluate offering Redo when KIO changes; `UndoRedoTest` fails when the
+    link case no longer deletes the replacement.
 
 ## Themes
 
@@ -6212,6 +6264,7 @@ dependency and varies with the chosen output method.
 [issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
 [issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
 [issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
+[issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -6246,6 +6299,7 @@ dependency and varies with the chosen output method.
 [issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
 [issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
 [issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
+[issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
