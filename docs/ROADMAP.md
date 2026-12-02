@@ -2491,7 +2491,7 @@ subsection details.
         changes are undone. [#490]
   - [x] Explain Apply, OK and Cancel, including pending changes and restoration
         of live previews when changes are cancelled [#222]
-  - [ ] Validate inputs with actionable inline errors and focus the affected
+  - [x] Validate inputs with actionable inline errors and focus the affected
         control; explain unavailable or dependent options [#224]
   - [ ] Offer an explicit choice to restore defaults for the current page or all
         pages, with confirmation before discarding changes [#223]
@@ -2663,8 +2663,10 @@ tracked in [#856];
 [Gallery image comparison](CAVEATS.md#gallery-image-comparison), tracked in
 [#857]; [External document viewers](CAVEATS.md#external-document-viewers),
 tracked in [#858]; [Preferences saving](CAVEATS.md#preferences-saving),
-tracked in [#859]; and
-[Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in [#860].
+tracked in [#859];
+[Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in [#860];
+and [Preferences validation](CAVEATS.md#preferences-validation), tracked in
+[#861].
 
 ## Feature references
 
@@ -3350,3 +3352,4 @@ the end of this file.
 [#858]: https://github.com/mikepadiernos/plasma-opus/issues/858
 [#859]: https://github.com/mikepadiernos/plasma-opus/issues/859
 [#860]: https://github.com/mikepadiernos/plasma-opus/issues/860
+[#861]: https://github.com/mikepadiernos/plasma-opus/issues/861
