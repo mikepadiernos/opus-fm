@@ -49,8 +49,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [operations panel](03-interaction.md#operations-panel), the
 > [space before extraction](03-interaction.md#space-before-extraction) check,
 > [single compressed files](03-interaction.md#single-compressed-files), the
-> [redo evaluation](03-interaction.md#redo-evaluation) and
-> [image comparison](03-interaction.md#image-comparison).
+> [redo evaluation](03-interaction.md#redo-evaluation),
+> [image comparison](03-interaction.md#image-comparison) and
+> [external document viewers](03-interaction.md#external-document-viewers).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

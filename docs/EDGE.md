@@ -479,8 +479,26 @@ reach.
     rendering, touchpad gestures and high DPI on Plasma.
   - **Note:** See
     [gallery image comparison](CAVEATS.md#gallery-image-comparison).
+- **External document viewers** · [#764][issue-764]
+  - **Exercise:** Open a previewed PDF in a viewer after scrolling to a
+    later page, before the page is shown and with a part other than
+    Okular's. Compare two documents with Lektra, with only Okular, with
+    neither installed and with a help file. Try a remote document, a file
+    inside an archive, a viewer that fails to start and names with
+    spaces, quotes, leading dashes and shell syntax.
+  - **Verify:** The page is passed only when the part reports one, pairs
+    prefer Lektra, each path stays one argument, the button is disabled
+    for remote documents and every failure is reported in the status bar.
+  - **Coverage:** [Viewer tests](../tests/documentviewerstest.cpp) cover
+    formats, order, arguments, errors and the page, and
+    [viewer launch tests](../tests/documentviewersuitest.cpp) run
+    stand-in viewers. Check Okular's part, real viewers and startup
+    feedback on Plasma.
+  - **Note:** See
+    [external document viewers](CAVEATS.md#external-document-viewers).
 
 **Sources:** [preview](../src/core/previewcontent.cpp),
+[document viewers](../src/core/documentviewers.cpp),
 [image comparison](../src/core/imagecomparison.cpp),
 [comparison view](../src/app/imagecomparisonview.cpp),
 [editor](../src/app/editorpanel.cpp),
@@ -674,3 +692,4 @@ reach.
 [issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
 [issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747
 [issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
+[issue-764]: https://github.com/mikepadiernos/plasma-opus/issues/764

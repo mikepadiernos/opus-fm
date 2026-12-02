@@ -64,7 +64,9 @@ accessible and responsive across pane and panel workflows.
 > implemented, and the [redo evaluation](#redo-evaluation)
 > ([#747](https://github.com/mikepadiernos/plasma-opus/issues/747)) is
 > recorded, and [image comparison](#image-comparison)
-> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)) is
+> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)) and
+> [external document viewers](#external-document-viewers)
+> ([#764](https://github.com/mikepadiernos/plasma-opus/issues/764)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -96,6 +98,7 @@ accessible and responsive across pane and panel workflows.
 - [Single compressed files](#single-compressed-files)
 - [Redo evaluation](#redo-evaluation)
 - [Image comparison](#image-comparison)
+- [External document viewers](#external-document-viewers)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -952,6 +955,44 @@ stepping each side by button and key, leaving comparison, the
 [gallery image comparison](../CAVEATS.md#gallery-image-comparison) for the
 limits.
 
+## External document viewers
+
+[#764](https://github.com/mikepadiernos/plasma-opus/issues/764) hands
+documents to a separate viewer, as
+[Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
+does with its page and split options.
+
+- **At the previewed page:** While the preview panel shows a PDF, e-book,
+  comic book, DjVu or help file, **Open in Viewer** beside **Open** opens it in
+  Okular, or in Lektra when Okular isn't installed. When the preview part
+  reports the page it shows, as Okular's part does through its scriptable
+  `currentPage()` slot, the viewer opens at that page with `--page`;
+  otherwise no page is passed. The button is disabled for documents that
+  aren't on this computer.
+- **Side by side:** **Tools › Compare › Compare Documents** opens two selected
+  documents, or one selected in each pane, in Lektra with `--vsplit` and
+  `--sync-views`, so they share one window and scroll together. Without
+  Lektra, or for a format only Okular opens, both open in Okular, which shows
+  them in tabs or windows as its own settings decide. The action is disabled
+  until two such documents on this computer are selected.
+- **Launching:** Viewers are found as `okular` and `lektra` in `PATH` and
+  started with KIO's command launcher. Paths are passed as separate absolute
+  arguments, never through a shell, so spaces, quotes and other shell syntax
+  in names stay part of the path. Lektra is only ever started as a separate
+  application, because it is AGPL-licensed.
+- **Errors:** The status bar reports a document that isn't on this computer,
+  a format neither viewer opens, a missing viewer, naming the ones to
+  install, and a viewer that fails to start.
+
+`DocumentViewersTest` covers the formats each viewer opens, the viewer
+order, the arguments, each error and reading the page from a part.
+`DocumentViewersUiTest` runs stand-in viewers to check the arguments that
+**Compare Documents** and the preview's request pass, including a name with
+shell syntax, the Okular fallback, the errors in the status bar and the
+button staying hidden for other files. See
+[external document viewers](../CAVEATS.md#external-document-viewers) for the
+limits.
+
 ## Proposal
 
 Treat clarity of state as the shared theme: every pane, panel and dialog should
@@ -1037,7 +1078,9 @@ relying on colour, animation or a pointing device alone.
     and open the previewed document in an external viewer at its current page
     or two documents side by side. Use the page only where the preview
     provider reports it, and launch Lektra only as a separate application.
-    [Image comparison](#image-comparison) is implemented.
+    [Image comparison](#image-comparison) and
+    [external document viewers](#external-document-viewers) are
+    implemented.
     ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763),
     [#764](https://github.com/mikepadiernos/plasma-opus/issues/764))
 11. Add focused interaction regressions for menu actions, layouts, navigation,
@@ -1050,8 +1093,6 @@ relying on colour, animation or a pointing device alone.
 - Which pane, filter and partial-result indicators should be persistent?
 - Where should context help live, and what should happen when it is missing?
 - Which transitions are useful enough to animate?
-- Which preview providers can report the current page, and which external
-  viewers accept a page or a side-by-side layout on the command line?
 
 ---
 
