@@ -2554,7 +2554,7 @@ subsection details.
         interactive window, settings opening and first-page readiness. Record
         representative configurations, timing distributions and memory use, then
         set measurable improvement targets against the baseline. [#477]
-  - [ ] Reduce GUI-thread startup work by deferring nonessential initialization
+  - [x] Reduce GUI-thread startup work by deferring nonessential initialization
         and loading where appropriate. Preserve restored sessions, pane
         readiness, error reporting and user-selected startup behaviour. [#478]
   - [ ] Speed up opening settings and switching pages through measured
