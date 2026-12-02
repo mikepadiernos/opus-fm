@@ -48,7 +48,9 @@ accessible and responsive across pane and panel workflows.
 > [hidden items last](#hidden-items-last)
 > ([#739](https://github.com/mikepadiernos/plasma-opus/issues/739)) and
 > [move into new folder](#move-into-new-folder)
-> ([#740](https://github.com/mikepadiernos/plasma-opus/issues/740)) are
+> ([#740](https://github.com/mikepadiernos/plasma-opus/issues/740)) and
+> [Alt opens Properties](#alt-opens-properties)
+> ([#741](https://github.com/mikepadiernos/plasma-opus/issues/741)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -72,6 +74,7 @@ accessible and responsive across pane and panel workflows.
 - [Next item after removal](#next-item-after-removal)
 - [Hidden items last](#hidden-items-last)
 - [Move into new folder](#move-into-new-folder)
+- [Alt opens Properties](#alt-opens-properties)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -639,6 +642,33 @@ the folder URL. `MoveIntoNewFolderUiTest` covers the move and both undo steps,
 an existing folder, unusable names, the drop menu with KIO's entry hidden, and
 the disabled action for a folder dropped into its own subfolder. See
 [move into new folder](../CAVEATS.md#move-into-new-folder) for the limits.
+
+## Alt opens Properties
+
+[#741](https://github.com/mikepadiernos/plasma-opus/issues/741) opens an
+item's properties from the pointer, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **Gesture:** Holding <kbd>Alt</kbd> with the usual open gesture, a
+  double-click or a single click in single-click mode, opens **Properties** for
+  the item under the pointer instead of opening it. Folders aren't entered and
+  files aren't launched. The pane becomes the active pane, as for its context
+  menu.
+- **Only Alt:** With <kbd>Ctrl</kbd>, <kbd>Shift</kbd> or <kbd>Meta</kbd> also
+  held, the gesture opens the item as before.
+- **Selection and dragging unchanged:** In double-click mode an
+  <kbd>Alt</kbd>+click selects as a plain click does. Dragging and dropping
+  with <kbd>Alt</kbd> held work as before.
+- **Keyboard:** <kbd>Alt</kbd>+<kbd>Return</kbd>, the default **Properties**
+  shortcut, still shows the properties of the selection.
+- **Where it applies:** The details, icons, compact and cards views and the
+  current Yazi column. The Yazi parent column, folder previews and search
+  results open items as before.
+
+`AltPropertiesUiTest` covers <kbd>Alt</kbd>+double-click on a folder without
+entering it, a plain double-click, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>, selection
+with <kbd>Alt</kbd>+click and single-click mode. See
+[Alt opens Properties](../CAVEATS.md#alt-opens-properties) for the limits.
 
 ## Proposal
 

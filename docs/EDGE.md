@@ -482,6 +482,12 @@ reach.
     [workflow accessibility tests](../tests/workflowaccessibilitytest.cpp)
     cover them. See [icon-only controls](CAVEATS.md#icon-only-controls) for
     the limits.
+  - **Note:** Holding <kbd>Alt</kbd> with the open gesture shows
+    **Properties** only when no other modifier is held, and an
+    <kbd>Alt</kbd>+click in double-click mode still only selects.
+    [Alt Properties tests](../tests/altpropertiesuitest.cpp) cover both click
+    modes; window managers that take <kbd>Alt</kbd>+click aren't assessed. See
+    [Alt opens Properties](CAVEATS.md#alt-opens-properties).
 - **Terminal availability and lifecycle** · [#524][issue-524]
   - **Exercise:** Test a missing Konsole component, unavailable local folders
     and remote locations; hide, reopen and move the terminal while sessions
@@ -515,10 +521,12 @@ reach.
 **Tests:** [terminal tests](../tests/terminalpaneltest.cpp),
 [band tests](../tests/minimapbandstest.cpp),
 [panel extent tests](../tests/panelextenttest.cpp),
-[main window tests](../tests/mainwindowtest.cpp) and
+[main window tests](../tests/mainwindowtest.cpp),
+[Alt Properties tests](../tests/altpropertiesuitest.cpp) and
 [date tests](../tests/localizeddatestest.cpp).
 **Caveats:** [embedded terminal](CAVEATS.md#embedded-terminal),
-[themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates) and
+[themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates),
+[Alt opens Properties](CAVEATS.md#alt-opens-properties) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
