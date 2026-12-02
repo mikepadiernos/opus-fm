@@ -176,6 +176,7 @@ ecm_add_tests(
     rclonetest.cpp
     remotemountstest.cpp
     remoteprofilestest.cpp
+    removalselectiontest.cpp
     rsyncsynctest.cpp
     runnermatchestest.cpp
     servicemenustest.cpp
@@ -299,6 +300,17 @@ ecm_add_test(hiddenfoldersuitest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+
+ecm_add_test(removalselectionuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::DBus Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session)
+if(DBUS_RUN_SESSION_EXECUTABLE)
+    add_test(NAME opusfm-removalselectionui-dbus COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} $<TARGET_FILE:removalselectionuitest>)
+    set_tests_properties(opusfm-removalselectionui-dbus PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+endif()
 
 ecm_add_test(fileencryptiontest.cpp
     LINK_LIBRARIES opusfm_core Qt6::Test
