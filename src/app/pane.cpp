@@ -247,6 +247,14 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(ascending, &QAction::triggered, this, [this](bool checked) {
         m_view->setSorting(m_view->sortColumn(), checked ? Qt::AscendingOrder : Qt::DescendingOrder);
     });
+    QAction *hiddenLast = sortMenu->addAction(i18nc("@action:inmenu", "Hidden Items Last"));
+    hiddenLast->setObjectName(QStringLiteral("paneSortHiddenLast"));
+    hiddenLast->setToolTip(i18nc("@info:tooltip", "List shown hidden files and folders after the visible ones"));
+    hiddenLast->setCheckable(true);
+    hiddenLast->setChecked(m_view->sortHiddenLast());
+    connect(hiddenLast, &QAction::triggered, this, [this](bool checked) {
+        m_view->setSortHiddenLast(checked);
+    });
     auto *sortButton = new QToolButton(m_toolBar);
     sortButton->setObjectName(QStringLiteral("paneSortingButton"));
     sortButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-sort-ascending")));
@@ -627,11 +635,12 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         }
         Q_EMIT workspaceLayoutChanged();
     });
-    connect(m_view, &FolderView::sortingChanged, this, [ascending, sortGroup, this] {
+    connect(m_view, &FolderView::sortingChanged, this, [ascending, hiddenLast, sortGroup, this] {
         for (QAction *action : sortGroup->actions()) {
             action->setChecked(action->data().toInt() == m_view->sortColumn());
         }
         ascending->setChecked(m_view->sortOrder() == Qt::AscendingOrder);
+        hiddenLast->setChecked(m_view->sortHiddenLast());
     });
     connect(m_view, &FolderView::goUpRequested, this, &Pane::goUp);
     connect(m_view, &FolderView::listingFailed, this, &Pane::statusMessage);

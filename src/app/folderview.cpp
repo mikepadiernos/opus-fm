@@ -318,6 +318,20 @@ public:
         return m_ratingColumn;
     }
 
+    bool hiddenLast() const
+    {
+        return m_hiddenLast;
+    }
+
+    void setHiddenLast(bool hiddenLast)
+    {
+        if (hiddenLast == m_hiddenLast) {
+            return;
+        }
+        m_hiddenLast = hiddenLast;
+        invalidate();
+    }
+
     void setRatingColumn(bool enabled)
     {
         if (enabled == m_ratingColumn) {
@@ -640,6 +654,16 @@ protected:
                 return sortOrder() == Qt::DescendingOrder ? byGroup > 0 : byGroup < 0;
             }
         }
+        if (m_hiddenLast) {
+            // After the group key, since a categorized view needs each group's
+            // rows together, and before the size key, so folders first applies
+            // within each part (#739).
+            const bool leftHidden = isHiddenItem(itemAt(left));
+            const bool rightHidden = isHiddenItem(itemAt(right));
+            if (leftHidden != rightHidden) {
+                return sortOrder() == Qt::DescendingOrder ? leftHidden : rightHidden;
+            }
+        }
         if (m_ratingColumn && sortColumn() == KDirModel::Group) {
             const int leftRating = metadataForItem(itemAt(left)).value(QStringLiteral("ratings")).toObject().value(itemAt(left).name()).toInt();
             const int rightRating = metadataForItem(itemAt(right)).value(QStringLiteral("ratings")).toObject().value(itemAt(right).name()).toInt();
@@ -678,6 +702,12 @@ protected:
     }
 
 private:
+    /// A dot file or folder, or a folder hidden by its own metadata flag.
+    static bool isHiddenItem(const KFileItem &item)
+    {
+        return item.isHidden() || HiddenFolders::instance()->hidesItem(item, false);
+    }
+
     bool isRelativePath(int column) const
     {
         return m_flatBase.isValid() && column == KDirModel::Type;
@@ -749,6 +779,7 @@ private:
     QString m_groupBy = QStringLiteral("none");
     bool m_ratingColumn = false;
     bool m_pinnedItemsFirst = Settings::pinnedItemsFirst();
+    bool m_hiddenLast = false;
 };
 
 namespace
@@ -1629,6 +1660,33 @@ void FolderView::setSortFoldersFirst(bool foldersFirst)
 bool FolderView::sortFoldersFirst() const
 {
     return m_proxy->sortFoldersFirst();
+}
+
+void FolderView::setSortHiddenLast(bool hiddenLast)
+{
+    if (hiddenLast == m_proxy->hiddenLast()) {
+        return;
+    }
+    m_proxy->setHiddenLast(hiddenLast);
+    // Kept for this listing even where no format is saved, such as a remote
+    // folder or a flat view, so applying Preferences doesn't undo it.
+    m_formatHiddenLast = hiddenLast;
+    saveFolderFormat();
+    Q_EMIT sortingChanged();
+}
+
+bool FolderView::sortHiddenLast() const
+{
+    return m_proxy->hiddenLast();
+}
+
+void FolderView::reloadSortHiddenLast()
+{
+    const bool hiddenLast = m_formatHiddenLast.value_or(Settings::hiddenLast());
+    if (hiddenLast != m_proxy->hiddenLast()) {
+        m_proxy->setHiddenLast(hiddenLast);
+        Q_EMIT sortingChanged();
+    }
 }
 
 void FolderView::setShowToolTips(bool show)
@@ -2624,6 +2682,11 @@ void FolderView::loadFolderFormat()
         setShowHiddenFiles(Settings::showHiddenFiles());
     }
     m_proxy->setSortFoldersFirst(Settings::foldersFirst());
+    m_formatHiddenLast.reset();
+    if ((m_formatLocked || foundRule) && format.hasHiddenLast) {
+        m_formatHiddenLast = format.hiddenLast;
+    }
+    reloadSortHiddenLast();
     setIconSizes(Settings::detailsIconSize(), Settings::iconsIconSize());
     const auto itemSpace = [&defaults](const QString &densityKey, const QString &customKey) {
         const QString density = defaults.readEntry(densityKey, QStringLiteral("Normal"));
@@ -2663,6 +2726,7 @@ void FolderView::saveFolderFormat()
         return;
     }
     m_formatRuleSource = m_folder.toLocalFile();
+    m_formatHiddenLast = format.hiddenLast;
     reloadMetadata();
 }
 
@@ -2701,6 +2765,8 @@ FolderMetadata::Format FolderView::currentFormat() const
     }
     format.sortKey = sortKeyForColumn(m_details->header()->sortIndicatorSection(), m_proxy->ratingColumn());
     format.sortAscending = m_details->header()->sortIndicatorOrder() == Qt::AscendingOrder;
+    format.hiddenLast = m_proxy->hiddenLast();
+    format.hasHiddenLast = true;
     format.group = m_proxy->groupBy();
     return format;
 }

@@ -112,6 +112,15 @@ public:
     Qt::SortOrder sortOrder() const;
     void setSortFoldersFirst(bool foldersFirst);
     bool sortFoldersFirst() const;
+    /**
+     * Lists shown hidden items, dot files and folders flagged hidden, after
+     * visible ones, with folders first within each part, and remembers it in
+     * the folder format like the sort key (#739).
+     */
+    void setSortHiddenLast(bool hiddenLast);
+    bool sortHiddenLast() const;
+    /// Applies the HiddenLast setting unless the folder format sets it.
+    void reloadSortHiddenLast();
     void setShowToolTips(bool show);
     bool showToolTips() const;
 
@@ -340,6 +349,8 @@ private:
     bool m_gateBlocked = false;
     /// The folder whose check, started by relistIfFolderStillExists(), is running.
     QUrl m_checkingDeletedFolder;
+    /// Whether hidden items sort last by the folder format or a choice for this listing; unset follows the setting.
+    std::optional<bool> m_formatHiddenLast;
     /// Items a job passed to followRemoval() is removing, and what to select instead.
     struct PendingRemoval {
         QSet<QUrl> urls;

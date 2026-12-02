@@ -9855,6 +9855,7 @@ void MainWindow::applySettings()
             view->setColumnVisible(KDirModel::Type, Settings::showTypeColumn());
         }
         view->setSortFoldersFirst(Settings::foldersFirst());
+        view->reloadSortHiddenLast();
         view->setShowToolTips(Settings::showToolTips());
         view->setDragFromAnywhere(Settings::dragFromAnywhere());
         view->setItemSpacing(Density::itemSpace(itemDensity<Settings::EnumDetailsDensity>(Settings::detailsDensity()), Settings::detailsCustomSpace()),
