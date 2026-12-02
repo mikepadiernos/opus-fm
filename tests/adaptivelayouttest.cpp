@@ -129,12 +129,8 @@ private Q_SLOTS:
         dialog.show();
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
         const QSize minimum = minimumOf(dialog);
-        QVERIFY2(minimum.width() <= screen.width(), qPrintable(u"minimum width %1"_s.arg(minimum.width())));
-        // Newer KConfigDialog versions keep a minimum height of about 24 lines
-        // to work around a Qt bug, so the height is checked at the default size.
-        if (fontScale == 1.0) {
-            QVERIFY2(minimum.height() <= screen.height(), qPrintable(u"minimum height %1"_s.arg(minimum.height())));
-        }
+        QVERIFY2(minimum.width() <= screen.width() && minimum.height() <= screen.height(),
+                 qPrintable(u"minimum %1 × %2"_s.arg(minimum.width()).arg(minimum.height())));
         // It still opens larger than its minimum when the screen allows.
         if (dialog.screen()->availableGeometry().width() >= opened.width()) {
             QVERIFY(opened.width() > minimum.width());

@@ -893,6 +893,17 @@ ecm_add_test(adaptivelayouttest.cpp
     GUI
 )
 
+ecm_add_test(settingslayouttest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+# The same checks at fractional and integer high-DPI scale factors.
+foreach(scale IN ITEMS 1.5 2)
+    add_test(NAME opusfm-settingslayout-scale${scale} COMMAND settingslayouttest)
+    set_tests_properties(opusfm-settingslayout-scale${scale} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=${scale}")
+endforeach()
+
 ecm_add_test(fiveregionlayouttest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
