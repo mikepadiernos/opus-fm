@@ -121,6 +121,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
 |                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
 |                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             |
+|                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6900,6 +6901,55 @@ classification.
     folders**.
   - Check with real sshfs, rclone, gocryptfs and NTFS-3G mounts on Plasma.
 
+## Thumbnail cache
+
+**Interface › Previews** shows the size of the shared thumbnail cache,
+`$XDG_CACHE_HOME/thumbnails`, and **Clear Cache…** removes its files after
+confirmation. Measuring and clearing run off the GUI thread, and a note says
+that Dolphin and other applications share the cache and that thumbnails are
+made again as folders are viewed
+([#877](https://github.com/mikepadiernos/plasma-opus/issues/877),
+[#749](https://github.com/mikepadiernos/plasma-opus/issues/749)). See
+[settings](refinements/04-settings.md#thumbnail-cache) for how it works.
+
+- **Whole folder:** The size counts every file in the folder, including
+  failed-thumbnail markers under `fail/` and anything else stored there.
+  Symbolic links count as files of no size and are removed, not followed.
+- **When it is measured:** The cache is measured each time the tab is shown.
+  Thumbnails made while it is shown are counted the next time.
+- **At once:** Clearing happens when it is confirmed; **Cancel** doesn't undo
+  it and there is no undo. A thumbnail another application is writing at
+  that moment may be removed or left behind.
+- **Shown previews:** Open folders, here and in other applications, keep
+  showing the previews they have loaded; they are made again when the folder
+  is reloaded or viewed later.
+- **Other caches:** Thumbnails kept elsewhere aren't included, such as
+  `.sh_thumbnails` folders on removable media or the caches of Flatpak
+  applications under `~/.var/app`.
+- **Closing:** A measurement or clearing still running when Preferences
+  closes finishes in the background, and quitting Plasma Opus waits for it.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  run as root, so the count of files that couldn't be removed wasn't
+  exercised. A large cache on Plasma, and Dolphin running at the same time,
+  weren't checked.
+
+- **Recommendation:** Clear the thumbnail cache when it has grown large or
+  holds outdated or broken thumbnails, not routinely; viewing folders
+  afterwards makes the thumbnails again, which takes a while for large
+  folders of images or videos. Close Dolphin and other file managers first,
+  or reload their folders afterwards, so they don't keep showing old
+  previews. To free the caches of Flatpak applications or removable media,
+  remove their thumbnail folders separately.
+  - Comment:
+    [#877.7353909531](https://github.com/mikepadiernos/plasma-opus/issues/877#issuecomment-7353909531)
+- **Proposed improvements:**
+  - Show the size of each thumbnail size folder and of failed-thumbnail
+    markers, and offer to clear only failed thumbnails.
+  - Watch the cache while the tab is shown, so its size stays current.
+  - Reload the open folders' previews after clearing.
+  - Check the count of files that can't be removed as a user other than
+    root, and with a large cache and Dolphin running on Plasma.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7186,6 +7236,8 @@ dependency and varies with the chosen output method.
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
 [issue-876]: https://github.com/mikepadiernos/plasma-opus/issues/876
+[issue-877]: https://github.com/mikepadiernos/plasma-opus/issues/877
+[issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395

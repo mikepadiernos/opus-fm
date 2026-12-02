@@ -2685,9 +2685,10 @@ tracked in [#873];
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages), tracked
 in [#874];
 [Preferences responsive status](CAVEATS.md#preferences-responsive-status),
-tracked in [#875]; and
+tracked in [#875];
 [Remote folder classification](CAVEATS.md#remote-folder-classification),
-tracked in [#876].
+tracked in [#876]; and [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
+in [#877].
 
 ## Feature references
 
@@ -3387,3 +3388,4 @@ the end of this file.
 [#874]: https://github.com/mikepadiernos/plasma-opus/issues/874
 [#875]: https://github.com/mikepadiernos/plasma-opus/issues/875
 [#876]: https://github.com/mikepadiernos/plasma-opus/issues/876
+[#877]: https://github.com/mikepadiernos/plasma-opus/issues/877
