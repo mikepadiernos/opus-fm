@@ -147,6 +147,7 @@ ecm_add_tests(
     densitytest.cpp
     draftstoretest.cpp
     documentformatstest.cpp
+    documentviewerstest.cpp
     duplicatefindertest.cpp
     editorproviderstest.cpp
     edittoolstest.cpp
@@ -380,6 +381,12 @@ ecm_add_test(galleryeditingtest.cpp
 )
 
 ecm_add_test(gallerycomparisonuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(documentviewersuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI
