@@ -187,6 +187,16 @@ reach.
   - **Verify:** The final queue state, partial output and subsequent jobs.
   - **Coverage:** Not assessed.
   - **Note:** Do not assume cancellation rolls back KIO work.
+  - **Note:** **Tools › Operations…** lists each queued transfer, paste,
+    drop, trash and delete of the session with its final state. Cancelling
+    there asks first and says that finished items stay. **Retry Failed** runs
+    again only the items that weren't fully transferred and still exist: a
+    folder is retried whole, skipping the files already transferred.
+    [Operation history tests](../tests/operationhistorytest.cpp) cover a
+    skipped file, a skip inside a folder, a failed copy, a rename-move, a
+    canceled waiting transfer, a failed delete and the retry's conflict
+    handling; a disconnected remote destination isn't assessed. See
+    [operations panel](CAVEATS.md#operations-panel).
 - **Concurrent destination changes** · [#500][issue-500]
   - **Exercise:** Create or replace a destination after a transfer is queued
     but before it starts.
@@ -201,15 +211,19 @@ reach.
   - **Coverage:** Not assessed.
 
 **Sources:** [file operations](../src/app/fileoperations.cpp),
-[transfer queue](../src/core/transferqueue.cpp) and
+[transfer queue](../src/core/transferqueue.cpp),
+[operation history](../src/core/operationhistory.cpp) and
 [symbolic links](../src/core/symlinks.cpp).
 **Tests:** [queue tests](../tests/transferqueuetest.cpp),
+[operation history tests](../tests/operationhistorytest.cpp),
+[operations dialog tests](../tests/operationsdialogtest.cpp),
 [symbolic-link tests](../tests/symlinkstest.cpp),
 [dialog tests](../tests/symlinkdialogtest.cpp),
 [move into new folder tests](../tests/moveintonewfolderuitest.cpp) and
 [removal selection tests](../tests/removalselectionuitest.cpp).
 **Caveats:** [transfer caveats](CAVEATS.md#transfer-queue),
 [batch outcomes](CAVEATS.md#batch-outcomes),
+[operations panel](CAVEATS.md#operations-panel),
 [next item after removal](CAVEATS.md#next-item-after-removal) and
 [move into new folder](CAVEATS.md#move-into-new-folder).
 

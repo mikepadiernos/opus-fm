@@ -170,7 +170,8 @@ Main menus
 │   │   Compare, Checksums, Split File, Combine Files
 │   ├── Terminal, Atuin history and Custom Commands
 │   ├── Editors and office applications
-│   └── Mount Manager, Cloud Sync, Cloud Activity, Transfer Queue
+│   └── Mount Manager, Cloud Sync, Cloud Activity, Transfer Queue,
+│       Operations
 ├── Settings
 └── Help
 ```
@@ -383,6 +384,7 @@ Main menus
 │   ├── Split or Combine Files
 │   ├── Export Listing
 │   ├── Transfer Queue
+│   ├── Operations
 │   ├── Open Terminal
 │   ├── Open Terminal With
 │   ├── Search Command History with Atuin

@@ -54,7 +54,9 @@ accessible and responsive across pane and panel workflows.
 > [tabs in new windows](#tabs-in-new-windows)
 > ([#742](https://github.com/mikepadiernos/plasma-opus/issues/742)) and
 > [incomplete folder sizes](#incomplete-folder-sizes)
-> ([#743](https://github.com/mikepadiernos/plasma-opus/issues/743)) are
+> ([#743](https://github.com/mikepadiernos/plasma-opus/issues/743)) and the
+> [operations panel](#operations-panel)
+> ([#744](https://github.com/mikepadiernos/plasma-opus/issues/744)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -81,6 +83,7 @@ accessible and responsive across pane and panel workflows.
 - [Alt opens Properties](#alt-opens-properties)
 - [Tabs in new windows](#tabs-in-new-windows)
 - [Incomplete folder sizes](#incomplete-folder-sizes)
+- [Operations panel](#operations-panel)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -741,6 +744,42 @@ when not run as root, and a measured item that can't be listed. `FilterTest`,
 **Calculate Occupied Space**. See
 [incomplete folder sizes](../CAVEATS.md#incomplete-folder-sizes) for the
 limits.
+
+## Operations panel
+
+[#744](https://github.com/mikepadiernos/plasma-opus/issues/744) adds
+**Tools › Operations…**, a list of the session's file operations, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **What it lists:** Copies and moves from the transfer queue, paste, drag and
+  drop, archive extraction, **Move to Trash** and **Delete Permanently**, newest
+  last, with their status, progress, start time and result. Plasma's job
+  notifications still show progress as before.
+- **Cancel Operation:** Stops a waiting, running or paused operation after
+  asking. The prompt says that finished items stay as they are, and that
+  moved, trashed or deleted items aren't restored.
+- **Details… and Copy Report:** Show or copy a plain-text report: the status,
+  times, destination, files transferred, any error, the sources and the items
+  not fully transferred. For a trash or delete that didn't finish, every item
+  is listed as one that may remain.
+- **Retry Failed:** Runs the operation again, once, for the items that weren't
+  fully transferred, trashed or deleted and still exist. KIO doesn't say which
+  item inside a folder was skipped, so a folder that may be incomplete is
+  retried whole: the retry writes into the folder the first run created,
+  skips the files it already transferred and asks about any other conflict,
+  whatever the **Existing destination** setting. If the destination folder no
+  longer exists, nothing is retried and the panel says so.
+- **Clear Finished:** Removes finished entries. The list is kept for the
+  current session only, and beyond 100 finished entries the oldest are
+  dropped.
+
+`OperationHistoryTest` covers skipped files, a skip inside a folder, a failed
+copy, a move by renaming, a canceled waiting transfer, a failed delete, a
+completed trash, cancelling, the limit, and a retry that skips transferred
+files and asks about others. `OperationsDialogTest` covers the list, retrying,
+the report, details, cancelling, clearing and a missing destination, and
+`MainWindowTest` covers opening the panel once. See
+[operations panel](../CAVEATS.md#operations-panel) for the limits.
 
 ## Proposal
 

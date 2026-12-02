@@ -73,7 +73,9 @@ preview. Both behaviours can be changed in Preferences.
 ### Manage files
 
 - **File operations:** KDE file actions, queued transfers, undo, batch rename,
-  duplicate finding and listing export. **File › Create Symbolic Link…** names
+  duplicate finding and listing export. **Tools › Operations…** lists the
+  session's copies, moves, trash and deletes with reports and Retry Failed.
+  **File › Create Symbolic Link…** names
   the link and places it beside its target, in the other pane's folder or in
   another folder, with an absolute or relative target path. Links can also be
   created on remote hosts whose KIO worker supports them, such as SFTP, when
