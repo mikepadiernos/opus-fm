@@ -15,8 +15,8 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 26 of 27 tracked bugs are merged into `main`. One test-reliability report
-> is open: #797 in Development.
+> 26 of 28 tracked bugs are merged into `main`. Two reports are open: #863
+> in Backlog and the test-reliability report #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-12-01.
 
@@ -34,6 +34,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![No][no]   | ![Backlog][backlog]         |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
@@ -95,6 +96,24 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Lower pane shows folders but no files
+
+- **Issue:** [#863][issue-863] ![Backlog][backlog]
+- **Severity:** Medium (folder panes, split view)
+- **Summary:** With two panes open on the same folder, the lower pane lists
+  only subfolders and hides every file. The upper pane at the same path lists
+  the files.
+- **Evidence:** Screenshot from the file manager. Both panes show `docs/` in
+  `plasma-opus-file-manager`. The status bar reads "Pane navigation unlinked:
+  The folder is outside the linked starting folder."
+- **Steps to reproduce:** Not confirmed. Open a folder with subfolders and
+  files in a pane, split to a second pane and open the same folder there.
+- **Expected behaviour:** Both panes list every entry in the folder, unless a
+  filter or view option is set on that pane.
+- **Actual behaviour:** The lower pane shows only folders. The cause is not yet
+  traced; a folders-only filter or view mode is the first thing to check.
+- **Resolution:** Not fixed.
 
 ### Combined panel tree test timeout
 
@@ -786,6 +805,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
 [issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
+[issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
