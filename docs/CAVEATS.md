@@ -107,6 +107,7 @@ first; related issues follow. The two long sections,
 |                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
 |                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
 |                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
+|                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6253,6 +6254,58 @@ it works.
   - Ask when any window closes while Preferences has pending changes, and when
     the session ends.
 
+## Preferences validation
+
+Preferences checks typed date and time formats, file names and folders as
+they're edited, and explains why dependent options are unavailable
+([#861](https://github.com/mikepadiernos/plasma-opus/issues/861),
+[#224](https://github.com/mikepadiernos/plasma-opus/issues/224)). See
+[settings](refinements/04-settings.md#inline-validation) for the fields and
+rules.
+
+- **Some fields only:** Date and time formats, custom digits, the symbolic
+  link suffix, the checksum filename and the home, start, batch destination
+  and library backup folders are checked. Other typed fields, and the pages
+  under **KDE Plasma** (other than **System Tray**), **Applications**,
+  **Remote and Cloud**, **Security** and **Keyboard**, keep their own status
+  messages and have no inline checks.
+- **Not every dependent option says why:** Options that another setting
+  disables explain themselves on the main pages and on **KDE Plasma › System
+  Tray**. Options on the other integration and **Keyboard** pages, and
+  buttons that need a selection, are disabled without saying why.
+- **Formats are only partly checked:** A date or time format must include a
+  date or time part. Other mistakes, such as a mistyped symbol, aren't
+  reported and show up only in the listing.
+- **Remote folders aren't checked:** Addresses such as `sftp://` are accepted
+  as typed and checked only when opened.
+- **Saved values are checked too:** A saved value that's invalid, for example
+  after editing the configuration file by hand, shows its error when
+  Preferences opens and blocks **OK** and **Apply** until it's corrected;
+  **Cancel** still closes.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The message colours in the active colour scheme and screen reader output
+  weren't checked on Plasma.
+
+- **Recommendation:** When **OK** and **Apply** are disabled, choose **Show**
+  in the note beside the buttons to go to the field in error, and follow its
+  message. A warning, such as a folder that doesn't exist yet, can be applied
+  as it is. For a remote folder, check that it opens before relying on it as
+  the home or start folder. Check a custom date or time format in the listing
+  after applying it. When an option is disabled, hover over it to see which
+  setting enables it; on the integration and **Keyboard** pages, read the
+  page's own status message. If Preferences opens with an error you didn't
+  make, correct the field and press **Apply**; **Defaults** would reset every
+  page, not only that field.
+  - Comment:
+    [#861.7343863235](https://github.com/mikepadiernos/plasma-opus/issues/861#issuecomment-7343863235)
+- **Proposed improvements:**
+  - Check the remaining typed fields, including those on the integration and
+    **Keyboard** pages, with the same shared checks.
+  - Explain every option that another setting disables, and buttons that need
+    a selection.
+  - Show a sample of a custom date or time format beside the field.
+  - Check remote folders on request, without blocking **Apply**.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6395,6 +6448,7 @@ dependency and varies with the chosen output method.
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
+[issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -6514,6 +6568,7 @@ dependency and varies with the chosen output method.
 [issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
 [issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
 [issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
+[issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
