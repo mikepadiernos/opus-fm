@@ -3620,7 +3620,20 @@ void MainWindow::setupActions()
     KStandardAction::quit(this, &MainWindow::close, actions);
 
     // Edit
-    m_undoAction = KStandardAction::undo(KIO::FileUndoManager::self(), &KIO::FileUndoManager::undo, actions);
+    // KIO's undo history is shared by every window; parent its prompts and
+    // errors to the window that asked, and skip a stale trigger, which KIO
+    // would assert on. KIO's redo isn't offered: see the redo evaluation in
+    // docs/refinements/03-interaction.md.
+    m_undoAction = KStandardAction::undo(
+        this,
+        [this] {
+            KIO::FileUndoManager *undo = KIO::FileUndoManager::self();
+            if (undo->isUndoAvailable()) {
+                undo->uiInterface()->setParentWidget(this);
+                undo->undo();
+            }
+        },
+        actions);
     m_undoAction->setEnabled(KIO::FileUndoManager::self()->isUndoAvailable());
     // The platform alternates (Shift+Delete for cut, Backspace for back…)
     // collide with the file-manager bindings below, so pin single keys.
