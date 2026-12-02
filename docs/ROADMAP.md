@@ -2687,8 +2687,10 @@ in [#874];
 [Preferences responsive status](CAVEATS.md#preferences-responsive-status),
 tracked in [#875];
 [Remote folder classification](CAVEATS.md#remote-folder-classification),
-tracked in [#876]; and [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
-in [#877].
+tracked in [#876]; [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
+in [#877]; and
+[Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage),
+tracked in [#878].
 
 ## Feature references
 
@@ -3389,3 +3391,4 @@ the end of this file.
 [#875]: https://github.com/mikepadiernos/plasma-opus/issues/875
 [#876]: https://github.com/mikepadiernos/plasma-opus/issues/876
 [#877]: https://github.com/mikepadiernos/plasma-opus/issues/877
+[#878]: https://github.com/mikepadiernos/plasma-opus/issues/878

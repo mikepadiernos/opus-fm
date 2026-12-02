@@ -122,6 +122,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
 |                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             |
 |                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             |
+|                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6950,6 +6951,46 @@ made again as folders are viewed
   - Check the count of files that can't be removed as a user other than
     root, and with a large cache and Dolphin running on Plasma.
 
+## Unavailable-reason coverage
+
+A control that another option turns off says what turns it back on, such as
+"Available when Allow uploads is on", in its tooltip and accessible
+description. A dialog-wide test fails for a settings field that becomes
+unavailable without a reason
+([#878](https://github.com/mikepadiernos/plasma-opus/issues/878),
+[#400](https://github.com/mikepadiernos/plasma-opus/issues/400)). See
+[settings](refinements/04-settings.md#page-conventions) and
+[Settings pages](development/settings-pages.md#unavailable-controls) for the
+convention.
+
+- **Check boxes only:** The test toggles each option's check box. A field
+  that a combo box or spin box turns off, such as one available when
+  **Density** is Custom, is checked only when it is unavailable when the
+  dialog opens.
+- **Two options:** A field that needs two options is checked only for the
+  option whose change turns it off from the defaults.
+- **Settings fields only:** Buttons, such as **Refresh List**, and the
+  drop-down window's shortcut field aren't checked. The shortcut field gives
+  no reason; its status says when the shortcut can't be changed from
+  Preferences.
+- **Whole groups:** A field turned off with its whole group or page isn't
+  checked.
+- **Untranslated:** The test recognises a reason by the word "available",
+  so it runs without translations.
+
+- **Recommendation:** When a page adds a control that another option turns
+  off, call `explainUnavailable()` for it whatever kind of control turns it
+  off. For a combo box or spin box dependency, add a focused test that
+  selects the value turning the field off and checks its tooltip, as the
+  **Digit shapes** test does. No workaround is needed: a field without a
+  reason still works and keeps its own tooltip.
+  - Comment:
+    [#878.7354310803](https://github.com/mikepadiernos/plasma-opus/issues/878#issuecomment-7354310803)
+- **Proposed improvements:**
+  - Step through each combo box's items and set each spin box to its minimum
+    in the dialog-wide test.
+  - Check push buttons that an option turns off.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7237,9 +7278,11 @@ dependency and varies with the chosen output method.
 [issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
 [issue-876]: https://github.com/mikepadiernos/plasma-opus/issues/876
 [issue-877]: https://github.com/mikepadiernos/plasma-opus/issues/877
+[issue-878]: https://github.com/mikepadiernos/plasma-opus/issues/878
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
+[issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
