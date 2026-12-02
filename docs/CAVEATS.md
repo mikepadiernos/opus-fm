@@ -76,6 +76,7 @@ first; related issues follow. The two long sections,
 |                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
 |                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
 |                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
+|                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2162,6 +2163,60 @@ changed.
   - Remember the choice for remote folders and flat views, for example per
     location in the session state.
   - Check the order in a Plasma session.
+
+## Move into new folder
+
+**Move into New Folder…** in the drop menu creates a folder in the drop
+target and moves the dropped items into it, with these limits
+([#849](https://github.com/mikepadiernos/plasma-opus/issues/849),
+[#740](https://github.com/mikepadiernos/plasma-opus/issues/740)). See
+[interaction](refinements/03-interaction.md#move-into-new-folder) for what
+changed.
+
+- **Drop menu only:** The action is only in KIO's drop menu, so it isn't
+  offered when a drop copies or moves without asking. That is the case when
+  **Dropping files without a modifier key** in **Preferences › Interface ›
+  Confirmations** is **Copy** or **Move**, when <kbd>Ctrl</kbd>,
+  <kbd>Shift</kbd> or <kbd>Alt</kbd> is held, and for drops on the same device
+  when Plasma is set to move dropped files without asking; then
+  <kbd>Shift</kbd> shows the menu. There is no menu or keyboard action for
+  selected items.
+- **Not in the same folder:** Dropping items onto the folder they are already
+  in does nothing, so items can't be grouped where they are by dropping them
+  onto the empty area of their own pane.
+- **KIO's own entry:** KIO 6.11 and later add their own local-only **Move Into
+  New Folder** entry. Plasma Opus hides it by its translated label, leaving
+  other drop plugins in place; if KIO changes the label, both entries show.
+- **Remote names:** For a remote drop target, an existing name is found only
+  when the folder can't be created, so KIO reports the error instead of asking
+  again for another name. Nothing is moved.
+- **Two steps:** The folder is created at once, while the move waits in the
+  transfer queue behind other transfers. **Undo** first moves the items back
+  and then removes the folder.
+- **Checked headlessly:** The drop menu, the name prompt, the move and undo
+  were checked in a headless session with local folders, not in a Plasma
+  session or with a remote drop target.
+
+- **Recommendation:** Keep **Dropping files without a modifier key** at **Ask
+  what to do** (the default) to have **Move into New Folder…** on every drop.
+  If Plasma moves dropped files on the same device without asking, hold
+  <kbd>Shift</kbd> while dropping to show the menu. To group items inside the
+  folder they are in, show that folder in the other pane and drop them there,
+  or drop them onto a subfolder to group them inside it. For a remote drop
+  target, choose a name that isn't in use; after KIO reports that it exists,
+  drop the items again and choose another. To reverse the whole operation,
+  choose **Undo** twice: once to move the items back and once to remove the
+  folder.
+  - Comment:
+    [#849.7335408276](https://github.com/mikepadiernos/plasma-opus/issues/849#issuecomment-7335408276)
+- **Proposed improvements:**
+  - Offer **Move into New Folder…** for selected items from the context menu
+    and the keyboard, without dragging.
+  - Allow it for drops onto the folder the items are already in.
+  - Check a remote name before creating the folder, so the name can be asked
+    for again.
+  - Hide KIO's entry by its plugin ID if KIO adds a way to do so.
+  - Check the drop menu in a Plasma session and with a remote drop target.
 
 ## Themes
 
@@ -5845,6 +5900,7 @@ dependency and varies with the chosen output method.
 [issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
 [issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
 [issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
+[issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -5872,6 +5928,7 @@ dependency and varies with the chosen output method.
 [issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
 [issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
 [issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
+[issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
