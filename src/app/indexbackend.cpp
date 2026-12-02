@@ -67,6 +67,11 @@ IndexStatus::Config SystemIndexBackend::config() const
 
 IndexStatus::Service SystemIndexBackend::service() const
 {
+    return readService();
+}
+
+IndexStatus::Service SystemIndexBackend::readService()
+{
     IndexStatus::Service result;
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.isConnected() || !bus.interface() || !bus.interface()->isServiceRegistered(BalooService)) {

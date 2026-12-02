@@ -52,6 +52,7 @@
 #include "settingseffect.h"
 #include "settingsscopenotes.h"
 #include "settingswidgets.h"
+#include "statusreader.h"
 #include "symbolicicon.h"
 #include "terminalproviders.h"
 #include "traypolicy.h"
@@ -115,6 +116,7 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <tuple>
 
 namespace
@@ -160,6 +162,9 @@ protected:
         }
     }
 };
+
+/// How long a typed path must stay unchanged before it is checked, in milliseconds.
+constexpr int PathCheckDelay = 250;
 
 QLabel *statusLabel(const QString &name)
 {
@@ -1547,18 +1552,25 @@ QGroupBox *SettingsDialog::createBalooSearchGroup()
     layout->addLayout(buttonRow({configure, defaults}));
     layout->addWidget(message);
 
-    group->refresh = [status] {
+    group->refresh = [status, reader = new StatusReader(group)] {
         const IndexStatus::Config config = IndexStatus::Config::read();
         if (!config.available) {
+            reader->cancel();
             status->setText(i18nc("@info", "Indexed search is unavailable because Plasma Opus was built without Baloo, so these options have no effect."));
             return;
         }
         if (!config.enabled) {
+            reader->cancel();
             status->setText(i18nc("@info", "File indexing is turned off in KDE File Search settings, so indexed searches find nothing."));
             return;
         }
-        const SystemIndexBackend backend;
-        status->setText(i18nc("@info %1 is the indexer's state", "File indexing is on. Indexer: %1.", IndexStatus::serviceText(config, backend.service())));
+        // An unresponsive indexer can take seconds to answer, so ask it off the GUI thread (#399).
+        if (status->text().isEmpty()) {
+            status->setText(i18nc("@info", "File indexing is on. Checking the indexer…"));
+        }
+        reader->read(&SystemIndexBackend::readService, [status, config](const IndexStatus::Service &service) {
+            status->setText(i18nc("@info %1 is the indexer's state", "File indexing is on. Indexer: %1.", IndexStatus::serviceText(config, service)));
+        });
     };
     connect(configure, &QPushButton::clicked, group, [message] {
         openSettingsModule(QStringLiteral("kcm_baloofile"), i18nc("@info", "KDE File Search settings are not installed."), message);
@@ -1918,23 +1930,42 @@ QGroupBox *SettingsDialog::createEditorMarkdownGroup()
     builtIn->setToolTip(i18nc("@info:tooltip", "Show Editor › Editor, with the default Markdown mode and the draft settings"));
     layout->addLayout(buttonRow({builtIn}));
 
-    // Reports whether the vault folder can be read.
-    const auto refresh = [vault, status] {
+    // Reports whether the vault folder can be read. A folder on a slow or unreachable drive can take
+    // long to answer, so it is checked off the GUI thread once typing pauses (#399).
+    auto *reader = new StatusReader(group);
+    reader->setDelay(PathCheckDelay);
+    auto checked = std::make_shared<QString>();
+    const auto refresh = [vault, status, reader, checked] {
         const QUrl url = vault->url();
         if (url.isEmpty()) {
+            reader->cancel();
+            checked->clear();
             status->setText(i18nc("@info", "No vault folder is chosen, so wiki links, backlinks and tags are off. A workspace can still use its own vault."));
             return;
         }
         if (!url.isLocalFile()) {
+            reader->cancel();
+            checked->clear();
             status->setText(i18nc("@info", "The vault folder must be a local folder."));
             return;
         }
         const QString root = QDir::cleanPath(url.toLocalFile());
-        if (const QString reason = VaultSettings::unavailableReason(root); !reason.isEmpty()) {
-            status->setText(reason + QLatin1Char(' ') + i18nc("@info", "The editor reports this and reads the folder again when it can."));
-            return;
+        // Checking the same folder again, as showing the group does, keeps its last result meanwhile.
+        if (root != *checked) {
+            status->setText(i18nc("@info %1 is a folder path", "Checking the vault folder %1…", root));
         }
-        status->setText(i18nc("@info %1 is a folder path", "Wiki links, backlinks and tags use the Markdown notes in %1.", root));
+        reader->read(
+            [root] {
+                return VaultSettings::unavailableReason(root);
+            },
+            [status, root, checked](const QString &reason) {
+                *checked = root;
+                if (!reason.isEmpty()) {
+                    status->setText(reason + QLatin1Char(' ') + i18nc("@info", "The editor reports this and reads the folder again when it can."));
+                    return;
+                }
+                status->setText(i18nc("@info %1 is a folder path", "Wiki links, backlinks and tags use the Markdown notes in %1.", root));
+            });
     };
     group->refresh = refresh;
     connect(vault, &KUrlRequester::textChanged, group, refresh);
@@ -3613,23 +3644,39 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
         lines.append(i18nc("@info", "Remotes use changes when they are next mounted or served, and rclone sync pairs at their next run."));
         transfersStatus->setText(lines.join(QLatin1Char('\n')));
     };
-    const auto refreshCache = [cacheSize, cacheAge, cacheStatus] {
+    // Scanning for pending uploads reads every cached file's metadata, so it runs off the GUI thread and
+    // only when the group is shown; changing the widgets only rewrites the text (#399).
+    auto pending = std::make_shared<std::optional<QStringList>>();
+    const auto showCache = [cacheSize, cacheAge, cacheStatus, pending] {
         // Only full caching keeps files that aren't being written.
         cacheAge->setEnabled(cacheSize->value() > 0);
         QStringList lines;
         lines.append(cacheSize->value() > 0
                          ? i18nc("@info", "Opened files stay available offline until the cache is full or they expire.")
                          : i18nc("@info", "Files you open are downloaded each time; only files being written are cached until they upload."));
-        const QString cacheDir = CloudActivity::rcloneCacheDir();
-        if (const QStringList pending = CloudActivity::remotesWithPendingUploads(cacheDir); !pending.isEmpty()) {
+        if (!pending->has_value()) {
+            lines.append(i18nc("@info", "Checking for files waiting to upload…"));
+        } else if (const QStringList &remotes = **pending; !remotes.isEmpty()) {
             lines.append(i18ncp("@info %2 is a list of rclone remotes",
                                 "Files written to %2 are waiting to upload.",
                                 "Files written to %1 remotes are waiting to upload: %2.",
-                                pending.size(),
-                                QLocale().createSeparatedList(pending)));
+                                remotes.size(),
+                                QLocale().createSeparatedList(remotes)));
         }
-        lines.append(i18nc("@info %1 is a folder", "The cache is kept in %1.", QDir::toNativeSeparators(cacheDir)));
+        lines.append(i18nc("@info %1 is a folder", "The cache is kept in %1.", QDir::toNativeSeparators(CloudActivity::rcloneCacheDir())));
         cacheStatus->setText(lines.join(QLatin1Char('\n')));
+    };
+    const auto refreshCache = [showCache, pending, reader = new StatusReader(cacheGroup)] {
+        showCache();
+        const QString cacheDir = CloudActivity::rcloneCacheDir();
+        reader->read(
+            [cacheDir] {
+                return CloudActivity::remotesWithPendingUploads(cacheDir);
+            },
+            [showCache, pending](const QStringList &remotes) {
+                *pending = remotes;
+                showCache();
+            });
     };
     const auto refreshPanel = [this, inTray, panelStatus] {
         const auto *trayIcon = findChild<QCheckBox *>(QStringLiteral("kcfg_ShowTrayIcon"));
@@ -3646,19 +3693,19 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
     transfersGroup->refresh = refreshTransfers;
     cacheGroup->refresh = refreshCache;
     panelGroup->refresh = refreshPanel;
-    connect(cacheSize, &QSpinBox::valueChanged, page, refreshCache);
+    connect(cacheSize, &QSpinBox::valueChanged, page, showCache);
     connect(inTray, &QCheckBox::toggled, page, refreshPanel);
     // Defaults and Reset change the widgets without user input, and other tabs change the tray icon and rclone.
-    connect(this, &KConfigDialog::widgetModified, page, [refreshTransfers, refreshCache, refreshPanel] {
+    connect(this, &KConfigDialog::widgetModified, page, [refreshTransfers, showCache, refreshPanel] {
         refreshTransfers();
-        refreshCache();
+        showCache();
         refreshPanel();
     });
     connect(this, &KConfigDialog::settingsChanged, page, [page, refreshTransfers] {
         QTimer::singleShot(0, page, refreshTransfers);
     });
     refreshTransfers();
-    refreshCache();
+    showCache();
     refreshPanel();
     return page;
 }
@@ -3787,23 +3834,39 @@ QWidget *SettingsDialog::createLanSharingIntegrationPage()
         lines.append(i18nc("@info", "Public addresses, which the internet may reach, always start unchecked."));
         interfacesStatus->setText(lines.join(QLatin1Char('\n')));
     };
-    const auto refreshUploads = [uploads, folder, uploadsStatus] {
+    // The folder may be on a slow or unreachable drive, so it is checked off the GUI thread once typing pauses (#399).
+    auto *uploadsReader = new StatusReader(uploadsGroup);
+    uploadsReader->setDelay(PathCheckDelay);
+    auto checkedUploads = std::make_shared<QString>();
+    const auto refreshUploads = [uploads, folder, uploadsStatus, uploadsReader, checkedUploads] {
         folder->setEnabled(uploads->isChecked());
         if (!uploads->isChecked()) {
+            uploadsReader->cancel();
+            checkedUploads->clear();
             uploadsStatus->setText(i18nc("@info", "Shares start read-only; each share can still allow uploads."));
             return;
         }
         const QUrl url = folder->url();
         const QString path = url.isLocalFile() && !url.toLocalFile().isEmpty() ? url.toLocalFile() : LanShare::defaultUploadFolder();
-        const QFileInfo info(path);
-        if (!info.isDir() || !info.isWritable()) {
-            uploadsStatus->setText(
-                i18nc("@info %1 is a folder", "%1 can't receive uploads; choose a folder you can write to.", QDir::toNativeSeparators(path)));
-            return;
+        if (path != *checkedUploads) {
+            uploadsStatus->setText(i18nc("@info %1 is a folder", "Checking %1…", QDir::toNativeSeparators(path)));
         }
-        uploadsStatus->setText(i18nc("@info %1 is a folder",
-                                     "Anyone with a link can upload to %1 and browse it, so choose a folder without private files.",
-                                     QDir::toNativeSeparators(path)));
+        uploadsReader->read(
+            [path] {
+                const QFileInfo info(path);
+                return info.isDir() && info.isWritable();
+            },
+            [uploadsStatus, path, checkedUploads](bool writable) {
+                *checkedUploads = path;
+                if (!writable) {
+                    uploadsStatus->setText(
+                        i18nc("@info %1 is a folder", "%1 can't receive uploads; choose a folder you can write to.", QDir::toNativeSeparators(path)));
+                    return;
+                }
+                uploadsStatus->setText(i18nc("@info %1 is a folder",
+                                             "Anyone with a link can upload to %1 and browse it, so choose a folder without private files.",
+                                             QDir::toNativeSeparators(path)));
+            });
     };
     // Rebuilding the list while one of its items reports a change would delete that item, so only
     // showing the page and creating it list the interfaces again.
@@ -4218,18 +4281,10 @@ QGroupBox *SettingsDialog::createPlasmaVaultGroup()
     if (!client) {
         client = new DBusVaultClient(group);
     }
-    // Plasma Vault is asked for its vaults only while the list is shown, as the menu does when it opens.
-    const auto reload = [enabled, vaults, status, client] {
-        if (!enabled->isChecked()) {
-            status->setText(
-                i18nc("@info", "Go › Plasma Vaults is hidden, together with any shortcut, and Plasma Opus does not ask Plasma Vault for its vaults."));
-            return;
-        }
-        if (!client) {
-            return;
-        }
-        QString error;
-        const QList<PlasmaVaults::Vault> listed = client->vaults(&error);
+    // Plasma Vault is asked for its vaults only while the list is shown, as the menu does when it opens,
+    // and without waiting for it, so an unresponsive Plasma Vault doesn't block the dialog (#399).
+    auto generation = std::make_shared<quint64>(0);
+    const auto showVaults = [vaults, status](const QList<PlasmaVaults::Vault> &listed, const QString &error) {
         if (!error.isEmpty()) {
             status->setText(error);
             return;
@@ -4256,6 +4311,26 @@ QGroupBox *SettingsDialog::createPlasmaVaultGroup()
         const QString count = i18ncp("@info", "Plasma Vault has one vault.", "Plasma Vault has %1 vaults.", listed.size());
         const QString opened = open == 0 ? i18nc("@info", "None is open.") : i18ncp("@info", "One is open.", "%1 are open.", open);
         status->setText(i18nc("@info %1 is the number of vaults, %2 the number that are open", "%1 %2", count, opened));
+    };
+    const auto reload = [group, enabled, status, client, generation, showVaults] {
+        // A reply to an earlier request, or one arriving after the menu is turned off, is dropped.
+        const quint64 request = ++*generation;
+        if (!enabled->isChecked()) {
+            status->setText(
+                i18nc("@info", "Go › Plasma Vaults is hidden, together with any shortcut, and Plasma Opus does not ask Plasma Vault for its vaults."));
+            return;
+        }
+        if (!client) {
+            return;
+        }
+        if (status->text().isEmpty()) {
+            status->setText(i18nc("@info", "Asking Plasma Vault for its vaults…"));
+        }
+        client->fetchVaults(group, [generation, request, showVaults](const QList<PlasmaVaults::Vault> &listed, const QString &error) {
+            if (request == *generation) {
+                showVaults(listed, error);
+            }
+        });
     };
     const auto update = [enabled, vaults, listLabel, showState, refresh] {
         listLabel->setEnabled(enabled->isChecked());
