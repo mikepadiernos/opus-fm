@@ -2520,7 +2520,7 @@ subsection details.
   - [x] Make page grouping, labels, descriptions and terminology consistent;
         explain settings that affect shared KDE configuration or require a
         restart [#221]
-  - [ ] Provide concise contextual help where a setting's effects are not
+  - [x] Provide concise contextual help where a setting's effects are not
         obvious [#227]
   - [ ] Let users mark frequently used settings pages for quick access and open
         a specific page from an appropriate interface action. Preserve page
