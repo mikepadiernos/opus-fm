@@ -2641,8 +2641,9 @@ tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
 [#833]; [Application states](CAVEATS.md#application-states), tracked in
 [#834]; [Workflow accessibility](CAVEATS.md#workflow-accessibility), tracked
 in [#835]; [Icon-only controls](CAVEATS.md#icon-only-controls), tracked in
-[#836]; and [Filter visibility](CAVEATS.md#filter-visibility), tracked in
-[#837].
+[#836]; [Filter visibility](CAVEATS.md#filter-visibility), tracked in
+[#837]; and [Difficult filenames](CAVEATS.md#difficult-filenames), tracked in
+[#838].
 
 ## Feature references
 
@@ -3309,3 +3310,4 @@ the end of this file.
 [#835]: https://github.com/mikepadiernos/plasma-opus/issues/835
 [#836]: https://github.com/mikepadiernos/plasma-opus/issues/836
 [#837]: https://github.com/mikepadiernos/plasma-opus/issues/837
+[#838]: https://github.com/mikepadiernos/plasma-opus/issues/838

@@ -69,6 +69,7 @@ first; related issues follow. The two long sections,
 |                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
 |                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
 |                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
+|                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1861,6 +1862,51 @@ changed.
   - Count hidden files when **Show Hidden Files** is off.
   - Show the same counts in the Yazi columns' **Filter:** indicator.
   - Check the counts and descriptions with Orca in a Plasma session.
+
+## Difficult filenames
+
+Folder lists, search results and the batch rename preview mark characters that
+make a name hard to read or let it pass for another name, with these limits
+([#838](https://github.com/mikepadiernos/plasma-opus/issues/838),
+[#486](https://github.com/mikepadiernos/plasma-opus/issues/486)). See
+[interaction](refinements/03-interaction.md#difficult-filenames) for what
+changed.
+
+- **Other places:** Tab titles, the location bar, the window title, the Places
+  panel, the Information panel and Plasma Opus's own dialogs and confirmations
+  show names without marks. Only the **Copy to Other Pane** and **Move to
+  Other Pane** tooltips and status bar text isolate folder names.
+- **KDE dialogs:** KIO's own dialogs, such as the rename, overwrite and delete
+  prompts and the progress notifications, are unchanged.
+- **Inline rename:** The rename editor shows the actual name, without marks,
+  so control and direction characters are not visible while editing.
+- **Look-alike letters:** Only Latin, Greek and Cyrillic letters mixed within
+  one word are noted. Look-alikes from other scripts, digits or punctuation
+  are not, and a mixed name isn't marked in the list itself, only in its
+  tooltip.
+- **Joiners:** Zero-width joiners and non-joiners aren't marked, because
+  several scripts and emoji sequences need them.
+- **Eliding:** Middle eliding keeps the end of a long name visible, but a very
+  narrow column can still cut part of a long extension. The Card view and tab
+  titles elide in their own way.
+- **Checked headlessly:** The marks, tooltips and eliding were checked in a
+  headless session only, not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Hover over a name in a folder list, search results or
+  the batch rename preview to see its marked form, such as
+  _photo[U+202E]gpj.exe_, and what is unusual about it. Use **Copy Path** to
+  copy the actual name, and rename a misleading file from the list. Tab
+  titles, the location bar, Plasma Opus's own confirmations and KIO's dialogs
+  show names without marks, so before acting on such a name in one of them,
+  compare it with the list.
+  - Comment:
+    [#838.7330450287](https://github.com/mikepadiernos/plasma-opus/issues/838#issuecomment-7330450287)
+- **Proposed improvements:**
+  - Show the marked form in tab titles, the location bar and Plasma Opus's own
+    confirmations.
+  - Mark mixed-script names in the list, not only in the tooltip.
+  - Show control and direction characters in the inline rename editor.
+  - Check the marks and eliding with Orca in a Plasma session.
 
 ## Themes
 
@@ -5468,6 +5514,7 @@ dependency and varies with the chosen output method.
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
 [issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
+[issue-486]: https://github.com/mikepadiernos/plasma-opus/issues/486
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
@@ -5557,6 +5604,7 @@ dependency and varies with the chosen output method.
 [issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
 [issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
 [issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
+[issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
