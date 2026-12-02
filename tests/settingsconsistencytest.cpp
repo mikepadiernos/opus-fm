@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "settings.h"
 #include "settingsdialog.h"
+#include "settingshelp.h"
 #include "settingsimpact.h"
 #include "settingspersistence.h"
 #include "tooltipnote.h"
@@ -233,6 +234,22 @@ private Q_SLOTS:
         // These only change Plasma Opus's own toolbar.
         QCOMPARE(impactNote(u"searchToolbarField"_s), QString());
         QCOMPARE(impactNote(u"mountPointsToolbarButton"_s), QString());
+    }
+
+    void controlsGiveContextualHelpFirst()
+    {
+        const auto help = SettingsHelp::help(Settings::self());
+        QVERIFY(!help.isEmpty());
+        for (auto it = help.cbegin(); it != help.cend(); ++it) {
+            auto *widget = m_dialog->findChild<QWidget *>(u"kcfg_"_s + it.key());
+            QVERIFY2(widget, qPrintable(it.key()));
+            QCOMPARE(widget->property("settingsHelp").toString(), it.key());
+            QCOMPARE(TooltipNote::note(widget, u"settingsHelp"_s), it.value());
+            // Help, then any precedence or later-effect notes.
+            QVERIFY2(widget->toolTip().startsWith(it.value()), qPrintable(it.key()));
+            QCOMPARE(widget->whatsThis(), widget->toolTip());
+        }
+        QCOMPARE(TooltipNote::note(m_dialog->findChild<QWidget *>(u"kcfg_ConfirmClosingMultipleTabs"_s), u"settingsHelp"_s), QString());
     }
 
     void kwinNoteAdmitsTheScriptSwitch()

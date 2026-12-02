@@ -157,6 +157,13 @@ private Q_SLOTS:
         QVERIFY(highlighted(m_dialog->findChild<QCheckBox *>(u"kcfg_StartHiddenInTray"_s)));
     }
 
+    void matchesContextualHelp()
+    {
+        // SettingsHelp's text for DragFromAnywhere, which its label doesn't contain.
+        field()->setText(u"rubber band"_s);
+        QVERIFY(highlighted(m_dialog->findChild<QCheckBox *>(u"kcfg_DragFromAnywhere"_s)));
+    }
+
     void findsTabsAndFocusesThem()
     {
         showDialog();

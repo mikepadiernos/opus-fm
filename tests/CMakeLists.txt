@@ -199,6 +199,7 @@ ecm_add_tests(
     searchrankingtest.cpp
     settingspersistencetest.cpp
     settingssearchtest.cpp
+    settingshelptest.cpp
     settingsimpacttest.cpp
     settingsscopetest.cpp
     settingsvalidationtest.cpp
