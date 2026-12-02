@@ -11,6 +11,7 @@
 #include "motioneffects.h"
 #include "savedpathfilters.h"
 #include "settings.h"
+#include "settingseffect.h"
 #include "stylesheets.h"
 #include "taglibrary.h"
 #include "workspacestartup.h"
@@ -1691,6 +1692,10 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
     import->setObjectName(QStringLiteral("importThemeProfile"));
     m_export->setObjectName(QStringLiteral("exportThemeProfile"));
     m_remove->setObjectName(QStringLiteral("removeThemeProfile"));
+    // Saved profiles are kept apart from the settings, so Cancel doesn't undo saving, importing or removing one.
+    for (QPushButton *button : {save, import, m_remove}) {
+        SettingsEffect::mark(button, SettingsEffect::Kind::Immediate);
+    }
     for (QPushButton *button : {save, m_load, import, m_export, m_remove}) {
         buttons->addWidget(button);
     }

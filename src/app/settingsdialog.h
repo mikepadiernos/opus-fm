@@ -743,6 +743,14 @@ private:
     /// Whether Defaults would replace edits that aren't applied inside @p scope, or outside it when @p inside is false.
     bool defaultsReplaceEdits(const QWidget *scope, bool inside) const;
     std::function<DefaultsScope(const QString &, const QString &)> m_chooseDefaults;
+    /**
+     * Closes Preferences as Cancel does, asking about changes that aren't
+     * applied, then calls @p next once it has closed. Nothing is called when
+     * Preferences stays open.
+     */
+    void closeThen(std::function<void()> next);
+    /// Called once Preferences closes, for closeThen().
+    std::function<void()> m_afterClose;
     /// The files that couldn't be written the last time settings were saved.
     QStringList m_unsavedFiles;
     /// The page managers whose widgets Cancel showed the stored settings in; reject() does it now.

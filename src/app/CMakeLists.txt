@@ -209,6 +209,8 @@ add_library(opusfm_app STATIC
     settingsdialog.h
     settingsdefaults.cpp
     settingsdefaults.h
+    settingseffect.cpp
+    settingseffect.h
     settingswidgets.cpp
     settingswidgets.h
     shortcutguard.cpp

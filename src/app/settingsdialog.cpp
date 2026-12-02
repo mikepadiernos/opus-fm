@@ -33,6 +33,7 @@
 #include "settings.h"
 #include "settingsbackup.h"
 #include "settingsdefaults.h"
+#include "settingseffect.h"
 #include "settingswidgets.h"
 #include "startuppresentation.h"
 #include "tagfieldmanagerwidget.h"
@@ -574,6 +575,12 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
             : answer == KMessageBox::SecondaryAction ? DefaultsScope::AllPages
                                                      : DefaultsScope::None;
     };
+    // closeThen() continues once Preferences has closed.
+    connect(this, &QDialog::finished, this, [this] {
+        if (const auto next = std::exchange(m_afterClose, nullptr)) {
+            next();
+        }
+    });
     // Defaults asks whether to restore the tab shown or every page, instead of restoring every page at once.
     if (QPushButton *defaults = buttonBox()->button(QDialogButtonBox::RestoreDefaults)) {
         disconnect(defaults, &QAbstractButton::clicked, this, nullptr);
@@ -835,6 +842,7 @@ QWidget *SettingsDialog::createLanguagePage()
     layout->addWidget(notice);
     auto *plasmaSettings = new QPushButton(i18nc("@action:button", "Open Plasma Language Settings"), page);
     plasmaSettings->setObjectName(QStringLiteral("openPlasmaLanguageSettings"));
+    SettingsEffect::mark(plasmaSettings, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     plasmaSettings->setToolTip(i18nc("@info:tooltip", "Plasma's Region & Language settings apply to all applications"));
     layout->addWidget(plasmaSettings, 0, Qt::AlignLeading);
     auto *plasmaStatus = new QLabel(page);
@@ -927,25 +935,33 @@ QWidget *SettingsDialog::createToolbarEntriesPage()
                 button->setEnabled(target && target->isEnabled());
             });
             connect(button, &QPushButton::clicked, this, [this, target, parent] {
-                accept();
-                if (!target || !parent) {
-                    return;
-                }
-                QTimer::singleShot(0, parent, [target] {
-                    if (target && (!target->isCheckable() || !target->isChecked())) {
-                        target->trigger();
+                closeThen([target, parent] {
+                    if (!target || !parent) {
+                        return;
                     }
+                    QTimer::singleShot(0, parent, [target] {
+                        if (target && (!target->isCheckable() || !target->isChecked())) {
+                            target->trigger();
+                        }
+                    });
                 });
             });
         }
         layout->addWidget(button);
+        return button;
     };
 
     auto *mainWindow = qobject_cast<KXmlGuiWindow *>(window);
     QAction *mainToolbar = mainWindow ? mainWindow->actionCollection()->action(QStringLiteral("customize_main_toolbar")) : nullptr;
-    addEditorButton(QStringLiteral("configureMainToolbarEntries"), i18nc("@action:button", "Main Toolbar and Hamburger Menu…"), mainToolbar);
+    SettingsEffect::mark(
+        addEditorButton(QStringLiteral("configureMainToolbarEntries"), i18nc("@action:button", "Main Toolbar and Hamburger Menu…"), mainToolbar),
+        SettingsEffect::Kind::AfterClose);
     QAction *resetToolbars = mainWindow ? mainWindow->actionCollection()->action(QStringLiteral("reset_toolbar_customization")) : nullptr;
-    addEditorButton(QStringLiteral("resetToolbarCustomization"), i18nc("@action:button", "Restore Default Toolbars…"), resetToolbars);
+    SettingsEffect::mark(
+        addEditorButton(QStringLiteral("resetToolbarCustomization"), i18nc("@action:button", "Restore Default Toolbars…"), resetToolbars),
+        SettingsEffect::Kind::AfterClose,
+        {},
+        i18nc("@info:tooltip", "Closes Preferences first, asking about changes that aren't applied, then asks before restoring the toolbars."));
     QList<Pane *> panes = window ? window->findChildren<Pane *>() : QList<Pane *>{};
     std::sort(panes.begin(), panes.end(), [](const Pane *left, const Pane *right) {
         return left->toolbarConfigId() < right->toolbarConfigId();
@@ -955,7 +971,9 @@ QWidget *SettingsDialog::createToolbarEntriesPage()
         const QString label = first ? i18nc("@action:button", "First Pane Toolbar…") : i18nc("@action:button", "Second Pane Toolbar…");
         const QList<QAction *> toolbarActions = pane->toolBar()->actions();
         QAction *configure = toolbarActions.isEmpty() ? nullptr : toolbarActions.last();
-        addEditorButton(first ? QStringLiteral("configureFirstPaneToolbarEntries") : QStringLiteral("configureSecondPaneToolbarEntries"), label, configure);
+        SettingsEffect::mark(
+            addEditorButton(first ? QStringLiteral("configureFirstPaneToolbarEntries") : QStringLiteral("configureSecondPaneToolbarEntries"), label, configure),
+            SettingsEffect::Kind::AfterClose);
     }
     layout->addStretch();
     return page;
@@ -975,6 +993,7 @@ QWidget *SettingsDialog::createSettingsBackupPage()
 
     auto *create = new QPushButton(i18nc("@action:button", "Create Backup…"), page);
     create->setObjectName(QStringLiteral("createSettingsBackup"));
+    SettingsEffect::mark(create, SettingsEffect::Kind::SavedOnly);
     connect(create, &QPushButton::clicked, this, &SettingsDialog::createSettingsBackup);
     layout->addWidget(create);
 
@@ -1009,6 +1028,7 @@ QWidget *SettingsDialog::createWorkspacePortabilityPage()
 
     auto *importWorkspaces = new QPushButton(i18nc("@action:button", "Import Workspace Profiles…"), page);
     importWorkspaces->setObjectName(QStringLiteral("importWorkspaceProfiles"));
+    SettingsEffect::mark(importWorkspaces, SettingsEffect::Kind::Immediate);
     connect(importWorkspaces, &QPushButton::clicked, this, &SettingsDialog::importWorkspaceProfiles);
     layout->addWidget(importWorkspaces);
     layout->addStretch();
@@ -1042,6 +1062,7 @@ QWidget *SettingsDialog::createWorkspaceManagementPage()
     layout->addWidget(m_workspaceSummary);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Workspaces…"), page);
     manage->setObjectName(QStringLiteral("manageWorkspaces"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     connect(manage, &QPushButton::clicked, this, &SettingsDialog::manageWorkspacesRequested);
     layout->addWidget(manage, 0, Qt::AlignLeft);
     return page;
@@ -1590,6 +1611,7 @@ QWidget *SettingsDialog::createSearchPage()
     historyRow->addStretch(1);
     auto *clearHistory = new QPushButton(i18nc("@action:button", "Clear Search History"), page);
     clearHistory->setObjectName(QStringLiteral("clearSearchHistory"));
+    SettingsEffect::mark(clearHistory, SettingsEffect::Kind::Immediate);
     clearHistory->setToolTip(i18nc("@info:tooltip", "Forget recent search queries now, in every Plasma Opus window"));
     historyRow->addWidget(clearHistory);
     panel->addRow(historyRow);
@@ -1670,6 +1692,7 @@ QWidget *SettingsDialog::createSearchPage()
     layout->addWidget(doubleShiftStatus);
     auto *manageFilters = new QPushButton(i18nc("@action:button", "Manage Shared Path Filters…"), page);
     manageFilters->setObjectName(QStringLiteral("managePathFilters"));
+    SettingsEffect::mark(manageFilters, SettingsEffect::Kind::Manager);
     layout->addWidget(manageFilters);
     connect(manageFilters, &QPushButton::clicked, this, [this, defaultFilter] {
         PathFilterPresetsDialog dialog(this);
@@ -1678,6 +1701,7 @@ QWidget *SettingsDialog::createSearchPage()
     });
     auto *manageSearches = new QPushButton(i18nc("@action:button", "Manage Saved Searches and Collections…"), page);
     manageSearches->setObjectName(QStringLiteral("manageSavedSearches"));
+    SettingsEffect::mark(manageSearches, SettingsEffect::Kind::Manager);
     layout->addWidget(manageSearches);
     connect(manageSearches, &QPushButton::clicked, this, [this] {
         SearchStoreDialog dialog(this, {}, m_places);
@@ -1690,6 +1714,7 @@ QWidget *SettingsDialog::createSearchPage()
     layout->addWidget(description);
     auto *open = new QPushButton(i18nc("@action:button", "Open KDE File Search Settings"), page);
     open->setObjectName(QStringLiteral("openFileSearchSettings"));
+    SettingsEffect::mark(open, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     layout->addWidget(open);
     auto *status = new QLabel(page);
     status->setObjectName(QStringLiteral("fileSearchSettingsStatus"));
@@ -1857,6 +1882,7 @@ QWidget *SettingsDialog::createBatchRenamePage()
     layout->addWidget(notice);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Rename Presets…"), page);
     manage->setObjectName(QStringLiteral("manageBatchRenamePresets"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     layout->addWidget(manage);
     connect(manage, &QPushButton::clicked, this, [this] {
         BatchRenameDialog dialog({}, this, {}, true);
@@ -1908,6 +1934,7 @@ QWidget *SettingsDialog::createAutomationPage()
     layout->addWidget(notice);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Commands…"), page);
     manage->setObjectName(QStringLiteral("manageCommands"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     layout->addWidget(manage);
     connect(manage, &QPushButton::clicked, this, [this] {
         CustomCommandDialog dialog({}, {}, this, {}, true);
@@ -1930,6 +1957,7 @@ QWidget *SettingsDialog::createAssociationsPage()
     layout->addWidget(notice);
     auto *open = new QPushButton(i18nc("@action:button", "Open KDE File Associations…"), page);
     open->setObjectName(QStringLiteral("openFileAssociations"));
+    SettingsEffect::mark(open, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     layout->addWidget(open);
     auto *status = new QLabel(page);
     status->setObjectName(QStringLiteral("fileAssociationsStatus"));
@@ -2053,6 +2081,7 @@ QWidget *SettingsDialog::createTextEditorPage()
     layout->addWidget(description);
     auto *configure = new QPushButton(i18nc("@action:button", "Configure KTextEditor…"), page);
     configure->setObjectName(QStringLiteral("configureTextEditor"));
+    SettingsEffect::mark(configure, SettingsEffect::Kind::External, i18nc("@info:tooltip", "KTextEditor's settings window"));
     connect(configure, &QPushButton::clicked, this, [this] {
         KTextEditor::Editor::instance()->configDialog(this);
     });
@@ -3122,6 +3151,7 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
                                             "isn't in Yazi mode. To use it in Yazi mode too, give the action another shortcut.")));
     auto *configureShortcuts = new QPushButton(i18nc("@action:button", "Configure Keyboard Shortcuts…"), conflicts);
     configureShortcuts->setObjectName(QStringLiteral("yaziConfigureShortcuts"));
+    SettingsEffect::mark(configureShortcuts, SettingsEffect::Kind::External, SettingsEffect::shortcutsWindow());
     auto *mainWindow = qobject_cast<KXmlGuiWindow *>(parentWidget());
     const QPointer<QAction> shortcutsAction =
         mainWindow ? mainWindow->actionCollection()->action(KStandardAction::name(KStandardAction::KeyBindings)) : nullptr;
@@ -3591,6 +3621,7 @@ void SettingsDialog::finishApplying()
                                failed.join(i18nc("@info list separator", ", "))),
                         KMessageWidget::Error,
                         true);
+        m_afterClose = nullptr;
         return;
     }
     m_unsavedFiles.clear();
@@ -3615,6 +3646,8 @@ void SettingsDialog::finishApplying()
     // Preferences stays open to show which edits replaced changes made elsewhere.
     if (closing && kept.isEmpty()) {
         KConfigDialog::accept();
+    } else {
+        m_afterClose = nullptr;
     }
 }
 
@@ -4026,6 +4059,16 @@ void SettingsDialog::reject()
     KConfigDialog::reject();
 }
 
+void SettingsDialog::closeThen(std::function<void()> next)
+{
+    m_afterClose = std::move(next);
+    reject();
+    // Keep Editing keeps Preferences open; Apply leaves it closing once the changes are saved.
+    if (isVisible() && !m_closing) {
+        m_afterClose = nullptr;
+    }
+}
+
 QWidget *SettingsDialog::createPreviewsPage()
 {
     auto *page = new QWidget;
@@ -4120,17 +4163,19 @@ QWidget *SettingsDialog::createPanelAppearancePage()
             configure->setEnabled(target && target->isEnabled());
         });
         connect(configure, &QPushButton::clicked, this, [this, target, parent] {
-            accept();
-            if (!target || !parent) {
-                return;
-            }
-            QTimer::singleShot(0, parent, [target] {
-                if (target) {
-                    target->trigger();
+            closeThen([target, parent] {
+                if (!target || !parent) {
+                    return;
                 }
+                QTimer::singleShot(0, parent, [target] {
+                    if (target) {
+                        target->trigger();
+                    }
+                });
             });
         });
     }
+    SettingsEffect::mark(configure, SettingsEffect::Kind::AfterClose);
     form->addRow(i18nc("@title:group", "Section order and titles:"), configure);
     return page;
 }
@@ -4297,12 +4342,15 @@ QWidget *SettingsDialog::createTaggingLibrariesPage()
     auto *buttons = new QHBoxLayout;
     auto *add = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "Add Library…"), libraries);
     add->setObjectName(QStringLiteral("taggingAddLibrary"));
+    SettingsEffect::mark(add, SettingsEffect::Kind::Immediate);
     add->setToolTip(i18nc("@info:tooltip", "Index a local folder as a tag library without moving or changing its files"));
     m_removeLibrary = new QPushButton(QIcon::fromTheme(QStringLiteral("list-remove")), i18nc("@action:button", "Remove…"), libraries);
     m_removeLibrary->setObjectName(QStringLiteral("taggingRemoveLibrary"));
+    SettingsEffect::mark(m_removeLibrary, SettingsEffect::Kind::Immediate);
     m_removeLibrary->setToolTip(i18nc("@info:tooltip", "Stop using the selected folder as a library; its metadata is kept and no files are deleted"));
     m_moveLibraryDocument = new QPushButton(libraries);
     m_moveLibraryDocument->setObjectName(QStringLiteral("taggingMoveLibraryMetadata"));
+    SettingsEffect::mark(m_moveLibraryDocument, SettingsEffect::Kind::Immediate);
     buttons->addWidget(add);
     buttons->addWidget(m_removeLibrary);
     buttons->addWidget(m_moveLibraryDocument);
@@ -4905,6 +4953,7 @@ QWidget *SettingsDialog::createServiceMenusPage()
     auto *downloadRow = new QHBoxLayout;
     auto *download = new KNSWidgets::Button(i18nc("@action:button", "Download New Services…"), QLatin1String(ServiceMenus::DownloadConfig), list);
     download->setObjectName(QStringLiteral("serviceMenuDownload"));
+    SettingsEffect::mark(download, SettingsEffect::Kind::Manager);
     downloadRow->addWidget(download);
     downloadRow->addStretch();
     column->addLayout(downloadRow);

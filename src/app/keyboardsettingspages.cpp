@@ -11,6 +11,7 @@
 #include "keymapimportdialog.h"
 #include "navigationshortcuts.h"
 #include "settings.h"
+#include "settingseffect.h"
 #include "settingswidgets.h"
 #include "vimnavigation.h"
 #include "windowshortcuts.h"
@@ -41,6 +42,7 @@
 #include <QLocale>
 #include <QPointer>
 #include <QPushButton>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTimer>
@@ -83,10 +85,49 @@ QLabel *notice(const QString &name, const QString &text = {})
     return label;
 }
 
+/// Explains on the buttons that act outside Apply, OK and Cancel what they do, by object name.
+void explainEffect(QPushButton *button)
+{
+    using SettingsEffect::Kind;
+    // Each triggers the window's Configure Keyboard Shortcuts action.
+    static const QSet<QString> shortcutsWindow{
+        QStringLiteral("keyboardConfigureShortcuts"),
+        QStringLiteral("keyboardNavigationConfigure"),
+        QStringLiteral("keyboardVimConfigure"),
+        QStringLiteral("keyboardHintsConfigure"),
+        QStringLiteral("keyboardLabelHintsConfigure"),
+        QStringLiteral("keyboardCommandPaletteConfigure"),
+    };
+    // The keyboard map and the keymap file are made from the saved settings.
+    static const QSet<QString> savedOnly{
+        QStringLiteral("keyboardShowMap"),
+        QStringLiteral("keyboardNavigationMap"),
+        QStringLiteral("keyboardVimMap"),
+        QStringLiteral("keyboardHintsMap"),
+        QStringLiteral("keyboardExportShortcuts"),
+    };
+    const QString name = button->objectName();
+    if (shortcutsWindow.contains(name)) {
+        SettingsEffect::mark(button, Kind::External, SettingsEffect::shortcutsWindow());
+    } else if (savedOnly.contains(name)) {
+        SettingsEffect::mark(button, Kind::SavedOnly);
+    } else if (name == QLatin1String("keyboardResetShortcuts") || name == QLatin1String("keyboardCommandPaletteClearHistory")) {
+        SettingsEffect::mark(button, Kind::Immediate);
+    } else if (name == QLatin1String("keyboardImportShortcuts")) {
+        SettingsEffect::mark(button,
+                             Kind::Immediate,
+                             {},
+                             i18nc("@info:tooltip",
+                                   "The shortcuts take effect as soon as the import is accepted, and Cancel doesn't undo them; the keyboard "
+                                   "settings it changes wait for Apply or OK."));
+    }
+}
+
 QPushButton *iconButton(const QString &name, const QString &text, const QString &iconName)
 {
     auto *button = new QPushButton(QIcon::fromTheme(iconName), text);
     button->setObjectName(name);
+    explainEffect(button);
     return button;
 }
 

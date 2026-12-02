@@ -49,6 +49,7 @@
 #include "rsyncsync.h"
 #include "runnermatches.h"
 #include "settings.h"
+#include "settingseffect.h"
 #include "settingswidgets.h"
 #include "symbolicicon.h"
 #include "terminalproviders.h"
@@ -100,6 +101,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QStandardPaths>
@@ -167,10 +169,63 @@ QLabel *statusLabel(const QString &name)
     return label;
 }
 
+/// Explains on the buttons that act outside Apply, OK and Cancel what they do, by object name.
+void explainEffect(QPushButton *button)
+{
+    using SettingsEffect::Kind;
+    static const QSet<QString> immediate{
+        QStringLiteral("setDefaultFileManager"),
+        QStringLiteral("installFileManagerActivation"),
+        QStringLiteral("removeFileManagerActivation"),
+        QStringLiteral("installFileChooserPortal"),
+        QStringLiteral("restoreFileChooserPortal"),
+        QStringLiteral("forgetFileChooserFolders"),
+        QStringLiteral("kwinInstall"),
+        QStringLiteral("kwinEnable"),
+        QStringLiteral("kwinDisable"),
+        QStringLiteral("kwinRemove"),
+        QStringLiteral("folderGatesProtect"),
+        QStringLiteral("folderGatesUnlock"),
+        QStringLiteral("folderGatesLock"),
+        QStringLiteral("folderGatesLockAll"),
+        QStringLiteral("folderGatesChangePassword"),
+        QStringLiteral("folderGatesRemove"),
+    };
+    // Each opens a System Settings module with openSettingsModule().
+    static const QSet<QString> systemSettings{
+        QStringLiteral("openDefaultApplications"),
+        QStringLiteral("openNotificationSettings"),
+        QStringLiteral("openShortcutSettings"),
+        QStringLiteral("openActivitySettings"),
+        QStringLiteral("openKdeConnectSettings"),
+        QStringLiteral("openPlasmaSearchSettings"),
+        QStringLiteral("openOnlineAccountsSettings"),
+        QStringLiteral("openKWinScriptsSettings"),
+        QStringLiteral("openKWinRulesSettings"),
+        QStringLiteral("openBalooSettings"),
+        QStringLiteral("openFileAssociationsSettings"),
+        QStringLiteral("openEbookFileAssociationsSettings"),
+        QStringLiteral("openDefaultApplicationsSettings"),
+        QStringLiteral("openAutostartSettings"),
+        QStringLiteral("openCloudSyncAutostartSettings"),
+    };
+    const QString name = button->objectName();
+    if (immediate.contains(name)) {
+        SettingsEffect::mark(button, Kind::Immediate);
+    } else if (systemSettings.contains(name)) {
+        SettingsEffect::mark(button, Kind::External, SettingsEffect::systemSettings());
+    } else if (name == QLatin1String("openWalletManager")) {
+        SettingsEffect::mark(button, Kind::External, i18nc("@info:tooltip the KDE application", "KDE Wallet Manager"));
+    } else if (name == QLatin1String("manageNextcloudAccounts")) {
+        SettingsEffect::mark(button, Kind::Manager);
+    }
+}
+
 QPushButton *actionButton(const QString &name, const QString &text)
 {
     auto *button = new QPushButton(text);
     button->setObjectName(name);
+    explainEffect(button);
     return button;
 }
 
