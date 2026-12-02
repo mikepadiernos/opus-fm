@@ -79,6 +79,7 @@ first; related issues follow. The two long sections,
 |                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
 |                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
 |                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
+|                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2319,6 +2320,51 @@ changed.
     stop them.
   - Copy the pane's sorting into the new window.
   - Check moving tabs in a Plasma session, under KWin and on Wayland.
+
+## Incomplete folder sizes
+
+A recursive folder size that left out folders KIO couldn't list is shown as a
+lower bound, such as **≥ 1.2 GiB**, in the Size column, **Calculate Occupied
+Space** and the **Folder Content Chart**, with these limits
+([#852](https://github.com/mikepadiernos/plasma-opus/issues/852),
+[#743](https://github.com/mikepadiernos/plasma-opus/issues/743)). See
+[interaction](refinements/03-interaction.md#incomplete-folder-sizes) for what
+changed.
+
+- **Listing failures only:** Only folders whose listing fails are detected.
+  Entries a KIO worker leaves out of a listing without reporting an error
+  aren't noticed, and whether a remote location reports failed subfolders
+  depends on its KIO worker.
+- **Partial values used as they are:** Sorting by Size and the chart's shares
+  use the partial total; an incomplete folder isn't sorted separately.
+- **Links not marked:** Symbolic links aren't followed and hard links are
+  counted once, as before. A total that leaves those out isn't marked, since
+  nothing failed.
+- **Short explanation:** The tooltip lists the first three folders left out
+  and only the first error. The status message of **Calculate Occupied Space**
+  gives only the count.
+- **Properties dialog:** KDE's **Properties** dialog calculates its own size
+  and isn't marked.
+- **Checked headlessly:** Checked in a headless session with a folder too deep
+  to list, and with a folder without read permission when not run as root.
+  Remote locations weren't checked.
+
+- **Recommendation:** Treat a size shown with “≥” as the least the folder
+  holds. Hover it in the Size column or the **Folder Content Chart** to see
+  which folders weren't read and why. To measure a local folder completely,
+  fix the permissions of those folders, or turn on **Act as Administrator** in
+  the **File** menu, which needs kio-admin, and calculate the size again. For
+  remote locations, don't assume a size without “≥” is complete; check it on
+  the server where it matters, for example before copying to a nearly full
+  destination.
+  - Comment:
+    [#852.7336771664](https://github.com/mikepadiernos/plasma-opus/issues/852#issuecomment-7336771664)
+- **Proposed improvements:**
+  - List every folder left out in a dialog opened from the tooltip or the
+    status message, with a way to copy the list.
+  - Offer to measure again as administrator when local folders were left out.
+  - Sort incomplete sizes after complete ones of the same value.
+  - Check the marker with remote locations, such as SFTP and SMB.
 
 ## Themes
 
@@ -6005,6 +6051,7 @@ dependency and varies with the chosen output method.
 [issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
 [issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
 [issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
+[issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -6035,6 +6082,7 @@ dependency and varies with the chosen output method.
 [issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
 [issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
 [issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
+[issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
