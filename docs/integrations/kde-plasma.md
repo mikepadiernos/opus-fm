@@ -862,6 +862,11 @@ file and a notice says why. The embedded player ignores your `mpv.conf` and
 scripts. **Open with mpv** in the context menu still opens local audio and
 video in the mpv application.
 
+libmpv is loaded the first time mpv plays something, not at startup, so it
+doesn't slow down starting Plasma Opus. If it was built with libmpv but the
+libmpv runtime has since been removed, the notice reports that it couldn't be
+loaded and Qt Multimedia plays the file.
+
 **Settings:** **Audio and video playback** under **Preferences › Applications
 › Media** chooses the backend and reports when this build has no mpv support
 or mpv can't show video, and whether the mpv application is installed; an open

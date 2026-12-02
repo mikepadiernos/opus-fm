@@ -286,7 +286,9 @@ application; file and action icons follow the active desktop theme. See
 
 Baloo provides indexed search, Konsole provides the embedded terminal,
 ExifTool supports media metadata editing, and libmpv offers embedded mpv
-playback in previews and the gallery. See the [caveats](docs/CAVEATS.md) for
+playback in previews and the gallery. libmpv is loaded the first time media
+plays rather than at startup, so packages built with it must depend on the
+libmpv runtime explicitly. See the [caveats](docs/CAVEATS.md) for
 requirements and restrictions and the [translation guide](po/README.md) for
 language setup.
 

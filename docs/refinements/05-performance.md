@@ -18,7 +18,10 @@ preserving behaviour and avoiding unproven language rewrites.
 > [!NOTE]
 > **Status:** in development. The [baseline](#baseline)
 > ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477)) is
-> recorded; the later steps are not yet implemented. The
+> recorded, and loading libmpv on first use
+> ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)) cut the
+> time to an interactive window by 46%; the later steps are not yet
+> implemented. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 

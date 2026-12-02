@@ -496,9 +496,25 @@ reach.
     feedback on Plasma.
   - **Note:** See
     [external document viewers](CAVEATS.md#external-document-viewers).
+- **Loading libmpv on first use** · [#478][issue-478]
+  - **Exercise:** In a build with mpv playback, start Plasma Opus and browse
+    without playing media; then play audio and video with **mpv** chosen,
+    close and reopen the preview and the gallery, and quit while playing.
+    Remove or hide the libmpv runtime, for example with an
+    `LD_LIBRARY_PATH` that shadows it with an incompatible library, and play
+    again.
+  - **Verify:** libmpv isn't loaded until mpv first plays, and stays loaded
+    for later players. A missing or incompatible library falls back to Qt
+    Multimedia with a notice naming the reason, and nothing crashes.
+  - **Coverage:** [mpv player tests](../tests/mpvplayertest.cpp) check that
+    libmpv isn't loaded before the first player and that the first player
+    loads it. A missing runtime and drawing video are checked manually.
+  - **Note:** See
+    [embedded mpv playback](CAVEATS.md#applications-and-previews).
 
 **Sources:** [preview](../src/core/previewcontent.cpp),
 [document viewers](../src/core/documentviewers.cpp),
+[libmpv loading](../src/core/mpvlibrary.cpp),
 [image comparison](../src/core/imagecomparison.cpp),
 [comparison view](../src/app/imagecomparisonview.cpp),
 [editor](../src/app/editorpanel.cpp),
@@ -1046,6 +1062,7 @@ reach.
 [issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
+[issue-478]: https://github.com/mikepadiernos/plasma-opus/issues/478
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

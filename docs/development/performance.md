@@ -22,6 +22,7 @@ changes against.
 - [Benchmark script](#benchmark-script)
 - [Baseline](#baseline)
 - [Findings](#findings)
+- [Changes measured](#changes-measured)
 - [Targets](#targets)
 - [Limits](#limits)
 
@@ -204,9 +205,14 @@ Ranked by their measured share:
    embedded playback, depends on 335 libraries, many of them used by nothing
    else. In a separate test that loaded it after all the others, it still
    took about 135 ms. Loading it on first use rather than at startup is the
-   largest single saving available ([#478]).
+   largest single saving available ([#478]); it's now
+   [loaded on first use](#loading-libmpv-on-first-use).
 2. **Creating the window's actions** in `setupActions()` takes about 74 ms,
-   the largest step of the window's constructor ([#478]).
+   the largest step of the window's constructor ([#478]). Finer marks showed
+   the time spread across about 50 groups of actions, none over 8 ms: it's
+   the cost of each action's text, icon and shortcuts. The actions stay in
+   the constructor, because the XMLGUI menus and toolbars and the shortcuts
+   need them before the window is shown.
 3. **Building every page of Preferences** takes 82% of the time to open it.
    No single group dominates: Translation, which builds language and region
    lists from all of Qt's locales, is the largest at 22%. Building each group
@@ -230,7 +236,47 @@ tests never depend on timing.
 | Resident memory at `window-interactive`            |       152.8 MiB | No more than 5% more | [#478] |
 
 A change that misses a target is still worth keeping if it measurably helps,
-provided it preserves behaviour; record the result with it.
+provided it preserves behaviour; record the result with it. The
+[changes measured](#changes-measured) so far meet both of #478's targets.
+
+## Changes measured
+
+Each change was measured under the [baseline](#baseline)'s conditions, with
+10 warm runs and `--pages`; the full results are summarised below.
+
+### Loading libmpv on first use
+
+Plasma Opus no longer links libmpv ([#478]). `MpvLibrary` in `src/core/`
+loads `libmpv.so` with the major version of the headers it was built against
+the first time a player is created, resolves the 15 functions it uses and
+keeps the library loaded until the app quits. If it can't be loaded, the
+player reports why and playback falls back to Qt Multimedia with a notice, as
+when mpv can't start. `MpvPlayerTest` checks that libmpv isn't loaded until
+a player is created.
+
+| Measure                                            |  Baseline |     After | Change |
+| -------------------------------------------------- | --------: | --------: | -----: |
+| Libraries loaded at startup                        |       425 |       178 |   −58% |
+| `opus-file-manager --version`                      |    225 ms |     60 ms |   −73% |
+| `main`                                             |  227.2 ms |   57.6 ms |   −75% |
+| `window-interactive`                               |  414.5 ms |  223.8 ms |   −46% |
+| `panes-ready`                                      |  461.6 ms |  263.0 ms |   −43% |
+| Opening Preferences, `settings-requested` to ready |  294.5 ms |  257.8 ms |   −12% |
+| `settings-ready`                                   |  767.3 ms |  526.0 ms |   −31% |
+| Resident memory at `window-interactive`            | 152.8 MiB | 120.8 MiB |   −21% |
+
+The time before `main` fell from 55% of the time to an interactive window to
+26%. Opening Preferences also got faster, probably because resolving symbols
+when its code first runs searches fewer libraries, but building its pages is
+still most of that time. The
+window's longest remaining steps are `window/actions` (69.5 ms),
+`window/panes` (26.2 ms) and the first frame, `window-exposed` (12.5 ms).
+
+> [!IMPORTANT]
+> Because libmpv is loaded at runtime, packaging tools that find dependencies
+> from linked libraries no longer see it. A package built with embedded mpv
+> playback must depend on the libmpv runtime, such as `mpv-libs` on Fedora
+> or `libmpv2` on Debian and Ubuntu, or playback falls back to Qt Multimedia.
 
 ## Limits
 
