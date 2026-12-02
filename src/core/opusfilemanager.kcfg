@@ -227,6 +227,10 @@
       <label>Sort folders before files</label>
       <default>true</default>
     </entry>
+    <entry name="HiddenLast" type="Bool">
+      <label>Sort shown hidden files and folders after visible ones</label>
+      <default>false</default>
+    </entry>
     <entry name="ShowHiddenFiles" type="Bool">
       <label>Show hidden files in a new window</label>
       <default>false</default>

@@ -156,7 +156,8 @@ bool supportedFormat(const QJsonValue &value)
     if ((!isAbsent(columns) && !columns.isArray()) || (!isAbsent(sortKey) && !sortKey.isString())) {
         return false;
     }
-    for (const QString &key : {QStringLiteral("sortAsc"), QStringLiteral("includeDescendants"), QStringLiteral("calculateFolderSizes")}) {
+    for (const QString &key :
+         {QStringLiteral("sortAsc"), QStringLiteral("includeDescendants"), QStringLiteral("calculateFolderSizes"), QStringLiteral("hiddenLast")}) {
         const QJsonValue flag = object.value(key);
         if (!isAbsent(flag) && !flag.isBool()) {
             return false;
@@ -243,6 +244,9 @@ QJsonObject sanitized(const QJsonObject &input)
         formatObject.insert(QStringLiteral("includeDescendants"), viewFormat.includeDescendants);
         if (viewFormat.hasFolderSizePolicy) {
             formatObject.insert(QStringLiteral("calculateFolderSizes"), viewFormat.calculateFolderSizes);
+        }
+        if (viewFormat.hasHiddenLast) {
+            formatObject.insert(QStringLiteral("hiddenLast"), viewFormat.hiddenLast);
         }
         output.insert(QStringLiteral("format"), formatObject);
     }
@@ -556,6 +560,11 @@ bool FolderMetadata::setFormat(const QString &folder, const Format &formatValue,
             } else {
                 formatObject.remove(QStringLiteral("calculateFolderSizes"));
             }
+            if (formatValue.hasHiddenLast) {
+                formatObject.insert(QStringLiteral("hiddenLast"), formatValue.hiddenLast);
+            } else {
+                formatObject.remove(QStringLiteral("hiddenLast"));
+            }
             metadata.insert(key, formatObject);
             return true;
         },
@@ -606,6 +615,8 @@ bool FolderMetadata::format(const QJsonObject &metadata, Format *result)
     result->includeDescendants = object.value(QStringLiteral("includeDescendants")).toBool(false);
     result->calculateFolderSizes = object.value(QStringLiteral("calculateFolderSizes")).toBool(false);
     result->hasFolderSizePolicy = object.value(QStringLiteral("calculateFolderSizes")).isBool();
+    result->hiddenLast = object.value(QStringLiteral("hiddenLast")).toBool(false);
+    result->hasHiddenLast = object.value(QStringLiteral("hiddenLast")).isBool();
     return true;
 }
 
