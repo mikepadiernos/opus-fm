@@ -1,4 +1,6 @@
 add_library(opusfm_core STATIC
+    actionhelp.cpp
+    actionhelp.h
     activityassociations.cpp
     activityassociations.h
     activityusage.cpp

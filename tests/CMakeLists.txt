@@ -85,6 +85,7 @@ target_compile_definitions(informationtranslationtest PRIVATE
 )
 
 ecm_add_tests(
+    actionhelptest.cpp
     activityassociationstest.cpp
     activityusagetest.cpp
     adminmodetest.cpp
