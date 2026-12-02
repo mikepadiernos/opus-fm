@@ -72,6 +72,7 @@ first; related issues follow. The two long sections,
 |                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
 |                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
 |                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
+|                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1997,6 +1998,47 @@ changed.
   - Show local screenshots in the viewer.
   - Map Preferences tabs by a stable name rather than their position.
   - Check the help with Orca in a Plasma session.
+
+## Toolbar items by keyboard
+
+The **Toolbar Actions** panel adds, moves, removes and changes toolbar entries,
+including saved commands, from the keyboard, with these limits
+([#841](https://github.com/mikepadiernos/plasma-opus/issues/841),
+[#493](https://github.com/mikepadiernos/plasma-opus/issues/493)). See
+[interaction](refinements/03-interaction.md#toolbar-items-by-keyboard) for what
+changed.
+
+- **Only in the panel:** The keys work in the **Items on This Toolbar** list,
+  not on the toolbar buttons themselves.
+- **One place at a time:** **Earlier** and **Later** move an entry one place
+  per press. There is no key to move it straight to the start or end, or to
+  another toolbar.
+- **Pane items stay enabled:** A command on a pane toolbar stays enabled even
+  when its pane can't run commands, such as for a remote folder or a
+  password-protected folder that is still locked. The reason shows in the
+  status bar only after it is clicked.
+- **The pane becomes active:** Running a pane toolbar's command makes that pane
+  the active one, so the focus moves to it.
+- **Checked headlessly:** The panel was checked in a headless session only,
+  not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Choose **Customize Main Toolbar**, then **Add to
+  Toolbar** to add an entry to the main or either pane toolbar. Under **Items
+  on This Toolbar**, choose the toolbar and select an entry. Press
+  <kbd>Ctrl</kbd>+<kbd>Up</kbd> or <kbd>Ctrl</kbd>+<kbd>Down</kbd> to move it,
+  <kbd>Delete</kbd> to remove it, or the <kbd>Menu</kbd> key
+  (<kbd>Shift</kbd>+<kbd>F10</kbd>) for its icon, label and button style.
+  Removing an entry never deletes the saved command. To move an entry to
+  another toolbar, remove it and add it there. When a pane toolbar's command
+  doesn't run, check the status bar: commands need a local folder and local
+  selected items, and a password-protected folder must be unlocked first.
+  - Comment:
+    [#841.7332914325](https://github.com/mikepadiernos/plasma-opus/issues/841#issuecomment-7332914325)
+- **Proposed improvements:**
+  - Keyboard focus and editing on the toolbar buttons themselves.
+  - Move an entry to the start, the end or another toolbar from the list.
+  - Show a pane item as disabled when its own pane can't run the command.
+  - Check the panel with Orca in a Plasma session.
 
 ## Themes
 
@@ -5610,6 +5652,7 @@ dependency and varies with the chosen output method.
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
+[issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
 [issue-541]: https://github.com/mikepadiernos/plasma-opus/issues/541
@@ -5699,6 +5742,7 @@ dependency and varies with the chosen output method.
 [issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
 [issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
 [issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
+[issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
