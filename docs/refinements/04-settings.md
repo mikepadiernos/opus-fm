@@ -54,7 +54,9 @@ without promising rollback of changes owned by other components.
 > [the thumbnail cache](#thumbnail-cache)
 > ([#749](https://github.com/mikepadiernos/plasma-opus/issues/749)) and
 > [page conventions](#page-conventions)
-> ([#400](https://github.com/mikepadiernos/plasma-opus/issues/400)) are
+> ([#400](https://github.com/mikepadiernos/plasma-opus/issues/400)) and
+> [focused tests](#focused-tests)
+> ([#401](https://github.com/mikepadiernos/plasma-opus/issues/401)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -81,6 +83,7 @@ without promising rollback of changes owned by other components.
 - [Remote folders](#remote-folders)
 - [Thumbnail cache](#thumbnail-cache)
 - [Page conventions](#page-conventions)
+- [Focused tests](#focused-tests)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -896,6 +899,52 @@ List** buttons gained a reason, such as "Available when Allow uploads is on".
 that are unavailable when the dialog opens, then toggles each option and
 checks the fields it turns off. See
 [Unavailable-reason coverage](../CAVEATS.md#unavailable-reason-coverage).
+
+## Focused tests
+
+[#401](https://github.com/mikepadiernos/plasma-opus/issues/401) follows
+single settings through every step on representative tabs, one or two from
+each area. The tests above check each convention across the whole dialog;
+`SettingsRepresentativePagesTest` checks that the steps work together on
+pages of different kinds.
+
+| Step       | Check boxes                                                         | Checked text and folder fields                                  |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Search     | Typing part of the label opens the tab; Return focuses it           | Not walked; the tab is opened directly                          |
+| Keyboard   | Space changes it                                                    | The value is typed                                              |
+| Validation | Not applicable                                                      | An invalid value is explained beside the field and read with it |
+| Blocking   | Apply waits for the change and the setting is unchanged             | OK and Apply are unavailable; the note leads back to the field  |
+| Defaults   | The tab's defaults restore it and Apply has nothing to do           | The tab's defaults clear the problem                            |
+| Apply      | The change is used and saved for the next start                     | A valid value is used and saved                                 |
+| Cancel     | Escape drops an edit that isn't applied                             | Escape drops an invalid edit and keeps the saved value          |
+| Save fails | Preferences stays open with an error; Retry saves the change        | Not walked; the check-box rows cover it                         |
+| Notes      | Later effects and overrides are noted in the tooltip, and only then | Not walked                                                      |
+
+| Area            | Tabs with a check box                                                              | Tabs with a checked field                          |
+| --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Interface       | **Interface › Previews**                                                           | **Interface › Folders and Tabs** (home folder)     |
+| Appearance      | **Themes › Motion and Accessibility**, **Branding › Presentation**                 | **Translation › Dates** (custom date format)       |
+| Views and tools | **View › General**, **Keyboard › Hints**, **Tools › Search**                       | **Tools › File Tools** (checksum file name)        |
+| Tagging         | **Tagging › Privacy**                                                              | None                                               |
+| Gallery         | None                                                                               | **Gallery › Image Conversion** (batch destination) |
+| Integrations    | **KDE Plasma › KRunner**, **Remote and Cloud › Remote Drives** and **LAN Sharing** | None                                               |
+| Security        | **Security › Encryption**                                                          | None                                               |
+
+- **Save failures:** The test replaces the settings file with a folder, so
+  writing it fails, then removes the folder before Retry.
+- **Notes:** Three of the check boxes must carry a note and the rest must
+  not: **Show previews in new windows** and **Show hidden files in new
+  windows**, which apply later and, for hidden files, can be overridden by a
+  folder's saved format, and **Start Plasma Opus in the system tray at login…**, which applies
+  at the next login.
+- **Later pages:** A new page adds a row for one of its settings. The
+  [settings pages guide](../development/settings-pages.md#checklist-for-a-new-page)
+  says so.
+
+Shared settings that aren't check boxes, such as KIO's, the Places panel's
+and global shortcuts, are covered by `SettingsConsistencyTest` and the tests
+of their own sections above. See
+[Representative settings coverage](../CAVEATS.md#representative-settings-coverage).
 
 ## Proposal
 

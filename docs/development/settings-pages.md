@@ -175,7 +175,11 @@ changes, which wait for Apply, isn't marked.
 5. Read slow status through `StatusReader` when the group is shown.
 6. Add help, scope and impact entries where they apply.
 7. Mark buttons that act at once with `SettingsEffect::mark()`.
-8. Run the settings tests: `ctest -R settings --output-on-failure`.
+8. Add a row for one of the page's settings to
+   `SettingsRepresentativePagesTest`: a check box to
+   `pageWorksThroughTheCycle`, or a checked field to
+   `fieldIsCheckedThroughTheCycle`.
+9. Run the settings tests: `ctest -R settings --output-on-failure`.
 
 ---
 

@@ -836,6 +836,21 @@ reach.
     box turns off aren't covered unless they are unavailable when Preferences
     opens, and Orca on Plasma isn't checked; see
     [Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage).
+- **Representative pages** · [#401][issue-401]
+  - **Exercise:** On **Tools › Search**, search for "remember recent search
+    queries", press Return and Space, then **Defaults**, Space again and
+    **Apply**. Change it again and press Escape. On **Translation › Dates**,
+    type `--` as the custom date format, switch to another page and click the
+    note under the buttons. Make the settings file read-only and click **OK**.
+  - **Verify:** Return focuses the check box; Defaults and Escape drop the
+    change and **Apply** saves it. The date format is explained beside the
+    field, OK and Apply wait, and the note returns to the field. A failed save
+    keeps Preferences open with an error and Retry.
+  - **Coverage:** [representative pages tests](../tests/settingsrepresentativepagestest.cpp)
+    walk eleven check boxes and four checked fields through these steps.
+    Settings that are neither, permissions as a normal user and Orca on
+    Plasma aren't covered by them; see
+    [Representative settings coverage](CAVEATS.md#representative-settings-coverage).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -1015,6 +1030,7 @@ reach.
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
+[issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
