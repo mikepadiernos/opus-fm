@@ -69,6 +69,7 @@ without promising rollback of changes owned by other components.
 - [Consistency and later effects](#consistency-and-later-effects)
 - [Contextual help](#contextual-help)
 - [Favourite pages](#favourite-pages)
+- [Responsive status](#responsive-status)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -689,12 +690,12 @@ the Preferences pages you use most and open them directly, and reopens
 Preferences where it last closed. Marking or opening a page never changes a
 setting, and none of it is a change to apply.
 
-| Where                     | How                                                                                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Star beside the buttons   | Click it to mark or unmark the page and tab shown; it is checked while they are a favourite. Its menu marks or unmarks them and lists the favourites |
-| KDE's Add Bookmark keys   | **Ctrl+B** by default, as set in Plasma's shortcuts, marks or unmarks the page and tab shown                                                       |
-| Settings menu             | **Settings › Favorite Preferences Pages** opens Preferences at a favourite, or shows it in the open Preferences                                    |
-| Reopening                 | Preferences opens at the page and tab where it last closed, unless it is opened for a tab, as **Toolbar Settings…** opens Interface › Toolbars    |
+| Where                   | How                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Star beside the buttons | Click it to mark or unmark the page and tab shown; it is checked while they are a favourite. Its menu marks or unmarks them and lists the favourites |
+| KDE's Add Bookmark keys | **Ctrl+B** by default, as set in Plasma's shortcuts, marks or unmarks the page and tab shown                                                         |
+| Settings menu           | **Settings › Favorite Preferences Pages** opens Preferences at a favourite, or shows it in the open Preferences                                      |
+| Reopening               | Preferences opens at the page and tab where it last closed, unless it is opened for a tab, as **Toolbar Settings…** opens Interface › Toolbars       |
 
 - **Stable references:** A favourite is a page and tab, stored as
   `page/tab`: the page's id, its icon name, as the help topics use, and the
@@ -724,6 +725,52 @@ references and their storage, and `SettingsFavoritesTest` the keys of every
 tab, marking without changing settings, the shortcut, both menus, a search
 and the last page. See
 [Preferences favourite pages](../CAVEATS.md#preferences-favourite-pages).
+
+## Responsive status
+
+[#399](https://github.com/mikepadiernos/plasma-opus/issues/399) keeps
+Preferences responsive while a page reads a status that can be slow, such as
+a D-Bus service that doesn't answer or a folder on a disconnected drive. The
+status is read off the GUI thread, so the dialog keeps redrawing and
+responding to input, and the label says what is being checked until the
+answer arrives.
+
+| Page › tab                             | Status                                | How it is read                                                                                   |
+| -------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| KDE Plasma › Baloo                     | The indexer's state                   | Over D-Bus on a worker thread when the group is shown; KDE File Search settings are read at once |
+| Remote and Cloud › Transfers and Cache | Remotes with files waiting to upload  | The rclone cache is scanned on a worker thread when the group is shown, not on every change      |
+| Remote and Cloud › LAN Sharing         | Whether the upload folder is writable | On a worker thread, 250 ms after the folder stops changing                                       |
+| Applications › Editor                  | Whether the vault folder can be read  | On a worker thread, 250 ms after the folder stops changing                                       |
+| Security › Encryption                  | Plasma Vault's vaults                 | With an asynchronous D-Bus call when the list is shown or **Refresh List** is clicked            |
+
+- **Latest answer only:** Each new check drops the answers of earlier ones
+  still running, so a slow answer for a folder typed earlier never replaces
+  the status of the folder typed now. A vault list requested before the menu
+  was turned off, or before a later **Refresh List**, is dropped too.
+- **While checking:** The first check of a status, and of each new folder,
+  says so, for example "Checking the vault folder …". Checking the same
+  status again, as showing the group does, keeps the last answer until the
+  new one arrives.
+- **Failures:** A service that doesn't answer is reported in the same label
+  as before, such as "Plasma Vault is not available", and a vault list that
+  fails keeps the vaults it last showed.
+- **Saved choices:** Checking never changes a setting. A missing provider
+  is still listed as "(not installed)", and hidden vaults or interfaces that
+  aren't listed now stay hidden, as before.
+- **Closing:** Answers that arrive after Preferences closes are discarded.
+  A check still running finishes in the background: a D-Bus check within
+  its timeout, and a folder check when the drive answers.
+
+`StatusReader` in `src/core/statusreader.h` runs a read on Qt's thread pool,
+applies only the latest result on the GUI thread, and can wait for input to
+settle first. `VaultClient::fetchVaults` asks Plasma Vault without waiting,
+and `SystemIndexBackend::readService` reads the indexer from any thread.
+`StatusReaderTest` covers a read that doesn't block, stale and cancelled
+results, the delay and destroying the reader during a read;
+`IntegrationSettingsTest` covers the folder checks and vault replies that
+arrive late, out of order, after the menu is turned off and with an error.
+Some statuses are still read on the GUI thread; see
+[Preferences responsive status](../CAVEATS.md#preferences-responsive-status).
 
 ## Proposal
 

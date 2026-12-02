@@ -768,6 +768,25 @@ reach.
     search and the last page. A language change, Plasma's styles, other
     keyboard layouts and Orca aren't covered; see
     [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages).
+- **Responsive status** · [#399][issue-399]
+  - **Exercise:** With Baloo or Plasma Vault stopped, or not answering, open
+    **KDE Plasma › Baloo** and **Security › Encryption** and click **Refresh
+    List** twice. On **Applications › Editor**, type a vault folder on a
+    disconnected network drive, then a local one. On **Remote and Cloud ›
+    Transfers and Cache**, change the offline cache size while files wait to
+    upload.
+  - **Verify:** The dialog keeps responding and the labels say what is being
+    checked, then show the latest answer only, or say that the service isn't
+    available. Changing the cache size doesn't scan the cache again. No
+    setting changes, and hidden vaults stay hidden.
+  - **Coverage:** [status reader tests](../tests/statusreadertest.cpp) cover
+    a read that doesn't block, stale and cancelled results, the delay and
+    destroying the reader during a read, and
+    [integration settings tests](../tests/integrationsettingstest.cpp) the
+    folder checks and vault replies that arrive late, out of order, after the
+    menu is turned off and with an error. An unresponsive Baloo, Plasma Vault
+    or network drive on Plasma isn't covered; see
+    [Preferences responsive status](CAVEATS.md#preferences-responsive-status).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -777,7 +796,8 @@ reach.
 [settings scope](../src/core/settingsscope.cpp),
 [settings impact](../src/core/settingsimpact.cpp),
 [settings help](../src/core/settingshelp.cpp),
-[settings pages](../src/core/settingspages.cpp) and
+[settings pages](../src/core/settingspages.cpp),
+[status reader](../src/core/statusreader.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -800,6 +820,7 @@ reach.
 [Preferences consistency tests](../tests/settingsconsistencytest.cpp),
 [settings pages tests](../tests/settingspagestest.cpp),
 [Preferences favourite tests](../tests/settingsfavoritestest.cpp),
+[status reader tests](../tests/statusreadertest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -819,6 +840,7 @@ reach.
 [Preferences consistency](CAVEATS.md#preferences-consistency),
 [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages),
+[Preferences responsive status](CAVEATS.md#preferences-responsive-status),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -934,6 +956,7 @@ reach.
 [issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
+[issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
