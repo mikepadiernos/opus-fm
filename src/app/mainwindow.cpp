@@ -58,6 +58,7 @@
 #include "foldertree.h"
 #include "folderview.h"
 #include "gallerywindow.h"
+#include "helpviewer.h"
 #include "hiddenfolders.h"
 #include "indexbackend.h"
 #include "indexstatusdialog.h"
@@ -154,6 +155,7 @@
 #include <KGlobalAccel>
 #include <KGuiItem>
 #include <KHamburgerMenu>
+#include <KHelpMenu>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/AuthInfo>
 #include <KIO/CommandLauncherJob>
@@ -746,6 +748,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Before the window loads its ui.rc file, so KXmlGui doesn't keep shortcuts that are now stored elsewhere.
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
     setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
+    routeHandbookToHelpViewer();
     WindowShortcuts::apply(this);
     ToolbarOverflow::describe(toolBar());
     updatePaneShortcutHints();
@@ -10029,6 +10032,34 @@ void MainWindow::applyViewDefaults()
         pane->view()->setPreviewsEnabled(Settings::showPreviews());
     }
     syncViewToggles();
+}
+
+void MainWindow::routeHandbookToHelpViewer()
+{
+    QAction *handbook = actionCollection()->action(KStandardAction::name(KStandardAction::HelpContents));
+    if (!handbook) {
+        return;
+    }
+    // KDE's Help menu asks KHelpCenter for a DocBook handbook, which Plasma
+    // Opus doesn't have, and fails silently. Only its connection is replaced:
+    // the action, and the shortcuts the user gave it, stay as they are.
+    if (auto *helpMenu = findChild<KHelpMenu *>()) {
+        disconnect(handbook, &QAction::triggered, helpMenu, nullptr);
+    }
+    handbook->setToolTip(i18nc("@info:tooltip", "Open the Plasma Opus documentation at the topic for where the keyboard focus is"));
+    connect(handbook, &QAction::triggered, this, &MainWindow::showContextHelp, Qt::UniqueConnection);
+}
+
+void MainWindow::showContextHelp()
+{
+    HelpTopics::Context context = HelpTopics::Context::MainWindow;
+    const QWidget *focus = QApplication::focusWidget();
+    if (m_tagPanel && focus && (focus == m_tagPanel || m_tagPanel->isAncestorOf(focus))) {
+        context = HelpTopics::Context::TagPanel;
+    } else if (Pane *pane = activePane(); pane && pane->yaziMode()) {
+        context = HelpTopics::Context::YaziMode;
+    }
+    HelpViewer::open(this, HelpTopics::forContext(context));
 }
 
 void MainWindow::showCommandPalette()

@@ -651,6 +651,13 @@ private:
     /// Shows Help › Command Palette…, or gives it the focus when it is open.
     void showCommandPalette();
     /**
+     * Shows Help › Plasma Opus Handbook at the topic for where the keyboard
+     * focus is: Yazi mode, the Tags panel, or the features overview.
+     */
+    void showContextHelp();
+    /// Makes the Handbook action open the help viewer, keeping its shortcuts.
+    void routeHandbookToHelpViewer();
+    /**
      * Shows Go › Keyboard Hints over the active pane and the places, or hides
      * them when they show. Refused while the keyboard focus is in a text
      * field, an inline rename editor or the terminal.

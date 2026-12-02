@@ -4,6 +4,7 @@
 
 #include "confirmprompt.h"
 #include "doubleshift.h"
+#include "helpviewer.h"
 #include "settings.h"
 #include "vimnavigation.h"
 #include "windowshortcuts.h"
@@ -88,6 +89,7 @@ KeyboardMapDialog::KeyboardMapDialog(KXmlGuiWindow *window, QWidget *parent)
     m_configure->setIcon(QIcon::fromTheme(QStringLiteral("configure-shortcuts")));
     const QPointer<QAction> shortcutsAction = window ? window->actionCollection()->action(KStandardAction::name(KStandardAction::KeyBindings)) : nullptr;
     m_configure->setEnabled(!shortcutsAction.isNull());
+    HelpViewer::addHelpButton(buttons, HelpTopics::forContext(HelpTopics::Context::KeyboardMap));
     layout->addWidget(buttons);
 
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);

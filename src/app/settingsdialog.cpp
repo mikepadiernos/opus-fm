@@ -16,6 +16,7 @@
 #include "doubleshift.h"
 #include "embeddedmetadatasettings.h"
 #include "folderpreview.h"
+#include "helpviewer.h"
 #include "indexbackend.h"
 #include "interfacelanguage.h"
 #include "keybindings.h"
@@ -447,6 +448,10 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                   QStringLiteral("security-high"));
     // The Activities, KRunner and KWin tabs offer the workspaces too.
     reloadWorkspaces();
+    if (QPushButton *help = buttonBox()->button(QDialogButtonBox::Help)) {
+        help->setToolTip(i18nc("@info:tooltip", "Open the help for the page and tab shown"));
+        HelpViewer::useHelpShortcut(help);
+    }
     applySidebarStyle();
     connect(this, &KConfigDialog::settingsChanged, this, [this] {
         applySidebarStyle();
@@ -503,7 +508,47 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, 
     }
     auto *page = addPage(new AdaptiveScrollArea(pageWidget), title);
     m_pageIcons.append({page, iconName});
+    m_pageTabs.insert(page, tabWidget);
     return page;
+}
+
+HelpTopics::Topic SettingsDialog::helpTopic() const
+{
+    const KPageWidgetItem *current = currentPage();
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (item == current) {
+            const QTabWidget *tabs = m_pageTabs.value(item);
+            return HelpTopics::forSettingsPage(iconName, tabs ? tabs->currentIndex() : -1);
+        }
+    }
+    return HelpTopics::forSettingsPage(QString(), -1);
+}
+
+QStringList SettingsDialog::pageIds() const
+{
+    QStringList ids;
+    for (const auto &[item, iconName] : m_pageIcons) {
+        ids.append(iconName);
+    }
+    return ids;
+}
+
+void SettingsDialog::showPage(const QString &pageId, int tab)
+{
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (iconName == pageId) {
+            setCurrentPage(item);
+            if (QTabWidget *tabs = m_pageTabs.value(item)) {
+                tabs->setCurrentIndex(tab);
+            }
+            return;
+        }
+    }
+}
+
+void SettingsDialog::showHelp()
+{
+    HelpViewer::open(this, helpTopic());
 }
 
 void SettingsDialog::allowShrinking()

@@ -120,6 +120,8 @@ add_library(opusfm_app STATIC
     foldersyncdialog.h
     gallerywindow.cpp
     gallerywindow.h
+    helpviewer.cpp
+    helpviewer.h
     imagebackground.cpp
     imagebackground.h
     informationpanel.cpp

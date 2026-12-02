@@ -2,6 +2,7 @@
 
 #include "nextcloudaccountsdialog.h"
 
+#include "helpviewer.h"
 #include "symbolicicon.h"
 
 #include <KIO/JobUiDelegateFactory>
@@ -100,6 +101,7 @@ NextcloudAccountsDialog::NextcloudAccountsDialog(const KConfigGroup &group,
     m_openOther = buttons->addButton(i18nc("@action:button", "Open in Other Pane"), QDialogButtonBox::ActionRole);
     m_open->setIcon(SymbolicIcon::fromTheme(QStringLiteral("document-open-folder")));
     m_openOther->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
+    HelpViewer::addHelpButton(buttons, HelpTopics::forContext(HelpTopics::Context::NextcloudAccounts));
     m_open->setObjectName(QStringLiteral("nextcloudOpen"));
     m_openOther->setObjectName(QStringLiteral("nextcloudOpenOther"));
 

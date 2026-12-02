@@ -3,10 +3,12 @@
 #pragma once
 
 #include "activityassociations.h"
+#include "helptopics.h"
 #include "yazimode.h"
 
 #include <KConfigDialog>
 #include <KFilePlacesModel>
+#include <QHash>
 #include <QKeySequence>
 #include <QMap>
 
@@ -150,8 +152,16 @@ public:
     QVariantMap appearanceValues() const;
     /// Shows Themes options in the dialog without applying them.
     void setAppearanceValues(const QVariantMap &values);
+    /// The help for the page and tab shown, which Help opens.
+    HelpTopics::Topic helpTopic() const;
+    /// The identifiers of the pages, in sidebar order; see HelpTopics::forSettingsPage().
+    QStringList pageIds() const;
+    /// Shows tab @p tab of the page identified by @p pageId.
+    void showPage(const QString &pageId, int tab);
 
 public Q_SLOTS:
+    /// Opens the help for the page and tab shown, in the help viewer.
+    void showHelp() override;
     /// Reloads workspace names and assignments after the catalog changes.
     void reloadWorkspaces();
 
@@ -535,6 +545,8 @@ private:
     qulonglong m_savedPreviewLimit = 0;
     /// Each sidebar page and its icon name, for switching to symbolic icons.
     QList<std::pair<KPageWidgetItem *, QString>> m_pageIcons;
+    /// Each page's tab widget, for the help of the tab shown.
+    QHash<KPageWidgetItem *, QTabWidget *> m_pageTabs;
     KPageWidgetItem *m_toolbarPage = nullptr;
     QTabWidget *m_toolbarTabs = nullptr;
     KPageWidgetItem *m_workspacePage = nullptr;
