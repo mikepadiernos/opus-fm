@@ -2427,7 +2427,7 @@ subsection details.
         it. Extend KIO's drop menu rather than replacing it, never overwrite
         an existing folder, and record both steps in KIO's undo history.
         (Luciole) [#740]
-  - [ ] Open an item's Properties by holding <kbd>Alt</kbd> with the usual
+  - [x] Open an item's Properties by holding <kbd>Alt</kbd> with the usual
         open gesture: double-click, or a single click in single-click mode.
         Keep Alt-modified drag and drop and selection unchanged. (Luciole)
         [#741]
