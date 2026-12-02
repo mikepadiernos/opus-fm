@@ -110,6 +110,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
 |                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
 |                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
+|                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6362,8 +6363,7 @@ works.
   at once under another word isn't caught.
 - **Page notes instead:** Pages whose lists change at once, such as **Remote
   and Cloud › Connections** and **Sync**, say so in a note on the page rather
-  than on each button. **Restore Backup…** isn't marked; its confirmation
-  says that the backup is applied on the next launch.
+  than on each button.
 - **Checked headlessly:** Checked with automated tests in a headless session,
   where the tests answer the question about pending changes. The tooltips
   with long translations weren't checked on Plasma.
@@ -6383,6 +6383,48 @@ works.
   - Classify buttons by their action rather than their object name, and
     extend the convention test to every button that changes saved data.
   - Mark the buttons on pages that rely on a page note.
+
+## Settings restore preview
+
+**Restore Backup…** lists what a backup replaces before asking, and
+Preferences says what backup, restore and **Defaults** leave out
+([#866](https://github.com/mikepadiernos/plasma-opus/issues/866),
+[#398](https://github.com/mikepadiernos/plasma-opus/issues/398)). See
+[settings](refinements/04-settings.md#reset-backup-and-restore-boundaries)
+for how it works, and [Settings backups](#settings-backups) for what a backup
+leaves out.
+
+- **Groups, not pages:** The preview names each group as it appears in
+  `opus-file-managerrc` or `opus-file-managerstaterc`, such as `Search` or
+  `SplitterSizes`, rather than its Preferences page. It counts the entries
+  that change but doesn't show their values.
+- **Compared once:** The comparison uses the saved settings when the preview
+  opens. Settings saved before Plasma Opus starts again, such as window sizes
+  saved when it quits, are replaced too but aren't in the comparison.
+- **Fixed lists:** The lists of kept and shared data describe what every
+  backup leaves out; they aren't read from the backup. Credential-like entries
+  are still recognized by key names and value patterns.
+- **Shared settings in Defaults:** The **Defaults** question mentions shared
+  settings only for settings Preferences saves to files of other KDE
+  applications, such as KIO confirmations and Places sections.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The preview window on Plasma wasn't checked.
+
+- **Recommendation:** Read the list of replaced groups before pressing
+  **Restore on Next Launch**. If it lists groups you don't expect, cancel and
+  use **Create Backup…** first, so the current settings can be restored
+  later. After confirming, quit soon, since settings saved before Plasma Opus
+  starts again are replaced too. To bring back only part of a backup, change
+  those settings in Preferences instead, or import workspace profiles under
+  **Workspaces › Portability**. Back up excluded and shared data, such as
+  custom commands and Places, separately.
+  - Comment:
+    [#866.7346087673](https://github.com/mikepadiernos/plasma-opus/issues/866#issuecomment-7346087673)
+- **Proposed improvements:**
+  - Name the Preferences page of each group and show the old and new value of
+    each entry.
+  - Compare again when the restore is applied and report what was restored.
+  - Offer to back up the current settings before a restore is staged.
 
 ## Build, installation and references
 
@@ -6505,6 +6547,7 @@ dependency and varies with the chosen output method.
 [issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
 [issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
+[issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
 [issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
 [issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
 [issue-433]: https://github.com/mikepadiernos/plasma-opus/issues/433
@@ -6651,6 +6694,7 @@ dependency and varies with the chosen output method.
 [issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
 [issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
 [issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
+[issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
