@@ -446,6 +446,14 @@ public:
                 return FolderSizes::toolTip(item.url(), unreadable.value());
             }
         }
+        if (role == Qt::DisplayRole && index.column() == KDirModel::Size) {
+            // A worker leaves out the size it can't know without reading the
+            // file, such as a decompressed file; KFileItem would report 0.
+            const KFileItem item = itemAt(index);
+            if (!item.isNull() && !item.isDir() && item.entry().count() > 0 && !item.entry().contains(KIO::UDSEntry::UDS_SIZE)) {
+                return i18nc("@item:intable file size", "Unknown");
+            }
+        }
         if (role == Qt::DisplayRole && index.column() == KDirModel::Size && m_settings.sizeFormat == QLatin1String("bytes")) {
             const KFileItem item = itemAt(index);
             if (!item.isDir()) {

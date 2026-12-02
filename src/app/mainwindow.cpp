@@ -26,6 +26,7 @@
 #include "combinedpanel.h"
 #include "commandpalettebar.h"
 #include "compressdialog.h"
+#include "compressedfile.h"
 #include "contentchartdialog.h"
 #include "contextmenulayout.h"
 #include "customcommanddialog.h"
@@ -2537,16 +2538,34 @@ void MainWindow::extractToOtherPane()
             showStatusMessage(i18nc("@info:status archive extraction", "Ark can only extract %1 into a local folder.", item.name()));
             continue;
         }
+        const QString archivePath = item.mostLocalUrl().toLocalFile();
+        const auto status = [this](const QString &message) {
+            showStatusMessage(message);
+        };
+        if (Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype())) {
+            QString name = CompressedFile::innerName(item.name());
+            if (destination.isLocalFile() && QFileInfo::exists(QDir(destination.toLocalFile()).filePath(name))) {
+                name = KFileUtils::suggestName(destination, name);
+            }
+            QUrl target = destination;
+            target.setPath(QDir(destination.path()).filePath(name));
+            ExtractionSpaceCheck::run(
+                this,
+                archivePath,
+                destination,
+                ExtractionSpace::Extractor::KioWorker,
+                [this, archivePath, target] {
+                    extractCompressedFile(CompressedFile::innerUrl(archivePath), target);
+                },
+                status);
+            continue;
+        }
         QString name = Archives::baseName(item.name());
         if (destination.isLocalFile() && QFileInfo::exists(QDir(destination.toLocalFile()).filePath(name))) {
             name = KFileUtils::suggestName(destination, name);
         }
         QUrl target = destination;
         target.setPath(QDir(destination.path()).filePath(name));
-        const QString archivePath = item.mostLocalUrl().toLocalFile();
-        const auto status = [this](const QString &message) {
-            showStatusMessage(message);
-        };
         if (!arkOnly) {
             ExtractionSpaceCheck::run(
                 this,
@@ -2587,7 +2606,8 @@ void MainWindow::extractProtectedToOtherPane()
         return;
     }
     for (const KFileItem &item : actionItems()) {
-        if (item.localPath().isEmpty() || Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()) {
+        if (item.localPath().isEmpty() || Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()
+            || Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype())) {
             continue;
         }
         bool accepted = false;
@@ -2673,6 +2693,24 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
                 }
             });
         });
+    });
+}
+
+void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
+{
+    KIO::CopyJob *copy = KIO::copyAs(source, target);
+    // A file that appeared at the target since it was named is kept.
+    copy->setAutoRename(true);
+    KIO::FileUndoManager::self()->recordCopyJob(copy);
+    FileOperations::operationHistory()->trackCopyJob(copy);
+    KJobWidgets::setWindow(copy, this);
+    connect(copy, &KJob::result, this, [this, target](KJob *copied) {
+        if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
+            showStatusMessage(i18nc("@info:status archive extraction",
+                                    "Extraction failed: %1. A partial file may remain at %2.",
+                                    copied->errorString(),
+                                    target.toDisplayString(QUrl::PreferLocalFile)));
+        }
     });
 }
 
@@ -5162,7 +5200,8 @@ void MainWindow::updateActions()
               std::any_of(selected.cbegin(),
                           selected.cend(),
                           [](const KFileItem &item) {
-                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
+                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid()
+                                  && !Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype());
                           }),
               i18nc("@info:tooltip", "Select an archive on this computer."));
     available(QStringLiteral("open_in_ark"),

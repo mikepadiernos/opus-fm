@@ -135,6 +135,12 @@ int main(int argc, char **argv)
         reverseRequested |= qstrcmp(argv[i], "-reverse") == 0;
     }
     QApplication app(argc, argv);
+    // Qt doesn't search the plugin folder of a prefix such as ~/.local, where
+    // the single compressed file KIO worker is installed. It's appended so a
+    // plugin next to the executable, as in a build tree, comes first.
+    if (const QString plugins = QStringLiteral(OPUSFM_PLUGIN_DIR); QDir(plugins).exists() && !QCoreApplication::libraryPaths().contains(plugins)) {
+        QCoreApplication::setLibraryPaths(QCoreApplication::libraryPaths() << plugins);
+    }
     app.installEventFilter(new SymbolicActionIcons(&app));
     // Plasma Opus-owned operations report to Plasma's job view directly. KIO's
     // dynamic tracker would fall back to a separate progress window outside

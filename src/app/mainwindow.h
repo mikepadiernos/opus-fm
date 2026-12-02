@@ -724,6 +724,12 @@ private:
      * @param target the folder to create; it must not exist
      */
     void extractArchive(const QUrl &archive, const QUrl &target);
+    /**
+     * Decompresses a single compressed file through the Plasma Opus KIO
+     * worker, renaming rather than replacing a file at @p target.
+     * @param source the file inside CompressedFile::browseUrl()
+     */
+    void extractCompressedFile(const QUrl &source, const QUrl &target);
     /// Opens the selected archive in Ark, which can add, rename and remove entries.
     void openInArk();
     /// Asks for an archive Ark can write and adds the selection to it.

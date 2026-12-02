@@ -321,6 +321,7 @@ if(KF6Prison_FOUND)
 endif()
 
 add_executable(opus-file-manager main.cpp applicationicon.qrc)
+target_compile_definitions(opus-file-manager PRIVATE OPUSFM_PLUGIN_DIR="${KDE_INSTALL_FULL_PLUGINDIR}")
 
 target_link_libraries(opus-file-manager
     PRIVATE
