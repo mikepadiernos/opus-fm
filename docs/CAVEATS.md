@@ -106,6 +106,7 @@ first; related issues follow. The two long sections,
 |                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
 |                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
 |                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
+|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6204,6 +6205,46 @@ it works.
   - Compare `kiorc` and the list groups, such as selection filters, as well.
   - Reload settings changed elsewhere while Preferences is closed.
 
+## Preferences dismissal
+
+Preferences asks before closing while changes aren't applied or couldn't be
+saved ([#860](https://github.com/mikepadiernos/plasma-opus/issues/860),
+[#490](https://github.com/mikepadiernos/plasma-opus/issues/490)).
+**Cancel**, **Esc**, the window's close button and closing the main window
+that Preferences was opened from all ask first. See
+[settings](refinements/04-settings.md#dismissal-with-pending-changes) for how
+it works.
+
+- **Doesn't list the changes:** The question says that changes aren't
+  applied, but not which settings or pages changed.
+- **Immediate actions stay:** Actions that take effect at once, such as adding
+  a library, aren't undone by **Discard**; the question says so.
+- **Apply while a window closes:** Choosing **Apply** while closing the main
+  window saves and closes Preferences, but the main window stays open.
+- **Its own window only:** Preferences belongs to the window it was opened
+  from. Closing another window doesn't ask, and Preferences stays open.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question in place of the message box. The
+  message box itself and logging out of Plasma with Preferences open weren't
+  checked on Plasma.
+
+- **Recommendation:** Press **Apply** or **OK** before closing Preferences, so
+  the question doesn't come up. When it does, read it as covering every page:
+  **Apply** keeps all edits and **Discard** drops all of them, so choose
+  **Keep Editing** first if you aren't sure what you changed. Undo actions
+  such as adding a library where they were made. If you choose **Apply**
+  while closing the main window, close the window again once Preferences has
+  closed. After **Preferences Not Saved**, fix the file or the disk and choose
+  **Try Again**; **Close Anyway** keeps the applied values only until Plasma
+  Opus quits.
+  - Comment:
+    [#860.7342212473](https://github.com/mikepadiernos/plasma-opus/issues/860#issuecomment-7342212473)
+- **Proposed improvements:**
+  - List the changed settings or pages in the question.
+  - Close the main window as well after **Apply** succeeds.
+  - Ask when any window closes while Preferences has pending changes, and when
+    the session ends.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6344,6 +6385,7 @@ dependency and varies with the chosen output method.
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
+[issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -6462,6 +6504,7 @@ dependency and varies with the chosen output method.
 [issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
 [issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
 [issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
+[issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
