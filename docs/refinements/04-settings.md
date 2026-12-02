@@ -44,7 +44,9 @@ without promising rollback of changes owned by other components.
 > [consistency and later effects](#consistency-and-later-effects)
 > ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221)) and
 > [contextual help](#contextual-help)
-> ([#227](https://github.com/mikepadiernos/plasma-opus/issues/227)) are
+> ([#227](https://github.com/mikepadiernos/plasma-opus/issues/227)) and
+> [favourite pages](#favourite-pages)
+> ([#544](https://github.com/mikepadiernos/plasma-opus/issues/544)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -66,6 +68,7 @@ without promising rollback of changes owned by other components.
 - [Scope and precedence](#scope-and-precedence)
 - [Consistency and later effects](#consistency-and-later-effects)
 - [Contextual help](#contextual-help)
+- [Favourite pages](#favourite-pages)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -678,6 +681,49 @@ the list, its length and a few facts against the code,
 `SettingsConsistencyTest` the help on every listed control and its order, and
 `SettingsSearchUiTest` a search by help text. See
 [Preferences contextual help](../CAVEATS.md#preferences-contextual-help).
+
+## Favourite pages
+
+[#544](https://github.com/mikepadiernos/plasma-opus/issues/544) lets you mark
+the Preferences pages you use most and open them directly, and reopens
+Preferences where it last closed. Marking or opening a page never changes a
+setting, and none of it is a change to apply.
+
+| Where                     | How                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Star beside the buttons   | Click it to mark or unmark the page and tab shown; it is checked while they are a favourite. Its menu marks or unmarks them and lists the favourites |
+| KDE's Add Bookmark keys   | **Ctrl+B** by default, as set in Plasma's shortcuts, marks or unmarks the page and tab shown                                                       |
+| Settings menu             | **Settings › Favorite Preferences Pages** opens Preferences at a favourite, or shows it in the open Preferences                                    |
+| Reopening                 | Preferences opens at the page and tab where it last closed, unless it is opened for a tab, as **Toolbar Settings…** opens Interface › Toolbars    |
+
+- **Stable references:** A favourite is a page and tab, stored as
+  `page/tab`: the page's id, its icon name, as the help topics use, and the
+  tab's key, from its English title, such as `window/previews`. Neither
+  changes with the language or the order of pages and tabs.
+- **Session state:** The favourites, their titles and the last page are kept
+  in the `[PreferencesPages]` group of `opus-file-managerstaterc`, not in the
+  settings, so **Restore Defaults** leaves them as they are. A settings backup
+  saves them with the rest of the window state, and restoring it brings them
+  back.
+- **Limits:** Up to 24 favourites are kept, in the order they were marked,
+  without repeats. Invalid references are ignored when read.
+- **Missing tabs:** A favourite whose tab no longer exists isn't offered but
+  stays stored. Opening one, or a last page that no longer exists, leaves
+  Preferences at its first page.
+- **During a search:** Opening a favourite clears the settings search first,
+  so the page and tab are shown whatever was searched for.
+- **Titles in the main window:** Preferences stores the titles of the
+  favourites it has a tab for when it opens and when they change, and the
+  Settings menu lists those titles, so it doesn't need to build Preferences.
+
+`SettingsPages` in `src/core/settingspages.h` reads, cleans and stores the
+references, favourites, titles and last page. `SettingsDialog` gives each tab
+its key, adds the star and the shortcut, and saves the last page when it
+closes; `MainWindow` fills the Settings menu. `SettingsPagesTest` covers the
+references and their storage, and `SettingsFavoritesTest` the keys of every
+tab, marking without changing settings, the shortcut, both menus, a search
+and the last page. See
+[Preferences favourite pages](../CAVEATS.md#preferences-favourite-pages).
 
 ## Proposal
 

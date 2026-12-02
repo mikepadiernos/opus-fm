@@ -749,6 +749,25 @@ reach.
     help on every listed control and its order. The wording of every text,
     Plasma's styles and Orca aren't covered; see
     [Preferences contextual help](CAVEATS.md#preferences-contextual-help).
+- **Favourite pages** · [#544][issue-544]
+  - **Exercise:** In Preferences, click the star beside the buttons on
+    **Interface › Previews**, press **Ctrl+B** on **Tagging › Search**, then
+    open **Settings › Favorite Preferences Pages** in the main window. Search
+    Preferences for "sidebar icon" and open a favourite from the star's menu.
+    Close Preferences on **Translation › Dates** and open it again.
+  - **Verify:** The star is checked on a favourite tab only, and marking one
+    doesn't enable **Apply**. Both menus list the favourites by page and tab,
+    and a favourite opens its tab, clearing the search. Preferences reopens on
+    **Translation › Dates**, but **Toolbar Settings…** still opens
+    **Interface › Toolbars**. A favourite whose tab no longer exists isn't
+    offered.
+  - **Coverage:** [settings pages tests](../tests/settingspagestest.cpp)
+    cover the references, their limits and storage, and
+    [Preferences favourite tests](../tests/settingsfavoritestest.cpp) every
+    tab's key, marking without changing settings, the keys, both menus, a
+    search and the last page. A language change, Plasma's styles, other
+    keyboard layouts and Orca aren't covered; see
+    [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -757,7 +776,8 @@ reach.
 [list filters](../src/core/listfilter.cpp),
 [settings scope](../src/core/settingsscope.cpp),
 [settings impact](../src/core/settingsimpact.cpp),
-[settings help](../src/core/settingshelp.cpp) and
+[settings help](../src/core/settingshelp.cpp),
+[settings pages](../src/core/settingspages.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -778,6 +798,8 @@ reach.
 [settings impact tests](../tests/settingsimpacttest.cpp),
 [settings help tests](../tests/settingshelptest.cpp),
 [Preferences consistency tests](../tests/settingsconsistencytest.cpp),
+[settings pages tests](../tests/settingspagestest.cpp),
+[Preferences favourite tests](../tests/settingsfavoritestest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -796,6 +818,7 @@ reach.
 [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
 [Preferences consistency](CAVEATS.md#preferences-consistency),
 [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
+[Preferences favourite pages](CAVEATS.md#preferences-favourite-pages),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -910,6 +933,7 @@ reach.
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
+[issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
