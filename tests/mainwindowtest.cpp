@@ -58,6 +58,7 @@
 #include "tagpanel.h"
 #include "terminalpanel.h"
 #include "toolbarcustomizer.h"
+#include "toolbaritemseditor.h"
 #include "toolbaroverflow.h"
 #include "transferqueue.h"
 #include "transferqueuedialog.h"
@@ -4347,6 +4348,172 @@ private Q_SLOTS:
             QVERIFY(!pane->hiddenToolbarActions().contains(name));
             QCOMPARE(mainItem(window), saved);
         }
+    }
+
+    void toolbarItemsCanBeArrangedFromTheKeyboard()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        const QStringList groups{QStringLiteral("CustomCommands"), QStringLiteral("ToolbarCustomization"), QStringLiteral("PaneToolbars")};
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        for (const QString &name : groups) {
+            KConfigGroup saved = backup->group(name);
+            config->group(name).copyTo(&saved);
+            config->deleteGroup(name);
+        }
+        const auto cleanup = qScopeGuard([&] {
+            for (const QString &name : groups) {
+                config->deleteGroup(name);
+                KConfigGroup restored = config->group(name);
+                backup->group(name).copyTo(&restored);
+            }
+            config->sync();
+        });
+        KConfigGroup commands = config->group(QStringLiteral("CustomCommands"));
+        const CustomCommands::Command command{QStringLiteral("Build docs"), QStringLiteral("/bin/echo"), {QStringLiteral("{dir}")}, {}};
+        QString error;
+        QVERIFY2(CustomCommands::save(commands, {command}, &error), qPrintable(error));
+        const QString name =
+            QStringLiteral("custom_command_preset_") + QString::fromLatin1(QCryptographicHash::hash(command.name.toUtf8(), QCryptographicHash::Sha256).toHex());
+        const auto drop = [](QWidget *target, const QString &name) {
+            QMimeData mimeData;
+            mimeData.setData(QStringLiteral("application/x-opus-toolbar-item"), (QStringLiteral("palette\naction\n") + name).toUtf8());
+            QDragEnterEvent enter(QPoint(0, 0), Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(target, &enter);
+            QDropEvent event(QPointF(0, 0), Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(target, &event);
+            return enter.isAccepted() && event.isAccepted();
+        };
+        const auto mainActions = [&config] {
+            return config->group(QStringLiteral("ToolbarCustomization")).readEntry("Actions", QStringList());
+        };
+        const auto stillSaved = [&] {
+            QString loadError;
+            const auto loaded = CustomCommands::load(config->group(QStringLiteral("CustomCommands")), &loadError);
+            return std::any_of(loaded.cbegin(), loaded.cend(), [&command](const CustomCommands::Command &candidate) {
+                return candidate.name == command.name;
+            });
+        };
+
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+        auto *editor = window.findChild<ToolbarItemsEditor *>(QStringLiteral("toolbarItemsEditor"));
+        QVERIFY(customize && editor);
+        auto *toolbars = editor->findChild<QComboBox *>(QStringLiteral("toolbarItemsToolbar"));
+        auto *list = editor->findChild<QListWidget *>(QStringLiteral("toolbarItemsList"));
+        QVERIFY(toolbars && list);
+        QVERIFY(!editor->isEnabled());
+        customize->trigger();
+        const auto stopEditing = qScopeGuard([customize] {
+            if (customize->isChecked()) {
+                customize->trigger();
+            }
+        });
+        QVERIFY(editor->isEnabled());
+        const auto chooseToolbar = [toolbars](const QString &key) {
+            const int index = toolbars->findData(key);
+            QVERIFY(index >= 0);
+            toolbars->setCurrentIndex(index);
+            Q_EMIT toolbars->activated(index);
+        };
+        const auto rowOf = [list](const QString &label) {
+            const QList<QListWidgetItem *> found = list->findItems(label, Qt::MatchExactly);
+            return found.isEmpty() ? -1 : list->row(found.first());
+        };
+        QAction *saved = window.actionCollection()->action(name);
+        QVERIFY(saved);
+
+        // The main toolbar's entries move one place at a time and keep their new place.
+        chooseToolbar(QStringLiteral("main"));
+        QVERIFY(drop(window.toolBar(), name));
+        QTRY_VERIFY(rowOf(command.name) >= 0);
+        QVERIFY(list->count() > 1);
+        editor->setCurrentAction(saved);
+        const int mainRow = list->currentRow();
+        QTRY_VERIFY(mainActions().contains(QStringLiteral("action:") + name));
+        const int savedIndex = mainActions().indexOf(QStringLiteral("action:") + name);
+        list->setFocus();
+        QTest::keyClick(list, mainRow + 1 < list->count() ? Qt::Key_Down : Qt::Key_Up, Qt::ControlModifier);
+        const int movedRow = mainRow + 1 < list->count() ? mainRow + 1 : mainRow - 1;
+        QTRY_COMPARE(rowOf(command.name), movedRow);
+        QCOMPARE(editor->currentAction(), saved);
+        QTRY_VERIFY(mainActions().indexOf(QStringLiteral("action:") + name) != savedIndex);
+        QVERIFY(window.toolBar()->actions().contains(saved));
+
+        // The Menu key opens the entry's options, as right-clicking its button does.
+        QString shownMenu;
+        QTimer fallbackClose;
+        fallbackClose.setSingleShot(true);
+        connect(&fallbackClose, &QTimer::timeout, &window, [] {
+            if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                popup->close();
+            }
+        });
+        fallbackClose.start(2000);
+        QTimer::singleShot(0, &window, [&shownMenu] {
+            if (auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                shownMenu = popup->objectName();
+                popup->close();
+            }
+        });
+        QTest::keyClick(list, Qt::Key_Menu);
+        fallbackClose.stop();
+        QCOMPARE(shownMenu, QStringLiteral("toolbarActionMenu"));
+
+        // Removing an entry keeps the saved command.
+        editor->setCurrentAction(saved);
+        QTest::keyClick(list, Qt::Key_Delete);
+        QTRY_COMPARE(rowOf(command.name), -1);
+        QTRY_VERIFY(!mainActions().contains(QStringLiteral("action:") + name));
+        QCOMPARE(window.actionCollection()->action(name), saved);
+        QVERIFY(stillSaved());
+
+        // A pane toolbar's entries move and are removed the same way.
+        Pane *active = window.activePane();
+        Pane *other = window.inactivePane();
+        QVERIFY(active && other && active != other);
+        chooseToolbar(QStringLiteral("pane:") + other->toolbarConfigId());
+        QVERIFY(drop(other->toolBar(), name));
+        auto *item = qobject_cast<CustomToolbarItem *>(other->toolbarAction(name));
+        QVERIFY(item);
+        QTRY_VERIFY(rowOf(command.name) >= 0);
+        QVERIFY(list->count() > 1);
+        editor->setCurrentAction(item);
+        QCOMPARE(editor->currentAction(), item);
+        const int paneIndex = other->toolbarActions().indexOf(name);
+        QVERIFY(paneIndex >= 0);
+        const bool later = list->currentRow() + 1 < list->count();
+        QTest::keyClick(list, later ? Qt::Key_Down : Qt::Key_Up, Qt::ControlModifier);
+        QTRY_VERIFY(later ? other->toolbarActions().indexOf(name) > paneIndex : other->toolbarActions().indexOf(name) < paneIndex);
+        QCOMPARE(editor->currentAction(), item);
+
+        // A pane's item runs in its own pane, which becomes the active one.
+        customize->trigger();
+        QVERIFY(!editor->isEnabled());
+        Q_EMIT active->activated();
+        QCOMPARE(window.activePane(), active);
+        QVERIFY(item->isEnabled());
+        item->trigger();
+        QCOMPARE(window.activePane(), other);
+        QPointer<CustomCommandDialog> dialog = window.findChild<CustomCommandDialog *>();
+        QTRY_VERIFY(dialog);
+        dialog->close();
+        QTRY_VERIFY(dialog.isNull());
+
+        customize->trigger();
+        chooseToolbar(QStringLiteral("pane:") + other->toolbarConfigId());
+        editor->setCurrentAction(item);
+        QCOMPARE(editor->currentAction(), item);
+        list->setFocus();
+        QTest::keyClick(list, Qt::Key_Delete);
+        QTRY_COMPARE(rowOf(command.name), -1);
+        QVERIFY(!other->toolbarActions().contains(name));
+        QCOMPARE(window.actionCollection()->action(name), saved);
+        QVERIFY(stillSaved());
     }
 
     void toolbarContextMenusOpenToolbarSettings()

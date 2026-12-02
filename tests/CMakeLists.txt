@@ -512,6 +512,12 @@ ecm_add_test(mainwindowtest.cpp
     GUI
 )
 
+ecm_add_test(toolbaritemseditortest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(activitycontrollertest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
