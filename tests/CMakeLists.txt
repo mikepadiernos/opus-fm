@@ -249,6 +249,19 @@ ecm_add_test(actionconsistencytest.cpp
     GUI
 )
 
+ecm_add_test(helpviewertest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+target_compile_definitions(helpviewertest PRIVATE OPUSFM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+
+ecm_add_test(helptopicstest.cpp
+    LINK_LIBRARIES opusfm_core Qt6::Test
+    NAME_PREFIX "opusfm-"
+)
+target_compile_definitions(helptopicstest PRIVATE OPUSFM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+
 ecm_add_test(workflowaccessibilitytest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
