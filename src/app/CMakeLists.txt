@@ -128,6 +128,8 @@ add_library(opusfm_app STATIC
     helpviewer.h
     imagebackground.cpp
     imagebackground.h
+    imagecomparisonview.cpp
+    imagecomparisonview.h
     informationpanel.cpp
     informationpanel.h
     integrationsettingspages.cpp

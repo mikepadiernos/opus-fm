@@ -68,6 +68,7 @@ class FavoritesModel;
 class WorkspaceLocations;
 class QFileSystemWatcher;
 class FolderTree;
+class GalleryWindow;
 class InformationPanel;
 class KFileCopyToMenu;
 class KConfig;
@@ -561,6 +562,9 @@ private:
     void updatePreviewPanel();
     void updateInformationPanel();
     void openGallery();
+    void compareImages();
+    /// The gallery for the active pane's selection, not yet shown, or nullptr.
+    GalleryWindow *createGallery();
     void openEditor();
     /**
      * Shows the editor panel where the user's opening preference places it,

@@ -3601,6 +3601,10 @@ void MainWindow::setupActions()
     QAction *compare = actions->addAction(QStringLiteral("compare_files"), this, &MainWindow::compareFiles);
     compare->setText(i18nc("@action", "Compare Files"));
     compare->setIcon(QIcon::fromTheme(QStringLiteral("document-edit")));
+    QAction *compareImages = actions->addAction(QStringLiteral("compare_images"), this, &MainWindow::compareImages);
+    compareImages->setText(i18nc("@action", "Compare Images"));
+    compareImages->setToolTip(i18nc("@info:tooltip", "Show the selected images side by side in the gallery"));
+    compareImages->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
     QAction *exportDefault = actions->add<QAction>(QStringLiteral("export_listing"));
     exportDefault->setText(i18nc("@action", "Export Listing…"));
     connect(exportDefault, &QAction::triggered, this, [this] {
@@ -5202,6 +5206,10 @@ void MainWindow::updateActions()
         return mime.startsWith(QLatin1String("image/")) || mime.startsWith(QLatin1String("video/"));
     });
     available(QStringLiteral("open_gallery"), hasMedia, i18nc("@info:tooltip", "Select images or videos on this computer."));
+    const bool hasImage = std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return !item.isDir() && item.url().isLocalFile() && item.mimetype().startsWith(QLatin1String("image/"));
+    });
+    available(QStringLiteral("compare_images"), hasImage, i18nc("@info:tooltip", "Select images on this computer."));
     available(QStringLiteral("test_archive_integrity"),
               std::any_of(selected.cbegin(),
                           selected.cend(),
@@ -5350,6 +5358,7 @@ void MainWindow::updateFolderGateActions()
         QStringLiteral("encryption"),
         QStringLiteral("compare_files"),
         QStringLiteral("open_gallery"),
+        QStringLiteral("compare_images"),
         QStringLiteral("calculate_folder_sizes"),
         QStringLiteral("calculate_occupied_space"),
         QStringLiteral("assign_tags"),
@@ -6175,6 +6184,23 @@ void MainWindow::updateTerminalPanelVisibility()
 
 void MainWindow::openGallery()
 {
+    if (GalleryWindow *gallery = createGallery()) {
+        gallery->show();
+    }
+}
+
+void MainWindow::compareImages()
+{
+    // One selected image opens the folder's images, so it is compared with
+    // the next; a folder with a single image shows it on its own.
+    if (GalleryWindow *gallery = createGallery()) {
+        gallery->startComparison();
+        gallery->show();
+    }
+}
+
+GalleryWindow *MainWindow::createGallery()
+{
     FolderView *view = activePane()->view();
     const KFileItemList selected = actionItems();
     QSet<QUrl> selectedUrls;
@@ -6198,7 +6224,7 @@ void MainWindow::openGallery()
     }
     if (urls.isEmpty()) {
         showStatusMessage(i18nc("@info:status", "No local images or videos are available for the gallery."));
-        return;
+        return nullptr;
     }
     int index = urls.indexOf(view->currentItem().url());
     if (index < 0 && !selected.isEmpty()) {
@@ -6217,7 +6243,7 @@ void MainWindow::openGallery()
             source->currentView()->setFocus();
         }
     });
-    gallery->show();
+    return gallery;
 }
 
 void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFileItemList &items)
