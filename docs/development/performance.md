@@ -217,7 +217,10 @@ Ranked by their measured share:
    No single group dominates: Translation, which builds language and region
    lists from all of Qt's locales, is the largest at 22%. Building each group
    when it's first shown, with the search index and checks that need every
-   page kept intact, addresses the whole cost ([#479]).
+   page kept intact, addresses the whole cost ([#479]). Targeted fixes
+   [made it faster](#opening-preferences-faster) instead, and building each
+   group lazily remains a
+   [proposed improvement](../CAVEATS.md#preferences-opening-time).
 4. **Memory** grows by about 28 MiB when Preferences opens, mostly for its
    pages; lazy creation should reduce that for a dialog that's only partly
    visited.
@@ -238,6 +241,9 @@ tests never depend on timing.
 A change that misses a target is still worth keeping if it measurably helps,
 provided it preserves behaviour; record the result with it. The
 [changes measured](#changes-measured) so far meet both of #478's targets.
+Opening Preferences is 30% faster than the baseline, short of #479's 40%
+target, and pages are still built when it opens, so the first-visit target
+doesn't apply yet.
 
 ## Changes measured
 
@@ -277,6 +283,39 @@ window's longest remaining steps are `window/actions` (69.5 ms),
 > from linked libraries no longer see it. A package built with embedded mpv
 > playback must depend on the libmpv runtime, such as `mpv-libs` on Fedora
 > or `libmpv2` on Debian and Ubuntu, or playback falls back to Qt Multimedia.
+
+### Opening Preferences faster
+
+Three changes shorten opening Preferences ([#479]):
+
+- **The regional format list** in Translation sized itself to the widest of
+  about 600 native locale names, many drawn through font fallback. It's now
+  sized for 24 characters, so a longer name shown while it's closed may not
+  fit.
+- **The sidebar's layout** is chosen before the pages are added, and
+  applying the sidebar style only changes it when it differs, so the page
+  view is no longer built twice.
+- **The Apply and Defaults buttons** are checked once after Preferences
+  reloads its own editors. Before, each editor's change checked every page's
+  settings again, nine times when the dialog opened.
+
+Measured as 20 warm runs of each build, alternating between them so both
+saw the same host load:
+
+| Measure                                             |   Before |    After | Change |
+| --------------------------------------------------- | -------: | -------: | -----: |
+| Opening Preferences, `settings-requested` to ready  | 268.6 ms | 207.6 ms |   −23% |
+| The dialog's constructor, `begin` to `end`          | 216.3 ms | 151.1 ms |   −30% |
+| Translation, `preferences-desktop-locale`           |  62.5 ms |   4.8 ms |   −92% |
+| Showing the dialog, `settings-constructed` to ready |  42.7 ms |  44.0 ms |    +3% |
+
+Against the baseline's 294.5 ms, opening Preferences is 30% faster, short
+of the 40% target. Showing the dialog is within the runs' variation. Looking
+up the sidebar's symbolic icons when they're first drawn, rather than when
+the dialog is built, saved about 20 ms in the constructor but added about
+14 ms to the first frame, so it wasn't kept. The remaining time is spread
+across all 21 page groups; see
+[Preferences opening time](../CAVEATS.md#preferences-opening-time).
 
 ## Limits
 

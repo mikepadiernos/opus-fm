@@ -1032,6 +1032,23 @@ reach.
     marks, the file format, a failed write and the settings timeout. Cold
     runs, Plasma sessions and tray or service starts aren't measured; see
     [Startup profiling coverage](CAVEATS.md#startup-profiling-coverage).
+- **Opening Preferences** · [#479][issue-479]
+  - **Exercise:** Open Preferences with the sidebar titles beside and below
+    the icons and at small and large icon sizes. Change a shared toggle,
+    such as a Places section, a global shortcut or an activity
+    association, then reopen Preferences without saving. Open
+    **Translation** with a long translated locale name, and with a locale
+    whose native name needs a fallback font.
+  - **Verify:** **Apply** and **Defaults** match the settings shown as soon
+    as the dialog opens and after its editors reload. The sidebar keeps its
+    layout and selected page, and the regional format list shows each
+    locale's native name; check how a name wider than the closed list is
+    shown.
+  - **Coverage:** [Preferences tests](../tests/settingsdialogtest.cpp)
+    check that reloading the editors leaves **Apply** matching them and
+    that the sidebar face type and icon size persist. The opening time is
+    measured with `tools/benchmark/startup.py --pages`; see
+    [Preferences opening time](CAVEATS.md#preferences-opening-time).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1063,6 +1080,7 @@ reach.
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
 [issue-478]: https://github.com/mikepadiernos/plasma-opus/issues/478
+[issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

@@ -20,8 +20,10 @@ preserving behaviour and avoiding unproven language rewrites.
 > ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477)) is
 > recorded, and loading libmpv on first use
 > ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)) cut the
-> time to an interactive window by 46%; the later steps are not yet
-> implemented. The
+> time to an interactive window by 46%. Targeted fixes
+> ([#479](https://github.com/mikepadiernos/plasma-opus/issues/479)) made
+> opening Preferences 30% faster than the baseline, short of its 40% target;
+> the later steps are not yet implemented. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
