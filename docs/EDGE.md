@@ -555,7 +555,10 @@ reach.
     ([#490][issue-490]) cover **Cancel**, **Esc** and closing Preferences or
     its main window with changes not applied or not saved: each answer, the
     edits kept by **Keep Editing** and shown again only after **Discard**, and
-    **Apply** disabled until something is edited; see
+    **Apply** disabled until something is edited. They also cover the button
+    tooltips, the **Changes not applied** note, input that can't be applied
+    still asking and showing the field, **Defaults** reaching every page and
+    **Discard** restoring the sidebar preview ([#222][issue-222]); see
     [Preferences dismissal](CAVEATS.md#preferences-dismissal).
   - **Note:** Saving or deleting commands updates toolbars only in the window
     where it happens; other open windows keep their previous saved commands
@@ -683,6 +686,7 @@ reach.
 [not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
+[issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496

@@ -20,7 +20,9 @@ without promising rollback of changes owned by other components.
 > [Persistence and save failures](#persistence-and-save-failures)
 > ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) and
 > [dismissal with pending changes](#dismissal-with-pending-changes)
-> ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) are
+> ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) and
+> [Apply, OK and Cancel](#apply-ok-and-cancel)
+> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -30,6 +32,7 @@ without promising rollback of changes owned by other components.
 - [Problem](#problem)
 - [Persistence and save failures](#persistence-and-save-failures)
 - [Dismissal with pending changes](#dismissal-with-pending-changes)
+- [Apply, OK and Cancel](#apply-ok-and-cancel)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -154,6 +157,41 @@ is edited.
 `SettingsDismissalTest` covers each answer, the failed-save question, closing
 the main window and **Apply** being disabled when Preferences opens; see
 [Preferences dismissal](../CAVEATS.md#preferences-dismissal).
+
+## Apply, OK and Cancel
+
+[#222](https://github.com/mikepadiernos/plasma-opus/issues/222) explains what
+the buttons at the bottom of Preferences do. Each has a tooltip, also shown
+by **What's This?**, that says it acts on every page, not only the one shown.
+
+| Button       | What it does                                                                                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **OK**       | Applies and saves the changes on every page, then closes Preferences.                                                                                                   |
+| **Apply**    | Applies and saves the changes on every page, and keeps Preferences open.                                                                                                |
+| **Cancel**   | Closes Preferences without applying the changes, asking first while there are any. Actions that take effect immediately, such as adding a library, stay.                |
+| **Defaults** | Shows the default value of every setting on every page. Nothing changes until **Apply** or **OK** is pressed, and **Cancel** asks before discarding the shown defaults. |
+
+- **Pending changes:** While changes aren't applied, **Changes not applied**
+  is shown to the left of the buttons, so it's visible on every page. It goes
+  once the changes are applied or discarded.
+- **Input that can't be applied:** Custom digits that aren't ten distinct
+  printable characters disable **OK** and **Apply**, but the changes still
+  count as pending, so the note stays and **Cancel** still asks. Choosing
+  **Apply** in the question shows **Translation › Language and Layout** with
+  the custom digits field focused, and Preferences stays open until the input
+  is corrected or discarded.
+- **Live previews:** Previews before **Apply** happen only inside
+  Preferences: the sidebar style, the colour editor, the stylesheet sample
+  and the theme options. They follow the edited values, so **Cancel** and
+  **Discard** show the saved settings again. Nothing outside Preferences, such
+  as the file manager window or its palette, changes before **Apply**.
+
+**Defaults** acts on every page until page and all-page defaults
+([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) are added.
+`SettingsDismissalTest` covers the tooltips, the note following pending
+changes, invalid input still asking and showing the field, **Defaults**
+reaching a page that isn't shown, and **Discard** restoring the sidebar
+preview; see [Preferences dismissal](../CAVEATS.md#preferences-dismissal).
 
 ## Proposal
 
