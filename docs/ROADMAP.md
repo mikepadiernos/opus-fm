@@ -2529,7 +2529,7 @@ subsection details.
   - [x] Keep settings pages responsive when loading large lists, profiles or
         provider data. Explain missing dependencies and permission failures
         without blocking the dialog or silently replacing saved choices. [#399]
-  - [ ] Classify FUSE mounts without a local disk device, such as sshfs,
+  - [x] Classify FUSE mounts without a local disk device, such as sshfs,
         rclone and gocryptfs, as remote for **Show remote previews** and
         automatic remote folder sizes, while FUSE file systems on a local
         disk, such as NTFS-3G, stay local. Explain the classification next to
