@@ -2391,7 +2391,7 @@ subsection details.
         clear way to remove the quick filter without implying that other filters
         were removed; distinguish filtering the current listing from searching
         other locations. [#543]
-  - [ ] Display long, similar and bidirectional filenames clearly in listings
+  - [x] Display long, similar and bidirectional filenames clearly in listings
         and operation dialogs, with a way to inspect the full original name.
         Preserve the actual filename and avoid truncation that hides a
         meaningful extension. [#486]
