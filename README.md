@@ -144,7 +144,8 @@ preview. Both behaviours can be changed in Preferences.
   radius, dividers and coloured tree lines, folder colour rules, fonts, spacing
   and motion. Save them as theme profiles with an optional stylesheet, or let
   each workspace apply its own appearance. Plasma's appearance remains the
-  default.
+  default, and short transitions follow Plasma's animation settings, with an
+  option to reduce or turn them off.
 - **Branding**
   [![M19–M20](https://img.shields.io/badge/M19%E2%80%93M20-8957e5?style=flat-square)](docs/ROADMAP.md#m19-branding):
   an original [name, logo and application icon](docs/BRANDING.md), and an

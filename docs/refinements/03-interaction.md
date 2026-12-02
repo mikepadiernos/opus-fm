@@ -40,7 +40,9 @@ accessible and responsive across pane and panel workflows.
 > [context-sensitive help](#context-sensitive-help)
 > ([#541](https://github.com/mikepadiernos/plasma-opus/issues/541)) and
 > [toolbar items by keyboard](#toolbar-items-by-keyboard)
-> ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493)) are
+> ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493)) and
+> [animations](#animations)
+> ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -60,6 +62,7 @@ accessible and responsive across pane and panel workflows.
 - [Contextual help](#contextual-help)
 - [Context-sensitive help](#context-sensitive-help)
 - [Toolbar items by keyboard](#toolbar-items-by-keyboard)
+- [Animations](#animations)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -497,6 +500,37 @@ run. `MainWindowTest::toolbarItemsCanBeArrangedFromTheKeyboard` covers moving
 and removing entries on the main and a pane toolbar, the options menu, the
 saved command surviving removal and a pane item running in its pane. See
 [toolbar items by keyboard](../CAVEATS.md#toolbar-items-by-keyboard) for the
+limits.
+
+## Animations
+
+[#469](https://github.com/mikepadiernos/plasma-opus/issues/469) keeps motion
+short, consistent and optional. Plasma Opus animates only where motion shows
+where something came from, and every state stays clear without it.
+
+- **One setting:** **Animations** in **Preferences › Themes › Motion and
+  Accessibility** controls every transition. **Follow Plasma** allows
+  movement and fades, **Reduced** keeps only fades, at half their usual
+  length, and **Off** turns both off. There is no separate switch.
+- **Plasma's preference:** Durations come from the widget style. When
+  **Animation speed** in System Settings is set to **Instant**
+  (`AnimationDurationFactor` of 0 in `kdeglobals`), Plasma Opus turns its
+  motion off as well. A change in System Settings applies to open windows
+  at once.
+- **Movement:** The filter bar grows open, messages such as those in
+  Preferences and the mount manager slide in and out, docked panels animate
+  when they are moved or resized, and the shortcut hint popup slides in.
+- **Fade:** The startup splash fades out.
+- **Short and responsive:** No transition lasts longer than 400 ms. Hiding a
+  bar is instant, and a bar that is closed while it grows open closes at
+  once. Nothing animates in a window that isn't shown yet.
+- **Dialogs:** Plasma Opus doesn't animate dialogs; KWin's window effects open
+  and close them.
+
+`MotionTest` covers the durations for each setting and Plasma's animation
+speed, including unreadable values. `MotionEffectsTest` covers the filter bar
+growing open and closing at once, messages and the setting and Plasma's speed
+turning motion off. See [animations](../CAVEATS.md#animations) for the
 limits.
 
 ## Proposal

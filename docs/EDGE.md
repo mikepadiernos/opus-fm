@@ -102,7 +102,7 @@ reach.
 | [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                   |
 | [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | High DPI; translations; KWin   |
 | [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                   |
-| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Not assessed][not-assessed] | Not recorded                   |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]           | Plasma session; KWin effects   |
 | [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                   |
 
 ## Navigation and sessions
@@ -488,7 +488,11 @@ reach.
   - **Verify:** Transitions follow the desktop motion preference and the
     app's reduced and disabled settings, and state is not communicated by
     animation alone.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Motion tests](../tests/motiontest.cpp) and
+    [motion effect tests](../tests/motioneffectstest.cpp) cover the setting,
+    Plasma's **Instant** speed, the filter bar and messages; see
+    [animations](CAVEATS.md#animations). Plasma sessions and KWin effects
+    aren't assessed.
 - **Locale boundaries** · [#526][issue-526]
   - **Exercise:** Use calendar and digit overrides around date boundaries,
     missing translations and mixed KDE and Plasma Opus formatting.

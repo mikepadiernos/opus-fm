@@ -37,8 +37,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [filter visibility](03-interaction.md#filter-visibility),
 > [difficult filenames](03-interaction.md#difficult-filenames),
 > [contextual help](03-interaction.md#contextual-help),
-> [context-sensitive help](03-interaction.md#context-sensitive-help) and
-> [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard).
+> [context-sensitive help](03-interaction.md#context-sensitive-help),
+> [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard) and
+> [animations](03-interaction.md#animations).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).
