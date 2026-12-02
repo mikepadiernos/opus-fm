@@ -68,6 +68,7 @@ first; related issues follow. The two long sections,
 |                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
 |                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
 |                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
+|                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1701,8 +1702,8 @@ changed.
   The search panel, previews, folder tree, Yazi columns and other panels keep
   their own empty and error states.
 - **Partly filtered lists:** The filter message appears only when nothing
-  matches. A list where the filter hides some items doesn't say how many it
-  hides.
+  matches. When the filter hides some items, the filter bar and the status bar
+  count them instead; see [filter visibility](#filter-visibility).
 - **Hidden files:** Items hidden because **Show Hidden Files** is off aren't
   counted, so an empty folder notes that hidden files aren't shown even when it
   has none.
@@ -1720,16 +1721,14 @@ changed.
 - **Recommendation:** When a pane shows no items, read the message in the
   list: clear the filter bar, turn on **Show Hidden Files**, review Ignored
   names in Preferences, unlock the password-protected folder or use **Reload**,
-  as it suggests. To see how many items a partial filter hides, compare the
-  status bar count with the filter off. When an action is disabled, hover over
+  as it suggests. When a filter hides only some items, read the count beside
+  the filter field or in the status bar. When an action is disabled, hover over
   its toolbar button or menu entry to read what it needs; if no reason appears,
   check whether the action needs a setting, a local folder or both panes.
   Report any message that doesn't match what the folder contains.
   - Comment:
     [#834.7328527278](https://github.com/mikepadiernos/plasma-opus/issues/834#issuecomment-7328527278)
 - **Proposed improvements:**
-  - Show how many items a partial filter hides, as planned in
-    [#543](https://github.com/mikepadiernos/plasma-opus/issues/543).
   - Give the remaining disabled actions reasons through `ActionAvailability`.
   - Use the same state messages in the search panel and Yazi columns.
   - Check the messages with a screen reader in a Plasma session.
@@ -1812,13 +1811,56 @@ changed.
   Keyboard**; the tooltips of the pane toolbars, the new tab button and the
   panel buttons follow it. In the filter field, press <kbd>Esc</kbd> to close
   the filter bar; with Vim-style navigation, <kbd>Esc</kbd> leaves the field
-  and keeps the filter, and **Clear and close the filter** closes it.
+  and keeps the filter, and the **Clear name filter** button closes it.
   - Comment:
     [#836.7329627086](https://github.com/mikepadiernos/plasma-opus/issues/836#issuecomment-7329627086)
 - **Proposed improvements:**
   - List alternate shortcuts in the tooltip.
   - Give the filter bar's close button a tooltip that follows the Esc setting.
   - Check the descriptions with Orca in a Plasma session.
+
+## Filter visibility
+
+The filter bar and the status bar show what a pane's name filter hides, with
+these limits
+([#837](https://github.com/mikepadiernos/plasma-opus/issues/837),
+[#543](https://github.com/mikepadiernos/plasma-opus/issues/543)). See
+[interaction](refinements/03-interaction.md#filter-visibility) for what
+changed.
+
+- **Top-level items:** The counts cover the items of the shown folder. In the
+  Details view, the items of expanded folders aren't counted.
+- **Short delay:** The counts are taken 50 ms after the items or the filter
+  change, so they settle once a listing that arrives in batches is complete.
+  Until then, the status bar shows the plain item count.
+- **Cost:** Counting what the filter hides checks every item of the folder
+  against the other filters again, so very large folders take longer.
+- **Flat views:** In a flat view, the tooltip doesn't count the items other
+  filters hide, because the view leaves out folders.
+- **Hidden files:** The tooltip says whether hidden files are shown but doesn't
+  count them, because KIO doesn't list them while **Show Hidden Files** is off.
+- **Yazi mode:** The current column also shows its own **Filter:** indicator.
+  The counts haven't been compared with the Yazi columns.
+- **Checked headlessly:** The counts, the tooltips and the accessible names
+  were checked in a headless session only, not in a Plasma session or with a
+  screen reader.
+
+- **Recommendation:** Read the count beside the filter field, such as _2 of
+  3_, or the status bar, such as _2 of 3 items shown_, and hover over the
+  count to see what the filter applies to and what else hides items. Change
+  the scope with the button beside the count. To remove only the name filter,
+  use the **Clear name filter** button, **Edit › Clear Filter** or
+  <kbd>Esc</kbd> in the filter field. Hidden files and ignored names stay
+  hidden: turn on **Show Hidden Files** or review **Ignored names** in
+  **Preferences › Files › Rules**. To look in subfolders or other locations,
+  use Search.
+  - Comment:
+    [#837.7330013912](https://github.com/mikepadiernos/plasma-opus/issues/837#issuecomment-7330013912)
+- **Proposed improvements:**
+  - Count the items of expanded folders in the Details view.
+  - Count hidden files when **Show Hidden Files** is off.
+  - Show the same counts in the Yazi columns' **Filter:** indicator.
+  - Check the counts and descriptions with Orca in a Plasma session.
 
 ## Themes
 
@@ -5433,6 +5475,7 @@ dependency and varies with the chosen output method.
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
 [issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
+[issue-543]: https://github.com/mikepadiernos/plasma-opus/issues/543
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -5513,6 +5556,7 @@ dependency and varies with the chosen output method.
 [issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
 [issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
 [issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
+[issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
