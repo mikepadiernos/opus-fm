@@ -2499,7 +2499,7 @@ subsection details.
         saved searches, collections, presets and commands. Make their scope and
         immediate effects clear before the action; do not imply that Cancel can
         undo changes owned by another component. [#396]
-  - [ ] Clarify the boundaries of reset, backup and restore: preview affected
+  - [x] Clarify the boundaries of reset, backup and restore: preview affected
         app-owned settings, distinguish excluded credentials and shared KDE
         data, and preserve confirmation and restart requirements from M12.
         [#398]
@@ -2668,8 +2668,10 @@ tracked in [#859];
 [Preferences validation](CAVEATS.md#preferences-validation), tracked in
 [#861]; [Preferences defaults](CAVEATS.md#preferences-defaults), tracked in
 [#862]; [Preferences effects](CAVEATS.md#preferences-effects), tracked in
-[#865]; and [Settings restore preview](CAVEATS.md#settings-restore-preview),
-tracked in [#866].
+[#865]; [Settings restore preview](CAVEATS.md#settings-restore-preview),
+tracked in [#866]; and
+[Preferences accessibility](CAVEATS.md#preferences-accessibility), tracked in
+[#867].
 
 ## Feature references
 
@@ -3359,3 +3361,4 @@ the end of this file.
 [#862]: https://github.com/mikepadiernos/plasma-opus/issues/862
 [#865]: https://github.com/mikepadiernos/plasma-opus/issues/865
 [#866]: https://github.com/mikepadiernos/plasma-opus/issues/866
+[#867]: https://github.com/mikepadiernos/plasma-opus/issues/867
