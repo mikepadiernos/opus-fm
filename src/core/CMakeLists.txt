@@ -365,9 +365,12 @@ if(KF6Baloo_FOUND)
 endif()
 
 if(OPUSFM_HAVE_MPV)
-    target_sources(opusfm_core PRIVATE mpvplayer.cpp mpvplayer.h)
+    target_sources(opusfm_core PRIVATE mpvlibrary.cpp mpvlibrary.h mpvplayer.cpp mpvplayer.h)
     target_compile_definitions(opusfm_core PUBLIC OPUSFM_HAVE_MPV)
-    target_link_libraries(opusfm_core PUBLIC PkgConfig::MPV)
+    # Only libmpv's headers: MpvLibrary loads the library when playback first
+    # needs it, so it and its dependencies aren't loaded at startup (#478).
+    target_include_directories(opusfm_core PUBLIC $<TARGET_PROPERTY:PkgConfig::MPV,INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_options(opusfm_core PUBLIC $<TARGET_PROPERTY:PkgConfig::MPV,INTERFACE_COMPILE_OPTIONS>)
 endif()
 
 if(AccountsQt6_FOUND)
