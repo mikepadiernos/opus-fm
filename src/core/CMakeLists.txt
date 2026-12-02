@@ -227,6 +227,8 @@ add_library(opusfm_core STATIC
     remotemounts.h
     remoteprofiles.cpp
     remoteprofiles.h
+    removalselection.cpp
+    removalselection.h
     rsyncsync.cpp
     rsyncsync.h
     runnermatches.cpp

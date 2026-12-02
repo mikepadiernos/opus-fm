@@ -24,6 +24,7 @@
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "mailhandoff.h"
+#include "removalselection.h"
 #include "searchquery.h"
 #include "settings.h"
 #include "symbolicicon.h"
@@ -48,6 +49,7 @@
 #include <KIO/Job>
 #include <KIO/StatJob>
 #include <KIconUtils>
+#include <KJob>
 #include <KJobWidgets>
 #include <KLocalizedString>
 #include <KSharedConfig>
@@ -1113,6 +1115,30 @@ FolderView::FolderView(QWidget *parent)
     connect(m_lister, &KDirLister::itemsDeleted, this, [this](const KFileItemList &items) {
         scheduleFolderSizeRefresh();
         relistIfFolderStillExists(items);
+        if (!m_pendingRemoval) {
+            return;
+        }
+        bool expected = false;
+        for (const KFileItem &item : items) {
+            expected |= m_pendingRemoval->remaining.remove(item.url().adjusted(QUrl::StripTrailingSlash));
+        }
+        if (expected) {
+            m_pendingRemoval->removedAny = true;
+            // The model may remove the rows after this slot; select once it has.
+            const quint64 generation = m_pendingRemovalGeneration;
+            QTimer::singleShot(0, this, [this, generation] {
+                if (generation == m_pendingRemovalGeneration) {
+                    applyRemovalSelection();
+                }
+            });
+        }
+    });
+    m_pendingRemovalExpiry = new QTimer(this);
+    m_pendingRemovalExpiry->setSingleShot(true);
+    // KIO reports removed items shortly after the job ends; later removals are someone else's.
+    m_pendingRemovalExpiry->setInterval(5000);
+    connect(m_pendingRemovalExpiry, &QTimer::timeout, this, [this] {
+        m_pendingRemoval.reset();
     });
     connect(m_lister, &KDirLister::refreshItems, this, [this] {
         scheduleFolderSizeRefresh();
@@ -1264,6 +1290,8 @@ void FolderView::setUrl(const QUrl &url)
 
 void FolderView::openListing()
 {
+    m_pendingRemoval.reset();
+    m_pendingRemovalExpiry->stop();
     // A locked password-gated folder is not listed at all, so nothing inside
     // it is read, counted or previewed until it is unlocked.
     m_gateBlocked = FolderGates::instance()->isLocked(m_folder);
@@ -1878,6 +1906,78 @@ void FolderView::invertSelection()
         }
     }
     view->selectionModel()->select(items, QItemSelectionModel::Toggle | QItemSelectionModel::Rows);
+}
+
+void FolderView::followRemoval(const QList<QUrl> &urls, KJob *job)
+{
+    ++m_pendingRemovalGeneration;
+    m_pendingRemoval.reset();
+    m_pendingRemovalExpiry->stop();
+    if (!job) {
+        return;
+    }
+    PendingRemoval pending;
+    QList<QUrl> listed;
+    for (const QUrl &url : urls) {
+        if (m_proxy->mapFromSource(m_model->indexForUrl(url)).isValid()) {
+            listed.append(url);
+            pending.urls.insert(url.adjusted(QUrl::StripTrailingSlash));
+        }
+    }
+    if (listed.isEmpty()) {
+        return;
+    }
+    QList<QUrl> order;
+    for (const KFileItem &item : itemsInViewOrder()) {
+        order.append(item.url());
+    }
+    pending.successors = RemovalSelection::successors(order, listed);
+    pending.remaining = pending.urls;
+    m_pendingRemoval = std::move(pending);
+
+    const quint64 generation = m_pendingRemovalGeneration;
+    connect(job, &KJob::finished, this, [this, generation](KJob *finished) {
+        if (generation != m_pendingRemovalGeneration || !m_pendingRemoval) {
+            return;
+        }
+        if (finished->error() && !m_pendingRemoval->removedAny) {
+            // Cancelled at KIO's confirmation, or nothing could be removed.
+            m_pendingRemoval.reset();
+            return;
+        }
+        m_pendingRemovalExpiry->start();
+    });
+}
+
+void FolderView::applyRemovalSelection()
+{
+    if (!m_pendingRemoval) {
+        return;
+    }
+    PendingRemoval &pending = *m_pendingRemoval;
+    // A selection changed since the job started is the user's own; leave it.
+    for (const KFileItem &item : selectedItems()) {
+        const QUrl url = item.url().adjusted(QUrl::StripTrailingSlash);
+        if (!pending.urls.contains(url) && url != pending.selected) {
+            m_pendingRemoval.reset();
+            return;
+        }
+    }
+    for (const QUrl &candidate : std::as_const(pending.successors)) {
+        if (!m_proxy->mapFromSource(m_model->indexForUrl(candidate)).isValid()) {
+            continue;
+        }
+        const QUrl url = candidate.adjusted(QUrl::StripTrailingSlash);
+        if (url != pending.selected) {
+            pending.selected = url;
+            selectUrls({candidate});
+        }
+        break;
+    }
+    if (pending.remaining.isEmpty()) {
+        m_pendingRemoval.reset();
+        m_pendingRemovalExpiry->stop();
+    }
 }
 
 void FolderView::selectUrls(const QList<QUrl> &urls)

@@ -6468,7 +6468,7 @@ void MainWindow::addTransferMenu(QMenu *menu, const KFileItemList &items, bool m
     const QList<QUrl> sources = urlsOf(items);
     const auto transfer = [this, sources, move](const QUrl &destination) {
         if (move) {
-            FileOperations::move(sources, destination, this);
+            activePane()->view()->followRemoval(sources, FileOperations::move(sources, destination, this));
         } else {
             FileOperations::copy(sources, destination, this);
         }
@@ -8674,7 +8674,8 @@ void MainWindow::moveToOtherPane()
                              activePane()->displayName(),
                              folderLabel(inactivePane()->url()),
                              inactivePane()->displayName()));
-    FileOperations::move(urlsOf(items), inactivePane()->url(), this);
+    const QList<QUrl> sources = urlsOf(items);
+    activePane()->view()->followRemoval(sources, FileOperations::move(sources, inactivePane()->url(), this));
 }
 
 void MainWindow::cut()
@@ -8908,12 +8909,14 @@ void MainWindow::refreshCustomCommandActions()
 
 void MainWindow::trash()
 {
-    FileOperations::trash(urlsOf(actionItems()), this);
+    const QList<QUrl> urls = urlsOf(actionItems());
+    activePane()->view()->followRemoval(urls, FileOperations::trash(urls, this));
 }
 
 void MainWindow::deletePermanently()
 {
-    FileOperations::deletePermanently(urlsOf(actionItems()), this);
+    const QList<QUrl> urls = urlsOf(actionItems());
+    activePane()->view()->followRemoval(urls, FileOperations::deletePermanently(urls, this));
 }
 
 void MainWindow::showProperties()

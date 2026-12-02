@@ -18,6 +18,7 @@
 
 class CardDelegate;
 class KDirLister;
+class KJob;
 class KDirModel;
 class KDirSortFilterProxyModel;
 class KFilePreviewGenerator;
@@ -149,6 +150,14 @@ public:
     /// Selects the items, including those in expanded folders, that aren't selected and deselects the others.
     void invertSelection();
     void selectUrls(const QList<QUrl> &urls);
+    /**
+     * Selects the next remaining item once @p urls leave the listing because of
+     * @p job, or the previous one when none follows, so keyboard work can
+     * continue (#738). Items removed by anything else leave the selection alone,
+     * and so does a job that fails before any of them leave, a selection changed
+     * meanwhile or listing another folder.
+     */
+    void followRemoval(const QList<QUrl> &urls, KJob *job);
     bool expandForHistorySelection(const QList<QUrl> &urls);
     void cancelHistoryExpansion();
 
@@ -276,6 +285,8 @@ private:
     void applyCardPreferences();
     void updateCardLayout();
     KFileItem itemAt(QAbstractItemView *view, const QPoint &viewportPos) const;
+    /// Updates the selection for items removed by a job passed to followRemoval().
+    void applyRemovalSelection();
     /// Shows why the view is empty over each view's items, and in its accessible description.
     void updateListingState();
 
@@ -329,6 +340,17 @@ private:
     bool m_gateBlocked = false;
     /// The folder whose check, started by relistIfFolderStillExists(), is running.
     QUrl m_checkingDeletedFolder;
+    /// Items a job passed to followRemoval() is removing, and what to select instead.
+    struct PendingRemoval {
+        QSet<QUrl> urls;
+        QSet<QUrl> remaining;
+        QList<QUrl> successors;
+        QUrl selected;
+        bool removedAny = false;
+    };
+    std::optional<PendingRemoval> m_pendingRemoval;
+    quint64 m_pendingRemovalGeneration = 0;
+    QTimer *m_pendingRemovalExpiry = nullptr;
     KFileItemDelegate *m_iconDelegate = nullptr;
     ViewMode m_viewMode = ViewMode::Details;
     int m_detailsIconSize = 0;
