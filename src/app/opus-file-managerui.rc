@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE gui SYSTEM "kpartgui.dtd">
-<gui name="opus-file-manager" version="82" translationDomain="opus-file-manager">
+<gui name="opus-file-manager" version="83" translationDomain="opus-file-manager">
   <MenuBar>
     <Menu name="file">
       <text>&amp;File</text>
@@ -248,6 +248,7 @@
       <Action name="cloud_sync"/>
       <Action name="cloud_activity"/>
       <Action name="transfer_queue"/>
+      <Action name="operations"/>
     </Menu>
     <Menu name="tags">
       <text>&amp;Tags</text>

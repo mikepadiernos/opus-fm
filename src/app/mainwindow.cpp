@@ -89,6 +89,8 @@
 #include "nextcloudsharesdialog.h"
 #include "nextcloudtagsdialog.h"
 #include "onlineaccountsmenu.h"
+#include "operationhistory.h"
+#include "operationsdialog.h"
 #include "packagetools.h"
 #include "pane.h"
 #include "pathfiltereditor.h"
@@ -2629,6 +2631,7 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
             }
             KIO::CopyJob *copy = KIO::copy(*entries, target);
             KIO::FileUndoManager::self()->recordCopyJob(copy);
+            FileOperations::operationHistory()->trackCopyJob(copy);
             KJobWidgets::setWindow(copy, this);
         });
     });
@@ -3391,6 +3394,10 @@ void MainWindow::setupActions()
     QAction *transferQueue = actions->addAction(QStringLiteral("transfer_queue"), this, &MainWindow::showTransferQueue);
     transferQueue->setText(i18nc("@action", "Transfer Queue…"));
     transferQueue->setIcon(QIcon::fromTheme(QStringLiteral("view-list-details")));
+    QAction *operations = actions->addAction(QStringLiteral("operations"), this, &MainWindow::showOperations);
+    operations->setText(i18nc("@action", "Operations…"));
+    operations->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
+    operations->setToolTip(i18nc("@info:tooltip", "Show the running and finished file operations of this session"));
     QAction *editor = actions->addAction(QStringLiteral("open_editor"), this, &MainWindow::openEditor);
     editor->setText(i18nc("@action", "Open Editor"));
     editor->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-pim-notes")));
@@ -8883,6 +8890,17 @@ void MainWindow::showTransferQueue()
     auto *dialog = new TransferQueueDialog(FileOperations::transferQueue(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
+}
+
+void MainWindow::showOperations()
+{
+    if (!m_operationsDialog) {
+        m_operationsDialog = new OperationsDialog(FileOperations::operationHistory(), this);
+        m_operationsDialog->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    m_operationsDialog->show();
+    m_operationsDialog->raise();
+    m_operationsDialog->activateWindow();
 }
 
 void MainWindow::showCustomCommand()

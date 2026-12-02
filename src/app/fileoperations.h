@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "operationhistory.h"
+
 #include <KFileItem>
 
 #include <QList>
@@ -25,8 +27,17 @@ class DropJob;
 namespace FileOperations
 {
 TransferQueue *transferQueue();
+/// The session's file operations that Tools › Operations… lists.
+OperationHistory *operationHistory();
 KJob *copy(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
 KJob *move(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
+/**
+ * Runs again the items of an operation that were not fully transferred,
+ * trashed or deleted. A copy or move writes into the folders the first run
+ * created, skips the files it already transferred and asks about any other
+ * conflict, whatever the conflict policy.
+ */
+KJob *retry(const OperationRecord::Retry &retry, QWidget *window);
 KJob *trash(const QList<QUrl> &urls, QWidget *window);
 KJob *deletePermanently(const QList<QUrl> &urls, QWidget *window);
 void rename(const KFileItemList &items, QWidget *window);

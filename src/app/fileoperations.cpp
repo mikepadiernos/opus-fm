@@ -7,6 +7,7 @@
 #include "foldergates.h"
 #include "librarymovetracker.h"
 #include "newfolderdrop.h"
+#include "operationhistory.h"
 #include "settings.h"
 #include "symbolicicon.h"
 #include "symlinks.h"
@@ -213,6 +214,12 @@ QString FileOperations::openWithMpv(const QList<QUrl> &urls)
     return {};
 }
 
+OperationHistory *FileOperations::operationHistory()
+{
+    static auto *history = new OperationHistory(qApp);
+    return history;
+}
+
 TransferQueue *FileOperations::transferQueue()
 {
     static auto *queue = new TransferQueue(qApp);
@@ -220,46 +227,75 @@ TransferQueue *FileOperations::transferQueue()
     return queue;
 }
 
-KJob *FileOperations::copy(const QList<QUrl> &sources, const QUrl &destination, QWidget *window)
+namespace
+{
+/**
+ * Queues a copy or move and lists it in the operations panel. A first run
+ * follows the conflict policy. A retry of @p transferred items writes into
+ * the folders the first run created, skips the files it already transferred
+ * and asks about any other conflict.
+ */
+KJob *enqueueTransfer(OperationRecord::Kind kind,
+                      const QList<QUrl> &sources,
+                      const QUrl &destination,
+                      QWidget *window,
+                      bool retry = false,
+                      const QList<QUrl> &transferred = {})
 {
     if (sources.isEmpty() || !destination.isValid() || refusedByGates(sources, destination, window)) {
         return nullptr;
     }
+    const bool moving = kind == OperationRecord::Kind::Move;
     const QPointer<QWidget> safeWindow(window);
-    const int conflict = Settings::transferConflictPolicy();
-    return transferQueue()->enqueue(
-        i18np("Copy one item to %2", "Copy %1 items to %2", sources.size(), destination.toDisplayString()),
-        [sources, destination, safeWindow, conflict] {
-            KIO::CopyJob *job =
-                KIO::copy(sources, destination, conflict == Settings::EnumTransferConflictPolicy::Overwrite ? KIO::Overwrite : KIO::DefaultFlags);
+    const int conflict = retry ? int(Settings::EnumTransferConflictPolicy::Ask) : Settings::transferConflictPolicy();
+    auto *transfer = FileOperations::transferQueue()->enqueue(
+        OperationHistory::describe(kind, sources, destination),
+        [sources, destination, safeWindow, conflict, moving, retry, transferred] {
+            const KIO::JobFlags flags = conflict == Settings::EnumTransferConflictPolicy::Overwrite ? KIO::Overwrite : KIO::DefaultFlags;
+            KIO::CopyJob *job = moving ? KIO::move(sources, destination, flags) : KIO::copy(sources, destination, flags);
             job->setAutoSkip(conflict == Settings::EnumTransferConflictPolicy::Skip);
             job->setAutoRename(conflict == Settings::EnumTransferConflictPolicy::Rename);
             attachWindow(job, safeWindow);
+            if (retry) {
+                job->setWriteIntoExistingDirectories(true);
+                RetryConflicts::install(job, transferred);
+            }
             KIO::FileUndoManager::self()->recordCopyJob(job);
+            if (moving) {
+                LibraryMoveTracker::instance()->trackCopyJob(job);
+                trackGateMoves(job);
+            }
             return job;
         });
+    FileOperations::operationHistory()->trackTransfer(transfer, kind, sources, destination);
+    return transfer;
+}
+}
+
+KJob *FileOperations::copy(const QList<QUrl> &sources, const QUrl &destination, QWidget *window)
+{
+    return enqueueTransfer(OperationRecord::Kind::Copy, sources, destination, window);
 }
 
 KJob *FileOperations::move(const QList<QUrl> &sources, const QUrl &destination, QWidget *window)
 {
-    if (sources.isEmpty() || !destination.isValid() || refusedByGates(sources, destination, window)) {
-        return nullptr;
+    return enqueueTransfer(OperationRecord::Kind::Move, sources, destination, window);
+}
+
+KJob *FileOperations::retry(const OperationRecord::Retry &retry, QWidget *window)
+{
+    switch (retry.kind) {
+    case OperationRecord::Kind::Copy:
+    case OperationRecord::Kind::Move:
+        return enqueueTransfer(retry.kind, retry.sources, retry.destination, window, true, retry.transferred);
+    case OperationRecord::Kind::Trash:
+        return trash(retry.sources, window);
+    case OperationRecord::Kind::Delete:
+        return deletePermanently(retry.sources, window);
+    case OperationRecord::Kind::Link:
+        break;
     }
-    const QPointer<QWidget> safeWindow(window);
-    const int conflict = Settings::transferConflictPolicy();
-    return transferQueue()->enqueue(
-        i18np("Move one item to %2", "Move %1 items to %2", sources.size(), destination.toDisplayString()),
-        [sources, destination, safeWindow, conflict] {
-            KIO::CopyJob *job =
-                KIO::move(sources, destination, conflict == Settings::EnumTransferConflictPolicy::Overwrite ? KIO::Overwrite : KIO::DefaultFlags);
-            job->setAutoSkip(conflict == Settings::EnumTransferConflictPolicy::Skip);
-            job->setAutoRename(conflict == Settings::EnumTransferConflictPolicy::Rename);
-            attachWindow(job, safeWindow);
-            KIO::FileUndoManager::self()->recordCopyJob(job);
-            LibraryMoveTracker::instance()->trackCopyJob(job);
-            trackGateMoves(job);
-            return job;
-        });
+    return nullptr;
 }
 
 KJob *FileOperations::trash(const QList<QUrl> &urls, QWidget *window)
@@ -268,6 +304,10 @@ KJob *FileOperations::trash(const QList<QUrl> &urls, QWidget *window)
         return nullptr;
     }
     auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Trash, KIO::AskUserActionInterface::DefaultConfirmation, window);
+    // Only an operation the user confirmed is listed.
+    QObject::connect(job, &KIO::DeleteOrTrashJob::started, operationHistory(), [job, urls] {
+        operationHistory()->trackJob(job, OperationRecord::Kind::Trash, urls);
+    });
     job->start();
     return job;
 }
@@ -278,6 +318,10 @@ KJob *FileOperations::deletePermanently(const QList<QUrl> &urls, QWidget *window
         return nullptr;
     }
     auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, window);
+    // Only an operation the user confirmed is listed.
+    QObject::connect(job, &KIO::DeleteOrTrashJob::started, operationHistory(), [job, urls] {
+        operationHistory()->trackJob(job, OperationRecord::Kind::Delete, urls);
+    });
     job->start();
     return job;
 }
@@ -333,6 +377,7 @@ bool FileOperations::paste(const QUrl &destination, QWidget *window)
     attachWindow(job, window);
     QObject::connect(job, &KIO::PasteJob::copyJobStarted, LibraryMoveTracker::instance(), &LibraryMoveTracker::trackCopyJob);
     QObject::connect(job, &KIO::PasteJob::copyJobStarted, FolderGates::instance(), &trackGateMoves);
+    QObject::connect(job, &KIO::PasteJob::copyJobStarted, operationHistory(), &OperationHistory::trackCopyJob);
     return true;
 }
 
@@ -390,6 +435,7 @@ KIO::DropJob *FileOperations::drop(const QDropEvent *event, const QUrl &destinat
     KJobWidgets::setWindow(job, window);
     QObject::connect(job, &KIO::DropJob::copyJobStarted, LibraryMoveTracker::instance(), &LibraryMoveTracker::trackCopyJob);
     QObject::connect(job, &KIO::DropJob::copyJobStarted, FolderGates::instance(), &trackGateMoves);
+    QObject::connect(job, &KIO::DropJob::copyJobStarted, operationHistory(), &OperationHistory::trackCopyJob);
     addMoveIntoNewFolderAction(job, destination, window);
     return job;
 }

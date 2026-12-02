@@ -171,6 +171,8 @@ add_library(opusfm_app STATIC
     nextcloudtagsdialog.h
     onlineaccountsmenu.cpp
     onlineaccountsmenu.h
+    operationsdialog.cpp
+    operationsdialog.h
     packagetools.cpp
     packagetools.h
     pane.cpp

@@ -32,6 +32,7 @@
 
 class ActivityController;
 class CloudActivityDialog;
+class OperationsDialog;
 class KeyboardMapDialog;
 class CommandPaletteBar;
 class CloudSyncDialog;
@@ -652,6 +653,7 @@ private:
     void showCustomCommandPreset(const QString &name);
     void refreshCustomCommandActions();
     void showTransferQueue();
+    void showOperations();
     void trash();
     void deletePermanently();
     void showProperties();
@@ -755,6 +757,7 @@ private:
     QPointer<CloudSyncDialog> m_cloudSyncDialog;
     CloudActivity::Monitor *m_cloudActivity = nullptr;
     QPointer<CloudActivityDialog> m_cloudActivityDialog;
+    QPointer<OperationsDialog> m_operationsDialog;
     QPointer<KeyboardMapDialog> m_keyboardMap;
     QPointer<CommandPaletteBar> m_commandPalette;
     ActivityController *m_activityController = nullptr;
