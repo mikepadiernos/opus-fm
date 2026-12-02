@@ -11,6 +11,7 @@
 #include "detailsview.h"
 #include "filecolorrules.h"
 #include "filelistminimap.h"
+#include "filenamedisplay.h"
 #include "fileoperations.h"
 #include "flatview.h"
 #include "foldercolors.h"
@@ -401,6 +402,10 @@ public:
 
     QVariant data(const QModelIndex &index, int role) const override
     {
+        if (role == Qt::DisplayRole && index.column() == KDirModel::Name) {
+            // Direction, control and invisible characters are shown as marks, so a name can't pass for another one.
+            return FileNameDisplay::visible(KDirSortFilterProxyModel::data(index, role).toString());
+        }
         if (role == Qt::DisplayRole && index.column() == KDirModel::Size) {
             const KFileItem item = itemAt(index);
             const auto found = m_folderSizes.constFind(item.url());
@@ -487,7 +492,13 @@ public:
             }
             if (role == Qt::ToolTipRole) {
                 QStringList details;
-                const QString defaultTip = KDirSortFilterProxyModel::data(index, role).toString();
+                QString defaultTip = KDirSortFilterProxyModel::data(index, role).toString();
+                if (defaultTip == item.text()) {
+                    // KDirModel's tooltip is the name; a name that is hard to read is explained instead.
+                    if (const QString nameTip = FileNameDisplay::toolTip(defaultTip); !nameTip.isEmpty()) {
+                        defaultTip = nameTip;
+                    }
+                }
                 if (!defaultTip.isEmpty()) {
                     details.append(defaultTip);
                 }
@@ -1179,6 +1190,8 @@ FolderView::~FolderView()
 void FolderView::setupView(QAbstractItemView *view)
 {
     view->setAccessibleName(i18nc("@info:accessible", "Folder contents"));
+    // Eliding in the middle keeps the end of a long name, and with it the extension, visible.
+    view->setTextElideMode(Qt::ElideMiddle);
     if (view == m_details) {
         view->setItemDelegate(new GroupHeaderDelegate(m_proxy, this, view));
     } else if (view == m_icons) {
@@ -1673,7 +1686,9 @@ ListingExport::Table FolderView::listingForExport(const QList<int> &selectedColu
         QStringList row;
         row.reserve(columns.size());
         for (int column : columns) {
-            row.append(index.siblingAtColumn(column).data(Qt::DisplayRole).toString());
+            // Exports keep the actual name, without the marks the view shows for hard-to-read characters.
+            const int role = column == KDirModel::Name ? Qt::EditRole : Qt::DisplayRole;
+            row.append(index.siblingAtColumn(column).data(role).toString());
         }
         table.rows.append(row);
         index = m_viewMode == ViewMode::Details ? m_details->indexBelow(index) : index.siblingAtRow(index.row() + 1);

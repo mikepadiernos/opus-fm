@@ -2,6 +2,7 @@
 
 #include "yazicolumns.h"
 
+#include "filenamedisplay.h"
 #include "foldergates.h"
 #include "folderview.h"
 #include "hiddenfolders.h"
@@ -56,6 +57,22 @@ class GateFilterProxyModel : public KDirSortFilterProxyModel
 {
 public:
     using KDirSortFilterProxyModel::KDirSortFilterProxyModel;
+
+    QVariant data(const QModelIndex &index, int role) const override
+    {
+        const QVariant value = KDirSortFilterProxyModel::data(index, role);
+        if (index.column() != KDirModel::Name) {
+            return value;
+        }
+        if (role == Qt::DisplayRole) {
+            return FileNameDisplay::visible(value.toString());
+        }
+        if (role == Qt::ToolTipRole) {
+            const QString tip = FileNameDisplay::toolTip(value.toString());
+            return tip.isEmpty() ? value : QVariant(tip);
+        }
+        return value;
+    }
 
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override
