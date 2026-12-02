@@ -2386,7 +2386,7 @@ subsection details.
         including relevant shortcuts and pane context where useful. Keep those
         hints current when the user changes shortcuts or toolbar configuration.
         [#485]
-  - [ ] Make active file-list filters and their scope visible in the affected
+  - [x] Make active file-list filters and their scope visible in the affected
         pane, including visible and hidden counts where available. Provide a
         clear way to remove the quick filter without implying that other filters
         were removed; distinguish filtering the current listing from searching
