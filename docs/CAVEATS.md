@@ -71,6 +71,7 @@ first; related issues follow. The two long sections,
 |                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
 |                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
 |                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
+|                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1919,8 +1920,9 @@ themselves through KDE's **What's This?**, with these limits
 
 - **Selected actions:** Only the pane, view mode and customization actions
   listed in the interaction plan have What's This? help. Other actions,
-  Preferences pages and dialogs have none yet; context-sensitive help for them
-  is [#541](https://github.com/mikepadiernos/plasma-opus/issues/541).
+  Preferences pages and dialogs have none; Preferences and some dialogs open
+  the documentation through their **Help** button instead, as described in
+  [context-sensitive help](#context-sensitive-help).
 - **Pane parts:** The folder list, tab bar, location bar and filter bar explain
   themselves. The Yazi columns, the pane toolbar, the status bar and the
   panels have no help of their own, and the pane parts' help doesn't name
@@ -1940,11 +1942,60 @@ themselves through KDE's **What's This?**, with these limits
   - Comment:
     [#839.7330774995](https://github.com/mikepadiernos/plasma-opus/issues/839#issuecomment-7330774995)
 - **Proposed improvements:**
-  - Add What's This? help to the remaining actions, Preferences pages and
-    dialogs, with [#541](https://github.com/mikepadiernos/plasma-opus/issues/541).
+  - Add What's This? help to the remaining actions and the controls of
+    Preferences pages and dialogs.
   - Explain the Yazi columns, pane toolbars, status bar and panels.
   - Offer the help from the keyboard, for example in the keyboard map's
     details.
+  - Check the help with Orca in a Plasma session.
+
+## Context-sensitive help
+
+**Help › Plasma Opus Handbook**, the Preferences **Help** button and the
+**Help** buttons of some dialogs open the installed documentation at the part
+that matches where help was asked, with these limits
+([#840](https://github.com/mikepadiernos/plasma-opus/issues/840),
+[#541](https://github.com/mikepadiernos/plasma-opus/issues/541)). See
+[interaction](refinements/03-interaction.md#context-sensitive-help) for what
+changed.
+
+- **Selected documents:** Only the README, these caveats, the Yazi mode,
+  tagging and keyboard guides, the KDE Plasma integration notes and the
+  Nextcloud notes are installed as help. Links to other documents, such as the
+  roadmap or the development guide, open online when clicked.
+- **English only:** The help is the English project documentation; it isn't
+  translated with the interface.
+- **Images as text:** Images, badges and screenshots are shown as their
+  alternative text, and remote resources are never loaded.
+- **Simplified HTML:** HTML blocks in the documentation are turned into plain
+  Markdown, so centred blocks, collapsible sections and some tables lose their
+  layout.
+- **Tab positions:** Help for a Preferences tab follows the tab's position on
+  its page. Tests guard the mapping, but a reordered tab needs the mapping
+  updated.
+- **Build folders:** Running from a build folder without installing has no
+  local help; the viewer says so and offers the online page.
+- **Not in KHelpCenter:** No KDE handbook is built with KDocTools, so the help
+  isn't listed in KHelpCenter and the `help:/` scheme doesn't reach it.
+- **Checked headlessly:** The help was checked in a headless session only, not
+  in a Plasma session or with a screen reader.
+
+- **Recommendation:** Press <kbd>F1</kbd>, or choose **Help › Plasma Opus
+  Handbook**, for help on the current window: it opens the features overview,
+  or the tagging or Yazi mode guide when the focus is in the tag panel or the
+  active pane is in Yazi mode. In Preferences, use the **Help** button, or
+  <kbd>F1</kbd>, for the current page and tab, and in the keyboard map, keymap
+  import and Nextcloud accounts dialogs use their **Help** button. When running
+  from a build folder, install Plasma Opus or use **Open Online** for the same
+  page on GitHub.
+  - Comment:
+    [#840.7332534988](https://github.com/mikepadiernos/plasma-opus/issues/840#issuecomment-7332534988)
+- **Proposed improvements:**
+  - Install the remaining user documentation, or generate a KDocTools handbook
+    from it so it appears in KHelpCenter.
+  - Translate the help with the interface.
+  - Show local screenshots in the viewer.
+  - Map Preferences tabs by a stable name rather than their position.
   - Check the help with Orca in a Plasma session.
 
 ## Themes
@@ -5561,6 +5612,7 @@ dependency and varies with the chosen output method.
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
 [issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
+[issue-541]: https://github.com/mikepadiernos/plasma-opus/issues/541
 [issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
 [issue-543]: https://github.com/mikepadiernos/plasma-opus/issues/543
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
@@ -5646,6 +5698,7 @@ dependency and varies with the chosen output method.
 [issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
 [issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
 [issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
+[issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
