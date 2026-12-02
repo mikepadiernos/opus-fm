@@ -36,7 +36,9 @@ without promising rollback of changes owned by other components.
 > [small windows and long translations](#small-windows-and-long-translations)
 > ([#226](https://github.com/mikepadiernos/plasma-opus/issues/226)) and
 > [settings search](#settings-search)
-> ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220)) are
+> ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220)) and
+> [list filters](#list-filters)
+> ([#545](https://github.com/mikepadiernos/plasma-opus/issues/545)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -54,6 +56,7 @@ without promising rollback of changes owned by other components.
 - [Keyboard and screen readers](#keyboard-and-screen-readers)
 - [Small windows and long translations](#small-windows-and-long-translations)
 - [Settings search](#settings-search)
+- [List filters](#list-filters)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -498,6 +501,44 @@ accents for it and for the toolbar reference. `SettingsSearchTest` covers the
 scoring and `SettingsSearchUiTest` the field, the keys and a sidebar replaced
 when its page titles move. See
 [Preferences search](../CAVEATS.md#preferences-search).
+
+## List filters
+
+[#545](https://github.com/mikepadiernos/plasma-opus/issues/545) adds a filter
+field above the long lists of Preferences that people search through:
+
+| Page › tab                      | List                 | Filters by                                        |
+| ------------------------------- | -------------------- | ------------------------------------------------- |
+| **Tagging › Embedded Metadata** | Properties to read   | Property and the files it's read from             |
+| **Tagging › Embedded Metadata** | Properties to import | Property                                          |
+| **Keyboard › Shortcuts**        | Customized shortcuts | Action, shortcut, default key or where it applies |
+| **Keyboard › Navigation**       | Navigation shortcuts | Area, action, shortcut, extra key or status       |
+| **Yazi Mode › Keyboard**        | Preset keys          | Key or command                                    |
+
+- **How it matches:** Every word must appear in a row, in any of its columns,
+  ignoring case and accents, as in the settings search. A heading that matches
+  shows all its rows, and a heading holding a match stays shown and expands to
+  show it.
+- **Results:** When nothing matches, the list says so, and a screen reader
+  hears how many entries match once typing pauses. A list that is filled
+  again, such as the preset keys after choosing another preset or the
+  customized shortcuts after **Configure Keyboard Shortcuts** saves, is
+  filtered again.
+- **Keys:** <kbd>Down</kbd> and <kbd>Return</kbd> move focus to the list, onto
+  the first match when the current row is hidden, without changing the
+  selection; <kbd>Return</kbd> never presses **OK**. <kbd>Esc</kbd> clears the
+  filter, then closes Preferences as before.
+- **Edits stay:** Filtering only hides rows, so checks and import targets
+  changed while a list is filtered are kept, stay pending and are listed again
+  when the filter is cleared. A property that isn't read stays out of the
+  import list whatever the filter, and a mapping filtered out of view still
+  lets new items' metadata be imported when a library is refreshed.
+
+`ListFilter` in `src/core/listfilter.h` decides which rows are shown, and
+`ListFilterField` in `src/app/listfilterfield.h` is the field; the lists add
+one each. `ListFilterTest` covers the matching and `SettingsListFilterTest` the
+five fields, their keys and edits made while filtering. See
+[Preferences list filters](../CAVEATS.md#preferences-list-filters).
 
 ## Proposal
 

@@ -755,7 +755,10 @@ under **Images**, **Audio**, and **Images and Audio** for those both are read
 from, such as title and artist. Checking or clearing a heading changes all of
 its properties. **Importing into Libraries** has a table with one row per
 property that is read; its **Import As** choice offers **Not imported**,
-**Tags** or **Field “Name”**.
+**Tags** or **Field “Name”**. A field above each list filters it by property
+name, and **Properties to Read** by heading too; checks and choices made while
+filtered are kept. See
+[list filters](../refinements/04-settings.md#list-filters).
 
 | Setting                                                          | Key                               | Default              | Effect                                                                                                                                                                                                                                                                          |
 | ---------------------------------------------------------------- | --------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -676,11 +676,30 @@ reach.
     [Preferences search tests](../tests/settingssearchuitest.cpp) the field,
     results and keys. Orca and the frames on Plasma's styles aren't covered;
     see [Preferences search](CAVEATS.md#preferences-search).
+- **List filters** · [#545][issue-545]
+  - **Exercise:** Filter each of the five long lists of Preferences by a word
+    from a row, a heading, a key with accents added and something nothing
+    matches. Uncheck a property or choose an import target while filtered,
+    press <kbd>Down</kbd>, <kbd>Return</kbd> and <kbd>Esc</kbd> twice, and
+    choose another Yazi preset while the preset keys are filtered.
+  - **Verify:** Only matching rows show, with their headings expanded, or the
+    list says that nothing matches. <kbd>Return</kbd> focuses the first match
+    without closing Preferences or changing the selection; the first
+    <kbd>Esc</kbd> clears the filter and lists every row again, and the
+    second closes Preferences. Checks and targets stay pending, unread
+    properties stay out of the import list, and the new preset's keys are
+    filtered.
+  - **Coverage:** [list filter tests](../tests/listfiltertest.cpp) cover the
+    matching and [Preferences list filter tests](../tests/settingslistfiltertest.cpp)
+    the fields, keys and edits. Orca and the note on Plasma's styles aren't
+    covered; see
+    [Preferences list filters](CAVEATS.md#preferences-list-filters).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
 [settings validation](../src/core/settingsvalidation.cpp),
-[settings search](../src/core/settingssearch.cpp) and
+[settings search](../src/core/settingssearch.cpp),
+[list filters](../src/core/listfilter.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -694,6 +713,8 @@ reach.
 [Preferences layout tests](../tests/settingslayouttest.cpp),
 [settings search tests](../tests/settingssearchtest.cpp),
 [Preferences search tests](../tests/settingssearchuitest.cpp),
+[list filter tests](../tests/listfiltertest.cpp),
+[Preferences list filter tests](../tests/settingslistfiltertest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -708,6 +729,7 @@ reach.
 [Preferences accessibility](CAVEATS.md#preferences-accessibility),
 [Preferences small windows](CAVEATS.md#preferences-small-windows),
 [Preferences search](CAVEATS.md#preferences-search),
+[Preferences list filters](CAVEATS.md#preferences-list-filters),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -818,6 +840,7 @@ reach.
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
+[issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224

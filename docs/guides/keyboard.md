@@ -703,6 +703,12 @@ leaves it, still reach the window.
 KDE's editor and the keyboard map. The tab updates when shortcuts are saved
 and when the setting is applied.
 
+The field above the list filters it by area, action, shortcut, extra key or
+status: every word must appear in a row, ignoring case and accents.
+<kbd>Down</kbd> or <kbd>Return</kbd> moves to the first match and
+<kbd>Esc</kbd> clears the filter; see
+[list filters](../refinements/04-settings.md#list-filters).
+
 ## The Shortcuts tab
 
 **Preferences › Keyboard › Shortcuts** has these parts:
@@ -712,7 +718,9 @@ and when the setting is applied.
   (**Applies in**, see [Where shortcuts apply](#where-shortcuts-apply)).
   When <kbd>Tab</kbd>
   doesn't switch panes (**Preferences › Interface › Folders and Tabs**),
-  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change.
+  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change. The field
+  above the list filters it by action, shortcut, default key or where it
+  applies.
 - **Conflicts** lists shortcuts that get in each other's way:
   - two actions with the same shortcut: Qt runs neither of them;
   - a shortcut that begins a longer key sequence, such as

@@ -1127,7 +1127,8 @@ fixed; there is no editor for single Yazi mode keys.
 **Down, j** for **Move down** or **dd** for **Move the items to the Trash**.
 For the Yazi-style keys, a note explains that a number typed first repeats a
 command, as in `5j`, and that digits 1 to 9 then begin a count instead of
-jumping to an item.
+jumping to an item. The field above the list filters it by key or command,
+and stays applied when you choose another preset.
 
 **Conflicts** lists, as the preset is chosen, what the preset would break while
 a Yazi mode column has the keyboard focus:
