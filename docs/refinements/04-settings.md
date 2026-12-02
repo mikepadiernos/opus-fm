@@ -42,7 +42,9 @@ without promising rollback of changes owned by other components.
 > [scope and precedence](#scope-and-precedence)
 > ([#395](https://github.com/mikepadiernos/plasma-opus/issues/395)) and
 > [consistency and later effects](#consistency-and-later-effects)
-> ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221)) are
+> ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221)) and
+> [contextual help](#contextual-help)
+> ([#227](https://github.com/mikepadiernos/plasma-opus/issues/227)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -63,6 +65,7 @@ without promising rollback of changes owned by other components.
 - [List filters](#list-filters)
 - [Scope and precedence](#scope-and-precedence)
 - [Consistency and later effects](#consistency-and-later-effects)
+- [Contextual help](#contextual-help)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -638,6 +641,43 @@ setting only Plasma Opus uses. `SettingsImpactTest` covers the list,
 `SettingsConsistencyTest` the style rules and the notes on every listed
 control, and `SettingsDefaultsTest` the **Restore Defaults** wording. See
 [Preferences consistency](../CAVEATS.md#preferences-consistency).
+
+## Contextual help
+
+[#227](https://github.com/mikepadiernos/plasma-opus/issues/227) gives settings
+whose effect their label and options don't make obvious one or two sentences
+of help, written from the code that reads them. The help comes first in the
+control's tooltip, before any precedence or later-effect note, so it's shown
+on hover, by **What's This?** and as the control's accessible description,
+and the settings search finds controls by it too.
+
+| Area                 | Settings with help                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dates and names      | Calendar, symbolic link name suffix                                                                                                                |
+| Listings             | Default column widths, inline folder expansion, dragging from anywhere, pinned items first, ignored names, previews in remote folders              |
+| Navigation           | Following symbolic links, restoring the selection, focusing the pane after panel navigation, following the folder in the tree, Tab switching panes |
+| Filters              | Default filter scope, keeping filters, highlighting matches                                                                                        |
+| Tabs                 | Keeping stacked pane tab bars together                                                                                                             |
+| Opening and transfer | Opening executable files, the Copy To and Move To menus, KDE's Copy To and Move To submenus, limiting concurrent transfers                         |
+| Previews             | Maximum text in the preview panel                                                                                                                  |
+| Tagging              | Indexing hidden items, matching child tags, writing embedded metadata                                                                              |
+| Plasma               | Reporting usage to Plasma Activities                                                                                                               |
+
+- **Corrections in help:** **Allow writing library values into files'
+  embedded metadata** only turns on **Edit Embedded Metadata…** in the
+  **Import Embedded Metadata** window, and its help says so; the label is
+  unchanged.
+- **No help:** Settings whose label says enough, and those whose page already
+  has a note, such as the system tray, the terminal panel and digit shapes,
+  have none.
+
+`SettingsHelp` in `src/core/settingshelp.h` lists the settings and their help,
+keeping only those the settings have, and `SettingsScopeNotes::explainHelp()`
+adds it to their controls before the other notes. `SettingsHelpTest` covers
+the list, its length and a few facts against the code,
+`SettingsConsistencyTest` the help on every listed control and its order, and
+`SettingsSearchUiTest` a search by help text. See
+[Preferences contextual help](../CAVEATS.md#preferences-contextual-help).
 
 ## Proposal
 

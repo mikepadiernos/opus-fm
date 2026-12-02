@@ -733,6 +733,22 @@ reach.
     [Preferences defaults tests](../tests/settingsdefaultstest.cpp) the
     prompt. Open panes, Plasma's styles and Orca aren't covered; see
     [Preferences consistency](CAVEATS.md#preferences-consistency).
+- **Contextual help** · [#227][issue-227]
+  - **Exercise:** Hover the calendar, the default column widths, the
+    executable action, the ignored names, the folder tree's follow option and
+    **Allow writing library values into files' embedded metadata** in
+    Preferences, and search Preferences for "rubber band".
+  - **Verify:** Each tooltip, and the description a screen reader reads,
+    starts with one or two sentences on what the setting does, before any
+    precedence or later-effect note. The search finds **Drag files and folders
+    from anywhere in their row**. Settings whose label says enough show no
+    help.
+  - **Coverage:** [settings help tests](../tests/settingshelptest.cpp) cover
+    the list, its length and facts against the code, and
+    [Preferences consistency tests](../tests/settingsconsistencytest.cpp) the
+    help on every listed control and its order. The wording of every text,
+    Plasma's styles and Orca aren't covered; see
+    [Preferences contextual help](CAVEATS.md#preferences-contextual-help).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -740,7 +756,8 @@ reach.
 [settings search](../src/core/settingssearch.cpp),
 [list filters](../src/core/listfilter.cpp),
 [settings scope](../src/core/settingsscope.cpp),
-[settings impact](../src/core/settingsimpact.cpp) and
+[settings impact](../src/core/settingsimpact.cpp),
+[settings help](../src/core/settingshelp.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -759,6 +776,7 @@ reach.
 [settings scope tests](../tests/settingsscopetest.cpp),
 [Preferences scope tests](../tests/settingsscopeuitest.cpp),
 [settings impact tests](../tests/settingsimpacttest.cpp),
+[settings help tests](../tests/settingshelptest.cpp),
 [Preferences consistency tests](../tests/settingsconsistencytest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
@@ -777,6 +795,7 @@ reach.
 [Preferences list filters](CAVEATS.md#preferences-list-filters),
 [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
 [Preferences consistency](CAVEATS.md#preferences-consistency),
+[Preferences contextual help](CAVEATS.md#preferences-contextual-help),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -890,6 +909,7 @@ reach.
 [issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
+[issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
