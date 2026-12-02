@@ -2,6 +2,7 @@
 
 #include "contentchartdialog.h"
 #include "cushiontreemap.h"
+#include "foldersizes.h"
 #include "localizednumbers.h"
 #include "settings.h"
 
@@ -246,6 +247,7 @@ void ContentChartDialog::startSizes()
     while (m_jobs.size() < 4 && !m_queue.isEmpty()) {
         const int index = m_queue.takeFirst();
         KIO::DirectorySizeJob *job = KIO::directorySize(KFileItemList{m_entries.at(index).item});
+        FolderSizes::Tracker::watch(job);
         m_jobs.insert(job, index);
         connect(job, &KJob::result, this, [this, job] {
             const int index = m_jobs.take(job);
@@ -257,7 +259,12 @@ void ContentChartDialog::startSizes()
             } else {
                 entry.size = job->totalSize();
                 entry.measured = true;
-                entry.row->setText(1, LocalizedNumbers::shape(KIO::convertSize(entry.size)));
+                const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
+                const QList<FolderSizes::Unreadable> unreadable = tracker ? tracker->unreadable() : QList<FolderSizes::Unreadable>();
+                entry.incomplete = !unreadable.isEmpty();
+                m_unreadable += unreadable.size();
+                entry.row->setText(1, FolderSizes::displayText(LocalizedNumbers::shape(KIO::convertSize(entry.size)), entry.incomplete));
+                entry.row->setToolTip(1, FolderSizes::toolTip(entry.item.url(), unreadable));
                 entry.row->setData(1, Qt::UserRole, entry.size);
             }
             m_progress->setValue(++m_done);
@@ -292,13 +299,17 @@ void ContentChartDialog::updateChart()
         entry.row->setData(2, Qt::UserRole, share);
         entry.row->setText(2, i18nc("@info:percent", "%1%", LocalizedNumbers::shape(QLocale().toString(share / 10.0, 'f', 1))));
     }
-    const QString size = total <= std::numeric_limits<quint64>::max() ? LocalizedNumbers::shape(KIO::convertSize(static_cast<quint64>(total)))
-                                                                      : i18nc("@info", "more than the supported size");
-    if (m_errors || m_skipped) {
-        m_status->setText(i18nc("@info", "Measured total: %1. Skipped: %2; errors: %3. Shares exclude unmeasured items.", size, m_skipped, m_errors));
-    } else {
-        m_status->setText(i18nc("@info", "Total: %1", size));
+    const QString size = total <= std::numeric_limits<quint64>::max()
+        ? FolderSizes::displayText(LocalizedNumbers::shape(KIO::convertSize(static_cast<quint64>(total))), m_unreadable > 0)
+        : i18nc("@info", "more than the supported size");
+    QString status = m_errors || m_skipped
+        ? i18nc("@info", "Measured total: %1. Skipped: %2; errors: %3. Shares exclude unmeasured items.", size, m_skipped, m_errors)
+        : i18nc("@info", "Total: %1", size);
+    if (m_unreadable > 0) {
+        // Folders inside the measured items that couldn't be listed aren't errors of the items themselves.
+        status += u' ' + FolderSizes::leftOutSentence(m_unreadable);
     }
+    m_status->setText(status);
 }
 
 void ContentChartDialog::cancel()

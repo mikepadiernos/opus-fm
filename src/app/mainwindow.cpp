@@ -54,6 +54,7 @@
 #include "foldergatedialog.h"
 #include "foldergates.h"
 #include "foldermetadata.h"
+#include "foldersizes.h"
 #include "foldersyncdialog.h"
 #include "foldertree.h"
 #include "folderview.h"
@@ -5661,6 +5662,7 @@ void MainWindow::calculateOccupiedSpace()
     // The result can arrive after other navigation, so name what was measured.
     const QString subject = items.size() == 1 ? items.first().name() : i18ncp("@info:status", "%1 item", "%1 items", items.size());
     KIO::DirectorySizeJob *job = KIO::directorySize(items);
+    FolderSizes::Tracker::watch(job);
     KJobWidgets::setWindow(job, this);
     connect(job, &KJob::result, this, [this, job, subject] {
         if (job->error()) {
@@ -5670,12 +5672,18 @@ void MainWindow::calculateOccupiedSpace()
                                     job->errorString()));
             return;
         }
-        showStatusMessage(i18nc("@info:status occupied size; %1 is a name or item count",
+        const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
+        const qsizetype unreadable = tracker ? tracker->unreadable().size() : 0;
+        QString message = i18nc("@info:status occupied size; %1 is a name or item count",
                                 "%1: %2 occupied in %3 and %4",
                                 subject,
-                                KIO::convertSize(job->totalSize()),
+                                FolderSizes::displayText(KIO::convertSize(job->totalSize()), unreadable > 0),
                                 i18ncp("@info:status", "%1 file", "%1 files", job->totalFiles()),
-                                i18ncp("@info:status", "%1 folder", "%1 folders", job->totalSubdirs())));
+                                i18ncp("@info:status", "%1 folder", "%1 folders", job->totalSubdirs()));
+        if (unreadable > 0) {
+            message += u' ' + FolderSizes::leftOutSentence(int(unreadable));
+        }
+        showStatusMessage(message);
     });
 }
 

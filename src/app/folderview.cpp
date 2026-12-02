@@ -17,6 +17,7 @@
 #include "foldercolors.h"
 #include "foldergates.h"
 #include "foldermetadata.h"
+#include "foldersizes.h"
 #include "hiddenfolders.h"
 #include "ignorelist.h"
 #include "labelcolor.h"
@@ -253,11 +254,12 @@ public:
     {
         const QList<QUrl> urls = m_folderSizes.keys();
         m_folderSizes.clear();
+        m_unreadableInFolders.clear();
         for (const QUrl &url : urls) {
             const QModelIndex source = static_cast<KDirModel *>(sourceModel())->indexForUrl(url);
             const QModelIndex index = mapFromSource(source).siblingAtColumn(KDirModel::Size);
             if (index.isValid()) {
-                Q_EMIT dataChanged(index, index, {Qt::DisplayRole});
+                Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::ToolTipRole});
             }
         }
         if (sortColumn() == KDirModel::Size && !urls.isEmpty()) {
@@ -270,13 +272,18 @@ public:
         return m_folderSizes.keys();
     }
 
-    void setFolderSize(const QUrl &url, quint64 size)
+    void setFolderSize(const QUrl &url, quint64 size, const QList<FolderSizes::Unreadable> &unreadable = {})
     {
         m_folderSizes.insert(url, size);
+        if (unreadable.isEmpty()) {
+            m_unreadableInFolders.remove(url);
+        } else {
+            m_unreadableInFolders.insert(url, unreadable);
+        }
         const QModelIndex source = static_cast<KDirModel *>(sourceModel())->indexForUrl(url);
         const QModelIndex index = mapFromSource(source).siblingAtColumn(KDirModel::Size);
         if (index.isValid()) {
-            Q_EMIT dataChanged(index, index, {Qt::DisplayRole});
+            Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::ToolTipRole});
             if (sortColumn() == KDirModel::Size) {
                 invalidate();
             }
@@ -426,9 +433,17 @@ public:
             const KFileItem item = itemAt(index);
             const auto found = m_folderSizes.constFind(item.url());
             if (item.isDir() && found != m_folderSizes.cend()) {
-                return m_settings.sizeFormat == QLatin1String("bytes")
+                const QString size = m_settings.sizeFormat == QLatin1String("bytes")
                     ? QString(LocalizedNumbers::shape(QLocale().toString(found.value())) + i18nc("@unit byte in file size", " B"))
                     : LocalizedNumbers::shape(KIO::convertSize(found.value()));
+                // A total that left out folders it couldn't read is only a lower bound.
+                return FolderSizes::displayText(size, m_unreadableInFolders.contains(item.url()));
+            }
+        }
+        if (role == Qt::ToolTipRole && index.column() == KDirModel::Size) {
+            const KFileItem item = itemAt(index);
+            if (const auto unreadable = m_unreadableInFolders.constFind(item.url()); item.isDir() && unreadable != m_unreadableInFolders.cend()) {
+                return FolderSizes::toolTip(item.url(), unreadable.value());
             }
         }
         if (role == Qt::DisplayRole && index.column() == KDirModel::Size && m_settings.sizeFormat == QLatin1String("bytes")) {
@@ -776,6 +791,7 @@ private:
     mutable QHash<QString, QJsonObject> m_metadataCache;
     mutable QHash<QString, QStringList> m_tagsCache;
     QHash<QUrl, quint64> m_folderSizes;
+    QHash<QUrl, QList<FolderSizes::Unreadable>> m_unreadableInFolders;
     QString m_groupBy = QStringLiteral("none");
     bool m_ratingColumn = false;
     bool m_pinnedItemsFirst = Settings::pinnedItemsFirst();
@@ -2429,6 +2445,7 @@ void FolderView::startFolderSizeJobs()
     while (m_sizeJobs.size() < 4 && !m_sizeQueue.isEmpty()) {
         const KFileItem item = m_sizeQueue.takeFirst();
         KIO::DirectorySizeJob *job = KIO::directorySize(KFileItemList{item});
+        FolderSizes::Tracker::watch(job);
         m_sizeJobs.insert(job);
         connect(job, &KJob::result, this, [this, job, url = item.url()] {
             m_sizeJobs.remove(job);
@@ -2436,7 +2453,8 @@ void FolderView::startFolderSizeJobs()
             if (job->error()) {
                 Q_EMIT operationFailed(i18nc("@info:status folder size", "Could not calculate size of %1: %2", url.toDisplayString(), job->errorString()));
             } else {
-                m_proxy->setFolderSize(url, job->totalSize());
+                const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
+                m_proxy->setFolderSize(url, job->totalSize(), tracker ? tracker->unreadable() : QList<FolderSizes::Unreadable>());
             }
             startFolderSizeJobs();
         });

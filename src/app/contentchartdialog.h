@@ -35,6 +35,7 @@ private:
         QTreeWidgetItem *row = nullptr;
         quint64 size = 0;
         bool measured = false;
+        bool incomplete = false;
     };
 
     void startSizes();
@@ -54,5 +55,6 @@ private:
     int m_done = 0;
     int m_skipped = 0;
     int m_errors = 0;
+    int m_unreadable = 0;
     bool m_finished = false;
 };
