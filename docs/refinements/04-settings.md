@@ -34,7 +34,9 @@ without promising rollback of changes owned by other components.
 > [keyboard and screen readers](#keyboard-and-screen-readers)
 > ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225)) and
 > [small windows and long translations](#small-windows-and-long-translations)
-> ([#226](https://github.com/mikepadiernos/plasma-opus/issues/226)) are
+> ([#226](https://github.com/mikepadiernos/plasma-opus/issues/226)) and
+> [settings search](#settings-search)
+> ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -51,6 +53,7 @@ without promising rollback of changes owned by other components.
 - [Reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
 - [Keyboard and screen readers](#keyboard-and-screen-readers)
 - [Small windows and long translations](#small-windows-and-long-translations)
+- [Settings search](#settings-search)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -396,8 +399,9 @@ page of Preferences usable from the keyboard and with a screen reader.
     folder** and **Home folder, Open file dialog**.
   - A form label whose row holds several controls names the first, as in
     **Gallery › Image Conversion**.
-  - Lists inside a group or a list editor take its title, the page search
-    field takes its placeholder, and the sidebar is **Preferences pages**.
+  - Lists inside a group or a list editor take its title, the
+    [search field](#settings-search) is **Search settings**, and the sidebar
+    is **Preferences pages**.
 - **Errors and reasons:** An [inline error](#inline-validation), and the
   reason an option is unavailable, are now also the description of the text
   field inside a folder field, which is what has focus; before, only the
@@ -454,6 +458,46 @@ its parent or squeezed below the size its layout gives it, that the current
 tab is shown in full and that the page names fit the sidebar. CTest runs it
 again at scale factors of 1.5 and 2. See
 [Preferences small windows](../CAVEATS.md#preferences-small-windows).
+
+## Settings search
+
+[#220](https://github.com/mikepadiernos/plasma-opus/issues/220) finds
+settings by what they're called and what they do, and opens the one found.
+The field above the sidebar, which KDE Frameworks provides, now runs this
+search instead of its own; <kbd>Ctrl</kbd>+<kbd>F</kbd>, or any other key set
+for KDE's **Find**, moves focus to it and selects its text.
+
+- **What it searches:** The names of pages and tabs, group titles, notes and
+  every control, as a screen reader names it. A control's tooltip, What's This
+  help, accessible description, choices and placeholder describe it. Controls
+  hidden for other reasons than being on another tab, such as the Wayland note
+  on X11, aren't found, nor are disabled pages and tabs.
+- **How it matches:** Every word must match, ignoring case and accents, so
+  `fólders` finds **folders**. A word at the start of a word in a control's
+  name counts most, then anywhere in its name, its group, tab and page, and
+  last its description. A name that starts with the search ranks higher, and
+  so does a search of several words found together in a name or description.
+- **Results:** The sidebar lists only the pages with a match, or says that
+  nothing matches, and the best match's page and tab open as you type. A
+  frame marks each control, group or note that matches, and each tab holding
+  one; one that matches only by its page or tab isn't marked. Choosing a
+  listed page opens the tab of its best match. A screen reader hears how many
+  pages match once typing pauses.
+- **Keys:** <kbd>Return</kbd> moves focus to the best match on the current
+  page, scrolling it into view, and never presses **OK**. A page or tab takes
+  focus on its tab. <kbd>Down</kbd> moves to the listed pages, and
+  <kbd>Esc</kbd> clears the search, then closes Preferences as before.
+- **Edits stay:** Searching only hides sidebar rows and switches pages and
+  tabs, so unsaved edits stay pending. Clearing the search lists every page
+  again and leaves the current one open.
+
+`SettingsSearch` in `src/core/settingssearch.h` scores the entries, and
+`SettingsSearchField` in `src/app/settingssearchfield.h` indexes the pages and
+shows the results; `TextMatch` in `src/core/textmatch.h` folds case and
+accents for it and for the toolbar reference. `SettingsSearchTest` covers the
+scoring and `SettingsSearchUiTest` the field, the keys and a sidebar replaced
+when its page titles move. See
+[Preferences search](../CAVEATS.md#preferences-search).
 
 ## Proposal
 

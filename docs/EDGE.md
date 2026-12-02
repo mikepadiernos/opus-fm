@@ -658,10 +658,29 @@ reach.
     scale factors of 1.5 and 2. Real translations, windows opened from
     Preferences and Plasma's styles aren't covered; see
     [Preferences small windows](CAVEATS.md#preferences-small-windows).
+- **Settings search** · [#220][issue-220]
+  - **Exercise:** In Preferences, press <kbd>Ctrl</kbd>+<kbd>F</kbd> and
+    search for a control's name, words from its tooltip with accents added, a
+    tab's name and something nothing matches. Choose another listed page,
+    press <kbd>Return</kbd>, <kbd>Down</kbd> and <kbd>Esc</kbd>, edit a
+    setting first, and change **Page titles** while searching.
+  - **Verify:** Only pages with a match are listed, or the sidebar says that
+    nothing matches; the best match's page and tab open and the match is
+    framed. A chosen page opens its best match's tab. <kbd>Return</kbd>
+    focuses the match without closing Preferences, <kbd>Esc</kbd> clears the
+    search and lists every page again, the edit stays pending, and the
+    filter survives the new sidebar. Hidden notes and disabled pages aren't
+    found.
+  - **Coverage:** [settings search tests](../tests/settingssearchtest.cpp)
+    cover the scoring and
+    [Preferences search tests](../tests/settingssearchuitest.cpp) the field,
+    results and keys. Orca and the frames on Plasma's styles aren't covered;
+    see [Preferences search](CAVEATS.md#preferences-search).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
-[settings validation](../src/core/settingsvalidation.cpp) and
+[settings validation](../src/core/settingsvalidation.cpp),
+[settings search](../src/core/settingssearch.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -673,6 +692,9 @@ reach.
 [settings restore tests](../tests/settingsrestoretest.cpp),
 [Preferences accessibility tests](../tests/settingsaccessibilitytest.cpp),
 [Preferences layout tests](../tests/settingslayouttest.cpp),
+[settings search tests](../tests/settingssearchtest.cpp),
+[Preferences search tests](../tests/settingssearchuitest.cpp),
+[text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -685,6 +707,7 @@ reach.
 [settings restore preview](CAVEATS.md#settings-restore-preview),
 [Preferences accessibility](CAVEATS.md#preferences-accessibility),
 [Preferences small windows](CAVEATS.md#preferences-small-windows),
+[Preferences search](CAVEATS.md#preferences-search),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -794,6 +817,7 @@ reach.
 [not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
+[issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
