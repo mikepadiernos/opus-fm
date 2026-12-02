@@ -82,6 +82,7 @@ first; related issues follow. The two long sections,
 |                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
 |                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
 |                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             |
+|                             | [Single compressed files](#single-compressed-files)                      | [#855][issue-855], [#746][issue-746]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2467,6 +2468,60 @@ changed.
     temporary use.
   - Continue a time-limited estimate in the background and update the prompt.
   - Check space again during extraction and pause before the disk fills.
+
+## Single compressed files
+
+Plasma Opus browses and extracts single compressed files that aren't tar
+archives, such as `dump.sql.gz`, with its own read-only KIO worker, with these
+limits ([#855](https://github.com/mikepadiernos/plasma-opus/issues/855),
+[#746](https://github.com/mikepadiernos/plasma-opus/issues/746)). See
+[interaction](refinements/03-interaction.md#single-compressed-files) for what
+changed.
+
+- **Unknown size:** The decompressed size is known only after reading the whole
+  file, so the Size column shows **Unknown**, and other places that show a file
+  size, such as sorting by size, treat it as 0. The space check decompresses
+  the file to measure it and gives a lower bound after 5 seconds.
+- **Worker needed:** The worker is a plugin installed with Plasma Opus. Without
+  it, for example when only the executable is copied, opening such a file hands
+  it to another application, as before. An install under a prefix such as
+  `~/.local` is found by the main Plasma Opus window, not by its file chooser
+  or other applications.
+- **Read-only:** The decompressed file can be opened, previewed and copied, but
+  not changed, renamed or deleted inside the compressed file.
+- **Name:** The inner name is the file name without its compression suffix. The
+  original name a gzip file can store is ignored, and a file without a known
+  suffix keeps its name.
+- **Formats:** gzip, bzip2, xz, zstd and lzip, as far as the system's libarchive
+  supports them. Unix `compress` (`.Z`), `.lzma` and Brotli (`.br`) files
+  aren't supported.
+- **Local files only:** Compressed files on remote locations aren't browsed
+  this way.
+- **Integrity checks:** Damaged or truncated data stops the extraction with an
+  error, and a partial file may remain at the destination. Gzip files are
+  checked against their stored checksum and length; data after the last gzip
+  member is ignored, as `gzip` does.
+- **Checked headlessly:** Checked in a headless session. Opening the inner file
+  in other applications and the system file chooser weren't checked on Plasma.
+
+- **Recommendation:** Use **Extract to Other Pane** to get a decompressed copy
+  whose size, type and contents other applications can rely on, and extract it
+  to a local folder with room to spare, since the size is unknown in advance.
+  If an extraction reports damaged or truncated data, delete the partial file
+  it names before trying again, and get a fresh copy of the compressed file.
+  When opening such a file hands it to another application, check that Plasma
+  Opus is fully installed, including its KIO plugin, rather than run from a
+  copied executable. For formats it doesn't support, use Ark or the command
+  line.
+  - Comment:
+    [#855.7338238067](https://github.com/mikepadiernos/plasma-opus/issues/855#issuecomment-7338238067)
+- **Proposed improvements:**
+  - Read the uncompressed size gzip and xz files record, where it's reliable,
+    to show a size before extracting.
+  - Use the original name a gzip file stores, when it's safe and differs from
+    the suffix-less name.
+  - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
+  - Remove a partial file when an extraction fails.
 
 ## Themes
 
@@ -6156,6 +6211,7 @@ dependency and varies with the chosen output method.
 [issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
 [issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
 [issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
+[issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -6189,6 +6245,7 @@ dependency and varies with the chosen output method.
 [issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
 [issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
 [issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
+[issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
