@@ -2461,7 +2461,7 @@ subsection details.
         since, and refuses otherwise. Ship it only if a prototype proves
         reliable with KIO's undo history and remote locations. (Luciole)
         [#747]
-  - [ ] Compare two selected images side by side in the gallery with linked
+  - [x] Compare two selected images side by side in the gallery with linked
         zoom, pan and rotation, and step through either side independently.
         Keep the comparison local like the gallery, never modify the images
         and show a single image when only one is selected. (Lektra) [#763]
