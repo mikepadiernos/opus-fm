@@ -317,6 +317,8 @@ add_library(opusfm_core STATIC
     tagsearch.h
     textmatch.cpp
     textmatch.h
+    thumbnailcache.cpp
+    thumbnailcache.h
     themeprofiles.cpp
     themeprofiles.h
     toolbaritems.cpp
