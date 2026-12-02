@@ -40,6 +40,7 @@
 #include "metadataeditdialog.h"
 #include "metadataimportdialog.h"
 #include "navigationshortcuts.h"
+#include "operationsdialog.h"
 #include "packagetools.h"
 #include "pane.h"
 #include "previewpanel.h"
@@ -1027,6 +1028,18 @@ private Q_SLOTS:
         auto *dialog = window.findChild<TransferQueueDialog *>(QStringLiteral("transferQueueDialog"));
         QVERIFY(dialog);
         dialog->close();
+    }
+
+    void opensOneOperationsDialog()
+    {
+        MainWindow window;
+        auto *action = window.actionCollection()->action(QStringLiteral("operations"));
+        QVERIFY(action && action->isEnabled());
+        action->trigger();
+        action->trigger();
+        const auto dialogs = window.findChildren<OperationsDialog *>(QStringLiteral("operationsDialog"));
+        QCOMPARE(dialogs.size(), 1);
+        dialogs.first()->close();
     }
 
     void opensWorkspaceSelector()

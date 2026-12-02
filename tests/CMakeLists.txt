@@ -205,6 +205,7 @@ ecm_add_tests(
     toolbaritemstest.cpp
     toolbarreferencetest.cpp
     treemaptest.cpp
+    operationhistorytest.cpp
     transferqueuetest.cpp
     traypolicytest.cpp
     vaultsettingstest.cpp
@@ -419,6 +420,12 @@ ecm_add_test(cloudactivitydialogtest.cpp
 )
 
 ecm_add_test(cloudsyncdialogtest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(operationsdialogtest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI
