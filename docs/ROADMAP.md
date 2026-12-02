@@ -2382,7 +2382,7 @@ subsection details.
   - [x] Review keyboard navigation, focus restoration, screen-reader names and
         contrast across workflows. Reuse M31 shortcuts and KDE accessibility
         facilities without intercepting text or terminal input. [#463]
-  - [ ] Give icon-only controls meaningful tooltips and accessible names,
+  - [x] Give icon-only controls meaningful tooltips and accessible names,
         including relevant shortcuts and pane context where useful. Keep those
         hints current when the user changes shortcuts or toolbar configuration.
         [#485]
