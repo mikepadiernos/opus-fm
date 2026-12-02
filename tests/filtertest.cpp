@@ -674,6 +674,41 @@ private Q_SLOTS:
         Pane restored(&places, &colors);
         restored.restoreState(state);
         QCOMPARE(restored.findChild<FilterBar *>()->filter().scope(), NameFilter::Scope::FilesAndFolders);
+        QVERIFY2(restored.findChild<FilterBar *>()->isHidden(), "an empty restored filter leaves the bar closed");
+    }
+
+    void restoredFilterShowsTheBar()
+    {
+        // A files-only filter matching no file lists only the folders, so the
+        // bar must be shown to say why (#863).
+        KFilePlacesModel places;
+        TabColors colors(KSharedConfig::openConfig()->group(QStringLiteral("FilterTestTabColors")));
+        PaneSession state;
+        state.tabs = {m_a};
+        state.filterText = QStringLiteral("zzz");
+        state.filterScope = static_cast<int>(NameFilter::Scope::Files);
+        Pane restored(&places, &colors);
+        restored.restoreState(state);
+        auto *bar = restored.findChild<FilterBar *>();
+        QTRY_COMPARE(visibleNames(restored.view()), QStringList({QStringLiteral("Pictures")}));
+        QVERIFY(!bar->isHidden());
+        QCOMPARE(bar->findChild<QLineEdit *>()->text(), QStringLiteral("zzz"));
+
+        // A workspace or Activity replacing the state shows it too.
+        Pane replaced(&places, &colors);
+        replaced.setUrl(m_a);
+        QVERIFY(replaced.findChild<FilterBar *>()->isHidden());
+        PaneSession current = replaced.saveState();
+        current.filterText = QStringLiteral("zzz");
+        current.filterScope = static_cast<int>(NameFilter::Scope::Files);
+        replaced.replaceState(current);
+        QVERIFY(!replaced.findChild<FilterBar *>()->isHidden());
+        QTRY_COMPARE(visibleNames(replaced.view()), QStringList({QStringLiteral("Pictures")}));
+
+        // Clearing it keeps every item listed.
+        replaced.clearFilter();
+        QVERIFY(replaced.findChild<FilterBar *>()->isHidden());
+        QTRY_COMPARE(replaced.view()->itemCount(), 3);
     }
 
     void metadataFiltersMatchLabelsAndRatings()

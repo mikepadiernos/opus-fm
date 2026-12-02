@@ -86,7 +86,8 @@ void FilterBar::setFilter(const NameFilter &filter)
 {
     m_text->setText(filter.text());
     setScope(filter.scope());
-    // A filter restored with a session or a tab still hides items, so the bar shows it.
+    // A filter restored with a session, workspace, Activity or tab stays in
+    // view, so it can't hide files without showing why (#863).
     if (!filter.isEmpty()) {
         show();
     }
