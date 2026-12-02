@@ -212,6 +212,8 @@ add_library(opusfm_core STATIC
     officeapps.h
     onlineaccounts.cpp
     onlineaccounts.h
+    operationhistory.cpp
+    operationhistory.h
     operationjob.cpp
     operationjob.h
     panelextent.cpp

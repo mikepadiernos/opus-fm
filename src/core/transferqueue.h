@@ -32,7 +32,12 @@ public:
     State state() const;
     unsigned long bytesPerSecond() const;
     QString failure() const;
+    TransferQueue *queue() const;
     void start() override;
+
+Q_SIGNALS:
+    /// Emitted when the transfer starts the job its factory created.
+    void jobStarted(KJob *job);
 
 protected:
     bool doKill() override;
