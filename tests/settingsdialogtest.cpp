@@ -1597,6 +1597,34 @@ private Q_SLOTS:
                  int(Settings::EnumSidebarTitlePosition::Below));
     }
 
+    void reloadingEditorsUpdatesButtonsOnce()
+    {
+        KFilePlacesModel places;
+        SettingsDialog dialog(&places, nullptr);
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        QCheckBox *group = nullptr;
+        for (QCheckBox *check : dialog.findChildren<QCheckBox *>()) {
+            if (check->objectName().startsWith(QLatin1String("placesGroup_"))) {
+                group = check;
+                break;
+            }
+        }
+        QVERIFY(group);
+        QPushButton *apply = dialog.button(QDialogButtonBox::Apply);
+        QVERIFY(!apply->isEnabled());
+        const bool saved = group->isChecked();
+        group->toggle();
+        QVERIFY(apply->isEnabled());
+        // Reloading suppresses each editor's report and updates the buttons at the end.
+        QVERIFY(QMetaObject::invokeMethod(&dialog, "updateWidgets"));
+        QCOMPARE(group->isChecked(), saved);
+        QVERIFY(!apply->isEnabled());
+        group->toggle();
+        QVERIFY(apply->isEnabled());
+        group->toggle();
+    }
+
     void terminalPlacementPersistsAndCancelLeavesItUnchanged()
     {
         KFilePlacesModel places;
