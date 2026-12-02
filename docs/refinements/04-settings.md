@@ -28,7 +28,9 @@ without promising rollback of changes owned by other components.
 > [page and all-page defaults](#page-and-all-page-defaults)
 > ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) and
 > [immediate and shared effects](#immediate-and-shared-effects)
-> ([#396](https://github.com/mikepadiernos/plasma-opus/issues/396)) are
+> ([#396](https://github.com/mikepadiernos/plasma-opus/issues/396)) and
+> [reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
+> ([#398](https://github.com/mikepadiernos/plasma-opus/issues/398)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -42,6 +44,7 @@ without promising rollback of changes owned by other components.
 - [Inline validation](#inline-validation)
 - [Page and all-page defaults](#page-and-all-page-defaults)
 - [Immediate and shared effects](#immediate-and-shared-effects)
+- [Reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -286,13 +289,13 @@ when it changes something at once, or opens a window that saves its own
 changes. The explanation follows the button's tooltip, so it's shown on
 hover, by **What's This?** and as the button's accessible description.
 
-| Kind                  | Explanation                                                                                               | Examples                                                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **At once**           | Takes effect at once, without **Apply** or **OK**, and **Cancel** doesn't undo it.                        | **Clear Search History**, adding or removing a tag library, saving or removing a theme profile, the KWin script and password-gated folder buttons |
-| **Manager**           | Changes made in the window it opens take effect at once, and **Cancel** in Preferences doesn't undo them. | Managing workspaces, path filters, saved searches and collections, batch rename presets, commands and Nextcloud accounts                          |
-| **Another component** | Opens the named window, which saves its own changes; **Cancel** in Preferences doesn't undo them.         | System Settings modules, KDE Wallet Manager, KTextEditor's settings window and the Configure Keyboard Shortcuts window                            |
-| **Saved settings**    | Uses the saved settings, without changes that aren't applied.                                             | **Create Backup…**, the keyboard maps and **Export…** on **Keyboard › Shortcuts**                                                                 |
-| **After Preferences** | Closes Preferences first, asking about changes that aren't applied; the editor saves its own changes.     | The toolbar editors, **Restore Default Toolbars…** and the combined panel's section order                                                         |
+| Kind                  | Explanation                                                                                               | Examples                                                                                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **At once**           | Takes effect at once, without **Apply** or **OK**, and **Cancel** doesn't undo it.                        | **Clear Search History**, **Restore Backup…**, adding or removing a tag library, saving or removing a theme profile, the KWin script and password-gated folder buttons |
+| **Manager**           | Changes made in the window it opens take effect at once, and **Cancel** in Preferences doesn't undo them. | Managing workspaces, path filters, saved searches and collections, batch rename presets, commands and Nextcloud accounts                                               |
+| **Another component** | Opens the named window, which saves its own changes; **Cancel** in Preferences doesn't undo them.         | System Settings modules, KDE Wallet Manager, KTextEditor's settings window and the Configure Keyboard Shortcuts window                                                 |
+| **Saved settings**    | Uses the saved settings, without changes that aren't applied.                                             | **Create Backup…**, the keyboard maps and **Export…** on **Keyboard › Shortcuts**                                                                                      |
+| **After Preferences** | Closes Preferences first, asking about changes that aren't applied; the editor saves its own changes.     | The toolbar editors, **Restore Default Toolbars…** and the combined panel's section order                                                                              |
 
 - **Partly at once:** **Import…** on **Keyboard › Shortcuts** says that the
   shortcuts take effect as soon as the import is accepted, while the keyboard
@@ -315,6 +318,58 @@ button, a check that buttons starting with words such as **Open**,
 **Configure**, **Manage** or **Clear** are marked, and each answer when an
 editor is opened with changes pending; see
 [Preferences effects](../CAVEATS.md#preferences-effects).
+
+## Reset, backup and restore boundaries
+
+[#398](https://github.com/mikepadiernos/plasma-opus/issues/398) says what
+**Defaults**, **Create Backup…** and **Restore Backup…** change, and what
+they leave as it is.
+
+- **Restore preview:** **Restore Backup…** on **General › Backup** no longer
+  asks with a message box. After a backup is chosen, a window lists what it
+  replaces before anything changes:
+  - **Replaced from the Backup:** each group of `opus-file-managerrc`
+    (**Settings**) or `opus-file-managerstaterc` (**Layouts**) that differs
+    from the saved settings, with how many settings change, are added or are
+    removed. The summary counts the groups, or says the backup matches the
+    saved settings.
+  - **In the Backup:** the size and number of groups of the settings and
+    layouts it holds.
+  - **Kept as They Are Now:** the data every backup leaves out, which a
+    restore keeps: current tabs and folder locations, saved custom commands
+    and credentials.
+  - **Not in the Backup and Not Changed:** data shared with KDE or other
+    applications: the KIO settings, Places and its sections, service menu
+    actions, global shortcuts and KDE Wallet passwords.
+- **Compared as restored:** The comparison merges the backup with the
+  current kept data, as the restore does, so kept data isn't listed as
+  replaced. Changes in Preferences that aren't applied aren't compared; a note
+  says that the restore replaces them too if they're applied first.
+- **Staged for the next launch:** **Restore on Next Launch** stages the
+  restore, which waits until Plasma Opus starts again, and then offers to
+  quit. **Cancel**, the default button, changes nothing. The button is marked
+  as acting [at once](#immediate-and-shared-effects): **Cancel** in
+  Preferences doesn't undo a staged restore.
+- **Backup page:** The page says what a backup holds, lists the kept and
+  shared data, and says that **Defaults** leaves saved lists as they are while
+  **Restore Default Toolbars…** and **Reset All Shortcuts…** reset the
+  toolbars and shortcuts.
+- **Defaults:** The [Defaults](#page-and-all-page-defaults) question adds
+  that saved lists such as workspaces, searches and commands stay as they are.
+  When the tab shown has settings shared with other KDE applications, such as
+  KIO confirmations, it says their defaults apply there too once saved;
+  otherwise, when other pages have them, it says **All Pages** restores them.
+
+`SettingsBackup::inspect()` in `src/core/settingsbackup.cpp` compares the
+backup with the saved settings, and `SettingsBackup::keptData()` and
+`sharedData()` give the lists shown by the Backup page and the preview.
+`SettingsRestoreDialog` in `src/app/settingsrestoredialog.cpp` shows the
+preview. `SettingsBackupTest` covers the comparison and lists,
+`SettingsRestoreTest` covers the preview, staging, the note about changes
+that aren't applied and the Backup page, and `SettingsDefaultsTest` covers
+the added **Defaults** sentences; see
+[Preferences defaults](../CAVEATS.md#preferences-defaults) and
+[settings restore preview](../CAVEATS.md#settings-restore-preview).
 
 ## Proposal
 

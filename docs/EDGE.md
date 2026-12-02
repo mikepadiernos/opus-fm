@@ -608,6 +608,24 @@ reach.
     unmarked buttons that open, configure, manage or clear something, and
     each answer before an editor opens. Tooltips on Plasma aren't covered;
     see [Preferences effects](CAVEATS.md#preferences-effects).
+- **Reset, backup and restore boundaries** · [#398][issue-398]
+  - **Exercise:** On **General › Backup**, choose a backup with **Restore
+    Backup…** after changing a setting elsewhere, with and without changes in
+    Preferences that aren't applied. Press **Cancel**, then choose it again
+    and press **Restore on Next Launch**. Press **Defaults** on a tab with KIO
+    options and on one without.
+  - **Verify:** The preview lists each changed group with its count, the
+    kept and shared data and a note about changes that aren't applied.
+    **Cancel** stages nothing; confirming stages the restore and offers to
+    quit, while the current settings stay until the next start. The
+    **Defaults** question says saved lists stay and when shared settings
+    change too.
+  - **Coverage:** [settings restore tests](../tests/settingsrestoretest.cpp)
+    cover the preview rows, staging, the pending note and the Backup page;
+    [backup tests](../tests/settingsbackuptest.cpp) cover the comparison;
+    [Preferences defaults tests](../tests/settingsdefaultstest.cpp) cover the
+    question. The preview on Plasma isn't covered; see
+    [settings restore preview](CAVEATS.md#settings-restore-preview).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -620,6 +638,7 @@ reach.
 [Preferences validation tests](../tests/settingsvalidationuitest.cpp),
 [Preferences defaults tests](../tests/settingsdefaultstest.cpp),
 [Preferences effects tests](../tests/settingseffecttest.cpp),
+[settings restore tests](../tests/settingsrestoretest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -629,6 +648,7 @@ reach.
 [Preferences validation](CAVEATS.md#preferences-validation),
 [Preferences defaults](CAVEATS.md#preferences-defaults),
 [Preferences effects](CAVEATS.md#preferences-effects),
+[settings restore preview](CAVEATS.md#settings-restore-preview),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -742,6 +762,7 @@ reach.
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
+[issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496
