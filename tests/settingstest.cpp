@@ -18,6 +18,7 @@
 #include "foldertree.h"
 #include "folderview.h"
 #include "mainwindow.h"
+#include "mounttable.h"
 #include "pane.h"
 #include "previewpanel.h"
 #include "settingsdialog.h"
@@ -4053,6 +4054,47 @@ private Q_SLOTS:
         Settings::setShowRemotePreviews(true);
         window.applySettings();
         QVERIFY(view->previewsShown());
+    }
+
+    void fuseMountsCountAsRemoteFolders()
+    {
+        // A local folder on a FUSE mount without a disk, such as rclone, follows the remote-folder settings (#748).
+        MountTable::setMountInfoForTesting(QByteArray("22 1 259:2 / / rw - ext4 /dev/sda1 rw\n41 22 0:41 / ") + QFile::encodeName(m_a.toLocalFile())
+                                           + QByteArray(" rw - fuse.rclone remote: rw\n"));
+        const auto restore = qScopeGuard([] {
+            MountTable::setMountInfoForTesting(std::nullopt);
+        });
+        Settings::setShowPreviews(true);
+        Settings::setShowRemotePreviews(false);
+        Settings::setAutomaticLocalFolderSizes(true);
+        Settings::setAutomaticRemoteFolderSizes(false);
+        MainWindow window;
+        window.openUrls({m_b});
+        FolderView *view = window.activePane()->view();
+        QVERIFY(!view->isRemoteFolder());
+        QVERIFY(view->previewsShown());
+        QVERIFY(view->automaticFolderSizes());
+
+        window.activePane()->setUrl(m_a);
+        QVERIFY(view->isRemoteFolder());
+        QVERIFY(view->previewsEnabled());
+        QVERIFY(!view->previewsShown());
+        QVERIFY(!view->automaticFolderSizes());
+        Settings::setShowRemotePreviews(true);
+        Settings::setAutomaticRemoteFolderSizes(true);
+        window.applySettings();
+        QVERIFY(view->previewsShown());
+        QVERIFY(view->automaticFolderSizes());
+
+        window.activePane()->setUrl(m_b);
+        QVERIFY(!view->isRemoteFolder());
+
+        SettingsDialog dialog(placesOf(window), &window);
+        for (const QString &name : {QStringLiteral("remoteFolderSizesNote"), QStringLiteral("remotePreviewsNote")}) {
+            auto *note = dialog.findChild<QLabel *>(name);
+            QVERIFY2(note, qPrintable(name));
+            QVERIFY(note->text().contains(QLatin1String("FUSE")));
+        }
     }
 
     void previewsOnlyGenerateForTheCurrentView()
