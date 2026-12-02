@@ -718,7 +718,7 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
     };
     connect(enabled, &QCheckBox::toggled, page, updateKey);
     updateKey();
-    connect(m_globalShortcutKey, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::updateButtons);
+    connect(m_globalShortcutKey, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::editorChanged);
 
     m_refreshGlobalShortcut = [this, status] {
         const DesktopTray *tray = desktopTray();
@@ -829,7 +829,7 @@ QWidget *SettingsDialog::createActivitiesIntegrationPage()
     };
     connect(enabled, &QCheckBox::toggled, page, update);
     update();
-    connect(m_activityAssociations, &ActivityAssociationsEditor::changed, this, &SettingsDialog::updateButtons);
+    connect(m_activityAssociations, &ActivityAssociationsEditor::changed, this, &SettingsDialog::editorChanged);
     connect(configure, &QPushButton::clicked, page, [message] {
         openSettingsModule(QStringLiteral("kcm_activities"), i18nc("@info", "Plasma's Activities settings are not installed."), message);
     });
@@ -1312,7 +1312,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     reloadDesktops();
     connect(follow, &QCheckBox::toggled, m_desktopWorkspaces, &QWidget::setEnabled);
     m_desktopWorkspaces->setEnabled(follow->isChecked());
-    connect(m_desktopWorkspaces, &DesktopWorkspacesEditor::changed, this, &SettingsDialog::updateButtons);
+    connect(m_desktopWorkspaces, &DesktopWorkspacesEditor::changed, this, &SettingsDialog::editorChanged);
 
     // The message to show once an install, update or removal succeeds.
     auto succeeded = std::make_shared<QString>();
@@ -1521,7 +1521,7 @@ QGroupBox *SettingsDialog::createDropDownGroup()
         m_refreshDropDownShortcut();
     });
     m_refreshDropDownShortcut();
-    connect(m_dropDownShortcut, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::updateButtons);
+    connect(m_dropDownShortcut, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::editorChanged);
     return group;
 }
 
@@ -1999,7 +1999,7 @@ QGroupBox *SettingsDialog::createEditorWorkspaceVaultGroup()
         locations = new WorkspaceLocations(favorites, m_places, this);
     }
     m_workspaceVaultSettings = new WorkspaceVaultSettings(locations);
-    connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::changed, this, &SettingsDialog::updateButtons);
+    connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::changed, this, &SettingsDialog::editorChanged);
     connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::manageWorkspacesRequested, this, &SettingsDialog::manageWorkspacesRequested);
     return m_workspaceVaultSettings;
 }

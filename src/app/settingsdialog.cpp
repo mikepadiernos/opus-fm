@@ -106,6 +106,7 @@
 #include <QPointer>
 #include <QProcess>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QScreen>
 #include <QScrollArea>
 #include <QShortcut>
@@ -281,6 +282,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     , m_places(places)
 {
     StartupProfile::mark(QStringLiteral("settings/begin"));
+    // Before any page is added, so applySidebarStyle() needn't rebuild the page view.
+    setFaceType(Settings::sidebarTitlePosition() == Settings::EnumSidebarTitlePosition::Below ? KPageDialog::List : KPageDialog::FlatList);
     m_confirm = [this](const QString &question) {
         return QMessageBox::question(this, i18nc("@title:window", "Reset Appearance"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             == QMessageBox::Yes;
@@ -1045,7 +1048,10 @@ void SettingsDialog::applySidebarStyle()
 
 void SettingsDialog::applySidebarStyle(int size, bool below)
 {
-    setFaceType(below ? KPageDialog::List : KPageDialog::FlatList);
+    // Changing the face type rebuilds the page view, so only a change does it.
+    if (const FaceType face = below ? KPageDialog::List : KPageDialog::FlatList; int(pageWidget()->faceType()) != int(face)) {
+        setFaceType(face);
+    }
 
     for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
         item->setIcon(size <= SymbolicIconMaxSize ? QIcon::fromTheme(iconName + QStringLiteral("-symbolic"), QIcon::fromTheme(iconName))
@@ -5548,7 +5554,7 @@ QCheckBox *SettingsDialog::addSharedToggle(const QString &name,
     if (shared) {
         SettingsScopeNotes::noteImpact(check, *shared);
     }
-    connect(check, &QCheckBox::toggled, this, &SettingsDialog::updateButtons);
+    connect(check, &QCheckBox::toggled, this, &SettingsDialog::editorChanged);
     m_sharedToggles.append({check, std::move(read), std::move(write), defaultValue, shared});
     return check;
 }
@@ -5651,6 +5657,23 @@ void SettingsDialog::updateSettings()
 }
 
 void SettingsDialog::updateWidgets()
+{
+    {
+        // Each editor reports its change, and every report would check every page's settings.
+        const QScopedValueRollback updating(m_updatingWidgets, true);
+        reloadOwnWidgets();
+    }
+    updateButtons();
+}
+
+void SettingsDialog::editorChanged()
+{
+    if (!m_updatingWidgets) {
+        updateButtons();
+    }
+}
+
+void SettingsDialog::reloadOwnWidgets()
 {
     const QSignalBlocker blocker(m_selectionFilters);
     m_selectionFilters->setRules(selectionFilters().readEntry("Patterns", QStringList()));

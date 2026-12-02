@@ -251,6 +251,10 @@ RegionalLocaleCombo::RegionalLocaleCombo(QWidget *parent)
         const QString label = locale.nativeLanguageName();
         addItem(label.isEmpty() ? name : i18nc("@item:inlistbox locale and code", "%1 (%2)", label, name), name);
     }
+    // Sizing to every native locale name measures hundreds of strings, many
+    // through font fallback, and slowed opening Preferences by tens of ms.
+    setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    setMinimumContentsLength(24);
     connect(this, &QComboBox::currentIndexChanged, this, &RegionalLocaleCombo::localeNameChanged);
 }
 

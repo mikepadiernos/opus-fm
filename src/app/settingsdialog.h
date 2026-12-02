@@ -316,6 +316,10 @@ private:
      * Applies the saved sidebar settings: titles beside small icons or below
      * large ones, the icon size, and symbolic page icons at 24 px and below.
      */
+    /// Updates the buttons for an editor's change, unless updateWidgets() is reloading the editors.
+    void editorChanged();
+    /// Reloads the editors that no KConfigDialogManager manages.
+    void reloadOwnWidgets();
     void applySidebarStyle();
     void applySidebarStyle(int size, bool below);
 
@@ -742,6 +746,7 @@ private:
     QList<QKeySequence> m_refusedGlobalShortcut;
     /// Whether Yazi mode defaults were restored since the settings were last applied or reloaded.
     bool m_yaziResetPending = false;
+    bool m_updatingWidgets = false;
     /// A checkbox for a setting kept outside Settings, such as in config that
     /// KIO shares with Dolphin, or in Plasma Opus's own toolbar.
     struct SharedToggle {
