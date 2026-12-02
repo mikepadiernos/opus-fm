@@ -2465,7 +2465,7 @@ subsection details.
         zoom, pan and rotation, and step through either side independently.
         Keep the comparison local like the gallery, never modify the images
         and show a single image when only one is selected. (Lektra) [#763]
-  - [ ] Open the document shown in the preview panel in an external viewer at
+  - [x] Open the document shown in the preview panel in an external viewer at
         the previewed page, and open two selected documents side by side, with
         viewers that support these on the command line, such as Okular and
         Lektra. Pass paths as arguments without a shell, use the page only
