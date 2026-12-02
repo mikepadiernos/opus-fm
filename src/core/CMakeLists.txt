@@ -61,6 +61,8 @@ add_library(opusfm_core STATIC
     filepublish.h
     filesplitter.cpp
     filesplitter.h
+    filenamedisplay.cpp
+    filenamedisplay.h
     filetypeplaces.cpp
     filetypeplaces.h
     filtersummary.cpp

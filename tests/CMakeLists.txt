@@ -107,6 +107,7 @@ ecm_add_tests(
     diskimagestest.cpp
     favoritesmodeltest.cpp
     filesplittertest.cpp
+    filenamedisplaytest.cpp
     filetypeplacestest.cpp
     filtersummarytest.cpp
     foldermetadatatest.cpp
