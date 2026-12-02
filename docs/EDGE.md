@@ -327,6 +327,14 @@ reach.
     [Filter tests](../tests/filtertest.cpp) and
     [filter summary tests](../tests/filtersummarytest.cpp) cover them. See
     [filter visibility](CAVEATS.md#filter-visibility) for the limits.
+  - **Note:** A recursive folder size that left out folders KIO couldn't list
+    is marked with “≥” in the Size column, **Calculate Occupied Space** and
+    the **Folder Content Chart**, with a tooltip or message saying how many
+    were left out. [Folder size tests](../tests/foldersizestest.cpp) cover a
+    subfolder too deep to list, a folder without read permission when not run
+    as root, and a measured item that can't be listed; remote workers aren't
+    assessed. See
+    [incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes).
 - **Index availability and staleness** · [#513][issue-513]
   - **Exercise:** Use an isolated Baloo fixture with disabled, incomplete or
     stale indexing and missing or unreadable index data. Search indexed types
@@ -347,9 +355,11 @@ reach.
 **Sources:** [live search](../src/core/livesearch.cpp),
 [indexed search](../src/core/indexedsearch.cpp) and
 [search widget](../src/app/searchwidget.cpp).
-**Tests:** [live-search tests](../tests/livesearchtest.cpp) and
-[index tests](../tests/indexedsearchtest.cpp).
-**Caveats:** [search](CAVEATS.md#search).
+**Tests:** [live-search tests](../tests/livesearchtest.cpp),
+[index tests](../tests/indexedsearchtest.cpp) and
+[folder size tests](../tests/foldersizestest.cpp).
+**Caveats:** [search](CAVEATS.md#search) and
+[incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes).
 
 ## Preview, editing and metadata
 

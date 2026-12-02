@@ -52,7 +52,9 @@ accessible and responsive across pane and panel workflows.
 > [Alt opens Properties](#alt-opens-properties)
 > ([#741](https://github.com/mikepadiernos/plasma-opus/issues/741)) and
 > [tabs in new windows](#tabs-in-new-windows)
-> ([#742](https://github.com/mikepadiernos/plasma-opus/issues/742)) are
+> ([#742](https://github.com/mikepadiernos/plasma-opus/issues/742)) and
+> [incomplete folder sizes](#incomplete-folder-sizes)
+> ([#743](https://github.com/mikepadiernos/plasma-opus/issues/743)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -78,6 +80,7 @@ accessible and responsive across pane and panel workflows.
 - [Move into new folder](#move-into-new-folder)
 - [Alt opens Properties](#alt-opens-properties)
 - [Tabs in new windows](#tabs-in-new-windows)
+- [Incomplete folder sizes](#incomplete-folder-sizes)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -705,6 +708,39 @@ closed tabs, and inserting it again. `TabWindowUiTest` covers the moved tab's
 history, name and pin, the last tab, the context menu, dragging a tab off the
 bar, the shared services and closing the windows. See
 [tabs in new windows](../CAVEATS.md#tabs-in-new-windows) for the limits.
+
+## Incomplete folder sizes
+
+[#743](https://github.com/mikepadiernos/plasma-opus/issues/743) marks a
+recursive folder size that leaves something out, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **The problem:** KIO measures a folder by listing everything inside it. When
+  a subfolder can't be listed, for example because it has no read permission,
+  KIO still reports success and leaves that subfolder out, so the total looked
+  final.
+- **Size column:** A folder size from **Calculate Folder Sizes**, or from
+  automatic folder sizes, that left out folders is shown as a lower bound, such
+  as **≥ 1.2 GiB**. Its tooltip says how many folders couldn't be read, lists
+  the first three relative to the measured folder, and gives the first error.
+  Complete sizes are shown as before.
+- **Calculate Occupied Space:** The status message marks the total the same
+  way and adds how many folders weren't included.
+- **Folder Content Chart:** Each incomplete entry and the total are marked,
+  the entry's tooltip explains why, and the status line adds how many folders
+  weren't included.
+- **Folders that fail entirely:** A folder that can't be listed at all still
+  reports an error instead of a size, as before. When **Calculate Occupied
+  Space** measures several items, one that can't be listed is now counted as
+  left out instead of being silently skipped.
+
+`FolderSizesTest` covers the marker, the tooltip, folders recorded once, a
+complete size, a subfolder too deep to list, a folder without read permission
+when not run as root, and a measured item that can't be listed. `FilterTest`,
+`ContentChartTest` and `MainWindowTest` cover the Size column, the chart and
+**Calculate Occupied Space**. See
+[incomplete folder sizes](../CAVEATS.md#incomplete-folder-sizes) for the
+limits.
 
 ## Proposal
 
