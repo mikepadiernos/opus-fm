@@ -2513,7 +2513,7 @@ subsection details.
         configuration lists where useful. Show when no entries match and let
         users clear the filter without changing hidden items or losing unsaved
         edits. [#545]
-  - [ ] Explain setting scope and precedence where defaults can be overridden by
+  - [x] Explain setting scope and precedence where defaults can be overridden by
         folder formats, pane locks, operation choices, saved profiles or
         workspace layouts. Distinguish the saved default from the effective
         value without changing the underlying precedence rules. [#395]
