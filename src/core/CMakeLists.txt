@@ -75,6 +75,8 @@ add_library(opusfm_core STATIC
     flatview.h
     foldermetadata.cpp
     foldermetadata.h
+    foldersizes.cpp
+    foldersizes.h
     foldercomparison.cpp
     foldercomparison.h
     foldercolors.cpp
