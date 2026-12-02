@@ -109,6 +109,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
 |                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
 |                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
+|                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6342,6 +6343,47 @@ works.
     the settings that would change.
   - Restore a single setting to its default from the field itself.
 
+## Preferences effects
+
+Buttons in Preferences that act outside **Apply**, **OK** and **Cancel** say
+so before they're pressed
+([#865](https://github.com/mikepadiernos/plasma-opus/issues/865),
+[#396](https://github.com/mikepadiernos/plasma-opus/issues/396)): those that
+change something at once, open a manager or another component's window, use
+the saved settings, or close Preferences before opening an editor. See
+[settings](refinements/04-settings.md#immediate-and-shared-effects) for how it
+works.
+
+- **Tooltip only:** The explanation is in the button's tooltip, **What's
+  This?** text and accessible description, not visible beside the button.
+- **Classified by name:** Buttons are classified by object name. The
+  convention test checks only buttons whose text starts with words such as
+  **Open**, **Configure**, **Manage** or **Clear**, so a new button that acts
+  at once under another word isn't caught.
+- **Page notes instead:** Pages whose lists change at once, such as **Remote
+  and Cloud › Connections** and **Sync**, say so in a note on the page rather
+  than on each button. **Restore Backup…** isn't marked; its confirmation
+  says that the backup is applied on the next launch.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question about pending changes. The tooltips
+  with long translations weren't checked on Plasma.
+
+- **Recommendation:** Before pressing a button that opens, manages, clears or
+  installs something, hover over it or use **What's This?** to see whether it
+  acts at once. Its changes, or those made in the window it opens, stay even
+  if Preferences is cancelled; undo them where they were made, such as in
+  System Settings or the manager window. Apply or discard pending changes
+  before opening a toolbar or panel editor; Preferences asks first in any
+  case. On pages with a note, the note applies to every button on the page.
+  - Comment:
+    [#865.7344933770](https://github.com/mikepadiernos/plasma-opus/issues/865#issuecomment-7344933770)
+- **Proposed improvements:**
+  - Show a short visible label, such as **Takes effect now**, beside buttons
+    that act at once.
+  - Classify buttons by their action rather than their object name, and
+    extend the convention test to every button that changes saved data.
+  - Mark the buttons on pages that rely on a page note.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6461,6 +6503,7 @@ dependency and varies with the chosen output method.
 [issue-392]: https://github.com/mikepadiernos/plasma-opus/issues/392
 [issue-393]: https://github.com/mikepadiernos/plasma-opus/issues/393
 [issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
+[issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
 [issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
@@ -6607,6 +6650,7 @@ dependency and varies with the chosen output method.
 [issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
 [issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
 [issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
+[issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
