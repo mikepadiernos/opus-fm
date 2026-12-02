@@ -311,10 +311,14 @@ language setup.
   changing the others or the menus. The **Toolbar Actions** panel is a
   searchable reference that shows each action's menu and shortcut, marks
   actions added since the last customization as **New** and adds the selected
-  action with **Add to Toolbar** without dragging. Buttons that do not fit a
-  narrow window or pane move to the toolbar's **More Toolbar Actions** button.
-  Pane toolbar tooltips name the pane they affect and the matching shortcut,
-  while main toolbar and **View** menu actions apply to the active pane.
+  action with **Add to Toolbar** without dragging. Its **Items on This
+  Toolbar** list moves, removes and changes any toolbar's entries from the
+  keyboard, and removing an item never deletes its saved command. A pane
+  toolbar's command runs in that pane's folder and selection. Buttons that do
+  not fit a narrow window or pane move to the toolbar's **More Toolbar
+  Actions** button. Pane toolbar tooltips name the pane they affect and the
+  matching shortcut, while main toolbar and **View** menu actions apply to the
+  active pane.
 - **Tabs and status:** position tab bars per pane and layout, or keep them
   together between stacked panes. Show or hide close buttons and configure
   status-bar indicators and their order.

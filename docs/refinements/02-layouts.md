@@ -292,7 +292,8 @@ the main toolbar and both pane toolbars.
   remove one, drag it to the **Toolbar Actions** list or right-click it and
   choose **Remove from Toolbar**, which now works on pane toolbars too. A pane
   toolbar's **Customize Toolbar** dialog lists custom items with its other
-  entries.
+  entries. To do this from the keyboard, see
+  [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard).
 - **Labels, icons and styles:** Right-click an item while customizing to
   choose its icon, change or reset its label, or set its button style. Each
   pane toolbar keeps its own choices. Choices made before this change still

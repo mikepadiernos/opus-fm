@@ -38,7 +38,9 @@ accessible and responsive across pane and panel workflows.
 > [contextual help](#contextual-help)
 > ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467)) and
 > [context-sensitive help](#context-sensitive-help)
-> ([#541](https://github.com/mikepadiernos/plasma-opus/issues/541)) are
+> ([#541](https://github.com/mikepadiernos/plasma-opus/issues/541)) and
+> [toolbar items by keyboard](#toolbar-items-by-keyboard)
+> ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -57,6 +59,7 @@ accessible and responsive across pane and panel workflows.
 - [Difficult filenames](#difficult-filenames)
 - [Contextual help](#contextual-help)
 - [Context-sensitive help](#context-sensitive-help)
+- [Toolbar items by keyboard](#toolbar-items-by-keyboard)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -459,6 +462,42 @@ existing section, and that CMake installs each document. `HelpViewerTest`
 covers the main window, Preferences pages and tabs, the dialog buttons, links
 and the missing-help page. See
 [context-sensitive help](../CAVEATS.md#context-sensitive-help) for the limits.
+
+## Toolbar items by keyboard
+
+[#493](https://github.com/mikepadiernos/plasma-opus/issues/493) makes the
+[toolbar custom items](02-layouts.md#toolbar-custom-items) and the other
+toolbar entries usable without dragging. Choose **Customize Main Toolbar** to
+open the **Toolbar Actions** panel.
+
+- **Adding:** Select an action or saved command in the list and choose **Add
+  to Toolbar** for the main toolbar or either pane toolbar. <kbd>Enter</kbd>
+  adds the selected entry to the main toolbar.
+- **Items on This Toolbar:** Below the list, choose a toolbar to list its
+  entries in order. **Earlier** and **Later** (<kbd>Ctrl</kbd>+<kbd>Up</kbd>
+  and <kbd>Ctrl</kbd>+<kbd>Down</kbd>, or <kbd>Ctrl</kbd>+<kbd>Left</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Right</kbd>) move the selected entry one place.
+  **Remove** (<kbd>Delete</kbd>) takes it off the toolbar. **Options** (the
+  <kbd>Menu</kbd> key or <kbd>Shift</kbd>+<kbd>F10</kbd>) opens the same menu
+  as right-clicking its button, to change its icon, label or button style.
+  The list follows changes made by dragging, and the new order is saved at
+  once.
+- **Saved commands are kept:** Removing an item, by any of these ways or by
+  dragging, only takes it off that toolbar. The command stays in **Scripts and
+  Custom Commands…** and on the other toolbars.
+- **The intended pane:** A command on a pane toolbar runs in that pane: the
+  pane becomes the active one first, so the command uses its folder and
+  selection. It still opens its preview and asks before running. When that
+  pane can't run commands, such as for a remote folder or a password-protected
+  folder that is still locked, the status bar says why instead.
+
+`ToolbarItemsEditorTest` covers the keys, the buttons and keeping the
+selection, and that a pane's item activates its pane and reports when it can't
+run. `MainWindowTest::toolbarItemsCanBeArrangedFromTheKeyboard` covers moving
+and removing entries on the main and a pane toolbar, the options menu, the
+saved command surviving removal and a pane item running in its pane. See
+[toolbar items by keyboard](../CAVEATS.md#toolbar-items-by-keyboard) for the
+limits.
 
 ## Proposal
 

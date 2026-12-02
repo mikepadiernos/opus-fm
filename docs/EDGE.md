@@ -418,11 +418,13 @@ reach.
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp) and
 [custom commands](../src/core/customcommands.cpp).
-**Tests:** [backup tests](../tests/settingsbackuptest.cpp) and
-[command tests](../tests/customcommandstest.cpp).
+**Tests:** [backup tests](../tests/settingsbackuptest.cpp),
+[command tests](../tests/customcommandstest.cpp) and
+[toolbar item tests](../tests/toolbaritemseditortest.cpp).
 **Caveats:** [backup caveats](CAVEATS.md#settings-backups),
 [custom commands](CAVEATS.md#custom-commands),
-[toolbar custom items](CAVEATS.md#toolbar-custom-items) and
+[toolbar custom items](CAVEATS.md#toolbar-custom-items),
+[toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
 [toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset).
 
 ## Interface and environment
