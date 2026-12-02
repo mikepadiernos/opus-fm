@@ -4,6 +4,7 @@
 
 #include "batchoutcome.h"
 #include "confirmprompt.h"
+#include "filenamedisplay.h"
 #include "imagedetails.h"
 #include "librarymovetracker.h"
 
@@ -317,6 +318,8 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
     m_results->setObjectName(QStringLiteral("batchRenameResults"));
     m_results->setVisible(!manageOnly);
     m_results->setRootIsDecorated(false);
+    // Eliding in the middle keeps the file name and extension at the end of a long path visible.
+    m_results->setTextElideMode(Qt::ElideMiddle);
     m_results->setColumnCount(3);
     m_results->setHeaderLabels({i18nc("@title:column", "Current path"), i18nc("@title:column", "New path"), i18nc("@title:column", "Problem")});
     for (int i = 0; i < 3; ++i) {
@@ -358,7 +361,10 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
         m_plan = m_previewWatcher.result();
         m_results->clear();
         for (const BatchRename::Row &row : std::as_const(m_plan.rows)) {
-            new QTreeWidgetItem(m_results, {row.source, row.destination, row.error});
+            auto *item = new QTreeWidgetItem(m_results, {FileNameDisplay::visible(row.source), FileNameDisplay::visible(row.destination), row.error});
+            // The full path, with marks for hard-to-read characters, stays readable however narrow the column is.
+            item->setToolTip(0, FileNameDisplay::pathToolTip(row.source));
+            item->setToolTip(1, FileNameDisplay::pathToolTip(row.destination));
         }
         m_options->setEnabled(true);
         m_preview->setEnabled(true);
