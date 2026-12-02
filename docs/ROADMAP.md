@@ -2534,7 +2534,7 @@ subsection details.
         automatic remote folder sizes, while FUSE file systems on a local
         disk, such as NTFS-3G, stay local. Explain the classification next to
         those settings. (Luciole) [#748]
-  - [ ] Show the size of the thumbnail cache and offer to clear it after
+  - [x] Show the size of the thumbnail cache and offer to clear it after
         confirmation. Explain that the cache is shared with Dolphin and other
         applications and is rebuilt as folders are viewed. (Luciole) [#749]
   - [ ] Establish reusable search, accessibility, validation and help
