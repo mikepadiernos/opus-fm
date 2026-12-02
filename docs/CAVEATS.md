@@ -113,6 +113,7 @@ first; related issues follow. The two long sections,
 |                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
 |                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
 |                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
+|                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6508,6 +6509,51 @@ what was fixed.
   - Report the message height to KDE Frameworks so the workaround can go.
   - Check Preferences with Breeze and fractional scaling on Plasma.
 
+## Preferences search
+
+Preferences can be searched by name and description from the field above the
+sidebar
+([#869](https://github.com/mikepadiernos/plasma-opus/issues/869),
+[#220](https://github.com/mikepadiernos/plasma-opus/issues/220)). See
+[settings](refinements/04-settings.md#settings-search) for how it matches.
+
+- **KDE Frameworks' field:** The search takes over the field KDE Frameworks
+  puts above the sidebar, which it finds by an internal object name, and stops
+  KDE's own search by disconnecting it. A KDE Frameworks version that renames
+  or rewires the field can leave KDE's search in its place, which matches only
+  visible label, button and choice text and doesn't open the match, or run
+  both at once.
+- **Lists and other windows:** Rows of lists, tables and trees, such as
+  shortcuts, custom commands and toolbar items, aren't searched, nor are
+  managers and editors opened from a page.
+- **No list of matches:** The sidebar lists the pages with a match and frames
+  mark the matches, but there is no list of every match or key for the next
+  one. A page with several matches opens the tab of its best.
+- **Words as written:** Words match the current language's text as written,
+  ignoring case and accents. Synonyms, misspellings and English names in
+  another language aren't found.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The frames on Plasma's styles and the announcement with Orca weren't
+  checked.
+
+- **Recommendation:** If a setting isn't found, search for another word from
+  its label or tooltip, or for the name of its page or tab, and press
+  <kbd>Esc</kbd> to clear the search and browse every page. For an entry in a
+  list, such as a shortcut, search for the list's page and use the list's own
+  filter where it has one. If the search field is missing or matches only
+  visible text after a KDE Frameworks update, report it with the KDE
+  Frameworks version.
+  - Comment:
+    [#869.7348406328](https://github.com/mikepadiernos/plasma-opus/issues/869#issuecomment-7348406328)
+- **Proposed improvements:**
+  - Ask KDE Frameworks for a public way to provide a page search, so the field
+    isn't found by its internal name.
+  - List every match, with keys for the next and previous one.
+  - Search the rows of lists with a model, with the
+    [list filters](https://github.com/mikepadiernos/plasma-opus/issues/545) of
+    M32.05.
+  - Add keywords to pages and controls for synonyms and common misspellings.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6651,6 +6697,7 @@ dependency and varies with the chosen output method.
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
+[issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
@@ -6781,6 +6828,7 @@ dependency and varies with the chosen output method.
 [issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
 [issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
 [issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
+[issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
