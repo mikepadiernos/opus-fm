@@ -120,6 +120,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
 |                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
 |                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
+|                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6843,6 +6844,62 @@ are read this way.
   - Check with an unresponsive Baloo, Plasma Vault and network drive on
     Plasma.
 
+## Remote folder classification
+
+**Show previews in remote folders** and **Automatically calculate remote
+folder sizes** also apply to local folders on a network file system, such as
+NFS or CIFS, and on a FUSE mount whose source isn't a device under `/dev`,
+such as sshfs, rclone or gocryptfs. FUSE file systems on a disk, such as
+NTFS-3G, stay local, and a note under each setting explains this
+([#876](https://github.com/mikepadiernos/plasma-opus/issues/876),
+[#748](https://github.com/mikepadiernos/plasma-opus/issues/748)). See
+[settings](refinements/04-settings.md#remote-folders) for the
+classification.
+
+- **When it is decided:** The folder is classified from
+  `/proc/self/mountinfo` when it is opened or redirected. A mount made or
+  removed at the open folder takes effect when the folder is opened again.
+- **Local encrypted folders:** gocryptfs, encfs and other FUSE file systems
+  over a local folder count as remote, because their source is a folder, not
+  a device, so they follow the remote settings even on a fast disk.
+- **Other FUSE sources:** A FUSE file system whose source is a file or a name
+  rather than a device, such as squashfuse, bindfs or a mounted AppImage,
+  counts as remote.
+- **Symbolic links:** The path is compared as written. A folder reached
+  through a symbolic link into a remote mount counts as local, and one
+  reached through a link out of it counts as remote.
+- **Other features:** Only the file listings' previews and automatic folder
+  sizes use this classification. The preview panel, the Information panel
+  and other features still treat files on these mounts as local.
+- **Help text:** The tooltip of **Show previews in remote folders** still
+  speaks of remote files only; the note under the setting gives the
+  classification.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  with a mount table set for tests. Real sshfs, rclone, gocryptfs and NTFS-3G
+  mounts on Plasma weren't checked.
+
+- **Recommendation:** Expect previews and automatic folder sizes on sshfs,
+  rclone, NFS and CIFS folders to follow the remote-folder settings. To show
+  previews on a local encrypted folder, such as gocryptfs, turn on **Show
+  previews in remote folders**. To calculate its folder sizes, turn on
+  **View › Folder Sizes › Automatically Calculate Folder Sizes for This
+  Format** in it, or the remote default. After mounting or unmounting at the
+  folder you are viewing, open the folder again. Open a remote mount by its
+  own path, not through a symbolic link, so it is classified as remote.
+  - Comment:
+    [#876.7353509073](https://github.com/mikepadiernos/plasma-opus/issues/876#issuecomment-7353509073)
+- **Proposed improvements:**
+  - Reclassify the open folder when the mount table changes, for example
+    with Solid or by watching `/proc/self/mountinfo`.
+  - Treat FUSE file systems over a local folder, such as gocryptfs and
+    encfs, as local when their source folder is on a local disk.
+  - Resolve symbolic links before classifying the folder.
+  - Use the same classification in the preview panel and the Information
+    panel.
+  - Mention the classification in the tooltip of **Show previews in remote
+    folders**.
+  - Check with real sshfs, rclone, gocryptfs and NTFS-3G mounts on Plasma.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7128,6 +7185,8 @@ dependency and varies with the chosen output method.
 [issue-874]: https://github.com/mikepadiernos/plasma-opus/issues/874
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
+[issue-876]: https://github.com/mikepadiernos/plasma-opus/issues/876
+[issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
