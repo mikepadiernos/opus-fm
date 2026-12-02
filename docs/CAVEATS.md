@@ -81,6 +81,7 @@ first; related issues follow. The two long sections,
 |                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
 |                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
 |                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
+|                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2413,6 +2414,59 @@ limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
   - List raw-data pastes, and report trash and delete progress per item if
     KIO adds the signals.
   - Keep the history across sessions as an option.
+
+## Space before extraction
+
+**Extract to Other Pane** and **Extract Protected Archive to Other Pane**
+estimate the space an extraction needs and ask before extracting when it may
+not fit, with these limits
+([#854](https://github.com/mikepadiernos/plasma-opus/issues/854),
+[#745](https://github.com/mikepadiernos/plasma-opus/issues/745)). See
+[interaction](refinements/03-interaction.md#space-before-extraction) for what
+changed.
+
+- **Estimate only:** The need comes from the sizes the archive records, with
+  each file rounded up to 4 KiB and a margin of 1% plus 16 MiB. Block sizes,
+  compression, sparse files (counted at full size) and other writers can make
+  the real need differ.
+- **Lower bounds:** Reading a compressed tar archive means decompressing it, so
+  the estimate stops after 5 seconds. The prompt then says "at least" and that
+  more space may be needed. Archives that don't record some sizes are treated
+  the same way.
+- **Unknown estimates:** 7z archives with encrypted file names, formats
+  libarchive can't list and archives on remote locations can't be estimated.
+  The status bar says so and the extraction goes ahead.
+- **Temporary copy:** KIO's tar worker writes the whole decompressed tar
+  archive to the temporary folder first. The check assumes the worker uses the
+  same temporary folder as Plasma Opus (`TMPDIR`). Ark's own temporary use
+  isn't known and isn't checked.
+- **Memory:** KIO's 7z worker holds file data in memory while extracting;
+  memory isn't checked.
+- **One archive at a time:** When several archives are extracted at once, each
+  is checked against the current free space separately, not against their
+  combined need.
+- **Remote destinations:** Free space is asked of the destination's KIO
+  worker; a worker that doesn't report it gives an unknown result.
+- **Checked headlessly:** Checked with local folders in a headless session.
+  Running out of space during extraction and remote destinations weren't
+  checked.
+
+- **Recommendation:** Treat **Space May Run Out** as a warning, not a
+  guarantee: free some space or choose another destination before choosing
+  **Extract Anyway**. When the prompt says "at least", or the status bar says
+  the space couldn't be fully estimated, allow extra room, especially for large
+  compressed tar archives. Extract several large archives one at a time, and
+  keep the temporary folder on a file system with room for an uncompressed copy
+  of a tar archive. If an extraction stops because space ran out, delete the
+  partial folder it names in the status bar before trying again.
+  - Comment:
+    [#854.7337794390](https://github.com/mikepadiernos/plasma-opus/issues/854#issuecomment-7337794390)
+- **Proposed improvements:**
+  - Check the combined need when several archives are extracted at once.
+  - Read the temporary folder the KIO worker actually uses, and estimate Ark's
+    temporary use.
+  - Continue a time-limited estimate in the background and update the prompt.
+  - Check space again during extraction and pause before the disk fills.
 
 ## Themes
 
@@ -6101,6 +6155,7 @@ dependency and varies with the chosen output method.
 [issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
 [issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
 [issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
+[issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -6133,6 +6188,7 @@ dependency and varies with the chosen output method.
 [issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
 [issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
 [issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
+[issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
