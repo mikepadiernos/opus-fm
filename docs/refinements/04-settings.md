@@ -40,7 +40,9 @@ without promising rollback of changes owned by other components.
 > [list filters](#list-filters)
 > ([#545](https://github.com/mikepadiernos/plasma-opus/issues/545)) and
 > [scope and precedence](#scope-and-precedence)
-> ([#395](https://github.com/mikepadiernos/plasma-opus/issues/395)) are
+> ([#395](https://github.com/mikepadiernos/plasma-opus/issues/395)) and
+> [consistency and later effects](#consistency-and-later-effects)
+> ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -60,6 +62,7 @@ without promising rollback of changes owned by other components.
 - [Settings search](#settings-search)
 - [List filters](#list-filters)
 - [Scope and precedence](#scope-and-precedence)
+- [Consistency and later effects](#consistency-and-later-effects)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -232,7 +235,7 @@ reader reads it with the field.
 | **Translation › Dates:** Time format                                  | Empty, or includes h, H, m or s outside single quotes.                                                                                 |
 | **Translation › Language and Layout:** Custom digits                  | Ten distinct printable characters.                                                                                                     |
 | **Tools › File Tools:** Symbolic link name suffix                     | No slash.                                                                                                                              |
-| **Tools › File Tools:** Checksum filename                             | A name other than `.` or `..`, with no slash.                                                                                          |
+| **Tools › File Tools:** Checksum file name                            | A name other than `.` or `..`, with no slash.                                                                                          |
 | **Interface › Folders and Tabs:** Home folder, left and right folders | A folder is required. A typed path must be full, starting with `/` or `~`. A file is an error and a missing local folder is a warning. |
 | **Gallery › Image Conversion:** Default batch destination             | Empty for the source folder, or a full path starting with `/`. A file is an error and a missing folder is a warning.                   |
 | **Tagging › Privacy:** Library backup folder                          | Empty for the default, or a full path. A file is an error; a missing folder is a warning that says it's created when first needed.     |
@@ -588,6 +591,53 @@ of [immediate and shared effects](#immediate-and-shared-effects) now do too.
 the notes on every listed control, the workspace notices and notes on
 unavailable controls. See
 [Preferences scope and precedence](../CAVEATS.md#preferences-scope-and-precedence).
+
+## Consistency and later effects
+
+[#221](https://github.com/mikepadiernos/plasma-opus/issues/221) says on each
+setting that doesn't take effect at once in every window, or that is saved
+where other applications read it, when it takes effect or where it is saved.
+The note follows the control's tooltip, so it's shown on hover, by **What's
+This?** and as the control's accessible description, and the settings search
+finds controls by it too.
+
+| Note                                                                                               | Settings                                                                         |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Takes effect when Plasma Opus starts again                                                         | Interface language, regional locale and text direction                           |
+| Applies to new windows, and to open panes when they next open a folder without a format of its own | Default view mode, sorting and hidden files                                      |
+| Applies to windows opened after it is applied                                                      | Previews                                                                         |
+| Applies to galleries opened after it is applied                                                    | The gallery's initial zoom, thumbnails, image information and slideshow interval |
+| Takes effect at your next login                                                                    | Starting in the system tray to mount remote drives or synchronize cloud pairs    |
+| Saved in KIO's settings, so it also applies to Dolphin and other KDE applications                  | The preview size limit and the trash and delete confirmations                    |
+| Saved in KDE's service menu settings, so it also applies to Dolphin and other KDE applications     | Each service menu on **Context Menu › Service Menus**                            |
+| Saved with the Places panel, so it also applies to Dolphin and KDE file dialogs                    | The Places sections                                                              |
+| Saved in Plasma's global shortcuts, which Plasma's Shortcuts settings also list and change         | The global shortcut and its key, and the drop-down window's shortcut             |
+
+- **Restore Defaults:** **Restore Defaults** says that a tab holds settings
+  shared with other KDE applications only when it holds one that they read:
+  KIO's settings, service menus or the Places sections. The toolbar search
+  field and the Mount Points menu, which only change Plasma Opus's toolbar,
+  no longer count, and the preview size limit now does.
+- **KWin:** The note on **KDE Plasma › KWin** said that Plasma Opus never
+  changes KWin's settings, though **Install and Enable**, **Enable** and
+  **Disable** turn its script on or off in KWin's plugins. It now says so.
+- **Style:** Form labels end with a colon, options don't end with a full stop,
+  group and tab titles use title case without punctuation, and labels write
+  "file name" and an ellipsis character. "Checksum filename:" and "filename
+  patterns" now read "file name". UI names such as "behaviors" and
+  "Favorites" keep their spelling.
+- **Grouping:** The sidebar groups and tabs keep their places; the
+  [proposed settings layout](#proposed-settings-layout) remains a proposal.
+
+`SettingsImpact` in `src/core/settingsimpact.h` lists the settings and their
+notes, keeping only those the settings have, and
+`SettingsScopeNotes::explainImpact()` adds them to their controls.
+`SettingsScopeNotes::noteImpact()` marks controls kept outside the settings,
+and `addSharedToggle()` takes where its setting is saved, or none for a
+setting only Plasma Opus uses. `SettingsImpactTest` covers the list,
+`SettingsConsistencyTest` the style rules and the notes on every listed
+control, and `SettingsDefaultsTest` the **Restore Defaults** wording. See
+[Preferences consistency](../CAVEATS.md#preferences-consistency).
 
 ## Proposal
 

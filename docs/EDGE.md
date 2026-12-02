@@ -713,13 +713,34 @@ reach.
     notices and unavailable controls. Panes' and folders' own state, Plasma's
     styles and Orca aren't covered; see
     [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence).
+- **Consistency and later effects** · [#221][issue-221]
+  - **Exercise:** Hover the interface language, the default view mode,
+    previews, the gallery's initial zoom, the preview size limit, a Places
+    section, a service menu and the global shortcut key in Preferences. Press
+    **Restore Defaults** on **Interface › Previews** and **Tools › Search**.
+    Change the default view mode, then open another folder in an open pane.
+  - **Verify:** Each tooltip, and the description a screen reader reads, ends
+    with when the setting takes effect or where it is saved; settings that
+    take effect at once in Plasma Opus alone say nothing. The prompt says that
+    **Interface › Previews** holds settings shared with other KDE
+    applications, and that **Tools › Search** doesn't. The pane shows the new
+    view mode unless the folder has a format of its own or the pane's format
+    is locked.
+  - **Coverage:** [settings impact tests](../tests/settingsimpacttest.cpp)
+    cover the list,
+    [Preferences consistency tests](../tests/settingsconsistencytest.cpp) the
+    style rules and the notes on every listed control, and
+    [Preferences defaults tests](../tests/settingsdefaultstest.cpp) the
+    prompt. Open panes, Plasma's styles and Orca aren't covered; see
+    [Preferences consistency](CAVEATS.md#preferences-consistency).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
 [settings validation](../src/core/settingsvalidation.cpp),
 [settings search](../src/core/settingssearch.cpp),
 [list filters](../src/core/listfilter.cpp),
-[settings scope](../src/core/settingsscope.cpp) and
+[settings scope](../src/core/settingsscope.cpp),
+[settings impact](../src/core/settingsimpact.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -737,6 +758,8 @@ reach.
 [Preferences list filter tests](../tests/settingslistfiltertest.cpp),
 [settings scope tests](../tests/settingsscopetest.cpp),
 [Preferences scope tests](../tests/settingsscopeuitest.cpp),
+[settings impact tests](../tests/settingsimpacttest.cpp),
+[Preferences consistency tests](../tests/settingsconsistencytest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -753,6 +776,7 @@ reach.
 [Preferences search](CAVEATS.md#preferences-search),
 [Preferences list filters](CAVEATS.md#preferences-list-filters),
 [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
+[Preferences consistency](CAVEATS.md#preferences-consistency),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -865,6 +889,7 @@ reach.
 [issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
 [issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
+[issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
