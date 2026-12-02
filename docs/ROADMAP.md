@@ -2550,7 +2550,7 @@ subsection details.
 
   See the [performance and startup plan](refinements/05-performance.md).
 
-  - [ ] Profile and benchmark cold and warm startup through the first
+  - [x] Profile and benchmark cold and warm startup through the first
         interactive window, settings opening and first-page readiness. Record
         representative configurations, timing distributions and memory use, then
         set measurable improvement targets against the baseline. [#477]
