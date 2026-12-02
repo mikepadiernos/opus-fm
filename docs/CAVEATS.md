@@ -78,6 +78,7 @@ first; related issues follow. The two long sections,
 |                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
 |                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
 |                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
+|                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2262,6 +2263,62 @@ changed.
   - Offer the gesture in the Yazi parent column and search results.
   - Add a setting to choose the modifier or turn the gesture off.
   - Check the gesture in a Plasma session under KWin.
+
+## Tabs in new windows
+
+Dragging a tab away from the tab bar, or choosing **Move Tab to New Window** in
+its context menu, moves the tab into a window of its own, with these limits
+([#851](https://github.com/mikepadiernos/plasma-opus/issues/851),
+[#742](https://github.com/mikepadiernos/plasma-opus/issues/742)). See
+[interaction](refinements/03-interaction.md#tabs-in-new-windows) for what
+changed.
+
+- **Not restored:** Only the first window saves the session, so windows opened
+  for moved tabs, and their tabs, aren't restored at the next start. KDE
+  session restore isn't used.
+- **First window's services:** The tray icon, the D-Bus services, the
+  drop-down window, Activity offers and global shortcuts belong to the first
+  window. Launching Plasma Opus again, a FileManager1 request or the tray icon
+  opens folders in, or shows, the first window only.
+- **Hidden first window:** While other windows are open, closing the first
+  window hides it instead of closing it. The transfers and uploads warnings
+  appear only when the last window closes.
+- **Remote mounts per window:** rclone and remote mounts started from a window
+  stop when that window closes.
+- **No drop onto a window:** Dropping a tab onto another window or pane opens
+  a new window; tabs can't be moved between existing windows.
+- **Sorting not copied:** The view mode, location presentation, hidden files
+  and folders-first options are copied, but sorting follows the folder's saved
+  format or the defaults. The filter isn't copied.
+- **Placement:** The window opens under the pointer only where the platform
+  lets applications place windows, which Wayland doesn't.
+- **Shared window size:** All windows share the saved window size, so
+  whichever window saves it last sets the size used at the next start.
+- **Checked headlessly:** Moving tabs was checked in a headless session, not
+  in a Plasma session, under KWin or on Wayland.
+
+- **Recommendation:** Move a tab to a new window to work on two locations in
+  separate windows, for example on different screens or virtual desktops. For
+  locations you want back at the next start, keep them as tabs in the first
+  window or save them in a workspace, since moved windows aren't restored.
+  Keep the first window open while you use the others: the tray icon,
+  launching Plasma Opus again and file requests from other applications all
+  use it. To move a tab back, open its folder in a tab of the first window and
+  close the other window. Unmount remote drives from the window that mounted
+  them before closing it, or mount them from the first window so they stay
+  mounted. On Wayland, move the new window into place yourself. Set sorting in
+  the new window if the folder has no saved format.
+  - Comment:
+    [#851.7336399843](https://github.com/mikepadiernos/plasma-opus/issues/851#issuecomment-7336399843)
+- **Proposed improvements:**
+  - Save and restore every window in the session, or use KDE session restore.
+  - Drop a tab onto another window's tab bar to move it there.
+  - Open folders from the tray icon and other launches in the most recently
+    active window.
+  - Keep remote mounts in the first window, so closing another window doesn't
+    stop them.
+  - Copy the pane's sorting into the new window.
+  - Check moving tabs in a Plasma session, under KWin and on Wayland.
 
 ## Themes
 
@@ -5947,6 +6004,7 @@ dependency and varies with the chosen output method.
 [issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
 [issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
 [issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
+[issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -5976,6 +6034,7 @@ dependency and varies with the chosen output method.
 [issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
 [issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
 [issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
+[issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
