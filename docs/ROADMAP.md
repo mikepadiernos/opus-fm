@@ -2495,7 +2495,7 @@ subsection details.
         control; explain unavailable or dependent options [#224]
   - [x] Offer an explicit choice to restore defaults for the current page or all
         pages, with confirmation before discarding changes [#223]
-  - [ ] Audit settings that open external KDE dialogs or immediately modify
+  - [x] Audit settings that open external KDE dialogs or immediately modify
         saved searches, collections, presets and commands. Make their scope and
         immediate effects clear before the action; do not imply that Cancel can
         undo changes owned by another component. [#396]
@@ -2666,8 +2666,10 @@ tracked in [#858]; [Preferences saving](CAVEATS.md#preferences-saving),
 tracked in [#859];
 [Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in [#860];
 [Preferences validation](CAVEATS.md#preferences-validation), tracked in
-[#861]; and [Preferences defaults](CAVEATS.md#preferences-defaults), tracked
-in [#862].
+[#861]; [Preferences defaults](CAVEATS.md#preferences-defaults), tracked in
+[#862]; [Preferences effects](CAVEATS.md#preferences-effects), tracked in
+[#865]; and [Settings restore preview](CAVEATS.md#settings-restore-preview),
+tracked in [#866].
 
 ## Feature references
 
@@ -3355,3 +3357,5 @@ the end of this file.
 [#860]: https://github.com/mikepadiernos/plasma-opus/issues/860
 [#861]: https://github.com/mikepadiernos/plasma-opus/issues/861
 [#862]: https://github.com/mikepadiernos/plasma-opus/issues/862
+[#865]: https://github.com/mikepadiernos/plasma-opus/issues/865
+[#866]: https://github.com/mikepadiernos/plasma-opus/issues/866
