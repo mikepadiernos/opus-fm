@@ -1298,7 +1298,7 @@ void FolderView::setupView(QAbstractItemView *view)
     state->hide();
     m_stateLabels.insert(view->viewport(), state);
 
-    connect(view, &QAbstractItemView::activated, this, &FolderView::onActivated);
+    connect(view, &QAbstractItemView::activated, this, &FolderView::onViewActivated);
     connect(view, &QAbstractItemView::customContextMenuRequested, this, &FolderView::onContextMenu);
 }
 
@@ -2925,6 +2925,21 @@ void FolderView::onActivated(const QModelIndex &index)
     if (!item.isNull()) {
         Q_EMIT itemActivated(item);
     }
+}
+
+void FolderView::onViewActivated(const QModelIndex &index)
+{
+    // Alt with the open gesture asks for Properties, as Alt+Return does.
+    constexpr Qt::KeyboardModifiers others = Qt::ControlModifier | Qt::ShiftModifier | Qt::MetaModifier;
+    const Qt::KeyboardModifiers modifiers = QApplication::keyboardModifiers();
+    if ((modifiers & Qt::AltModifier) && !(modifiers & others)) {
+        const KFileItem item = m_model->itemForIndex(m_proxy->mapToSource(index));
+        if (!item.isNull()) {
+            Q_EMIT propertiesRequested(item);
+        }
+        return;
+    }
+    onActivated(index);
 }
 
 void FolderView::onContextMenu(const QPoint &pos)

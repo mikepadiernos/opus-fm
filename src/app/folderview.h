@@ -241,6 +241,8 @@ Q_SIGNALS:
     void hiddenFilesChanged(bool enabled);
     void sortingChanged();
     void itemActivated(const KFileItem &item);
+    /// The open gesture was used on @p item with Alt held.
+    void propertiesRequested(const KFileItem &item);
     /// The selection or the focused item changed.
     void selectionChanged();
     /// The selected items changed, or the focused item moved while nothing is selected.
@@ -273,6 +275,8 @@ private:
     /// Lists the folder again if it shows an item more than once.
     void relistIfItemsDuplicated();
     void onActivated(const QModelIndex &index);
+    /// A view's own activation: Alt asks for Properties instead of opening.
+    void onViewActivated(const QModelIndex &index);
     void onContextMenu(const QPoint &pos);
     void showColumnMenu(const QPoint &pos);
     /// Groups the list and keeps the details view's row-height mode in step.

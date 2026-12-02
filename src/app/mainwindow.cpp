@@ -1947,6 +1947,10 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane->view(), &FolderView::itemActivated, this, [this, pane](const KFileItem &item) {
         activatePaneItem(pane, item);
     });
+    connect(pane->view(), &FolderView::propertiesRequested, this, [this, pane](const KFileItem &item) {
+        setActivePane(pane);
+        FileOperations::showProperties(KFileItemList{item}, this);
+    });
     connect(pane->view(), &FolderView::contextMenuRequested, this, [this, pane](const QPoint &pos, const KFileItemList &items) {
         setActivePane(pane);
         showContextMenu(pane, pos, items);
