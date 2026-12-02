@@ -2403,7 +2403,7 @@ subsection details.
         action. Open the relevant local documentation where available; explain
         missing help instead of silently failing, and avoid overriding user
         shortcut bindings. [#541]
-  - [ ] Make adding and editing custom toolbar items discoverable and usable by
+  - [x] Make adding and editing custom toolbar items discoverable and usable by
         keyboard as well as drag and drop. Pane toolbar items must use the
         intended pane and selection; preserve command preview and confirmation
         and do not delete the underlying saved command when removing a toolbar
