@@ -921,8 +921,9 @@ synchronized views.
 - **Starting:** The gallery's **Compare** button or <kbd>C</kbd> shows the two
   marked images when exactly two are marked, and otherwise the current image
   and the next, or the one before the last. **Tools › Compare › Compare
-  Images** opens the gallery on the selected images and starts comparing; one
-  selected image is compared with the next in its folder. Videos are skipped,
+  Images** opens the gallery on the selected images and starts comparing; with
+  one image selected, the gallery shows it alone until **Compare** pairs it
+  with the next in its folder. Videos are skipped,
   and an animation shows its first frame.
 - **Each side:** Each side has its own title, with the image's name, position
   and size, and **Previous** and **Next** buttons. The left side is the
