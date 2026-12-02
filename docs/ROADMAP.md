@@ -2509,7 +2509,7 @@ subsection details.
         and right-to-left layouts without clipping controls or labels [#226]
   - [x] Search settings by name and description; show matching pages and open
         the relevant tab and control [#220]
-  - [ ] Add keyboard-accessible filtering to existing long, searchable
+  - [x] Add keyboard-accessible filtering to existing long, searchable
         configuration lists where useful. Show when no entries match and let
         users clear the filter without changing hidden items or losing unsaved
         edits. [#545]
