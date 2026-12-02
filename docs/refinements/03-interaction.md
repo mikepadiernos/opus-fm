@@ -50,7 +50,9 @@ accessible and responsive across pane and panel workflows.
 > [move into new folder](#move-into-new-folder)
 > ([#740](https://github.com/mikepadiernos/plasma-opus/issues/740)) and
 > [Alt opens Properties](#alt-opens-properties)
-> ([#741](https://github.com/mikepadiernos/plasma-opus/issues/741)) are
+> ([#741](https://github.com/mikepadiernos/plasma-opus/issues/741)) and
+> [tabs in new windows](#tabs-in-new-windows)
+> ([#742](https://github.com/mikepadiernos/plasma-opus/issues/742)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -75,6 +77,7 @@ accessible and responsive across pane and panel workflows.
 - [Hidden items last](#hidden-items-last)
 - [Move into new folder](#move-into-new-folder)
 - [Alt opens Properties](#alt-opens-properties)
+- [Tabs in new windows](#tabs-in-new-windows)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -669,6 +672,39 @@ item's properties from the pointer, as in
 entering it, a plain double-click, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>, selection
 with <kbd>Alt</kbd>+click and single-click mode. See
 [Alt opens Properties](../CAVEATS.md#alt-opens-properties) for the limits.
+
+## Tabs in new windows
+
+[#742](https://github.com/mikepadiernos/plasma-opus/issues/742) moves a tab
+into a window of its own, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **Dragging:** Drag a tab clearly away from the tab bar, on any side, and
+  release it. The pointer changes to a move cursor once releasing would move
+  the tab. Dragging along the bar still reorders tabs.
+- **Menu:** **Move Tab to New Window** in the tab's context menu, after
+  **Duplicate Tab**, does the same.
+- **What moves:** The new window shows the tab with its location, back and
+  forward history, name, pin and lock. It opens in single-pane mode with the
+  pane's view mode, location presentation, hidden files and folders-first
+  options, at the size of the first window. Where the platform lets
+  applications place windows, it opens under the pointer. The filter is not
+  carried over.
+- **The original tab:** The tab leaves the first window without being added to
+  **Reopen Closed Tab**, since it's still open.
+- **Last tab:** A pane keeps its last tab. The menu entry is disabled, and
+  dragging the last tab out leaves it in place with a status message.
+- **Several windows:** The first window keeps the tray icon, the D-Bus
+  service, the drop-down window and global shortcuts, and only it saves the
+  session. While other windows are open, closing it hides it, and the
+  transfers and uploads warnings appear only when the last window closes.
+  Changes in **Preferences** apply to every window.
+
+`TabModelTest` covers taking a tab out with its state, keeping it out of the
+closed tabs, and inserting it again. `TabWindowUiTest` covers the moved tab's
+history, name and pin, the last tab, the context menu, dragging a tab off the
+bar, the shared services and closing the windows. See
+[tabs in new windows](../CAVEATS.md#tabs-in-new-windows) for the limits.
 
 ## Proposal
 

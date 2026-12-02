@@ -42,8 +42,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [animations](03-interaction.md#animations), the
 > [next item after removal](03-interaction.md#next-item-after-removal),
 > [hidden items last](03-interaction.md#hidden-items-last),
-> [move into new folder](03-interaction.md#move-into-new-folder) and
-> [Alt opens Properties](03-interaction.md#alt-opens-properties).
+> [move into new folder](03-interaction.md#move-into-new-folder),
+> [Alt opens Properties](03-interaction.md#alt-opens-properties) and
+> [tabs in new windows](03-interaction.md#tabs-in-new-windows).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

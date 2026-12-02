@@ -132,16 +132,26 @@ reach.
   - **Verify:** Late results do not change the wrong tab, pane, selection or
     scroll position.
   - **Coverage:** Not assessed.
+  - **Note:** A tab moved to a new window leaves its pane with
+    `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab
+    to **Reopen Closed Tab**.
+    [Tab window tests](../tests/tabwindowuitest.cpp) cover the moved state,
+    the last tab and dragging a tab off the bar; moving a tab while its folder
+    is still loading isn't assessed. See
+    [tabs in new windows](CAVEATS.md#tabs-in-new-windows).
 
 **Sources:** [session](../src/core/session.cpp),
 [linked navigation](../src/core/linkednavigation.cpp) and
 [pane](../src/app/pane.cpp).
-**Tests:** [session tests](../tests/sessiontest.cpp).
+**Tests:** [session tests](../tests/sessiontest.cpp),
+[tab model tests](../tests/tabmodeltest.cpp) and
+[tab window tests](../tests/tabwindowuitest.cpp).
 **Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation),
 [late results](CAVEATS.md#late-results),
 [operation source and destination](CAVEATS.md#operation-source-and-destination),
-[application states](CAVEATS.md#application-states) and
-[workflow accessibility](CAVEATS.md#workflow-accessibility).
+[application states](CAVEATS.md#application-states),
+[workflow accessibility](CAVEATS.md#workflow-accessibility) and
+[tabs in new windows](CAVEATS.md#tabs-in-new-windows).
 
 ## File operations and transfers
 
