@@ -312,6 +312,15 @@ ecm_add_test(sorthiddenlastuitest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+ecm_add_test(newfolderdroptest.cpp
+    LINK_LIBRARIES opusfm_core Qt6::Test
+    NAME_PREFIX "opusfm-"
+)
+ecm_add_test(moveintonewfolderuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
 find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session)
 if(DBUS_RUN_SESSION_EXECUTABLE)
     add_test(NAME opusfm-removalselectionui-dbus COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} $<TARGET_FILE:removalselectionuitest>)
