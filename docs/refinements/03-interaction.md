@@ -61,7 +61,9 @@ accessible and responsive across pane and panel workflows.
 > ([#745](https://github.com/mikepadiernos/plasma-opus/issues/745)) and
 > [single compressed files](#single-compressed-files)
 > ([#746](https://github.com/mikepadiernos/plasma-opus/issues/746)) are
-> implemented; the rest of this page is a proposal for review. The
+> implemented, and the [redo evaluation](#redo-evaluation)
+> ([#747](https://github.com/mikepadiernos/plasma-opus/issues/747)) is
+> recorded; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
 
@@ -90,6 +92,7 @@ accessible and responsive across pane and panel workflows.
 - [Operations panel](#operations-panel)
 - [Space before extraction](#space-before-extraction)
 - [Single compressed files](#single-compressed-files)
+- [Redo evaluation](#redo-evaluation)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -866,6 +869,45 @@ without overwriting. See
 [single compressed files](../CAVEATS.md#single-compressed-files) for the
 limits.
 
+## Redo evaluation
+
+[#747](https://github.com/mikepadiernos/plasma-opus/issues/747) evaluated redo
+for undone file operations, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details). The
+roadmap allows it only if it repeats an operation after checking that the
+affected items haven't changed, and refuses otherwise.
+
+- **KIO's redo:** KDE Frameworks 6.17 added `FileUndoManager::redo()`, and
+  Plasma Opus requires 6.20, so no custom layer is needed to repeat an
+  operation. Redo runs each recorded step again with KIO jobs that never
+  overwrite, so an item that now exists at a destination, or a source that is
+  gone, stops it with an error.
+- **What works:** Copies, moves, renames, batch renames, new folders and
+  trashing are redone after an undo, and a redone operation can be undone
+  again. A new operation clears the redo history. Undoing a redone copy still
+  asks before deleting a file that was changed since.
+- **What doesn't:** Redoing the move of a symbolic link across file systems
+  deletes whatever is at the link's original path without checking that it's
+  still the link, so a file saved there after the undo is lost. Redo doesn't
+  check that the items it moves, renames, copies or trashes are the ones that
+  were undone. A step that fails leaves the earlier steps done and drops the
+  operation from both histories, so Undo can't reverse them.
+- **No guard:** A check before redoing would need the steps KIO recorded. KIO
+  keeps them private, and paste, drop, rename, batch rename and trash record
+  them inside KIO's own jobs, so Plasma Opus can't see them all reliably.
+- **Decision:** Plasma Opus doesn't offer Redo. **Edit › Undo** is unchanged,
+  except that its prompts and errors now belong to the window it was chosen
+  in, and a stale trigger with nothing left to undo is ignored instead of
+  reaching KIO's assertion.
+
+`UndoRedoTest` runs each operation as the application records it, undoes it
+and redoes it with KIO. It pins the behaviour above, including the deleted
+replacement, so it fails when KIO changes and the decision should be
+revisited. It also checks that the window offers Undo without Redo. Remote
+locations weren't checked; the decision doesn't depend on them. See
+[redo for file operations](../CAVEATS.md#redo-for-file-operations) for the
+limits.
+
 ## Proposal
 
 Treat clarity of state as the shared theme: every pane, panel and dialog should
@@ -932,8 +974,9 @@ relying on colour, animation or a pointing device alone.
    items into a new folder, open Properties with Alt, drag a tab into a new
    window and mark partial folder sizes. Add an operations panel built on KIO
    jobs, a free-space check before extraction and single compressed files.
-   Prototype redo before committing to it, because KIO's undo manager has
-   none.
+   Evaluate redo before offering it; KIO added one in KDE Frameworks 6.17,
+   and the [evaluation](#redo-evaluation) records why Plasma Opus doesn't
+   offer it.
    ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738),
    [#739](https://github.com/mikepadiernos/plasma-opus/issues/739),
    [#740](https://github.com/mikepadiernos/plasma-opus/issues/740),
@@ -962,8 +1005,6 @@ relying on colour, animation or a pointing device alone.
 - Which pane, filter and partial-result indicators should be persistent?
 - Where should context help live, and what should happen when it is missing?
 - Which transitions are useful enough to animate?
-- Can a custom redo layer stay reliable alongside KIO's undo history and
-  remote locations?
 - Which preview providers can report the current page, and which external
   viewers accept a page or a side-by-side layout on the command line?
 

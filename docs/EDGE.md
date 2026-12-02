@@ -210,6 +210,18 @@ reach.
     as successes.
   - **Coverage:** Not assessed.
 
+- **Redo evaluation** · [#747][issue-747]
+  - **Exercise:** Undo a copy, move, rename, batch rename, new folder or trash,
+    then change the affected items: replace a source, take its original name or
+    move a symbolic link across file systems.
+  - **Verify:** **Edit** offers Undo only, Undo prompts are parented to the
+    window, and a stale Undo trigger does nothing.
+  - **Coverage:** [Undo and redo tests](../tests/undoredotest.cpp) cover the
+    window's actions and pin KIO's redo behaviour, including the deleted
+    replacement, so a KIO change that makes redo safe fails the test. Remote
+    locations are not assessed.
+  - **Note:** See [redo for file operations](CAVEATS.md#redo-for-file-operations).
+
 **Sources:** [file operations](../src/app/fileoperations.cpp),
 [transfer queue](../src/core/transferqueue.cpp),
 [operation history](../src/core/operationhistory.cpp) and
@@ -219,13 +231,15 @@ reach.
 [operations dialog tests](../tests/operationsdialogtest.cpp),
 [symbolic-link tests](../tests/symlinkstest.cpp),
 [dialog tests](../tests/symlinkdialogtest.cpp),
-[move into new folder tests](../tests/moveintonewfolderuitest.cpp) and
-[removal selection tests](../tests/removalselectionuitest.cpp).
+[move into new folder tests](../tests/moveintonewfolderuitest.cpp),
+[removal selection tests](../tests/removalselectionuitest.cpp) and
+[undo and redo tests](../tests/undoredotest.cpp).
 **Caveats:** [transfer caveats](CAVEATS.md#transfer-queue),
 [batch outcomes](CAVEATS.md#batch-outcomes),
 [operations panel](CAVEATS.md#operations-panel),
-[next item after removal](CAVEATS.md#next-item-after-removal) and
-[move into new folder](CAVEATS.md#move-into-new-folder).
+[next item after removal](CAVEATS.md#next-item-after-removal),
+[move into new folder](CAVEATS.md#move-into-new-folder) and
+[redo for file operations](CAVEATS.md#redo-for-file-operations).
 
 ## Rename, duplicates and synchronization
 
@@ -637,3 +651,4 @@ reach.
 [issue-526]: https://github.com/mikepadiernos/plasma-opus/issues/526
 [issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
 [issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
+[issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747

@@ -47,8 +47,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [tabs in new windows](03-interaction.md#tabs-in-new-windows),
 > [incomplete folder sizes](03-interaction.md#incomplete-folder-sizes), the
 > [operations panel](03-interaction.md#operations-panel), the
-> [space before extraction](03-interaction.md#space-before-extraction) check
-> and [single compressed files](03-interaction.md#single-compressed-files).
+> [space before extraction](03-interaction.md#space-before-extraction) check,
+> [single compressed files](03-interaction.md#single-compressed-files) and the
+> [redo evaluation](03-interaction.md#redo-evaluation).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).
