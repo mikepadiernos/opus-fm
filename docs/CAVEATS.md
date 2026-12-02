@@ -112,6 +112,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
 |                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
 |                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
+|                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -2872,10 +2873,6 @@ smaller than them
 [layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
 for the measured sizes.
 
-- **Preferences height:** Newer KDE Frameworks versions keep each
-  **Preferences** page at least about 24 lines tall to work around a Qt bug.
-  With large text, the dialog can then be taller than a 600-pixel screen. KDE
-  Frameworks 6.32 does not set this minimum.
 - **Page list width:** The **Preferences** page list keeps the fixed width KDE
   Frameworks gives it, about 300 pixels, so with long translations the pages
   have less room and scroll sideways sooner.
@@ -2895,8 +2892,6 @@ for the measured sizes.
 - **Proposed improvements:**
   - Replace the fixed-width page list with one that narrows or collapses to
     icons in a small dialog.
-  - Drop the page minimum height once supported Qt versions include the fix
-    KDE Frameworks works around.
 
 ## Region placement varies by pane
 
@@ -6472,6 +6467,47 @@ works.
   - Check Preferences with Orca, Breeze's focus indicators and high-contrast
     colour schemes on Plasma.
 
+## Preferences small windows
+
+Every page and tab of Preferences is checked at the dialog's smallest size with
+large text, in right-to-left layouts, in a long pseudo-translation and at
+high-DPI scale factors
+([#868](https://github.com/mikepadiernos/plasma-opus/issues/868),
+[#226](https://github.com/mikepadiernos/plasma-opus/issues/226)). See
+[settings](refinements/04-settings.md#small-windows-and-long-translations) for
+what was fixed.
+
+- **Pseudo-translation:** The checks lengthen every text by half with words of
+  five letters. Real translations, long unbroken words and other scripts
+  weren't checked.
+- **Smallest size:** At its smallest size, 40 characters by 10 lines of page,
+  most pages scroll in both directions.
+- **Wrapped messages:** Preferences lets a wrapped message take the height its
+  text needs by changing the text label inside KDE Frameworks' message widget.
+  Other dialogs don't, so a wrapped message in a narrow column there can still
+  lose its last lines.
+- **Windows opened from Preferences:** Managers and editors opened from a page
+  weren't checked.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  including scale factors of 1.25 to 2. Plasma's styles, fractional scaling on
+  real displays and real translations on Plasma weren't checked.
+
+- **Recommendation:** If a page of Preferences scrolls in a small window, make
+  the dialog larger or maximize it; every page scrolls in both directions, so
+  its controls stay reachable. If text or a control is cut off, widen the
+  dialog, and report it with a screenshot, the page and tab, the scale factor
+  and the language. Messages in other dialogs that lose their last lines in a
+  narrow window show them in full when the window is wider.
+  - Comment:
+    [#868.7347470746](https://github.com/mikepadiernos/plasma-opus/issues/868#issuecomment-7347470746)
+- **Proposed improvements:**
+  - Run the checks with real translations, such as German, Finnish and Arabic,
+    when their catalogues are available.
+  - Check the windows opened from Preferences, and wrapped messages in other
+    dialogs, the same way.
+  - Report the message height to KDE Frameworks so the workaround can go.
+  - Check Preferences with Breeze and fractional scaling on Plasma.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6619,6 +6655,7 @@ dependency and varies with the chosen output method.
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
+[issue-226]: https://github.com/mikepadiernos/plasma-opus/issues/226
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -6743,6 +6780,7 @@ dependency and varies with the chosen output method.
 [issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
 [issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
 [issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
+[issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
