@@ -125,6 +125,7 @@ first; related issues follow. The two long sections,
 |                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             |
 |                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             |
 |                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
+|                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -7078,6 +7079,46 @@ against was recorded in the headless dev container.
   - Pass the benchmark script's launch time to the app, so the time before
     `main()` is measured more finely than in clock ticks.
 
+## Preferences opening time
+
+Preferences opens faster: its regional format list no longer measures every
+locale's native name, the sidebar is laid out once, and the buttons are
+checked once when its editors reload rather than for each one
+([#881](https://github.com/mikepadiernos/plasma-opus/issues/881),
+[#479](https://github.com/mikepadiernos/plasma-opus/issues/479)). In the
+headless dev container it took a median of 207.6 ms, against 268.6 ms
+before these changes and a target of 177 ms.
+
+- **Every page is built when it opens:** The constructor still builds all 21
+  page groups and their tabs, about 151 ms of the total. No group dominates,
+  and the time and memory grow with each new page.
+- **Building pages lazily wasn't attempted:** The constructor connects pages
+  to each other, and reloading, the **Apply** and **Defaults** checks, the
+  settings search and the validation checks read controls on every page,
+  including pages not yet opened.
+- **Sidebar icons are looked up as the dialog is built:** Deferring the
+  symbolic page icons until they're drawn moved about as much time into the
+  first frame as it saved, so they're still looked up up front.
+
+- **Recommendation:** No workaround is needed; Preferences behaves the same
+  and only its opening time is affected. Measure it with
+  `tools/benchmark/startup.py --pages` under the
+  [baseline](development/performance.md#baseline)'s conditions, and record
+  runs on a Plasma session before judging it against the target.
+  - Comment:
+    [#881.7357574923](https://github.com/mikepadiernos/plasma-opus/issues/881#issuecomment-7357574923)
+- **Proposed improvements:**
+  - Build each page group when it's first shown. First move the cross-page
+    connections, the search index and the checks onto data that doesn't
+    need every group's widgets, so search, validation, **Apply**,
+    **Cancel**, **Defaults** and unsaved changes keep working for groups not
+    yet opened.
+  - Profile the remaining large groups, Applications, Remote and Cloud,
+    Yazi Mode and Tools, and the first frame, and reduce their layout and
+    icon work.
+  - Look up the sidebar's symbolic icons once per session rather than each
+    time Preferences opens.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7369,6 +7410,8 @@ dependency and varies with the chosen output method.
 [issue-879]: https://github.com/mikepadiernos/plasma-opus/issues/879
 [issue-880]: https://github.com/mikepadiernos/plasma-opus/issues/880
 [issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
+[issue-881]: https://github.com/mikepadiernos/plasma-opus/issues/881
+[issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748

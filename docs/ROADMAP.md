@@ -2692,9 +2692,11 @@ in [#877];
 [Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage),
 tracked in [#878];
 [Representative settings coverage](CAVEATS.md#representative-settings-coverage),
-tracked in [#879]; and
+tracked in [#879];
 [Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked
-in [#880].
+in [#880]; and
+[Preferences opening time](CAVEATS.md#preferences-opening-time), tracked in
+[#881].
 
 ## Feature references
 
@@ -3398,3 +3400,4 @@ the end of this file.
 [#878]: https://github.com/mikepadiernos/plasma-opus/issues/878
 [#879]: https://github.com/mikepadiernos/plasma-opus/issues/879
 [#880]: https://github.com/mikepadiernos/plasma-opus/issues/880
+[#881]: https://github.com/mikepadiernos/plasma-opus/issues/881
