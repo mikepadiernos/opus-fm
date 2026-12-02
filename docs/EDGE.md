@@ -1002,6 +1002,20 @@ reach.
   - **Verify:** The documented distinction between Plasma Opus and
     KDE-controlled displays.
   - **Coverage:** Not assessed.
+- **Startup profiling** · [#477][issue-477]
+  - **Exercise:** Start with `OPUSFM_STARTUP_PROFILE` naming a file, with and
+    without the settings and pages flags; name a file in a read-only folder;
+    start hidden in the tray; run `tools/benchmark/startup.py` twice with the
+    same options.
+  - **Verify:** Each run appends one line whose marks are in order. A file
+    that can't be written produces a warning, not a failure, and the app is
+    otherwise unchanged. Without the variable, nothing is written. Repeated
+    runs give medians close enough to compare.
+  - **Coverage:** [startup profile tests](../tests/startupprofiletest.cpp)
+    and [startup profiler tests](../tests/startupprofilertest.cpp) cover the
+    marks, the file format, a failed write and the settings timeout. Cold
+    runs, Plasma sessions and tray or service starts aren't measured; see
+    [Startup profiling coverage](CAVEATS.md#startup-profiling-coverage).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1031,6 +1045,7 @@ reach.
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
+[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

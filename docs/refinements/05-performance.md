@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.06 Performance and startup](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** measurably improve startup and settings responsiveness while
 preserving behaviour and avoiding unproven language rewrites.
@@ -16,7 +16,9 @@ preserving behaviour and avoiding unproven language rewrites.
 **6. Performance** → [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development. The [baseline](#baseline)
+> ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477)) is
+> recorded; the later steps are not yet implemented. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
@@ -25,6 +27,7 @@ preserving behaviour and avoiding unproven language rewrites.
 - [Problem](#problem)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
+- [Baseline](#baseline)
 - [Open questions](#open-questions)
 
 ## Problem
@@ -98,6 +101,34 @@ every change against the same baseline under matching conditions.
    tests for optimized paths, errors and cancellation. Keep ordinary test
    pass/fail criteria independent of hardware-specific timing.
    ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481))
+
+## Baseline
+
+Plasma Opus records a startup profile when `OPUSFM_STARTUP_PROFILE` names a
+file: marks from the process start to an interactive window, listed panes,
+an open Preferences dialog and each of its pages, with resident memory at
+each. `tools/benchmark/startup.py` runs first, warm and cold starts, each
+with its own home folder and D-Bus session, and summarises them.
+[Startup and settings profiling](../development/performance.md) documents
+the marks, the script, the baseline and the targets.
+
+In the headless dev container, a warm Release start reached an interactive
+window in a median 414.5 ms and opening Preferences took 294.5 ms. Ranked by
+their share:
+
+- loading shared libraries before `main()` took 55% of the time to an
+  interactive window, and libmpv alone accounts for much of it;
+- `setupActions()` took 18%;
+- building every page in the dialog's constructor took 81% of opening
+  Preferences, led by Translation at 22%.
+
+The targets are a 20% lower `window-interactive` for
+[#478](https://github.com/mikepadiernos/plasma-opus/issues/478), and for
+[#479](https://github.com/mikepadiernos/plasma-opus/issues/479) a 40% faster
+Preferences with every page's first visit under 100 ms, without timing
+thresholds in the ordinary tests. Cold, compositor and Plasma runs aren't
+part of the baseline; see
+[startup profiling coverage](../CAVEATS.md#startup-profiling-coverage).
 
 ## Open questions
 

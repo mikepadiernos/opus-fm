@@ -20,15 +20,15 @@ Opus. Every document under `docs/` and the translation guide is listed here.
 
 How Plasma Opus works today and how to set it up.
 
-| Guide                                | What it covers                                                  | Milestones                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [Project README](../README.md)       | Features, installation, customization and safety                | [M01–M31](ROADMAP.md#at-a-glance)                                                               |
-| [Native tagging](guides/tagging.md)         | Library format, tags, fields, search, backups and settings      | [M23](ROADMAP.md#m23-native-tagging)–[M24](ROADMAP.md#m24-tagging-settings)                     |
-| [Yazi mode](guides/yazi-mode.md)            | Per-pane column browsing, keys, what it keeps, persistence      | [M25](ROADMAP.md#m25-yazi-mode)–[M26](ROADMAP.md#m26-yazi-mode-settings)                        |
-| [Keyboard shortcuts](guides/keyboard.md)    | Shortcut editor, conflicts, defaults, global keys, keyboard map | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                                                |
-| [Translations](../po/README.md)      | Language settings, catalogue extraction, installation, fallback | [M13](ROADMAP.md#m13-translations)–[M14](ROADMAP.md#m14-translation-settings)                   |
-| [Branding](BRANDING.md)              | Name, logo, icons, startup presentation and asset licensing     | [M19](ROADMAP.md#m19-branding)–[M20](ROADMAP.md#m20-branding-settings)                          |
-| [Screenshots](screenshots/README.md) | Captured views and how they were made                           | Captured after [M18](ROADMAP.md#m18-theme-settings) and [M20](ROADMAP.md#m20-branding-settings) |
+| Guide                                    | What it covers                                                  | Milestones                                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [Project README](../README.md)           | Features, installation, customization and safety                | [M01–M31](ROADMAP.md#at-a-glance)                                                               |
+| [Native tagging](guides/tagging.md)      | Library format, tags, fields, search, backups and settings      | [M23](ROADMAP.md#m23-native-tagging)–[M24](ROADMAP.md#m24-tagging-settings)                     |
+| [Yazi mode](guides/yazi-mode.md)         | Per-pane column browsing, keys, what it keeps, persistence      | [M25](ROADMAP.md#m25-yazi-mode)–[M26](ROADMAP.md#m26-yazi-mode-settings)                        |
+| [Keyboard shortcuts](guides/keyboard.md) | Shortcut editor, conflicts, defaults, global keys, keyboard map | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                                                |
+| [Translations](../po/README.md)          | Language settings, catalogue extraction, installation, fallback | [M13](ROADMAP.md#m13-translations)–[M14](ROADMAP.md#m14-translation-settings)                   |
+| [Branding](BRANDING.md)                  | Name, logo, icons, startup presentation and asset licensing     | [M19](ROADMAP.md#m19-branding)–[M20](ROADMAP.md#m20-branding-settings)                          |
+| [Screenshots](screenshots/README.md)     | Captured views and how they were made                           | Captured after [M18](ROADMAP.md#m18-theme-settings) and [M20](ROADMAP.md#m20-branding-settings) |
 
 ## Planning and tracking
 
@@ -127,5 +127,6 @@ adapts the reference to KDE; use the roadmap for implementation status.
 | [Rust prototype](development/rust-prototype.md)    | M21 query-parser pilot, M23 tagging evaluation and criteria for later Rust work  |
 | [Qt Widgets and Qt Quick](development/qt-quick.md) | Toolkit decision, Qt Quick embedding rules and criteria for candidates           |
 | [Settings pages](development/settings-pages.md)    | Conventions for Preferences pages, their helpers and the tests that enforce them |
+| [Startup profiling](development/performance.md)    | Profiling startup and Preferences, the performance baseline and M32.06 targets   |
 | [Translations](../po/README.md)                    | Extracting messages and updating language catalogues                             |
 | [Screenshots](screenshots/README.md)               | Capture conditions and file names to keep when updating screenshots              |
