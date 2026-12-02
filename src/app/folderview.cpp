@@ -997,6 +997,7 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = true;
+            m_rootItemsPending = true;
         }
         Q_EMIT loadingChanged(true);
     });
@@ -1007,6 +1008,7 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_lister, &KDirLister::canceled, this, [this] {
         m_loading = false;
+        m_rootItemsPending = false;
         Q_EMIT loadingChanged(false);
     });
     connect(m_lister, &KDirLister::listingDirCompleted, this, [this](const QUrl &url) {
@@ -1015,6 +1017,9 @@ FolderView::FolderView(QWidget *parent)
             finishHistoryExpansionWhenIdle();
         }
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_rootItemsPending = false;
+        }
         if (m_loading && url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = false;
             Q_EMIT listingReady();
@@ -1039,6 +1044,10 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_lister, &KDirLister::itemsAdded, this, &FolderView::itemCountChanged);
     connect(m_lister, &KDirLister::itemsAdded, this, [this](const QUrl &directory, const KFileItemList &items) {
+        const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (directory.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_rootItemsPending = false;
+        }
         if (automaticFolderSizes() && !m_flat) {
             queueFolderSizes(items);
         }
@@ -1376,7 +1385,15 @@ void FolderView::setShowHiddenFiles(bool show)
         return;
     }
     m_lister->setShowHiddenFiles(show);
-    m_lister->emitChanges();
+    const QUrl listing = (m_flat ? FlatView::listingUrl(m_folder) : m_folder).adjusted(QUrl::StripTrailingSlash);
+    if (m_rootItemsPending && m_lister->url().adjusted(QUrl::StripTrailingSlash) == listing) {
+        // KIO emits a cached folder's items from a queued job. emitChanges()
+        // before that job runs adds the hidden items from the cache, and the
+        // job then adds them again, so restart the listing instead (#847).
+        m_lister->openUrl(listing);
+    } else {
+        m_lister->emitChanges();
+    }
     m_proxy->refreshHidden();
     Q_EMIT itemCountChanged();
     Q_EMIT hiddenFilesChanged(show);

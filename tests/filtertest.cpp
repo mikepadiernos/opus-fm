@@ -645,6 +645,41 @@ private Q_SLOTS:
         QTRY_COMPARE(names().indexOf(QStringLiteral("c.txt")) + 1, names().indexOf(QStringLiteral("a.txt")));
     }
 
+    void showingHiddenFilesWhileACachedFolderListsAddsThemOnce()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        for (const QString &name : {QStringLiteral("a.txt"), QStringLiteral(".hidden.txt")}) {
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        const QUrl url = QUrl::fromLocalFile(root.path());
+        const auto restore = qScopeGuard([] {
+            Settings::setShowHiddenFiles(false);
+        });
+        Settings::setShowHiddenFiles(false);
+        {
+            FolderView first;
+            first.setUrl(url);
+            QTRY_VERIFY(!first.isLoading());
+        }
+        // KIO now has the folder cached, so the next listing starts with a
+        // queued job; showing hidden files before it ran listed them twice.
+        FolderView view;
+        view.setUrl(url);
+        QVERIFY(!view.showHiddenFiles());
+        view.setShowHiddenFiles(true);
+        QTRY_VERIFY(!view.isLoading());
+        QTest::qWait(200);
+        QStringList listed;
+        const QAbstractItemModel *model = view.currentView()->model();
+        for (int row = 0; row < model->rowCount(); ++row) {
+            listed.append(model->index(row, 0).data().toString());
+        }
+        listed.sort();
+        QCOMPARE(listed, QStringList({QStringLiteral(".hidden.txt"), QStringLiteral("a.txt")}));
+    }
+
     void folderColoursShowOnIconsOrNames()
     {
         QTemporaryDir root;
