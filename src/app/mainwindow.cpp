@@ -779,6 +779,10 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     // Before the window loads its ui.rc file, so KXmlGui doesn't keep shortcuts that are now stored elsewhere.
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
     setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
+    // KXmlGui restores a hidden menu bar without unchecking Show Menubar, so its first use would do nothing.
+    if (QAction *showMenuBar = actionCollection()->action(KStandardAction::name(KStandardAction::ShowMenubar))) {
+        showMenuBar->setChecked(!menuBar()->isHidden());
+    }
     routeHandbookToHelpViewer();
     WindowShortcuts::apply(this);
     ToolbarOverflow::describe(toolBar());
