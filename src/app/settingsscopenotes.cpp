@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settingsscopenotes.h"
+#include "settingshelp.h"
 #include "settingsscope.h"
 #include "tooltipnote.h"
 
@@ -21,6 +22,7 @@ namespace
 const char *const ScopeNote = "settingsScope";
 const char *const ActiveNote = "settingsScopeActive";
 const char *const ImpactNote = "settingsImpact";
+const char *const HelpNote = "settingsHelp";
 
 QString noticeName()
 {
@@ -64,6 +66,17 @@ bool insertAtTop(QWidget *tab, QWidget *notice)
 
 namespace SettingsScopeNotes
 {
+void explainHelp(QWidget *root, const KCoreConfigSkeleton *settings)
+{
+    const QHash<QString, QString> help = SettingsHelp::help(settings);
+    for (auto it = help.cbegin(); it != help.cend(); ++it) {
+        if (QWidget *widget = control(root, it.key())) {
+            widget->setProperty(HelpNote, it.key());
+            TooltipNote::set(widget, QLatin1String(HelpNote), it.value());
+        }
+    }
+}
+
 void explain(QWidget *root, const KCoreConfigSkeleton *settings)
 {
     const QHash<QString, QList<SettingsScope::Source>> sources = SettingsScope::sources(settings);

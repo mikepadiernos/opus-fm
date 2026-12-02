@@ -464,6 +464,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                    {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
+    SettingsScopeNotes::explainHelp(this, Settings::self());
     SettingsScopeNotes::explain(this, Settings::self());
     SettingsScopeNotes::explainImpact(this, Settings::self());
     // The Activities, KRunner and KWin tabs offer the workspaces too, and the active one can override settings.

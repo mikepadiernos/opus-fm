@@ -14,10 +14,18 @@ class QWidget;
  * Explains on the controls of Preferences which settings are defaults that
  * something else can take the place of, as SettingsScope describes, and which
  * the active workspace overrides now, and which take effect later or are
- * saved where other applications share them, as SettingsImpact describes.
+ * saved where other applications share them, as SettingsImpact describes,
+ * and what settings whose effect isn't obvious do, as SettingsHelp describes.
  */
 namespace SettingsScopeNotes
 {
+/**
+ * Adds the contextual help of each setting of @p settings that has some to its
+ * control under @p root, and sets the control's "settingsHelp" property to the
+ * entry. Call it before the other notes, so the help comes first.
+ */
+void explainHelp(QWidget *root, const KCoreConfigSkeleton *settings);
+
 /**
  * Adds the precedence of each setting of @p settings that has one to its
  * control under @p root, a widget named kcfg_ and the entry, and sets the
