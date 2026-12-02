@@ -6191,10 +6191,16 @@ void MainWindow::openGallery()
 
 void MainWindow::compareImages()
 {
-    // One selected image opens the folder's images, so it is compared with
-    // the next; a folder with a single image shows it on its own.
+    // One selected image opens the gallery on it alone, as the roadmap asks;
+    // Compare in the gallery then pairs it with the next.
+    const KFileItemList selected = actionItems();
+    const auto images = std::count_if(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return !item.isDir() && item.url().isLocalFile() && item.mimetype().startsWith(QLatin1String("image/"));
+    });
     if (GalleryWindow *gallery = createGallery()) {
-        gallery->startComparison();
+        if (images >= 2) {
+            gallery->startComparison();
+        }
         gallery->show();
     }
 }
