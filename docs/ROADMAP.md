@@ -2507,7 +2507,7 @@ subsection details.
         accessible error messages throughout the dialog [#225]
   - [x] Adapt pages and navigation to small windows, high DPI, long translations
         and right-to-left layouts without clipping controls or labels [#226]
-  - [ ] Search settings by name and description; show matching pages and open
+  - [x] Search settings by name and description; show matching pages and open
         the relevant tab and control [#220]
   - [ ] Add keyboard-accessible filtering to existing long, searchable
         configuration lists where useful. Show when no entries match and let
