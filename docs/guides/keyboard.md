@@ -69,6 +69,7 @@ Every keyboard feature, and where to find it:
 | **View › Vim-Style Navigation**              | Turns the Vim-style keys in file views on or off                           |
 | **Preferences › Keyboard › Hints**           | Shortcut hints, their delay and how long a key sequence waits              |
 | **Help › Shortcut Hints**                    | The keys that work where the keyboard focus is, over the active pane       |
+| **Help › What's This?**                      | Click a menu action or a part of a pane to see what it does and its key    |
 | **Go › Keyboard Hints**                      | Labels items, location segments, tabs and places with keys to type         |
 | **Preferences › Keyboard › Keyboard Hints**  | The keys labels are made of, and whether a file label selects or opens     |
 | **Preferences › Yazi Mode › Keyboard**       | The Yazi mode key presets and the window shortcuts each one takes          |

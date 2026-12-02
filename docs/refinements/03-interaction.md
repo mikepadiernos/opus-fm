@@ -34,7 +34,9 @@ accessible and responsive across pane and panel workflows.
 > [filter visibility](#filter-visibility)
 > ([#543](https://github.com/mikepadiernos/plasma-opus/issues/543)) and
 > [difficult filenames](#difficult-filenames)
-> ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486)) are
+> ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486)) and
+> [contextual help](#contextual-help)
+> ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -51,6 +53,7 @@ accessible and responsive across pane and panel workflows.
 - [Icon-only controls](#icon-only-controls)
 - [Filter visibility](#filter-visibility)
 - [Difficult filenames](#difficult-filenames)
+- [Contextual help](#contextual-help)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -392,6 +395,33 @@ names themselves.
 `FileNameDisplayUiTest` covers the folder list, its export, search results and
 the batch rename preview. See
 [difficult filenames](../CAVEATS.md#difficult-filenames) for the limits.
+
+## Contextual help
+
+[#467](https://github.com/mikepadiernos/plasma-opus/issues/467) made pane
+actions, view modes and customization explain themselves when asked, without
+onboarding, new prompts or changes to any setting.
+
+- **What's This?:** KDE's **Help › What's This?**, <kbd>Shift</kbd>+<kbd>F1</kbd>
+  by default, now explains what was previously silent. Choose it, then click a
+  menu action or a part of a pane.
+- **Actions:** the view modes, **Show Flat (No Folders)**, **Yazi Mode**, the
+  pane layout, switching, focusing, swapping and linking actions, **Copy to
+  Other Pane** and **Move to Other Pane**, **Dim Inactive Pane**, **Filter…**,
+  **New Tab**, the panel layout, **Customize Main Toolbar**, **Keyboard
+  Hints**, **Keyboard Map…** and **Shortcut Hints** say what they do and,
+  where it applies, which setting changes their default.
+- **Shortcuts:** each action's help ends with its current shortcut and follows
+  a saved change to it, as the tooltips of icon-only controls do.
+- **Pane parts:** the folder list, the tab bar, the location bar and the filter
+  bar explain what they show and where their options are. The help reaches
+  the widgets inside them, such as the list of a view.
+- **Shared wording:** `ActionHelp` in `src/core/actionhelp.cpp` holds the
+  help.
+
+`ActionHelpTest` covers the help and its shortcut line, and
+`WorkflowAccessibilityTest` covers the actions, the pane parts and a changed
+shortcut. See [contextual help](../CAVEATS.md#contextual-help) for the limits.
 
 ## Proposal
 

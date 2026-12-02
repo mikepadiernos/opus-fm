@@ -34,8 +34,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [application states](03-interaction.md#application-states),
 > [workflow accessibility](03-interaction.md#workflow-accessibility),
 > [icon-only controls](03-interaction.md#icon-only-controls),
-> [filter visibility](03-interaction.md#filter-visibility) and
-> [difficult filenames](03-interaction.md#difficult-filenames).
+> [filter visibility](03-interaction.md#filter-visibility),
+> [difficult filenames](03-interaction.md#difficult-filenames) and
+> [contextual help](03-interaction.md#contextual-help).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

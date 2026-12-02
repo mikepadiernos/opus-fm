@@ -383,6 +383,9 @@ Names with direction, control or invisible characters, or a space at either
 end, show those characters as visible marks and explain them in a tooltip, and
 long names keep their extension visible; see
 [difficult filenames](docs/CAVEATS.md#difficult-filenames).
+**Help › What's This?** (<kbd>Shift</kbd>+<kbd>F1</kbd>) explains pane
+actions, view modes, customization and the parts of a pane, with their current
+shortcuts; see [contextual help](docs/CAVEATS.md#contextual-help).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)
