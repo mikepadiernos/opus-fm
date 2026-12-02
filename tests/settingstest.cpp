@@ -110,6 +110,18 @@ public:
     }
 };
 
+namespace
+{
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
+}
+
 class SettingsTest : public QObject
 {
     Q_OBJECT
@@ -1688,7 +1700,7 @@ private Q_SLOTS:
         QCOMPARE(Settings::galleryBatchFormat(), Settings::EnumGalleryBatchFormat::Jpeg);
         QCOMPARE(Settings::galleryBatchQuality(), 77);
         QCOMPARE(Settings::galleryBatchDestination(), m_root.path());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(information->isChecked());
         QCOMPARE(interval->value(), 3);
         QVERIFY(loop->isChecked());
@@ -1872,7 +1884,7 @@ private Q_SLOTS:
         QVERIFY(!unavailable.toOtherPane());
 
         QVERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_FavoritesVisible"))->isChecked());
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -2009,7 +2021,7 @@ private Q_SLOTS:
         group.writeEntry("Patterns", QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.cpp"), QStringLiteral("*.png")});
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(group.readEntry("Patterns", QStringList()), (QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.png")}));
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(group.readEntry("Patterns", QStringList()).isEmpty());
         editor->setRules({QStringLiteral("*.jpg"), QStringLiteral("*.png")});
@@ -2022,7 +2034,7 @@ private Q_SLOTS:
         QCOMPARE(group.readEntry("Patterns", QStringList()), (QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.gif")}));
         showLabels->setChecked(!showLabels->isChecked());
         dialog.button(QDialogButtonBox::Apply)->click();
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(group.readEntry("Patterns", QStringList()), QStringList{QStringLiteral("*.gif")});
         group.deleteEntry("Patterns");
@@ -3410,7 +3422,7 @@ private Q_SLOTS:
         QVERIFY(Settings::hiddenContextActions().contains(QStringLiteral("rename")));
         QVERIFY(Settings::hiddenServiceActions().contains(QStringLiteral("opusfmSettingsTest")));
         QVERIFY(Settings::hiddenServiceActions().contains(QStringLiteral("not-installed")));
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(Settings::hiddenContextActions().isEmpty());
         QVERIFY(Settings::hiddenServiceActions().isEmpty());
@@ -3665,7 +3677,7 @@ private Q_SLOTS:
         editor->setOrder(expected);
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(Settings::contextMenuOrder(), expected);
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(Settings::contextMenuOrder().isEmpty());
     }

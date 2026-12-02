@@ -235,6 +235,18 @@ private:
 };
 }
 
+namespace
+{
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
+}
+
 class IntegrationSettingsTest : public QObject
 {
     Q_OBJECT
@@ -723,7 +735,7 @@ private Q_SLOTS:
         }
 
         key->setKeySequence(QKeySequence());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(key->keySequence(), DesktopTray::defaultGlobalShortcut());
     }
 
@@ -804,7 +816,7 @@ private Q_SLOTS:
         QCOMPARE(ActivityAssociations::find(stored, QStringLiteral("work"))->secondaryFolder, folder);
 
         // Restore Defaults turns associations off but keeps them, like workspaces.
-        dialog->button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(*dialog);
         QVERIFY(!enabled->isChecked());
         QVERIFY(!list->isEnabled());
         QCOMPARE(page->findChild<ActivityAssociationsEditor *>()->associations().size(), 2);
@@ -874,7 +886,7 @@ private Q_SLOTS:
         QVERIFY(!Settings::kdeConnectRememberDevice());
         QVERIFY(!state.hasKey("LastDevice"));
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(enabled->isChecked());
         QVERIFY(remember->isChecked());
     }
@@ -968,7 +980,7 @@ private Q_SLOTS:
         apply->click();
         QVERIFY(!Settings::runnerEnabled());
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(enabled->isChecked());
         QVERIFY(offerWorkspaces->isChecked());
         QVERIFY(workspaces->isEnabled());
@@ -1092,7 +1104,7 @@ private Q_SLOTS:
         QVERIFY(status->text().contains(QStringLiteral("without KDE Online Accounts support")));
 #endif
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(!enabled->isChecked());
         QVERIFY(!accounts->isEnabled());
         apply->click();
@@ -1199,7 +1211,7 @@ private Q_SLOTS:
         QCOMPARE(entries.indexOf(preview) + 1, position);
         QTRY_VERIFY(customization.readEntry("Actions", QStringList()).contains(QStringLiteral("action:mount_points")));
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(removable->isChecked());
         QVERIFY(hideSystem->isChecked());
         QVERIFY(toolbar->isChecked());
@@ -1385,7 +1397,7 @@ private Q_SLOTS:
         QVERIFY(!apply->isEnabled());
 
         // Restore Defaults resets the options and keeps the assignments.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(restoreWindows->isChecked());
         QVERIFY(!tile->isChecked());
         QVERIFY(!follow->isChecked());
@@ -1557,7 +1569,7 @@ private Q_SLOTS:
                 assigned = key;
             });
         QCOMPARE(shortcut->keySequence(), key);
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(!enabled->isChecked());
         QCOMPARE(edge->currentIndex(), int(Settings::EnumDropDownEdge::Top));
         QCOMPARE(height->value(), 50);
@@ -1641,7 +1653,7 @@ private Q_SLOTS:
         QVERIFY(!Settings::searchOfferLiveFallback());
         QVERIFY(rank->isHidden());
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(ranking->isChecked());
         QVERIFY(fallback->isChecked());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -1749,7 +1761,7 @@ private Q_SLOTS:
             QCOMPARE(Settings::fileTypeCategoriesHidden(), (QStringList{QStringLiteral("images"), QStringLiteral("large-files")}));
         }
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(size->value(), 100);
         dialog.button(QDialogButtonBox::Apply)->click();
         QTRY_COMPARE(listed().size(), FileTypePlaces::categories().size());
@@ -3644,7 +3656,7 @@ private Q_SLOTS:
         QVERIFY(!group.readEntry("Shares", true));
 
         // Defaults restore the earlier behaviour.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(serverMetadata->isChecked() && maxAge->isEnabled());
         QVERIFY(shares->isChecked() && linkExpiry->isEnabled());
         QVERIFY(desktopMenu->isChecked() && desktopStatus->isEnabled());

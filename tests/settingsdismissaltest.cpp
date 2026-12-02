@@ -57,6 +57,15 @@ void answerWith(SettingsDialog &dialog, QList<Question> &asked, const SettingsDi
         return answer;
     });
 }
+
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
 }
 
 class SettingsDismissalTest : public QObject
@@ -302,7 +311,7 @@ private Q_SLOTS:
         // A page other than File Tools, which holds the suffix.
         dialog.showPage(dialog.pageIds().constFirst(), 0);
         QVERIFY(!suffixEdit(dialog)->isVisible());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(suffixEdit(dialog)->text(), defaultSuffix);
         // Shown, not applied.
         QCOMPARE(Settings::symlinkSuffix(), u" (custom)"_s);

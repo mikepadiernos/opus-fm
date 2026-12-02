@@ -91,6 +91,18 @@
 #include <algorithm>
 #include <array>
 
+namespace
+{
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
+}
+
 class SettingsDialogTest : public QObject
 {
     Q_OBJECT
@@ -592,7 +604,7 @@ private Q_SLOTS:
         QVERIFY(options.childTags);
 
         // Defaults restore every entry.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(scope->currentIndex(), int(Settings::EnumTagSearchScope::CurrentFolder));
         QVERIFY(aliases->isChecked());
         QVERIFY(!outside->isChecked());
@@ -813,7 +825,7 @@ private Q_SLOTS:
         // Invalid and repeated stored entries are left out, and Defaults clear the list.
         templates->setTemplates({QStringLiteral("text:A"), QStringLiteral("bogus"), QStringLiteral("date:a")});
         QCOMPARE(templates->templates(), QStringList{QStringLiteral("text:A")});
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(templates->templates().isEmpty());
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(Settings::newLibraryFields().isEmpty());
@@ -962,7 +974,7 @@ private Q_SLOTS:
         QCOMPARE(table->target(QStringLiteral("model"))->currentIndex(), 0);
 
         // Defaults read every property and import none.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(keys->disabledKeys().isEmpty());
         QVERIFY(!rowHidden(QStringLiteral("genre")));
         QVERIFY(table->mappings().isEmpty());
@@ -1029,7 +1041,7 @@ private Q_SLOTS:
         QVERIFY(Settings::startupPresentation());
         QCOMPARE(int(Settings::logoVariant()), int(Branding::LogoVariant::LightText));
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(!enabled->isChecked());
         QCOMPARE(variant->currentIndex(), int(Branding::LogoVariant::Automatic));
         QVERIFY(!variant->isEnabled());
@@ -2073,7 +2085,7 @@ private Q_SLOTS:
 
             // Defaults restores every column setting.
             QTRY_VERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-            dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+            restoreAllDefaults(dialog);
             QVERIFY(parent->isChecked());
             QVERIFY(preview->isChecked());
             QCOMPARE(valuesOf(editor), QList<int>({1, 3, 2}));
@@ -2203,7 +2215,7 @@ private Q_SLOTS:
 
             // Defaults chooses the standard keys.
             QTRY_VERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-            dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+            restoreAllDefaults(dialog);
             QCOMPARE(preset->currentIndex(), int(Settings::EnumYaziKeyPreset::Standard));
         }
     }
@@ -3250,7 +3262,7 @@ private Q_SLOTS:
 
             // Defaults chooses the preview.
             QTRY_VERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-            dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+            restoreAllDefaults(dialog);
             QCOMPARE(content->currentIndex(), int(Settings::EnumYaziPreviewContent::Preview));
             choosePreset(content, Settings::EnumYaziPreviewContent::Information);
             dialog.button(QDialogButtonBox::Ok)->click();
@@ -3355,7 +3367,7 @@ private Q_SLOTS:
 
             // Defaults restores both.
             QTRY_VERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-            dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+            restoreAllDefaults(dialog);
             QVERIFY(mode->isChecked());
             QVERIFY(columns->isChecked());
             columns->setChecked(false);
@@ -4127,7 +4139,7 @@ private Q_SLOTS:
         QCOMPARE(Settings::searchFolders(), QStringList{root.path()});
         QCOMPARE(Settings::searchExclusions(), QStringList{root.filePath(QStringLiteral("cache"))});
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(folders->folders().isEmpty());
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
