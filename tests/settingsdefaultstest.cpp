@@ -33,6 +33,8 @@ constexpr auto Tools = "utilities-terminal";
 constexpr int FileToolsTab = 13;
 constexpr auto Files = "folder";
 constexpr int SelectionFiltersTab = 2;
+constexpr auto Interface = "window";
+constexpr int ConfirmationsTab = 3;
 
 struct Choice {
     QString question;
@@ -183,6 +185,27 @@ private Q_SLOTS:
         pressDefaults();
         QVERIFY(m_asked.constLast().question.contains(u"either way"_s));
         QVERIFY(filters->rules().isEmpty());
+    }
+
+    void questionSaysWhatDefaultsLeaveAndShare()
+    {
+        m_answer = SettingsDialog::DefaultsScope::None;
+        m_dialog->showPage(QString::fromLatin1(Translation), DatesTab);
+        pressDefaults();
+        const QString dates = m_asked.constLast().question;
+        QVERIFY2(dates.contains(u"Saved lists such as workspaces, searches and commands stay as they are"_s), qPrintable(dates));
+        // The tab has no shared settings, so only All Pages restores them.
+        QVERIFY2(dates.contains(u"All Pages also restores settings shared with other KDE applications"_s), qPrintable(dates));
+        QVERIFY(!dates.contains(u"Some settings on"_s));
+
+        // The confirmations are KIO's, shared with other KDE applications.
+        m_dialog->showPage(QString::fromLatin1(Interface), ConfirmationsTab);
+        pressDefaults();
+        const QString confirmations = m_asked.constLast().question;
+        QCOMPARE(m_asked.constLast().tab, u"Interface › Confirmations"_s);
+        QVERIFY2(confirmations.contains(u"Some settings on Interface › Confirmations are shared with other KDE applications"_s), qPrintable(confirmations));
+        QVERIFY(!confirmations.contains(u"All Pages also restores"_s));
+        QVERIFY(confirmations.contains(u"Saved lists"_s));
     }
 
     void tooltipOffersTheChoice()

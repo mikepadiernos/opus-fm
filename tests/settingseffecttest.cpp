@@ -38,6 +38,7 @@ struct Expected {
 const Expected expectedButtons[] = {
     {"openPlasmaLanguageSettings", Kind::External},
     {"createSettingsBackup", Kind::SavedOnly},
+    {"restoreSettingsBackup", Kind::Immediate},
     {"importWorkspaceProfiles", Kind::Immediate},
     {"manageWorkspaces", Kind::Manager},
     {"clearSearchHistory", Kind::Immediate},

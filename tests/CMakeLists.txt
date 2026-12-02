@@ -332,6 +332,12 @@ ecm_add_test(settingseffecttest.cpp
     GUI
 )
 
+ecm_add_test(settingsrestoretest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(foldergateuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"

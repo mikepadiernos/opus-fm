@@ -55,7 +55,11 @@ private Q_SLOTS:
         SettingsBackup::Preview preview;
         QVERIFY2(SettingsBackup::inspect(archivePath, &preview).isEmpty(), "backup preview failed");
         QCOMPARE(preview.included.size(), 2);
-        QCOMPARE(preview.excluded.size(), 3);
+        QCOMPARE(preview.kept, SettingsBackup::keptData());
+        QCOMPARE(preview.shared, SettingsBackup::sharedData());
+        // Without the current settings, nothing is compared.
+        QVERIFY(!preview.compared);
+        QVERIFY(preview.changes.isEmpty());
 
         KTar archive(archivePath, QStringLiteral("application/gzip"));
         QVERIFY(archive.open(QIODevice::ReadOnly));
@@ -108,6 +112,78 @@ private Q_SLOTS:
         QCOMPARE(state->group(QStringLiteral("Flat")).readEntry("Locations", QStringList()), QStringList{QStringLiteral("/current/flat")});
         QCOMPARE(state->group(QStringLiteral("Panels")).readEntry("FoldersExpanded", QStringList()), QStringList{QStringLiteral("/current/expanded")});
         QVERIFY(!QFileInfo::exists(SettingsBackup::pendingRestorePath(dataDirectory)));
+    }
+
+    void restorePreviewListsWhatChangesAndLeavesKeptData()
+    {
+        using Change = SettingsBackup::Change;
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Same")).writeEntry("Value", 1);
+        config->group(QStringLiteral("Edited")).writeEntry("Value", QStringLiteral("backup"));
+        config->group(QStringLiteral("Edited")).group(QStringLiteral("Nested")).writeEntry("Value", QStringLiteral("backup"));
+        config->group(QStringLiteral("Edited")).writeEntry("Unchanged", true);
+        config->group(QStringLiteral("Deleted")).writeEntry("First", 1);
+        config->group(QStringLiteral("Deleted")).writeEntry("Second", 2);
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 320);
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY2(SettingsBackup::create(archivePath, config, state).isEmpty(), "backup creation failed");
+
+        SettingsBackup::Preview preview;
+        QVERIFY2(SettingsBackup::inspect(archivePath, &preview, config, state).isEmpty(), "backup preview failed");
+        QVERIFY(preview.compared);
+        QVERIFY(preview.changes.isEmpty());
+
+        // Changes made after the backup, including ones not yet saved, which inspect() saves first.
+        config->group(QStringLiteral("Edited")).writeEntry("Value", QStringLiteral("current"));
+        config->group(QStringLiteral("Edited")).group(QStringLiteral("Nested")).writeEntry("Value", QStringLiteral("current"));
+        config->group(QStringLiteral("Edited")).writeEntry("NewEntry", 3);
+        config->deleteGroup(QStringLiteral("Deleted"));
+        config->group(QStringLiteral("New")).writeEntry("Value", 4);
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
+        // Kept as they are by a restore, so not listed.
+        config->group(QStringLiteral("CustomCommands")).writeEntry("Command", QStringLiteral("tool"));
+        config->group(QStringLiteral("Credentials")).writeEntry("Password", QStringLiteral("secret"));
+        config->group(QStringLiteral("Same")).writeEntry("AccessToken", QStringLiteral("secret-token"));
+        state->group(QStringLiteral("Session")).writeEntry("Tab", QStringLiteral("/current"));
+        state->group(QStringLiteral("Panels")).writeEntry("FoldersExpanded", QStringList{QStringLiteral("/current")});
+
+        QVERIFY2(SettingsBackup::inspect(archivePath, &preview, config, state).isEmpty(), "backup preview failed");
+        QVERIFY(preview.compared);
+        const auto find = [&preview](bool layout, const QString &group) -> const Change * {
+            for (const Change &change : std::as_const(preview.changes)) {
+                if (change.layout == layout && change.group == group) {
+                    return &change;
+                }
+            }
+            return nullptr;
+        };
+        QCOMPARE(preview.changes.size(), 4);
+        const Change *edited = find(false, QStringLiteral("Edited"));
+        QVERIFY(edited);
+        QCOMPARE(edited->kind, Change::Kind::Changed);
+        // Value, Nested/Value and NewEntry; Unchanged stays.
+        QCOMPARE(edited->entries, 3);
+        const Change *deleted = find(false, QStringLiteral("Deleted"));
+        QVERIFY(deleted);
+        QCOMPARE(deleted->kind, Change::Kind::Added);
+        QCOMPARE(deleted->entries, 2);
+        const Change *added = find(false, QStringLiteral("New"));
+        QVERIFY(added);
+        QCOMPARE(added->kind, Change::Kind::Removed);
+        QCOMPARE(added->entries, 1);
+        const Change *sizes = find(true, QStringLiteral("SplitterSizes"));
+        QVERIFY(sizes);
+        QCOMPARE(sizes->kind, Change::Kind::Changed);
+        QCOMPARE(sizes->entries, 1);
+
+        // Comparing doesn't stage or apply anything.
+        QCOMPARE(config->group(QStringLiteral("Edited")).readEntry("Value", QString()), QStringLiteral("current"));
+        QCOMPARE(state->group(QStringLiteral("SplitterSizes")).readEntry("Main", 0), 640);
     }
 
     void rejectsUnsupportedArchiveWithoutStaging()
