@@ -2418,7 +2418,7 @@ subsection details.
         so keyboard work can continue. Apply this only to the pane where the
         operation started; leave the selection alone when items disappear
         because of external changes. (Luciole) [#738]
-  - [ ] Add a sort option that lists shown hidden files and folders after
+  - [x] Add a sort option that lists shown hidden files and folders after
         visible ones in every view; folders first applies within each group.
         Remember it with the other sort settings, including folder formats.
         (Luciole) [#739]
