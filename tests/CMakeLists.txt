@@ -135,6 +135,7 @@ ecm_add_tests(
     keyboardhintstest.cpp
     keymapfiletest.cpp
     kwinscripttest.cpp
+    motiontest.cpp
     mounttabletest.cpp
     libraryscantest.cpp
     libraryarchivetest.cpp
@@ -513,6 +514,12 @@ ecm_add_test(mainwindowtest.cpp
 )
 
 ecm_add_test(toolbaritemseditortest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(motioneffectstest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI
