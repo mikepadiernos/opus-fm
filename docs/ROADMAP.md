@@ -2408,7 +2408,7 @@ subsection details.
         intended pane and selection; preserve command preview and confirmation
         and do not delete the underlying saved command when removing a toolbar
         item. [#493]
-  - [ ] Add subtle, consistent animations for UI transitions such as panels and
+  - [x] Add subtle, consistent animations for UI transitions such as panels and
         dialogs where they improve orientation. Respect desktop animation and
         reduced-motion preferences where available, provide an app-level way to
         disable motion, and keep interactions responsive and states clear
