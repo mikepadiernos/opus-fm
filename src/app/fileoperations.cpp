@@ -6,16 +6,21 @@
 #include "executables.h"
 #include "foldergates.h"
 #include "librarymovetracker.h"
+#include "newfolderdrop.h"
 #include "settings.h"
+#include "symbolicicon.h"
 #include "symlinks.h"
 #include "transferqueue.h"
 
+#include <KFileItemListProperties>
+#include <KFileUtils>
 #include <KIO/CopyJob>
 #include <KIO/DeleteOrTrashJob>
 #include <KIO/DropJob>
 #include <KIO/FileUndoManager>
 #include <KIO/JobUiDelegate>
 #include <KIO/JobUiDelegateFactory>
+#include <KIO/MkdirJob>
 #include <KIO/OpenUrlJob>
 #include <KIO/Paste>
 #include <KIO/PasteJob>
@@ -25,26 +30,85 @@
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KPropertiesDialog>
+#include <KProtocolManager>
 #include <KTerminalLauncherJob>
 
+#include <QAction>
 #include <QApplication>
 #include <QClipboard>
 #include <QDir>
 #include <QDropEvent>
 #include <QFileInfo>
+#include <QInputDialog>
+#include <QMenu>
 #include <QMimeData>
 #include <QPointer>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <sys/stat.h>
 
+#include <memory>
+
 namespace
 {
+/**
+ * Hides the drop menu entry of KIO's own "Move Into New Folder" plugin
+ * (KF 6.11 and later), which @p replacement supersedes. The plugin is
+ * local-only and bypasses the transfer queue, so only its entry is hidden and
+ * other drop plugins stay. It is matched by KIO's translated label; if that
+ * changes, both entries show.
+ */
+void hideKioMoveIntoNewFolder(QAction *replacement)
+{
+    const QString kioLabel = i18ndc("kio6", "@action:inmenu Context menu shown when files are dragged", "Move Into New Folder");
+    const QList<QWidget *> widgets = QApplication::topLevelWidgets();
+    for (QWidget *widget : widgets) {
+        auto *menu = qobject_cast<QMenu *>(widget);
+        if (!menu || !menu->actions().contains(replacement)) {
+            continue;
+        }
+        const QList<QAction *> actions = menu->actions();
+        for (QAction *action : actions) {
+            if (action != replacement && action->text() == kioLabel) {
+                action->setVisible(false);
+            }
+        }
+    }
+}
+
 void attachWindow(KJob *job, QWidget *window)
 {
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, window));
     KJobWidgets::setWindow(job, window);
+}
+
+/**
+ * Adds Move into New Folder… to the drop menu of @p job. KIO only shows
+ * application actions set before it builds the menu, so the action is added
+ * now and its sources and state are filled in when the menu is about to show.
+ * KIO ends the drop job when the action is chosen, so it only starts the work.
+ */
+void addMoveIntoNewFolderAction(KIO::DropJob *job, const QUrl &destination, QWidget *window)
+{
+    auto *action = new QAction(SymbolicIcon::fromTheme(QStringLiteral("folder-new")), i18nc("@action:inmenu", "Move into New Folder…"), job);
+    auto sources = std::make_shared<QList<QUrl>>();
+    QObject::connect(job, &KIO::DropJob::popupMenuAboutToShow, action, [action, sources, destination](const KFileItemListProperties &items) {
+        *sources = items.urlList();
+        const bool movable = items.supportsMoving() || (items.supportsReading() && items.supportsDeleting());
+        action->setEnabled(movable && KProtocolManager::supportsMakeDir(destination) && NewFolderDrop::canMoveInto(*sources, destination));
+        hideKioMoveIntoNewFolder(action);
+    });
+    const QPointer<QWidget> safeWindow(window);
+    QObject::connect(action, &QAction::triggered, qApp, [sources, destination, safeWindow] {
+        // Ask once the drop menu has closed and been deleted.
+        const QList<QUrl> chosen = *sources;
+        QTimer::singleShot(0, qApp, [chosen, destination, safeWindow] {
+            FileOperations::askMoveIntoNewFolder(chosen, destination, safeWindow);
+        });
+    });
+    job->setApplicationActions({action});
 }
 
 /**
@@ -326,7 +390,70 @@ KIO::DropJob *FileOperations::drop(const QDropEvent *event, const QUrl &destinat
     KJobWidgets::setWindow(job, window);
     QObject::connect(job, &KIO::DropJob::copyJobStarted, LibraryMoveTracker::instance(), &LibraryMoveTracker::trackCopyJob);
     QObject::connect(job, &KIO::DropJob::copyJobStarted, FolderGates::instance(), &trackGateMoves);
+    addMoveIntoNewFolderAction(job, destination, window);
     return job;
+}
+
+KJob *FileOperations::moveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, const QString &name, QString &error, QWidget *window)
+{
+    error = NewFolderDrop::nameError(name);
+    if (!error.isEmpty()) {
+        return nullptr;
+    }
+    if (!NewFolderDrop::canMoveInto(sources, destination)) {
+        error = i18nc("@info", "A folder cannot be moved into a new folder inside itself.");
+        return nullptr;
+    }
+    const QUrl folder = NewFolderDrop::folderUrl(destination, name);
+    if (folder.isLocalFile()) {
+        const QFileInfo existing(folder.toLocalFile());
+        if (existing.exists() || existing.isSymLink()) {
+            error = i18nc("@info", "An item named “%1” already exists here. Choose another name.", folder.fileName());
+            return nullptr;
+        }
+    }
+    if (refusedByGates(sources, destination, window)) {
+        return nullptr;
+    }
+    // KIO::mkdir fails if the folder appeared meanwhile, so the items are
+    // never moved into an existing folder.
+    KIO::MkdirJob *job = KIO::mkdir(folder);
+    attachWindow(job, window);
+    KIO::FileUndoManager::self()->recordJob(KIO::FileUndoManager::Mkdir, QList<QUrl>(), folder, job);
+    const QPointer<QWidget> safeWindow(window);
+    QObject::connect(job, &KJob::result, qApp, [sources, folder, safeWindow](KJob *made) {
+        if (!made->error()) {
+            move(sources, folder, safeWindow);
+        }
+    });
+    return job;
+}
+
+void FileOperations::askMoveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, QWidget *window)
+{
+    const QPointer<QWidget> safeWindow(window);
+    QString name = i18nc("@item:intext default name of a new folder", "New Folder");
+    if (destination.isLocalFile() && QFileInfo::exists(QDir(destination.toLocalFile()).filePath(name))) {
+        name = KFileUtils::suggestName(destination, name);
+    }
+    QString error;
+    for (;;) {
+        const QString prompt = i18ncp("@label:textbox",
+                                      "Move one item into a new folder in %2. Folder name:",
+                                      "Move %1 items into a new folder in %2. Folder name:",
+                                      sources.size(),
+                                      destination.toDisplayString(QUrl::PreferLocalFile));
+        bool accepted = false;
+        name = QInputDialog::getText(safeWindow,
+                                     i18nc("@title:window", "Move into New Folder"),
+                                     error.isEmpty() ? prompt : error + QStringLiteral("\n\n") + prompt,
+                                     QLineEdit::Normal,
+                                     name,
+                                     &accepted);
+        if (!accepted || moveIntoNewFolder(sources, destination, name, error, safeWindow) || error.isEmpty()) {
+            return;
+        }
+    }
 }
 
 void FileOperations::openTerminal(const QUrl &folder, QWidget *window)

@@ -55,13 +55,32 @@ QString openWithMpv(const QList<QUrl> &urls);
 
 /**
  * Starts a KIO drop. Without a modifier key held, the DropAction setting
- * can copy or move without asking, as if Ctrl or Shift were held.
+ * can copy or move without asking, as if Ctrl or Shift were held. When KIO
+ * shows its drop menu, Move into New Folder… is added to it and replaces
+ * the entry of KIO's local-only plugin of the same name.
  * @param event the drop event
  * @param destination the folder dropped on
  * @param window the parent of the drop menu and dialogs
  * @returns the started job
  */
 KIO::DropJob *drop(const QDropEvent *event, const QUrl &destination, QWidget *window);
+
+/**
+ * Creates the folder @p name in @p destination, then moves @p sources into
+ * it. KIO's undo history records both steps. An existing folder is never
+ * reused or overwritten: if @p name already exists, nothing is created or
+ * moved.
+ * @param error set to the reason when nothing is started and no message was
+ *        shown; empty when the refusal was already reported
+ * @returns the folder's creation job, or nullptr when nothing is started
+ */
+KJob *moveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, const QString &name, QString &error, QWidget *window);
+
+/**
+ * Asks for a folder name in @p destination, then runs
+ * moveIntoNewFolder(). An unusable name is explained and asked for again.
+ */
+void askMoveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
 void openTerminal(const QUrl &folder, QWidget *window);
 void showProperties(const KFileItemList &items, QWidget *window);
 }
