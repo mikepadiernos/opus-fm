@@ -2679,9 +2679,11 @@ tracked in [#869];
 [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
 tracked in [#871];
 [Preferences consistency](CAVEATS.md#preferences-consistency), tracked in
-[#872]; and
+[#872];
 [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
-tracked in [#873].
+tracked in [#873]; and
+[Preferences favourite pages](CAVEATS.md#preferences-favourite-pages), tracked
+in [#874].
 
 ## Feature references
 
@@ -3378,3 +3380,4 @@ the end of this file.
 [#871]: https://github.com/mikepadiernos/plasma-opus/issues/871
 [#872]: https://github.com/mikepadiernos/plasma-opus/issues/872
 [#873]: https://github.com/mikepadiernos/plasma-opus/issues/873
+[#874]: https://github.com/mikepadiernos/plasma-opus/issues/874

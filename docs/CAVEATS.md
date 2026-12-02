@@ -118,6 +118,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
 |                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
 |                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
+|                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6744,6 +6745,55 @@ have help.
     room.
   - Check the tooltips and descriptions on Plasma with Breeze and Orca.
 
+## Preferences favourite pages
+
+Preferences lets you mark pages as favourites with the star beside its
+buttons, or with KDE's **Add Bookmark** keys, **Ctrl+B** by default, and open
+them from the star's menu or from **Settings › Favorite Preferences Pages** in
+the main window. It reopens at the page and tab where it last closed
+([#874](https://github.com/mikepadiernos/plasma-opus/issues/874),
+[#544](https://github.com/mikepadiernos/plasma-opus/issues/544)). See
+[settings](refinements/04-settings.md#favourite-pages) for how pages are
+identified and stored.
+
+- **Titles cached for the menu:** The main window lists the titles Preferences
+  stored the last time it was open, so after a language change they stay in
+  the old language until Preferences opens again. It lists only favourites
+  Preferences stored a title for, so one added by editing the state file shows
+  once Preferences has opened.
+- **Keys from English titles:** Each tab's key comes from its English title
+  when the key was added. A renamed tab keeps its old key, so the key can stop
+  matching its title; a tab whose key changes loses its favourites.
+- **Missing pages kept:** A favourite whose page or tab no longer exists isn't
+  offered in Preferences or, once Preferences has opened, in the main window,
+  but stays stored, so it comes back if the tab does. It counts towards the
+  limit of 24 favourites.
+- **Page and tab only:** A favourite opens a tab, not a group or a setting on
+  it, and doesn't scroll the tab.
+- **Explicit pages win:** Opening Preferences with **Toolbar Settings…**,
+  **Activity Associations…** or **Configure KWin Integration…** shows their
+  tab, not the last page.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The star button and menus on Plasma's styles, and the keys with other
+  keyboard layouts, weren't checked.
+
+- **Recommendation:** Mark a page with the star or the Add Bookmark keys, and
+  open it from the star's menu or from **Settings › Favorite Preferences
+  Pages**. Open Preferences once after changing the language, so the main
+  window lists the favourites in the new language. Remove a favourite from
+  Preferences while its tab is shown; a favourite of a tab that no longer
+  exists can only be cleared by deleting the `[PreferencesPages]` group of
+  `opus-file-managerstaterc`.
+  - Comment:
+    [#874.7352502712](https://github.com/mikepadiernos/plasma-opus/issues/874#issuecomment-7352502712)
+- **Proposed improvements:**
+  - Refresh the stored titles when the language changes, without opening
+    Preferences.
+  - Offer **Remove** for favourites whose tab no longer exists, and keep a
+    table of renamed keys so favourites follow a renamed tab.
+  - Let a favourite open a group or a setting, as the settings search does.
+  - Check the star button and menus on Plasma with Breeze and Orca.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7026,6 +7076,8 @@ dependency and varies with the chosen output method.
 [issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
 [issue-873]: https://github.com/mikepadiernos/plasma-opus/issues/873
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
+[issue-874]: https://github.com/mikepadiernos/plasma-opus/issues/874
+[issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
