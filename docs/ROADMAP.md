@@ -2431,7 +2431,7 @@ subsection details.
         open gesture: double-click, or a single click in single-click mode.
         Keep Alt-modified drag and drop and selection unchanged. (Luciole)
         [#741]
-  - [ ] Drag a tab out of the tab bar to open it in a new window, keeping its
+  - [x] Drag a tab out of the tab bar to open it in a new window, keeping its
         location, history, view settings, name and pin, and close the original
         tab. Leave the last tab of a pane in place and keep the existing
         reopen-closed-tab history accurate. (Luciole) [#742]
