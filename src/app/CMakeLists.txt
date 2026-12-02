@@ -222,6 +222,8 @@ add_library(opusfm_app STATIC
     settingswidgets.h
     shortcutguard.cpp
     shortcutguard.h
+    tooltipnote.cpp
+    tooltipnote.h
     shortcuthintpopup.cpp
     shortcuthintpopup.h
     shortcutreference.cpp

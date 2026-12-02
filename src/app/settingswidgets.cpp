@@ -15,6 +15,7 @@
 #include "settingseffect.h"
 #include "stylesheets.h"
 #include "taglibrary.h"
+#include "tooltipnote.h"
 #include "workspacestartup.h"
 #include "yazimode.h"
 
@@ -101,7 +102,7 @@ public:
         : QObject(widget)
         , m_widget(widget)
         , m_reason(reason)
-        , m_toolTip(widget->toolTip())
+        , m_toolTip(TooltipNote::baseToolTip(widget))
         , m_description(widget->accessibleDescription())
     {
         widget->installEventFilter(this);
@@ -115,8 +116,13 @@ protected:
             if (event->type() == QEvent::EnabledChange) {
                 update();
             } else if (event->type() == QEvent::ToolTipChange) {
-                // The widget's own tooltip changed, for example to describe a new value.
-                m_toolTip = m_widget->toolTip();
+                const QString tip = m_widget->toolTip();
+                // Notes added after the reason, such as TooltipNote's, aren't the widget's own tooltip.
+                if (!m_widget->isEnabled() && tip.startsWith(m_reason)) {
+                    return QObject::eventFilter(watched, event);
+                }
+                // The widget's own tooltip changed, for example to describe a new value. Notes follow it again when enabled.
+                m_toolTip = TooltipNote::baseToolTip(m_widget);
                 if (!m_widget->isEnabled()) {
                     update();
                 }
