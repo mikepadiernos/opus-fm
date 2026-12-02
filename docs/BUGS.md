@@ -15,7 +15,7 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 25 of 26 tracked bugs are merged into `main`. One test-reliability report
+> 26 of 27 tracked bugs are merged into `main`. One test-reliability report
 > is open: #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
 > 2026-12-01.
@@ -34,6 +34,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
@@ -125,6 +126,32 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Duplicate hidden items while listing
+
+- **Issue:** [#847][issue-847] ![Merged][merged]
+- **Severity:** Medium (folder panes; needs a cached folder and precise timing)
+- **Summary:** Showing hidden files in a pane just after it opened a folder
+  could list each hidden item twice.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
+  In the dev container, the new test listed three items instead of
+  `a.txt` and `.hidden.txt`.
+- **Steps to reproduce:** List a folder with hidden files so KIO caches it,
+  then open it in another pane and show hidden files before the listing
+  delivers its items. `MainWindow::applyViewDefaults()` may trigger this in the
+  app; not verified.
+- **Expected behaviour:** Each hidden item is listed once.
+- **Actual behaviour:** KIO emits a cached folder's items from a queued job.
+  `FolderView::setShowHiddenFiles()` called `KDirLister::emitChanges()`, which
+  added the hidden items from the cache before that job ran, and the job then
+  added them again.
+- **Resolution:** `FolderView` now tracks whether its listing has delivered
+  the folder's items. Until it has, showing or hiding hidden files restarts the
+  listing instead of calling `emitChanges()`. The new
+  `filtertest::showingHiddenFilesWhileACachedFolderListsAddsThemOnce` failed
+  before the fix and passes after it. `FolderPreview`, `YaziColumns` and
+  `FolderTree` use the same `emitChanges()` pattern and may be affected; not
+  verified.
 
 ### Pinned items split groups
 
@@ -759,6 +786,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
 [issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
+[issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
