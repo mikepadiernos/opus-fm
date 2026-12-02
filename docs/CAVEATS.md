@@ -73,6 +73,7 @@ first; related issues follow. The two long sections,
 |                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
 |                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
 |                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
+|                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2039,6 +2040,45 @@ changed.
   - Move an entry to the start, the end or another toolbar from the list.
   - Show a pane item as disabled when its own pane can't run the command.
   - Check the panel with Orca in a Plasma session.
+
+## Animations
+
+**Animations** in **Preferences › Themes › Motion and Accessibility** controls
+Plasma Opus's own transitions, with these limits
+([#842](https://github.com/mikepadiernos/plasma-opus/issues/842),
+[#469](https://github.com/mikepadiernos/plasma-opus/issues/469)). See
+[interaction](refinements/03-interaction.md#animations) for what changed.
+
+- **Dialogs and windows:** Plasma Opus doesn't animate dialogs or windows.
+  KWin's window effects open, close and minimize them, and the app's **Off**
+  setting doesn't stop them.
+- **Plasma's speed:** Plasma Opus reads Plasma's **Animation speed** only to
+  switch its motion off at **Instant**. Other speeds change the durations only
+  as far as the widget style applies them, and Plasma Opus caps every
+  transition at 400 ms.
+- **Few transitions:** Only the filter bar, messages, docked panels, the
+  shortcut hint popup and the startup splash animate. Panels shown or hidden
+  from the View menu, tabs and view changes switch at once.
+- **Checked headlessly:** The durations and transitions were checked in a
+  headless session only, not in a Plasma session with KWin.
+
+- **Recommendation:** Set **Animations** to **Reduced** to keep only fades, or
+  **Off** for no motion in Plasma Opus. Setting **Animation speed** in System
+  Settings › General Behavior to **Instant** turns Plasma Opus's motion off as
+  well, and applies to open windows at once. To stop dialogs and windows
+  animating, turn off KWin's window open and close effects, such as **Scale**,
+  **Glide** or **Fade**, in System Settings › Desktop Effects; the Plasma Opus
+  setting doesn't control them. State never depends on motion: a bar or
+  message is usable as soon as it appears, and hiding is instant.
+  - Comment:
+    [#842.7333294365](https://github.com/mikepadiernos/plasma-opus/issues/842#issuecomment-7333294365)
+- **Proposed improvements:**
+  - Check the transitions and Plasma's animation speed in a Plasma session
+    with KWin.
+  - Scale Plasma Opus's durations by Plasma's animation speed when the widget
+    style doesn't.
+  - Consider short transitions for panels shown from the View menu, where they
+    help orientation.
 
 ## Themes
 
@@ -5646,6 +5686,7 @@ dependency and varies with the chosen output method.
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
 [issue-467]: https://github.com/mikepadiernos/plasma-opus/issues/467
+[issue-469]: https://github.com/mikepadiernos/plasma-opus/issues/469
 [issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
 [issue-486]: https://github.com/mikepadiernos/plasma-opus/issues/486
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
@@ -5743,6 +5784,7 @@ dependency and varies with the chosen output method.
 [issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
 [issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
 [issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
+[issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

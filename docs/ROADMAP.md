@@ -2645,8 +2645,9 @@ in [#835]; [Icon-only controls](CAVEATS.md#icon-only-controls), tracked in
 [#837]; [Difficult filenames](CAVEATS.md#difficult-filenames), tracked in
 [#838]; [Contextual help](CAVEATS.md#contextual-help), tracked in [#839];
 [Context-sensitive help](CAVEATS.md#context-sensitive-help), tracked in
-[#840]; and [Toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard),
-tracked in [#841].
+[#840]; [Toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard),
+tracked in [#841]; and [Animations](CAVEATS.md#animations), tracked in
+[#842].
 
 ## Feature references
 
@@ -3317,3 +3318,4 @@ the end of this file.
 [#839]: https://github.com/mikepadiernos/plasma-opus/issues/839
 [#840]: https://github.com/mikepadiernos/plasma-opus/issues/840
 [#841]: https://github.com/mikepadiernos/plasma-opus/issues/841
+[#842]: https://github.com/mikepadiernos/plasma-opus/issues/842
