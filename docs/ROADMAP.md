@@ -2505,7 +2505,7 @@ subsection details.
         [#398]
   - [x] Support keyboard navigation, visible focus, screen-reader labels and
         accessible error messages throughout the dialog [#225]
-  - [ ] Adapt pages and navigation to small windows, high DPI, long translations
+  - [x] Adapt pages and navigation to small windows, high DPI, long translations
         and right-to-left layouts without clipping controls or labels [#226]
   - [ ] Search settings by name and description; show matching pages and open
         the relevant tab and control [#220]
