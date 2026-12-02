@@ -3620,7 +3620,12 @@ improvements** for each topic; all of them link to the same issue comment.
   subtitle or speed control, and mpv's keyboard shortcuts don't apply. If libmpv
   only starts with the C numeric locale, Plasma Opus switches the C library's
   number parsing to it; Qt's number formatting is unaffected. Playback errors
-  appear where the preview or video would be. The separate **Open with mpv**
+  appear where the preview or video would be. libmpv is loaded the first time
+  mpv plays, not when Plasma Opus starts, so packaging tools that find
+  dependencies from linked libraries don't see it; if the libmpv runtime is
+  missing, the notice says libmpv couldn't be loaded and Qt Multimedia plays
+  ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)). The
+  separate **Open with mpv**
   action opens selected local audio and video in the mpv application. The
   container used for development has no OpenGL, so drawing video on Wayland and
   X11 awaits [verification on Plasma](TODO.md#mpv-integration-563).
@@ -3661,7 +3666,10 @@ improvements** for each topic; all of them link to the same issue comment.
   - **Embedded mpv playback:** Use **Open with mpv** from the context menu
     for volume, tracks, subtitles and mpv's own configuration. If video stays
     black or the notice reports OpenGL, choose **Qt Multimedia** with the
-    backend button or under **Preferences › Applications › Media**.
+    backend button or under **Preferences › Applications › Media**. If the
+    notice says libmpv couldn't be loaded, install your distribution's libmpv
+    runtime, such as `mpv-libs` on Fedora or `libmpv2` on Debian and Ubuntu;
+    packagers should list it as a dependency of builds with mpv playback.
   - Comment: [#728.7196797397][comment-728]
 - **Proposed improvements:**
   - **Terminal providers:** Find Flatpak terminals, show Yakuake's window
@@ -3677,7 +3685,8 @@ improvements** for each topic; all of them link to the same issue comment.
     position in ebook previews.
   - **Embedded mpv playback:** Volume, track and subtitle controls and mpv's
     keyboard shortcuts in the embedded player, an option to read the user's mpv
-    configuration, and playing remote files without a full download.
+    configuration, playing remote files without a full download, and
+    reporting a missing libmpv runtime before playback.
 
 ### Markdown vaults
 
@@ -4877,7 +4886,9 @@ The behaviour these settings control is described under
   there unless the setting was changed there as well, in which case
   **Apply** keeps the Preferences choice. The tab says what plays audio and
   video: without mpv support in the build, **mpv** is marked as not built in
-  and can't be chosen; with mpv chosen but no OpenGL, it says Qt Multimedia
+  and can't be chosen. A build with mpv support doesn't load libmpv to check
+  it, so a missing libmpv runtime is reported only when playback starts. With
+  mpv chosen but no OpenGL, it says Qt Multimedia
   plays video, checking OpenGL once per session. It also reports whether the
   mpv application that **Open with mpv** starts is in `PATH`. The tab has no
   volume or other mpv options.
