@@ -116,6 +116,11 @@ Q_SIGNALS:
     void closeRequested();
     void galleryRequested();
     void openRequested();
+    /**
+     * Asks the host to open the previewed document @p item in a separate
+     * document viewer, at @p page when the viewer part reports one, or 0.
+     */
+    void viewerRequested(const KFileItem &item, int page);
     void imageRequested(const QUrl &url);
     void placementRequested(Placement placement);
     /**
@@ -144,6 +149,8 @@ private:
     void clearRemotePreview();
     void showDocument(const QUrl &url, const QString &mimeType);
     void clearDocument();
+    /// Shows Open in Viewer while a document a separate viewer opens is shown.
+    void updateViewerButton();
     void showFont(const QUrl &url, const QUrl &source, const QString &mimeType);
     void showMail(const QUrl &url);
     void showMedia(const QUrl &url, bool video);
@@ -168,6 +175,7 @@ private:
     QToolButton *m_next = nullptr;
     QToolButton *m_gallery = nullptr;
     QToolButton *m_open = nullptr;
+    QToolButton *m_openInViewer = nullptr;
     QToolButton *m_renderMode = nullptr;
     QToolButton *m_autoplay = nullptr;
     QToolButton *m_edit = nullptr;
@@ -187,6 +195,7 @@ private:
     QTextBrowser *m_renderedText = nullptr;
     QStackedWidget *m_content = nullptr;
     KParts::ReadOnlyPart *m_document = nullptr;
+    QString m_documentMimeType;
     FontPreview *m_font = nullptr;
     MailPreview *m_mail = nullptr;
     MediaView *m_media = nullptr;

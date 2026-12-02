@@ -3605,6 +3605,10 @@ void MainWindow::setupActions()
     compareImages->setText(i18nc("@action", "Compare Images"));
     compareImages->setToolTip(i18nc("@info:tooltip", "Show the selected images side by side in the gallery"));
     compareImages->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
+    QAction *compareDocuments = actions->addAction(QStringLiteral("compare_documents"), this, &MainWindow::compareDocuments);
+    compareDocuments->setText(i18nc("@action", "Compare Documents"));
+    compareDocuments->setToolTip(i18nc("@info:tooltip", "Open the two selected documents side by side in a document viewer"));
+    compareDocuments->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
     QAction *exportDefault = actions->add<QAction>(QStringLiteral("export_listing"));
     exportDefault->setText(i18nc("@action", "Export Listing…"));
     connect(exportDefault, &QAction::triggered, this, [this] {
@@ -4217,6 +4221,9 @@ void MainWindow::setupActions()
         if (items.size() == 1) {
             FileOperations::open(items.first(), this);
         }
+    });
+    connect(m_previewPanel, &PreviewPanel::viewerRequested, this, [this](const KFileItem &item, int page) {
+        openInDocumentViewer({item}, page);
     });
     connect(m_previewPanel, &PreviewPanel::editorRequested, this, [this](const QUrl &url, const QString &text, bool modified) {
         if (m_editor && m_editor->document()->url() == url && m_editor->document()->isModified()) {
@@ -5210,6 +5217,15 @@ void MainWindow::updateActions()
         return !item.isDir() && item.url().isLocalFile() && item.mimetype().startsWith(QLatin1String("image/"));
     });
     available(QStringLiteral("compare_images"), hasImage, i18nc("@info:tooltip", "Select images on this computer."));
+    const KFileItemList documentPair = comparisonFiles(activePane(), inactivePane(), isDualLayout());
+    available(QStringLiteral("compare_documents"),
+              !documentPair.isEmpty()
+                  && std::all_of(documentPair.cbegin(),
+                                 documentPair.cend(),
+                                 [](const KFileItem &item) {
+                                     return DocumentViewers::isSupported(item.mimetype());
+                                 }),
+              i18nc("@info:tooltip", "Select two PDF, e-book, comic book or DjVu documents on this computer."));
     available(QStringLiteral("test_archive_integrity"),
               std::any_of(selected.cbegin(),
                           selected.cend(),
@@ -5359,6 +5375,7 @@ void MainWindow::updateFolderGateActions()
         QStringLiteral("compare_files"),
         QStringLiteral("open_gallery"),
         QStringLiteral("compare_images"),
+        QStringLiteral("compare_documents"),
         QStringLiteral("calculate_folder_sizes"),
         QStringLiteral("calculate_occupied_space"),
         QStringLiteral("assign_tags"),
@@ -6203,6 +6220,45 @@ void MainWindow::compareImages()
         }
         gallery->show();
     }
+}
+
+void MainWindow::compareDocuments()
+{
+    const KFileItemList items = comparisonFiles(activePane(), inactivePane(), isDualLayout());
+    if (items.isEmpty()) {
+        showStatusMessage(i18nc("@info:status", "Select two documents on this computer to compare."));
+        return;
+    }
+    openInDocumentViewer(items);
+}
+
+void MainWindow::setDocumentViewerFinder(const DocumentViewers::Finder &finder)
+{
+    m_documentViewerFinder = finder;
+}
+
+void MainWindow::openInDocumentViewer(const KFileItemList &items, int page)
+{
+    QList<DocumentViewers::Document> documents;
+    documents.reserve(items.size());
+    for (const KFileItem &item : items) {
+        documents.append({item.mostLocalUrl(), item.mimetype()});
+    }
+    QString error;
+    const auto launch = DocumentViewers::prepare(documents, page, &error, m_documentViewerFinder);
+    if (!launch) {
+        showStatusMessage(error);
+        return;
+    }
+    const QString name = DocumentViewers::name(launch->viewer);
+    auto *job = new KIO::CommandLauncherJob(launch->executable, launch->arguments, this);
+    job->setDesktopName(DocumentViewers::desktopName(launch->viewer));
+    connect(job, &KJob::result, this, [this, name](KJob *finished) {
+        if (finished->error()) {
+            showStatusMessage(i18nc("@info:status %1 is a document viewer, %2 the error", "Could not start %1: %2", name, finished->errorString()));
+        }
+    });
+    job->start();
 }
 
 GalleryWindow *MainWindow::createGallery()

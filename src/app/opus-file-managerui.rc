@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE gui SYSTEM "kpartgui.dtd">
-<gui name="opus-file-manager" version="84" translationDomain="opus-file-manager">
+<gui name="opus-file-manager" version="85" translationDomain="opus-file-manager">
   <MenuBar>
     <Menu name="file">
       <text>&amp;File</text>
@@ -224,6 +224,7 @@
         <text context="@title:menu">Compare</text>
         <Action name="compare_files"/>
         <Action name="compare_images"/>
+        <Action name="compare_documents"/>
         <Action name="compare_pane_folders"/>
         <Action name="compare_folders_filtered"/>
       </Menu>

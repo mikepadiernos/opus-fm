@@ -6,6 +6,7 @@
 #include "folderpreview.h"
 
 #include "documentformats.h"
+#include "documentviewers.h"
 #include "editorpanel.h"
 #include "fontpreview.h"
 #include "imagebackground.h"
@@ -416,6 +417,13 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     });
     connect(m_gallery, &QToolButton::clicked, this, &PreviewPanel::galleryRequested);
     connect(m_open, &QToolButton::clicked, this, &PreviewPanel::openRequested);
+    m_openInViewer = new QToolButton(this);
+    m_openInViewer->setObjectName(QStringLiteral("previewOpenInViewer"));
+    m_openInViewer->setText(i18nc("@action", "Open in Viewer"));
+    m_openInViewer->hide();
+    connect(m_openInViewer, &QToolButton::clicked, this, [this] {
+        Q_EMIT viewerRequested(m_item, DocumentViewers::currentPage(m_document));
+    });
     m_edit = new QToolButton(this);
     m_edit->setObjectName(QStringLiteral("previewEdit"));
     m_edit->setText(i18nc("@action", "Edit"));
@@ -489,6 +497,7 @@ PreviewPanel::PreviewPanel(QWidget *parent)
     m_footerLayout->setObjectName(QStringLiteral("previewFooterLayout"));
     m_footerLayout->addWidget(m_footer, 1);
     m_footerLayout->addWidget(m_downloadFull);
+    m_footerLayout->addWidget(m_openInViewer);
     m_footerLayout->addWidget(m_open);
     layout->addLayout(m_footerLayout);
     clear();
@@ -525,6 +534,7 @@ void PreviewPanel::setCompact(bool compact)
     }
     setMinimumWidth(compact ? 0 : 240);
     updateEditControls();
+    updateViewerButton();
     if (m_url.isEmpty() && m_baseFooter.isEmpty()) {
         clear();
     }
@@ -1205,9 +1215,26 @@ void PreviewPanel::showDocument(const QUrl &url, const QString &mimeType)
     });
     m_content->setCurrentWidget(documentWidget);
     setBusy(false);
+    m_documentMimeType = mimeType;
     if (!m_document->openUrl(url) && m_content->currentWidget() == documentWidget) {
         showMessage(i18nc("@info", "Could not open this document."));
+        return;
     }
+    updateViewerButton();
+}
+
+void PreviewPanel::updateViewerButton()
+{
+    const bool shown = !m_compact && m_document && m_document->widget() && m_content->currentWidget() == m_document->widget()
+        && DocumentViewers::isSupported(m_documentMimeType);
+    if (shown) {
+        // A downloaded remote document is previewed from a copy; the viewer would need the original.
+        const bool local = m_item.mostLocalUrl().isLocalFile();
+        m_openInViewer->setEnabled(local);
+        m_openInViewer->setToolTip(local ? i18nc("@info:tooltip", "Open the document in Okular or Lektra, at the page shown here")
+                                         : i18nc("@info:tooltip", "Only documents on this computer open in a separate viewer"));
+    }
+    m_openInViewer->setVisible(shown);
 }
 
 void PreviewPanel::clearDocument()
@@ -1217,6 +1244,8 @@ void PreviewPanel::clearDocument()
         disconnect(document, nullptr, this, nullptr);
         delete document;
     }
+    m_documentMimeType.clear();
+    m_openInViewer->hide();
     if (m_font) {
         m_font->clear();
     }
@@ -1297,6 +1326,7 @@ void PreviewPanel::showMessage(const QString &message)
     m_renderedText->clear();
     m_message->setText(message);
     m_content->setCurrentWidget(m_message);
+    m_openInViewer->hide();
     setBusy(false);
 }
 

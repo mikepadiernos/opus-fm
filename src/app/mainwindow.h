@@ -4,6 +4,7 @@
 
 #include "activityassociations.h"
 #include "ark.h"
+#include "documentviewers.h"
 #include "editorpanel.h"
 #include "editorproviders.h"
 #include "edittools.h"
@@ -329,6 +330,15 @@ public:
     void setIndexBackend(IndexBackend *backend);
     /// Opens the Indexing Status dialog for the active pane's folder.
     void showIndexStatus();
+    /// Replaces how document viewers are found, for tests.
+    void setDocumentViewerFinder(const DocumentViewers::Finder &finder);
+    /**
+     * Opens @p items, one or two documents, in a separate document viewer:
+     * one at @p page when it is positive, two side by side. Reports an
+     * unsupported location or format, a missing viewer or a launch failure
+     * in the status bar.
+     */
+    void openInDocumentViewer(const KFileItemList &items, int page = 0);
     /**
      * Opens a file-type place from Places, such as Ebooks under Search For.
      * Shows the category's Baloo search in @p pane when the index can answer
@@ -563,6 +573,7 @@ private:
     void updateInformationPanel();
     void openGallery();
     void compareImages();
+    void compareDocuments();
     /// The gallery for the active pane's selection, not yet shown, or nullptr.
     GalleryWindow *createGallery();
     void openEditor();
@@ -758,6 +769,7 @@ private:
     std::unique_ptr<DiskImageBackend> m_diskImages;
     PackageTools *m_packageTools = nullptr;
     IndexBackend *m_indexBackend = nullptr;
+    DocumentViewers::Finder m_documentViewerFinder = DocumentViewers::findInPath;
 
     KFilePlacesModel *m_placesModel = nullptr;
     /// Set while syncFileTypePlaces() edits Places, so that its own changes aren't recorded one at a time.
