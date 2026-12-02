@@ -111,6 +111,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
 |                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
 |                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
+|                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6426,6 +6427,51 @@ leaves out.
   - Compare again when the restore is applied and report what was restored.
   - Offer to back up the current settings before a restore is staged.
 
+## Preferences accessibility
+
+Preferences can be used from the keyboard and with a screen reader on every
+page ([#867](https://github.com/mikepadiernos/plasma-opus/issues/867),
+[#225](https://github.com/mikepadiernos/plasma-opus/issues/225)). See
+[settings](refinements/04-settings.md#keyboard-and-screen-readers) for how it
+works.
+
+- **Names from labels:** Names come from each control's label, group or list
+  editor, so the parts of one field share its label, such as **Exclude** for
+  both the list and the text field on **Tagging › Libraries**. A name doesn't
+  say which page or tab the control is on.
+- **Built controls only:** Controls are named once Preferences is built.
+  Windows opened from Preferences, such as managers and editors, keep their
+  own names.
+- **Tab order:** The <kbd>Tab</kbd> order follows the order in which controls
+  are created. It isn't checked against the layout, including in right-to-left
+  languages.
+- **Moving between regions:** There's no key that moves focus straight to the
+  sidebar, the page or the buttons; <kbd>Tab</kbd> and
+  <kbd>Shift</kbd>+<kbd>Tab</kbd> move through them in order.
+- **Announcements:** A new error is announced while typing, which can
+  interrupt speech. Announcements need a screen reader that supports them
+  through AT-SPI.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  Orca, the focus indicators of Breeze and high-contrast colour schemes on
+  Plasma weren't checked.
+
+- **Recommendation:** Use <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> to move through the pages and tabs of
+  Preferences, and <kbd>Shift</kbd>+<kbd>Tab</kbd> from the page to reach the
+  sidebar. When a field's name doesn't say enough, the label read just before
+  it, or the page and tab, give the context. If a screen reader doesn't
+  announce an input error, move focus away from the field and back: the error
+  is the field's description. Report a control whose name is unclear or whose
+  <kbd>Tab</kbd> order is out of place, with its page and tab.
+  - Comment:
+    [#867.7346875732](https://github.com/mikepadiernos/plasma-opus/issues/867#issuecomment-7346875732)
+- **Proposed improvements:**
+  - Add a key that moves focus between the sidebar, the page and the buttons.
+  - Check the <kbd>Tab</kbd> order against the layout, including right-to-left.
+  - Give the parts of a field names that say what each part is.
+  - Check Preferences with Orca, Breeze's focus indicators and high-contrast
+    colour schemes on Plasma.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6572,6 +6618,7 @@ dependency and varies with the chosen output method.
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
+[issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
@@ -6695,6 +6742,7 @@ dependency and varies with the chosen output method.
 [issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
 [issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
 [issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
+[issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
