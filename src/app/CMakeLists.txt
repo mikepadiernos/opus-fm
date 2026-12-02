@@ -98,6 +98,8 @@ add_library(opusfm_app STATIC
     kwinscript.qrc
     mountbackend.cpp
     mountbackend.h
+    motioneffects.cpp
+    motioneffects.h
     mountmanagerdialog.cpp
     mountmanagerdialog.h
     filterbar.cpp

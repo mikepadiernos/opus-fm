@@ -2,7 +2,7 @@
 
 #include "shortcuthintpopup.h"
 
-#include "appearancestyle.h"
+#include "motioneffects.h"
 #include "uiconventions.h"
 #include "yazicolumns.h"
 
@@ -289,7 +289,7 @@ void ShortcutHintPopup::place(bool slide)
     const QPoint target(area.left() + Margin, area.top() + area.height() - Margin - height);
     resize(width, height);
     raise();
-    const int duration = AppearanceStyle::panelAnimationsEnabled(this) ? style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this) : 0;
+    const int duration = MotionEffects::duration(this, Motion::Kind::Movement);
     if (slide && duration > 0) {
         m_slide->stop();
         m_slide->setDuration(duration);

@@ -69,6 +69,7 @@
 #include "keyboardhintoverlay.h"
 #include "keyboardmapdialog.h"
 #include "kwinintegration.h"
+#include "motioneffects.h"
 
 #include "labelcolor.h"
 #include "lansharedialog.h"
@@ -857,11 +858,15 @@ MainWindow::MainWindow(QWidget *parent)
     // An app-local scheme does not follow Plasma's palette, so Plasma's accent
     // is layered over it again when it changes.
     m_plasmaColorsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
-    connect(m_plasmaColorsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+    connect(m_plasmaColorsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group, const QByteArrayList &names) {
         if ((group.name() == QLatin1String("General") || group.name().startsWith(QLatin1String("Colors:")))
             && EffectiveAppearance::accentColor() == QLatin1String(ColorSchemes::PlasmaAccent)
             && !ColorSchemes::path(EffectiveAppearance::colorScheme()).isEmpty()) {
             applyColorScheme();
+        }
+        // Plasma's animation speed; instant turns Plasma Opus's motion off too.
+        if (group.name() == QLatin1String("KDE") && names.contains("AnimationDurationFactor")) {
+            applyAppearanceStyle();
         }
     });
     applySettings();
@@ -1016,7 +1021,7 @@ void MainWindow::changeEvent(QEvent *event)
 void MainWindow::applyAppearanceStyle()
 {
     AppearanceStyle::apply(AppearanceStyle::configured());
-    setDockOptions(dockOptions().setFlag(QMainWindow::AnimatedDocks, AppearanceStyle::panelAnimationsEnabled(this)));
+    setDockOptions(dockOptions().setFlag(QMainWindow::AnimatedDocks, MotionEffects::duration(this, Motion::Kind::Movement) > 0));
     // Tree lines are drawn by the views themselves.
     for (QTreeView *tree : findChildren<QTreeView *>()) {
         tree->viewport()->update();

@@ -3,6 +3,7 @@
 #include "filterbar.h"
 
 #include "filtersummary.h"
+#include "motioneffects.h"
 #include "settings.h"
 #include "symbolicicon.h"
 #include "uiconventions.h"
@@ -105,7 +106,8 @@ void FilterBar::setSummary(const FilterSummary::Input &input)
 
 void FilterBar::open(const QString &typedText)
 {
-    show();
+    // Growing open shows where the bar came from; without motion it appears at once.
+    MotionEffects::reveal(this);
     if (!typedText.isEmpty()) {
         m_text->setText(m_text->text() + typedText);
     }
@@ -115,7 +117,7 @@ void FilterBar::open(const QString &typedText)
 void FilterBar::close()
 {
     m_text->clear();
-    hide();
+    MotionEffects::conceal(this);
     Q_EMIT closed();
 }
 

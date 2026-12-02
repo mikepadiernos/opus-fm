@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mountmanagerdialog.h"
+#include "motioneffects.h"
 #include "settings.h"
 #include "symbolicicon.h"
 
@@ -304,7 +305,7 @@ void MountManagerDialog::startOperation(MountOperation operation)
         m_message->setText(i18nc("@info %1 is a file system name", "Ejecting %1…", device->name));
         break;
     }
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
     m_backend->start(device->id, operation);
     populate();
 }
@@ -339,6 +340,6 @@ void MountManagerDialog::onFinished(const QString &id, MountOperation operation,
             Q_EMIT openRequested(QUrl::fromLocalFile(mountPoint));
         }
     }
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
     populate();
 }

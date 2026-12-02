@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "applicationpackagedialog.h"
+#include "motioneffects.h"
 #include "packagetools.h"
 #include "settings.h"
 
@@ -416,7 +417,7 @@ bool ApplicationPackageDialog::ensureExecutable()
     if (!file.setPermissions(file.permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser)) {
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(i18nc("@info", "Could not mark %1 as executable: %2", info.fileName(), file.errorString()));
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
         return false;
     }
     reload();
@@ -432,7 +433,7 @@ void ApplicationPackageDialog::trigger(Action action)
     if (!tool.isEmpty() && (!m_tools || !m_tools->hasProgram(tool))) {
         m_message->setMessageType(KMessageWidget::Warning);
         m_message->setText(missingToolText(tool));
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
         return;
     }
     if (m_package.kind == Kind::AppImage && (action == Action::Run || (action == Action::Integrate && AppPackages::readsEmbeddedDetails(m_package)))
@@ -442,7 +443,7 @@ void ApplicationPackageDialog::trigger(Action action)
     if (!confirm(action)) {
         return;
     }
-    m_message->animatedHide();
+    MotionEffects::hideMessage(m_message);
 
     if (action == Action::Run || action == Action::OpenInDiscover) {
         const AppPackages::Command command = AppPackages::command(m_package, action);
@@ -453,7 +454,7 @@ void ApplicationPackageDialog::trigger(Action action)
             m_message->setMessageType(KMessageWidget::Error);
             m_message->setText(action == Action::Run ? i18nc("@info", "Could not run %1: %2", m_package.name, error)
                                                      : i18nc("@info", "Could not open Discover: %1", error));
-            m_message->animatedShow();
+            MotionEffects::showMessage(m_message);
         });
         return;
     }
@@ -542,7 +543,7 @@ void ApplicationPackageDialog::finishIntegration()
     if (error.isEmpty() && read && desktopFile.isEmpty()) {
         m_message->setMessageType(KMessageWidget::Information);
         m_message->setText(i18nc("@info", "The AppImage's name and icon could not be read, so the file name and a generic icon are used."));
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
     }
 }
 
@@ -576,7 +577,7 @@ void ApplicationPackageDialog::finishChange(Action action, bool succeeded, const
         }
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(text);
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
         return;
     }
 
@@ -606,6 +607,6 @@ void ApplicationPackageDialog::finishChange(Action action, bool succeeded, const
     }
     m_message->setMessageType(KMessageWidget::Positive);
     m_message->setText(text);
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
     Q_EMIT packageChanged();
 }

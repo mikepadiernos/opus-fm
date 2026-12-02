@@ -5,6 +5,7 @@
 #include "appearancestyle.h"
 #include "appidentity.h"
 #include "colorschemes.h"
+#include "motioneffects.h"
 #include "settings.h"
 
 #include <KAboutData>
@@ -162,7 +163,7 @@ void StartupPresentation::dismiss()
     m_holdTimer->stop();
     qApp->removeEventFilter(this);
 
-    const int duration = Branding::fadeDuration(style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this));
+    const int duration = Branding::fadeDuration(MotionEffects::duration(this, Motion::Kind::Fade));
     if (duration == 0 || !isVisible()) {
         hide();
         deleteLater();

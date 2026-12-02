@@ -8,6 +8,7 @@
 #include "filecolorrules.h"
 #include "foldersyncprofiles.h"
 #include "ignorelist.h"
+#include "motioneffects.h"
 #include "savedpathfilters.h"
 #include "settings.h"
 #include "stylesheets.h"
@@ -1757,7 +1758,7 @@ void ThemeProfileManager::showMessage(int type, const QString &text)
 {
     m_message->setMessageType(static_cast<KMessageWidget::MessageType>(type));
     m_message->setText(text);
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
 }
 
 QString ThemeProfileManager::unavailableText(const QVariantMap &values) const

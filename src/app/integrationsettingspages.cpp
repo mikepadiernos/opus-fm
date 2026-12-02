@@ -32,6 +32,7 @@
 #include "mailmessage.h"
 #include "mcpsettings.h"
 #include "mediabackend.h"
+#include "motioneffects.h"
 #include "nextcloudaccount.h"
 #include "nextcloudaccountsdialog.h"
 #include "nextclouddesktop.h"
@@ -182,7 +183,7 @@ void report(KMessageWidget *message, KMessageWidget::MessageType type, const QSt
 {
     message->setMessageType(type);
     message->setText(text);
-    message->animatedShow();
+    MotionEffects::showMessage(message);
 }
 
 /// Opens the System Settings module @p module, reporting on @p message when it cannot.
@@ -1242,7 +1243,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         if (!kwin) {
             return;
         }
-        message->animatedHide();
+        MotionEffects::hideMessage(message);
         *succeeded = kwin->state().installedVersion >= 0 ? i18nc("@info", "The KWin script is updated, enabled and reloaded.")
                                                          : i18nc("@info", "The KWin script is installed and enabled.");
         install->setEnabled(false);
@@ -1251,13 +1252,13 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     });
     connect(enable, &QPushButton::clicked, page, [kwin, message] {
         if (kwin) {
-            message->animatedHide();
+            MotionEffects::hideMessage(message);
             kwin->setEnabled(true);
         }
     });
     connect(disable, &QPushButton::clicked, page, [kwin, message] {
         if (kwin) {
-            message->animatedHide();
+            MotionEffects::hideMessage(message);
             kwin->setEnabled(false);
         }
     });
@@ -1265,7 +1266,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         if (!kwin || !m_confirmKWinRemoval()) {
             return;
         }
-        message->animatedHide();
+        MotionEffects::hideMessage(message);
         *succeeded = i18nc("@info", "The KWin script is removed. Other KWin scripts and settings are not changed.");
         install->setEnabled(false);
         remove->setEnabled(false);
