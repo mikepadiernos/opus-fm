@@ -36,6 +36,7 @@
 #include "settingsdefaults.h"
 #include "settingseffect.h"
 #include "settingsrestoredialog.h"
+#include "settingssearchfield.h"
 #include "settingswidgets.h"
 #include "startuppresentation.h"
 #include "tagfieldmanagerwidget.h"
@@ -613,6 +614,15 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     tabShortcut(KStandardShortcut::TabNext, QKeySequence(Qt::CTRL | Qt::Key_PageDown), 1);
     tabShortcut(KStandardShortcut::TabPrev, QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1);
     SettingsAccessibility::nameControls(this);
+    QList<SettingsSearchField::Page> searchPages;
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        searchPages.append({item, m_pageTabs.value(item)});
+    }
+    m_search = new SettingsSearchField(pageWidget(), searchPages, this);
+    const QList<QKeySequence> findKeys = KStandardShortcut::find();
+    for (const QKeySequence &key : findKeys) {
+        connect(new QShortcut(key, this), &QShortcut::activated, m_search, &SettingsSearchField::focusField);
+    }
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
@@ -823,6 +833,9 @@ void SettingsDialog::applySidebarStyle(int size, bool below)
         view->setIconSize(QSize(size, size));
         // The face type replaces the view.
         view->setAccessibleName(i18nc("@label accessible name", "Preferences pages"));
+    }
+    if (m_search) {
+        m_search->refresh();
     }
 }
 

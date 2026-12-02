@@ -269,6 +269,8 @@ add_library(opusfm_core STATIC
     settingsbackup.h
     settingspersistence.cpp
     settingspersistence.h
+    settingssearch.cpp
+    settingssearch.h
     settingsvalidation.cpp
     settingsvalidation.h
     servicemenus.cpp

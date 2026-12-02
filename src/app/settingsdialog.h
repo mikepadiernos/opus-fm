@@ -31,6 +31,7 @@ class KKeySequenceWidget;
 class KMessageWidget;
 class KeymapImportDialog;
 class SettingsRestoreDialog;
+class SettingsSearchField;
 class KPageWidgetItem;
 class KWinIntegration;
 class PreviewSizeSpinBox;
@@ -634,6 +635,8 @@ private:
     QList<std::pair<KPageWidgetItem *, QString>> m_pageIcons;
     /// Each page's tab widget, for the help of the tab shown.
     QHash<KPageWidgetItem *, QTabWidget *> m_pageTabs;
+    /// The search field above the sidebar.
+    SettingsSearchField *m_search = nullptr;
     KPageWidgetItem *m_toolbarPage = nullptr;
     QTabWidget *m_toolbarTabs = nullptr;
     KPageWidgetItem *m_workspacePage = nullptr;
