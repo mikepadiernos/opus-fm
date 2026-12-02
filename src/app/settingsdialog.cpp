@@ -496,7 +496,40 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     // KPageDialog lays out its pages above its buttons.
     if (auto *box = qobject_cast<QBoxLayout *>(layout())) {
         box->insertWidget(box->indexOf(buttonBox()), m_saveMessage);
+        // Shown beside the buttons, so pending changes are visible on every page.
+        m_pendingChanges = new QLabel(i18nc("@info:status", "Changes not applied"), this);
+        m_pendingChanges->setObjectName(QStringLiteral("settingsPendingChanges"));
+        m_pendingChanges->setToolTip(
+            i18nc("@info:tooltip", "Apply or OK applies and saves the changes on every page. Cancel asks whether to apply or discard them."));
+        m_pendingChanges->hide();
+        const int index = box->indexOf(buttonBox());
+        box->removeWidget(buttonBox());
+        auto *row = new QHBoxLayout;
+        row->addWidget(m_pendingChanges);
+        row->addWidget(buttonBox(), 1);
+        box->insertLayout(index, row);
+        if (QPushButton *apply = button(QDialogButtonBox::Apply)) {
+            apply->installEventFilter(this);
+        }
+        // Input that can't be applied disables Apply, but the changes are still pending.
+        connect(this, &KConfigDialog::widgetModified, this, &SettingsDialog::updatePendingChanges);
+        updatePendingChanges();
     }
+    // The buttons act on every page, not only the one shown.
+    const auto explain = [this](QDialogButtonBox::StandardButton which, const QString &text) {
+        if (QPushButton *pushButton = button(which)) {
+            pushButton->setToolTip(text);
+            pushButton->setWhatsThis(text);
+        }
+    };
+    explain(QDialogButtonBox::Ok, i18nc("@info:tooltip", "Apply and save the changes on every page, then close Preferences"));
+    explain(QDialogButtonBox::Apply, i18nc("@info:tooltip", "Apply and save the changes on every page, and keep Preferences open"));
+    explain(QDialogButtonBox::Cancel,
+            i18nc("@info:tooltip",
+                  "Close Preferences without applying the changes, after asking while there are changes. Actions that take effect "
+                  "immediately, such as adding a library, stay."));
+    explain(QDialogButtonBox::RestoreDefaults,
+            i18nc("@info:tooltip", "Show the default value of every setting on every page. Nothing changes until Apply or OK is pressed."));
     m_storedEntries = SettingsPersistence::stored(*Settings::self());
     m_confirmDismissal = [this](const QString &question, bool failedSave) {
         const KGuiItem stay(i18nc("@action:button", "Keep Editing"), QStringLiteral("document-edit"));
@@ -3585,7 +3618,7 @@ bool SettingsDialog::confirmDismissal()
         }
     }
     const QPushButton *apply = buttonBox()->button(QDialogButtonBox::Apply);
-    if (!apply || !apply->isEnabled()) {
+    if (!apply || !changesPending()) {
         return true;
     }
     const QString question = i18nc("@info",
@@ -3593,8 +3626,11 @@ bool SettingsDialog::confirmDismissal()
                                    "effect immediately, such as adding a library, stay either way.");
     switch (m_confirmDismissal(question, false)) {
     case Dismissal::Save:
-        // As OK does, so a failure to save keeps Preferences open.
-        buttonBox()->button(QDialogButtonBox::Ok)->click();
+        // As OK does, so a failure to save keeps Preferences open. Input that can't be
+        // applied disables OK, so show it instead.
+        if (!showInvalidInput()) {
+            buttonBox()->button(QDialogButtonBox::Ok)->click();
+        }
         return false;
     case Dismissal::Close:
         return true;
@@ -3602,6 +3638,69 @@ bool SettingsDialog::confirmDismissal()
         return false;
     }
     return false;
+}
+
+bool SettingsDialog::changesPending()
+{
+    const QPushButton *apply = button(QDialogButtonBox::Apply);
+    if (apply && apply->isEnabled()) {
+        return true;
+    }
+    // Input that can't be applied disables Apply and OK. Comparing the widgets with the
+    // stored settings is only reliable then: a setting changed outside Preferences,
+    // such as Lock Toolbars, would otherwise count as pending.
+    const QPushButton *ok = button(QDialogButtonBox::Ok);
+    if (!ok || ok->isEnabled()) {
+        return false;
+    }
+    const auto managers = findChildren<KConfigDialogManager *>();
+    return hasChanged() || std::any_of(managers.cbegin(), managers.cend(), [](KConfigDialogManager *manager) {
+               return manager->hasChanged();
+           });
+}
+
+void SettingsDialog::updatePendingChanges()
+{
+    if (m_pendingChanges) {
+        m_pendingChanges->setVisible(changesPending());
+    }
+}
+
+bool SettingsDialog::showInvalidInput()
+{
+    const QPushButton *ok = button(QDialogButtonBox::Ok);
+    auto *numerals = findChild<QLineEdit *>(QStringLiteral("kcfg_CustomNumerals"));
+    const auto *error = findChild<QLabel *>(QStringLiteral("numeralValidationError"));
+    if (!ok || ok->isEnabled() || !numerals || !error || error->isHidden()) {
+        return false;
+    }
+    for (const auto &[page, iconName] : std::as_const(m_pageIcons)) {
+        if (page->widget()->isAncestorOf(numerals)) {
+            setCurrentPage(page);
+            break;
+        }
+    }
+    // Select the tab holding the field in each enclosing tab widget.
+    for (QWidget *child = numerals; child->parentWidget(); child = child->parentWidget()) {
+        for (QWidget *parent = child->parentWidget(); parent; parent = parent->parentWidget()) {
+            if (auto *tabs = qobject_cast<QTabWidget *>(parent)) {
+                if (tabs->indexOf(child) >= 0) {
+                    tabs->setCurrentWidget(child);
+                }
+                break;
+            }
+        }
+    }
+    numerals->setFocus(Qt::OtherFocusReason);
+    return true;
+}
+
+bool SettingsDialog::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::EnabledChange && m_pendingChanges && watched == button(QDialogButtonBox::Apply)) {
+        updatePendingChanges();
+    }
+    return KConfigDialog::eventFilter(watched, event);
 }
 
 void SettingsDialog::reject()

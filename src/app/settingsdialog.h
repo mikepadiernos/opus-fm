@@ -211,6 +211,16 @@ protected:
     void updateWidgetsDefault() override;
     bool hasChanged() override;
     bool isDefault() override;
+    /// Shows or hides the note that changes aren't applied as Apply is enabled or disabled.
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    /// Whether any page has edits that aren't applied, even ones that can't be applied yet.
+    bool changesPending();
+    /// Shows the note beside the buttons while changesPending().
+    void updatePendingChanges();
+    /// Shows and focuses the first input that keeps OK disabled; false if there's none.
+    bool showInvalidInput();
 
 private:
     /**
@@ -710,4 +720,6 @@ private:
     bool m_finishScheduled = false;
     KMessageWidget *m_saveMessage = nullptr;
     QAction *m_retrySave = nullptr;
+    /// Beside the buttons while Apply is enabled.
+    QLabel *m_pendingChanges = nullptr;
 };
