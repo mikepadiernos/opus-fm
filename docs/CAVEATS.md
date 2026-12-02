@@ -74,6 +74,7 @@ first; related issues follow. The two long sections,
 |                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
 |                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
 |                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
+|                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2079,6 +2080,48 @@ Plasma Opus's own transitions, with these limits
     style doesn't.
   - Consider short transitions for panels shown from the View menu, where they
     help orientation.
+
+## Next item after removal
+
+After **Move to Trash**, **Delete Permanently**, **Move to Other Pane** or the
+**Move To** menu removes items from a listing, the pane where the operation
+started selects the next remaining item, or the previous one when none
+follows, with these limits
+([#843](https://github.com/mikepadiernos/plasma-opus/issues/843),
+[#738](https://github.com/mikepadiernos/plasma-opus/issues/738)). See
+[interaction](refinements/03-interaction.md#next-item-after-removal) for what
+changed.
+
+- **Other moves:** Items moved by **Cut** and **Paste** or by drag and drop
+  don't move the selection; the pane's selection is left empty.
+- **First removed item:** With several items selected, the selection moves to
+  the item after the first of them in view order, not after the last.
+- **Late notifications:** KIO reports removed items shortly after the
+  operation ends. Items reported more than 5 seconds after it ends leave the
+  selection alone, as an external change would.
+- **Originating pane only:** A pane that lists the same folder, or a folder
+  the items are moved into, doesn't change its selection.
+- **Checked headlessly:** Deleting was checked in a headless session with a
+  private session bus. **Move to Trash** and the moves use the same path but
+  weren't run in automated tests or checked in a Plasma session.
+
+- **Recommendation:** To keep working from the keyboard after clearing items,
+  use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
+  Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other Pane**
+  (<kbd>F6</kbd>) or the **Move To** menu rather than **Cut** and **Paste** or
+  drag and drop. When removing items that aren't next to each other, expect
+  the selection to land after the first of them. If the selection doesn't
+  move, for example after a very slow remote operation, click an item or use
+  the arrow keys to select one again.
+  - Comment:
+    [#843.7333696859](https://github.com/mikepadiernos/plasma-opus/issues/843#issuecomment-7333696859)
+- **Proposed improvements:**
+  - Follow **Cut** and **Paste** and drag-and-drop moves started from the
+    pane.
+  - Track the removed items until KIO reports them, rather than for a fixed
+    time after the operation ends.
+  - Check **Move to Trash** and the moves in a Plasma session, and cover them
+    in automated tests.
 
 ## Themes
 
@@ -5760,6 +5803,7 @@ dependency and varies with the chosen output method.
 [issue-732]: https://github.com/mikepadiernos/plasma-opus/issues/732
 [issue-733]: https://github.com/mikepadiernos/plasma-opus/issues/733
 [issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
+[issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -5785,6 +5829,7 @@ dependency and varies with the chosen output method.
 [issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
 [issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
 [issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
+[issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
