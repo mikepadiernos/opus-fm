@@ -321,6 +321,11 @@ ecm_add_test(moveintonewfolderuitest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+ecm_add_test(altpropertiesuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
 find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session)
 if(DBUS_RUN_SESSION_EXECUTABLE)
     add_test(NAME opusfm-removalselectionui-dbus COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} $<TARGET_FILE:removalselectionuitest>)
