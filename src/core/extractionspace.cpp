@@ -2,6 +2,8 @@
 
 #include "extractionspace.h"
 
+#include "compressedfile.h"
+
 #include <KIO/Global>
 #include <KLocalizedString>
 
@@ -9,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QMimeDatabase>
 #include <QStorageInfo>
 
 #include <archive.h>
@@ -32,6 +35,38 @@ QString size(qint64 bytes)
 {
     return KIO::convertSize(KIO::filesize_t(qMax<qint64>(0, bytes)));
 }
+
+// A single compressed file records no size, so it's decompressed until the
+// time limit, which gives its size or a lower bound.
+ExtractionSpace::Estimate estimateSingleCompressed(const QString &archivePath, const QString &mimeType, std::chrono::milliseconds limit)
+{
+    ExtractionSpace::Estimate result;
+    CompressedFile::Reader reader(archivePath, mimeType);
+    if (!reader.open()) {
+        result.error = reader.errorString();
+        return result;
+    }
+    QElapsedTimer timer;
+    timer.start();
+    QByteArray buffer(256 * 1024, Qt::Uninitialized);
+    qint64 bytes = 0;
+    qint64 read = 0;
+    while ((read = reader.read(buffer.data(), buffer.size())) > 0) {
+        bytes += read;
+        if (limit.count() <= 0 || timer.hasExpired(limit.count())) {
+            result.partial = true;
+            break;
+        }
+    }
+    if (read < 0) {
+        result.error = reader.errorString();
+        return result;
+    }
+    result.readable = true;
+    result.entries = 1;
+    result.bytes = roundUp(bytes, Block);
+    return result;
+}
 }
 
 bool ExtractionSpace::Estimate::isLowerBound() const
@@ -41,6 +76,9 @@ bool ExtractionSpace::Estimate::isLowerBound() const
 
 ExtractionSpace::Estimate ExtractionSpace::estimate(const QString &archivePath, Extractor extractor, std::chrono::milliseconds limit)
 {
+    if (const QString mime = QMimeDatabase().mimeTypeForFile(archivePath).name(); CompressedFile::isSingleCompressed(mime)) {
+        return estimateSingleCompressed(archivePath, mime, limit);
+    }
     Estimate result;
     using ReadPtr = std::unique_ptr<archive, decltype(&archive_read_free)>;
     ReadPtr reader(archive_read_new(), archive_read_free);

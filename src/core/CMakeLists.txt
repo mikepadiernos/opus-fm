@@ -43,6 +43,8 @@ add_library(opusfm_core STATIC
     colorschemes.h
     commandpalette.cpp
     commandpalette.h
+    compressedfile.cpp
+    compressedfile.h
     contextmenulayout.cpp
     contextmenulayout.h
     customcommands.cpp
@@ -363,6 +365,7 @@ target_link_libraries(opusfm_core
         KF6::GuiAddons
         KF6::KIOGui
         LibArchive::LibArchive
+        ZLIB::ZLIB
 )
 
 # KDE's shortcut editor saves shortcuts in XML ui.rc files, which shortcutstorage reads.

@@ -2,11 +2,14 @@
 
 #include "archives.h"
 
+#include "compressedfile.h"
+
 #include <K7Zip>
 #include <KArchiveDirectory>
 #include <KArchiveEntry>
 #include <KArchiveFile>
 #include <KLocalizedString>
+#include <KProtocolInfo>
 #include <KProtocolManager>
 #include <KTar>
 #include <KZip>
@@ -236,12 +239,21 @@ QUrl Archives::browseUrl(const QUrl &file, const QString &mimeType)
     }
     const QString protocol = KProtocolManager::protocolForArchiveMimetype(mimeType);
     if (protocol.isEmpty()) {
+        if (isSingleCompressed(file, mimeType)) {
+            return CompressedFile::browseUrl(file.toLocalFile());
+        }
         return {};
     }
     QUrl url;
     url.setScheme(protocol);
     url.setPath(file.toLocalFile() + u'/');
     return url;
+}
+
+bool Archives::isSingleCompressed(const QUrl &file, const QString &mimeType)
+{
+    return file.isLocalFile() && CompressedFile::isSingleCompressed(mimeType) && KProtocolManager::protocolForArchiveMimetype(mimeType).isEmpty()
+        && KProtocolInfo::isKnownProtocol(CompressedFile::scheme());
 }
 
 QString Archives::baseName(const QString &fileName)
@@ -260,6 +272,10 @@ Archives::TestResult Archives::testIntegrity(const QString &fileName, const QStr
         return TestResult::Failed;
     }
     const QString suffix = QFileInfo(fileName).suffix().toLower();
+    if (const QString mime = QMimeDatabase().mimeTypeForFile(fileName).name(); CompressedFile::isSingleCompressed(mime)) {
+        *resultError = CompressedFile::verify(fileName, mime);
+        return resultError->isEmpty() ? TestResult::Passed : TestResult::Failed;
+    }
     if (suffix == QLatin1String("zip")) {
         return testZipIntegrity(fileName, password, resultError);
     }

@@ -47,7 +47,9 @@ struct Estimate {
 /**
  * Reads the list of entries of @p archivePath without extracting it.
  * Compressed tar archives must be decompressed to be listed, so reading
- * stops after @p limit and the estimate is then a lower bound.
+ * stops after @p limit and the estimate is then a lower bound. A single
+ * compressed file such as `dump.sql.gz` records no size, so it's
+ * decompressed, also until @p limit.
  */
 Estimate estimate(const QString &archivePath, Extractor extractor, std::chrono::milliseconds limit = std::chrono::seconds(5));
 

@@ -24,6 +24,13 @@ enum class TestResult {
 QUrl browseUrl(const QUrl &file, const QString &mimeType);
 
 /**
+ * Whether @p file is a local single compressed file, such as dump.sql.gz,
+ * that no archive worker handles. browseUrl() lists it as a folder holding one
+ * file, and it extracts to that one file rather than to a folder.
+ */
+bool isSingleCompressed(const QUrl &file, const QString &mimeType);
+
+/**
  * The archive's file name without its archive extension, used to name the
  * folder it is extracted to.
  * @param fileName such as photos.tar.gz
