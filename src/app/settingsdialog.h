@@ -120,6 +120,27 @@ public:
      * receives the question and whether it is about a failed save.
      */
     void setDismissalConfirmation(std::function<Dismissal(const QString &, bool)> confirm);
+    /// Which settings Defaults shows the default values of.
+    enum class DefaultsScope {
+        /// Leave every setting as it is.
+        None,
+        /// Only the settings on the tab shown.
+        Tab,
+        /// The settings on every page.
+        AllPages,
+    };
+    /**
+     * Shows the default values of the settings in @p scope, as the Defaults
+     * button does once the choice is made. Nothing is saved until the
+     * settings are applied.
+     */
+    void restoreDefaults(DefaultsScope scope);
+    /**
+     * Replaces the question asked by the Defaults button, for tests.
+     * @p choose receives the question and the name of the tab shown, and
+     * returns which settings to restore.
+     */
+    void setDefaultsChoice(std::function<DefaultsScope(const QString &, const QString &)> choose);
     /// Asks before closing with changes that aren't saved, and shows the stored settings again on closing.
     void reject() override;
     /**
@@ -713,6 +734,15 @@ private:
     /// Whether Preferences may close now, asking when changes aren't saved; may apply them instead.
     bool confirmDismissal();
     std::function<Dismissal(const QString &, bool)> m_confirmDismissal;
+    /// Asks which settings Defaults restores, then restores them.
+    void chooseDefaults();
+    /// The tab shown, or the page when it has no tabs, and its name.
+    std::pair<QWidget *, QString> shownTab() const;
+    /// Shows the defaults of the settings that aren't bound to entries, inside @p scope or everywhere when it is null.
+    void restoreOwnDefaults(const QWidget *scope);
+    /// Whether Defaults would replace edits that aren't applied inside @p scope, or outside it when @p inside is false.
+    bool defaultsReplaceEdits(const QWidget *scope, bool inside) const;
+    std::function<DefaultsScope(const QString &, const QString &)> m_chooseDefaults;
     /// The files that couldn't be written the last time settings were saved.
     QStringList m_unsavedFiles;
     /// The page managers whose widgets Cancel showed the stored settings in; reject() does it now.

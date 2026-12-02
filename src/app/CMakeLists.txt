@@ -207,6 +207,8 @@ add_library(opusfm_app STATIC
     sendbyemaildialog.h
     settingsdialog.cpp
     settingsdialog.h
+    settingsdefaults.cpp
+    settingsdefaults.h
     settingswidgets.cpp
     settingswidgets.h
     shortcutguard.cpp

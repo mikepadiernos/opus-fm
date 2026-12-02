@@ -32,6 +32,7 @@
 #include "servicemenus.h"
 #include "settings.h"
 #include "settingsbackup.h"
+#include "settingsdefaults.h"
 #include "settingswidgets.h"
 #include "startuppresentation.h"
 #include "tagfieldmanagerwidget.h"
@@ -533,7 +534,9 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                   "Close Preferences without applying the changes, after asking while there are changes. Actions that take effect "
                   "immediately, such as adding a library, stay."));
     explain(QDialogButtonBox::RestoreDefaults,
-            i18nc("@info:tooltip", "Show the default value of every setting on every page. Nothing changes until Apply or OK is pressed."));
+            i18nc("@info:tooltip",
+                  "Show the default settings of the tab shown or of every page, as you choose. Nothing changes until Apply or OK is "
+                  "pressed."));
     m_storedEntries = SettingsPersistence::stored(*Settings::self());
     m_confirmDismissal = [this](const QString &question, bool failedSave) {
         const KGuiItem stay(i18nc("@action:button", "Keep Editing"), QStringLiteral("document-edit"));
@@ -560,6 +563,25 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                 m_cancelManagers.append(manager);
             }
         }
+    }
+    m_chooseDefaults = [this](const QString &question, const QString &tab) {
+        const int answer = KMessageBox::questionTwoActionsCancel(this,
+                                                                 question,
+                                                                 i18nc("@title:window", "Restore Defaults"),
+                                                                 KGuiItem(i18nc("@action:button %1 is a page and tab", "Only %1", tab)),
+                                                                 KGuiItem(i18nc("@action:button", "All Pages")));
+        return answer == KMessageBox::PrimaryAction  ? DefaultsScope::Tab
+            : answer == KMessageBox::SecondaryAction ? DefaultsScope::AllPages
+                                                     : DefaultsScope::None;
+    };
+    // Defaults asks whether to restore the tab shown or every page, instead of restoring every page at once.
+    if (QPushButton *defaults = buttonBox()->button(QDialogButtonBox::RestoreDefaults)) {
+        disconnect(defaults, &QAbstractButton::clicked, this, nullptr);
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            disconnect(defaults, &QAbstractButton::clicked, manager, nullptr);
+        }
+        connect(defaults, &QAbstractButton::clicked, this, &SettingsDialog::chooseDefaults);
     }
 }
 
@@ -3617,6 +3639,89 @@ void SettingsDialog::setDismissalConfirmation(std::function<Dismissal(const QStr
     m_confirmDismissal = std::move(confirm);
 }
 
+void SettingsDialog::setDefaultsChoice(std::function<DefaultsScope(const QString &, const QString &)> choose)
+{
+    m_chooseDefaults = std::move(choose);
+}
+
+std::pair<QWidget *, QString> SettingsDialog::shownTab() const
+{
+    KPageWidgetItem *page = currentPage();
+    if (!page) {
+        return {nullptr, QString()};
+    }
+    if (QTabWidget *tabs = m_pageTabs.value(page); tabs && tabs->currentWidget()) {
+        // The tab of a page with several tabs is named with its page, as in Translation › Dates.
+        const QString tab = KLocalizedString::removeAcceleratorMarker(tabs->tabText(tabs->currentIndex()));
+        return {tabs->currentWidget(), tabs->count() > 1 ? i18nc("@item page and tab", "%1 › %2", page->name(), tab) : page->name()};
+    }
+    return {page->widget(), page->name()};
+}
+
+void SettingsDialog::chooseDefaults()
+{
+    const auto [tab, name] = shownTab();
+    if (!tab) {
+        restoreDefaults(DefaultsScope::AllPages);
+        return;
+    }
+    QString question = i18nc("@info %1 is a page and tab, such as Translation › Dates",
+                             "Show the default settings of %1 only, or of every page? Nothing is saved until you press Apply or OK.",
+                             name);
+    if (defaultsReplaceEdits(tab, true)) {
+        question += QLatin1Char(' ') + i18nc("@info", "Changes you haven't applied on %1 are replaced either way.", name);
+    }
+    if (defaultsReplaceEdits(tab, false)) {
+        question += QLatin1Char(' ') + i18nc("@info", "All Pages also replaces the changes you haven't applied on other pages.");
+    }
+    restoreDefaults(m_chooseDefaults ? m_chooseDefaults(question, name) : DefaultsScope::None);
+}
+
+void SettingsDialog::restoreDefaults(DefaultsScope scope)
+{
+    if (scope == DefaultsScope::None) {
+        return;
+    }
+    if (scope == DefaultsScope::AllPages) {
+        // As KConfigDialog does: the dialog's own settings, then every manager's.
+        updateWidgetsDefault();
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            manager->updateWidgetsDefault();
+        }
+    } else if (QWidget *tab = shownTab().first) {
+        const SettingsWidgetValues values(Settings::self());
+        const auto widgets = values.bound(tab);
+        for (QWidget *widget : widgets) {
+            values.showDefault(widget);
+        }
+        restoreOwnDefaults(tab);
+    }
+    updateButtons();
+}
+
+bool SettingsDialog::defaultsReplaceEdits(const QWidget *scope, bool inside) const
+{
+    const auto within = [scope, inside](const QWidget *widget) {
+        return widget && (scope->isAncestorOf(widget) == inside);
+    };
+    const SettingsWidgetValues values(Settings::self());
+    const auto widgets = values.bound(this);
+    if (std::any_of(widgets.cbegin(), widgets.cend(), [&](QWidget *widget) {
+            return within(widget) && values.isEdited(widget);
+        })) {
+        return true;
+    }
+    // The settings restoreOwnDefaults() shows the defaults of.
+    const DesktopTray *tray = desktopTray();
+    return (within(m_selectionFilters) && m_selectionFilters->rules() != m_savedSelectionFilters)
+        || (tray && within(m_globalShortcutKey) && m_globalShortcutKey->keySequence() != tray->globalShortcut())
+        || (m_writeDropDownShortcut && within(m_dropDownShortcut) && m_dropDownShortcut->keySequence() != m_savedDropDownShortcut)
+        || std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [&](const SharedToggle &toggle) {
+               return within(toggle.check) && toggle.check->isChecked() != toggle.read();
+           });
+}
+
 bool SettingsDialog::confirmDismissal()
 {
     if (!isVisible()) {
@@ -5113,14 +5218,26 @@ void SettingsDialog::updateWidgets()
 
 void SettingsDialog::updateWidgetsDefault()
 {
-    m_selectionFilters->setRules({});
-    for (const SharedToggle &toggle : std::as_const(m_sharedToggles)) {
-        toggle.check->setChecked(toggle.defaultValue);
+    restoreOwnDefaults(nullptr);
+}
+
+void SettingsDialog::restoreOwnDefaults(const QWidget *scope)
+{
+    const auto within = [scope](const QWidget *widget) {
+        return widget && (!scope || scope->isAncestorOf(widget));
+    };
+    if (within(m_selectionFilters)) {
+        m_selectionFilters->setRules({});
     }
-    if (desktopTray()) {
+    for (const SharedToggle &toggle : std::as_const(m_sharedToggles)) {
+        if (within(toggle.check)) {
+            toggle.check->setChecked(toggle.defaultValue);
+        }
+    }
+    if (desktopTray() && within(m_globalShortcutKey)) {
         m_globalShortcutKey->setKeySequence(DesktopTray::defaultGlobalShortcut());
     }
-    if (m_writeDropDownShortcut) {
+    if (m_writeDropDownShortcut && within(m_dropDownShortcut)) {
         // The drop-down window has no shortcut until the user chooses one.
         m_dropDownShortcut->clearKeySequence();
     }
