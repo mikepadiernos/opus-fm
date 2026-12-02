@@ -18,7 +18,9 @@ without promising rollback of changes owned by other components.
 > [!NOTE]
 > **Status:** in development.
 > [Persistence and save failures](#persistence-and-save-failures)
-> ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) is
+> ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) and
+> [dismissal with pending changes](#dismissal-with-pending-changes)
+> ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -27,6 +29,7 @@ without promising rollback of changes owned by other components.
 
 - [Problem](#problem)
 - [Persistence and save failures](#persistence-and-save-failures)
+- [Dismissal with pending changes](#dismissal-with-pending-changes)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -110,6 +113,47 @@ can't be written followed by **Try Again**, and both kinds of external change.
 Only the Plasma Opus settings file is checked for external changes, and only
 when **Apply** or **OK** is pressed; see
 [preferences saving](../CAVEATS.md#preferences-saving).
+
+## Dismissal with pending changes
+
+[#490](https://github.com/mikepadiernos/plasma-opus/issues/490) makes closing
+Preferences safe while changes aren't applied or couldn't be saved.
+**Cancel**, **Esc**, the window's close button and closing the main window
+that Preferences was opened from all ask first.
+
+- **Changes not applied:** When **Apply** is enabled, Preferences asks
+  whether to apply or discard the changes.
+  - **Apply** saves them as **OK** does and closes Preferences. If the save
+    fails, Preferences stays open and shows the failure.
+  - **Discard** closes Preferences, and the next time it opens it shows the
+    saved settings.
+  - **Keep Editing** leaves Preferences open with the edits in place.
+- **Preferences not saved:** After a save failure, Preferences says that the
+  applied changes are lost when Plasma Opus quits.
+  - **Try Again** saves again. Preferences stays open while saving still
+    fails; once it succeeds, Preferences asks about any changes made since.
+  - **Close Anyway** closes Preferences. The applied values stay in effect
+    until Plasma Opus quits.
+  - **Keep Editing** leaves Preferences open.
+- **Nothing pending:** With nothing to apply and nothing unsaved, Preferences
+  closes without asking.
+- **Immediate actions stay:** Actions that take effect at once, such as
+  adding a library, aren't part of the question, and the message says that
+  they stay either way.
+
+The edited settings are shown again only once Preferences is sure to close,
+not as soon as **Cancel** is pressed, so **Keep Editing** loses nothing.
+
+While this was built, **Apply** turned out to be enabled as soon as
+Preferences opened. The list of preview plugins gave the installed plugins
+in display order, which differs from the stored order, and dropped stored
+plugins that aren't installed, so it always looked edited. It now keeps the
+stored order and those plugins, and **Apply** stays disabled until something
+is edited.
+
+`SettingsDismissalTest` covers each answer, the failed-save question, closing
+the main window and **Apply** being disabled when Preferences opens; see
+[Preferences dismissal](../CAVEATS.md#preferences-dismissal).
 
 ## Proposal
 

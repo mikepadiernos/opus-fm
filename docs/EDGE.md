@@ -551,6 +551,12 @@ reach.
     and edited ones are kept and reported. Shared KDE settings and immediately
     applied data changed elsewhere aren't covered; see
     [preferences saving](CAVEATS.md#preferences-saving).
+    [Preferences dismissal tests](../tests/settingsdismissaltest.cpp)
+    ([#490][issue-490]) cover **Cancel**, **Esc** and closing Preferences or
+    its main window with changes not applied or not saved: each answer, the
+    edits kept by **Keep Editing** and shown again only after **Discard**, and
+    **Apply** disabled until something is edited; see
+    [Preferences dismissal](CAVEATS.md#preferences-dismissal).
   - **Note:** Saving or deleting commands updates toolbars only in the window
     where it happens; other open windows keep their previous saved commands
     until they are reopened. Reverting or resetting a toolbar likewise changes
@@ -562,10 +568,12 @@ reach.
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
 [Preferences saving tests](../tests/settingspersistenceuitest.cpp),
+[Preferences dismissal tests](../tests/settingsdismissaltest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
 **Caveats:** [backup caveats](CAVEATS.md#settings-backups),
 [preferences saving](CAVEATS.md#preferences-saving),
+[Preferences dismissal](CAVEATS.md#preferences-dismissal),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -674,6 +682,7 @@ reach.
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
+[issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496
