@@ -2398,7 +2398,7 @@ subsection details.
   - [x] Improve contextual help and discovery of pane actions, view modes and
         customization without mandatory onboarding or changes to existing
         settings. [#467]
-  - [ ] Provide context-sensitive help from the main window, settings pages and
+  - [x] Provide context-sensitive help from the main window, settings pages and
         supported dialogs using KDE help facilities and an accessible Help
         action. Open the relevant local documentation where available; explain
         missing help instead of silently failing, and avoid overriding user
