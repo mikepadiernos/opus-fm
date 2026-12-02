@@ -63,7 +63,9 @@ accessible and responsive across pane and panel workflows.
 > ([#746](https://github.com/mikepadiernos/plasma-opus/issues/746)) are
 > implemented, and the [redo evaluation](#redo-evaluation)
 > ([#747](https://github.com/mikepadiernos/plasma-opus/issues/747)) is
-> recorded; the rest of this page is a proposal for review. The
+> recorded, and [image comparison](#image-comparison)
+> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)) is
+> implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
 
@@ -93,6 +95,7 @@ accessible and responsive across pane and panel workflows.
 - [Space before extraction](#space-before-extraction)
 - [Single compressed files](#single-compressed-files)
 - [Redo evaluation](#redo-evaluation)
+- [Image comparison](#image-comparison)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -908,6 +911,46 @@ locations weren't checked; the decision doesn't depend on them. See
 [redo for file operations](../CAVEATS.md#redo-for-file-operations) for the
 limits.
 
+## Image comparison
+
+[#763](https://github.com/mikepadiernos/plasma-opus/issues/763) compares two
+images side by side in the gallery, as in
+[Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)'s
+synchronized views.
+
+- **Starting:** The gallery's **Compare** button or <kbd>C</kbd> shows the two
+  marked images when exactly two are marked, and otherwise the current image
+  and the next, or the one before the last. **Tools › Compare › Compare
+  Images** opens the gallery on the selected images and starts comparing; one
+  selected image is compared with the next in its folder. Videos are skipped,
+  and an animation shows its first frame.
+- **Each side:** Each side has its own title, with the image's name, position
+  and size, and **Previous** and **Next** buttons. The left side is the
+  gallery's current image: the filmstrip chooses it, and the pane's selection
+  follows it. The right side steps on its own.
+- **Linked views:** With **Link Views** on, the default, zooming with the
+  toolbar, keys or wheel, panning by dragging, fitting and rotating one side
+  does the same to the other. Zoom is relative to fitting each image and the centre is
+  relative to each image's size, so two sizes of the same photo line up.
+  Turning **Link Views** off lets each side move alone; the toolbar and keys act
+  on the side last used, whose title is bold. Turning it on again matches the
+  other side to that one.
+- **Rotation:** **Rotate View Left**, **Rotate View Right** and <kbd>R</kbd>
+  turn the view only; the files are never changed.
+- **Gallery tools:** While comparing, the information panel, edits,
+  marked-image operations and slideshow are unavailable. Starting asks to
+  discard unsaved edits. **Compare** or <kbd>C</kbd> again returns to the
+  single image, showing the left side's image.
+
+`ImageComparisonTest` covers the shared geometry: fitting turned images,
+mapping centres between sizes and the zoom limits. `GalleryComparisonUiTest`
+covers choosing the pair, refusing a single image or video, linked zoom,
+rotation and pan between differently sized images, unlinking and relinking,
+stepping each side by button and key, leaving comparison, the
+**Compare Images** action and that the files are unchanged. See
+[gallery image comparison](../CAVEATS.md#gallery-image-comparison) for the
+limits.
+
 ## Proposal
 
 Treat clarity of state as the shared theme: every pane, panel and dialog should
@@ -993,6 +1036,7 @@ relying on colour, animation or a pointing device alone.
     and open the previewed document in an external viewer at its current page
     or two documents side by side. Use the page only where the preview
     provider reports it, and launch Lektra only as a separate application.
+    [Image comparison](#image-comparison) is implemented.
     ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763),
     [#764](https://github.com/mikepadiernos/plasma-opus/issues/764))
 11. Add focused interaction regressions for menu actions, layouts, navigation,

@@ -105,7 +105,7 @@ long flat list. Top-level entries, counting each submenu once:
 | **View**     | 31        | 57      | Folder Format, Folder Sizes, Pane Arrangement, Tab Bar, Yazi Mode Options, Workspaces |
 | **Go**       | 28        | 30      | Yazi Columns, plus the lazily populated location submenus                             |
 | **Tags**     | 11        | 11      | None                                                                                  |
-| **Tools**    | 21        | 24      | Compare, Checksums                                                                    |
+| **Tools**    | 21        | 25      | Compare, Checksums                                                                    |
 | **Settings** | 3         | 3       | KDE adds its own configuration actions                                                |
 | **Help**     | 2         | 2       | KDE adds its own help and About actions                                               |
 
@@ -378,6 +378,7 @@ Main menus
 │   ├── Find Duplicates
 │   ├── Content Chart
 │   ├── Compare Files
+│   ├── Compare Images
 │   ├── Compare Pane Folders
 │   ├── Compare Folders with Filters
 │   ├── Checksums

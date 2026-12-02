@@ -920,11 +920,16 @@ The image gallery's keys are fixed and apply only in its window:
 | <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> | Zoom in, out or to fit   |
 | <kbd>Space</kbd>                         | Start or stop slideshow  |
 | <kbd>I</kbd>                             | Show or hide information |
+| <kbd>C</kbd>                             | Compare images           |
 | <kbd>R</kbd>                             | Rotate right             |
 | <kbd>F</kbd>                             | Full screen              |
 | <kbd>Ctrl</kbd>+<kbd>C</kbd>             | Copy image               |
 
 In right-to-left languages, <kbd>Left</kbd> and <kbd>Right</kbd> swap.
+While comparing images, <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd>
+and <kbd>End</kbd> step the side last used, and <kbd>Ctrl</kbd>+<kbd>C</kbd>
+copies its image. Zooming, fitting and <kbd>R</kbd> act on that side, and on
+both when **Link Views** is on.
 
 ## Configuration reference
 

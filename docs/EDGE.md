@@ -463,8 +463,26 @@ reach.
     exFAT and some FUSE filesystems, it copies into a newly created file.
     During that copy, a partly written, owner-only file briefly exists under
     the final name, and a failed copy removes only the file it created.
+- **Gallery image comparison** · [#763][issue-763]
+  - **Exercise:** Compare two marked images, the last image, images of
+    different sizes and aspect ratios, an image beside a video, an
+    animation and an image that fails to load. Step each side quickly, zoom,
+    pan and rotate with **Link Views** on and off, and leave comparison
+    with unsaved edits pending.
+  - **Verify:** Videos are skipped, each side shows its own error, linked
+    sides show the same relative place, unlinked sides move alone, the
+    pane follows the left side and the files are never changed.
+  - **Coverage:** [Comparison tests](../tests/imagecomparisontest.cpp)
+    cover the shared geometry, and
+    [gallery comparison tests](../tests/gallerycomparisonuitest.cpp)
+    cover the pair, linking, stepping, leaving and the menu action. Check
+    rendering, touchpad gestures and high DPI on Plasma.
+  - **Note:** See
+    [gallery image comparison](CAVEATS.md#gallery-image-comparison).
 
 **Sources:** [preview](../src/core/previewcontent.cpp),
+[image comparison](../src/core/imagecomparison.cpp),
+[comparison view](../src/app/imagecomparisonview.cpp),
 [editor](../src/app/editorpanel.cpp),
 [folder metadata](../src/core/foldermetadata.cpp),
 [media metadata](../src/core/metadataeditor.cpp),
@@ -473,9 +491,12 @@ reach.
 **Tests:** [preview tests](../tests/previewcontenttest.cpp),
 [folder metadata tests](../tests/foldermetadatatest.cpp),
 [metadata tests](../tests/metadataeditortest.cpp),
-[publish tests](../tests/filepublishtest.cpp) and
-[conversion tests](../tests/imageconversiontest.cpp).
+[publish tests](../tests/filepublishtest.cpp),
+[conversion tests](../tests/imageconversiontest.cpp),
+[comparison tests](../tests/imagecomparisontest.cpp) and
+[gallery comparison tests](../tests/gallerycomparisonuitest.cpp).
 **Caveats:** [previews and gallery](CAVEATS.md#previews-and-gallery),
+[gallery image comparison](CAVEATS.md#gallery-image-comparison),
 [editor](CAVEATS.md#editor),
 [folder metadata and listings](CAVEATS.md#folder-metadata-and-listings) and
 [metadata editing](CAVEATS.md#metadata-editing).
@@ -652,3 +673,4 @@ reach.
 [issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
 [issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
 [issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747
+[issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
