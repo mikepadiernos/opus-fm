@@ -44,7 +44,9 @@ accessible and responsive across pane and panel workflows.
 > [animations](#animations)
 > ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469)) and the
 > [next item after removal](#next-item-after-removal)
-> ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738)) are
+> ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738)) and
+> [hidden items last](#hidden-items-last)
+> ([#739](https://github.com/mikepadiernos/plasma-opus/issues/739)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -66,6 +68,7 @@ accessible and responsive across pane and panel workflows.
 - [Toolbar items by keyboard](#toolbar-items-by-keyboard)
 - [Animations](#animations)
 - [Next item after removal](#next-item-after-removal)
+- [Hidden items last](#hidden-items-last)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -566,6 +569,38 @@ failed job, a selection changed meanwhile and another folder listed meanwhile;
 its KIO cases run under a private session bus. See
 [next item after removal](../CAVEATS.md#next-item-after-removal) for the
 limits.
+
+## Hidden items last
+
+[#739](https://github.com/mikepadiernos/plasma-opus/issues/739) lets shown
+hidden items step aside, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details), so the
+items you usually work with stay at the top while hidden files are shown.
+
+- **Option:** **Hidden Items Last** in each pane's sort menu lists hidden
+  files and folders after the visible ones. It applies only while hidden files
+  are shown (<kbd>Ctrl</kbd>+<kbd>H</kbd>).
+- **What counts as hidden:** Names that start with a dot, names listed in the
+  folder's `.hidden` file and folders marked **Hide in parent folder**.
+- **Order:** Each part keeps the pane's sort column and direction, and
+  **Folders First** applies within each part, so visible folders come first,
+  then visible files, hidden folders and hidden files. Reversing the order
+  keeps hidden items last. With **Sort pinned items first** on, pinned items
+  stay at the top, and with grouping on, hidden items go last within each
+  group.
+- **Every view:** The details, icons, compact and cards views and the current
+  Yazi column share the order.
+- **Remembered:** A folder format saves the choice with the other sort
+  settings, under the Plasma Opus key `hiddenLast`. Folders without a format,
+  or with a format saved before this option, follow **Hidden files and folders
+  after visible ones** under **Sorting** in **Preferences › View › General**,
+  which is off by default.
+
+`FolderMetadataTest` covers saving, clearing and refusing the format key.
+`SortHiddenLastUiTest` covers the order in each direction, with and without
+folders first, by size and within groups, the folder format, the setting and
+the pane's sort menu. See [hidden items last](../CAVEATS.md#hidden-items-last)
+for the limits.
 
 ## Proposal
 

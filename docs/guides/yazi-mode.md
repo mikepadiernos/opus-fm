@@ -696,7 +696,8 @@ shortcuts and menus; the Yazi-style keys add letters for them.
 - The status row shows the sort at its end, such as **Name ↑** for ascending
   or **Size ↓** for descending, with an accessible name such as "Sorted by
   Name, ascending". It follows sorting changed in any way.
-- The parent column keeps its own order: by name, folders first.
+- The parent column keeps its own order: by name, folders first. It doesn't
+  follow **Hidden Items Last**; the current column does.
 
 ### Tabs
 
