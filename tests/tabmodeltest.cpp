@@ -110,6 +110,89 @@ private Q_SLOTS:
         QCOMPARE(reopened, TabModel::MaxClosedTabs);
     }
 
+    void takeTabKeepsStateAndSkipsClosedTabs()
+    {
+        TabModel model;
+        model.addTab(url("/a"));
+        model.addTab(url("/b"));
+        model.setCurrentUrl(url("/b/sub"));
+        model.addTab(url("/c"));
+        model.setPinned(1, true);
+        QCOMPARE(model.urlAt(0), url("/b/sub"));
+        model.setLocked(0, true);
+        model.setName(0, QStringLiteral("Work"));
+        model.setCurrentIndex(0);
+        QSignalSpy aboutToChange(&model, &TabModel::currentAboutToChange);
+        QSignalSpy removed(&model, &TabModel::tabRemoved);
+
+        const auto tab = model.takeTab(0);
+        QVERIFY(tab.has_value());
+        QCOMPARE(tab->history.current(), url("/b/sub"));
+        QVERIFY(tab->history.canGoBack());
+        QVERIFY(tab->pinned);
+        QVERIFY(tab->locked);
+        QCOMPARE(tab->name, QStringLiteral("Work"));
+        QCOMPARE(aboutToChange.count(), 1);
+        QCOMPARE(removed.count(), 1);
+        QCOMPARE(model.pinnedCount(), 0);
+        QCOMPARE(model.count(), 2);
+        QCOMPARE(model.currentIndex(), 0);
+        QCOMPARE(model.currentUrl(), url("/a"));
+
+        // A moved tab is not a closed tab.
+        QCOMPARE(model.reopenClosedTab(), -1);
+
+        QVERIFY(model.takeTab(1).has_value());
+        QVERIFY(!model.takeTab(0).has_value());
+        QVERIFY(!model.takeTab(5).has_value());
+        QCOMPARE(model.count(), 1);
+    }
+
+    void takeTabBeforeCurrentShiftsIndex()
+    {
+        TabModel model;
+        model.addTab(url("/a"));
+        model.addTab(url("/b"));
+        model.addTab(url("/c"));
+        QSignalSpy aboutToChange(&model, &TabModel::currentAboutToChange);
+        QVERIFY(model.takeTab(0).has_value());
+        QCOMPARE(aboutToChange.count(), 0);
+        QCOMPARE(model.currentIndex(), 1);
+        QCOMPARE(model.currentUrl(), url("/c"));
+    }
+
+    void insertDetachedTabRestoresState()
+    {
+        TabModel source;
+        source.addTab(url("/a"));
+        source.addTab(url("/b"));
+        source.setCurrentUrl(url("/b/sub"));
+        source.setPinned(1, true);
+        source.setName(0, QStringLiteral("Work"));
+        const auto tab = source.takeTab(0);
+        QVERIFY(tab.has_value());
+
+        TabModel target;
+        target.addTab(url("/x"));
+        target.addTab(url("/y"));
+        target.setPinned(0, true);
+        QCOMPARE(target.insertDetachedTab(2, *tab), 1);
+        QCOMPARE(target.pinnedCount(), 2);
+        QVERIFY(target.isPinned(1));
+        QCOMPARE(target.nameAt(1), QStringLiteral("Work"));
+        QCOMPARE(target.currentIndex(), 1);
+        QCOMPARE(target.currentUrl(), url("/b/sub"));
+        QVERIFY(target.canGoBack());
+        target.goBack();
+        QCOMPARE(target.currentUrl(), url("/b"));
+
+        TabModel::DetachedTab unpinned{NavigationHistory(url("/u")), false, true, QString()};
+        QCOMPARE(target.insertDetachedTab(0, unpinned, false), 2);
+        QVERIFY(target.isLocked(2));
+        QCOMPARE(target.currentIndex(), 1);
+        QCOMPARE(target.insertDetachedTab(0, TabModel::DetachedTab{}), -1);
+    }
+
     void moveTabTracksCurrent()
     {
         TabModel model;
