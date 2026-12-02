@@ -2522,7 +2522,7 @@ subsection details.
         restart [#221]
   - [x] Provide concise contextual help where a setting's effects are not
         obvious [#227]
-  - [ ] Let users mark frequently used settings pages for quick access and open
+  - [x] Let users mark frequently used settings pages for quick access and open
         a specific page from an appropriate interface action. Preserve page
         identity across navigation and restarts without changing settings
         values. [#544]
