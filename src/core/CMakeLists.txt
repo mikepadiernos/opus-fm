@@ -301,6 +301,8 @@ add_library(opusfm_core STATIC
     tagsearch.cpp
     terminalproviders.cpp
     tagsearch.h
+    textmatch.cpp
+    textmatch.h
     themeprofiles.cpp
     themeprofiles.h
     toolbaritems.cpp

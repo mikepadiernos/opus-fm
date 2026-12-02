@@ -206,6 +206,7 @@ ecm_add_tests(
     tabmodeltest.cpp
     taglibrarytest.cpp
     terminalproviderstest.cpp
+    textmatchtest.cpp
     themeprofilestest.cpp
     toolbaritemstest.cpp
     toolbarreferencetest.cpp
