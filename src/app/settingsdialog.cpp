@@ -5067,6 +5067,7 @@ QWidget *SettingsDialog::createTaggingEmbeddedMetadataPage()
     layout->addWidget(import);
     layout->addStretch();
 
+    explainUnavailable(onRefresh, i18nc("@info:tooltip", "Available when at least one property is imported"));
     const auto update = [keys, mappings = m_metadataMappings, onRefresh, refreshHint] {
         mappings->setVisibleKeys(keys->enabledKeys());
         const bool mapped = mappings->hasVisibleMappings();

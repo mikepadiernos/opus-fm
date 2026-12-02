@@ -748,6 +748,7 @@ QWidget *SettingsDialog::createKeyboardHintsPage()
                                    "a sequence waits for its next key instead; Escape cancels it. The timeout applies to the "
                                    "Vim-style and Yazi mode keys and to window shortcuts of several key combinations; with "
                                    "Never, a sequence waits until Escape, a key that doesn't continue it, or the focus moves.")));
+    SettingsWidgets::explainUnavailable(delay, i18nc("@info:tooltip", "Available when Show shortcut hints while a key sequence waits is on"));
     const auto update = [enabled, delay, tooLate, timeout] {
         delay->setEnabled(enabled->isChecked());
         tooLate->setVisible(enabled->isChecked() && timeout->value() > 0 && delay->value() >= timeout->value());

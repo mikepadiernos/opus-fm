@@ -343,6 +343,7 @@ KConfigGroup portalBackup()
 using SettingsWidgets::bound;
 using SettingsWidgets::checkBox;
 using SettingsWidgets::comboBox;
+using SettingsWidgets::explainUnavailable;
 
 QWidget *SettingsDialog::createFileManagerIntegrationPage()
 {
@@ -821,6 +822,7 @@ QWidget *SettingsDialog::createActivitiesIntegrationPage()
     usageLayout->addWidget(usageNote);
     layout->addWidget(usage);
 
+    explainUnavailable(offer, i18nc("@info:tooltip", "Available when Associate workspaces and default folders with Plasma Activities is on"));
     const auto update = [this, enabled, offer] {
         offer->setEnabled(enabled->isChecked());
         m_activityAssociations->setEditable(enabled->isChecked());
@@ -873,6 +875,7 @@ QWidget *SettingsDialog::createKdeConnectIntegrationPage()
     layout->addWidget(devices);
     layout->addStretch();
 
+    explainUnavailable(remember, i18nc("@info:tooltip", "Available when Offer Send to Device is on"));
     connect(enabled, &QCheckBox::toggled, remember, &QWidget::setEnabled);
     remember->setEnabled(enabled->isChecked());
     connect(configure, &QPushButton::clicked, page, [message] {
@@ -926,6 +929,10 @@ QWidget *SettingsDialog::createKRunnerIntegrationPage()
     searchLayout->addWidget(message);
     layout->addWidget(search);
 
+    explainUnavailable(workspaces, i18nc("@info:tooltip", "Available when Offer saved workspaces and Favorites in KRunner and Plasma Search is on"));
+    explainUnavailable(favorites, i18nc("@info:tooltip", "Available when Offer saved workspaces and Favorites in KRunner and Plasma Search is on"));
+    explainUnavailable(m_runnerWorkspaces, i18nc("@info:tooltip", "Available when Offer these saved workspaces is on"));
+    explainUnavailable(m_runnerFavorites, i18nc("@info:tooltip", "Available when Offer these Favorites is on"));
     const auto update = [this, enabled, workspaces, favorites] {
         workspaces->setEnabled(enabled->isChecked());
         favorites->setEnabled(enabled->isChecked());
@@ -1077,6 +1084,8 @@ QWidget *SettingsDialog::createOnlineAccountsIntegrationPage()
         }
         status->setText(text);
     };
+    explainUnavailable(accounts, i18nc("@info:tooltip", "Available when Show the folders of KDE Online Accounts is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Show the folders of KDE Online Accounts is on"));
     const auto update = [enabled, accounts, listLabel, refresh] {
         listLabel->setEnabled(enabled->isChecked());
         accounts->setEnabled(enabled->isChecked());
@@ -1470,6 +1479,12 @@ QGroupBox *SettingsDialog::createDropDownGroup()
         }
         return widgets;
     }();
+    for (QWidget *widget : controls) {
+        // The shortcut's own status explains when it can't be changed from this dialog.
+        if (widget->objectName().startsWith(QLatin1String("kcfg_"))) {
+            explainUnavailable(widget, i18nc("@info:tooltip", "Available when Slide the window in from a screen edge is on"));
+        }
+    }
     m_refreshDropDownShortcut = [this, enabled, controls, status] {
         for (QWidget *widget : controls) {
             widget->setEnabled(enabled->isChecked());
@@ -1759,6 +1774,7 @@ QGroupBox *SettingsDialog::createAtuinHistoryGroup(QComboBox *embedded)
     note->setWordWrap(true);
     layout->addWidget(note);
 
+    explainUnavailable(session, i18nc("@info:tooltip", "Available when Offer Search Command History with Atuin is on"));
     const auto refresh = [enabled, session, status, embedded] {
         session->setEnabled(enabled->isChecked());
         if (!enabled->isChecked()) {
@@ -2007,6 +2023,8 @@ QGroupBox *SettingsDialog::createEditorPreviewGroup()
                                   "is chosen above. Turning it off leaves a file already being edited open until it is closed."));
     note->setWordWrap(true);
     layout->addWidget(note);
+    explainUnavailable(doubleClick, i18nc("@info:tooltip", "Available when Offer Edit in text previews is on"));
+    explainUnavailable(returnAfterSave, i18nc("@info:tooltip", "Available when Offer Edit in text previews is on"));
     const auto update = [offer, doubleClick, returnAfterSave] {
         doubleClick->setEnabled(offer->isChecked());
         returnAfterSave->setEnabled(offer->isChecked());
@@ -2350,6 +2368,7 @@ QGroupBox *SettingsDialog::createFontPreviewGroup()
     auto *status = statusLabel(QStringLiteral("fontPreviewStatus"));
     layout->addWidget(status);
 
+    explainUnavailable(sample, i18nc("@info:tooltip", "Available when Preview fonts in the preview panel is on"));
     const auto refresh = [enabled, sample, status] {
         sample->setEnabled(enabled->isChecked());
         if (!enabled->isChecked()) {
@@ -2469,6 +2488,8 @@ QGroupBox *SettingsDialog::createAppImageIntegrationGroup(QCheckBox *appImages)
     auto *status = statusLabel(QStringLiteral("appImageIntegrationStatus"));
     layout->addWidget(status);
 
+    explainUnavailable(integration, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+    explainUnavailable(details, i18nc("@info:tooltip", "Available when Offer to add AppImages to the application menu is on"));
     const auto refresh = [appImages, integration, details, status] {
         integration->setEnabled(appImages->isChecked());
         details->setEnabled(appImages->isChecked() && integration->isChecked());
@@ -2851,6 +2872,9 @@ QWidget *SettingsDialog::createRcloneIntegrationPage()
         status->setText(listed.isEmpty() ? i18nc("@info", "rclone has no remotes. Run rclone config in a terminal to add one.")
                                          : i18ncp("@info", "rclone has one remote.", "rclone has %1 remotes.", listed.size()));
     });
+    explainUnavailable(remotes, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
+    explainUnavailable(mode, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
     const auto update = [enabled, remotes, listLabel, refresh, mode] {
         listLabel->setEnabled(enabled->isChecked());
         remotes->setEnabled(enabled->isChecked());
@@ -3445,9 +3469,11 @@ QWidget *SettingsDialog::createNextcloudIntegrationPage()
                 ? i18nc("@info", "Folder views show thumbnails of Nextcloud files, as Show previews in remote folders is checked in Interface › Previews.")
                 : i18nc("@info", "Folder views show no thumbnails of Nextcloud files, as Show previews in remote folders is cleared in Interface › Previews."));
     };
+    explainUnavailable(maxAge, i18nc("@info:tooltip", "Available when Show the server's metadata of Nextcloud files is on"));
     const auto refreshMetadata = [serverMetadata, maxAge] {
         maxAge->setEnabled(serverMetadata->isChecked());
     };
+    explainUnavailable(linkExpiry, i18nc("@info:tooltip", "Available when Offer Nextcloud shares is on"));
     const auto refreshSharing = [this, shares, linkExpiry, sharingStatus] {
         linkExpiry->setEnabled(shares->isChecked());
         const auto *email = findChild<QCheckBox *>(QStringLiteral("kcfg_SendByEmail"));
@@ -3459,6 +3485,7 @@ QWidget *SettingsDialog::createNextcloudIntegrationPage()
             sharingStatus->setText(i18nc("@info", "Links can't be sent by email, as Send by Email is turned off in Applications › Mail."));
         }
     };
+    explainUnavailable(desktopStatus, i18nc("@info:tooltip", "Available when Offer the folders the Nextcloud desktop client synchronizes is on"));
     const auto refreshDesktop = [desktopMenu, desktopStatus, clientStatus] {
         desktopStatus->setEnabled(desktopMenu->isChecked());
         const NextcloudDesktop::Configuration configuration = NextcloudDesktop::readConfiguration(NextcloudDesktop::defaultConfigurationPath());
@@ -3647,6 +3674,7 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
     // Scanning for pending uploads reads every cached file's metadata, so it runs off the GUI thread and
     // only when the group is shown; changing the widgets only rewrites the text (#399).
     auto pending = std::make_shared<std::optional<QStringList>>();
+    explainUnavailable(cacheAge, i18nc("@info:tooltip", "Available when Offline cache size isn't Files being written only"));
     const auto showCache = [cacheSize, cacheAge, cacheStatus, pending] {
         // Only full caching keeps files that aren't being written.
         cacheAge->setEnabled(cacheSize->value() > 0);
@@ -3838,6 +3866,7 @@ QWidget *SettingsDialog::createLanSharingIntegrationPage()
     auto *uploadsReader = new StatusReader(uploadsGroup);
     uploadsReader->setDelay(PathCheckDelay);
     auto checkedUploads = std::make_shared<QString>();
+    explainUnavailable(folder, i18nc("@info:tooltip", "Available when Allow uploads is on"));
     const auto refreshUploads = [uploads, folder, uploadsStatus, uploadsReader, checkedUploads] {
         folder->setEnabled(uploads->isChecked());
         if (!uploads->isChecked()) {
@@ -4332,6 +4361,9 @@ QGroupBox *SettingsDialog::createPlasmaVaultGroup()
             }
         });
     };
+    explainUnavailable(vaults, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
+    explainUnavailable(showState, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
     const auto update = [enabled, vaults, listLabel, showState, refresh] {
         listLabel->setEnabled(enabled->isChecked());
         vaults->setEnabled(enabled->isChecked());
@@ -4398,6 +4430,9 @@ QGroupBox *SettingsDialog::createFileEncryptionGroup()
     note->setWordWrap(true);
     layout->addWidget(note);
 
+    explainUnavailable(armor, i18nc("@info:tooltip", "Available when Offer GnuPG's encrypt, decrypt, sign and verify actions is on"));
+    explainUnavailable(suffix, i18nc("@info:tooltip", "Available when Offer GnuPG's encrypt, decrypt, sign and verify actions is on"));
+    explainUnavailable(decrypted, i18nc("@info:tooltip", "Available when GnuPG's or AES Crypt's actions are offered"));
     const auto update = [gnupg, aesCrypt, armor, suffix, decrypted, status] {
         armor->setEnabled(gnupg->isChecked());
         suffix->setEnabled(gnupg->isChecked());
