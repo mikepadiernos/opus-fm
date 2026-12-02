@@ -2450,7 +2450,7 @@ subsection details.
         with a choice to continue. Explain that the check is an estimate and
         still report write errors, including for formats that do not record
         sizes. (Luciole) [#745]
-  - [ ] Browse and extract single compressed files that are not tar archives,
+  - [x] Browse and extract single compressed files that are not tar archives,
         such as `dump.sql.gz`, `.bz2`, `.xz` and `.zst`, as one file named
         without the suffix. Reuse KArchive's compression devices, show the
         size as unknown until extracted and never overwrite an existing file.
