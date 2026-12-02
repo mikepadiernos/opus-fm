@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "filtersummary.h"
 #include "navigationhistory.h"
 #include "session.h"
 #include "vimnavigation.h"
@@ -343,11 +344,19 @@ public Q_SLOTS:
     void editUrl();
     /// Shows the filter bar and focuses it.
     void showFilterBar();
+    /**
+     * What the name filter shows and hides, as the filter bar describes it.
+     * It is counted shortly after the items or the filter change; see
+     * filterSummaryChanged().
+     */
+    FilterSummary::Input filterSummary() const;
     /// Clears the filter and closes the filter bar; false when there was neither.
     bool clearFilter();
 
 Q_SIGNALS:
     void activated();
+    /// filterSummary() was counted again.
+    void filterSummaryChanged();
     void urlChanged(const QUrl &url);
     void tabCountChanged(int count);
     void workspaceLayoutChanged();
@@ -424,6 +433,7 @@ private:
     void updateNavigationLayout();
     void configureToolbar();
     void setPaneToolTip(QAction *action, const QString &toolTip);
+    void updateFilterSummary();
     static QString newTabToolTip();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
@@ -476,6 +486,8 @@ private:
     QAction *m_yaziMenuAction = nullptr;
     QAction *m_yaziToolbarAction = nullptr;
     FilterBar *m_filterBar = nullptr;
+    QTimer *m_filterSummaryUpdate = nullptr;
+    FilterSummary::Input m_filterSummary;
     YaziKeys *m_vimKeys = nullptr;
     QWidget *m_vimModeBar = nullptr;
     QLabel *m_vimModeIndicator = nullptr;

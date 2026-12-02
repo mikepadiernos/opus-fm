@@ -612,6 +612,13 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(m_filterBar, &FilterBar::leaveRequested, this, [this] {
         m_view->currentView()->setFocus(Qt::ShortcutFocusReason);
     });
+    // Counting what the filter hides visits every item, so a listing that arrives in batches is counted once it settles.
+    m_filterSummaryUpdate = new QTimer(this);
+    m_filterSummaryUpdate->setSingleShot(true);
+    m_filterSummaryUpdate->setInterval(50);
+    connect(m_filterSummaryUpdate, &QTimer::timeout, this, &Pane::updateFilterSummary);
+    connect(m_view, &FolderView::itemCountChanged, m_filterSummaryUpdate, qOverload<>(&QTimer::start));
+    connect(m_filterBar, &FilterBar::filterChanged, m_filterSummaryUpdate, qOverload<>(&QTimer::start));
     connect(m_view, &FolderView::viewModeChanged, this, [viewGroup, this] {
         m_vimKeys->watch(m_view->currentView());
         for (QAction *action : viewGroup->actions()) {
@@ -2661,6 +2668,25 @@ void Pane::showTabContextMenu(int index, const QPoint &globalPos)
 void Pane::showFilterBar()
 {
     m_filterBar->open();
+}
+
+FilterSummary::Input Pane::filterSummary() const
+{
+    return m_filterSummary;
+}
+
+void Pane::updateFilterSummary()
+{
+    FilterSummary::Input input;
+    input.filter = m_view->nameFilter();
+    input.shown = m_view->itemCount();
+    input.unfiltered = input.filter.isEmpty() ? input.shown : m_view->unfilteredItemCount();
+    input.listed = m_view->listedItemCount();
+    input.hiddenFilesShown = m_view->showHiddenFiles();
+    input.flat = m_view->isFlat();
+    m_filterSummary = input;
+    m_filterBar->setSummary(input);
+    Q_EMIT filterSummaryChanged();
 }
 
 bool Pane::clearFilter()

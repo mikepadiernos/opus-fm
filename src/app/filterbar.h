@@ -2,17 +2,21 @@
 
 #pragma once
 
+#include "filtersummary.h"
 #include "namefilter.h"
 
 #include <QWidget>
 
+class QLabel;
 class QLineEdit;
 class QToolButton;
 
 /**
- * A pane's filter bar: the filter text, a button choosing whether it
- * applies to files, folders or both, and a close button. Escape or closing
- * clears the text and hides the bar, unless Escape is set to keep the filter.
+ * A pane's filter bar: the filter text, how many items it shows, a button
+ * showing and choosing whether it applies to files, folders or both, and a
+ * close button. Escape or closing clears the text and hides the bar, unless
+ * Escape is set to keep the filter. Setting a filter with text shows the bar,
+ * so a pane never hides items without showing why.
  */
 class FilterBar : public QWidget
 {
@@ -23,6 +27,8 @@ public:
 
     NameFilter filter() const;
     void setFilter(const NameFilter &filter);
+    /// Shows how many items the filter shows and what it hides; hidden without filter text.
+    void setSummary(const FilterSummary::Input &input);
 
     /**
      * Shows the bar and focuses its text field.
@@ -55,9 +61,11 @@ protected:
 
 private:
     void setScope(NameFilter::Scope scope);
+    void updateScopeButton();
 
     QLineEdit *m_text = nullptr;
     QToolButton *m_scopeButton = nullptr;
+    QLabel *m_counts = nullptr;
     NameFilter::Scope m_scope = NameFilter::Scope::Files;
     bool m_escapeKeepsFilter = false;
 };

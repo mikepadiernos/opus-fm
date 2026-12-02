@@ -1968,6 +1968,7 @@ void MainWindow::connectPane(Pane *pane)
         setActivePane(pane);
         trash();
     });
+    connect(pane, &Pane::filterSummaryChanged, this, &MainWindow::updateStatusBar);
     connect(pane->view(), &FolderView::itemCountChanged, this, [this, pane] {
         updateStatusBar();
         if (pane == m_active) {
@@ -5217,6 +5218,10 @@ void MainWindow::updateStatusBar()
         const KFileItemList selected = pane->view()->selectedItems();
         const int total = pane->view()->itemCount();
         if (selected.isEmpty()) {
+            const FilterSummary::Input summary = pane->filterSummary();
+            if (!summary.filter.isEmpty() && summary.shown == total) {
+                return FilterSummary::statusText(summary);
+            }
             return i18ncp("@info:status", "%1 item", "%1 items", total);
         }
         KIO::filesize_t size = 0;
