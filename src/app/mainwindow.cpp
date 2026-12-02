@@ -4935,6 +4935,12 @@ bool MainWindow::queryClose()
             return false;
         }
     }
+    // Preferences closes with this window, so it asks about pending changes first.
+    for (SettingsDialog *dialog : findChildren<SettingsDialog *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (!dialog->close()) {
+            return false;
+        }
+    }
     if (lastWindow && !waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Closing now stops the uploads."), {}, true)) {
         return false;
     }

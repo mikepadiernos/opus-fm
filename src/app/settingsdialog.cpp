@@ -498,6 +498,32 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         box->insertWidget(box->indexOf(buttonBox()), m_saveMessage);
     }
     m_storedEntries = SettingsPersistence::stored(*Settings::self());
+    m_confirmDismissal = [this](const QString &question, bool failedSave) {
+        const KGuiItem stay(i18nc("@action:button", "Keep Editing"), QStringLiteral("document-edit"));
+        const int answer = failedSave ? KMessageBox::warningTwoActionsCancel(this,
+                                                                             question,
+                                                                             i18nc("@title:window", "Preferences Not Saved"),
+                                                                             KGuiItem(i18nc("@action:button", "Try Again"), QStringLiteral("view-refresh")),
+                                                                             KGuiItem(i18nc("@action:button", "Close Anyway"), QStringLiteral("dialog-close")),
+                                                                             stay)
+                                      : KMessageBox::warningTwoActionsCancel(this,
+                                                                             question,
+                                                                             i18nc("@title:window", "Changes Not Applied"),
+                                                                             KStandardGuiItem::apply(),
+                                                                             KStandardGuiItem::discard(),
+                                                                             stay);
+        return answer == KMessageBox::PrimaryAction ? Dismissal::Save : answer == KMessageBox::SecondaryAction ? Dismissal::Close : Dismissal::Stay;
+    };
+    // reject() shows the stored settings again once Preferences is sure to close, not when Cancel is pressed.
+    if (QPushButton *cancel = buttonBox()->button(QDialogButtonBox::Cancel)) {
+        disconnect(cancel, &QAbstractButton::clicked, this, nullptr);
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            if (disconnect(cancel, &QAbstractButton::clicked, manager, nullptr)) {
+                m_cancelManagers.append(manager);
+            }
+        }
+    }
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
@@ -3479,6 +3505,7 @@ void SettingsDialog::finishApplying()
         }
     }
     if (!failed.isEmpty()) {
+        m_unsavedFiles = failed;
         showSaveMessage(xi18nc("@info",
                                "Your preferences couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits. Check "
                                "that the folder can be written to and has free space, then try again.",
@@ -3487,6 +3514,7 @@ void SettingsDialog::finishApplying()
                         true);
         return;
     }
+    m_unsavedFiles.clear();
     QStringList report;
     if (!kept.isEmpty()) {
         report.append(i18nc("@info",
@@ -3514,6 +3542,7 @@ void SettingsDialog::finishApplying()
 void SettingsDialog::retrySaving()
 {
     if (const QStringList failed = SettingsPersistence::sync(savedConfigs()); !failed.isEmpty()) {
+        m_unsavedFiles = failed;
         showSaveMessage(xi18nc("@info",
                                "Your preferences still couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits.",
                                failed.join(i18nc("@info list separator", ", "))),
@@ -3521,8 +3550,73 @@ void SettingsDialog::retrySaving()
                         true);
         return;
     }
+    m_unsavedFiles.clear();
     m_storedEntries = SettingsPersistence::stored(*Settings::self());
     showSaveMessage(i18nc("@info", "Your preferences are saved."), KMessageWidget::Positive, false);
+}
+
+void SettingsDialog::setDismissalConfirmation(std::function<Dismissal(const QString &, bool)> confirm)
+{
+    m_confirmDismissal = std::move(confirm);
+}
+
+bool SettingsDialog::confirmDismissal()
+{
+    if (!isVisible()) {
+        return true;
+    }
+    if (!m_unsavedFiles.isEmpty()) {
+        const QString question = xi18nc("@info",
+                                        "Your preferences couldn't be saved to <filename>%1</filename>, so changes applied since they were last "
+                                        "saved are lost when Plasma Opus quits. Try saving them again before closing?",
+                                        m_unsavedFiles.join(i18nc("@info list separator", ", ")));
+        switch (m_confirmDismissal(question, true)) {
+        case Dismissal::Save:
+            retrySaving();
+            if (!m_unsavedFiles.isEmpty()) {
+                return false;
+            }
+            // Saved; edits made since still need their own answer.
+            break;
+        case Dismissal::Close:
+            return true;
+        case Dismissal::Stay:
+            return false;
+        }
+    }
+    const QPushButton *apply = buttonBox()->button(QDialogButtonBox::Apply);
+    if (!apply || !apply->isEnabled()) {
+        return true;
+    }
+    const QString question = i18nc("@info",
+                                   "Preferences has changes that aren't applied. Apply them before closing, or discard them? Changes that take "
+                                   "effect immediately, such as adding a library, stay either way.");
+    switch (m_confirmDismissal(question, false)) {
+    case Dismissal::Save:
+        // As OK does, so a failure to save keeps Preferences open.
+        buttonBox()->button(QDialogButtonBox::Ok)->click();
+        return false;
+    case Dismissal::Close:
+        return true;
+    case Dismissal::Stay:
+        return false;
+    }
+    return false;
+}
+
+void SettingsDialog::reject()
+{
+    // Cancel, Escape and the window's close button all come here.
+    if (!confirmDismissal()) {
+        return;
+    }
+    for (const QPointer<KConfigDialogManager> &manager : std::as_const(m_cancelManagers)) {
+        if (manager) {
+            manager->updateWidgets();
+        }
+    }
+    updateWidgets();
+    KConfigDialog::reject();
 }
 
 QWidget *SettingsDialog::createPreviewsPage()

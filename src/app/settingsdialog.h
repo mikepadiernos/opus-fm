@@ -12,6 +12,7 @@
 #include <QHash>
 #include <QKeySequence>
 #include <QMap>
+#include <QPointer>
 
 #include <functional>
 
@@ -102,6 +103,24 @@ public:
      * to apply the preset.
      */
     void setYaziKeyConfirmation(std::function<bool(const QString &, const QStringList &)> confirm);
+    /// How to close Preferences when it has changes that aren't saved.
+    enum class Dismissal {
+        /// Apply the pending changes, or save again after a failure, then close.
+        Save,
+        /// Close without applying or saving.
+        Close,
+        /// Keep Preferences open.
+        Stay,
+    };
+    /**
+     * Replaces the question asked when Cancel, Escape or the window's close
+     * button would close Preferences with changes that aren't applied, or
+     * applied settings that couldn't be saved, for tests. @p confirm
+     * receives the question and whether it is about a failed save.
+     */
+    void setDismissalConfirmation(std::function<Dismissal(const QString &, bool)> confirm);
+    /// Asks before closing with changes that aren't saved, and shows the stored settings again on closing.
+    void reject() override;
     /**
      * Sets every Yazi Mode setting in the dialog, that is every entry of the
      * YaziMode settings group, to its default, and has Apply or OK also make
@@ -667,6 +686,13 @@ private:
     void finishApplying();
     /// Saves the files again after a failure and reports the result.
     void retrySaving();
+    /// Whether Preferences may close now, asking when changes aren't saved; may apply them instead.
+    bool confirmDismissal();
+    std::function<Dismissal(const QString &, bool)> m_confirmDismissal;
+    /// The files that couldn't be written the last time settings were saved.
+    QStringList m_unsavedFiles;
+    /// The page managers whose widgets Cancel showed the stored settings in; reject() does it now.
+    QList<QPointer<KConfigDialogManager>> m_cancelManagers;
     /// The configuration files the dialog writes.
     QList<KSharedConfigPtr> savedConfigs() const;
     /// The labels of @p names, the Settings items, for messages.
