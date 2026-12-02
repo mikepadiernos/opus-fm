@@ -2472,7 +2472,7 @@ subsection details.
         where the preview provider reports it, and report a missing viewer,
         unsupported location or launch failure. Launch Lektra only as a
         separate application, because it is AGPL-licensed. (Lektra) [#764]
-  - [ ] Add focused interaction tests for menu actions, default and restored
+  - [x] Add focused interaction tests for menu actions, default and restored
         layouts, keyboard and accessible navigation, responsive controls and
         error states; preserve existing user customizations in regression cases.
         [#468]
@@ -2626,31 +2626,43 @@ subsection details.
         Track confusing steps and regressions with reproducible examples and
         resolve or triage them. [#491]
 
-**Caveats:** [Small windows and large text](CAVEATS.md#small-windows-and-large-text),
-tracked in [#824];
+**Caveats:**
+[Small windows and large text](CAVEATS.md#small-windows-and-large-text), tracked
+in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
-tracked in [#825];
-[Toolbar custom items](CAVEATS.md#toolbar-custom-items), tracked in [#826];
+tracked in [#825]; [Toolbar custom items](CAVEATS.md#toolbar-custom-items),
+tracked in [#826];
 [Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
 [#827]; [Built-in action reference](CAVEATS.md#built-in-action-reference),
-tracked in [#828]; [Visual conventions](CAVEATS.md#visual-conventions),
-tracked in [#829]; [Late results](CAVEATS.md#late-results), tracked in
-[#830]; [Destructive confirmations](CAVEATS.md#destructive-confirmations),
-tracked in [#831];
+tracked in [#828]; [Visual conventions](CAVEATS.md#visual-conventions), tracked
+in [#829]; [Late results](CAVEATS.md#late-results), tracked in [#830];
+[Destructive confirmations](CAVEATS.md#destructive-confirmations), tracked in
+[#831];
 [Operation source and destination](CAVEATS.md#operation-source-and-destination),
 tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
-[#833]; [Application states](CAVEATS.md#application-states), tracked in
-[#834]; [Workflow accessibility](CAVEATS.md#workflow-accessibility), tracked
-in [#835]; [Icon-only controls](CAVEATS.md#icon-only-controls), tracked in
-[#836]; [Filter visibility](CAVEATS.md#filter-visibility), tracked in
-[#837]; [Difficult filenames](CAVEATS.md#difficult-filenames), tracked in
-[#838]; [Contextual help](CAVEATS.md#contextual-help), tracked in [#839];
-[Context-sensitive help](CAVEATS.md#context-sensitive-help), tracked in
-[#840]; [Toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard),
-tracked in [#841]; [Animations](CAVEATS.md#animations), tracked in [#842];
+[#833]; [Application states](CAVEATS.md#application-states), tracked in [#834];
+[Workflow accessibility](CAVEATS.md#workflow-accessibility), tracked in [#835];
+[Icon-only controls](CAVEATS.md#icon-only-controls), tracked in [#836];
+[Filter visibility](CAVEATS.md#filter-visibility), tracked in [#837];
+[Difficult filenames](CAVEATS.md#difficult-filenames), tracked in [#838];
+[Contextual help](CAVEATS.md#contextual-help), tracked in [#839];
+[Context-sensitive help](CAVEATS.md#context-sensitive-help), tracked in [#840];
+[Toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard), tracked in
+[#841]; [Animations](CAVEATS.md#animations), tracked in [#842];
 [Next item after removal](CAVEATS.md#next-item-after-removal), tracked in
-[#843]; and [Hidden items last](CAVEATS.md#hidden-items-last), tracked in
-[#844].
+[#843]; [Hidden items last](CAVEATS.md#hidden-items-last), tracked in [#844];
+[Move into new folder](CAVEATS.md#move-into-new-folder), tracked in [#849];
+[Alt opens Properties](CAVEATS.md#alt-opens-properties), tracked in [#850];
+[Tabs in new windows](CAVEATS.md#tabs-in-new-windows), tracked in [#851];
+[Incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes), tracked in
+[#852]; [Operations panel](CAVEATS.md#operations-panel), tracked in [#853];
+[Space before extraction](CAVEATS.md#space-before-extraction), tracked in
+[#854]; [Single compressed files](CAVEATS.md#single-compressed-files), tracked
+in [#855]; [Redo for file operations](CAVEATS.md#redo-for-file-operations),
+tracked in [#856];
+[Gallery image comparison](CAVEATS.md#gallery-image-comparison), tracked in
+[#857]; and [External document viewers](CAVEATS.md#external-document-viewers),
+tracked in [#858].
 
 ## Feature references
 
@@ -3324,3 +3336,13 @@ the end of this file.
 [#842]: https://github.com/mikepadiernos/plasma-opus/issues/842
 [#843]: https://github.com/mikepadiernos/plasma-opus/issues/843
 [#844]: https://github.com/mikepadiernos/plasma-opus/issues/844
+[#849]: https://github.com/mikepadiernos/plasma-opus/issues/849
+[#850]: https://github.com/mikepadiernos/plasma-opus/issues/850
+[#851]: https://github.com/mikepadiernos/plasma-opus/issues/851
+[#852]: https://github.com/mikepadiernos/plasma-opus/issues/852
+[#853]: https://github.com/mikepadiernos/plasma-opus/issues/853
+[#854]: https://github.com/mikepadiernos/plasma-opus/issues/854
+[#855]: https://github.com/mikepadiernos/plasma-opus/issues/855
+[#856]: https://github.com/mikepadiernos/plasma-opus/issues/856
+[#857]: https://github.com/mikepadiernos/plasma-opus/issues/857
+[#858]: https://github.com/mikepadiernos/plasma-opus/issues/858
