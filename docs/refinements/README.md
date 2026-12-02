@@ -38,8 +38,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [difficult filenames](03-interaction.md#difficult-filenames),
 > [contextual help](03-interaction.md#contextual-help),
 > [context-sensitive help](03-interaction.md#context-sensitive-help),
-> [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard) and
-> [animations](03-interaction.md#animations).
+> [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard),
+> [animations](03-interaction.md#animations) and the
+> [next item after removal](03-interaction.md#next-item-after-removal).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

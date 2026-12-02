@@ -42,7 +42,9 @@ accessible and responsive across pane and panel workflows.
 > [toolbar items by keyboard](#toolbar-items-by-keyboard)
 > ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493)) and
 > [animations](#animations)
-> ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469)) are
+> ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469)) and the
+> [next item after removal](#next-item-after-removal)
+> ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -63,6 +65,7 @@ accessible and responsive across pane and panel workflows.
 - [Context-sensitive help](#context-sensitive-help)
 - [Toolbar items by keyboard](#toolbar-items-by-keyboard)
 - [Animations](#animations)
+- [Next item after removal](#next-item-after-removal)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -531,6 +534,37 @@ where something came from, and every state stays clear without it.
 speed, including unreadable values. `MotionEffectsTest` covers the filter bar
 growing open and closing at once, messages and the setting and Plasma's speed
 turning motion off. See [animations](../CAVEATS.md#animations) for the
+limits.
+
+## Next item after removal
+
+[#738](https://github.com/mikepadiernos/plasma-opus/issues/738) keeps keyboard
+work going after items leave a listing, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **Operations:** **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>),
+  **Delete Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to
+  Other Pane** (<kbd>F6</kbd>) and the **Move To** menu follow the removal,
+  whether they're started from a menu, a toolbar, a shortcut or Yazi keys.
+- **What is selected:** When the items leave the listing, the item that
+  followed the first of them in view order is selected and made current, so
+  the arrow keys continue from it. When nothing follows, the nearest item
+  before them is selected instead. Items inside a removed folder aren't
+  candidates.
+- **Originating pane only:** Only the pane where the operation started
+  changes its selection. The other pane, and items that disappear because of
+  another application or an external change, keep the selection as it is.
+- **Leaving the selection alone:** Nothing changes when the operation is
+  cancelled at KIO's confirmation or fails before any item leaves, when you
+  select something else while it runs, or when the pane lists another folder
+  first.
+
+`RemovalSelectionTest` covers the choice of item, including gaps, the last
+item, items inside removed folders, trailing slashes and remote URLs.
+`RemovalSelectionUiTest` covers deleting through KIO, external removals, a
+failed job, a selection changed meanwhile and another folder listed meanwhile;
+its KIO cases run under a private session bus. See
+[next item after removal](../CAVEATS.md#next-item-after-removal) for the
 limits.
 
 ## Proposal

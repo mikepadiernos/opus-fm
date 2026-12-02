@@ -189,10 +189,12 @@ reach.
 [transfer queue](../src/core/transferqueue.cpp) and
 [symbolic links](../src/core/symlinks.cpp).
 **Tests:** [queue tests](../tests/transferqueuetest.cpp),
-[symbolic-link tests](../tests/symlinkstest.cpp) and
-[dialog tests](../tests/symlinkdialogtest.cpp).
-**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue) and
-[batch outcomes](CAVEATS.md#batch-outcomes).
+[symbolic-link tests](../tests/symlinkstest.cpp),
+[dialog tests](../tests/symlinkdialogtest.cpp) and
+[removal selection tests](../tests/removalselectionuitest.cpp).
+**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue),
+[batch outcomes](CAVEATS.md#batch-outcomes) and
+[next item after removal](CAVEATS.md#next-item-after-removal).
 
 ## Rename, duplicates and synchronization
 
