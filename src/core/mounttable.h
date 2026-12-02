@@ -8,6 +8,7 @@
 #include <QStringList>
 
 #include <functional>
+#include <optional>
 
 /// Reads the kernel's mount table and /etc/fstab for the mount manager. It
 /// only parses and classifies; mounting, unmounting and ejecting go through
@@ -102,4 +103,26 @@ int usedPercent(qint64 size, qint64 available);
 
 /// Whether a failed mount or unmount reported that the device is busy.
 bool isBusyError(const QString &message);
+
+/**
+ * Whether a mounted file system counts as remote for Show remote previews and
+ * automatic remote folder sizes (#748): network file systems, and FUSE file
+ * systems whose source isn't a device under /dev, such as sshfs, rclone and
+ * gocryptfs. FUSE file systems on a local disk, such as NTFS-3G, and every
+ * other file system are local.
+ */
+bool isRemote(const Mounted &mount);
+
+/// The mount holding @p path, which has the longest mount point containing it, or nullptr.
+/// @p path is compared as written, after QDir::cleanPath(); symbolic links aren't followed.
+const Mounted *mountOf(const QList<Mounted> &mounts, const QString &path);
+
+/// Whether the local @p path lies on a mount that isRemote().
+bool isRemotePath(const QList<Mounted> &mounts, const QString &path);
+
+/// The mounts of /proc/self/mountinfo, or of the content set for tests.
+QList<Mounted> currentMounts();
+
+/// Replaces /proc/self/mountinfo for currentMounts(), for tests; std::nullopt restores it.
+void setMountInfoForTesting(std::optional<QByteArray> content);
 }
