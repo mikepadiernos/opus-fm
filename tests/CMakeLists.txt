@@ -307,6 +307,12 @@ ecm_add_test(settingspersistenceuitest.cpp
     GUI
 )
 
+ecm_add_test(settingsdismissaltest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(foldergateuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"

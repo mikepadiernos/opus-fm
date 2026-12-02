@@ -2400,6 +2400,8 @@ private Q_SLOTS:
         view.open(QUrl::fromLocalFile(audio), false, false);
         QVERIFY(view.player());
         backend->setCurrentIndex(Settings::EnumMediaBackend::Mpv);
+        // The dialog tracks user selection in plain combo boxes.
+        Q_EMIT backend->activated(backend->currentIndex());
         QVERIFY2(status->text().startsWith(QStringLiteral("mpv plays audio")), qPrintable(status->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -2674,6 +2676,7 @@ private Q_SLOTS:
         QVERIFY(group->isEnabled());
 
         choice->setCurrentIndex(Settings::EnumMailRemoteFiles::Skip);
+        Q_EMIT choice->activated(choice->currentIndex());
         QVERIFY2(status->text().contains(QStringLiteral("without downloading them")), qPrintable(status->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();

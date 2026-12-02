@@ -1570,6 +1570,10 @@ private Q_SLOTS:
         QVERIFY(preview && metadata);
         preview->setCurrentIndex(Settings::EnumPreviewPlacement::Right);
         metadata->setCurrentIndex(Settings::EnumMetadataPlacement::Below);
+        // The dialog tracks user selection in plain combo boxes.
+        Q_EMIT preview->activated(preview->currentIndex());
+        Q_EMIT metadata->activated(metadata->currentIndex());
+        QTRY_VERIFY(dialog->button(QDialogButtonBox::Apply)->isEnabled());
         dialog->button(QDialogButtonBox::Apply)->click();
         QCOMPARE(Settings::previewPlacement(), Settings::EnumPreviewPlacement::Right);
         QCOMPARE(Settings::metadataPlacement(), Settings::EnumMetadataPlacement::Below);
@@ -4115,6 +4119,29 @@ private Q_SLOTS:
         }
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(Settings::previewPlugins(), QStringList{list->item(0)->data(Qt::UserRole).toString()});
+    }
+
+    void previewPluginListKeepsStoredOrderAndUnknownPlugins()
+    {
+        PreviewPluginList list;
+        if (list.count() < 2) {
+            QSKIP("needs at least two KIO thumbnailer plugins installed");
+        }
+        const QString first = list.item(0)->data(Qt::UserRole).toString();
+        const QString second = list.item(1)->data(Qt::UserRole).toString();
+        const QStringList stored{second, QStringLiteral("notinstalledthumbnail"), first};
+        list.setPlugins(stored);
+        QCOMPARE(list.plugins(), stored);
+
+        list.item(1)->setCheckState(Qt::Unchecked);
+        QCOMPARE(list.plugins(), (QStringList{QStringLiteral("notinstalledthumbnail"), first}));
+        list.item(1)->setCheckState(Qt::Checked);
+        QCOMPARE(list.plugins(), stored);
+
+        // Newly checked plugins follow the stored ones.
+        list.setPlugins({QStringLiteral("notinstalledthumbnail"), second});
+        list.item(0)->setCheckState(Qt::Checked);
+        QCOMPARE(list.plugins(), (QStringList{QStringLiteral("notinstalledthumbnail"), second, first}));
     }
 
     void placesPanelVisibility()

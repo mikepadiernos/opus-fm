@@ -1573,6 +1573,9 @@ private Q_SLOTS:
             QCOMPARE(reopened.findChild<KPageWidget *>()->faceType(), KPageView::List);
             reopened.findChild<QSpinBox *>(QStringLiteral("kcfg_SidebarIconSize"))->setValue(16);
             reopened.findChild<QComboBox *>(QStringLiteral("kcfg_SidebarTitlePosition"))->setCurrentIndex(0);
+            reopened.setDismissalConfirmation([](const QString &, bool) {
+                return SettingsDialog::Dismissal::Close;
+            });
             reopened.reject();
         }
 
@@ -2767,6 +2770,9 @@ private Q_SLOTS:
         // The settings are saved like the others.
         keys->setCurrentIndex(int(Settings::EnumKeyboardHintKeys::Dvorak));
         action->setCurrentIndex(int(Settings::EnumKeyboardHintItemAction::Open));
+        // The dialog tracks user selection in plain combo boxes.
+        Q_EMIT keys->activated(keys->currentIndex());
+        Q_EMIT action->activated(action->currentIndex());
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(int(Settings::keyboardHintKeys()), int(Settings::EnumKeyboardHintKeys::Dvorak));
