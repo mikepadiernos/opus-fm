@@ -2435,7 +2435,7 @@ subsection details.
         location, history, view settings, name and pin, and close the original
         tab. Leave the last tab of a pane in place and keep the existing
         reopen-closed-tab history accurate. (Luciole) [#742]
-  - [ ] Mark recursive folder sizes that are incomplete, for example because
+  - [x] Mark recursive folder sizes that are incomplete, for example because
         some subfolders could not be read, with ≥ in the Size column and a
         tooltip explaining why, so a partial total is not mistaken for the
         final size. (Luciole) [#743]
