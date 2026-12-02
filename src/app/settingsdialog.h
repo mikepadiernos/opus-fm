@@ -4,6 +4,7 @@
 
 #include "activityassociations.h"
 #include "helptopics.h"
+#include "settingsimpact.h"
 #include "settingspersistence.h"
 #include "settingsvalidation.h"
 #include "yazimode.h"
@@ -16,6 +17,7 @@
 #include <QPointer>
 
 #include <functional>
+#include <optional>
 
 class AccentColorChooser;
 class ActivityAssociationsEditor;
@@ -724,13 +726,15 @@ private:
     QList<QKeySequence> m_refusedGlobalShortcut;
     /// Whether Yazi mode defaults were restored since the settings were last applied or reloaded.
     bool m_yaziResetPending = false;
-    /// A checkbox for a setting kept outside Settings, in config that KIO
-    /// shares with Dolphin.
+    /// A checkbox for a setting kept outside Settings, such as in config that
+    /// KIO shares with Dolphin, or in Plasma Opus's own toolbar.
     struct SharedToggle {
         QCheckBox *check;
         std::function<bool()> read;
         std::function<void(bool)> write;
         bool defaultValue;
+        /// Where the setting is saved when other applications share it; none when only Plasma Opus uses it.
+        std::optional<SettingsImpact::Impact> shared;
     };
     /**
      * Creates a checkbox that the dialog loads, saves and resets through
@@ -740,9 +744,17 @@ private:
      * @param read returns the stored value
      * @param write stores a value
      * @param defaultValue the value Restore Defaults sets
+     * @param shared where @p write saves the setting when other applications
+     *        share it, which the checkbox's tooltip then explains; none when
+     *        only Plasma Opus uses it
      * @returns the checkbox, owned by the caller's layout
      */
-    QCheckBox *addSharedToggle(const QString &name, const QString &text, std::function<bool()> read, std::function<void(bool)> write, bool defaultValue);
+    QCheckBox *addSharedToggle(const QString &name,
+                               const QString &text,
+                               std::function<bool()> read,
+                               std::function<void(bool)> write,
+                               bool defaultValue,
+                               std::optional<SettingsImpact::Impact> shared);
     QList<SharedToggle> m_sharedToggles;
 
     /// Runs once the slots of Apply or OK have saved, or after accept() alone.

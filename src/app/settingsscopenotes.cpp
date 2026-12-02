@@ -20,6 +20,7 @@ namespace
 {
 const char *const ScopeNote = "settingsScope";
 const char *const ActiveNote = "settingsScopeActive";
+const char *const ImpactNote = "settingsImpact";
 
 QString noticeName()
 {
@@ -72,6 +73,22 @@ void explain(QWidget *root, const KCoreConfigSkeleton *settings)
             TooltipNote::set(widget, QLatin1String(ScopeNote), SettingsScope::explain(it.value()));
         }
     }
+}
+
+void explainImpact(QWidget *root, const KCoreConfigSkeleton *settings)
+{
+    const QHash<QString, SettingsImpact::Impact> impacts = SettingsImpact::impacts(settings);
+    for (auto it = impacts.cbegin(); it != impacts.cend(); ++it) {
+        if (QWidget *widget = control(root, it.key())) {
+            noteImpact(widget, it.value());
+        }
+    }
+}
+
+void noteImpact(QWidget *widget, SettingsImpact::Impact impact)
+{
+    widget->setProperty(ImpactNote, int(impact));
+    TooltipNote::set(widget, QLatin1String(ImpactNote), SettingsImpact::describe(impact));
 }
 
 void showActive(QWidget *root, const QVariantMap &layer, const QString &workspace)

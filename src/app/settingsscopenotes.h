@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "settingsimpact.h"
+
 #include <QString>
 #include <QVariantMap>
 
@@ -11,7 +13,8 @@ class QWidget;
 /**
  * Explains on the controls of Preferences which settings are defaults that
  * something else can take the place of, as SettingsScope describes, and which
- * the active workspace overrides now.
+ * the active workspace overrides now, and which take effect later or are
+ * saved where other applications share them, as SettingsImpact describes.
  */
 namespace SettingsScopeNotes
 {
@@ -21,6 +24,16 @@ namespace SettingsScopeNotes
  * control's "settingsScope" property to the entry.
  */
 void explain(QWidget *root, const KCoreConfigSkeleton *settings);
+
+/**
+ * Adds when each setting of @p settings with an impact takes effect, or where
+ * it is saved, to its control under @p root, and sets the control's
+ * "settingsImpact" property to the impact.
+ */
+void explainImpact(QWidget *root, const KCoreConfigSkeleton *settings);
+
+/// Adds @p impact to @p widget, a control for a setting kept outside the settings.
+void noteImpact(QWidget *widget, SettingsImpact::Impact impact);
 
 /**
  * Says on the controls under @p root whose entries @p layer holds, and at the

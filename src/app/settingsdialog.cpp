@@ -465,6 +465,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
     SettingsScopeNotes::explain(this, Settings::self());
+    SettingsScopeNotes::explainImpact(this, Settings::self());
     // The Activities, KRunner and KWin tabs offer the workspaces too, and the active one can override settings.
     reloadWorkspaces();
     if (QPushButton *help = buttonBox()->button(QDialogButtonBox::Help)) {
@@ -1805,7 +1806,8 @@ QWidget *SettingsDialog::createSearchPage()
             }
             bar->insertAction(before, fieldAction);
         },
-        false);
+        false,
+        std::nullopt);
     showField->setEnabled(!fieldAction.isNull());
     showField->setToolTip(i18nc("@info:tooltip", "Adds or removes the Search Field entry, like the main toolbar editor on the Toolbars page"));
     toolbar->addRow(i18nc("@title:group", "Toolbar search field:"), showField);
@@ -1955,7 +1957,7 @@ QWidget *SettingsDialog::createFileToolDefaultsPage()
     form->addRow(i18nc("@label:textbox", "Symbolic link name suffix:"), suffix);
     auto *manifest = new QLineEdit(page);
     manifest->setObjectName(QStringLiteral("kcfg_ChecksumFileName"));
-    form->addRow(i18nc("@label:textbox", "Checksum filename:"), manifest);
+    form->addRow(i18nc("@label:textbox", "Checksum file name:"), manifest);
     auto *partSize = new QSpinBox(page);
     partSize->setObjectName(QStringLiteral("kcfg_SplitPartSizeMiB"));
     partSize->setRange(1, std::numeric_limits<int>::max());
@@ -2095,7 +2097,7 @@ QWidget *SettingsDialog::createAssociationsPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     auto *notice = new QLabel(i18nc("@info",
-                                    "KDE File Associations manages filename patterns and default applications for the desktop. "
+                                    "KDE File Associations manages file name patterns and default applications for the desktop. "
                                     "Changes affect other applications and are not reverted when Preferences is canceled."),
                               page);
     notice->setWordWrap(true);
@@ -3857,10 +3859,23 @@ void SettingsDialog::chooseDefaults()
     if (defaultsReplaceEdits(tab, false)) {
         question += QLatin1Char(' ') + i18nc("@info", "All Pages also replaces the changes you haven't applied on other pages.");
     }
-    const auto shares = [this](const QWidget *scope, bool inside) {
-        return std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [scope, inside](const SharedToggle &toggle) {
-            return scope->isAncestorOf(toggle.check) == inside;
-        });
+    // Only settings that other applications read; toolbar toggles and Plasma Opus's own shortcuts aren't shared.
+    const QHash<QString, SettingsImpact::Impact> impacts = SettingsImpact::impacts(Settings::self());
+    const auto shares = [this, &impacts](const QWidget *scope, bool inside) {
+        const auto shared = [scope, inside](const QWidget *widget, SettingsImpact::Impact impact) {
+            return widget && SettingsImpact::sharedWithOtherApplications(impact) && scope->isAncestorOf(widget) == inside;
+        };
+        if (std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [&shared](const SharedToggle &toggle) {
+                return toggle.shared && shared(toggle.check, *toggle.shared);
+            })) {
+            return true;
+        }
+        for (auto it = impacts.cbegin(); it != impacts.cend(); ++it) {
+            if (shared(findChild<QWidget *>(QStringLiteral("kcfg_") + it.key()), it.value())) {
+                return true;
+            }
+        }
+        return false;
     };
     if (shares(tab, true)) {
         question += QLatin1Char(' ')
@@ -4294,7 +4309,8 @@ QWidget *SettingsDialog::createPlacesPage()
             [this, type](bool shown) {
                 m_places->setGroupHidden(type, !shown);
             },
-            true);
+            true,
+            SettingsImpact::Impact::Places);
         form->addRow(label, check);
         label.clear();
     }
@@ -5211,7 +5227,8 @@ void SettingsDialog::refreshServiceMenus()
                     config.group(QLatin1String(ServiceMenus::ShowGroup)).writeEntry(key, shown);
                     config.sync();
                 },
-                shownByDefault);
+                shownByDefault,
+                SettingsImpact::Impact::ServiceMenus);
             check->setIcon(QIcon::fromTheme(entry.iconName));
             const QSignalBlocker blocker(check);
             check->setChecked(read());
@@ -5273,7 +5290,8 @@ QWidget *SettingsDialog::createConfirmationsPage()
                 group.writeEntry(key, confirm);
                 group.sync();
             },
-            defaultValue);
+            defaultValue,
+            SettingsImpact::Impact::KioSettings);
     };
     form->addRow(i18nc("@title:group", "Ask for confirmation (shared with Dolphin):"),
                  kioConfirmation(QStringLiteral("kioConfirmTrash"), i18nc("@option:check", "When moving to the trash"), "ConfirmTrash", false));
@@ -5293,13 +5311,20 @@ QWidget *SettingsDialog::createConfirmationsPage()
     return page;
 }
 
-QCheckBox *
-SettingsDialog::addSharedToggle(const QString &name, const QString &text, std::function<bool()> read, std::function<void(bool)> write, bool defaultValue)
+QCheckBox *SettingsDialog::addSharedToggle(const QString &name,
+                                           const QString &text,
+                                           std::function<bool()> read,
+                                           std::function<void(bool)> write,
+                                           bool defaultValue,
+                                           std::optional<SettingsImpact::Impact> shared)
 {
     auto *check = new QCheckBox(text);
     check->setObjectName(name);
+    if (shared) {
+        SettingsScopeNotes::noteImpact(check, *shared);
+    }
     connect(check, &QCheckBox::toggled, this, &SettingsDialog::updateButtons);
-    m_sharedToggles.append({check, std::move(read), std::move(write), defaultValue});
+    m_sharedToggles.append({check, std::move(read), std::move(write), defaultValue, shared});
     return check;
 }
 

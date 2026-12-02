@@ -50,6 +50,7 @@
 #include "runnermatches.h"
 #include "settings.h"
 #include "settingseffect.h"
+#include "settingsscopenotes.h"
 #include "settingswidgets.h"
 #include "symbolicicon.h"
 #include "terminalproviders.h"
@@ -686,6 +687,7 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
     m_globalShortcutKey = new KKeySequenceWidget;
     m_globalShortcutKey->setObjectName(QStringLiteral("globalShortcutKey"));
     m_globalShortcutKey->setCheckForConflictsAgainst(KKeySequenceWidget::GlobalShortcuts | KKeySequenceWidget::StandardShortcuts);
+    SettingsScopeNotes::noteImpact(m_globalShortcutKey, SettingsImpact::Impact::GlobalShortcuts);
     form->addRow(i18nc("@label", "Key combination:"), m_globalShortcutKey);
     groupLayout->addLayout(form);
     auto *status = statusLabel(QStringLiteral("globalShortcutStatus"));
@@ -1147,7 +1149,8 @@ QWidget *SettingsDialog::createMountManagerIntegrationPage()
             }
             bar->insertAction(before, menuAction);
         },
-        true);
+        true,
+        std::nullopt);
     toolbar->setEnabled(!menuAction.isNull());
     toolbar->setToolTip(i18nc("@info:tooltip", "Adds or removes the Mount Points entry, like the main toolbar editor on the Toolbars page"));
     displayLayout->addWidget(toolbar);
@@ -1236,7 +1239,8 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     windowsLayout->addWidget(m_desktopWorkspaces);
     auto *windowsNote = new QLabel(i18nc("@info",
                                          "These take effect while the script is running. A workspace restores the window as it was last "
-                                         "placed while that workspace was in use. Plasma Opus never changes KWin's settings; window rules for "
+                                         "placed while that workspace was in use. Apart from turning its own script on or off, Plasma Opus never changes "
+                                         "KWin's settings; window rules for "
                                          "Plasma Opus and other applications are set in KWin's settings."));
     windowsNote->setWordWrap(true);
     windowsLayout->addWidget(windowsNote);
@@ -1402,6 +1406,7 @@ QGroupBox *SettingsDialog::createDropDownGroup()
     m_dropDownShortcut = new KKeySequenceWidget;
     m_dropDownShortcut->setObjectName(QStringLiteral("dropDownShortcut"));
     m_dropDownShortcut->setCheckForConflictsAgainst(KKeySequenceWidget::GlobalShortcuts | KKeySequenceWidget::StandardShortcuts);
+    SettingsScopeNotes::noteImpact(m_dropDownShortcut, SettingsImpact::Impact::GlobalShortcuts);
     form->addRow(i18nc("@label", "Global shortcut:"), m_dropDownShortcut);
     form->addRow(i18nc("@label", "Triggers:"),
                  checkBox(QStringLiteral("DropDownScreenEdge"), i18nc("@option:check", "Show or hide when the pointer pushes against the screen edge")));
