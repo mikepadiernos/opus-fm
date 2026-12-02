@@ -30,6 +30,11 @@ ecm_add_test(startuppresentationtest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+ecm_add_test(startupprofilertest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
 target_compile_definitions(appidentitytest PRIVATE
     OPUSFM_PROJECT_VERSION="${PROJECT_VERSION}"
     OPUSFM_DESKTOP_FILE="${opusfm_desktop_file}"
@@ -206,6 +211,7 @@ ecm_add_tests(
     settingsvalidationtest.cpp
     tabcolorstest.cpp
     startuptest.cpp
+    startupprofiletest.cpp
     statusreadertest.cpp
     stylesheetstest.cpp
     symlinkstest.cpp
