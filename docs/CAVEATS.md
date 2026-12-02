@@ -105,6 +105,7 @@ first; related issues follow. The two long sections,
 |                             | [Keyboard shortcuts](#keyboard-shortcuts)                                | [#771][issue-771]                                                                                                |
 |                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
 |                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
+|                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6152,6 +6153,57 @@ Settings backups have these limits
   - Comment:
     [#433.7040727966](https://github.com/mikepadiernos/plasma-opus/issues/433#issuecomment-7040727966)
 
+## Preferences saving
+
+**Apply** and **OK** in Preferences save settings at once, report a settings
+file that can't be written and handle settings changed in the file by another
+program while Preferences is open
+([#859](https://github.com/mikepadiernos/plasma-opus/issues/859),
+[#397](https://github.com/mikepadiernos/plasma-opus/issues/397)). See
+[settings](refinements/04-settings.md#persistence-and-save-failures) for how
+it works.
+
+- **Only while Preferences is open:** Changes made to the file before
+  Preferences opens aren't noticed. Plasma Opus keeps its earlier values until
+  it starts again, and Preferences shows them; saving doesn't overwrite those
+  changes unless the same setting is edited.
+- **Checked on Apply or OK:** External changes are found when **Apply** or
+  **OK** is pressed, not as they happen, and **Cancel** doesn't look for them.
+- **Plasma Opus settings only:** Only the settings in `opus-file-managerrc`
+  that Preferences edits through its pages are compared. Shared KDE settings
+  in `kiorc`, such as confirmations and preview limits, are saved and their
+  failures reported, but changes to them made elsewhere aren't detected.
+  Lists Preferences stores in groups of their own, such as selection filters,
+  and other settings files, such as `kservicemenurc`, aren't checked either.
+- **Later edit wins:** When the same setting changed in both places, the value
+  set in Preferences replaces the other one. Preferences lists those settings
+  but doesn't show the replaced values.
+- **Failures still apply:** Settings that couldn't be saved stay in effect
+  until Plasma Opus quits and are lost after that unless **Try Again**
+  succeeds. Settings saved outside Preferences, for example when a window
+  closes, report no failures.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where a folder in place of the settings file stands in for a read-only or
+  full disk. A real full disk and sync tools weren't checked on Plasma.
+
+- **Recommendation:** Press **Apply** or **OK** soon after a change, and close
+  Preferences before editing `opus-file-managerrc` by hand or restoring it
+  with another program; restart Plasma Opus afterwards so it reads the new
+  file. When a save failure is reported, free disk space or make `~/.config`
+  and the file writable, then press **Try Again** before quitting. When
+  Preferences warns that its values replaced other changes, check the listed
+  settings and set them again if the other value was wanted. For shared KDE
+  settings, such as confirmations, change them in one place at a time.
+  - Comment:
+    [#859.7340954143](https://github.com/mikepadiernos/plasma-opus/issues/859#issuecomment-7340954143)
+- **Proposed improvements:**
+  - Watch the settings files while Preferences is open and report external
+    changes before **Apply**.
+  - Show the replaced value beside each setting in the warning, with a way to
+    keep it.
+  - Compare `kiorc` and the list groups, such as selection filters, as well.
+  - Reload settings changed elsewhere while Preferences is closed.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6271,6 +6323,7 @@ dependency and varies with the chosen output method.
 [issue-392]: https://github.com/mikepadiernos/plasma-opus/issues/392
 [issue-393]: https://github.com/mikepadiernos/plasma-opus/issues/393
 [issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
+[issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
 [issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
 [issue-433]: https://github.com/mikepadiernos/plasma-opus/issues/433
@@ -6408,6 +6461,7 @@ dependency and varies with the chosen output method.
 [issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
 [issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
 [issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
+[issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
