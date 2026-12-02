@@ -15,10 +15,10 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 23 of 25 tracked bugs are merged into `main`, and #800 is completed. One
-> test-reliability report is open: #797 in Development.
+> 25 of 26 tracked bugs are merged into `main`. One test-reliability report
+> is open: #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
-> 2026-11-30.
+> 2026-12-01.
 
 ## Contents
 
@@ -34,9 +34,10 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
-| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Completed][completed]     |
+| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
 | [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
 | [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
 | [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
@@ -125,6 +126,32 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Pinned items split groups
+
+- **Issue:** [#845][issue-845] ![Merged][merged]
+- **Severity:** High (crash when grouping a folder with pinned items)
+- **Summary:** With **Sort pinned items first** on, the default, grouping a
+  folder could crash the icons and cards views when a pinned item belonged to
+  a group other than the first.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
+  The new test crashed with SIGSEGV in the dev container. The same group split,
+  caused there by the hidden-items check, crashed in
+  `KCategorizedViewPrivate::rowsInserted()` from
+  `KCategorizedView::slotLayoutChanged()`.
+- **Steps to reproduce:** In a folder with a subfolder and some `.jpg` and
+  `.txt` files, pin a text file, switch to the icons view and group by
+  extension.
+- **Expected behaviour:** Pinned items go first within their own group, and
+  grouping never crashes.
+- **Actual behaviour:** `NameFilterProxyModel::subSortLessThan()` compared
+  pins before the group key, so a pinned item sorted above every group and its
+  group's rows were no longer contiguous, which `KCategorizedView` requires.
+  The details view would likely show the split group's heading twice.
+- **Resolution:** Pins are now compared after the group key, so pinned items
+  go first within their group. The new
+  `filtertest::pinnedItemsStayInsideTheirGroup` groups by extension and by
+  type in the icons view; it crashed before the fix and passes after it.
+
 ### Canceled library refresh marks missing
 
 - **Issue:** [#803][issue-803] ![Merged][merged]
@@ -185,7 +212,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Vim go-to-parent selection under load
 
-- **Issue:** [#800][issue-800] ![Completed][completed]
+- **Issue:** [#800][issue-800] ![Merged][merged]
 - **Severity:** Low (tests, possibly slow folders)
 - **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
   or selected item after `h` opens the parent folder, when the suite runs
@@ -731,6 +758,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
+[issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
