@@ -2156,8 +2156,44 @@ bool Pane::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_navigationBar && event->type() == QEvent::Resize) {
         updateNavigationLayout();
+    } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonPress) {
+        auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        m_tabPressed = mouseEvent->button() == Qt::LeftButton && m_tabBar->tabAt(mouseEvent->position().toPoint()) >= 0;
+        m_tabDetaching = false;
+    } else if (watched == m_tabBar && event->type() == QEvent::MouseMove && m_tabPressed) {
+        auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (!(mouseEvent->buttons() & Qt::LeftButton)) {
+            m_tabPressed = false;
+        } else {
+            // A tab dragged clearly away from the bar, on any side, leaves it.
+            const int margin = qMax(24, qMin(m_tabBar->width(), m_tabBar->height()));
+            const bool outside = !m_tabBar->rect().adjusted(-margin, -margin, margin, margin).contains(mouseEvent->position().toPoint());
+            const bool detaching = outside && m_tabs->count() > 1;
+            if (detaching != m_tabDetaching) {
+                m_tabDetaching = detaching;
+                if (detaching) {
+                    m_tabBar->setCursor(Qt::DragMoveCursor);
+                } else {
+                    m_tabBar->unsetCursor();
+                }
+            }
+        }
     } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonRelease) {
         auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (mouseEvent->button() == Qt::LeftButton && m_tabPressed) {
+            m_tabPressed = false;
+            if (m_tabDetaching) {
+                m_tabDetaching = false;
+                m_tabBar->unsetCursor();
+                // The tab bar finishes its own drag first; the pressed tab is then the current one.
+                const QPoint globalPos = mouseEvent->globalPosition().toPoint();
+                QTimer::singleShot(0, this, [this, globalPos] {
+                    if (m_tabs->count() > 1) {
+                        Q_EMIT tabDetachRequested(m_tabs->currentIndex(), globalPos);
+                    }
+                });
+            }
+        }
         if (mouseEvent->button() == Qt::MiddleButton) {
             const int index = m_tabBar->tabAt(mouseEvent->position().toPoint());
             if (index >= 0) {
@@ -2500,6 +2536,24 @@ void Pane::rebuildTabs(const PaneSession &state)
     }
 }
 
+void Pane::replaceTabsWith(const TabModel::DetachedTab &tab)
+{
+    if (m_tabs->insertDetachedTab(0, tab, true) < 0) {
+        return;
+    }
+    for (int i = m_tabs->count() - 1; i >= 0 && m_tabs->count() > 1; --i) {
+        if (i != m_tabs->currentIndex()) {
+            m_tabs->takeTab(i);
+        }
+    }
+}
+
+void Pane::copyListingOptions(const Pane &other)
+{
+    m_view->setShowHiddenFiles(other.m_view->showHiddenFiles());
+    m_view->setSortFoldersFirst(other.m_view->sortFoldersFirst());
+}
+
 void Pane::reloadFilterSettings()
 {
     if (m_defaultFilterScope != Settings::defaultFilterScope()) {
@@ -2612,8 +2666,21 @@ void Pane::showTabContextMenu(int index, const QPoint &globalPos)
     QAction *renameAction = nullptr;
     QAction *pinAction = nullptr;
     QAction *lockAction = nullptr;
+    QAction *newWindowAction = nullptr;
     if (index >= 0) {
         duplicateAction = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-duplicate")), i18nc("@action:inmenu", "Duplicate Tab"));
+        newWindowAction = menu.addAction(QIcon::fromTheme(QStringLiteral("window-new")), i18nc("@action:inmenu", "Move Tab to New Window"));
+        newWindowAction->setObjectName(QStringLiteral("moveTabToNewWindow"));
+        newWindowAction->setEnabled(m_tabs->count() > 1);
+        // Queued, so the new window opens after the menu has closed.
+        connect(newWindowAction, &QAction::triggered, this, [this, index] {
+            QMetaObject::invokeMethod(
+                this,
+                [this, index] {
+                    Q_EMIT tabDetachRequested(index, QPoint());
+                },
+                Qt::QueuedConnection);
+        });
         renameAction = menu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), i18nc("@action:inmenu", "Rename Tab…"));
         pinAction = menu.addAction(QIcon::fromTheme(QStringLiteral("pin")),
                                    m_tabs->isPinned(index) ? i18nc("@action:inmenu", "Unpin Tab") : i18nc("@action:inmenu", "Pin Tab"));

@@ -588,9 +588,19 @@ QString previewMimeType(const KFileItem &item, bool determine = false)
 }
 
 MainWindow::MainWindow(QWidget *parent)
+    : MainWindow(parent, nullptr)
+{
+}
+
+MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     : KXmlGuiWindow(parent)
     , m_placesModel(new SymbolicPlacesModel(this))
+    , m_primary(primary)
 {
+    if (m_primary) {
+        // Read by the Preferences pages, which look up the tray icon and the cloud services there.
+        setProperty("opusServiceOwner", QVariant::fromValue<QObject *>(m_primary.data()));
+    }
     initResources();
     if (!KWindowSystem::isPlatformX11() || KX11Extras::compositingActive()) {
         setAttribute(Qt::WA_TranslucentBackground);
@@ -644,63 +654,75 @@ MainWindow::MainWindow(QWidget *parent)
         return activePane();
     });
     m_keyboardHints = new KeyboardHintOverlay(this);
-    m_desktopTray = new DesktopTray(this, actionCollection());
-    connect(m_desktopTray, &DesktopTray::openRequested, this, [this](const QUrl &url) {
-        openUrls({url});
-    });
-    connect(m_desktopTray, &DesktopTray::transfersRequested, this, &MainWindow::showTransferQueue);
-    connect(m_desktopTray, &DesktopTray::cloudSyncRequested, this, &MainWindow::showCloudSync);
-    m_cloudSync = new CloudSync::Scheduler(KSharedConfig::openConfig(), this);
-    connect(m_cloudSync, &CloudSync::Scheduler::attentionNeeded, this, [this](const QString &id, const QString &message) {
-        const auto pair = m_cloudSync->pair(id);
-        const QString text = pair ? i18nc("@info:status %1 is a folder, %2 a status", "Cloud Sync of %1: %2", pair->localPath, message) : message;
-        showStatusMessage(text);
-        m_desktopTray->setAttention(text);
-    });
-    if (QCoreApplication *application = QCoreApplication::instance()) {
-        // The main window is never deleted, so the running pair stops here,
-        // keeping the changes it has made.
-        connect(application, &QCoreApplication::aboutToQuit, m_cloudSync, &CloudSync::Scheduler::stop);
+    if (m_primary) {
+        // A window opened for a moved tab shares the process-wide services of the first window.
+        m_desktopTray = m_primary->m_desktopTray;
+        m_cloudSync = m_primary->m_cloudSync;
+        m_cloudActivity = m_primary->m_cloudActivity;
+        m_kwin = m_primary->m_kwin;
+        m_dropDown = m_primary->m_dropDown;
+        m_primary->m_secondaryWindows.append(this);
+    } else {
+        m_desktopTray = new DesktopTray(this, actionCollection());
+        connect(m_desktopTray, &DesktopTray::openRequested, this, [this](const QUrl &url) {
+            openUrls({url});
+        });
+        connect(m_desktopTray, &DesktopTray::transfersRequested, this, &MainWindow::showTransferQueue);
+        connect(m_desktopTray, &DesktopTray::cloudSyncRequested, this, &MainWindow::showCloudSync);
+        m_cloudSync = new CloudSync::Scheduler(KSharedConfig::openConfig(), this);
+        connect(m_cloudSync, &CloudSync::Scheduler::attentionNeeded, this, [this](const QString &id, const QString &message) {
+            const auto pair = m_cloudSync->pair(id);
+            const QString text = pair ? i18nc("@info:status %1 is a folder, %2 a status", "Cloud Sync of %1: %2", pair->localPath, message) : message;
+            showStatusMessage(text);
+            m_desktopTray->setAttention(text);
+        });
+        if (QCoreApplication *application = QCoreApplication::instance()) {
+            // The main window is never deleted, so the running pair stops here,
+            // keeping the changes it has made.
+            connect(application, &QCoreApplication::aboutToQuit, m_cloudSync, &CloudSync::Scheduler::stop);
+        }
+        m_cloudSync->start();
+        m_cloudActivity = new CloudActivity::Monitor(this);
+        m_cloudActivity->setTransferQueue(FileOperations::transferQueue());
+        m_cloudActivity->setScheduler(m_cloudSync);
+        applyCloudLimits(CloudActivity::loadLimits(KSharedConfig::openConfig()->group(CloudActivity::limitsGroupName())));
+        connect(m_desktopTray, &DesktopTray::cloudActivityRequested, this, &MainWindow::showCloudActivity);
+        m_desktopTray->setQuitCheck([this] {
+            return waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Quitting now stops the uploads."), {}, true);
+        });
+        // Files written before an earlier session ended upload only when their remote is mounted again.
+        if (const QStringList pending = CloudActivity::remotesWithPendingUploads(CloudActivity::rcloneCacheDir()); !pending.isEmpty()) {
+            const QString text = i18ncp("@info:status %2 is a list of remotes",
+                                        "Files written to %2 have not been uploaded yet. Mount the remote to upload them.",
+                                        "Files written to %2 have not been uploaded yet. Mount the remotes to upload them.",
+                                        pending.size(),
+                                        QLocale().createSeparatedList(pending));
+            showStatusMessage(text);
+            m_cloudActivity->addEvent(i18nc("@info source of an event", "Cloud Storage"), text);
+        }
+        m_kwin = new KWinIntegration(std::make_unique<SystemKWinBackend>(), KSharedConfig::openConfig(), KSharedConfig::openStateConfig(), this);
     }
-    m_cloudSync->start();
-    m_cloudActivity = new CloudActivity::Monitor(this);
-    m_cloudActivity->setTransferQueue(FileOperations::transferQueue());
-    m_cloudActivity->setScheduler(m_cloudSync);
-    applyCloudLimits(CloudActivity::loadLimits(KSharedConfig::openConfig()->group(CloudActivity::limitsGroupName())));
-    connect(m_desktopTray, &DesktopTray::cloudActivityRequested, this, &MainWindow::showCloudActivity);
-    m_desktopTray->setQuitCheck([this] {
-        return waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Quitting now stops the uploads."), {}, true);
-    });
-    // Files written before an earlier session ended upload only when their remote is mounted again.
-    if (const QStringList pending = CloudActivity::remotesWithPendingUploads(CloudActivity::rcloneCacheDir()); !pending.isEmpty()) {
-        const QString text = i18ncp("@info:status %2 is a list of remotes",
-                                    "Files written to %2 have not been uploaded yet. Mount the remote to upload them.",
-                                    "Files written to %2 have not been uploaded yet. Mount the remotes to upload them.",
-                                    pending.size(),
-                                    QLocale().createSeparatedList(pending));
-        showStatusMessage(text);
-        m_cloudActivity->addEvent(i18nc("@info source of an event", "Cloud Storage"), text);
-    }
-    m_kwin = new KWinIntegration(std::make_unique<SystemKWinBackend>(), KSharedConfig::openConfig(), KSharedConfig::openStateConfig(), this);
     m_diskImages = std::make_unique<SystemDiskImageBackend>();
     m_packageTools = new SystemPackageTools(this);
-    m_kwin->registerOnBus();
-    m_kwin->setWorkspaceProvider([this] {
-        return m_currentWorkspaceId;
-    });
-    const auto openOtherWorkspace = [this](const QString &id) {
-        if (id != m_currentWorkspaceId) {
-            openWorkspace(id);
-        }
-    };
-    connect(m_kwin, &KWinIntegration::desktopWorkspaceRequested, this, openOtherWorkspace);
-    connect(m_kwin, &KWinIntegration::edgeActivated, this, &MainWindow::toggleDropDown);
-    m_dropDown = new DropDownWindow(this, m_kwin);
-    connect(m_dropDown, &DropDownWindow::notice, this, [this](const QString &text) {
-        statusBar()->showMessage(text, 5000);
-    });
-    connect(m_dropDown, &DropDownWindow::workspaceRequested, this, openOtherWorkspace);
-    m_kwin->requestSync();
+    if (!m_primary) {
+        m_kwin->registerOnBus();
+        m_kwin->setWorkspaceProvider([this] {
+            return m_currentWorkspaceId;
+        });
+        const auto openOtherWorkspace = [this](const QString &id) {
+            if (id != m_currentWorkspaceId) {
+                openWorkspace(id);
+            }
+        };
+        connect(m_kwin, &KWinIntegration::desktopWorkspaceRequested, this, openOtherWorkspace);
+        connect(m_kwin, &KWinIntegration::edgeActivated, this, &MainWindow::toggleDropDown);
+        m_dropDown = new DropDownWindow(this, m_kwin);
+        connect(m_dropDown, &DropDownWindow::notice, this, [this](const QString &text) {
+            statusBar()->showMessage(text, 5000);
+        });
+        connect(m_dropDown, &DropDownWindow::workspaceRequested, this, openOtherWorkspace);
+        m_kwin->requestSync();
+    }
     m_activityController = new ActivityController(
         this,
         [this] {
@@ -725,7 +747,10 @@ MainWindow::MainWindow(QWidget *parent)
         centralLayout->addWidget(panes, 1);
         setCentralWidget(central);
     }
-    m_activityController->setSource(new PlasmaActivitySource);
+    if (!m_primary) {
+        // Only the first window offers to apply Activity associations.
+        m_activityController->setSource(new PlasmaActivitySource);
+    }
     applyWorkspaceSelectorPlacement();
     m_combinedPanel->setWorkspaceLocations(m_workspaceLocations);
     connect(m_workspaceLocations, &WorkspaceLocations::changed, this, [this] {
@@ -871,8 +896,10 @@ MainWindow::MainWindow(QWidget *parent)
     });
     applySettings();
     updateActions();
-    QTimer::singleShot(0, this, &MainWindow::mountRemoteProfilesAtStartup);
-    if (Settings::restoreSearchPanel() && KSharedConfig::openStateConfig()->group(QStringLiteral("SearchPanel")).readEntry("Visible", false)) {
+    if (!m_primary) {
+        QTimer::singleShot(0, this, &MainWindow::mountRemoteProfilesAtStartup);
+    }
+    if (!m_primary && Settings::restoreSearchPanel() && KSharedConfig::openStateConfig()->group(QStringLiteral("SearchPanel")).readEntry("Visible", false)) {
         // Deferred so the panel searches the folder opened after construction.
         QTimer::singleShot(0, this, [this] {
             const QScopedValueRollback<bool> restoring(m_restoringSearchPanel, true);
@@ -1055,8 +1082,15 @@ void MainWindow::childEvent(QChildEvent *event)
 
 MainWindow::~MainWindow()
 {
+    // Windows opened for moved tabs use this window's services.
+    const QList<QPointer<MainWindow>> secondaries = std::exchange(m_secondaryWindows, {});
+    for (const QPointer<MainWindow> &window : secondaries) {
+        delete window.data();
+    }
     delete findChild<WorkspaceDialog *>(QStringLiteral("workspaceDialog"));
-    EditorPanel::setWorkspaceVault({});
+    if (!m_primary) {
+        EditorPanel::setWorkspaceVault({});
+    }
     if (m_toolbarCustomizer) {
         m_toolbarCustomizer->setEditing(false);
     }
@@ -1832,6 +1866,9 @@ void MainWindow::setupPanes()
 
 void MainWindow::connectPane(Pane *pane)
 {
+    connect(pane, &Pane::tabDetachRequested, this, [this, pane](int index, const QPoint &globalPos) {
+        moveTabToNewWindow(pane, index, globalPos);
+    });
     connect(pane, &Pane::activated, this, [this, pane] {
         setActivePane(pane);
     });
@@ -3145,7 +3182,10 @@ void MainWindow::setupActions()
     toggleDropDown->setText(i18nc("@action", "Show or Hide Drop-Down Window"));
     toggleDropDown->setIcon(SymbolicIcon::fromTheme(QStringLiteral("go-down")));
     // Unassigned by default; the user chooses one under Preferences › KDE Plasma › KWin.
-    KGlobalAccel::setGlobalShortcut(toggleDropDown, QList<QKeySequence>{});
+    // Only the first window registers it, so the shortcut belongs to one action.
+    if (!m_primary) {
+        KGlobalAccel::setGlobalShortcut(toggleDropDown, QList<QKeySequence>{});
+    }
 
     // File
     m_newFileMenu = new KNewFileMenu(this);
@@ -4726,9 +4766,19 @@ void MainWindow::saveSession()
     state->sync();
 }
 
+bool MainWindow::otherWindowVisible() const
+{
+    const QList<KMainWindow *> windows = KMainWindow::memberList();
+    return std::any_of(windows.cbegin(), windows.cend(), [this](KMainWindow *member) {
+        return member != this && qobject_cast<MainWindow *>(member) && member->isVisible();
+    });
+}
+
 bool MainWindow::queryClose()
 {
-    const auto transfers = FileOperations::transferQueue()->entries();
+    // Transfers and uploads only stop when the last window closes.
+    const bool lastWindow = !otherWindowVisible();
+    const auto transfers = lastWindow ? FileOperations::transferQueue()->entries() : QList<QueuedTransfer *>();
     const auto pendingTransfers = std::count_if(transfers.cbegin(), transfers.cend(), [](const QueuedTransfer *transfer) {
         return transfer->state() == QueuedTransfer::State::Waiting || transfer->state() == QueuedTransfer::State::Running
             || transfer->state() == QueuedTransfer::State::Paused;
@@ -4772,7 +4822,7 @@ bool MainWindow::queryClose()
             return false;
         }
     }
-    if (!waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Closing now stops the uploads."), {}, true)) {
+    if (lastWindow && !waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Closing now stops the uploads."), {}, true)) {
         return false;
     }
     if (m_editorDock && !m_editorDock->isHidden()) {
@@ -4795,7 +4845,11 @@ bool MainWindow::queryClose()
             return false;
         }
     }
-    saveSession();
+    if (!m_primary) {
+        saveSession();
+        // While windows opened for moved tabs are shown, the first window only hides, as they use its services.
+        setAttribute(Qt::WA_DeleteOnClose, lastWindow);
+    }
     return KXmlGuiWindow::queryClose();
 }
 
@@ -9732,7 +9786,9 @@ void MainWindow::applySettings()
     applyLocationPresentationDefaults();
     applyWorkspaceSelectorPlacement();
     scheduleWorkspaceSelectorRefresh();
-    m_desktopTray->applySettings();
+    if (!m_primary) {
+        m_desktopTray->applySettings();
+    }
     m_activityController->applySettings();
     syncFileTypePlaces();
     actionCollection()->action(QStringLiteral("kdeconnect_send"))->setVisible(Settings::kdeConnectSharing());
@@ -9775,7 +9831,9 @@ void MainWindow::applySettings()
         KdeConnectShare::forgetDevice();
     }
     // The KWin script reads the window management and drop-down options at its next sync.
-    m_kwin->requestSync();
+    if (!m_primary) {
+        m_kwin->requestSync();
+    }
     const bool toolbarsLocked = Settings::lockToolbars();
     QAction *customizeToolbar = actionCollection()->action(QStringLiteral("customize_main_toolbar"));
     customizeToolbar->setEnabled(!toolbarsLocked);
@@ -10148,8 +10206,23 @@ void MainWindow::showSettings()
     }
     auto *dialog = new SettingsDialog(m_placesModel, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &KConfigDialog::settingsChanged, this, &MainWindow::applySettings);
-    connect(dialog, &SettingsDialog::customCommandsChanged, this, &MainWindow::refreshCustomCommandActions);
+    // Applied to every window, including those opened for moved tabs.
+    connect(dialog, &KConfigDialog::settingsChanged, this, [] {
+        const QList<KMainWindow *> windows = KMainWindow::memberList();
+        for (KMainWindow *member : windows) {
+            if (auto *window = qobject_cast<MainWindow *>(member)) {
+                window->applySettings();
+            }
+        }
+    });
+    connect(dialog, &SettingsDialog::customCommandsChanged, this, [] {
+        const QList<KMainWindow *> windows = KMainWindow::memberList();
+        for (KMainWindow *member : windows) {
+            if (auto *window = qobject_cast<MainWindow *>(member)) {
+                window->refreshCustomCommandActions();
+            }
+        }
+    });
     connect(dialog, &SettingsDialog::manageWorkspacesRequested, this, &MainWindow::showWorkspaces);
     connect(dialog, &SettingsDialog::showItemsRequested, this, [this](const QList<QUrl> &items) {
         showItems(items);

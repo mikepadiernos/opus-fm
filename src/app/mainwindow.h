@@ -104,6 +104,20 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+    /**
+     * Moves the tab at @p index of @p pane into a new window, keeping its
+     * history, pin, lock and name, and closes it here. The pane's last tab
+     * stays. The new window shares this window's tray icon, cloud services
+     * and KWin integration and is not restored at the next start.
+     * @param globalPos where the new window should appear, or a null point
+     * @return the new window, or nullptr when the tab stays
+     */
+    MainWindow *moveTabToNewWindow(Pane *pane, int index, const QPoint &globalPos = QPoint());
+    /// The first window, which owns the tray icon, cloud services and KWin integration.
+    MainWindow *primaryWindow();
+    /// The windows opened for moved tabs that are still open.
+    QList<MainWindow *> secondaryWindows() const;
+
     /// Opens each URL in a new tab of the active pane; restores the
     /// session (or the home folder) when the list is empty.
     void openUrls(const QList<QUrl> &urls);
@@ -748,6 +762,13 @@ private:
     MountBackend *m_mountBackend = nullptr;
     KWinIntegration *m_kwin = nullptr;
     DropDownWindow *m_dropDown = nullptr;
+    /// Set in a window opened for a moved tab: the window whose services it shares.
+    QPointer<MainWindow> m_primary;
+    QList<QPointer<MainWindow>> m_secondaryWindows;
+    /// Creates a window for moved tabs that shares the services of @p primary.
+    MainWindow(QWidget *parent, MainWindow *primary);
+    /// Whether another Plasma Opus window is shown.
+    bool otherWindowVisible() const;
     /// The file system the Mount Points menu mounts and then opens.
     QString m_openAfterMount;
     RcloneMounts *m_rcloneMounts = nullptr;

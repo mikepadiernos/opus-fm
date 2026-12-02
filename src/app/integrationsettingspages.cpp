@@ -116,6 +116,21 @@
 
 namespace
 {
+/**
+ * The window that owns the process-wide services, such as the tray icon and
+ * cloud sync. A window opened for a moved tab names the first window.
+ */
+QObject *serviceOwner(QWidget *parent)
+{
+    if (!parent) {
+        return nullptr;
+    }
+    if (QObject *owner = parent->property("opusServiceOwner").value<QObject *>()) {
+        return owner;
+    }
+    return parent;
+}
+
 /// A group of integration controls that reads their status again whenever it is shown.
 class StatusGroup : public QGroupBox
 {
@@ -596,7 +611,8 @@ QWidget *SettingsDialog::createNotificationsIntegrationPage()
 
 DesktopTray *SettingsDialog::desktopTray() const
 {
-    return parentWidget() ? parentWidget()->findChild<DesktopTray *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<DesktopTray *>() : nullptr;
 }
 
 QWidget *SettingsDialog::createShortcutsIntegrationPage()
@@ -691,7 +707,8 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
 
 ActivityController *SettingsDialog::activityController() const
 {
-    return parentWidget() ? parentWidget()->findChild<ActivityController *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<ActivityController *>() : nullptr;
 }
 
 QWidget *SettingsDialog::createActivitiesIntegrationPage()
@@ -1091,7 +1108,8 @@ QWidget *SettingsDialog::createMountManagerIntegrationPage()
 
 KWinIntegration *SettingsDialog::kwinIntegration() const
 {
-    return parentWidget() ? parentWidget()->findChild<KWinIntegration *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<KWinIntegration *>() : nullptr;
 }
 
 void SettingsDialog::setKWinRemovalConfirmation(std::function<bool()> confirm)
@@ -2981,13 +2999,14 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     auto *page = new QWidget;
     page->setObjectName(QStringLiteral("syncIntegrationPage"));
     auto *layout = new QVBoxLayout(page);
-    CloudSync::Scheduler *scheduler = parentWidget() ? parentWidget()->findChild<CloudSync::Scheduler *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    CloudSync::Scheduler *scheduler = owner ? owner->findChild<CloudSync::Scheduler *>() : nullptr;
 
     auto *pairsGroup = new StatusGroup(i18nc("@title:group", "Cloud Sync Pairs"));
     pairsGroup->setObjectName(QStringLiteral("cloudSyncPairsGroup"));
     auto *pairsLayout = new QVBoxLayout(pairsGroup);
     if (scheduler) {
-        RcloneMounts *rclone = parentWidget()->findChild<RcloneMounts *>();
+        RcloneMounts *rclone = owner->findChild<RcloneMounts *>();
         if (!rclone) {
             // Lists the remotes offered by Add… and Edit… without mounting anything.
             rclone = new RcloneMounts(page);
@@ -3512,7 +3531,8 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
 
     // Created once rclone remotes are first used.
     const auto mounts = [this]() -> RcloneMounts * {
-        return parentWidget() ? parentWidget()->findChild<RcloneMounts *>() : nullptr;
+        QObject *owner = serviceOwner(parentWidget());
+        return owner ? owner->findChild<RcloneMounts *>() : nullptr;
     };
     const auto refreshTransfers = [this, transfersStatus, mounts] {
         QStringList lines;

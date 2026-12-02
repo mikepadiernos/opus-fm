@@ -5,6 +5,7 @@
 #include "filtersummary.h"
 #include "navigationhistory.h"
 #include "session.h"
+#include "tabmodel.h"
 #include "vimnavigation.h"
 #include "yazimode.h"
 
@@ -171,6 +172,16 @@ public:
      * @param state the snapshot to restore
      */
     void replaceState(const PaneSession &state);
+    /**
+     * Replaces every tab with @p tab, keeping its history, pin, lock and
+     * name. The replaced tabs are not added to the closed tabs.
+     */
+    void replaceTabsWith(const TabModel::DetachedTab &tab);
+    /**
+     * Copies the hidden files and folders-first options of @p other. Unlike
+     * sorting and the view mode, they are not saved in folder formats.
+     */
+    void copyListingOptions(const Pane &other);
 
     /**
      * Shows or hides the row with the history buttons and the location bar.
@@ -361,6 +372,12 @@ Q_SIGNALS:
     void filterSummaryChanged();
     void urlChanged(const QUrl &url);
     void tabCountChanged(int count);
+    /**
+     * The tab at @p index was dragged out of the tab bar, or Move Tab to New
+     * Window was chosen, to open it in a new window.
+     * @param globalPos where the tab was dropped, in global coordinates
+     */
+    void tabDetachRequested(int index, const QPoint &globalPos);
     void workspaceLayoutChanged();
     void statusMessage(const QString &message);
     void searchRequested();
@@ -516,6 +533,10 @@ private:
     int m_defaultFilterScope = 0;
     bool m_updatingTabBar = false;
     int m_lastTabCount = -1;
+    /// A left-button press on a tab that may become a drag out of the tab bar.
+    bool m_tabPressed = false;
+    /// The pointer left the tab bar while dragging a tab.
+    bool m_tabDetaching = false;
     NavigationHistory::ViewState m_pendingViewState;
     QUrl m_revealFolder;
     QList<QUrl> m_revealItems;
