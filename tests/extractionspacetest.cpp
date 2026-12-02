@@ -2,6 +2,7 @@
 
 #include "extractionspace.h"
 
+#include <KCompressionDevice>
 #include <KTar>
 #include <KZip>
 
@@ -116,6 +117,32 @@ private Q_SLOTS:
         QVERIFY(estimate.partial);
         QVERIFY(estimate.isLowerBound());
         QCOMPARE(estimate.entries, 1);
+    }
+
+    void singleCompressedFileIsDecompressedToSizeIt()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(u"dump.sql.gz"_s);
+        KCompressionDevice device(path, KCompressionDevice::GZip);
+        QVERIFY(device.open(QIODevice::WriteOnly));
+        QCOMPARE(device.write(QByteArray(10000, 'x')), 10000);
+        device.close();
+        const auto estimate = ExtractionSpace::estimate(path, ExtractionSpace::Extractor::KioWorker);
+        QVERIFY2(estimate.readable, qPrintable(estimate.error));
+        QCOMPARE(estimate.entries, 1);
+        QCOMPARE(estimate.bytes, 12288);
+        QCOMPARE(estimate.temporaryBytes, 0);
+        QVERIFY(!estimate.isLowerBound());
+
+        const auto partial = ExtractionSpace::estimate(path, ExtractionSpace::Extractor::KioWorker, 0ms);
+        QVERIFY(partial.readable);
+        QVERIFY(partial.isLowerBound());
+
+        QFile file(path);
+        QVERIFY(file.resize(file.size() - 4));
+        const auto damaged = ExtractionSpace::estimate(path, ExtractionSpace::Extractor::KioWorker);
+        QVERIFY(!damaged.readable);
+        QVERIFY(!damaged.error.isEmpty());
     }
 
     void unreadableArchive()

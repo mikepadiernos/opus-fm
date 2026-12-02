@@ -8,9 +8,12 @@
 #include "settings.h"
 
 #include <KActionCollection>
+#include <KCompressionDevice>
+#include <KDirModel>
 #include <KSharedConfig>
 #include <KZip>
 
+#include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -393,6 +396,53 @@ private Q_SLOTS:
         QTRY_COMPARE(QDir(m_destination.toLocalFile()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);
     }
 
+    void singleCompressedFileBrowsesAndExtracts()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("source")));
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("destination")));
+        const QString path = root.filePath(QStringLiteral("source/dump.sql.gz"));
+        KCompressionDevice device(path, KCompressionDevice::GZip);
+        QVERIFY(device.open(QIODevice::WriteOnly));
+        QCOMPARE(device.write("select 1;\n"), 10);
+        device.close();
+
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(root.filePath(QStringLiteral("source"))), QUrl::fromLocalFile(root.filePath(QStringLiteral("destination")))});
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 1);
+        view->selectUrls({QUrl::fromLocalFile(path)});
+        QCOMPARE(view->selectedItems().size(), 1);
+        QVERIFY(window.actionCollection()->action(QStringLiteral("extract_to_other_pane"))->isEnabled());
+        QVERIFY(window.actionCollection()->action(QStringLiteral("test_archive_integrity"))->isEnabled());
+        QVERIFY(!window.actionCollection()->action(QStringLiteral("extract_protected_archive"))->isEnabled());
+
+        QAction *extract = window.actionCollection()->action(QStringLiteral("extract_to_other_pane"));
+        extract->trigger();
+        const QString first = root.filePath(QStringLiteral("destination/dump.sql"));
+        QTRY_VERIFY(QFile::exists(first));
+        QFile extracted(first);
+        QTRY_COMPARE(QFileInfo(first).size(), 10);
+        QVERIFY(extracted.open(QIODevice::ReadOnly));
+        QCOMPARE(extracted.readAll(), QByteArrayLiteral("select 1;\n"));
+        extracted.close();
+
+        extract->trigger();
+        const QDir destination(root.filePath(QStringLiteral("destination")));
+        QTRY_COMPARE(destination.entryList(QDir::Files).size(), 2);
+        QTRY_VERIFY(destination.entryList(QDir::Files).contains(QStringLiteral("dump (1).sql")));
+        QCOMPARE(QFileInfo(first).size(), 10);
+
+        Q_EMIT view->itemActivated(itemNamed(view, QStringLiteral("dump.sql.gz")));
+        QCOMPARE(window.activePane()->url().scheme(), QStringLiteral("opus-compressed"));
+        QTRY_VERIFY(!itemNamed(view, QStringLiteral("dump.sql")).isNull());
+        const QAbstractItemModel *model = view->currentView()->model();
+        QCOMPARE(model->index(0, KDirModel::Size).data().toString(), QStringLiteral("Unknown"));
+
+        window.activePane()->goUp();
+        QTRY_COMPARE(window.activePane()->url().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(root.filePath(QStringLiteral("source"))));
+    }
     void extractAsksWhenSpaceMayRunOut()
     {
         QTemporaryDir destination;

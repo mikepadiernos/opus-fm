@@ -792,6 +792,13 @@ ecm_add_test(archivebrowsingtest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+add_dependencies(archivebrowsingtest kio_opus_compressed)
+
+ecm_add_test(compressedfiletest.cpp
+    LINK_LIBRARIES opusfm_core Qt6::Test KF6::Archive KF6::KIOCore
+    NAME_PREFIX "opusfm-"
+)
+add_dependencies(compressedfiletest kio_opus_compressed)
 
 ecm_add_test(archivewritertest.cpp
     LINK_LIBRARIES opusfm_core Qt6::Test KF6::Archive
