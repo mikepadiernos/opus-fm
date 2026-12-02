@@ -2455,11 +2455,12 @@ subsection details.
         without the suffix. Reuse KArchive's compression devices, show the
         size as unknown until extracted and never overwrite an existing file.
         (Luciole) [#746]
-  - [ ] Evaluate redo for undone file operations. KIO's undo manager has no
-        redo, so a custom layer would repeat an undone operation only after
-        checking that the affected items have not changed since, and refuse
-        otherwise. Ship it only if a prototype proves reliable with KIO's undo
-        history and remote locations. (Luciole) [#747]
+  - [x] Evaluate redo for undone file operations. KIO's undo manager added
+        redo in KDE Frameworks 6.17; offer it only if it repeats an undone
+        operation after checking that the affected items have not changed
+        since, and refuses otherwise. Ship it only if a prototype proves
+        reliable with KIO's undo history and remote locations. (Luciole)
+        [#747]
   - [ ] Compare two selected images side by side in the gallery with linked
         zoom, pan and rotation, and step through either side independently.
         Keep the comparison local like the gallery, never modify the images
