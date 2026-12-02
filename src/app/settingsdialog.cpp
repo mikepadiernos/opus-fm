@@ -34,6 +34,7 @@
 #include "settingsbackup.h"
 #include "settingsdefaults.h"
 #include "settingseffect.h"
+#include "settingsrestoredialog.h"
 #include "settingswidgets.h"
 #include "startuppresentation.h"
 #include "tagfieldmanagerwidget.h"
@@ -79,6 +80,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -983,13 +985,25 @@ QWidget *SettingsDialog::createSettingsBackupPage()
 {
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
-    auto *description =
-        new QLabel(i18nc("@info",
-                         "Back up Plasma Opus settings and window and panel layouts. Current tabs and folder locations, credentials, saved custom "
-                         "commands and shared KDE/KIO settings are excluded."),
-                   page);
-    description->setWordWrap(true);
-    layout->addWidget(description);
+    const auto notice = [page, layout](const QString &name, const QString &text) {
+        auto *label = new QLabel(text, page);
+        label->setObjectName(name);
+        label->setWordWrap(true);
+        label->setTextFormat(Qt::PlainText);
+        layout->addWidget(label);
+        return label;
+    };
+    const auto bulleted = [](const QString &heading, const QStringList &items) {
+        QStringList lines{heading};
+        for (const QString &item : items) {
+            lines.append(i18nc("@item bulleted list item", "• %1", item));
+        }
+        return lines.join(QLatin1Char('\n'));
+    };
+    notice(QStringLiteral("settingsBackupDescription"),
+           i18nc("@info",
+                 "A backup holds the Plasma Opus settings, including keyboard shortcuts, toolbars, workspaces, saved searches and presets, "
+                 "and the window and panel layouts."));
 
     auto *create = new QPushButton(i18nc("@action:button", "Create Backup…"), page);
     create->setObjectName(QStringLiteral("createSettingsBackup"));
@@ -999,11 +1013,26 @@ QWidget *SettingsDialog::createSettingsBackupPage()
 
     auto *restore = new QPushButton(i18nc("@action:button", "Restore Backup…"), page);
     restore->setObjectName(QStringLiteral("restoreSettingsBackup"));
+    restore->setToolTip(i18nc("@info:tooltip", "Choose a backup and see what it replaces before restoring it"));
+    SettingsEffect::mark(restore,
+                         SettingsEffect::Kind::Immediate,
+                         {},
+                         i18nc("@info:tooltip",
+                               "Lists what the backup replaces in the saved settings before asking. Once you confirm, the restore waits "
+                               "until Plasma Opus starts again, and Cancel in Preferences doesn't undo it."));
     connect(restore, &QPushButton::clicked, this, &SettingsDialog::restoreSettingsBackup);
     layout->addWidget(restore);
-    auto *workspaces = new QLabel(i18nc("@info", "Export or import individual workspace profiles under Workspaces, Portability."), page);
-    workspaces->setWordWrap(true);
-    layout->addWidget(workspaces);
+
+    notice(QStringLiteral("settingsBackupKept"),
+           bulleted(i18nc("@info", "Left out of a backup, and kept as they are when restoring:"), SettingsBackup::keptData()));
+    notice(QStringLiteral("settingsBackupShared"),
+           bulleted(i18nc("@info", "Shared with KDE or other applications, so neither backed up nor restored:"), SettingsBackup::sharedData()));
+    notice(QStringLiteral("settingsBackupResetNotice"),
+           i18nc("@info",
+                 "Defaults shows the default settings of a tab or of every page until you apply them; saved lists such as workspaces, "
+                 "searches and commands stay as they are. Restore Default Toolbars… on Interface › Toolbars and Reset All Shortcuts… on "
+                 "Keyboard › Shortcuts reset the toolbars and shortcuts."));
+    notice(QStringLiteral("settingsBackupWorkspacesNotice"), i18nc("@info", "Export or import individual workspace profiles under Workspaces, Portability."));
     layout->addStretch();
     return page;
 }
@@ -1356,21 +1385,27 @@ void SettingsDialog::restoreSettingsBackup()
     if (path.isEmpty()) {
         return;
     }
+    previewSettingsRestore(path);
+}
+
+void SettingsDialog::setSettingsRestoreHooks(std::function<bool(SettingsRestoreDialog &)> review, std::function<bool()> quit)
+{
+    m_reviewSettingsRestore = std::move(review);
+    m_quitAfterSettingsRestore = std::move(quit);
+}
+
+void SettingsDialog::previewSettingsRestore(const QString &path)
+{
     SettingsBackup::Preview preview;
-    const QString inspectionError = SettingsBackup::inspect(path, &preview);
+    const QString inspectionError = SettingsBackup::inspect(path, &preview, KSharedConfig::openConfig(), KSharedConfig::openStateConfig());
     if (!inspectionError.isEmpty()) {
         QMessageBox::critical(this, i18nc("@title:window", "Invalid Settings Backup"), inspectionError);
         return;
     }
 
-    const QString summary =
-        i18nc("@info",
-              "This backup contains:\n%1\n\nIt excludes:\n%2\n\nRestoring replaces Plasma Opus settings and window and panel layouts on the next launch. "
-              "The current configuration will remain untouched until you restart Plasma Opus. Continue?",
-              preview.included.join(QLatin1Char('\n')),
-              preview.excluded.join(QLatin1Char('\n')));
-    if (QMessageBox::question(this, i18nc("@title:window", "Preview Settings Backup"), summary, QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
-        != QMessageBox::Yes) {
+    SettingsRestoreDialog review(QFileInfo(path).fileName(), preview, changesPending(), this);
+    const bool confirmed = m_reviewSettingsRestore ? m_reviewSettingsRestore(review) : review.exec() == QDialog::Accepted;
+    if (!confirmed) {
         return;
     }
     const QString error = SettingsBackup::stageRestore(path, QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
@@ -1379,14 +1414,20 @@ void SettingsDialog::restoreSettingsBackup()
         return;
     }
 
-    QMessageBox prompt(this);
-    prompt.setIcon(QMessageBox::Information);
-    prompt.setWindowTitle(i18nc("@title:window", "Restore Staged"));
-    prompt.setText(i18nc("@info", "The backup will be applied when Plasma Opus starts again."));
-    auto *quit = prompt.addButton(i18nc("@action:button", "Quit and Apply on Next Launch"), QMessageBox::AcceptRole);
-    prompt.addButton(i18nc("@action:button", "Later"), QMessageBox::RejectRole);
-    prompt.exec();
-    if (prompt.clickedButton() == quit) {
+    bool quit = false;
+    if (m_quitAfterSettingsRestore) {
+        quit = m_quitAfterSettingsRestore();
+    } else {
+        QMessageBox prompt(this);
+        prompt.setIcon(QMessageBox::Information);
+        prompt.setWindowTitle(i18nc("@title:window", "Restore Staged"));
+        prompt.setText(i18nc("@info", "The backup will be applied when Plasma Opus starts again."));
+        auto *quitButton = prompt.addButton(i18nc("@action:button", "Quit and Apply on Next Launch"), QMessageBox::AcceptRole);
+        prompt.addButton(i18nc("@action:button", "Later"), QMessageBox::RejectRole);
+        prompt.exec();
+        quit = prompt.clickedButton() == quitButton;
+    }
+    if (quit) {
         QCoreApplication::quit();
     }
 }
@@ -3707,6 +3748,21 @@ void SettingsDialog::chooseDefaults()
     if (defaultsReplaceEdits(tab, false)) {
         question += QLatin1Char(' ') + i18nc("@info", "All Pages also replaces the changes you haven't applied on other pages.");
     }
+    const auto shares = [this](const QWidget *scope, bool inside) {
+        return std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [scope, inside](const SharedToggle &toggle) {
+            return scope->isAncestorOf(toggle.check) == inside;
+        });
+    };
+    if (shares(tab, true)) {
+        question += QLatin1Char(' ')
+            + i18nc("@info", "Some settings on %1 are shared with other KDE applications, so their defaults apply there too once saved.", name);
+    } else if (shares(tab, false)) {
+        question += QLatin1Char(' ')
+            + i18nc("@info",
+                    "All Pages also restores settings shared with other KDE applications, such as confirmations and Places sections, "
+                    "for them too once saved.");
+    }
+    question += QLatin1Char(' ') + i18nc("@info", "Saved lists such as workspaces, searches and commands stay as they are.");
     restoreDefaults(m_chooseDefaults ? m_chooseDefaults(question, name) : DefaultsScope::None);
 }
 

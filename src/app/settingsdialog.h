@@ -30,6 +30,7 @@ class HiddenItemsList;
 class KKeySequenceWidget;
 class KMessageWidget;
 class KeymapImportDialog;
+class SettingsRestoreDialog;
 class KPageWidgetItem;
 class KWinIntegration;
 class PreviewSizeSpinBox;
@@ -177,6 +178,19 @@ public:
     void importShortcuts(const QString &path);
     /// Replaces showing the import preview, for tests; @p review returns whether to apply it.
     void setKeymapImportReview(std::function<bool(KeymapImportDialog &)> review);
+    /**
+     * Previews restoring the settings backup at @p path against the saved
+     * settings and, once confirmed, stages it to apply when Plasma Opus starts
+     * again, then offers to quit. Restore Backup… calls this with the file
+     * chosen.
+     */
+    void previewSettingsRestore(const QString &path);
+    /**
+     * Replaces showing the restore preview and the question asked once the
+     * restore is staged, for tests. @p review returns whether to restore, and
+     * @p quit whether to quit Plasma Opus.
+     */
+    void setSettingsRestoreHooks(std::function<bool(SettingsRestoreDialog &)> review, std::function<bool()> quit);
     /**
      * Replaces how KDE Plasma › File Manager checks for and restarts
      * xdg-desktop-portal, and the question asked before restarting it, for tests.
@@ -679,6 +693,8 @@ private:
     std::function<bool(const QString &)> m_confirmYaziReset;
     std::function<bool(const QString &)> m_confirmShortcutReset;
     std::function<bool(KeymapImportDialog &)> m_reviewKeymapImport;
+    std::function<bool(SettingsRestoreDialog &)> m_reviewSettingsRestore;
+    std::function<bool()> m_quitAfterSettingsRestore;
     /// What the last keymap import or export did, on the Keyboard › Shortcuts tab.
     QLabel *m_keymapStatus = nullptr;
     /// Lists the customized shortcuts and conflicts on the Keyboard › Shortcuts tab again.
