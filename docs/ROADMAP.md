@@ -2422,7 +2422,7 @@ subsection details.
         visible ones in every view; folders first applies within each group.
         Remember it with the other sort settings, including folder formats.
         (Luciole) [#739]
-  - [ ] Add **Move into New Folder…** to the drop menu: ask for a folder name
+  - [x] Add **Move into New Folder…** to the drop menu: ask for a folder name
         in the drop target, create the folder and move the dropped items into
         it. Extend KIO's drop menu rather than replacing it, never overwrite
         an existing folder, and record both steps in KIO's undo history.
