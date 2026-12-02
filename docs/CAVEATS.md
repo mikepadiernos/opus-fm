@@ -39,6 +39,7 @@ first; related issues follow. The two long sections,
 |                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                |
 |                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] |
 |                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             |
+|                             | [External document viewers](#external-document-viewers)                  | [#858][issue-858], [#764][issue-764]                                                                             |
 |                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       |
 |                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                |
 |                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                |
@@ -488,6 +489,59 @@ works.
     view for same-sized images.
   - Show each side's information panel while comparing.
   - Compare remote images once the gallery supports them.
+
+## External document viewers
+
+**Open in Viewer** in the preview panel and **Tools › Compare › Compare
+Documents** open documents in Okular or Lektra, started as separate
+applications
+([#858](https://github.com/mikepadiernos/plasma-opus/issues/858),
+[#764](https://github.com/mikepadiernos/plasma-opus/issues/764)). See
+[interaction](refinements/03-interaction.md#external-document-viewers) for
+how it works.
+
+- **Page from Okular's part only:** The page comes from the preview part's
+  scriptable `currentPage()` slot, which Okular's part provides. With another
+  part, or before a page is shown, the viewer opens at its own remembered
+  position. **Compare Documents** never passes a page.
+- **Fixed viewer order:** There is no preference for the viewer. One document
+  opens in Okular when it is installed, otherwise Lektra; two open in Lektra
+  when it is installed, otherwise Okular. Viewers are looked up as `okular`
+  and `lektra` in `PATH`, so Flatpak or Snap installs aren't found.
+- **Okular doesn't split:** Okular opens two documents in tabs or windows, as
+  its own settings decide, not side by side.
+- **Lektra's synchronized views:** Lektra documents `--sync-views` for the
+  same file shown twice. With two different documents it keeps zoom and
+  scroll in step, which can drift when page sizes differ. Inference: this
+  wasn't checked with a real Lektra.
+- **Local files only:** Remote documents, such as on SFTP, SMB or Nextcloud,
+  and files inside archives aren't opened. The panel's button is disabled for
+  them, and **Compare Documents** needs two files on this computer.
+- **Formats:** PDF, e-book, comic book, DjVu and help files are offered;
+  office documents aren't. Lektra isn't used for help files, RAR or 7z comic
+  books or Kindle KF8 files.
+- **Start failures only:** Plasma Opus reports a missing viewer or a failure
+  to start it. A viewer that starts but can't open the document reports that
+  itself.
+- **Checked headlessly:** Checked with automated tests using stand-in viewers
+  in a headless session; Okular's part, real viewers and startup feedback
+  weren't checked on Plasma.
+
+- **Recommendation:** Install Okular for **Open in Viewer**, and Lektra to
+  see two documents side by side with synchronized scrolling. For a Flatpak
+  or Snap viewer, put a small `okular` or `lektra` script in a folder on
+  `PATH`, such as `~/.local/bin`, that runs it with the same arguments, for
+  example `exec flatpak run org.kde.okular "$@"`. To open a remote document
+  at its page, copy it to a folder on this computer first, or open it from a
+  mounted folder. When Okular is installed and only one document should open
+  in Lektra, open it with **Open With** instead.
+  - Comment:
+    [#858.7339892460](https://github.com/mikepadiernos/plasma-opus/issues/858#issuecomment-7339892460)
+- **Proposed improvements:**
+  - Add a document viewer preference under **Preferences › Applications**.
+  - Find Flatpak and Snap viewers by their application IDs.
+  - Read the current page from other preview parts that report one.
+  - Open remote documents from a temporary local copy, as the editor does.
 
 ## Editor
 
@@ -6319,6 +6373,7 @@ dependency and varies with the chosen output method.
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
 [issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
+[issue-764]: https://github.com/mikepadiernos/plasma-opus/issues/764
 [issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
@@ -6352,6 +6407,7 @@ dependency and varies with the chosen output method.
 [issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
 [issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
 [issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
+[issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
