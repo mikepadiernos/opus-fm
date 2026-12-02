@@ -386,6 +386,11 @@ long names keep their extension visible; see
 **Help › What's This?** (<kbd>Shift</kbd>+<kbd>F1</kbd>) explains pane
 actions, view modes, customization and the parts of a pane, with their current
 shortcuts; see [contextual help](docs/CAVEATS.md#contextual-help).
+**Help › Plasma Opus Handbook** (<kbd>F1</kbd>), the Preferences **Help**
+button and the **Help** buttons of the keyboard map, keymap import and
+Nextcloud accounts dialogs open the installed documentation at the part that
+matches the window, page or tab, with the online page as a fallback; see
+[context-sensitive help](docs/CAVEATS.md#context-sensitive-help).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

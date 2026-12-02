@@ -36,7 +36,9 @@ accessible and responsive across pane and panel workflows.
 > [difficult filenames](#difficult-filenames)
 > ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486)) and
 > [contextual help](#contextual-help)
-> ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467)) are
+> ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467)) and
+> [context-sensitive help](#context-sensitive-help)
+> ([#541](https://github.com/mikepadiernos/plasma-opus/issues/541)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -54,6 +56,7 @@ accessible and responsive across pane and panel workflows.
 - [Filter visibility](#filter-visibility)
 - [Difficult filenames](#difficult-filenames)
 - [Contextual help](#contextual-help)
+- [Context-sensitive help](#context-sensitive-help)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -422,6 +425,40 @@ onboarding, new prompts or changes to any setting.
 `ActionHelpTest` covers the help and its shortcut line, and
 `WorkflowAccessibilityTest` covers the actions, the pane parts and a changed
 shortcut. See [contextual help](../CAVEATS.md#contextual-help) for the limits.
+
+## Context-sensitive help
+
+[#541](https://github.com/mikepadiernos/plasma-opus/issues/541) opens the user
+documentation at the part that matches where the user is, from the main
+window, Preferences and the dialogs, without building a separate handbook.
+
+- **Main window:** **Help › Plasma Opus Handbook** (<kbd>F1</kbd> by default)
+  opens the help viewer at the features overview. With the focus in the tag
+  panel it opens the tagging guide, and with the active pane in Yazi mode it
+  opens the Yazi mode guide.
+- **Preferences:** the **Help** button, or <kbd>F1</kbd>, opens the help for
+  the current page and, where one has its own section, the current tab, such
+  as the keyboard guide for **Keyboard** or the Nextcloud guide for its tab in
+  **Remote and Cloud**. Pages without a section of their own open the
+  interface customization section.
+- **Dialogs:** **Keyboard Map…**, the keymap import dialog and **Nextcloud
+  Accounts** have a **Help** button that opens their section.
+- **Help viewer:** shows the documentation as formatted text, with **Back** to
+  return from a followed link and **Open Online** for the same page on GitHub.
+  Links to other installed documents open in the viewer; other links open in
+  the browser only when clicked.
+- **Local documentation:** the README, the caveats and the user guides are
+  installed under the data folder (`opus-file-manager/help/`). When they are
+  missing, as when running from a build folder, the viewer says so and offers
+  the online page instead of opening it.
+- **Shared mapping:** `HelpTopics` in `src/core/helptopics.cpp` maps the
+  windows, pages and tabs to their documents and sections.
+
+`HelpTopicsTest` checks that every topic names an installed document and an
+existing section, and that CMake installs each document. `HelpViewerTest`
+covers the main window, Preferences pages and tabs, the dialog buttons, links
+and the missing-help page. See
+[context-sensitive help](../CAVEATS.md#context-sensitive-help) for the limits.
 
 ## Proposal
 
