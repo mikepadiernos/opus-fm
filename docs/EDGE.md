@@ -593,6 +593,21 @@ reach.
     filters following the choice and **Cancel** afterwards. The message box on
     Plasma isn't covered; see
     [Preferences defaults](CAVEATS.md#preferences-defaults).
+- **Immediate and shared effects** · [#396][issue-396]
+  - **Exercise:** Hover over or use **What's This?** on **Clear Search
+    History**, **Manage Workspaces…**, **Open KDE File Search Settings** and
+    **Create Backup…**. Edit a setting, then press **Main Toolbar and
+    Hamburger Menu…** and answer **Keep Editing**, **Discard** or **Apply**.
+  - **Verify:** Each button says whether it acts at once, opens a manager or
+    another component's window, or uses the saved settings, and that
+    **Cancel** doesn't undo it. The toolbar editor asks about the edit first,
+    opens only once Preferences has closed and doesn't open after **Keep
+    Editing**.
+  - **Coverage:** [Preferences effects tests](../tests/settingseffecttest.cpp)
+    cover the explanation following tooltip changes, the kind of each button,
+    unmarked buttons that open, configure, manage or clear something, and
+    each answer before an editor opens. Tooltips on Plasma aren't covered;
+    see [Preferences effects](CAVEATS.md#preferences-effects).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -604,6 +619,7 @@ reach.
 [Preferences dismissal tests](../tests/settingsdismissaltest.cpp),
 [Preferences validation tests](../tests/settingsvalidationuitest.cpp),
 [Preferences defaults tests](../tests/settingsdefaultstest.cpp),
+[Preferences effects tests](../tests/settingseffecttest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -612,6 +628,7 @@ reach.
 [Preferences dismissal](CAVEATS.md#preferences-dismissal),
 [Preferences validation](CAVEATS.md#preferences-validation),
 [Preferences defaults](CAVEATS.md#preferences-defaults),
+[Preferences effects](CAVEATS.md#preferences-effects),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -724,6 +741,7 @@ reach.
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
+[issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496

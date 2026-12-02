@@ -26,7 +26,9 @@ without promising rollback of changes owned by other components.
 > [inline validation](#inline-validation)
 > ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224)) and
 > [page and all-page defaults](#page-and-all-page-defaults)
-> ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) are
+> ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) and
+> [immediate and shared effects](#immediate-and-shared-effects)
+> ([#396](https://github.com/mikepadiernos/plasma-opus/issues/396)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -39,6 +41,7 @@ without promising rollback of changes owned by other components.
 - [Apply, OK and Cancel](#apply-ok-and-cancel)
 - [Inline validation](#inline-validation)
 - [Page and all-page defaults](#page-and-all-page-defaults)
+- [Immediate and shared effects](#immediate-and-shared-effects)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -274,6 +277,44 @@ the settings bound to the tab, using the same value conversions as
 choice, the replaced-edits wording, the settings without entries and
 **Cancel** afterwards; see
 [Preferences defaults](../CAVEATS.md#preferences-defaults).
+
+## Immediate and shared effects
+
+[#396](https://github.com/mikepadiernos/plasma-opus/issues/396) says, before
+a button is pressed, when it acts outside **Apply**, **OK** and **Cancel**:
+when it changes something at once, or opens a window that saves its own
+changes. The explanation follows the button's tooltip, so it's shown on
+hover, by **What's This?** and as the button's accessible description.
+
+| Kind                  | Explanation                                                                                               | Examples                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **At once**           | Takes effect at once, without **Apply** or **OK**, and **Cancel** doesn't undo it.                        | **Clear Search History**, adding or removing a tag library, saving or removing a theme profile, the KWin script and password-gated folder buttons |
+| **Manager**           | Changes made in the window it opens take effect at once, and **Cancel** in Preferences doesn't undo them. | Managing workspaces, path filters, saved searches and collections, batch rename presets, commands and Nextcloud accounts                          |
+| **Another component** | Opens the named window, which saves its own changes; **Cancel** in Preferences doesn't undo them.         | System Settings modules, KDE Wallet Manager, KTextEditor's settings window and the Configure Keyboard Shortcuts window                            |
+| **Saved settings**    | Uses the saved settings, without changes that aren't applied.                                             | **Create Backup…**, the keyboard maps and **Export…** on **Keyboard › Shortcuts**                                                                 |
+| **After Preferences** | Closes Preferences first, asking about changes that aren't applied; the editor saves its own changes.     | The toolbar editors, **Restore Default Toolbars…** and the combined panel's section order                                                         |
+
+- **Partly at once:** **Import…** on **Keyboard › Shortcuts** says that the
+  shortcuts take effect as soon as the import is accepted, while the keyboard
+  settings it changes wait for **Apply** or **OK**.
+- **Editors after Preferences:** The toolbar and combined panel editors used
+  to close Preferences without applying or asking about changes that weren't
+  applied. They now close it as **Cancel** does: Preferences asks first, and
+  the editor opens only once Preferences has closed. **Keep Editing** leaves
+  Preferences open without opening the editor, and a failed save keeps
+  Preferences open.
+- **Pages with notes:** Pages whose every list changes at once, such as
+  **Remote and Cloud › Connections** and **Sync**, keep the note on the page
+  rather than on each button.
+
+`SettingsEffect` in `src/app/settingseffect.h` is the convention for new
+pages: `SettingsEffect::mark()` stores the kind in the button's
+`settingsEffect` property and adds the explanation. `SettingsEffectTest`
+covers the explanation following later tooltip changes, the kind of each
+button, a check that buttons starting with words such as **Open**,
+**Configure**, **Manage** or **Clear** are marked, and each answer when an
+editor is opened with changes pending; see
+[Preferences effects](../CAVEATS.md#preferences-effects).
 
 ## Proposal
 
