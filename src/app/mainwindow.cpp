@@ -4,6 +4,7 @@
 #include "metadataeditdialog.h"
 
 #include "actionavailability.h"
+#include "actionhelp.h"
 #include "activitycontroller.h"
 #include "activityreporting.h"
 #include "adminmode.h"
@@ -10252,6 +10253,12 @@ void MainWindow::updatePaneShortcutHints()
     }
     for (Pane *pane : {m_left, m_right}) {
         pane->setShortcutHints(shortcuts);
+    }
+    // What's This? help names the current shortcut, so it follows changed bindings.
+    for (const QString &name : ActionHelp::actionNames()) {
+        if (QAction *action = actionCollection()->action(name)) {
+            action->setWhatsThis(ActionHelp::withShortcut(ActionHelp::text(name), action->shortcuts()));
+        }
     }
 }
 

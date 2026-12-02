@@ -2,6 +2,7 @@
 
 #include "pane.h"
 
+#include "actionhelp.h"
 #include "adminmode.h"
 #include "appearancestyle.h"
 #include "colorschemes.h"
@@ -655,6 +656,12 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
             restoreHistoryViewState();
         }
     });
+
+    // Help > What's This? explains each part; the help reaches the widgets inside them too.
+    m_view->setWhatsThis(ActionHelp::text(ActionHelp::Region::FolderList));
+    m_tabBar->setWhatsThis(ActionHelp::text(ActionHelp::Region::TabBar));
+    m_locationStack->setWhatsThis(ActionHelp::text(ActionHelp::Region::LocationBar));
+    m_filterBar->setWhatsThis(ActionHelp::text(ActionHelp::Region::FilterBar));
 
     syncTabBar();
     updateNavigationButtons();
