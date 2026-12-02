@@ -3,6 +3,7 @@
 #include "carddelegate.h"
 #include "colorschemes.h"
 #include "filterbar.h"
+#include "filtersummary.h"
 #include "foldercolors.h"
 #include "foldermetadata.h"
 #include "folderview.h"
@@ -26,6 +27,7 @@
 #include <QDir>
 #include <QFile>
 #include <QHeaderView>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QMenu>
@@ -482,6 +484,98 @@ private Q_SLOTS:
         QVERIFY(scope && scope->menu());
         scope->menu()->actions().at(2)->trigger();
         QCOMPARE(bar.filter().scope(), NameFilter::Scope::FilesAndFolders);
+    }
+
+    void filterBarShowsItsScopeAndCounts()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 3);
+        auto *bar = pane->findChild<FilterBar *>();
+        auto *text = bar->findChild<QLineEdit *>(QStringLiteral("filterText"));
+        auto *counts = bar->findChild<QLabel *>(QStringLiteral("filterCounts"));
+        auto *scope = bar->findChild<QToolButton *>(QStringLiteral("filterScope"));
+        auto *close = bar->findChild<QToolButton *>(QStringLiteral("filterClose"));
+        auto *items = window.findChild<QLabel *>(QStringLiteral("itemsLabel"));
+        QVERIFY(text && counts && scope && close && items);
+        QCOMPARE(text->placeholderText(), QStringLiteral("Filter this folder by name…"));
+        QVERIFY(text->toolTip().contains(QStringLiteral("Search")));
+        QCOMPARE(close->accessibleName(), QStringLiteral("Clear name filter"));
+
+        // The scope shows on the button, without opening its menu.
+        QCOMPARE(scope->text(), QStringLiteral("Files"));
+        QCOMPARE(scope->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        QCOMPARE(scope->accessibleName(), QStringLiteral("Filter applies to Files"));
+
+        window.actionCollection()->action(QStringLiteral("show_filter_bar"))->trigger();
+        QVERIFY(counts->isHidden());
+        QTest::keyClicks(text, QStringLiteral("*.jpg"));
+        QTRY_COMPARE(counts->text(), QStringLiteral("2 of 3"));
+        QVERIFY(counts->isVisible());
+        QVERIFY(counts->toolTip().contains(QStringLiteral("2 of 3 items in this folder match “*.jpg”.")));
+        QVERIFY(counts->toolTip().contains(QStringLiteral("folders stay shown")));
+        QCOMPARE(text->accessibleDescription(), counts->toolTip());
+        QTRY_COMPARE(items->text(), QStringLiteral("2 of 3 items shown"));
+
+        scope->menu()->actions().at(2)->trigger();
+        QCOMPARE(scope->text(), QStringLiteral("Files and Folders"));
+        QTRY_COMPARE(counts->text(), QStringLiteral("1 of 3"));
+        QTRY_COMPARE(items->text(), QStringLiteral("1 of 3 items shown"));
+
+        // A selection still shows its own count.
+        pane->view()->selectAll();
+        QTRY_VERIFY(items->text().startsWith(QStringLiteral("1 of 1 selected")));
+        pane->view()->currentView()->clearSelection();
+        QTRY_COMPARE(items->text(), QStringLiteral("1 of 3 items shown"));
+
+        close->click();
+        QTRY_VERIFY(counts->isHidden());
+        QTRY_COMPARE(items->text(), QStringLiteral("3 items"));
+    }
+
+    void filterCountsNameWhatOtherFiltersHide()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        for (const QString &name : {QStringLiteral("a.jpg"), QStringLiteral("b.txt"), QStringLiteral("Desktop.ini")}) {
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(root.path())});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        pane->findChild<FilterBar *>()->setFilter(NameFilter(QStringLiteral("*.jpg")));
+        QTRY_COMPARE(pane->filterSummary().shown, 1);
+        const FilterSummary::Input summary = pane->filterSummary();
+        QCOMPARE(summary.unfiltered, 2);
+        QCOMPARE(summary.listed, 3);
+        QVERIFY(FilterSummary::description(summary).contains(QStringLiteral("hide 1 more item")));
+    }
+
+    void restoredFilterShowsTheFilterBar()
+    {
+        KFilePlacesModel places;
+        TabColors colors(KSharedConfig::openConfig()->group(QStringLiteral("FilterTestTabColors")));
+        PaneSession state;
+        state.tabs = {m_a};
+        state.filterText = QStringLiteral("*.jpg");
+        Pane pane(&places, &colors);
+        pane.restoreState(state);
+        auto *bar = pane.findChild<FilterBar *>();
+        QVERIFY(!bar->isHidden());
+        QCOMPARE(bar->filter().text(), QStringLiteral("*.jpg"));
+        QTRY_COMPARE(bar->findChild<QLabel *>(QStringLiteral("filterCounts"))->text(), QStringLiteral("2 of 3"));
+
+        state.filterText.clear();
+        Pane empty(&places, &colors);
+        empty.restoreState(state);
+        QVERIFY(empty.findChild<FilterBar *>()->isHidden());
     }
 
     void filterPreferencesApplyToPanes()
