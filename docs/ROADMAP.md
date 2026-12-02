@@ -2503,7 +2503,7 @@ subsection details.
         app-owned settings, distinguish excluded credentials and shared KDE
         data, and preserve confirmation and restart requirements from M12.
         [#398]
-  - [ ] Support keyboard navigation, visible focus, screen-reader labels and
+  - [x] Support keyboard navigation, visible focus, screen-reader labels and
         accessible error messages throughout the dialog [#225]
   - [ ] Adapt pages and navigation to small windows, high DPI, long translations
         and right-to-left layouts without clipping controls or labels [#226]
@@ -2669,9 +2669,11 @@ tracked in [#859];
 [#861]; [Preferences defaults](CAVEATS.md#preferences-defaults), tracked in
 [#862]; [Preferences effects](CAVEATS.md#preferences-effects), tracked in
 [#865]; [Settings restore preview](CAVEATS.md#settings-restore-preview),
-tracked in [#866]; and
+tracked in [#866];
 [Preferences accessibility](CAVEATS.md#preferences-accessibility), tracked in
-[#867].
+[#867]; and
+[Preferences small windows](CAVEATS.md#preferences-small-windows), tracked in
+[#868].
 
 ## Feature references
 
@@ -3362,3 +3364,4 @@ the end of this file.
 [#865]: https://github.com/mikepadiernos/plasma-opus/issues/865
 [#866]: https://github.com/mikepadiernos/plasma-opus/issues/866
 [#867]: https://github.com/mikepadiernos/plasma-opus/issues/867
+[#868]: https://github.com/mikepadiernos/plasma-opus/issues/868
