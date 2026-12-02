@@ -30,7 +30,9 @@ without promising rollback of changes owned by other components.
 > [immediate and shared effects](#immediate-and-shared-effects)
 > ([#396](https://github.com/mikepadiernos/plasma-opus/issues/396)) and
 > [reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
-> ([#398](https://github.com/mikepadiernos/plasma-opus/issues/398)) are
+> ([#398](https://github.com/mikepadiernos/plasma-opus/issues/398)) and
+> [keyboard and screen readers](#keyboard-and-screen-readers)
+> ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -45,6 +47,7 @@ without promising rollback of changes owned by other components.
 - [Page and all-page defaults](#page-and-all-page-defaults)
 - [Immediate and shared effects](#immediate-and-shared-effects)
 - [Reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
+- [Keyboard and screen readers](#keyboard-and-screen-readers)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -370,6 +373,48 @@ that aren't applied and the Backup page, and `SettingsDefaultsTest` covers
 the added **Defaults** sentences; see
 [Preferences defaults](../CAVEATS.md#preferences-defaults) and
 [settings restore preview](../CAVEATS.md#settings-restore-preview).
+
+## Keyboard and screen readers
+
+[#225](https://github.com/mikepadiernos/plasma-opus/issues/225) makes every
+page of Preferences usable from the keyboard and with a screen reader.
+
+- **Pages and tabs:** <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>, and any other keys set for KDE's
+  **Activate Next Tab** and **Activate Previous Tab**, show the next or
+  previous tab. After a page's last tab comes the next page's first, wrapping
+  around at the end. Focus moves to the tab, so a screen reader reads its
+  name, unless it's in the sidebar, which keeps it. <kbd>Tab</kbd> and
+  <kbd>Shift</kbd>+<kbd>Tab</kbd> still move between the sidebar, the page
+  and the buttons.
+- **Names:** Every control has an accessible name.
+  - The parts of a field, such as the text field and button of a folder
+    field or the button of a font field, take the field's label, as in **Home
+    folder** and **Home folder, Open file dialog**.
+  - A form label whose row holds several controls names the first, as in
+    **Gallery › Image Conversion**.
+  - Lists inside a group or a list editor take its title, the page search
+    field takes its placeholder, and the sidebar is **Preferences pages**.
+- **Errors and reasons:** An [inline error](#inline-validation), and the
+  reason an option is unavailable, are now also the description of the text
+  field inside a folder field, which is what has focus; before, only the
+  field around it had them. A new error is announced once when it appears,
+  without moving focus, and typing on with the same error doesn't repeat it.
+  A message at the bottom of Preferences, such as a save failure, is
+  announced too, interrupting other speech for a failure or conflict.
+- **Focus:** Every control is in the <kbd>Tab</kbd> order and shows focus
+  as the widget style draws it. The colour and stylesheet previews are
+  samples only, so their controls are left out, as the stylesheet preview's
+  already were.
+
+`SettingsAccessibility` in `src/app/settingsaccessibility.h` is the
+convention for new pages: `nameControls()` runs once Preferences is built,
+`setDescription()` reaches a field's focus proxy and `announce()` sends a
+screen-reader announcement. `SettingsAccessibilityTest` checks that every
+control on every page has a name and is in the <kbd>Tab</kbd> order, and
+covers the naming rules, errors and reasons on folder fields, announcements
+and the page and tab keys; see
+[Preferences accessibility](../CAVEATS.md#preferences-accessibility).
 
 ## Proposal
 

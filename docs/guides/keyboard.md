@@ -1261,6 +1261,12 @@ The **Set in** column names pages of Preferences.
   shortcut and is in the Go menu and the command palette, so it can be
   reached without the mouse, and <kbd>Escape</kbd> always closes it and
   returns the focus.
+- In Preferences, <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>, KDE's keys for the next and previous
+  tab, move through the tabs of every page and on to the next or previous
+  page. Every control has an accessible name, and an input error is read with
+  its field and announced when it appears; see
+  [keyboard and screen readers](../refinements/04-settings.md#keyboard-and-screen-readers).
 
 ## Known limitations
 

@@ -626,6 +626,24 @@ reach.
     [Preferences defaults tests](../tests/settingsdefaultstest.cpp) cover the
     question. The preview on Plasma isn't covered; see
     [settings restore preview](CAVEATS.md#settings-restore-preview).
+- **Keyboard and screen readers** · [#225][issue-225]
+  - **Exercise:** Press <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+    <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> on a page's last and first tab, on the
+    last and first page, and with focus in the sidebar. With a screen reader,
+    move through **Interface › Folders and Tabs** and type a relative path
+    into **Home folder**.
+  - **Verify:** The keys move on to the next or previous page and wrap
+    around; focus moves to the tab unless it's in the sidebar. Each control
+    is read with a name, the folder field's error is read with its text field
+    and announced once, and the reason an option is unavailable is read with
+    it.
+  - **Coverage:**
+    [Preferences accessibility tests](../tests/settingsaccessibilitytest.cpp)
+    check every control on every page for a name and a place in the
+    <kbd>Tab</kbd> order, and cover the naming rules, folder field errors and
+    reasons, announcements and the page and tab keys. Orca and focus
+    indicators on Plasma aren't covered; see
+    [Preferences accessibility](CAVEATS.md#preferences-accessibility).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -639,6 +657,7 @@ reach.
 [Preferences defaults tests](../tests/settingsdefaultstest.cpp),
 [Preferences effects tests](../tests/settingseffecttest.cpp),
 [settings restore tests](../tests/settingsrestoretest.cpp),
+[Preferences accessibility tests](../tests/settingsaccessibilitytest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -649,6 +668,7 @@ reach.
 [Preferences defaults](CAVEATS.md#preferences-defaults),
 [Preferences effects](CAVEATS.md#preferences-effects),
 [settings restore preview](CAVEATS.md#settings-restore-preview),
+[Preferences accessibility](CAVEATS.md#preferences-accessibility),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -763,6 +783,7 @@ reach.
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
 [issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
+[issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496
