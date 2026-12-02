@@ -119,12 +119,13 @@ adapts the reference to KDE; use the roadmap for implementation status.
 
 ## Contributor material
 
-| Document                                       | What it covers                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Development guide](development/README.md)            | Building, testing, dev container, mise tasks, conventions and workflow          |
-| [Project instructions](../CLAUDE.md)           | Authoritative conventions, project workflow, branches and issue handling        |
-| [Release notes template](releases/TEMPLATE.md) | Starting point for GitHub release notes                                         |
-| [Rust prototype](development/rust-prototype.md)            | M21 query-parser pilot, M23 tagging evaluation and criteria for later Rust work |
-| [Qt Widgets and Qt Quick](development/qt-quick.md)         | Toolkit decision, Qt Quick embedding rules and criteria for candidates          |
-| [Translations](../po/README.md)                | Extracting messages and updating language catalogues                            |
-| [Screenshots](screenshots/README.md)           | Capture conditions and file names to keep when updating screenshots             |
+| Document                                           | What it covers                                                                   |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Development guide](development/README.md)         | Building, testing, dev container, mise tasks, conventions and workflow           |
+| [Project instructions](../CLAUDE.md)               | Authoritative conventions, project workflow, branches and issue handling         |
+| [Release notes template](releases/TEMPLATE.md)     | Starting point for GitHub release notes                                          |
+| [Rust prototype](development/rust-prototype.md)    | M21 query-parser pilot, M23 tagging evaluation and criteria for later Rust work  |
+| [Qt Widgets and Qt Quick](development/qt-quick.md) | Toolkit decision, Qt Quick embedding rules and criteria for candidates           |
+| [Settings pages](development/settings-pages.md)    | Conventions for Preferences pages, their helpers and the tests that enforce them |
+| [Translations](../po/README.md)                    | Extracting messages and updating language catalogues                             |
+| [Screenshots](screenshots/README.md)               | Capture conditions and file names to keep when updating screenshots              |

@@ -52,7 +52,9 @@ without promising rollback of changes owned by other components.
 > [remote folders](#remote-folders)
 > ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748)) and
 > [the thumbnail cache](#thumbnail-cache)
-> ([#749](https://github.com/mikepadiernos/plasma-opus/issues/749)) are
+> ([#749](https://github.com/mikepadiernos/plasma-opus/issues/749)) and
+> [page conventions](#page-conventions)
+> ([#400](https://github.com/mikepadiernos/plasma-opus/issues/400)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -78,6 +80,7 @@ without promising rollback of changes owned by other components.
 - [Responsive status](#responsive-status)
 - [Remote folders](#remote-folders)
 - [Thumbnail cache](#thumbnail-cache)
+- [Page conventions](#page-conventions)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -856,6 +859,43 @@ can't be removed; `ThumbnailCacheWidgetTest` measuring when shown, declining,
 clearing and an empty cache; and `SettingsTest` the row on **Interface ›
 Previews** and that clearing doesn't enable **Apply**. See
 [Thumbnail cache](../CAVEATS.md#thumbnail-cache).
+
+## Page conventions
+
+[#400](https://github.com/mikepadiernos/plasma-opus/issues/400) gathers the
+conventions above into a contributor guide,
+[Settings pages](../development/settings-pages.md). It lists each convention,
+the helper that applies it and the test that enforces it across the dialog.
+New pages follow it, and pages for features that aren't available yet follow
+it when they ship.
+
+Reviewing the pages against the guide found one gap: controls that other
+options turn off didn't always say why. 35 settings and three **Refresh
+List** buttons gained a reason, such as "Available when Allow uploads is on".
+
+| Area         | Pages reviewed                                                       | Change                                                                                                        |
+| ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Shortcuts    | **Keyboard**                                                         | **Show hints after** on **Hints** says why it's unavailable                                                   |
+| Search       | **Tagging › Search**, **Workspaces › Search**, **Tools › Search**    | None needed                                                                                                   |
+| Tagging      | **Tagging**                                                          | **Import the metadata of new items when a library is refreshed** says it needs a property to import           |
+| Integrations | **KDE Plasma**, **Applications**, **Remote and Cloud**, **Security** | Every control turned off by another option says which, including the nine of the drop-down window on **KWin** |
+| Themes       | **Themes**                                                           | None needed; tint, corner, line and tab options already gave reasons                                          |
+| Branding     | **Branding › Presentation**                                          | None needed; the presentation variant already gave its reason                                                 |
+
+- **Reasons:** "Available when *option* is on" names the option as it's
+  labelled, shortened to its first clause when long. A list that needs two
+  options names the nearer one.
+- **Shortcut field:** The drop-down window's shortcut field gives no reason,
+  since its status already says when the shortcut can't be changed from
+  Preferences.
+- **Fallbacks:** A field whose value has a safe fallback, such as
+  **Mount in** on **Remote Drives**, explains the fallback in its status
+  rather than blocking **Apply**.
+
+`SettingsValidationUiTest::everyUnavailableFieldSaysWhy` checks the fields
+that are unavailable when the dialog opens, then toggles each option and
+checks the fields it turns off. See
+[Unavailable-reason coverage](../CAVEATS.md#unavailable-reason-coverage).
 
 ## Proposal
 

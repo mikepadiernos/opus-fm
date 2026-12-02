@@ -822,6 +822,20 @@ reach.
     [settings tests](../tests/settingstest.cpp) the row and that clearing
     doesn't enable **Apply**. A large cache and Dolphin running on Plasma
     aren't covered; see [Thumbnail cache](CAVEATS.md#thumbnail-cache).
+- **Unavailable controls** · [#400][issue-400]
+  - **Exercise:** On **Remote and Cloud › LAN Sharing**, clear **Allow
+    uploads**, then hover over and tab to the upload folder. Do the same on
+    **KDE Plasma › KRunner**, **KDE Plasma › KWin** and **Security ›
+    Encryption**, then turn the options back on.
+  - **Verify:** Each control that turns unavailable says, in its tooltip and
+    to a screen reader, which option makes it available, and shows its own
+    tooltip again once it's available.
+  - **Coverage:** [validation UI tests](../tests/settingsvalidationuitest.cpp)
+    check every field that is unavailable when Preferences opens, and the
+    fields each option's check box turns off. Fields that a combo box or spin
+    box turns off aren't covered unless they are unavailable when Preferences
+    opens, and Orca on Plasma isn't checked; see
+    [Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -1000,6 +1014,7 @@ reach.
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
+[issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

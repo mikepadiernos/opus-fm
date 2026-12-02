@@ -161,6 +161,9 @@ packages:
   find them without installing.
 - **Toolkit:** build the interface with Qt Widgets; see
   [Qt Widgets and Qt Quick](qt-quick.md) for when Qt Quick may be embedded.
+- **Settings pages:** build Preferences pages from the shared helpers and
+  follow the conventions in [Settings pages](settings-pages.md); dialog-wide
+  tests enforce most of them.
 - **KDE first:** prefer KDE Frameworks facilities to custom implementations,
   including KIO jobs, KXmlGui actions, `KFileItemActions` and
   `KFilePlacesView`.
