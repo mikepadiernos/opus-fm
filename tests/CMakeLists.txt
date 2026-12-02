@@ -199,6 +199,7 @@ ecm_add_tests(
     searchrankingtest.cpp
     settingspersistencetest.cpp
     settingssearchtest.cpp
+    settingsimpacttest.cpp
     settingsscopetest.cpp
     settingsvalidationtest.cpp
     tabcolorstest.cpp
@@ -361,6 +362,12 @@ ecm_add_test(settingslistfiltertest.cpp
 )
 
 ecm_add_test(settingsscopeuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(settingsconsistencytest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI

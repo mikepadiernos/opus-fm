@@ -31,10 +31,12 @@ constexpr auto Translation = "preferences-desktop-locale";
 constexpr int DatesTab = 1;
 constexpr auto Tools = "utilities-terminal";
 constexpr int FileToolsTab = 13;
+constexpr int SearchTab = 1;
 constexpr auto Files = "folder";
 constexpr int SelectionFiltersTab = 2;
 constexpr auto Interface = "window";
 constexpr int ConfirmationsTab = 3;
+constexpr int PreviewsTab = 2;
 
 struct Choice {
     QString question;
@@ -206,6 +208,19 @@ private Q_SLOTS:
         QVERIFY2(confirmations.contains(u"Some settings on Interface › Confirmations are shared with other KDE applications"_s), qPrintable(confirmations));
         QVERIFY(!confirmations.contains(u"All Pages also restores"_s));
         QVERIFY(confirmations.contains(u"Saved lists"_s));
+
+        // The preview size limit is KIO's too, though Settings binds it.
+        m_dialog->showPage(QString::fromLatin1(Interface), PreviewsTab);
+        pressDefaults();
+        QVERIFY2(m_asked.constLast().question.contains(u"Some settings on Interface › Previews are shared with other KDE applications"_s),
+                 qPrintable(m_asked.constLast().question));
+
+        // The toolbar search field only changes Plasma Opus's toolbar.
+        m_dialog->showPage(QString::fromLatin1(Tools), SearchTab);
+        pressDefaults();
+        const QString search = m_asked.constLast().question;
+        QVERIFY2(!search.contains(u"Some settings on"_s), qPrintable(search));
+        QVERIFY2(search.contains(u"All Pages also restores settings shared with other KDE applications"_s), qPrintable(search));
     }
 
     void tooltipOffersTheChoice()
