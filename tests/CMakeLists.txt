@@ -196,6 +196,7 @@ ecm_add_tests(
     searchlocationstest.cpp
     searchquerytest.cpp
     searchrankingtest.cpp
+    settingspersistencetest.cpp
     tabcolorstest.cpp
     startuptest.cpp
     stylesheetstest.cpp
@@ -295,6 +296,12 @@ ecm_add_test(shortcuthintsuitest.cpp
 )
 
 ecm_add_test(yazimodeuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(settingspersistenceuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI
