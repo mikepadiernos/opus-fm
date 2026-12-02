@@ -857,6 +857,20 @@ void Pane::appendToolbarAction(QAction *action)
     saveCurrentToolbarConfiguration();
 }
 
+void Pane::moveToolbarAction(QAction *action, QAction *before)
+{
+    if (!action || action == before || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
+        return;
+    }
+    if (!before || !m_toolBar->actions().contains(before)) {
+        appendToolbarAction(action);
+        return;
+    }
+    m_toolBar->removeAction(action);
+    m_toolBar->insertAction(before, action);
+    saveCurrentToolbarConfiguration();
+}
+
 void Pane::removeToolbarAction(QAction *action)
 {
     if (!action || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
@@ -891,6 +905,10 @@ CustomToolbarItem *Pane::addCustomToolbarItem(const QString &name)
     const KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
     auto *item = new CustomToolbarItem(name, ToolbarItems::rememberedLabel(customization, name), this);
     item->setProperty("toolbarTransferId", QStringLiteral("pane:%1:%2").arg(m_toolbarConfigId, name));
+    // The command runs in this pane's folder and selection, not the active pane's.
+    item->setPaneBound(true);
+    connect(item, &CustomToolbarItem::aboutToRun, this, &Pane::activated);
+    connect(item, &CustomToolbarItem::notRunnable, this, &Pane::statusMessage);
     item->setSource(m_customItemResolver ? m_customItemResolver(name) : nullptr);
     return item;
 }

@@ -92,6 +92,8 @@ public:
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
     /// Places @p action at the end of this pane's toolbar, before its Customize Toolbar button.
     void appendToolbarAction(QAction *action);
+    /// Moves @p action, already on this pane's toolbar, before @p before, or to the end when it is null.
+    void moveToolbarAction(QAction *action, QAction *before);
     void removeToolbarAction(QAction *action);
     /**
      * Puts back one of this pane's actions, such as one that was on the main

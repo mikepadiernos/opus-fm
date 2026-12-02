@@ -34,13 +34,28 @@ public:
     QString label() const;
     /// The button label of an unavailable item named @p label.
     static QString unavailableLabel(const QString &label);
+    /**
+     * Binds the item to a pane's toolbar (#493). A bound item emits
+     * aboutToRun() before it triggers its source, so the pane can become the
+     * active one and the command uses that pane's folder and selection. It
+     * stays enabled, since its source's state follows the active pane, and
+     * emits notRunnable() instead when the source is disabled for its pane.
+     */
+    void setPaneBound(bool bound);
+    bool isPaneBound() const;
+
+Q_SIGNALS:
+    void aboutToRun();
+    void notRunnable(const QString &message);
 
 private:
+    void run();
     void update();
     void explainUnavailable() const;
 
     QPointer<QAction> m_source;
     QString m_label;
+    bool m_paneBound = false;
     QMetaObject::Connection m_changed;
     QMetaObject::Connection m_destroyed;
 };

@@ -31,6 +31,7 @@ class QMenuBar;
 class QMimeData;
 class QPushButton;
 class QToolBar;
+class ToolbarItemsEditor;
 
 class ToolbarCustomizer : public QObject
 {
@@ -125,6 +126,17 @@ private:
     void addItem(QListWidgetItem *item, QToolBar *toolbar);
     void populateAddMenu(QMenu *menu, bool prefixed);
     void updateAddButton();
+    /// The entries of @p toolbar that Items on This Toolbar lists, in order.
+    QList<QAction *> listedToolbarItems(QToolBar *toolbar) const;
+    QToolBar *toolbarForKey(const QString &key) const;
+    /// Lists the current toolbar's entries in Items on This Toolbar.
+    void populateToolbarItems();
+    /// Lists the entries again once pending toolbar changes are done.
+    void scheduleToolbarItems();
+    /// Moves @p action one listed place earlier (@p offset -1) or later (+1) on its toolbar, without dragging.
+    void moveToolbarItem(QAction *action, int offset);
+    /// Removes @p action from its toolbar, keeping the action or saved command it shows.
+    void removeFromToolbar(QAction *action);
 
     QPointer<KToolBar> m_toolbar;
     KActionCollection *m_actions = nullptr;
@@ -134,6 +146,7 @@ private:
     QLineEdit *m_filter = nullptr;
     QListWidget *m_actionList = nullptr;
     QPushButton *m_addButton = nullptr;
+    ToolbarItemsEditor *m_itemsEditor = nullptr;
     QLabel *m_newActionsNote = nullptr;
     /// The reference entries of the listed actions, by name, for searching.
     QHash<QString, ToolbarReference::Entry> m_referenceEntries;
@@ -163,5 +176,6 @@ private:
     bool m_forwardingNativeMenu = false;
     bool m_restoring = false;
     bool m_saveScheduled = false;
+    bool m_itemsScheduled = false;
     quint64 m_saveGeneration = 0;
 };

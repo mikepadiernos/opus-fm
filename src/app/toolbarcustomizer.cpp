@@ -5,6 +5,7 @@
 #include "pane.h"
 #include "settings.h"
 #include "toolbaritems.h"
+#include "toolbaritemseditor.h"
 #include "toolbarreference.h"
 #include "uiconventions.h"
 
@@ -98,7 +99,8 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     layout->setContentsMargins(UiConventions::panelMargins());
     auto *instructions = new QLabel(i18nc("@info",
                                           "Drag actions onto a toolbar, or select one and choose Add to Toolbar. Drag toolbar entries away to remove "
-                                          "them. Right-click a toolbar entry to change its appearance."),
+                                          "them. Right-click a toolbar entry to change its appearance, or use Items on This Toolbar below to move, "
+                                          "remove or change entries from the keyboard."),
                                     contents);
     instructions->setWordWrap(true);
     layout->addWidget(instructions);
@@ -131,6 +133,18 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     addButtons->addWidget(m_addButton);
     addButtons->addStretch();
     layout->addLayout(addButtons);
+    m_itemsEditor = new ToolbarItemsEditor(contents);
+    m_itemsEditor->setObjectName(QStringLiteral("toolbarItemsEditor"));
+    layout->addWidget(m_itemsEditor);
+    connect(m_itemsEditor, &ToolbarItemsEditor::toolbarChanged, this, &ToolbarCustomizer::populateToolbarItems);
+    connect(m_itemsEditor, &ToolbarItemsEditor::moveRequested, this, &ToolbarCustomizer::moveToolbarItem);
+    connect(m_itemsEditor, &ToolbarItemsEditor::removeRequested, this, &ToolbarCustomizer::removeFromToolbar);
+    connect(m_itemsEditor, &ToolbarItemsEditor::optionsRequested, this, [this](QAction *action, const QPoint &globalPosition) {
+        if (m_editing) {
+            showActionMenu(action, globalPosition);
+            populateToolbarItems();
+        }
+    });
     connect(m_actionList, &QListWidget::currentItemChanged, this, &ToolbarCustomizer::updateAddButton);
     connect(m_actionList, &QListWidget::itemActivated, this, [this](QListWidgetItem *item) {
         addItem(item, m_toolbar);
@@ -206,6 +220,7 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
     restoreMenuCustomizations();
     restoreToolbar();
     populateActions();
+    populateToolbarItems();
     // Remember the actions of a first run once the window has added them, so a later update's actions can be marked new.
     QTimer::singleShot(0, this, [this] {
         if (!KSharedConfig::openStateConfig()->group(QLatin1String(ToolbarGroup)).hasKey(KnownActionsKey)) {
@@ -250,6 +265,8 @@ void ToolbarCustomizer::setEditing(bool editing)
     if (editing) {
         installButtonFilter(nullptr);
     }
+    // After the buttons show their chosen labels, which the list repeats.
+    populateToolbarItems();
     if (editing) {
         m_dock->show();
         m_dock->raise();
@@ -758,6 +775,9 @@ bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
                 return true;
             }
         }
+        if (event->type() == QEvent::ActionAdded || event->type() == QEvent::ActionRemoved || event->type() == QEvent::ActionChanged) {
+            scheduleToolbarItems();
+        }
         if (targetToolbar != m_toolbar && event->type() == QEvent::ActionAdded) {
             // Pane toolbars gain custom items when a saved layout is applied, outside this customizer.
             const QPointer<QAction> added = static_cast<QActionEvent *>(event)->action();
@@ -1122,6 +1142,126 @@ void ToolbarCustomizer::updateAddButton()
     m_addButton->setEnabled(m_editing && item && !item->isHidden());
 }
 
+QList<QAction *> ToolbarCustomizer::listedToolbarItems(QToolBar *toolbar) const
+{
+    QList<QAction *> listed;
+    if (!toolbar) {
+        return listed;
+    }
+    for (QAction *action : toolbar->actions()) {
+        // Hidden entries and a pane's own Customize Toolbar button are not toolbar items to arrange.
+        if (action->isVisible() && action->objectName() != QLatin1String(CustomizeToolbarAction)) {
+            listed.append(action);
+        }
+    }
+    return listed;
+}
+
+QToolBar *ToolbarCustomizer::toolbarForKey(const QString &key) const
+{
+    for (QToolBar *toolbar : toolbars()) {
+        if (toolbar && toolbarKey(toolbar) == key) {
+            return toolbar;
+        }
+    }
+    return nullptr;
+}
+
+void ToolbarCustomizer::populateToolbarItems()
+{
+    m_itemsScheduled = false;
+    QList<QPair<QString, QString>> titles;
+    for (QToolBar *toolbar : toolbars()) {
+        if (toolbar) {
+            titles.append({toolbarKey(toolbar), toolbarTitle(toolbar)});
+        }
+    }
+    m_itemsEditor->setToolbars(titles);
+    QToolBar *toolbar = toolbarForKey(m_itemsEditor->currentToolbar());
+    QList<ToolbarItemsEditor::Item> items;
+    for (QAction *action : listedToolbarItems(toolbar)) {
+        ToolbarItemsEditor::Item item;
+        item.action = action;
+        const QString kind = kindForAction(action);
+        if (kind == QLatin1String("separator")) {
+            item.label = i18nc("@item:inlistbox", "Separator");
+            item.hasOptions = false;
+        } else if (kind == QLatin1String("spacer")) {
+            item.label = i18nc("@item:inlistbox", "Expanding Spacer");
+            item.hasOptions = false;
+        } else {
+            // The button shows any label chosen for this toolbar.
+            const auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(action));
+            const QString text = button && !button->text().isEmpty() ? button->text() : action->iconText();
+            item.label = KLocalizedString::removeAcceleratorMarker(text.isEmpty() ? action->text() : text);
+            item.icon = button ? button->icon() : action->icon();
+            item.toolTip = KLocalizedString::removeAcceleratorMarker(action->toolTip());
+        }
+        items.append(item);
+    }
+    m_itemsEditor->setItems(items);
+    m_itemsEditor->setEnabled(m_editing);
+}
+
+void ToolbarCustomizer::scheduleToolbarItems()
+{
+    if (m_itemsScheduled || !m_editing) {
+        return;
+    }
+    m_itemsScheduled = true;
+    QTimer::singleShot(0, this, &ToolbarCustomizer::populateToolbarItems);
+}
+
+void ToolbarCustomizer::moveToolbarItem(QAction *action, int offset)
+{
+    QToolBar *toolbar = toolbarFor(action);
+    if (!m_editing || !toolbar || (offset != -1 && offset != 1)) {
+        return;
+    }
+    const QList<QAction *> listed = listedToolbarItems(toolbar);
+    const int index = listed.indexOf(action);
+    if (index < 0 || index + offset < 0 || index + offset >= listed.size()) {
+        return;
+    }
+    // Earlier goes before the previous entry; later goes before the entry after the next one, or to the end.
+    QAction *before = offset < 0 ? listed.at(index - 1) : (index + 2 < listed.size() ? listed.at(index + 2) : nullptr);
+    if (Pane *pane = paneFor(toolbar)) {
+        pane->moveToolbarAction(action, before);
+    } else {
+        const QScopedValueRollback<bool> restoring(m_restoring, true);
+        if (!before) {
+            // After the last listed entry, which may be followed by hidden ones.
+            const QList<QAction *> all = toolbar->actions();
+            const int last = all.indexOf(listed.last());
+            before = last + 1 < all.size() ? all.at(last + 1) : nullptr;
+        }
+        toolbar->removeAction(action);
+        toolbar->insertAction(before, action);
+        saveToolbar();
+    }
+    // The moved entry has a new button, which needs the customizer's handling and appearance again.
+    installButtonFilter(action);
+    populateToolbarItems();
+    m_itemsEditor->setCurrentAction(action);
+}
+
+void ToolbarCustomizer::removeFromToolbar(QAction *action)
+{
+    QToolBar *toolbar = toolbarFor(action);
+    if (!m_editing || !toolbar) {
+        return;
+    }
+    // Removing an entry never deletes the saved command or action it shows (#493).
+    if (Pane *pane = paneFor(toolbar)) {
+        pane->removeToolbarAction(action);
+        populateActions();
+    } else {
+        const QString kind = kindForAction(action);
+        removeToolbarItem(kind, kind == QLatin1String("action") ? persistenceName(action) : action->objectName());
+    }
+    populateToolbarItems();
+}
+
 QList<QMenu *> ToolbarCustomizer::menus() const
 {
     return m_menuBar ? m_menuBar->findChildren<QMenu *>() : QList<QMenu *>{};
@@ -1443,12 +1583,7 @@ void ToolbarCustomizer::showActionMenu(QAction *action, const QPoint &globalPosi
         return;
     }
     if (chosen == remove) {
-        if (Pane *pane = paneFor(toolbar)) {
-            pane->removeToolbarAction(action);
-            populateActions();
-        } else {
-            removeToolbarItem(kindForAction(action), action->objectName());
-        }
+        removeFromToolbar(action);
     } else if (chosen == chooseIcon) {
         QStringList iconNames;
         for (QAction *candidate : m_actions->actions()) {

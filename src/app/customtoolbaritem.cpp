@@ -13,14 +13,42 @@ CustomToolbarItem::CustomToolbarItem(const QString &name, const QString &label, 
     , m_label(label.isEmpty() ? name : label)
 {
     setObjectName(name);
-    connect(this, &QAction::triggered, this, [this] {
-        if (m_source) {
-            m_source->trigger();
-        } else {
-            explainUnavailable();
-        }
-    });
+    connect(this, &QAction::triggered, this, &CustomToolbarItem::run);
     update();
+}
+
+void CustomToolbarItem::run()
+{
+    if (!m_source) {
+        explainUnavailable();
+        return;
+    }
+    if (m_paneBound) {
+        // Activating the pane updates the source's state for that pane's folder and selection.
+        Q_EMIT aboutToRun();
+        if (!m_source) {
+            return;
+        }
+        if (!m_source->isEnabled()) {
+            Q_EMIT notRunnable(i18nc("@info %1 is a toolbar item's name",
+                                     "“%1” cannot run in this pane. Commands need a local folder and local selected items, and a "
+                                     "password-protected folder must be unlocked first.",
+                                     m_label));
+            return;
+        }
+    }
+    m_source->trigger();
+}
+
+void CustomToolbarItem::setPaneBound(bool bound)
+{
+    m_paneBound = bound;
+    update();
+}
+
+bool CustomToolbarItem::isPaneBound() const
+{
+    return m_paneBound;
 }
 
 void CustomToolbarItem::setSource(QAction *source)
@@ -69,7 +97,8 @@ void CustomToolbarItem::update()
         setText(m_source->text());
         setIconText(m_source->iconText());
         setToolTip(m_source->toolTip());
-        setEnabled(m_source->isEnabled());
+        // A pane's item can run in its pane even when the active pane can't run the command.
+        setEnabled(m_paneBound || m_source->isEnabled());
         return;
     }
     QIcon icon = SymbolicIcon::fromTheme(QStringLiteral("action-unavailable"));
@@ -92,7 +121,8 @@ void CustomToolbarItem::explainUnavailable() const
                              xi18nc("@info %1 is a toolbar item's name",
                                     "<para>“%1” is not available. Its saved command or script may have been deleted or renamed.</para>"
                                     "<para>The item keeps its place on the toolbar and works again when a command with the same name is saved. "
-                                    "To remove it, customize the toolbar, then drag the item away or right-click it and choose "
-                                    "<interface>Remove from Toolbar</interface>.</para>",
+                                    "To remove it, customize the toolbar, then drag the item away, right-click it and choose "
+                                    "<interface>Remove from Toolbar</interface>, or select it under <interface>Items on This Toolbar</interface> "
+                                    "and choose <interface>Remove</interface>.</para>",
                                     m_label));
 }

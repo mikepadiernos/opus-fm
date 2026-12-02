@@ -68,7 +68,8 @@ const QHash<QString, QString> &actionTexts()
         {QStringLiteral("customize_main_toolbar"),
          i18nc("@info:whatsthis",
                "Lets you change the main toolbar and the pane toolbars: drag actions from the Toolbar Actions list onto a toolbar, drag items to "
-               "reorder them, or right-click an item and choose Remove from Toolbar. Choose it again when you are done.")},
+               "reorder them, or right-click an item and choose Remove from Toolbar. Without the mouse, use Add to Toolbar and the Items on "
+               "This Toolbar list. Removing an item keeps its saved command. Choose it again when you are done.")},
         {QStringLiteral("keyboard_hints"),
          i18nc("@info:whatsthis",
                "Labels the visible files and folders, location segments, tabs and places with keys to type, so you can reach them without the mouse.")},
