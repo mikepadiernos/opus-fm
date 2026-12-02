@@ -63,6 +63,8 @@ add_library(opusfm_core STATIC
     filesplitter.h
     filetypeplaces.cpp
     filetypeplaces.h
+    filtersummary.cpp
+    filtersummary.h
     favoritesmodel.cpp
     favoritesmodel.h
     flatview.cpp

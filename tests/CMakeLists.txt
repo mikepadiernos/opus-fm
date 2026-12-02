@@ -108,6 +108,7 @@ ecm_add_tests(
     favoritesmodeltest.cpp
     filesplittertest.cpp
     filetypeplacestest.cpp
+    filtersummarytest.cpp
     foldermetadatatest.cpp
     foldercolorstest.cpp
     foldergatestest.cpp
