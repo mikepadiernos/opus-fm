@@ -112,6 +112,7 @@ ecm_add_tests(
     filetypeplacestest.cpp
     filtersummarytest.cpp
     foldermetadatatest.cpp
+    foldersizestest.cpp
     foldercolorstest.cpp
     foldergatestest.cpp
     foldercolorrulestest.cpp

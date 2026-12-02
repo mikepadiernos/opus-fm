@@ -10,6 +10,7 @@
 #include "customcommanddialog.h"
 #include "customcommands.h"
 #include "customtoolbaritem.h"
+#include "deepfolderfixture.h"
 #include "diskimagebackend.h"
 #include "dockextentkeeper.h"
 #include "duplicatefinderdialog.h"
@@ -7621,6 +7622,14 @@ private Q_SLOTS:
         view->clearSelection();
         window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
         QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("folder")));
+
+        // A subfolder that can't be listed, even by root, leaves the total incomplete.
+        const TooDeepFolder deep(m_root.filePath(QStringLiteral("a/sub")));
+        QVERIFY(!deep.path().isEmpty());
+        window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
+        QTRY_VERIFY2(window.statusBar()->currentMessage().contains(QStringLiteral("1 folder could not be read and is not included.")),
+                     qPrintable(window.statusBar()->currentMessage()));
+        QVERIFY2(window.statusBar()->currentMessage().contains(QStringLiteral("≥ ")), qPrintable(window.statusBar()->currentMessage()));
     }
 
     void paneToolbarsNameTheirPaneAndShortcuts()

@@ -2,6 +2,7 @@
 
 #include "carddelegate.h"
 #include "colorschemes.h"
+#include "deepfolderfixture.h"
 #include "filterbar.h"
 #include "filtersummary.h"
 #include "foldercolors.h"
@@ -341,6 +342,42 @@ private Q_SLOTS:
         file.close();
         QTest::qWait(1200);
         QCOMPARE(selected.data().toString(), KIO::convertSize(32));
+    }
+
+    void incompleteFolderSizeIsMarkedAndExplained()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("complete")));
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("partial")));
+        QFile complete(root.filePath(QStringLiteral("complete/file")));
+        QVERIFY(complete.open(QIODevice::WriteOnly));
+        QCOMPARE(complete.write(QByteArray(12, 'a')), 12);
+        complete.close();
+        QFile visible(root.filePath(QStringLiteral("partial/visible")));
+        QVERIFY(visible.open(QIODevice::WriteOnly));
+        QCOMPARE(visible.write(QByteArray(40, 'b')), 40);
+        visible.close();
+        // Listing it fails even for root, as an unreadable folder does for other users.
+        const TooDeepFolder deep(root.filePath(QStringLiteral("partial")));
+        QVERIFY(!deep.path().isEmpty());
+
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.setShowHiddenFiles(false);
+        QTRY_COMPARE(view.itemCount(), 2);
+        view.setGroupBy(QStringLiteral("none"));
+        view.setSorting(KDirModel::Name, Qt::AscendingOrder);
+        view.calculateFolderSizes();
+        QAbstractItemModel *model = view.currentView()->model();
+        QCOMPARE(model->index(0, 0).data().toString(), QStringLiteral("complete"));
+        QCOMPARE(model->index(1, 0).data().toString(), QStringLiteral("partial"));
+        QTRY_COMPARE(model->index(0, KDirModel::Size).data().toString(), KIO::convertSize(12));
+        QTRY_COMPARE(model->index(1, KDirModel::Size).data().toString(), QStringLiteral("≥ %1").arg(KIO::convertSize(40)));
+        QVERIFY(!model->index(0, KDirModel::Size).data(Qt::ToolTipRole).toString().contains(QStringLiteral("At least")));
+        const QString toolTip = model->index(1, KDirModel::Size).data(Qt::ToolTipRole).toString();
+        QVERIFY2(toolTip.startsWith(QStringLiteral("At least this size: 1 folder could not be read")), qPrintable(toolTip));
+        QVERIFY2(toolTip.contains(QStringLiteral("• dddd")), qPrintable(toolTip));
     }
 
     void viewFilterStaysSetInAnotherFolder()
