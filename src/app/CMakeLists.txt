@@ -87,6 +87,8 @@ add_library(opusfm_app STATIC
     kdeconnectsharedialog.h
     lansharedialog.cpp
     lansharedialog.h
+    listfilterfield.cpp
+    listfilterfield.h
     dockextentkeeper.cpp
     dockextentkeeper.h
     dropdownwindow.cpp

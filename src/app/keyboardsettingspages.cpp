@@ -9,6 +9,7 @@
 #include "keybindings.h"
 #include "keymapfile.h"
 #include "keymapimportdialog.h"
+#include "listfilterfield.h"
 #include "navigationshortcuts.h"
 #include "settings.h"
 #include "settingseffect.h"
@@ -184,6 +185,10 @@ QWidget *SettingsDialog::createKeyboardShortcutsPage()
     customized->setRootIsDecorated(false);
     customized->setUniformRowHeights(true);
     customized->setMinimumHeight(customized->fontMetrics().height() * 8);
+    customizedLayout->addWidget(new ListFilterField(customized,
+                                                    i18nc("@label accessible name", "Filter customized shortcuts"),
+                                                    i18nc("@info:placeholder", "Filter by action or key…"),
+                                                    customizedGroup));
     customizedLayout->addWidget(customized);
     layout->addWidget(customizedGroup);
 
@@ -468,6 +473,10 @@ QWidget *SettingsDialog::createKeyboardNavigationPage()
         {i18nc("@title:column", "Action"), i18nc("@title:column", "Shortcuts"), i18nc("@title:column", "Extra Key"), i18nc("@title:column", "Status")});
     tree->setUniformRowHeights(true);
     tree->setMinimumHeight(tree->fontMetrics().height() * 12);
+    layout->addWidget(new ListFilterField(tree,
+                                          i18nc("@label accessible name", "Filter navigation shortcuts"),
+                                          i18nc("@info:placeholder", "Filter by action or key…"),
+                                          page));
     layout->addWidget(tree, 1);
 
     layout->addWidget(notice(QStringLiteral("keyboardNavigationTerminalNotice"),

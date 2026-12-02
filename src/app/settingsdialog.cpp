@@ -24,6 +24,7 @@
 #include "libraryarchive.h"
 #include "libraryconfirmations.h"
 #include "libraryregistry.h"
+#include "listfilterfield.h"
 #include "localizednumbers.h"
 #include "pane.h"
 #include "pathfilterpresetsdialog.h"
@@ -3263,6 +3264,10 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
     m_yaziKeyBindings->setRootIsDecorated(false);
     m_yaziKeyBindings->setUniformRowHeights(true);
     m_yaziKeyBindings->setMinimumHeight(m_yaziKeyBindings->fontMetrics().height() * 12);
+    keysLayout->addWidget(new ListFilterField(m_yaziKeyBindings,
+                                              i18nc("@label accessible name", "Filter preset keys"),
+                                              i18nc("@info:placeholder", "Filter by key or command…"),
+                                              keys));
     keysLayout->addWidget(m_yaziKeyBindings);
     m_yaziKeyCounts = notice(QStringLiteral("yaziKeyCountsNotice"),
                              i18nc("@info",
