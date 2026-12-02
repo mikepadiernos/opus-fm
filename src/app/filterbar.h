@@ -22,6 +22,7 @@ public:
     explicit FilterBar(QWidget *parent = nullptr);
 
     NameFilter filter() const;
+    /// Sets the filter, showing the bar without focusing it when the filter has text.
     void setFilter(const NameFilter &filter);
 
     /**
