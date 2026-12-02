@@ -116,6 +116,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
 |                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
 |                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
+|                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6646,6 +6647,59 @@ and their order.
   - Check the tooltips, notices and descriptions on Plasma with Breeze and
     Orca.
 
+## Preferences consistency
+
+Preferences says on each setting that takes effect later, or that is saved
+where other applications read it, when it takes effect or where it is saved,
+and its labels, titles and terms follow one style
+([#872](https://github.com/mikepadiernos/plasma-opus/issues/872),
+[#221](https://github.com/mikepadiernos/plasma-opus/issues/221)). See
+[settings](refinements/04-settings.md#consistency-and-later-effects) for the
+settings and their notes.
+
+- **Listed by hand:** The settings that take effect later or are saved in
+  shared configuration are listed in `SettingsImpact`, and the controls kept
+  outside the settings are marked where they are created. A new one must be
+  added there; the tests check that the listed ones carry their note, not that
+  the list is complete.
+- **Startup settings aren't marked:** Settings about starting, such as the
+  startup folders and mode, the startup workspace and starting hidden in the
+  system tray, aren't marked, because their labels already say they apply at
+  start.
+- **"In new windows" labels:** The default view mode, sorting and hidden files
+  are still labelled "in new windows", though open panes also use them when
+  they next open a folder without a format of its own. Their tooltips say so.
+- **Grouping unchanged:** The sidebar groups and tabs are checked for
+  consistent titles, not regrouped; the
+  [proposed settings layout](refinements/04-settings.md#proposed-settings-layout)
+  remains a proposal.
+- **Mechanical style checks:** The tests check colons, full stops, spaces,
+  title case, "file name" and the ellipsis character, not wording or meaning,
+  and not spelling.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips on Plasma's styles, and the descriptions with Orca, weren't
+  checked.
+
+- **Recommendation:** Hover a setting to see when it takes effect or where it
+  is saved. For one that takes effect when Plasma Opus starts again, quit
+  Plasma Opus, including from the system tray, and start it again. For one
+  that applies to new windows, open a new window or, for the view mode,
+  sorting and hidden files, another folder in a pane; a folder with a saved
+  format, or a pane with a locked one, keeps its own. For a gallery setting,
+  close the gallery and open it again. A setting saved in KIO's, KDE's service
+  menu or the Places panel's settings changes Dolphin and other KDE
+  applications too, and **Restore Defaults** says when the tab shown holds
+  one, so restore only the tab when other applications should keep theirs.
+  - Comment:
+    [#872.7350949817](https://github.com/mikepadiernos/plasma-opus/issues/872#issuecomment-7350949817)
+- **Proposed improvements:**
+  - Apply the view defaults and previews to open windows at once, or offer
+    to.
+  - Mark startup settings too, or gather them on one page.
+  - Register when a setting is read where the code reads it, so the list
+    can't fall behind.
+  - Check the tooltips and descriptions on Plasma with Breeze and Orca.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -6924,6 +6978,8 @@ dependency and varies with the chosen output method.
 [issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
 [issue-870]: https://github.com/mikepadiernos/plasma-opus/issues/870
 [issue-871]: https://github.com/mikepadiernos/plasma-opus/issues/871
+[issue-872]: https://github.com/mikepadiernos/plasma-opus/issues/872
+[issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
