@@ -106,7 +106,7 @@ first; related issues follow. The two long sections,
 |                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
 |                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
 |                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
-|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490]                                                                             |
+|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6209,14 +6209,21 @@ it works.
 
 Preferences asks before closing while changes aren't applied or couldn't be
 saved ([#860](https://github.com/mikepadiernos/plasma-opus/issues/860),
-[#490](https://github.com/mikepadiernos/plasma-opus/issues/490)).
+[#490](https://github.com/mikepadiernos/plasma-opus/issues/490)), and its
+buttons say what they do
+([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)).
 **Cancel**, **Esc**, the window's close button and closing the main window
 that Preferences was opened from all ask first. See
 [settings](refinements/04-settings.md#dismissal-with-pending-changes) for how
 it works.
 
-- **Doesn't list the changes:** The question says that changes aren't
-  applied, but not which settings or pages changed.
+- **Doesn't list the changes:** The question and the **Changes not applied**
+  note say that changes aren't applied, but not which settings or pages
+  changed.
+- **Defaults covers every page:** **Defaults** shows the defaults of every
+  page, not only the one shown, and the next **Apply** or **OK** saves them
+  all. Page defaults are planned in
+  [#223](https://github.com/mikepadiernos/plasma-opus/issues/223).
 - **Immediate actions stay:** Actions that take effect at once, such as adding
   a library, aren't undone by **Discard**; the question says so.
 - **Apply while a window closes:** Choosing **Apply** while closing the main
@@ -6231,16 +6238,17 @@ it works.
 - **Recommendation:** Press **Apply** or **OK** before closing Preferences, so
   the question doesn't come up. When it does, read it as covering every page:
   **Apply** keeps all edits and **Discard** drops all of them, so choose
-  **Keep Editing** first if you aren't sure what you changed. Undo actions
-  such as adding a library where they were made. If you choose **Apply**
-  while closing the main window, close the window again once Preferences has
-  closed. After **Preferences Not Saved**, fix the file or the disk and choose
-  **Try Again**; **Close Anyway** keeps the applied values only until Plasma
-  Opus quits.
+  **Keep Editing** first if you aren't sure what you changed. Before pressing
+  **Defaults**, apply the edits you want to keep; to restore one page only,
+  reset its settings by hand. Undo actions such as adding a library where
+  they were made. If you choose **Apply** while closing the main window,
+  close the window again once Preferences has closed. After **Preferences Not
+  Saved**, fix the file or the disk and choose **Try Again**; **Close Anyway**
+  keeps the applied values only until Plasma Opus quits.
   - Comment:
     [#860.7342212473](https://github.com/mikepadiernos/plasma-opus/issues/860#issuecomment-7342212473)
 - **Proposed improvements:**
-  - List the changed settings or pages in the question.
+  - List the changed settings or pages in the question and the note.
   - Close the main window as well after **Apply** succeeds.
   - Ask when any window closes while Preferences has pending changes, and when
     the session ends.
@@ -6386,6 +6394,7 @@ dependency and varies with the chosen output method.
 [issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
+[issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
 [issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
