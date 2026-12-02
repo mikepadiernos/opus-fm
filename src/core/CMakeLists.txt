@@ -298,6 +298,8 @@ add_library(opusfm_core STATIC
     tabcolors.h
     startup.cpp
     startup.h
+    statusreader.cpp
+    statusreader.h
     stylesheets.cpp
     stylesheets.h
     symlinks.cpp
@@ -372,6 +374,7 @@ endif()
 
 target_link_libraries(opusfm_core
     PUBLIC
+        Qt6::Concurrent
         Qt6::Core
         Qt6::DBus
         Qt6::Gui
