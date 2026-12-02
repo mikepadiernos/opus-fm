@@ -557,6 +557,29 @@ protected:
 
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override
     {
+        return acceptsRow(sourceRow, sourceParent, m_filter);
+    }
+
+public:
+    /// The top-level rows the other filters leave, as if the name filter were empty.
+    int rowCountWithoutNameFilter() const
+    {
+        if (m_filter.isEmpty()) {
+            return rowCount();
+        }
+        const int rows = sourceModel() ? sourceModel()->rowCount() : 0;
+        int count = 0;
+        for (int row = 0; row < rows; ++row) {
+            if (acceptsRow(row, QModelIndex(), NameFilter())) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+protected:
+    bool acceptsRow(int sourceRow, const QModelIndex &sourceParent, const NameFilter &filter) const
+    {
         if (!KDirSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent)) {
             return false;
         }
@@ -578,7 +601,7 @@ protected:
         const QJsonObject metadata = metadataForItem(item);
         const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
         const int rating = metadata.value(QStringLiteral("ratings")).toObject().value(name).toInt();
-        return !m_ignoreList.ignores(name) && m_filter.matches(name, item.isDir(), label, rating);
+        return !m_ignoreList.ignores(name) && filter.matches(name, item.isDir(), label, rating);
     }
 
     bool subSortLessThan(const QModelIndex &left, const QModelIndex &right) const override
@@ -1692,6 +1715,16 @@ KFileItem FolderView::currentItem() const
 int FolderView::itemCount() const
 {
     return m_proxy->rowCount();
+}
+
+int FolderView::unfilteredItemCount() const
+{
+    return m_proxy->rowCountWithoutNameFilter();
+}
+
+int FolderView::listedItemCount() const
+{
+    return m_gateBlocked ? 0 : m_model->rowCount();
 }
 
 void FolderView::selectAll()

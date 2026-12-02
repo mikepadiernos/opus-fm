@@ -125,6 +125,10 @@ public:
     KFileItemList selectedItemsOrRoot() const;
     KFileItem currentItem() const;
     int itemCount() const;
+    /// The items the view would show without its name filter; itemCount() while it has none.
+    int unfilteredItemCount() const;
+    /// The items KIO listed for the shown folder, before the view's own filters.
+    int listedItemCount() const;
 
     void selectAll();
     int applySelectionPattern(const QString &pattern, bool select);
