@@ -82,8 +82,9 @@ preview. Both behaviours can be changed in Preferences.
   the link and its target are on the same host.
 - **Archives and file tools:** browse and manage archives, including
   AES-encrypted ZIP creation and protected extraction. Extraction checks the
-  space it needs first and asks when it may not fit. Create and verify
-  SHA-256 checksum files, and split and combine files.
+  space it needs first and asks when it may not fit. Single compressed files
+  such as `dump.sql.gz` open like a folder holding the decompressed file.
+  Create and verify SHA-256 checksum files, and split and combine files.
 - **Compare and sync:** compare files or folders and preview per-item actions
   before synchronizing local folders.
 - **Automate:** save scripts and commands, and preview them before running

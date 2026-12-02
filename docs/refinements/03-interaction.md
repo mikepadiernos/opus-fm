@@ -58,7 +58,9 @@ accessible and responsive across pane and panel workflows.
 > [operations panel](#operations-panel)
 > ([#744](https://github.com/mikepadiernos/plasma-opus/issues/744)) and the
 > [space before extraction](#space-before-extraction) check
-> ([#745](https://github.com/mikepadiernos/plasma-opus/issues/745)) are
+> ([#745](https://github.com/mikepadiernos/plasma-opus/issues/745)) and
+> [single compressed files](#single-compressed-files)
+> ([#746](https://github.com/mikepadiernos/plasma-opus/issues/746)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -87,6 +89,7 @@ accessible and responsive across pane and panel workflows.
 - [Incomplete folder sizes](#incomplete-folder-sizes)
 - [Operations panel](#operations-panel)
 - [Space before extraction](#space-before-extraction)
+- [Single compressed files](#single-compressed-files)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -819,6 +822,48 @@ limit, an unreadable file, a missing destination folder and the assessment
 wording, including a temporary folder on the same or another file system.
 `ArchiveBrowsingTest` covers cancelling and continuing from the prompt. See
 [space before extraction](../CAVEATS.md#space-before-extraction) for the
+limits.
+
+## Single compressed files
+
+[#746](https://github.com/mikepadiernos/plasma-opus/issues/746) browses and
+extracts single compressed files that aren't tar archives, such as
+`dump.sql.gz`. KIO's archive workers only list archives, and kio-extras'
+`filter` worker can read such a file but not list it, so opening one used to
+hand it to another application.
+
+- **Formats:** gzip, bzip2, xz, zstd and lzip files, recognized by MIME type
+  and its aliases. Compressed tar archives keep their tar handling, and
+  subclasses such as compressed SVG images keep theirs.
+- **Browsing:** Opening the file shows it as a folder holding one file named
+  without the compression suffix, so `dump.sql.gz` holds `dump.sql`. That
+  file can be opened, previewed or copied like any other. **Up** returns to
+  the folder holding the compressed file.
+- **Size:** The decompressed size is known only after reading the whole file,
+  so the Size column shows **Unknown** for it.
+- **Extraction:** **Extract to Other Pane** decompresses the file into the
+  other pane as one file, not a folder. An existing file is never replaced:
+  the new file takes a suggested name such as `dump (1).sql`. The copy is
+  listed in the operation history and can be undone.
+- **Space check:** The [space check](#space-before-extraction) decompresses
+  the file to measure it, within the same 5 second limit, and otherwise says
+  that more space may be needed.
+- **Damaged data:** Damaged or truncated data is reported as an error, both
+  when extracting and by **Test Archive Integrity**, rather than producing a
+  shorter file. Gzip files are checked against their stored checksum and
+  length; the other formats use their own integrity checks.
+- **Other actions:** **Extract Protected Archive to Other Pane** doesn't apply
+  to these files, and **Open in Ark** stays available.
+
+Plasma Opus serves these folders with its own read-only KIO worker, under the
+`opus-compressed` scheme. The worker doesn't claim these MIME types, so
+Dolphin and other applications are unaffected. `CompressedFileTest` covers
+recognition, naming, each compression, empty files, damaged, truncated and
+mismatched data, gzip checksums and joined gzip members, and the worker
+through KIO. `ExtractionSpaceTest` covers the size estimate, and
+`ArchiveBrowsingTest` covers browsing, the Size column and extracting twice
+without overwriting. See
+[single compressed files](../CAVEATS.md#single-compressed-files) for the
 limits.
 
 ## Proposal

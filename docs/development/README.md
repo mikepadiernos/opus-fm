@@ -156,7 +156,9 @@ packages:
 ## Code conventions
 
 - **Layout:** put non-widget logic in `src/core/` and cover it with QtTest in
-  `tests/`; put widgets in `src/app/`.
+  `tests/`; put widgets in `src/app/`. KIO workers live in `src/kio/`; the
+  build places them in `build/bin/kf6/kio`, where the application and tests
+  find them without installing.
 - **Toolkit:** build the interface with Qt Widgets; see
   [Qt Widgets and Qt Quick](qt-quick.md) for when Qt Quick may be embedded.
 - **KDE first:** prefer KDE Frameworks facilities to custom implementations,

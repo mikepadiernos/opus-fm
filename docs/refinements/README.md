@@ -46,8 +46,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [Alt opens Properties](03-interaction.md#alt-opens-properties),
 > [tabs in new windows](03-interaction.md#tabs-in-new-windows),
 > [incomplete folder sizes](03-interaction.md#incomplete-folder-sizes), the
-> [operations panel](03-interaction.md#operations-panel) and the
-> [space before extraction](03-interaction.md#space-before-extraction) check.
+> [operations panel](03-interaction.md#operations-panel), the
+> [space before extraction](03-interaction.md#space-before-extraction) check
+> and [single compressed files](03-interaction.md#single-compressed-files).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

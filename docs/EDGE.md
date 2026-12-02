@@ -326,16 +326,35 @@ reach.
     [archive browsing tests](../tests/archivebrowsingtest.cpp) cover the
     prompt. Space running out during extraction and remote destinations are
     not assessed.
+- **Single compressed files** · [#746][issue-746]
+  - **Exercise:** Open, preview, copy and extract gzip, bzip2, xz, zstd and
+    lzip files that aren't tar archives, including an empty one, one with
+    several gzip members, one with trailing data, a damaged and a truncated
+    one, one without a known suffix and one on a remote location.
+  - **Verify:** The inner file appears with the suffix-less name and an
+    **Unknown** size, extraction writes the decompressed file next to existing
+    names without overwriting them, and damaged or truncated data stops with
+    an error naming the partial file. **Test Integrity** reports the same
+    damage.
+  - **Coverage:** [Compressed file tests](../tests/compressedfiletest.cpp)
+    cover the reader, the KIO worker and damage reporting,
+    [archive browsing tests](../tests/archivebrowsingtest.cpp) cover browsing
+    and extraction, and
+    [extraction space tests](../tests/extractionspacetest.cpp) cover the
+    estimate. Other applications and the system file chooser are not assessed.
 
 **Sources:** [archives](../src/core/archives.cpp),
 [extraction space](../src/core/extractionspace.cpp),
+[single compressed files](../src/core/compressedfile.cpp),
 [checksum handling](../src/core/checksums.cpp) and
 [split and combine](../src/core/filesplitter.cpp).
 **Tests:** [archive tests](../tests/archivewritertest.cpp),
-[extraction space tests](../tests/extractionspacetest.cpp) and
+[extraction space tests](../tests/extractionspacetest.cpp),
+[compressed file tests](../tests/compressedfiletest.cpp) and
 [split tests](../tests/filesplittertest.cpp).
 **Caveats:** [archives](CAVEATS.md#archives),
 [space before extraction](CAVEATS.md#space-before-extraction),
+[single compressed files](CAVEATS.md#single-compressed-files),
 [checksum files](CAVEATS.md#checksum-files) and
 [split and combine files](CAVEATS.md#split-and-combine-files).
 
@@ -617,3 +636,4 @@ reach.
 [issue-525]: https://github.com/mikepadiernos/plasma-opus/issues/525
 [issue-526]: https://github.com/mikepadiernos/plasma-opus/issues/526
 [issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
+[issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
