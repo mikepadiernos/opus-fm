@@ -2526,7 +2526,7 @@ subsection details.
         a specific page from an appropriate interface action. Preserve page
         identity across navigation and restarts without changing settings
         values. [#544]
-  - [ ] Keep settings pages responsive when loading large lists, profiles or
+  - [x] Keep settings pages responsive when loading large lists, profiles or
         provider data. Explain missing dependencies and permission failures
         without blocking the dialog or silently replacing saved choices. [#399]
   - [ ] Classify FUSE mounts without a local disk device, such as sshfs,
