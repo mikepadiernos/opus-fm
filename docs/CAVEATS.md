@@ -108,6 +108,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
 |                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
 |                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
+|                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6221,10 +6222,9 @@ it works.
 - **Doesn't list the changes:** The question and the **Changes not applied**
   note say that changes aren't applied, but not which settings or pages
   changed.
-- **Defaults covers every page:** **Defaults** shows the defaults of every
-  page, not only the one shown, and the next **Apply** or **OK** saves them
-  all. Page defaults are planned in
-  [#223](https://github.com/mikepadiernos/plasma-opus/issues/223).
+- **Defaults asks first:** **Defaults** asks whether to show the defaults of
+  the tab shown or of every page, and **All Pages** replaces edits on every
+  page; see [Preferences defaults](#preferences-defaults).
 - **Immediate actions stay:** Actions that take effect at once, such as adding
   a library, aren't undone by **Discard**; the question says so.
 - **Apply while a window closes:** Choosing **Apply** while closing the main
@@ -6239,13 +6239,13 @@ it works.
 - **Recommendation:** Press **Apply** or **OK** before closing Preferences, so
   the question doesn't come up. When it does, read it as covering every page:
   **Apply** keeps all edits and **Discard** drops all of them, so choose
-  **Keep Editing** first if you aren't sure what you changed. Before pressing
-  **Defaults**, apply the edits you want to keep; to restore one page only,
-  reset its settings by hand. Undo actions such as adding a library where
-  they were made. If you choose **Apply** while closing the main window,
-  close the window again once Preferences has closed. After **Preferences Not
-  Saved**, fix the file or the disk and choose **Try Again**; **Close Anyway**
-  keeps the applied values only until Plasma Opus quits.
+  **Keep Editing** first if you aren't sure what you changed. Before choosing
+  **All Pages** under **Defaults**, apply the edits you want to keep. Undo
+  actions such as adding a library where they were made. If you choose
+  **Apply** while closing the main window, close the window again once
+  Preferences has closed. After **Preferences Not Saved**, fix the file or the
+  disk and choose **Try Again**; **Close Anyway** keeps the applied values only
+  until Plasma Opus quits.
   - Comment:
     [#860.7342212473](https://github.com/mikepadiernos/plasma-opus/issues/860#issuecomment-7342212473)
 - **Proposed improvements:**
@@ -6294,8 +6294,8 @@ rules.
   after applying it. When an option is disabled, hover over it to see which
   setting enables it; on the integration and **Keyboard** pages, read the
   page's own status message. If Preferences opens with an error you didn't
-  make, correct the field and press **Apply**; **Defaults** would reset every
-  page, not only that field.
+  make, correct the field and press **Apply**; **Defaults** with **Only**
+  would reset the whole tab, not only that field.
   - Comment:
     [#861.7343863235](https://github.com/mikepadiernos/plasma-opus/issues/861#issuecomment-7343863235)
 - **Proposed improvements:**
@@ -6305,6 +6305,42 @@ rules.
     a selection.
   - Show a sample of a custom date or time format beside the field.
   - Check remote folders on request, without blocking **Apply**.
+
+## Preferences defaults
+
+**Defaults** in Preferences asks whether to show the defaults of the tab shown
+or of every page
+([#862](https://github.com/mikepadiernos/plasma-opus/issues/862),
+[#223](https://github.com/mikepadiernos/plasma-opus/issues/223)). Nothing is
+saved until **Apply** or **OK** is pressed. See
+[settings](refinements/04-settings.md#page-and-all-page-defaults) for how it
+works.
+
+- **The tab, not the whole page:** **Only** restores the tab shown. The other
+  tabs of the same sidebar page, such as **Translation › Language and
+  Layout** while **Dates** is shown, keep their settings.
+- **Enabled while anything differs:** **Defaults** is enabled while any
+  setting on any page differs from its default, even when the tab shown
+  already shows its defaults; **Only** then changes nothing.
+- **Doesn't list the settings:** The question says whether changes that
+  aren't applied would be replaced, but not which settings change.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question in place of the message box. The
+  message box and its buttons with long translations weren't checked on
+  Plasma.
+
+- **Recommendation:** Show the tab to reset, press **Defaults** and choose
+  **Only**. To reset a whole page, do the same on each of its tabs. Before
+  choosing **All Pages**, apply the edits you want to keep; the question says
+  when there are any on other pages. Check the defaults shown, then press
+  **Apply** or **OK**; **Cancel** shows the saved settings again after asking.
+  - Comment:
+    [#862.7344288106](https://github.com/mikepadiernos/plasma-opus/issues/862#issuecomment-7344288106)
+- **Proposed improvements:**
+  - Offer the whole sidebar page as a choice as well as the tab.
+  - Leave out **Only** when the tab shown already shows its defaults, and list
+    the settings that would change.
+  - Restore a single setting to its default from the field itself.
 
 ## Build, installation and references
 
@@ -6448,6 +6484,7 @@ dependency and varies with the chosen output method.
 [issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
+[issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
 [issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
@@ -6569,6 +6606,7 @@ dependency and varies with the chosen output method.
 [issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
 [issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
 [issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
+[issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
