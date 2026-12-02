@@ -2413,7 +2413,7 @@ subsection details.
         reduced-motion preferences where available, provide an app-level way to
         disable motion, and keep interactions responsive and states clear
         without it. Test both animated and motion-disabled behaviour. [#469]
-  - [ ] After deleting, trashing or moving selected items out of a listing,
+  - [x] After deleting, trashing or moving selected items out of a listing,
         select the next remaining item, or the previous one when none follows,
         so keyboard work can continue. Apply this only to the pane where the
         operation started; leave the selection alone when items disappear
