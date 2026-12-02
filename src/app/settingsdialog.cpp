@@ -41,7 +41,9 @@
 #include "settingsscopenotes.h"
 #include "settingssearchfield.h"
 #include "settingswidgets.h"
+#include "shortcuttooltip.h"
 #include "startuppresentation.h"
+#include "symbolicicon.h"
 #include "tagfieldmanagerwidget.h"
 #include "taggingsettings.h"
 #include "taglibrary.h"
@@ -95,6 +97,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QMetaEnum>
 #include <QMetaProperty>
@@ -111,6 +114,7 @@
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -299,94 +303,102 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                                                   KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     };
-    addTabbedPage({{createSettingsDialogPage(), i18nc("@title:tab", "Settings Dialog")}}, i18nc("@title:group", "General"), QStringLiteral("configure"));
-    addTabbedPage({{createLanguagePage(), i18nc("@title:tab", "Language and Layout")}, {createDateLanguagePage(), i18nc("@title:tab", "Dates")}},
+    addTabbedPage({{createSettingsDialogPage(), i18nc("@title:tab", "Settings Dialog"), QStringLiteral("settings-dialog")}},
+                  i18nc("@title:group", "General"),
+                  QStringLiteral("configure"));
+    addTabbedPage({{createLanguagePage(), i18nc("@title:tab", "Language and Layout"), QStringLiteral("language-and-layout")},
+                   {createDateLanguagePage(), i18nc("@title:tab", "Dates"), QStringLiteral("dates")}},
                   i18nc("@title:group", "Translation"),
                   QStringLiteral("preferences-desktop-locale"));
-    addTabbedPage({{createSettingsBackupPage(), i18nc("@title:tab", "Backup and Restore")}}, i18nc("@title:group", "Backup"), QStringLiteral("document-save"));
-    m_toolbarPage = addTabbedPage({{createToolbarEntriesPage(), i18nc("@title:tab", "Toolbars")},
-                                   {createFoldersAndTabsPage(), i18nc("@title:tab", "Folders and Tabs")},
-                                   {createPreviewsPage(), i18nc("@title:tab", "Previews")},
-                                   {createConfirmationsPage(), i18nc("@title:tab", "Confirmations")},
-                                   {createPlacesPage(), i18nc("@title:tab", "Panels")},
-                                   {createPanelAppearancePage(), i18nc("@title:tab", "Panel Appearance")},
-                                   {createTabAppearancePage(), i18nc("@title:tab", "Tab Appearance")},
-                                   {createStatusBarPage(), i18nc("@title:tab", "Status and Location Bars")},
-                                   {createInformationPanelPage(), i18nc("@title:tab", "Information Panel")}},
+    addTabbedPage({{createSettingsBackupPage(), i18nc("@title:tab", "Backup and Restore"), QStringLiteral("backup-and-restore")}},
+                  i18nc("@title:group", "Backup"),
+                  QStringLiteral("document-save"));
+    m_toolbarPage = addTabbedPage({{createToolbarEntriesPage(), i18nc("@title:tab", "Toolbars"), QStringLiteral("toolbars")},
+                                   {createFoldersAndTabsPage(), i18nc("@title:tab", "Folders and Tabs"), QStringLiteral("folders-and-tabs")},
+                                   {createPreviewsPage(), i18nc("@title:tab", "Previews"), QStringLiteral("previews")},
+                                   {createConfirmationsPage(), i18nc("@title:tab", "Confirmations"), QStringLiteral("confirmations")},
+                                   {createPlacesPage(), i18nc("@title:tab", "Panels"), QStringLiteral("panels")},
+                                   {createPanelAppearancePage(), i18nc("@title:tab", "Panel Appearance"), QStringLiteral("panel-appearance")},
+                                   {createTabAppearancePage(), i18nc("@title:tab", "Tab Appearance"), QStringLiteral("tab-appearance")},
+                                   {createStatusBarPage(), i18nc("@title:tab", "Status and Location Bars"), QStringLiteral("status-and-location-bars")},
+                                   {createInformationPanelPage(), i18nc("@title:tab", "Information Panel"), QStringLiteral("information-panel")}},
                                   i18nc("@title:group", "Interface"),
                                   QStringLiteral("window"),
                                   &m_toolbarTabs);
-    addTabbedPage({{createColorSchemePage(), i18nc("@title:tab", "Colour Scheme")},
-                   {createCustomColorsPage(), i18nc("@title:tab", "Custom Colours")},
-                   {createEffectsPage(), i18nc("@title:tab", "Effects")},
-                   {createLinesPage(), i18nc("@title:tab", "Lines")},
-                   {createHighlightsPage(), i18nc("@title:tab", "Highlights")},
-                   {createFolderColorsPage(), i18nc("@title:tab", "Folder Colours")},
-                   {createFontsPage(), i18nc("@title:tab", "Fonts")},
-                   {createSpacingPage(), i18nc("@title:tab", "Spacing")},
-                   {createBarStylePage(), i18nc("@title:tab", "Tabs and Status Bars")},
-                   {createMotionPage(), i18nc("@title:tab", "Motion and Accessibility")},
-                   {createStyleSheetPage(), i18nc("@title:tab", "Stylesheet")},
-                   {createThemeProfilesPage(), i18nc("@title:tab", "Profiles")}},
+    addTabbedPage({{createColorSchemePage(), i18nc("@title:tab", "Colour Scheme"), QStringLiteral("colour-scheme")},
+                   {createCustomColorsPage(), i18nc("@title:tab", "Custom Colours"), QStringLiteral("custom-colours")},
+                   {createEffectsPage(), i18nc("@title:tab", "Effects"), QStringLiteral("effects")},
+                   {createLinesPage(), i18nc("@title:tab", "Lines"), QStringLiteral("lines")},
+                   {createHighlightsPage(), i18nc("@title:tab", "Highlights"), QStringLiteral("highlights")},
+                   {createFolderColorsPage(), i18nc("@title:tab", "Folder Colours"), QStringLiteral("folder-colours")},
+                   {createFontsPage(), i18nc("@title:tab", "Fonts"), QStringLiteral("fonts")},
+                   {createSpacingPage(), i18nc("@title:tab", "Spacing"), QStringLiteral("spacing")},
+                   {createBarStylePage(), i18nc("@title:tab", "Tabs and Status Bars"), QStringLiteral("tabs-and-status-bars")},
+                   {createMotionPage(), i18nc("@title:tab", "Motion and Accessibility"), QStringLiteral("motion-and-accessibility")},
+                   {createStyleSheetPage(), i18nc("@title:tab", "Stylesheet"), QStringLiteral("stylesheet")},
+                   {createThemeProfilesPage(), i18nc("@title:tab", "Profiles"), QStringLiteral("profiles")}},
                   i18nc("@title:group", "Themes"),
                   QStringLiteral("preferences-desktop-theme"));
-    addTabbedPage({{createBrandingPresentationPage(), i18nc("@title:tab", "Presentation")}},
+    addTabbedPage({{createBrandingPresentationPage(), i18nc("@title:tab", "Presentation"), QStringLiteral("presentation")}},
                   i18nc("@title:group", "Branding"),
                   QStringLiteral("org.kde.opusfilemanager"));
-    addTabbedPage({{createViewGeneralPage(), i18nc("@title:tab", "General")},
-                   {createDetailsPage(), i18nc("@title:tab", "Details")},
-                   {createIconsPage(), i18nc("@title:tab", "Icons")},
-                   {createCompactPage(), i18nc("@title:tab", "Compact")},
-                   {createCardsPage(), i18nc("@title:tab", "Cards")},
-                   {createSelectionPage(), i18nc("@title:tab", "Selection")},
-                   {createFiltersPage(), i18nc("@title:tab", "Filters")},
-                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats")}},
+    addTabbedPage({{createViewGeneralPage(), i18nc("@title:tab", "General"), QStringLiteral("general")},
+                   {createDetailsPage(), i18nc("@title:tab", "Details"), QStringLiteral("details")},
+                   {createIconsPage(), i18nc("@title:tab", "Icons"), QStringLiteral("icons")},
+                   {createCompactPage(), i18nc("@title:tab", "Compact"), QStringLiteral("compact")},
+                   {createCardsPage(), i18nc("@title:tab", "Cards"), QStringLiteral("cards")},
+                   {createSelectionPage(), i18nc("@title:tab", "Selection"), QStringLiteral("selection")},
+                   {createFiltersPage(), i18nc("@title:tab", "Filters"), QStringLiteral("filters")},
+                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats"), QStringLiteral("folder-formats")}},
                   i18nc("@title:group", "View"),
                   QStringLiteral("view-list-icons"));
-    addTabbedPage({{createYaziActivationPage(), i18nc("@title:tab", "Activation")},
-                   {createYaziColumnsPage(), i18nc("@title:tab", "Columns")},
-                   {createYaziKeyboardPage(), i18nc("@title:tab", "Keyboard")},
-                   {createYaziPreviewPage(), i18nc("@title:tab", "Preview")},
-                   {createYaziWorkspaceLayoutsPage(), i18nc("@title:tab", "Workspace Layouts")}},
+    addTabbedPage({{createYaziActivationPage(), i18nc("@title:tab", "Activation"), QStringLiteral("activation")},
+                   {createYaziColumnsPage(), i18nc("@title:tab", "Columns"), QStringLiteral("columns")},
+                   {createYaziKeyboardPage(), i18nc("@title:tab", "Keyboard"), QStringLiteral("keyboard")},
+                   {createYaziPreviewPage(), i18nc("@title:tab", "Preview"), QStringLiteral("preview")},
+                   {createYaziWorkspaceLayoutsPage(), i18nc("@title:tab", "Workspace Layouts"), QStringLiteral("workspace-layouts")}},
                   i18nc("@title:group", "Yazi Mode"),
                   QStringLiteral("view-file-columns"),
                   nullptr,
                   createYaziResetRow());
-    addTabbedPage({{createKeyboardShortcutsPage(), i18nc("@title:tab", "Shortcuts")},
-                   {createKeyboardNavigationPage(), i18nc("@title:tab", "Navigation")},
-                   {createKeyboardVimPage(), i18nc("@title:tab", "Vim Mode")},
-                   {createKeyboardHintsPage(), i18nc("@title:tab", "Hints")},
-                   {createKeyboardCommandPalettePage(), i18nc("@title:tab", "Command Palette")},
-                   {createKeyboardLabelHintsPage(), i18nc("@title:tab", "Keyboard Hints")}},
+    addTabbedPage({{createKeyboardShortcutsPage(), i18nc("@title:tab", "Shortcuts"), QStringLiteral("shortcuts")},
+                   {createKeyboardNavigationPage(), i18nc("@title:tab", "Navigation"), QStringLiteral("navigation")},
+                   {createKeyboardVimPage(), i18nc("@title:tab", "Vim Mode"), QStringLiteral("vim-mode")},
+                   {createKeyboardHintsPage(), i18nc("@title:tab", "Hints"), QStringLiteral("hints")},
+                   {createKeyboardCommandPalettePage(), i18nc("@title:tab", "Command Palette"), QStringLiteral("command-palette")},
+                   {createKeyboardLabelHintsPage(), i18nc("@title:tab", "Keyboard Hints"), QStringLiteral("keyboard-hints")}},
                   i18nc("@title:group", "Keyboard"),
                   QStringLiteral("input-keyboard"));
-    addTabbedPage({{createContextMenuActionsPage(), i18nc("@title:tab", "Actions")}, {createServiceMenusPage(), i18nc("@title:tab", "Service Menus")}},
+    addTabbedPage({{createContextMenuActionsPage(), i18nc("@title:tab", "Actions"), QStringLiteral("actions")},
+                   {createServiceMenusPage(), i18nc("@title:tab", "Service Menus"), QStringLiteral("service-menus")}},
                   i18nc("@title:group", "Context Menu"),
                   QStringLiteral("application-menu"));
-    addTabbedPage({{createArchivesPage(), i18nc("@title:tab", "Defaults")}}, i18nc("@title:group", "Archives"), QStringLiteral("package-x-generic"));
-    addTabbedPage({{createFileRulesPage(), i18nc("@title:tab", "Rules")},
-                   {createFileMetadataPage(), i18nc("@title:tab", "Metadata")},
-                   {createSelectionFiltersPage(), i18nc("@title:tab", "Selection Filters")}},
+    addTabbedPage({{createArchivesPage(), i18nc("@title:tab", "Defaults"), QStringLiteral("defaults")}},
+                  i18nc("@title:group", "Archives"),
+                  QStringLiteral("package-x-generic"));
+    addTabbedPage({{createFileRulesPage(), i18nc("@title:tab", "Rules"), QStringLiteral("rules")},
+                   {createFileMetadataPage(), i18nc("@title:tab", "Metadata"), QStringLiteral("metadata")},
+                   {createSelectionFiltersPage(), i18nc("@title:tab", "Selection Filters"), QStringLiteral("selection-filters")}},
                   i18nc("@title:group", "Files"),
                   QStringLiteral("folder"));
-    addTabbedPage({{createTaggingPrivacyPage(), i18nc("@title:tab", "Privacy")},
-                   {createTaggingLibrariesPage(), i18nc("@title:tab", "Libraries")},
-                   {createTaggingTagsPage(), i18nc("@title:tab", "Tags")},
-                   {createTaggingSearchPage(), i18nc("@title:tab", "Search")},
-                   {createTaggingFieldsPage(), i18nc("@title:tab", "Fields")},
-                   {createTaggingEmbeddedMetadataPage(), i18nc("@title:tab", "Embedded Metadata")}},
+    addTabbedPage({{createTaggingPrivacyPage(), i18nc("@title:tab", "Privacy"), QStringLiteral("privacy")},
+                   {createTaggingLibrariesPage(), i18nc("@title:tab", "Libraries"), QStringLiteral("libraries")},
+                   {createTaggingTagsPage(), i18nc("@title:tab", "Tags"), QStringLiteral("tags")},
+                   {createTaggingSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                   {createTaggingFieldsPage(), i18nc("@title:tab", "Fields"), QStringLiteral("fields")},
+                   {createTaggingEmbeddedMetadataPage(), i18nc("@title:tab", "Embedded Metadata"), QStringLiteral("embedded-metadata")}},
                   i18nc("@title:group", "Tagging"),
                   QStringLiteral("tag"));
-    m_workspacePage = addTabbedPage({{createWorkspaceManagementPage(), i18nc("@title:tab", "Management")},
-                                     {createWorkspaceStartupPage(), i18nc("@title:tab", "Startup")},
-                                     {createWorkspaceSearchPage(), i18nc("@title:tab", "Search")},
-                                     {createWorkspaceLayoutsPage(), i18nc("@title:tab", "Layouts")},
-                                     {createWorkspaceSnapshotsPage(), i18nc("@title:tab", "Snapshots")},
-                                     {createWorkspaceRecoveryPage(), i18nc("@title:tab", "Recovery")},
-                                     {createWorkspaceIndicatorsPage(), i18nc("@title:tab", "Indicators")},
-                                     {createWorkspaceLocationBarsPage(), i18nc("@title:tab", "Location Bars")},
-                                     {createWorkspaceBehaviorsPage(), i18nc("@title:tab", "Behaviors")},
-                                     {createWorkspacePortabilityPage(), i18nc("@title:tab", "Portability")}},
+    m_workspacePage = addTabbedPage({{createWorkspaceManagementPage(), i18nc("@title:tab", "Management"), QStringLiteral("management")},
+                                     {createWorkspaceStartupPage(), i18nc("@title:tab", "Startup"), QStringLiteral("startup")},
+                                     {createWorkspaceSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                                     {createWorkspaceLayoutsPage(), i18nc("@title:tab", "Layouts"), QStringLiteral("layouts")},
+                                     {createWorkspaceSnapshotsPage(), i18nc("@title:tab", "Snapshots"), QStringLiteral("snapshots")},
+                                     {createWorkspaceRecoveryPage(), i18nc("@title:tab", "Recovery"), QStringLiteral("recovery")},
+                                     {createWorkspaceIndicatorsPage(), i18nc("@title:tab", "Indicators"), QStringLiteral("indicators")},
+                                     {createWorkspaceLocationBarsPage(), i18nc("@title:tab", "Location Bars"), QStringLiteral("location-bars")},
+                                     {createWorkspaceBehaviorsPage(), i18nc("@title:tab", "Behaviors"), QStringLiteral("behaviors")},
+                                     {createWorkspacePortabilityPage(), i18nc("@title:tab", "Portability"), QStringLiteral("portability")}},
                                     i18nc("@title:group", "Workspaces"),
                                     QStringLiteral("view-grid"),
                                     &m_workspaceTabs);
@@ -398,70 +410,71 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
             &SettingsDialog::updateYaziWorkspaceDefault);
     connect(findChild<QCheckBox *>(QStringLiteral("kcfg_WorkspaceDefaultYaziMode")), &QCheckBox::toggled, this, &SettingsDialog::updateYaziWorkspaceDefault);
     updateYaziWorkspaceDefault();
-    addTabbedPage({{createOpeningPage(), i18nc("@title:tab", "Opening")},
-                   {createGalleryInformationPage(), i18nc("@title:tab", "Information")},
-                   {createGalleryDisplayPage(), i18nc("@title:tab", "Display")},
-                   {createSlideshowPage(), i18nc("@title:tab", "Slideshow")},
-                   {createImageConversionPage(), i18nc("@title:tab", "Image Conversion")}},
+    addTabbedPage({{createOpeningPage(), i18nc("@title:tab", "Opening"), QStringLiteral("opening")},
+                   {createGalleryInformationPage(), i18nc("@title:tab", "Information"), QStringLiteral("information")},
+                   {createGalleryDisplayPage(), i18nc("@title:tab", "Display"), QStringLiteral("display")},
+                   {createSlideshowPage(), i18nc("@title:tab", "Slideshow"), QStringLiteral("slideshow")},
+                   {createImageConversionPage(), i18nc("@title:tab", "Image Conversion"), QStringLiteral("image-conversion")}},
                   i18nc("@title:group", "Gallery"),
                   QStringLiteral("view-preview"));
-    m_editorPage = addTabbedPage({{createEditorPage(), i18nc("@title:tab", "Editor")}, {createTextEditorPage(), i18nc("@title:tab", "KTextEditor")}},
+    m_editorPage = addTabbedPage({{createEditorPage(), i18nc("@title:tab", "Editor"), QStringLiteral("editor")},
+                                  {createTextEditorPage(), i18nc("@title:tab", "KTextEditor"), QStringLiteral("ktexteditor")}},
                                  i18nc("@title:group", "Editor"),
                                  QStringLiteral("view-pim-notes"),
                                  &m_editorTabs);
-    m_toolsPage = addTabbedPage({{createTerminalPage(), i18nc("@title:tab", "Embedded Terminal")},
-                                 {createSearchPage(), i18nc("@title:tab", "Search")},
-                                 {createDuplicateFinderPage(), i18nc("@title:tab", "Duplicate Finder")},
-                                 {createContentChartPage(), i18nc("@title:tab", "Content Chart")},
-                                 {createLinkedPanesPage(), i18nc("@title:tab", "Linked Panes")},
-                                 {createFileDiffPage(), i18nc("@title:tab", "File Diff")},
-                                 {createPaneComparisonPage(), i18nc("@title:tab", "Pane Comparison")},
-                                 {createFolderSyncPage(), i18nc("@title:tab", "Folder Sync")},
-                                 {createBatchRenamePage(), i18nc("@title:tab", "Batch Rename")},
-                                 {createListingExportPage(), i18nc("@title:tab", "Listing Export")},
-                                 {createAutomationPage(), i18nc("@title:tab", "Automation")},
-                                 {createAssociationsPage(), i18nc("@title:tab", "Applications")},
-                                 {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue")},
-                                 {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools")},
-                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor")}},
+    m_toolsPage = addTabbedPage({{createTerminalPage(), i18nc("@title:tab", "Embedded Terminal"), QStringLiteral("embedded-terminal")},
+                                 {createSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                                 {createDuplicateFinderPage(), i18nc("@title:tab", "Duplicate Finder"), QStringLiteral("duplicate-finder")},
+                                 {createContentChartPage(), i18nc("@title:tab", "Content Chart"), QStringLiteral("content-chart")},
+                                 {createLinkedPanesPage(), i18nc("@title:tab", "Linked Panes"), QStringLiteral("linked-panes")},
+                                 {createFileDiffPage(), i18nc("@title:tab", "File Diff"), QStringLiteral("file-diff")},
+                                 {createPaneComparisonPage(), i18nc("@title:tab", "Pane Comparison"), QStringLiteral("pane-comparison")},
+                                 {createFolderSyncPage(), i18nc("@title:tab", "Folder Sync"), QStringLiteral("folder-sync")},
+                                 {createBatchRenamePage(), i18nc("@title:tab", "Batch Rename"), QStringLiteral("batch-rename")},
+                                 {createListingExportPage(), i18nc("@title:tab", "Listing Export"), QStringLiteral("listing-export")},
+                                 {createAutomationPage(), i18nc("@title:tab", "Automation"), QStringLiteral("automation")},
+                                 {createAssociationsPage(), i18nc("@title:tab", "Applications"), QStringLiteral("applications")},
+                                 {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue"), QStringLiteral("transfer-queue")},
+                                 {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools"), QStringLiteral("file-tools")},
+                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")}},
                                 i18nc("@title:group", "Tools"),
                                 QStringLiteral("utilities-terminal"),
                                 &m_toolsTabs);
-    m_plasmaPage = addTabbedPage({{createFileManagerIntegrationPage(), i18nc("@title:tab", "File Manager")},
-                                  {createNotificationsIntegrationPage(), i18nc("@title:tab", "Notifications")},
-                                  {createSystemTrayPage(), i18nc("@title:tab", "System Tray")},
-                                  {createShortcutsIntegrationPage(), i18nc("@title:tab", "Shortcuts")},
-                                  {createActivitiesIntegrationPage(), i18nc("@title:tab", "Activities")},
-                                  {createKdeConnectIntegrationPage(), i18nc("@title:tab", "KDE Connect")},
-                                  {createKRunnerIntegrationPage(), i18nc("@title:tab", "KRunner")},
-                                  {createOnlineAccountsIntegrationPage(), i18nc("@title:tab", "Online Accounts")},
-                                  {createMountManagerIntegrationPage(), i18nc("@title:tab", "Mount Manager")},
-                                  {createKWinIntegrationPage(), i18nc("@title:tab", "KWin")},
-                                  {createBalooIntegrationPage(), i18nc("@title:tab", "Baloo")}},
+    m_plasmaPage = addTabbedPage({{createFileManagerIntegrationPage(), i18nc("@title:tab", "File Manager"), QStringLiteral("file-manager")},
+                                  {createNotificationsIntegrationPage(), i18nc("@title:tab", "Notifications"), QStringLiteral("notifications")},
+                                  {createSystemTrayPage(), i18nc("@title:tab", "System Tray"), QStringLiteral("system-tray")},
+                                  {createShortcutsIntegrationPage(), i18nc("@title:tab", "Shortcuts"), QStringLiteral("shortcuts")},
+                                  {createActivitiesIntegrationPage(), i18nc("@title:tab", "Activities"), QStringLiteral("activities")},
+                                  {createKdeConnectIntegrationPage(), i18nc("@title:tab", "KDE Connect"), QStringLiteral("kde-connect")},
+                                  {createKRunnerIntegrationPage(), i18nc("@title:tab", "KRunner"), QStringLiteral("krunner")},
+                                  {createOnlineAccountsIntegrationPage(), i18nc("@title:tab", "Online Accounts"), QStringLiteral("online-accounts")},
+                                  {createMountManagerIntegrationPage(), i18nc("@title:tab", "Mount Manager"), QStringLiteral("mount-manager")},
+                                  {createKWinIntegrationPage(), i18nc("@title:tab", "KWin"), QStringLiteral("kwin")},
+                                  {createBalooIntegrationPage(), i18nc("@title:tab", "Baloo"), QStringLiteral("baloo")}},
                                  i18nc("@title:group", "KDE Plasma"),
                                  QStringLiteral("plasma"),
                                  &m_plasmaTabs);
-    addTabbedPage({{createTerminalIntegrationPage(), i18nc("@title:tab", "Terminal")},
-                   {createEditorIntegrationPage(), i18nc("@title:tab", "Editor")},
-                   {createOfficeIntegrationPage(), i18nc("@title:tab", "Office")},
-                   {createMediaIntegrationPage(), i18nc("@title:tab", "Media")},
-                   {createEbookFontIntegrationPage(), i18nc("@title:tab", "Ebooks and Fonts")},
-                   {createPackagesIntegrationPage(), i18nc("@title:tab", "Packages")},
-                   {createMailIntegrationPage(), i18nc("@title:tab", "Mail")}},
+    addTabbedPage({{createTerminalIntegrationPage(), i18nc("@title:tab", "Terminal"), QStringLiteral("terminal")},
+                   {createEditorIntegrationPage(), i18nc("@title:tab", "Editor"), QStringLiteral("editor")},
+                   {createOfficeIntegrationPage(), i18nc("@title:tab", "Office"), QStringLiteral("office")},
+                   {createMediaIntegrationPage(), i18nc("@title:tab", "Media"), QStringLiteral("media")},
+                   {createEbookFontIntegrationPage(), i18nc("@title:tab", "Ebooks and Fonts"), QStringLiteral("ebooks-and-fonts")},
+                   {createPackagesIntegrationPage(), i18nc("@title:tab", "Packages"), QStringLiteral("packages")},
+                   {createMailIntegrationPage(), i18nc("@title:tab", "Mail"), QStringLiteral("mail")}},
                   i18nc("@title:group", "Applications"),
                   QStringLiteral("applications-other"));
-    addTabbedPage({{createRemoteConnectionsIntegrationPage(), i18nc("@title:tab", "Connections")},
-                   {createRcloneIntegrationPage(), i18nc("@title:tab", "rclone")},
-                   {createRemoteDrivesIntegrationPage(), i18nc("@title:tab", "Remote Drives")},
-                   {createSyncIntegrationPage(), i18nc("@title:tab", "Sync")},
-                   {createNextcloudIntegrationPage(), i18nc("@title:tab", "Nextcloud")},
-                   {createTransfersIntegrationPage(), i18nc("@title:tab", "Transfers and Cache")},
-                   {createLanSharingIntegrationPage(), i18nc("@title:tab", "LAN Sharing")}},
+    addTabbedPage({{createRemoteConnectionsIntegrationPage(), i18nc("@title:tab", "Connections"), QStringLiteral("connections")},
+                   {createRcloneIntegrationPage(), i18nc("@title:tab", "rclone"), QStringLiteral("rclone")},
+                   {createRemoteDrivesIntegrationPage(), i18nc("@title:tab", "Remote Drives"), QStringLiteral("remote-drives")},
+                   {createSyncIntegrationPage(), i18nc("@title:tab", "Sync"), QStringLiteral("sync")},
+                   {createNextcloudIntegrationPage(), i18nc("@title:tab", "Nextcloud"), QStringLiteral("nextcloud")},
+                   {createTransfersIntegrationPage(), i18nc("@title:tab", "Transfers and Cache"), QStringLiteral("transfers-and-cache")},
+                   {createLanSharingIntegrationPage(), i18nc("@title:tab", "LAN Sharing"), QStringLiteral("lan-sharing")}},
                   i18nc("@title:group", "Remote and Cloud"),
                   QStringLiteral("folder-cloud"));
-    addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP")},
-                   {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders")},
-                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption")}},
+    addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP"), QStringLiteral("mcp")},
+                   {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders"), QStringLiteral("password-gated-folders")},
+                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
     SettingsScopeNotes::explainHelp(this, Settings::self());
@@ -524,6 +537,20 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         const int index = box->indexOf(buttonBox());
         box->removeWidget(buttonBox());
         auto *row = new QHBoxLayout;
+        m_favoritePages = new QToolButton(this);
+        m_favoritePages->setObjectName(QStringLiteral("favoritePagesButton"));
+        m_favoritePages->setText(i18nc("@action:button", "Favorite Pages"));
+        m_favoritePages->setAccessibleName(i18nc("@label accessible name", "Favorite pages"));
+        m_favoritePages->setCheckable(true);
+        m_favoritePages->setAutoRaise(true);
+        m_favoritePages->setPopupMode(QToolButton::MenuButtonPopup);
+        auto *favoritesMenu = new QMenu(m_favoritePages);
+        favoritesMenu->setObjectName(QStringLiteral("favoritePagesMenu"));
+        m_favoritePages->setMenu(favoritesMenu);
+        // The button itself marks or unmarks the page shown; its menu lists the favourites.
+        connect(m_favoritePages, &QToolButton::clicked, this, &SettingsDialog::toggleFavoritePage);
+        connect(favoritesMenu, &QMenu::aboutToShow, this, &SettingsDialog::fillFavoritePagesMenu);
+        row->addWidget(m_favoritePages);
         row->addWidget(m_pendingChanges);
         row->addWidget(buttonBox(), 1);
         box->insertLayout(index, row);
@@ -591,6 +618,9 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     };
     // closeThen() continues once Preferences has closed.
     connect(this, &QDialog::finished, this, [this] {
+        KConfigGroup pages = SettingsPages::stateGroup();
+        SettingsPages::setLastPage(pages, currentPageRef());
+        pages.sync();
         if (const auto next = std::exchange(m_afterClose, nullptr)) {
             next();
         }
@@ -629,13 +659,24 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     for (const QKeySequence &key : findKeys) {
         connect(new QShortcut(key, this), &QShortcut::activated, m_search, &SettingsSearchField::focusField);
     }
+    // KDE's standard Add Bookmark keys, Ctrl+B by default, mark the page shown as a favourite.
+    const QList<QKeySequence> bookmarkKeys = KStandardShortcut::addBookmark();
+    for (const QKeySequence &key : bookmarkKeys) {
+        connect(new QShortcut(key, this), &QShortcut::activated, this, &SettingsDialog::toggleFavoritePage);
+    }
+    connect(this, &KPageDialog::currentPageChanged, this, &SettingsDialog::updateFavoritePageButton);
+    for (QTabWidget *tabs : std::as_const(m_pageTabs)) {
+        connect(tabs, &QTabWidget::currentChanged, this, &SettingsDialog::updateFavoritePageButton);
+    }
+    // Preferences opens where it was last closed; the main window may show another page next.
+    if (const auto last = SettingsPages::lastPage(SettingsPages::stateGroup())) {
+        showPageRef(*last);
+    }
+    storeFavoritePageTitles();
+    updateFavoritePageButton();
 }
 
-KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
-                                               const QString &title,
-                                               const QString &iconName,
-                                               QTabWidget **tabsOut,
-                                               QWidget *footer)
+KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<Tab> &tabs, const QString &title, const QString &iconName, QTabWidget **tabsOut, QWidget *footer)
 {
     auto *tabWidget = new QTabWidget;
     // Some styles prefer no scroll buttons, which would hold the dialog at
@@ -644,8 +685,9 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, 
     if (tabsOut) {
         *tabsOut = tabWidget;
     }
-    for (const auto &[tab, tabTitle] : tabs) {
-        tabWidget->addTab(tab, tabTitle);
+    for (const Tab &tab : tabs) {
+        tab.widget->setProperty("settingsTabKey", tab.key);
+        tabWidget->addTab(tab.widget, tab.title);
     }
     QWidget *pageWidget = tabWidget;
     if (footer) {
@@ -692,6 +734,159 @@ void SettingsDialog::showPage(const QString &pageId, int tab)
             }
             return;
         }
+    }
+}
+
+SettingsPages::PageRef SettingsDialog::currentPageRef() const
+{
+    const KPageWidgetItem *current = currentPage();
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (item == current) {
+            const QTabWidget *tabs = m_pageTabs.value(item);
+            const QWidget *tab = tabs ? tabs->currentWidget() : nullptr;
+            return {iconName, tab ? tab->property("settingsTabKey").toString() : QString()};
+        }
+    }
+    return {};
+}
+
+QList<SettingsPages::PageRef> SettingsDialog::pageRefs() const
+{
+    QList<SettingsPages::PageRef> refs;
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (const QTabWidget *tabs = m_pageTabs.value(item)) {
+            for (int index = 0; index < tabs->count(); ++index) {
+                refs.append({iconName, tabs->widget(index)->property("settingsTabKey").toString()});
+            }
+        }
+    }
+    return refs;
+}
+
+namespace
+{
+/// The index of the tab of @p tabs whose key is @p key, or -1.
+int tabIndex(const QTabWidget *tabs, const QString &key)
+{
+    for (int index = 0; tabs && index < tabs->count(); ++index) {
+        if (tabs->widget(index)->property("settingsTabKey").toString() == key) {
+            return index;
+        }
+    }
+    return -1;
+}
+}
+
+QString SettingsDialog::pageRefTitle(const SettingsPages::PageRef &ref) const
+{
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (iconName != ref.page) {
+            continue;
+        }
+        const QTabWidget *tabs = m_pageTabs.value(item);
+        const int index = tabIndex(tabs, ref.tab);
+        if (index < 0) {
+            return QString();
+        }
+        return i18nc("@item %1 is a Preferences page, %2 one of its tabs",
+                     "%1 › %2",
+                     KLocalizedString::removeAcceleratorMarker(item->name()),
+                     KLocalizedString::removeAcceleratorMarker(tabs->tabText(index)));
+    }
+    return QString();
+}
+
+bool SettingsDialog::showPageRef(const SettingsPages::PageRef &ref)
+{
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (iconName != ref.page) {
+            continue;
+        }
+        QTabWidget *tabs = m_pageTabs.value(item);
+        const int index = tabIndex(tabs, ref.tab);
+        if (index < 0 || !item->isEnabled() || !tabs->isTabEnabled(index) || !tabs->isTabVisible(index)) {
+            return false;
+        }
+        // A search hides the pages and tabs without matches; the page asked for is shown whatever was searched for.
+        if (m_search && m_search->lineEdit()) {
+            m_search->lineEdit()->clear();
+        }
+        setCurrentPage(item);
+        tabs->setCurrentIndex(index);
+        return true;
+    }
+    return false;
+}
+
+void SettingsDialog::toggleFavoritePage()
+{
+    const SettingsPages::PageRef current = currentPageRef();
+    if (!current.isValid()) {
+        return;
+    }
+    KConfigGroup group = SettingsPages::stateGroup();
+    SettingsPages::setFavorites(group, SettingsPages::toggled(SettingsPages::favorites(group), current));
+    storeFavoritePageTitles();
+    updateFavoritePageButton();
+}
+
+void SettingsDialog::storeFavoritePageTitles()
+{
+    // Only the favourites Preferences has a tab for keep a title, so the main window offers no others.
+    KConfigGroup group = SettingsPages::stateGroup();
+    QHash<QString, QString> titles;
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(group);
+    for (const SettingsPages::PageRef &ref : favorites) {
+        if (const QString title = pageRefTitle(ref); !title.isEmpty()) {
+            titles.insert(ref.toString(), title);
+        }
+    }
+    SettingsPages::setTitles(group, titles);
+    group.sync();
+}
+
+void SettingsDialog::updateFavoritePageButton()
+{
+    if (!m_favoritePages) {
+        return;
+    }
+    const SettingsPages::PageRef current = currentPageRef();
+    const bool favorite = SettingsPages::favorites(SettingsPages::stateGroup()).contains(current);
+    m_favoritePages->setChecked(favorite);
+    m_favoritePages->setIcon(SymbolicIcon::fromTheme(favorite ? QStringLiteral("starred") : QStringLiteral("non-starred")));
+    const QString text = favorite ? i18nc("@info:tooltip %1 is a page and tab", "Remove %1 from the favorite pages", pageRefTitle(current))
+                                  : i18nc("@info:tooltip %1 is a page and tab", "Add %1 to the favorite pages", pageRefTitle(current));
+    m_favoritePages->setToolTip(ShortcutToolTip::text(text, KStandardShortcut::addBookmark()));
+    m_favoritePages->setAccessibleDescription(text);
+}
+
+void SettingsDialog::fillFavoritePagesMenu()
+{
+    QMenu *menu = m_favoritePages->menu();
+    menu->clear();
+    const SettingsPages::PageRef current = currentPageRef();
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(SettingsPages::stateGroup());
+    QAction *toggle =
+        menu->addAction(favorites.contains(current) ? i18nc("@action:inmenu", "Remove Page from Favorites") : i18nc("@action:inmenu", "Add Page to Favorites"),
+                        this,
+                        &SettingsDialog::toggleFavoritePage);
+    toggle->setObjectName(QStringLiteral("toggleFavoritePage"));
+    toggle->setShortcut(KStandardShortcut::addBookmark().value(0));
+    // Shown for reference; the dialog's own shortcut acts on it.
+    toggle->setShortcutContext(Qt::WidgetShortcut);
+    toggle->setEnabled(current.isValid());
+    menu->addSection(i18nc("@title:menu", "Favorite Pages"));
+    const QList<SettingsPages::PageRef> shown = SettingsPages::available(favorites, pageRefs());
+    for (const SettingsPages::PageRef &ref : shown) {
+        QAction *open = menu->addAction(pageRefTitle(ref), this, [this, ref] {
+            showPageRef(ref);
+        });
+        open->setObjectName(QStringLiteral("favoritePage:") + ref.toString());
+        open->setCheckable(true);
+        open->setChecked(ref == current);
+    }
+    if (shown.isEmpty()) {
+        menu->addAction(i18nc("@item:inmenu", "No favorite pages"))->setEnabled(false);
     }
 }
 

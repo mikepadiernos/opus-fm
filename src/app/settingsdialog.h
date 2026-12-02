@@ -5,6 +5,7 @@
 #include "activityassociations.h"
 #include "helptopics.h"
 #include "settingsimpact.h"
+#include "settingspages.h"
 #include "settingspersistence.h"
 #include "settingsvalidation.h"
 #include "yazimode.h"
@@ -45,6 +46,7 @@ class QLabel;
 class QListWidget;
 class QPushButton;
 class QTabWidget;
+class QToolButton;
 class QTreeWidget;
 class QVBoxLayout;
 class RemoteProfilesEditor;
@@ -219,6 +221,16 @@ public:
     QStringList pageIds() const;
     /// Shows tab @p tab of the page identified by @p pageId.
     void showPage(const QString &pageId, int tab);
+    /// The page and tab shown, by their stable keys.
+    SettingsPages::PageRef currentPageRef() const;
+    /// Every page and tab, in sidebar and tab order.
+    QList<SettingsPages::PageRef> pageRefs() const;
+    /// The page and tab titles of @p ref, as "Page › Tab"; empty when it isn't one.
+    QString pageRefTitle(const SettingsPages::PageRef &ref) const;
+    /// Shows the page and tab of @p ref, ending a search first; false when there is no such tab.
+    bool showPageRef(const SettingsPages::PageRef &ref);
+    /// Adds the page and tab shown to the favourite pages, or removes it when it is one.
+    void toggleFavoritePage();
 
 public Q_SLOTS:
     /// Opens the help for the page and tab shown, in the help viewer.
@@ -275,19 +287,23 @@ private:
     void revealWidget(QWidget *widget);
 
 private:
+    /// A tab of a sidebar page.
+    struct Tab {
+        QWidget *widget = nullptr;
+        QString title;
+        /// The tab's stable key within its page; see SettingsPages::PageRef.
+        QString key;
+    };
     /**
      * Adds a sidebar page whose features are tabs.
-     * @param tabs each tab's widget and title
+     * @param tabs each tab's widget, title and key
      * @param title the page title
      * @param iconName the page's theme icon, without the "-symbolic" suffix
      * @param tabsOut receives the page's tab widget when provided
      * @param footer a widget shown below the tabs, whichever tab is selected, or nullptr
      */
-    KPageWidgetItem *addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
-                                   const QString &title,
-                                   const QString &iconName,
-                                   QTabWidget **tabsOut = nullptr,
-                                   QWidget *footer = nullptr);
+    KPageWidgetItem *
+    addTabbedPage(const QList<Tab> &tabs, const QString &title, const QString &iconName, QTabWidget **tabsOut = nullptr, QWidget *footer = nullptr);
 
     /**
      * Lets the dialog shrink below its widest or tallest page, which then
@@ -811,6 +827,14 @@ private:
     QAction *m_retrySave = nullptr;
     /// Beside the buttons while Apply is enabled or a field has an error.
     QLabel *m_pendingChanges = nullptr;
+    /// Marks the page shown as a favourite and lists the favourites.
+    QToolButton *m_favoritePages = nullptr;
+    /// Adds the favourite pages to the button's menu, and the page shown's mark.
+    void fillFavoritePagesMenu();
+    /// Updates the button for whether the page shown is a favourite.
+    void updateFavoritePageButton();
+    /// Stores the titles of the favourite pages, so the main window can list them.
+    void storeFavoritePageTitles();
     struct FieldCheck {
         QPointer<QWidget> field;
         QPointer<QLabel> message;
