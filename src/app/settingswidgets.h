@@ -698,16 +698,23 @@ class PreviewPluginList : public QListWidget
 public:
     explicit PreviewPluginList(QWidget *parent = nullptr);
 
-    /// Ids of the checked plugins, in list order.
+    /**
+     * Ids of the checked plugins. The list last given to setPlugins() keeps
+     * its order and its ids that are not installed, so an unedited list
+     * reads back unchanged; newly checked plugins follow in list order.
+     */
     QStringList plugins() const;
     /**
      * Checks exactly the given plugins.
-     * @param plugins plugin ids; ids that are not installed are ignored
+     * @param plugins plugin ids; ids that are not installed are kept but not shown
      */
     void setPlugins(const QStringList &plugins);
 
 Q_SIGNALS:
     void pluginsChanged();
+
+private:
+    QStringList m_stored;
 };
 
 /**

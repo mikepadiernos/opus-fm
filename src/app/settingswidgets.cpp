@@ -2076,10 +2076,24 @@ PreviewPluginList::PreviewPluginList(QWidget *parent)
 
 QStringList PreviewPluginList::plugins() const
 {
-    QStringList ids;
+    QStringList installed;
+    QStringList checked;
     for (int row = 0; row < count(); ++row) {
+        const QString id = item(row)->data(Qt::UserRole).toString();
+        installed.append(id);
         if (item(row)->checkState() == Qt::Checked) {
-            ids.append(item(row)->data(Qt::UserRole).toString());
+            checked.append(id);
+        }
+    }
+    QStringList ids;
+    for (const QString &id : m_stored) {
+        if (!installed.contains(id) || checked.contains(id)) {
+            ids.append(id);
+        }
+    }
+    for (const QString &id : std::as_const(checked)) {
+        if (!ids.contains(id)) {
+            ids.append(id);
         }
     }
     return ids;
@@ -2087,6 +2101,7 @@ QStringList PreviewPluginList::plugins() const
 
 void PreviewPluginList::setPlugins(const QStringList &plugins)
 {
+    m_stored = plugins;
     for (int row = 0; row < count(); ++row) {
         const bool enabled = plugins.contains(item(row)->data(Qt::UserRole).toString());
         item(row)->setCheckState(enabled ? Qt::Checked : Qt::Unchecked);
