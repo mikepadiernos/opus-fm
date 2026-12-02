@@ -56,7 +56,9 @@ accessible and responsive across pane and panel workflows.
 > [incomplete folder sizes](#incomplete-folder-sizes)
 > ([#743](https://github.com/mikepadiernos/plasma-opus/issues/743)) and the
 > [operations panel](#operations-panel)
-> ([#744](https://github.com/mikepadiernos/plasma-opus/issues/744)) are
+> ([#744](https://github.com/mikepadiernos/plasma-opus/issues/744)) and the
+> [space before extraction](#space-before-extraction) check
+> ([#745](https://github.com/mikepadiernos/plasma-opus/issues/745)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -84,6 +86,7 @@ accessible and responsive across pane and panel workflows.
 - [Tabs in new windows](#tabs-in-new-windows)
 - [Incomplete folder sizes](#incomplete-folder-sizes)
 - [Operations panel](#operations-panel)
+- [Space before extraction](#space-before-extraction)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -780,6 +783,43 @@ files and asks about others. `OperationsDialogTest` covers the list, retrying,
 the report, details, cancelling, clearing and a missing destination, and
 `MainWindowTest` covers opening the panel once. See
 [operations panel](../CAVEATS.md#operations-panel) for the limits.
+
+## Space before extraction
+
+[#745](https://github.com/mikepadiernos/plasma-opus/issues/745) checks the
+space an extraction needs before it starts, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+**Extract to Other Pane**, through KIO or Ark, and **Extract Protected Archive
+to Other Pane** estimate the need in the background, then compare it with the
+destination's free space.
+
+- **Estimate:** The sizes the archive records, read from its headers with
+  libarchive. Each file is rounded up to 4 KiB, each folder counts 4 KiB and
+  hard links count nothing. A margin of 1% plus 16 MiB covers file system
+  overhead.
+- **Temporary copy:** KIO's tar worker first writes the whole tar archive,
+  decompressed, to the temporary folder. For tar archives extracted through
+  KIO, that copy is checked against the temporary folder, or added to the
+  destination's need when both are on the same file system.
+- **Time limit:** Reading a compressed tar archive means decompressing it, so
+  the estimate stops after 5 seconds and says that more space may be needed.
+  Archives that don't record some sizes are treated the same way.
+- **When space may run out:** **Space May Run Out** names the archive, the
+  space needed and the space free, with **Cancel** as the default and
+  **Extract Anyway** to continue. Cancelling extracts nothing.
+- **When nothing can be concluded:** If the archive can't be read or the free
+  space is unknown, the status bar says so and the extraction goes ahead.
+- **Failures:** A KIO extraction that fails, for example when space runs out,
+  now reports the error in the status bar and says a partial folder may
+  remain, as protected extraction already did.
+
+A remote destination's free space is asked of its KIO worker.
+`ExtractionSpaceTest` covers zip, compressed and plain tar estimates, the time
+limit, an unreadable file, a missing destination folder and the assessment
+wording, including a temporary folder on the same or another file system.
+`ArchiveBrowsingTest` covers cancelling and continuing from the prompt. See
+[space before extraction](../CAVEATS.md#space-before-extraction) for the
+limits.
 
 ## Proposal
 

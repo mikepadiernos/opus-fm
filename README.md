@@ -81,7 +81,8 @@ preview. Both behaviours can be changed in Preferences.
   created on remote hosts whose KIO worker supports them, such as SFTP, when
   the link and its target are on the same host.
 - **Archives and file tools:** browse and manage archives, including
-  AES-encrypted ZIP creation and protected extraction. Create and verify
+  AES-encrypted ZIP creation and protected extraction. Extraction checks the
+  space it needs first and asks when it may not fit. Create and verify
   SHA-256 checksum files, and split and combine files.
 - **Compare and sync:** compare files or folders and preview per-item actions
   before synchronizing local folders.

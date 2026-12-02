@@ -45,8 +45,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [move into new folder](03-interaction.md#move-into-new-folder),
 > [Alt opens Properties](03-interaction.md#alt-opens-properties),
 > [tabs in new windows](03-interaction.md#tabs-in-new-windows),
-> [incomplete folder sizes](03-interaction.md#incomplete-folder-sizes) and the
-> [operations panel](03-interaction.md#operations-panel).
+> [incomplete folder sizes](03-interaction.md#incomplete-folder-sizes), the
+> [operations panel](03-interaction.md#operations-panel) and the
+> [space before extraction](03-interaction.md#space-before-extraction) check.
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

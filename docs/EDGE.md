@@ -311,13 +311,31 @@ reach.
   - **Coverage:** [Split tests](../tests/filesplittertest.cpp) and
     [archive tests](../tests/archivewritertest.cpp) cover output permissions
     under several umasks. The other conditions are not assessed.
+- **Space before extraction** · [#745][issue-745]
+  - **Exercise:** Extract zip, plain tar, compressed tar and protected
+    archives into a nearly full folder, with the temporary folder on the same
+    and on another file system. Include a large compressed tar archive that
+    takes more than 5 seconds to read, an archive without recorded sizes, an
+    unreadable archive and a remote destination.
+  - **Verify:** **Space May Run Out** appears only when the estimate may not
+    fit, **Cancel** extracts nothing, and an estimate that ran out of time says
+    more space may be needed. A failed extraction reports its error and the
+    partial folder.
+  - **Coverage:** [Extraction space tests](../tests/extractionspacetest.cpp)
+    cover the estimates, the time limit and the assessment, and
+    [archive browsing tests](../tests/archivebrowsingtest.cpp) cover the
+    prompt. Space running out during extraction and remote destinations are
+    not assessed.
 
 **Sources:** [archives](../src/core/archives.cpp),
+[extraction space](../src/core/extractionspace.cpp),
 [checksum handling](../src/core/checksums.cpp) and
 [split and combine](../src/core/filesplitter.cpp).
-**Tests:** [archive tests](../tests/archivewritertest.cpp) and
+**Tests:** [archive tests](../tests/archivewritertest.cpp),
+[extraction space tests](../tests/extractionspacetest.cpp) and
 [split tests](../tests/filesplittertest.cpp).
 **Caveats:** [archives](CAVEATS.md#archives),
+[space before extraction](CAVEATS.md#space-before-extraction),
 [checksum files](CAVEATS.md#checksum-files) and
 [split and combine files](CAVEATS.md#split-and-combine-files).
 
@@ -598,3 +616,4 @@ reach.
 [issue-524]: https://github.com/mikepadiernos/plasma-opus/issues/524
 [issue-525]: https://github.com/mikepadiernos/plasma-opus/issues/525
 [issue-526]: https://github.com/mikepadiernos/plasma-opus/issues/526
+[issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
