@@ -2445,7 +2445,7 @@ subsection details.
         transfer queue, keep Plasma's job notifications, keep the history for
         the current session only and let users clear finished entries.
         (Luciole) [#744]
-  - [ ] Before extracting an archive, estimate the space needed in the
+  - [x] Before extracting an archive, estimate the space needed in the
         destination and any temporary folder, and warn when it may not fit,
         with a choice to continue. Explain that the check is an estimate and
         still report write errors, including for formats that do not record
