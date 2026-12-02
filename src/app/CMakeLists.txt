@@ -210,6 +210,7 @@ add_library(opusfm_app STATIC
     settingsdefaults.cpp
     settingsdefaults.h
     settingseffect.cpp
+    settingsaccessibility.cpp
     settingseffect.h
     settingsrestoredialog.cpp
     settingsrestoredialog.h

@@ -11,6 +11,7 @@
 #include "motioneffects.h"
 #include "savedpathfilters.h"
 #include "settings.h"
+#include "settingsaccessibility.h"
 #include "settingseffect.h"
 #include "stylesheets.h"
 #include "taglibrary.h"
@@ -130,7 +131,7 @@ private:
         m_updating = true;
         const bool enabled = m_widget->isEnabled();
         m_widget->setToolTip(enabled ? m_toolTip : m_reason);
-        m_widget->setAccessibleDescription(enabled ? m_description : m_reason);
+        SettingsAccessibility::setDescription(m_widget, enabled ? m_description : m_reason);
         m_updating = false;
     }
 
@@ -824,6 +825,7 @@ ColorPaletteEditor::ColorPaletteEditor(QWidget *parent)
 
     auto *side = new QVBoxLayout;
     m_preview->setObjectName(QStringLiteral("colourPreview"));
+    m_preview->setAccessibleName(i18nc("@label", "Colour preview"));
     m_preview->setFrameShape(QFrame::StyledPanel);
     m_preview->setAutoFillBackground(true);
     auto *preview = new QVBoxLayout(m_preview);
@@ -837,10 +839,13 @@ ColorPaletteEditor::ColorPaletteEditor(QWidget *parent)
     preview->addWidget(list);
     auto *text = new QLineEdit(i18nc("@info colour preview", "Text field"), m_preview);
     text->setReadOnly(true);
+    // Samples only, so they are left out of the Tab order, as in the stylesheet preview.
+    text->setFocusPolicy(Qt::NoFocus);
     preview->addWidget(text);
     auto *placeholder = new QLineEdit(m_preview);
     placeholder->setPlaceholderText(i18nc("@info colour preview", "Placeholder text"));
     placeholder->setReadOnly(true);
+    placeholder->setFocusPolicy(Qt::NoFocus);
     preview->addWidget(placeholder);
     auto *link = new QLabel(QStringLiteral("<a href=\"#\">%1</a>").arg(i18nc("@info colour preview", "Link")), m_preview);
     link->setTextInteractionFlags(Qt::NoTextInteraction);

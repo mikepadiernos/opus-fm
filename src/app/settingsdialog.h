@@ -398,6 +398,12 @@ private:
     /// Shows the tab whose widget is named @p tabName and the sidebar page it is on.
     void showSettingsTab(const QString &tabName);
     /**
+     * Shows the next (@p step 1) or previous (-1) tab, continuing on the next
+     * or previous page and wrapping around. Focus moves to the tab bar unless
+     * it is in the sidebar.
+     */
+    void showAdjacentTab(int step);
+    /**
      * Shows @p values, by entry name, in the entries' widgets without saving
      * them. Entries without a widget are skipped.
      */

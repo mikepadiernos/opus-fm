@@ -31,6 +31,7 @@
 #include "searchstoredialog.h"
 #include "servicemenus.h"
 #include "settings.h"
+#include "settingsaccessibility.h"
 #include "settingsbackup.h"
 #include "settingsdefaults.h"
 #include "settingseffect.h"
@@ -64,6 +65,7 @@
 #include <KSharedConfig>
 #include <KStandardAction>
 #include <KStandardGuiItem>
+#include <KStandardShortcut>
 #include <KTextEditor/Editor>
 #include <KToolBar>
 #include <KUrlRequester>
@@ -73,6 +75,7 @@
 
 #include <QAbstractItemView>
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -96,9 +99,11 @@
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QShortcut>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStandardPaths>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
@@ -592,6 +597,22 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         }
         connect(defaults, &QAbstractButton::clicked, this, &SettingsDialog::chooseDefaults);
     }
+    // KDE's standard keys for the next and previous tab, and Ctrl+Page Down and Up, move through the tabs of every page.
+    const auto tabShortcut = [this](KStandardShortcut::StandardShortcut which, const QKeySequence &fixed, int step) {
+        QList<QKeySequence> keys = KStandardShortcut::shortcut(which);
+        if (!keys.contains(fixed)) {
+            keys.append(fixed);
+        }
+        for (const QKeySequence &key : std::as_const(keys)) {
+            auto *shortcut = new QShortcut(key, this);
+            connect(shortcut, &QShortcut::activated, this, [this, step] {
+                showAdjacentTab(step);
+            });
+        }
+    };
+    tabShortcut(KStandardShortcut::TabNext, QKeySequence(Qt::CTRL | Qt::Key_PageDown), 1);
+    tabShortcut(KStandardShortcut::TabPrev, QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1);
+    SettingsAccessibility::nameControls(this);
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
@@ -652,6 +673,44 @@ void SettingsDialog::showPage(const QString &pageId, int tab)
             }
             return;
         }
+    }
+}
+
+void SettingsDialog::showAdjacentTab(int step)
+{
+    // Every enabled tab of every page, in sidebar order.
+    QList<std::pair<KPageWidgetItem *, int>> stops;
+    int current = -1;
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (!item->isEnabled()) {
+            continue;
+        }
+        QTabWidget *tabs = m_pageTabs.value(item);
+        const int count = tabs ? tabs->count() : 1;
+        for (int index = 0; index < count; ++index) {
+            if (tabs && (!tabs->isTabEnabled(index) || !tabs->isTabVisible(index))) {
+                continue;
+            }
+            if (item == currentPage() && (!tabs || index == tabs->currentIndex())) {
+                current = int(stops.size());
+            }
+            stops.append({item, index});
+        }
+    }
+    if (stops.isEmpty()) {
+        return;
+    }
+    const auto next = stops.at(((std::max(current, 0) + step) % stops.size() + stops.size()) % stops.size());
+    QWidget *focus = QApplication::focusWidget();
+    const bool inSidebar = focus && qobject_cast<QAbstractItemView *>(focus) && focus->parentWidget() == pageWidget();
+    setCurrentPage(next.first);
+    QTabWidget *tabs = m_pageTabs.value(next.first);
+    if (tabs) {
+        tabs->setCurrentIndex(next.second);
+    }
+    // Focus follows to the tab, so a screen reader reads its name, unless it was in the sidebar.
+    if (!inSidebar && tabs && tabs->tabBar()->isVisible()) {
+        tabs->tabBar()->setFocus(Qt::TabFocusReason);
     }
 }
 
@@ -740,6 +799,8 @@ void SettingsDialog::applySidebarStyle(int size, bool below)
     const auto views = pageWidget()->findChildren<QAbstractItemView *>(Qt::FindDirectChildrenOnly);
     for (QAbstractItemView *view : views) {
         view->setIconSize(QSize(size, size));
+        // The face type replaces the view.
+        view->setAccessibleName(i18nc("@label accessible name", "Preferences pages"));
     }
 }
 
@@ -3623,6 +3684,7 @@ void SettingsDialog::showSaveMessage(const QString &text, int type, bool retry)
         m_saveMessage->removeAction(m_retrySave);
     }
     m_saveMessage->show();
+    SettingsAccessibility::announce(m_saveMessage, text, type == KMessageWidget::Error || type == KMessageWidget::Warning);
 }
 
 void SettingsDialog::finishApplying()
@@ -4058,6 +4120,7 @@ void SettingsDialog::validateFields()
         const SettingsValidation::Problem problem = check.field->isEnabled() ? check.check() : SettingsValidation::Problem{};
         check.error = problem.isError();
         invalid = invalid || check.error;
+        const bool newMessage = problem && problem.message != check.message->text();
         check.message->setText(problem.message);
         check.message->setVisible(bool(problem));
         QPalette palette = check.message->palette();
@@ -4069,7 +4132,11 @@ void SettingsDialog::validateFields()
         }
         check.message->setPalette(problem ? palette : QPalette());
         if (check.field->isEnabled()) {
-            check.field->setAccessibleDescription(problem.message);
+            // Read with the field, and when it first appears, since the message below it isn't focused.
+            SettingsAccessibility::setDescription(check.field, problem.message);
+            if (newMessage) {
+                SettingsAccessibility::announce(check.field, problem.message);
+            }
         }
     }
     if (QPushButton *ok = button(QDialogButtonBox::Ok)) {
