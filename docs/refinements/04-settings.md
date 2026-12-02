@@ -46,7 +46,11 @@ without promising rollback of changes owned by other components.
 > [contextual help](#contextual-help)
 > ([#227](https://github.com/mikepadiernos/plasma-opus/issues/227)) and
 > [favourite pages](#favourite-pages)
-> ([#544](https://github.com/mikepadiernos/plasma-opus/issues/544)) are
+> ([#544](https://github.com/mikepadiernos/plasma-opus/issues/544)) and
+> [responsive status](#responsive-status)
+> ([#399](https://github.com/mikepadiernos/plasma-opus/issues/399)) and
+> [remote folders](#remote-folders)
+> ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -70,6 +74,7 @@ without promising rollback of changes owned by other components.
 - [Contextual help](#contextual-help)
 - [Favourite pages](#favourite-pages)
 - [Responsive status](#responsive-status)
+- [Remote folders](#remote-folders)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -771,6 +776,46 @@ results, the delay and destroying the reader during a read;
 arrive late, out of order, after the menu is turned off and with an error.
 Some statuses are still read on the GUI thread; see
 [Preferences responsive status](../CAVEATS.md#preferences-responsive-status).
+
+## Remote folders
+
+[#748](https://github.com/mikepadiernos/plasma-opus/issues/748) applies the
+remote-folder settings to local folders that read like remote ones, because
+making previews or adding up folder sizes there means reading over a network
+or through a slow FUSE file system. A note under each setting says which
+folders count as remote.
+
+| Setting                                                    | Where                                |
+| ---------------------------------------------------------- | ------------------------------------ |
+| **Show previews in remote folders**                        | Preferences › Interface › Previews   |
+| **Automatically calculate remote folder sizes**            | Preferences › View › Folder Formats  |
+| **Automatically Calculate Remote Folder Sizes by Default** | View › Folder Sizes, the same option |
+
+| Folder                                                                                                      | Counts as |
+| ----------------------------------------------------------------------------------------------------------- | --------- |
+| A location that isn't a local folder, such as `sftp:/`, `smb:/` or the trash                                | Remote    |
+| A local folder on a network file system, such as NFS or CIFS                                                | Remote    |
+| A local folder on a FUSE mount whose source isn't a device under `/dev`, such as sshfs, rclone or gocryptfs | Remote    |
+| A local folder on a FUSE file system on a disk, such as NTFS-3G                                             | Local     |
+| Any other local folder, including system mounts such as the document portal                                 | Local     |
+
+- **Which mount:** The folder belongs to the mount with the longest mount
+  point containing its path, compared after removing `.` and `..`, so
+  `/home/user/cloudy` isn't on a mount at `/home/user/cloud`.
+- **When:** The folder is classified from `/proc/self/mountinfo` when it is
+  opened or redirected. The kernel lists the mounts without asking their file
+  systems, so a remote drive that doesn't answer doesn't delay it.
+- **Precedence:** A locked folder format and a folder rule's folder-size
+  policy still decide folder sizes before the local or remote default, as
+  before.
+
+`MountTable::isRemote`, `mountOf`, `isRemotePath` and `currentMounts` in
+`src/core/mounttable.h` classify the mounts, and `FolderView::isRemoteFolder`
+applies them. `MountTableTest` covers network, FUSE, disk-backed FUSE, local
+and system mounts, mount-point prefixes and the table set for tests, and
+`SettingsTest` a folder on an rclone mount, the settings applied to it and
+both notes. See
+[Remote folder classification](../CAVEATS.md#remote-folder-classification).
 
 ## Proposal
 

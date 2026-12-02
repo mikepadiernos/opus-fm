@@ -787,6 +787,24 @@ reach.
     menu is turned off and with an error. An unresponsive Baloo, Plasma Vault
     or network drive on Plasma isn't covered; see
     [Preferences responsive status](CAVEATS.md#preferences-responsive-status).
+- **Remote folders** · [#748][issue-748]
+  - **Exercise:** With **Show previews in remote folders** and **Automatically
+    calculate remote folder sizes** off and the local ones on, open folders
+    on an sshfs or rclone mount, a gocryptfs vault, an NTFS-3G partition, an
+    NFS share and the home folder. Then mount an sshfs folder at the open
+    folder, and open a remote mount through a symbolic link.
+  - **Verify:** sshfs, rclone, gocryptfs and NFS folders show no previews or
+    automatic sizes until the remote settings are turned on; NTFS-3G and home
+    folders show both. A mount made at the open folder takes effect when the
+    folder is opened again, and a folder reached through a symbolic link
+    follows the local settings. Both settings show the note.
+  - **Coverage:** [mount table tests](../tests/mounttabletest.cpp) cover
+    network, FUSE, disk-backed FUSE, local and system mounts, mount-point
+    prefixes and the table set for tests, and
+    [settings tests](../tests/settingstest.cpp) a folder on an rclone mount,
+    the settings applied to it and both notes. Real mounts on Plasma aren't
+    covered; see
+    [Remote folder classification](CAVEATS.md#remote-folder-classification).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -797,7 +815,8 @@ reach.
 [settings impact](../src/core/settingsimpact.cpp),
 [settings help](../src/core/settingshelp.cpp),
 [settings pages](../src/core/settingspages.cpp),
-[status reader](../src/core/statusreader.cpp) and
+[status reader](../src/core/statusreader.cpp),
+[mount table](../src/core/mounttable.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -821,6 +840,8 @@ reach.
 [settings pages tests](../tests/settingspagestest.cpp),
 [Preferences favourite tests](../tests/settingsfavoritestest.cpp),
 [status reader tests](../tests/statusreadertest.cpp),
+[mount table tests](../tests/mounttabletest.cpp),
+[settings tests](../tests/settingstest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -841,6 +862,7 @@ reach.
 [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages),
 [Preferences responsive status](CAVEATS.md#preferences-responsive-status),
+[remote folder classification](CAVEATS.md#remote-folder-classification),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -957,6 +979,7 @@ reach.
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
 [issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
+[issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
