@@ -2537,7 +2537,7 @@ subsection details.
   - [x] Show the size of the thumbnail cache and offer to clear it after
         confirmation. Explain that the cache is shared with Dolphin and other
         applications and is rebuilt as folders are viewed. (Luciole) [#749]
-  - [ ] Establish reusable search, accessibility, validation and help
+  - [x] Establish reusable search, accessibility, validation and help
         conventions for existing and future pages, including shortcuts, search,
         tagging, integrations, themes and branding. Review pages as implemented
         without blocking M32 on features that remain unavailable. [#400]
