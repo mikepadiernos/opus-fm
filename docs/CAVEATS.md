@@ -80,6 +80,7 @@ first; related issues follow. The two long sections,
 |                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
 |                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
 |                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
+|                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2365,6 +2366,53 @@ changed.
   - Offer to measure again as administrator when local folders were left out.
   - Sort incomplete sizes after complete ones of the same value.
   - Check the marker with remote locations, such as SFTP and SMB.
+
+## Operations panel
+
+**Tools › Operations…** lists the session's file operations with **Cancel
+Operation**, **Details…**, **Copy Report** and **Retry Failed**, with these
+limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
+[#744](https://github.com/mikepadiernos/plasma-opus/issues/744)). See
+[interaction](refinements/03-interaction.md#operations-panel) for what changed.
+
+- **Skips inside folders:** KIO reports the items it transfers but not the
+  ones it skips, so a folder that may be incomplete is listed and retried as a
+  whole. The retry writes into the folder the first run created and skips the
+  files that run reported as transferred.
+- **Retry conflicts:** A retry asks about every other conflict, whatever the
+  **Existing destination** setting, so it never overwrites or renames
+  silently.
+- **Retry destination:** If the original destination folder no longer exists,
+  nothing is retried and the panel says so.
+- **Not listed:** Pasting raw data, such as an image or text, isn't listed.
+  Operations started by other applications, including Dolphin, aren't listed.
+- **Trash and delete:** KIO doesn't report trash or delete progress per item,
+  so an unfinished trash or delete lists every item as one that may remain,
+  and a retry includes those that still exist.
+- **Session only:** The list isn't saved. Beyond 100 finished entries the
+  oldest are dropped.
+- **Checked headlessly:** Checked with local folders in a headless session.
+  Remote locations and a destination disconnected mid-transfer weren't
+  checked.
+
+- **Recommendation:** Open **Details…** to see what an operation finished
+  before retrying it. After **Retry Failed** on a folder, expect to be asked
+  about files that already exist in the destination but weren't transferred by
+  the first run, such as files you skipped; answer **Skip** to keep them. If
+  the destination was moved or deleted, recreate it or copy the items again by
+  hand. For a trash or delete that didn't finish, check the folder for what
+  remains before retrying. Copy the report before quitting if you need to keep
+  it, and use Plasma's notifications for operations started by other
+  applications.
+  - Comment:
+    [#853.7337239020](https://github.com/mikepadiernos/plasma-opus/issues/853#issuecomment-7337239020)
+- **Proposed improvements:**
+  - Record skipped items when KIO reports them, so a retry can name the exact
+    files inside a folder.
+  - Offer the conflict policy as a choice when retrying.
+  - List raw-data pastes, and report trash and delete progress per item if
+    KIO adds the signals.
+  - Keep the history across sessions as an option.
 
 ## Themes
 
@@ -6052,6 +6100,7 @@ dependency and varies with the chosen output method.
 [issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
 [issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
 [issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
+[issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -6083,6 +6132,7 @@ dependency and varies with the chosen output method.
 [issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
 [issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
 [issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
+[issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
