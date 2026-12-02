@@ -11,7 +11,8 @@
  * Its minimum size is the content's minimum size, bounded to a few dozen
  * characters by a few lines, so a window can shrink below the content and
  * scroll it in both directions instead of being held at the content's minimum
- * size.
+ * size. Content whose height depends on its width, such as wrapped text in a
+ * tab widget, gets the height it needs at the width it is given.
  */
 class AdaptiveScrollArea : public QScrollArea
 {
@@ -26,4 +27,10 @@ public:
     explicit AdaptiveScrollArea(QWidget *content, QWidget *parent = nullptr);
 
     QSize minimumSizeHint() const override;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    void followHeightForWidth();
 };

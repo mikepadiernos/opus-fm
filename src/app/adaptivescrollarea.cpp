@@ -2,6 +2,7 @@
 
 #include "adaptivescrollarea.h"
 
+#include <QEvent>
 #include <QScrollBar>
 
 AdaptiveScrollArea::AdaptiveScrollArea(QWidget *content, QWidget *parent)
@@ -12,6 +13,7 @@ AdaptiveScrollArea::AdaptiveScrollArea(QWidget *content, QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     setWidget(content);
+    followHeightForWidth();
 }
 
 QSize AdaptiveScrollArea::minimumSizeHint() const
@@ -31,4 +33,28 @@ QSize AdaptiveScrollArea::minimumSizeHint() const
         size.rwidth() += verticalScrollBar()->sizeHint().width();
     }
     return size + QSize(frame, frame);
+}
+
+bool AdaptiveScrollArea::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == widget() && event->type() == QEvent::LayoutRequest) {
+        followHeightForWidth();
+    }
+    return QScrollArea::eventFilter(watched, event);
+}
+
+void AdaptiveScrollArea::followHeightForWidth()
+{
+    // QScrollArea gives content the height it needs at its width only when the
+    // content's layout or size policy says it depends on the width. A tab
+    // widget has neither, so wrapped text in its tabs would be squeezed.
+    QWidget *content = widget();
+    if (!content || content->layout()) {
+        return;
+    }
+    QSizePolicy policy = content->sizePolicy();
+    if (policy.hasHeightForWidth() != content->hasHeightForWidth()) {
+        policy.setHeightForWidth(content->hasHeightForWidth());
+        content->setSizePolicy(policy);
+    }
 }

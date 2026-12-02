@@ -622,6 +622,9 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, 
                                                QWidget *footer)
 {
     auto *tabWidget = new QTabWidget;
+    // Some styles prefer no scroll buttons, which would hold the dialog at
+    // the width of every tab in a long translation.
+    tabWidget->setUsesScrollButtons(true);
     if (tabsOut) {
         *tabsOut = tabWidget;
     }
@@ -724,15 +727,34 @@ void SettingsDialog::allowShrinking()
     // The natural size fits every page without scrolling; open at it when the
     // screen allows.
     const QSize natural = minimumSizeHint();
+    // A wrapped KMessageWidget keeps its text at the height its label prefers,
+    // which cuts off the last lines in a column narrower than that; let the
+    // label take the height its text needs at the width it is given.
+    const auto messages = findChildren<KMessageWidget *>();
+    for (KMessageWidget *message : messages) {
+        if (!message->wordWrap()) {
+            continue;
+        }
+        const auto labels = message->findChildren<QLabel *>(QString(), Qt::FindDirectChildrenOnly);
+        for (QLabel *label : labels) {
+            if (label->wordWrap() && label->sizePolicy().verticalPolicy() == QSizePolicy::Fixed) {
+                QSizePolicy policy = label->sizePolicy();
+                policy.setVerticalPolicy(QSizePolicy::Preferred);
+                label->setSizePolicy(policy);
+            }
+        }
+    }
     for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
-        // KConfigDialog wraps each page in a scroll area whose MinimumExpanding
-        // policy, and in some versions a reserved minimum width, hold the
-        // dialog at the page's size hint. The AdaptiveScrollArea inside sets
-        // the floor instead. A minimum height KConfigDialog sets to work around
-        // a Qt bug is kept.
-        if (auto *wrapper = item->widget()->findChild<QScrollArea *>(QString(), Qt::FindDirectChildrenOnly)) {
-            wrapper->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-            wrapper->setMinimumWidth(0);
+        // KConfigDialog wraps each page in a scroll area of its own, which
+        // keeps a small minimum size of its own and scrolls only vertically, so
+        // the dialog could shrink below the AdaptiveScrollArea's floor and
+        // scroll the page inside a scrolled page. The page takes its place.
+        QWidget *frame = item->widget();
+        auto *wrapper = frame->findChild<QScrollArea *>(QString(), Qt::FindDirectChildrenOnly);
+        if (wrapper && qobject_cast<AdaptiveScrollArea *>(wrapper->widget()) && frame->layout()) {
+            QWidget *page = wrapper->takeWidget();
+            delete frame->layout()->replaceWidget(wrapper, page);
+            delete wrapper;
         }
     }
     // KPageView recomputes the page stack's minimum, which only grows, from
