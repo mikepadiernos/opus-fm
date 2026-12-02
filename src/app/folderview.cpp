@@ -573,14 +573,16 @@ protected:
         }
         const bool leftPinned = pins.contains(itemAt(left).name());
         const bool rightPinned = rightPins.contains(itemAt(right).name());
-        if (Settings::pinnedItemsFirst() && leftPinned != rightPinned) {
-            return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
-        }
         if (m_groupBy != QLatin1String("none")) {
             const int byGroup = QString::localeAwareCompare(groupSortKey(left), groupSortKey(right));
             if (byGroup != 0) {
                 return sortOrder() == Qt::DescendingOrder ? byGroup > 0 : byGroup < 0;
             }
+        }
+        // After the group key, since a categorized view needs each group's
+        // rows together, so pinned items go first within their group.
+        if (Settings::pinnedItemsFirst() && leftPinned != rightPinned) {
+            return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
         }
         if (m_ratingColumn && sortColumn() == KDirModel::Group) {
             const int leftRating = metadataForItem(itemAt(left)).value(QStringLiteral("ratings")).toObject().value(itemAt(left).name()).toInt();
