@@ -151,6 +151,7 @@ ecm_add_tests(
     editorproviderstest.cpp
     edittoolstest.cpp
     executablestest.cpp
+    extractionspacetest.cpp
     filemanagerrequesttest.cpp
     filepublishtest.cpp
     imageeditingtest.cpp

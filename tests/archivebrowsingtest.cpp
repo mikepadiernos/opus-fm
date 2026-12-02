@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "compressdialog.h"
+#include "extractionspacecheck.h"
 #include "folderview.h"
 #include "mainwindow.h"
 #include "pane.h"
@@ -17,6 +18,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QSpinBox>
@@ -389,6 +391,54 @@ private Q_SLOTS:
 
         extract->trigger();
         QTRY_COMPARE(QDir(m_destination.toLocalFile()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);
+    }
+
+    void extractAsksWhenSpaceMayRunOut()
+    {
+        QTemporaryDir destination;
+        QVERIFY(destination.isValid());
+        ExtractionSpaceCheck::setProbeForTesting([](const QUrl &folder) {
+            return ExtractionSpace::Volume{folder.toLocalFile(), QStringLiteral("x"), 1};
+        });
+        const auto restore = qScopeGuard([] {
+            ExtractionSpaceCheck::setProbeForTesting({});
+        });
+        MainWindow window;
+        window.openUrls({m_source, QUrl::fromLocalFile(destination.path())});
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        view->selectUrls({m_archive});
+        QCOMPARE(view->selectedItems().size(), 1);
+        QAction *extract = window.actionCollection()->action(QStringLiteral("extract_to_other_pane"));
+        QVERIFY(extract);
+
+        // Answers the space prompt once it is shown, recording its title.
+        QString title;
+        const auto answer = [&window, &title](QMessageBox::StandardButton button) {
+            auto *poll = new QTimer(&window);
+            QObject::connect(poll, &QTimer::timeout, poll, [poll, button, &title] {
+                auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+                if (!box) {
+                    return;
+                }
+                poll->deleteLater();
+                title = box->windowTitle();
+                box->button(button)->click();
+            });
+            poll->start(20);
+        };
+
+        answer(QMessageBox::No);
+        extract->trigger();
+        QTRY_COMPARE(title, QStringLiteral("Space May Run Out"));
+        QTest::qWait(200);
+        QVERIFY(QDir(destination.path()).isEmpty());
+
+        title.clear();
+        answer(QMessageBox::Yes);
+        extract->trigger();
+        QTRY_COMPARE(title, QStringLiteral("Space May Run Out"));
+        QTRY_VERIFY(QFile::exists(destination.filePath(QStringLiteral("photos/inner/readme.txt"))));
     }
 };
 
