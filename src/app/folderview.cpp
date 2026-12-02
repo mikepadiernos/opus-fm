@@ -25,6 +25,7 @@
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "mailhandoff.h"
+#include "mounttable.h"
 #include "removalselection.h"
 #include "searchquery.h"
 #include "settings.h"
@@ -1148,6 +1149,7 @@ FolderView::FolderView(QWidget *parent)
     connect(m_lister, &KDirLister::redirection, this, [this](const QUrl &, const QUrl &newUrl) {
         if (!m_flat) {
             m_folder = newUrl;
+            updateRemoteFolder();
         }
         Q_EMIT redirected(newUrl);
     });
@@ -1343,6 +1345,7 @@ void FolderView::setUrl(const QUrl &url)
     }
     cancelFolderSizeJobs();
     m_folder = url;
+    updateRemoteFolder();
     if (m_flat) {
         m_proxy->setFlatBase(url);
     }
@@ -1595,7 +1598,18 @@ void FolderView::setRemotePreviewsEnabled(bool enabled)
 
 bool FolderView::previewsShown() const
 {
-    return m_previewsEnabled && (m_folder.isLocalFile() || m_remotePreviewsEnabled);
+    return m_previewsEnabled && (!m_remoteFolder || m_remotePreviewsEnabled);
+}
+
+bool FolderView::isRemoteFolder() const
+{
+    return m_remoteFolder;
+}
+
+void FolderView::updateRemoteFolder()
+{
+    // Network and FUSE mounts without a disk, such as sshfs or rclone, read slowly like remote URLs (#748).
+    m_remoteFolder = !m_folder.isLocalFile() || MountTable::isRemotePath(MountTable::currentMounts(), m_folder.toLocalFile());
 }
 
 void FolderView::setPreviewPlugins(const QStringList &plugins)
@@ -2380,7 +2394,7 @@ bool FolderView::automaticFolderSizes() const
     if (m_ruleHasFolderSizePolicy) {
         return m_ruleCalculatesFolderSizes;
     }
-    return m_folder.isLocalFile() ? Settings::automaticLocalFolderSizes() : Settings::automaticRemoteFolderSizes();
+    return m_remoteFolder ? Settings::automaticRemoteFolderSizes() : Settings::automaticLocalFolderSizes();
 }
 
 void FolderView::setAutomaticFolderSizes(bool enabled)

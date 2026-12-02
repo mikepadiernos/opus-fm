@@ -97,6 +97,9 @@ public:
     void setPreviewsEnabled(bool enabled);
     void setRemotePreviewsEnabled(bool enabled);
     bool previewsShown() const;
+    /// Whether the folder is remote for previews and automatic folder sizes: a
+    /// non-local URL, or a local folder on a mount that MountTable::isRemote().
+    bool isRemoteFolder() const;
     void setPreviewPlugins(const QStringList &plugins);
     QStringList previewPlugins() const;
     void setIconSizes(int details, int icons);
@@ -285,6 +288,7 @@ private:
     void saveFolderFormat();
     FolderMetadata::Format currentFormat() const;
     void updatePreviews();
+    void updateRemoteFolder();
     void applyPreviewPlugins();
     bool handleDrop(QAbstractItemView *view, QEvent *event);
     void finishHistoryExpansionWhenIdle();
@@ -374,4 +378,6 @@ private:
     int m_iconsIconSize = 0;
     bool m_previewsEnabled = true;
     bool m_remotePreviewsEnabled = false;
+    /// The folder's isRemoteFolder(), found when the folder changes.
+    bool m_remoteFolder = false;
 };

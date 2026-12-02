@@ -153,6 +153,18 @@ void addDensityRows(QFormLayout *form, const QString &densityEntry, const QStrin
     form->addRow(i18nc("@label:spinbox", "Space above and below items:"), space);
 }
 
+/// Explains which folders the remote-folder settings treat as remote (#748), as MountTable::isRemote() decides.
+QLabel *remoteFoldersNote(const QString &name)
+{
+    auto *note = new QLabel(i18nc("@info",
+                                  "Remote folders are network locations, such as sftp:/ and smb:/, and local folders on a network file "
+                                  "system, such as NFS or CIFS, or on a FUSE mount without a disk, such as sshfs, rclone or gocryptfs. "
+                                  "FUSE file systems on a disk, such as NTFS-3G, are local."));
+    note->setObjectName(name);
+    note->setWordWrap(true);
+    return note;
+}
+
 KConfigGroup kioConfirmations()
 {
     return KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("Confirmations"));
@@ -3340,6 +3352,7 @@ QWidget *SettingsDialog::createFolderFormatsPage()
     auto *form = new QFormLayout(page);
     form->addRow({}, checkBox(QStringLiteral("AutomaticLocalFolderSizes"), i18nc("@option:check", "Automatically calculate local folder sizes")));
     form->addRow({}, checkBox(QStringLiteral("AutomaticRemoteFolderSizes"), i18nc("@option:check", "Automatically calculate remote folder sizes")));
+    form->addRow({}, remoteFoldersNote(QStringLiteral("remoteFolderSizesNote")));
     auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in View › Folder Format."), page);
     description->setWordWrap(true);
     form->addRow(description);
@@ -4463,6 +4476,7 @@ QWidget *SettingsDialog::createPreviewsPage()
                            i18nc("@item:inlistbox", "Left of panes")}));
     form->addRow(QString(), checkBox(QStringLiteral("ShowPreviews"), i18nc("@option:check", "Show previews in new windows")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowRemotePreviews"), i18nc("@option:check", "Show previews in remote folders")));
+    form->addRow(QString(), remoteFoldersNote(QStringLiteral("remotePreviewsNote")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewMediaAutoplay"), i18nc("@option:check", "Automatically play audio and video previews")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewFormatted"), i18nc("@option:check", "Show formatted HTML and Markdown by default")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewLineNumbers"), i18nc("@option:check", "Show line numbers in text previews")));
