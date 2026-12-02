@@ -610,6 +610,41 @@ private Q_SLOTS:
         QCOMPARE(FolderMetadata::read(root.path()), original);
     }
 
+    void pinnedItemsStayInsideTheirGroup()
+    {
+        // A pin sorted above every group split the group's rows, and the
+        // categorized icons view crashed on the layout change.
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("Sub")));
+        for (const QString &name : {QStringLiteral("a.txt"), QStringLiteral("b.jpg"), QStringLiteral("c.txt"), QStringLiteral("d.jpg")}) {
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        QVERIFY(FolderMetadata::togglePin(root.path(), QStringLiteral("c.txt")));
+        const auto restore = qScopeGuard([] {
+            Settings::setPinnedItemsFirst(true);
+        });
+        Settings::setPinnedItemsFirst(true);
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        QTRY_COMPARE(view.itemCount(), 5);
+        view.setViewMode(FolderView::ViewMode::Icons);
+        view.setGroupBy(QStringLiteral("ext"));
+        const QAbstractItemModel *model = view.currentView()->model();
+        const auto names = [model] {
+            QStringList result;
+            for (int row = 0; row < model->rowCount(); ++row) {
+                result.append(model->index(row, 0).data().toString());
+            }
+            return result;
+        };
+        QTRY_COMPARE(names(),
+                     QStringList({QStringLiteral("Sub"), QStringLiteral("b.jpg"), QStringLiteral("d.jpg"), QStringLiteral("c.txt"), QStringLiteral("a.txt")}));
+        view.setGroupBy(QStringLiteral("type"));
+        QTRY_COMPARE(names().indexOf(QStringLiteral("c.txt")) + 1, names().indexOf(QStringLiteral("a.txt")));
+    }
+
     void folderColoursShowOnIconsOrNames()
     {
         QTemporaryDir root;
