@@ -2439,7 +2439,7 @@ subsection details.
         some subfolders could not be read, with ≥ in the Size column and a
         tooltip explaining why, so a partial total is not mistaken for the
         final size. (Luciole) [#743]
-  - [ ] Add an operations panel that lists running and recently finished file
+  - [x] Add an operations panel that lists running and recently finished file
         operations with Cancel, Details, Copy Report and Retry Failed for
         items that failed or were skipped. Build on KIO jobs and the existing
         transfer queue, keep Plasma's job notifications, keep the history for
