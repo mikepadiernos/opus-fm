@@ -379,6 +379,10 @@ empty folder or a filter, and disabled file actions say what they need; see
 An active name filter shows its scope and how many items it shows, in the
 filter bar and the status bar; see
 [filter visibility](docs/CAVEATS.md#filter-visibility).
+Names with direction, control or invisible characters, or a space at either
+end, show those characters as visible marks and explain them in a tooltip, and
+long names keep their extension visible; see
+[difficult filenames](docs/CAVEATS.md#difficult-filenames).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

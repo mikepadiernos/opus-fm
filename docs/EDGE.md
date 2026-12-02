@@ -208,7 +208,13 @@ reach.
     same selection.
   - **Verify:** Validation, and the actual filesystem's naming rules.
   - **Coverage:** Not assessed.
-  - **Note:** Do not assume all filesystems behave alike.
+  - **Note:** Do not assume all filesystems behave alike. Listings, search
+    results and the rename preview mark direction, control and invisible
+    characters and edge spaces, and explain them in tooltips;
+    [filename display tests](../tests/filenamedisplaytest.cpp) and
+    [filename display UI tests](../tests/filenamedisplayuitest.cpp) cover
+    them. See [difficult filenames](CAVEATS.md#difficult-filenames) for the
+    limits.
 - **Duplicate selection changes** · [#504][issue-504]
   - **Exercise:** Modify, replace or remove a candidate after scanning but
     before removal; include hard links and equal timestamps.
@@ -235,8 +241,9 @@ reach.
 [sync tests](../tests/foldersynctest.cpp).
 **Caveats:** [batch rename](CAVEATS.md#batch-rename),
 [duplicate finder](CAVEATS.md#duplicate-finder),
-[folder synchronization](CAVEATS.md#folder-synchronization) and
-[destructive confirmations](CAVEATS.md#destructive-confirmations).
+[folder synchronization](CAVEATS.md#folder-synchronization),
+[destructive confirmations](CAVEATS.md#destructive-confirmations) and
+[difficult filenames](CAVEATS.md#difficult-filenames).
 
 ## Archives, checksums and split files
 

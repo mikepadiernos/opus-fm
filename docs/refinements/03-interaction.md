@@ -32,7 +32,9 @@ accessible and responsive across pane and panel workflows.
 > [icon-only controls](#icon-only-controls)
 > ([#485](https://github.com/mikepadiernos/plasma-opus/issues/485)) and
 > [filter visibility](#filter-visibility)
-> ([#543](https://github.com/mikepadiernos/plasma-opus/issues/543)) are
+> ([#543](https://github.com/mikepadiernos/plasma-opus/issues/543)) and
+> [difficult filenames](#difficult-filenames)
+> ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -48,6 +50,7 @@ accessible and responsive across pane and panel workflows.
 - [Workflow accessibility](#workflow-accessibility)
 - [Icon-only controls](#icon-only-controls)
 - [Filter visibility](#filter-visibility)
+- [Difficult filenames](#difficult-filenames)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -353,6 +356,42 @@ clearing it from the other filters and from Search.
 `FilterSummaryTest` covers the wording, and `FilterTest` covers the counts, the
 scope button, the status bar text and the restored filter bar. See
 [filter visibility](../CAVEATS.md#filter-visibility) for the limits.
+
+## Difficult filenames
+
+[#486](https://github.com/mikepadiernos/plasma-opus/issues/486) made names
+that are hard to read, or that could pass for another name, readable in
+listings, search results and the batch rename preview, without changing the
+names themselves.
+
+- **Marks:** characters that change the text direction, invisible characters
+  and C1 control characters show as their code point, for example
+  _photo[U+202E]gpj.exe_ rather than a name that reads _photoexe.jpg_. Other
+  control characters, such as a line break, show as control pictures such as
+  _␊_, and a space at the start or end of a name shows as _␣_. Zero-width
+  joiners stay as they are, because scripts such as Persian and Devanagari,
+  and emoji sequences, need them.
+- **Explanations:** the tooltip of such a name shows its marked form and says
+  what is unusual: direction, control or invisible characters, a space at the
+  start or end, an unusual or repeated space, or Latin, Greek and Cyrillic
+  letters mixed within a word, which can look alike.
+- **Long names:** folder lists, search results, the search collection and the
+  batch rename preview elide long names in the middle, so the end of a name,
+  and with it the extension, stays visible. The batch rename preview's
+  tooltips show each full path.
+- **Real names:** renaming, **Copy Path**, drag and drop, file operations and
+  listing exports keep the actual name. The inline rename editor shows it
+  unchanged.
+- **Sentences:** **Copy to Other Pane** and **Move to Other Pane** isolate the
+  folder names in their tooltips and status bar text, so a right-to-left name
+  doesn't reorder the sentence around it.
+- **Shared rules:** `FileNameDisplay` in `src/core/filenamedisplay.cpp` builds
+  the marked form, the isolated form and the explanations.
+
+`FileNameDisplayTest` covers the marks and explanations, and
+`FileNameDisplayUiTest` covers the folder list, its export, search results and
+the batch rename preview. See
+[difficult filenames](../CAVEATS.md#difficult-filenames) for the limits.
 
 ## Proposal
 
