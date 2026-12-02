@@ -16,6 +16,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -25,6 +26,30 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
+/// Whether @p widget is disabled itself, rather than with its whole group or page.
+bool disabledOnItsOwn(const QWidget *widget)
+{
+    return !widget->isEnabled() && widget->parentWidget() && widget->parentWidget()->isEnabled();
+}
+
+/// Whether @p widget says why it's unavailable, as SettingsWidgets::explainUnavailable() does.
+bool saysWhy(const QWidget *widget)
+{
+    return widget->toolTip().contains(u"vailable"_s) || widget->accessibleDescription().contains(u"vailable"_s);
+}
+
+/// The settings fields that are disabled on their own without saying why.
+QSet<QString> unexplained(SettingsDialog &dialog)
+{
+    QSet<QString> names;
+    for (QWidget *widget : dialog.findChildren<QWidget *>()) {
+        if (widget->objectName().startsWith(u"kcfg_"_s) && disabledOnItsOwn(widget) && !saysWhy(widget)) {
+            names.insert(widget->objectName());
+        }
+    }
+    return names;
+}
+
 QLabel *problem(SettingsDialog &dialog, const QString &entry)
 {
     return dialog.findChild<QLabel *>(u"kcfg_"_s + entry + u"Problem"_s);
@@ -209,6 +234,29 @@ private Q_SLOTS:
         QVERIFY(volumeSize);
         split->setChecked(true);
         QVERIFY(volumeSize->toolTip().contains(u"Compress offers"_s));
+    }
+
+    void everyUnavailableFieldSaysWhy()
+    {
+        SettingsDialog &dialog = *m_dialog;
+        QStringList problems;
+        for (const QString &name : unexplained(dialog)) {
+            problems.append(name + u" is unavailable when the dialog opens"_s);
+        }
+        // Each option that turns other fields off must say what turns them back on.
+        for (QCheckBox *master : dialog.findChildren<QCheckBox *>()) {
+            if (!master->objectName().startsWith(u"kcfg_"_s) || !master->isEnabled()) {
+                continue;
+            }
+            const QSet<QString> before = unexplained(dialog);
+            master->toggle();
+            for (const QString &name : unexplained(dialog) - before) {
+                problems.append(name + u" is unavailable after toggling "_s + master->objectName());
+            }
+            master->toggle();
+        }
+        problems.sort();
+        QVERIFY2(problems.isEmpty(), qPrintable(problems.join(u"\n"_s)));
     }
 
     void customDigitsUseTheSameChecks()
