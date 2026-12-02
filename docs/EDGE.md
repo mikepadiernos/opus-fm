@@ -99,7 +99,7 @@ reach.
 | [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Not assessed][not-assessed] | Not recorded                   |
 | [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Not assessed][not-assessed] | Not recorded                   |
 | [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Not assessed][not-assessed] | Not recorded                   |
-| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Not assessed][not-assessed] | Not recorded                   |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]           | A full disk or a sync tool     |
 | [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | High DPI; translations; KWin   |
 | [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                   |
 | [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]           | Plasma session; KWin effects   |
@@ -543,18 +543,29 @@ reach.
     immediately applied data while another dialog has pending edits.
   - **Verify:** Cancel and save failures do not imply changes were reverted
     when they were not.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Preferences saving tests](../tests/settingspersistenceuitest.cpp)
+    ([#397][issue-397]) cover settings that survive reopening Preferences and
+    reloading the file, a settings file that can't be written, with the error
+    shown, **OK** keeping Preferences open and **Try Again**, and settings
+    changed in the file while Preferences is open: unedited ones are loaded
+    and edited ones are kept and reported. Shared KDE settings and immediately
+    applied data changed elsewhere aren't covered; see
+    [preferences saving](CAVEATS.md#preferences-saving).
   - **Note:** Saving or deleting commands updates toolbars only in the window
     where it happens; other open windows keep their previous saved commands
     until they are reopened. Reverting or resetting a toolbar likewise changes
     only the window where it is chosen.
 
-**Sources:** [settings backup](../src/core/settingsbackup.cpp) and
+**Sources:** [settings backup](../src/core/settingsbackup.cpp),
+[settings persistence](../src/core/settingspersistence.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
+[settings persistence tests](../tests/settingspersistencetest.cpp),
+[Preferences saving tests](../tests/settingspersistenceuitest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
 **Caveats:** [backup caveats](CAVEATS.md#settings-backups),
+[preferences saving](CAVEATS.md#preferences-saving),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -662,6 +673,7 @@ reach.
 
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
+[issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496

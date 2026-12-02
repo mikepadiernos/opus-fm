@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.05 Settings](https://img.shields.io/badge/M32.05-Settings-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
@@ -16,13 +16,17 @@ without promising rollback of changes owned by other components.
 [6. Performance](05-performance.md) → [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development.
+> [Persistence and save failures](#persistence-and-save-failures)
+> ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) is
+> implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
 
 ## Contents
 
 - [Problem](#problem)
+- [Persistence and save failures](#persistence-and-save-failures)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -68,6 +72,44 @@ M32.05 asks to:
   show and clear the thumbnail cache;
 - make grouping, labels and terminology consistent, establish conventions for
   future pages and add focused tests.
+
+## Persistence and save failures
+
+[#397](https://github.com/mikepadiernos/plasma-opus/issues/397) checks that
+**Apply** and **OK** reach the settings files and handles changes made to
+those files by something else, such as a text editor, a file sync tool or a
+settings restore from another program, while Preferences is open.
+
+- **Saved when applied:** **Apply** and **OK** write the settings to
+  `opus-file-managerrc` and the shared KIO settings to `kiorc` at once,
+  rather than when Plasma Opus quits. All windows belong to one process, so
+  they take the new values together, and the next start reads them from the
+  file.
+- **Save failures:** When a file can't be written, for example because its
+  folder is read-only or the disk is full, a message at the bottom of
+  Preferences names the file. The new values stay in effect until Plasma Opus
+  quits, and **OK** keeps Preferences open so the failure isn't missed.
+  **Try Again** saves again once the problem is fixed and says when the
+  preferences are saved.
+- **Changes made elsewhere:** When **Apply** or **OK** is pressed, Preferences
+  compares the settings file with how it was when Preferences opened or last
+  saved.
+  - A setting changed elsewhere but not in Preferences keeps the other
+    program's value: Plasma Opus loads it, Preferences shows it and a message
+    lists it.
+  - A setting changed both elsewhere and in Preferences keeps the value set in
+    Preferences, which replaces the other one. A warning lists these settings,
+    and **OK** keeps Preferences open to show it; pressing **OK** again closes
+    Preferences.
+
+`SettingsPersistence` in `src/core/` reads the stored entries, finds changes
+made elsewhere and reports files that couldn't be written;
+`SettingsPersistenceTest` covers it. `SettingsPersistenceUiTest` covers
+reopening Preferences and reloading the file as on a restart, a file that
+can't be written followed by **Try Again**, and both kinds of external change.
+Only the Plasma Opus settings file is checked for external changes, and only
+when **Apply** or **OK** is pressed; see
+[preferences saving](../CAVEATS.md#preferences-saving).
 
 ## Proposal
 
