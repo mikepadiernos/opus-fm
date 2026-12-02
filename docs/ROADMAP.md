@@ -2690,9 +2690,11 @@ tracked in [#875];
 tracked in [#876]; [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
 in [#877];
 [Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage),
-tracked in [#878]; and
+tracked in [#878];
 [Representative settings coverage](CAVEATS.md#representative-settings-coverage),
-tracked in [#879].
+tracked in [#879]; and
+[Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked
+in [#880].
 
 ## Feature references
 
@@ -3395,3 +3397,4 @@ the end of this file.
 [#877]: https://github.com/mikepadiernos/plasma-opus/issues/877
 [#878]: https://github.com/mikepadiernos/plasma-opus/issues/878
 [#879]: https://github.com/mikepadiernos/plasma-opus/issues/879
+[#880]: https://github.com/mikepadiernos/plasma-opus/issues/880

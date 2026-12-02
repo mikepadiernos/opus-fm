@@ -124,6 +124,7 @@ first; related issues follow. The two long sections,
 |                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             |
 |                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             |
 |                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             |
+|                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -7029,6 +7030,43 @@ representative, not exhaustive; see
   - Walk a save failure with a read-only file when the tests don't run as
     root.
 
+## Startup profiling coverage
+
+Plasma Opus records how long it takes to start, open Preferences and show
+each page when `OPUSFM_STARTUP_PROFILE` names a file, and
+`tools/benchmark/startup.py` runs and summarises repeated starts
+([#880](https://github.com/mikepadiernos/plasma-opus/issues/880),
+[#477](https://github.com/mikepadiernos/plasma-opus/issues/477)). The
+[baseline](development/performance.md#baseline) the M32.06 targets are set
+against was recorded in the headless dev container.
+
+- **No cold runs in the container:** Its `/proc/sys` is read-only, so the
+  page cache can't be dropped and the cold mode can't run there.
+- **Offscreen only:** The baseline has no compositor, GPU drivers, Wayland or
+  X11 connection, or Plasma theme, icons and services, so a real session's
+  times differ.
+- **Process age resolution:** The time before `main()` is read in clock
+  ticks, 10 ms on most kernels. Steps after it use a monotonic clock.
+- **Normal starts only:** A start as the D-Bus file manager service or in the
+  background writes nothing, and a start hidden in the tray writes only the
+  marks up to `window-constructed`. Second windows and restored workspaces
+  with many panes aren't profiled.
+
+- **Recommendation:** Use the container baseline to compare changes under
+  matching conditions, not as what users see. Before judging #478 and #479
+  against their targets, record first, warm and cold runs of a Release build
+  on a Plasma session and add them to the baseline with their machine and
+  label. No workaround is needed: the profile is off unless the variable is
+  set.
+  - Comment:
+    [#880.7355691265](https://github.com/mikepadiernos/plasma-opus/issues/880#issuecomment-7355691265)
+- **Proposed improvements:**
+  - Record cold runs on a real machine, on Wayland and on X11.
+  - Profile a start hidden in the tray until the window is shown, and a
+    restored workspace with several tabs per pane.
+  - Pass the benchmark script's launch time to the app, so the time before
+    `main()` is measured more finely than in clock ticks.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7318,6 +7356,8 @@ dependency and varies with the chosen output method.
 [issue-877]: https://github.com/mikepadiernos/plasma-opus/issues/877
 [issue-878]: https://github.com/mikepadiernos/plasma-opus/issues/878
 [issue-879]: https://github.com/mikepadiernos/plasma-opus/issues/879
+[issue-880]: https://github.com/mikepadiernos/plasma-opus/issues/880
+[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
