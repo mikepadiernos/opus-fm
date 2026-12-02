@@ -2541,7 +2541,7 @@ subsection details.
         conventions for existing and future pages, including shortcuts, search,
         tagging, integrations, themes and branding. Review pages as implemented
         without blocking M32 on features that remain unavailable. [#400]
-  - [ ] Add focused tests for settings search, keyboard access, validation,
+  - [x] Add focused tests for settings search, keyboard access, validation,
         Apply/Cancel and defaults, persistence failures and shared or immediate
         changes across representative existing pages. Extend coverage as later
         settings pages are added. [#401]
