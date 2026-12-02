@@ -41,6 +41,7 @@
 #include "editorpanel.h"
 #include "effectiveappearance.h"
 #include "executables.h"
+#include "extractionspacecheck.h"
 #include "favoritesmodel.h"
 #include "filediffdialog.h"
 #include "fileencryptiondialog.h"
@@ -2542,19 +2543,39 @@ void MainWindow::extractToOtherPane()
         }
         QUrl target = destination;
         target.setPath(QDir(destination.path()).filePath(name));
+        const QString archivePath = item.mostLocalUrl().toLocalFile();
+        const auto status = [this](const QString &message) {
+            showStatusMessage(message);
+        };
         if (!arkOnly) {
-            extractArchive(archive, target);
+            ExtractionSpaceCheck::run(
+                this,
+                archivePath,
+                destination,
+                ExtractionSpace::Extractor::KioWorker,
+                [this, archive, target] {
+                    extractArchive(archive, target);
+                },
+                status);
             continue;
         }
         if (!Ark::isInstalled()) {
             launchArk({});
             return;
         }
-        if (!QDir().mkdir(target.toLocalFile())) {
-            showStatusMessage(i18nc("@info:status archive extraction", "Could not create the folder %1.", target.toLocalFile()));
-            continue;
-        }
-        launchArk(Ark::extractArguments(item.localPath(), target.toLocalFile()));
+        ExtractionSpaceCheck::run(
+            this,
+            archivePath,
+            destination,
+            ExtractionSpace::Extractor::Ark,
+            [this, archivePath, target] {
+                if (!QDir().mkdir(target.toLocalFile())) {
+                    showStatusMessage(i18nc("@info:status archive extraction", "Could not create the folder %1.", target.toLocalFile()));
+                    return;
+                }
+                launchArk(Ark::extractArguments(archivePath, target.toLocalFile()));
+            },
+            status);
     }
 }
 
@@ -2589,17 +2610,27 @@ void MainWindow::extractProtectedToOtherPane()
         }
         const QString target = QDir(destination.toLocalFile()).filePath(name);
         const QString archivePath = item.localPath();
-        auto *watcher = new QFutureWatcher<QString>(this);
-        connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, target] {
-            const QString error = watcher->result();
-            showStatusMessage(error.isEmpty()
-                                  ? i18nc("@info:status archive extraction", "Extracted to %1", target)
-                                  : i18nc("@info:status archive extraction", "Extraction failed: %1. A partial folder may remain at %2.", error, target));
-            watcher->deleteLater();
-        });
-        watcher->setFuture(QtConcurrent::run([archivePath, target, password] {
-            return Archives::extractProtected(archivePath, target, password);
-        }));
+        ExtractionSpaceCheck::run(
+            this,
+            archivePath,
+            destination,
+            ExtractionSpace::Extractor::Protected,
+            [this, archivePath, target, password] {
+                auto *watcher = new QFutureWatcher<QString>(this);
+                connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, target] {
+                    const QString error = watcher->result();
+                    showStatusMessage(
+                        error.isEmpty() ? i18nc("@info:status archive extraction", "Extracted to %1", target)
+                                        : i18nc("@info:status archive extraction", "Extraction failed: %1. A partial folder may remain at %2.", error, target));
+                    watcher->deleteLater();
+                });
+                watcher->setFuture(QtConcurrent::run([archivePath, target, password] {
+                    return Archives::extractProtected(archivePath, target, password);
+                }));
+            },
+            [this](const QString &message) {
+                showStatusMessage(message);
+            });
     }
 }
 
@@ -2633,6 +2664,14 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
             KIO::FileUndoManager::self()->recordCopyJob(copy);
             FileOperations::operationHistory()->trackCopyJob(copy);
             KJobWidgets::setWindow(copy, this);
+            connect(copy, &KJob::result, this, [this, target](KJob *copied) {
+                if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
+                    showStatusMessage(i18nc("@info:status archive extraction",
+                                            "Extraction failed: %1. A partial folder may remain at %2.",
+                                            copied->errorString(),
+                                            target.toDisplayString(QUrl::PreferLocalFile)));
+                }
+            });
         });
     });
 }

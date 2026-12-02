@@ -93,6 +93,8 @@ add_library(opusfm_app STATIC
     dropdownwindow.h
     diskimagebackend.cpp
     diskimagebackend.h
+    extractionspacecheck.cpp
+    extractionspacecheck.h
     kwinintegration.cpp
     kwinintegration.h
     kwinscript.qrc
