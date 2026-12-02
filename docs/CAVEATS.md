@@ -77,6 +77,7 @@ first; related issues follow. The two long sections,
 |                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
 |                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
 |                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
+|                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2217,6 +2218,50 @@ changed.
     for again.
   - Hide KIO's entry by its plugin ID if KIO adds a way to do so.
   - Check the drop menu in a Plasma session and with a remote drop target.
+
+## Alt opens Properties
+
+Holding <kbd>Alt</kbd> with the open gesture, a double-click or a single click
+in single-click mode, opens **Properties** for the item under the pointer, with
+these limits ([#850](https://github.com/mikepadiernos/plasma-opus/issues/850),
+[#741](https://github.com/mikepadiernos/plasma-opus/issues/741)). See
+[interaction](refinements/03-interaction.md#alt-opens-properties) for what
+changed.
+
+- **Window managers:** A window manager that uses <kbd>Alt</kbd> to move or
+  resize windows with the mouse takes the click before Plasma Opus sees it.
+  KWin uses <kbd>Meta</kbd> by default, so this happens on Plasma only when
+  **Modifier key** in **System Settings › Window Management › Window Behavior ›
+  Window Actions** is set to <kbd>Alt</kbd>.
+- **Clicked item only:** The gesture shows the properties of the item under
+  the pointer, even when other items are selected.
+  <kbd>Alt</kbd>+<kbd>Return</kbd> shows the properties of the whole
+  selection.
+- **Fixed modifier:** The gesture always uses <kbd>Alt</kbd>, whatever
+  shortcut **Properties** has, and it can't be turned off.
+- **Other lists:** The Yazi parent column, folder previews and search results
+  open items as before.
+- **Checked headlessly:** Both click modes were checked in a headless session,
+  not in a Plasma session or under KWin.
+
+- **Recommendation:** Use <kbd>Alt</kbd>+double-click, or <kbd>Alt</kbd>+click
+  in single-click mode, to check one item's properties without opening it. To
+  see the properties of several items together, select them and press
+  <kbd>Alt</kbd>+<kbd>Return</kbd>, or choose **Properties** from the context
+  menu. If <kbd>Alt</kbd>+click moves the window instead, set **Modifier key**
+  in **System Settings › Window Management › Window Behavior › Window
+  Actions** to <kbd>Meta</kbd>, KWin's default, or use
+  <kbd>Alt</kbd>+<kbd>Return</kbd>. For an item in the Yazi parent column, a
+  folder preview or search results, open the folder that contains it in a
+  pane, select the item and press <kbd>Alt</kbd>+<kbd>Return</kbd>.
+  - Comment:
+    [#850.7335762533](https://github.com/mikepadiernos/plasma-opus/issues/850#issuecomment-7335762533)
+- **Proposed improvements:**
+  - Show the properties of the whole selection when the clicked item is part
+    of it.
+  - Offer the gesture in the Yazi parent column and search results.
+  - Add a setting to choose the modifier or turn the gesture off.
+  - Check the gesture in a Plasma session under KWin.
 
 ## Themes
 
@@ -5901,6 +5946,7 @@ dependency and varies with the chosen output method.
 [issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
 [issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
 [issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
+[issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -5929,6 +5975,7 @@ dependency and varies with the chosen output method.
 [issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
 [issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
 [issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
+[issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
