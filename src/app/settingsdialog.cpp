@@ -43,6 +43,7 @@
 #include "settingswidgets.h"
 #include "shortcuttooltip.h"
 #include "startuppresentation.h"
+#include "startupprofile.h"
 #include "symbolicicon.h"
 #include "tagfieldmanagerwidget.h"
 #include "taggingsettings.h"
@@ -279,6 +280,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     : KConfigDialog(parent, QLatin1String(Name), Settings::self())
     , m_places(places)
 {
+    StartupProfile::mark(QStringLiteral("settings/begin"));
     m_confirm = [this](const QString &question) {
         return QMessageBox::question(this, i18nc("@title:window", "Reset Appearance"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             == QMessageBox::Yes;
@@ -493,6 +495,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     SettingsScopeNotes::explainHelp(this, Settings::self());
     SettingsScopeNotes::explain(this, Settings::self());
     SettingsScopeNotes::explainImpact(this, Settings::self());
+    StartupProfile::mark(QStringLiteral("settings/notes"));
     // The Activities, KRunner and KWin tabs offer the workspaces too, and the active one can override settings.
     reloadWorkspaces();
     if (QPushButton *help = buttonBox()->button(QDialogButtonBox::Help)) {
@@ -530,6 +533,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         findChild<QLabel *>(QStringLiteral("numeralValidationError")));
     addSettingsChecks();
     allowShrinking();
+    StartupProfile::mark(QStringLiteral("settings/checks"));
     m_saveMessage = new KMessageWidget(this);
     m_saveMessage->setObjectName(QStringLiteral("settingsSaveMessage"));
     m_saveMessage->setWordWrap(true);
@@ -667,7 +671,9 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
         searchPages.append({item, m_pageTabs.value(item)});
     }
+    StartupProfile::mark(QStringLiteral("settings/accessibility"));
     m_search = new SettingsSearchField(pageWidget(), searchPages, this);
+    StartupProfile::mark(QStringLiteral("settings/search"));
     const QList<QKeySequence> findKeys = KStandardShortcut::find();
     for (const QKeySequence &key : findKeys) {
         connect(new QShortcut(key, this), &QShortcut::activated, m_search, &SettingsSearchField::focusField);
@@ -687,6 +693,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     }
     storeFavoritePageTitles();
     updateFavoritePageButton();
+    StartupProfile::mark(QStringLiteral("settings/end"));
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<Tab> &tabs, const QString &title, const QString &iconName, QTabWidget **tabsOut, QWidget *footer)
@@ -713,6 +720,8 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<Tab> &tabs, const QSt
     auto *page = addPage(new AdaptiveScrollArea(pageWidget), title);
     m_pageIcons.append({page, iconName});
     m_pageTabs.insert(page, tabWidget);
+    // The group's tabs are made just before this, so the mark follows them.
+    StartupProfile::mark(QStringLiteral("settings/page:") + iconName);
     return page;
 }
 

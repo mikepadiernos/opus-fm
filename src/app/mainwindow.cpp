@@ -115,6 +115,7 @@
 #include "shortcuthintpopup.h"
 #include "shortcutreference.h"
 #include "startup.h"
+#include "startupprofile.h"
 #include "symbolicicon.h"
 #include "symlinkdialog.h"
 #include "symlinks.h"
@@ -603,6 +604,13 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     , m_placesModel(new SymbolicPlacesModel(this))
     , m_primary(primary)
 {
+    // Only the first window is profiled; see StartupProfile.
+    const auto profile = [primary](const char *step) {
+        if (!primary) {
+            StartupProfile::mark(QLatin1String("window/") + QLatin1String(step));
+        }
+    };
+    profile("begin");
     if (m_primary) {
         // Read by the Preferences pages, which look up the tray icon and the cloud services there.
         setProperty("opusServiceOwner", QVariant::fromValue<QObject *>(m_primary.data()));
@@ -645,11 +653,17 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
             m_popularFolderVisits.insert(url.adjusted(QUrl::StripTrailingSlash).toString(QUrl::FullyEncoded), qMax(0, popularVisits.value(i)));
         }
     }
+    profile("configuration");
     setupPanes();
+    profile("panes");
     setupPlaces();
+    profile("places");
     setupPanels();
+    profile("panels");
     setupStatusBar();
+    profile("status-bar");
     setupActions();
+    profile("actions");
     m_dockExtents = new DockExtentKeeper(this);
     new ShortcutGuard(this);
     // Installed after the guard, so it sees the keys the guard keeps from shortcuts.
@@ -729,6 +743,7 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
         connect(m_dropDown, &DropDownWindow::workspaceRequested, this, openOtherWorkspace);
         m_kwin->requestSync();
     }
+    profile("services");
     m_activityController = new ActivityController(
         this,
         [this] {
@@ -775,11 +790,13 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     connect(m_placesModel, &QAbstractItemModel::dataChanged, this, scheduleWorkspaceRefresh);
     reloadWorkspaceCatalog();
     watchWorkspaceCatalog();
+    profile("workspaces");
 
     setStandardToolBarMenuEnabled(true);
     // Before the window loads its ui.rc file, so KXmlGui doesn't keep shortcuts that are now stored elsewhere.
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
     setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
+    profile("xmlgui");
     // KXmlGui restores a hidden menu bar without unchecking Show Menubar, so its first use would do nothing.
     if (QAction *showMenuBar = actionCollection()->action(KStandardAction::name(KStandardAction::ShowMenubar))) {
         showMenuBar->setChecked(!menuBar()->isHidden());
@@ -873,6 +890,7 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     const KConfigGroup panels = KSharedConfig::openStateConfig()->group(QLatin1String(PanelsGroup));
     setPanelLayout(panels.readEntry("Layout", QString()) == QLatin1String("Separate") ? PanelLayout::Separate : PanelLayout::Combined);
     applyPanelSettings();
+    profile("panel-layout");
 
     connect(KIO::FileUndoManager::self(), &KIO::FileUndoManager::undoAvailable, this, [this](bool available) {
         m_undoAction->setEnabled(available);
@@ -906,6 +924,7 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     });
     applySettings();
     updateActions();
+    profile("settings-applied");
     if (!m_primary) {
         QTimer::singleShot(0, this, &MainWindow::mountRemoteProfilesAtStartup);
     }

@@ -298,6 +298,8 @@ add_library(opusfm_core STATIC
     tabcolors.h
     startup.cpp
     startup.h
+    startupprofile.cpp
+    startupprofile.h
     statusreader.cpp
     statusreader.h
     stylesheets.cpp

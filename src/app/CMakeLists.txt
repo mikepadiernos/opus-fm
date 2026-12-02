@@ -234,6 +234,8 @@ add_library(opusfm_app STATIC
     shortcutreference.h
     startuppresentation.cpp
     startuppresentation.h
+    startupprofiler.cpp
+    startupprofiler.h
     symbolicactionicons.cpp
     symbolicactionicons.h
     symlinkdialog.cpp
