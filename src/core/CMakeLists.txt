@@ -183,6 +183,8 @@ add_library(opusfm_core STATIC
     extractionspace.h
     embeddedmetadata.cpp
     embeddedmetadata.h
+    imagecomparison.cpp
+    imagecomparison.h
     imagedetails.cpp
     imagedetails.h
     imageconversion.cpp

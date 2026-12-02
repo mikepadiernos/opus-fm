@@ -154,6 +154,7 @@ ecm_add_tests(
     extractionspacetest.cpp
     filemanagerrequesttest.cpp
     filepublishtest.cpp
+    imagecomparisontest.cpp
     imageeditingtest.cpp
     imageconversiontest.cpp
     imagedetailstest.cpp
