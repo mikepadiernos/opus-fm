@@ -275,6 +275,8 @@ add_library(opusfm_core STATIC
     settingssearch.h
     settingsimpact.cpp
     settingsimpact.h
+    settingshelp.cpp
+    settingshelp.h
     settingsscope.cpp
     settingsscope.h
     settingsvalidation.cpp
