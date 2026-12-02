@@ -75,6 +75,7 @@ first; related issues follow. The two long sections,
 |                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
 |                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
 |                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
+|                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -2122,6 +2123,45 @@ changed.
     time after the operation ends.
   - Check **Move to Trash** and the moves in a Plasma session, and cover them
     in automated tests.
+
+## Hidden items last
+
+**Hidden Items Last** in each pane's sort menu lists shown hidden files and
+folders after the visible ones, with these limits
+([#844](https://github.com/mikepadiernos/plasma-opus/issues/844),
+[#739](https://github.com/mikepadiernos/plasma-opus/issues/739)). See
+[interaction](refinements/03-interaction.md#hidden-items-last) for what
+changed.
+
+- **Saved formats keep their choice:** A folder format saved after this option
+  records it, and Plasma Opus saves a format for a local folder whenever its
+  sorting or view changes. Changing **Hidden files and folders after visible
+  ones** in **Preferences › View › General** then no longer affects that
+  folder; only folders without a format, or with one saved before this option,
+  follow it.
+- **Not saved everywhere:** Remote folders, flat views and panes with a locked
+  format don't save the choice. It lasts until the pane lists another folder.
+- **Other lists:** The Yazi parent column, folder previews and search results
+  keep their own order.
+- **Flagged folders:** Folders marked **Hide in parent folder** count as hidden
+  only on local storage, as the flag itself does.
+- **Checked headlessly:** The order, the folder format and the sort menu were
+  checked in a headless session, not in a Plasma session.
+
+- **Recommendation:** Choose **Hidden Items Last** from the sort menu in each
+  folder where you want it, rather than relying on the setting, since any
+  folder whose sorting or view you have changed keeps its own choice. Choosing
+  it again in a folder updates that folder's format. In remote folders and
+  flat views, choose it again after opening the folder, or turn the setting on
+  to make it the default there. Expect the Yazi parent column, folder previews
+  and search results to keep their own order.
+  - Comment:
+    [#844.7334308332](https://github.com/mikepadiernos/plasma-opus/issues/844#issuecomment-7334308332)
+- **Proposed improvements:**
+  - Offer to apply a changed setting to folders that have a saved format.
+  - Remember the choice for remote folders and flat views, for example per
+    location in the session state.
+  - Check the order in a Plasma session.
 
 ## Themes
 
@@ -5804,6 +5844,7 @@ dependency and varies with the chosen output method.
 [issue-733]: https://github.com/mikepadiernos/plasma-opus/issues/733
 [issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
 [issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
+[issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
@@ -5830,6 +5871,7 @@ dependency and varies with the chosen output method.
 [issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
 [issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
 [issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
+[issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
