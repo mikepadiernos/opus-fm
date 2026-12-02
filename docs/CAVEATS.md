@@ -70,6 +70,7 @@ first; related issues follow. The two long sections,
 |                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
 |                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
 |                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
+|                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
@@ -1907,6 +1908,44 @@ changed.
   - Mark mixed-script names in the list, not only in the tooltip.
   - Show control and direction characters in the inline rename editor.
   - Check the marks and eliding with Orca in a Plasma session.
+
+## Contextual help
+
+Pane actions, view modes, customization and the parts of a pane explain
+themselves through KDE's **What's This?**, with these limits
+([#839](https://github.com/mikepadiernos/plasma-opus/issues/839),
+[#467](https://github.com/mikepadiernos/plasma-opus/issues/467)). See
+[interaction](refinements/03-interaction.md#contextual-help) for what changed.
+
+- **Selected actions:** Only the pane, view mode and customization actions
+  listed in the interaction plan have What's This? help. Other actions,
+  Preferences pages and dialogs have none yet; context-sensitive help for them
+  is [#541](https://github.com/mikepadiernos/plasma-opus/issues/541).
+- **Pane parts:** The folder list, tab bar, location bar and filter bar explain
+  themselves. The Yazi columns, the pane toolbar, the status bar and the
+  panels have no help of their own, and the pane parts' help doesn't name
+  shortcuts.
+- **Pointer needed:** After **Help › What's This?**, KDE's What's This? mode
+  expects a click on the part to explain, so it isn't usable from the keyboard
+  alone.
+- **Checked headlessly:** The help and its shortcut line were checked in a
+  headless session only, not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Choose **Help › What's This?**
+  (<kbd>Shift</kbd>+<kbd>F1</kbd> by default), then click a menu action,
+  toolbar button or part of a pane, such as the folder list, tab bar, location
+  bar or filter bar, to see what it does and its current shortcut. From the
+  keyboard, use **Help › Keyboard Map…** to search actions by name and **Help ›
+  Shortcut Hints** for the keys that work where the focus is.
+  - Comment:
+    [#839.7330774995](https://github.com/mikepadiernos/plasma-opus/issues/839#issuecomment-7330774995)
+- **Proposed improvements:**
+  - Add What's This? help to the remaining actions, Preferences pages and
+    dialogs, with [#541](https://github.com/mikepadiernos/plasma-opus/issues/541).
+  - Explain the Yazi columns, pane toolbars, status bar and panels.
+  - Offer the help from the keyboard, for example in the keyboard map's
+    details.
+  - Check the help with Orca in a Plasma session.
 
 ## Themes
 
@@ -5513,6 +5552,7 @@ dependency and varies with the chosen output method.
 [issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
 [issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
 [issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
+[issue-467]: https://github.com/mikepadiernos/plasma-opus/issues/467
 [issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
 [issue-486]: https://github.com/mikepadiernos/plasma-opus/issues/486
 [issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
@@ -5605,6 +5645,7 @@ dependency and varies with the chosen output method.
 [issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
 [issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
 [issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
+[issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
