@@ -4,10 +4,13 @@
 // the active pane when the panel holding it closes, the M31 region shortcuts
 // reach each region, screen readers can name the controls of every panel and
 // coloured file names stay readable on the view background. Icon-only
-// controls that mirror a window action show its shortcut (#485).
+// controls that mirror a window action show its shortcut (#485), and What's
+// This? explains pane actions, view modes and the parts of a pane (#467).
 
+#include "actionhelp.h"
 #include "colorschemes.h"
 #include "commandpalette.h"
+#include "filterbar.h"
 #include "foldermetadata.h"
 #include "folderview.h"
 #include "mainwindow.h"
@@ -352,6 +355,53 @@ private Q_SLOTS:
             QVERIFY2(button && !button->accessibleName().isEmpty(), qPrintable(name));
         }
         QVERIFY(!window.findChild<QAbstractButton *>(u"previewOpen"_s)->toolTip().isEmpty());
+    }
+
+    void whatsThisExplainsActionsAndPaneParts()
+    {
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(m_root.filePath(u"a"_s)), QUrl::fromLocalFile(m_root.filePath(u"b"_s))});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        KActionCollection *actions = window.actionCollection();
+        // KDE's Help menu offers What's This?, which shows the help on request.
+        QVERIFY(actions->action(u"help_whats_this"_s));
+
+        for (const QString &name : ActionHelp::actionNames()) {
+            QAction *action = actions->action(name);
+            QVERIFY2(action, qPrintable(name));
+            QCOMPARE(action->whatsThis(), ActionHelp::withShortcut(ActionHelp::text(name), action->shortcuts()));
+        }
+        QAction *newTab = actions->action(u"new_tab"_s);
+        QVERIFY(newTab->whatsThis().contains(newTab->shortcut().toString(QKeySequence::NativeText)));
+
+        // The help follows a saved change to the shortcut.
+        const QList<QKeySequence> original = newTab->shortcuts();
+        const QKeySequence changed(Qt::CTRL | Qt::ALT | Qt::Key_N);
+        newTab->setShortcut(changed);
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+        QCOMPARE(newTab->whatsThis(), ActionHelp::withShortcut(ActionHelp::text(u"new_tab"_s), {changed}));
+        newTab->setShortcuts(QList<QKeySequence>{});
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+        QCOMPARE(newTab->whatsThis(), ActionHelp::text(u"new_tab"_s));
+        newTab->setShortcuts(original);
+        Q_EMIT window.guiFactory()->shortcutsSaved();
+
+        // The parts of each pane explain themselves, including the widgets inside them.
+        for (Pane *pane : window.findChildren<Pane *>()) {
+            QCOMPARE(pane->view()->whatsThis(), ActionHelp::text(ActionHelp::Region::FolderList));
+            QCOMPARE(pane->tabBar()->whatsThis(), ActionHelp::text(ActionHelp::Region::TabBar));
+            QCOMPARE(pane->findChild<FilterBar *>()->whatsThis(), ActionHelp::text(ActionHelp::Region::FilterBar));
+            QWidget *location = pane->locationBar();
+            while (location && location->whatsThis().isEmpty()) {
+                location = location->parentWidget();
+            }
+            QVERIFY(location);
+            QCOMPARE(location->whatsThis(), ActionHelp::text(ActionHelp::Region::LocationBar));
+            QEvent query(QEvent::QueryWhatsThis);
+            QApplication::sendEvent(pane->view()->currentView()->viewport(), &query);
+            QVERIFY(query.isAccepted());
+        }
     }
 
     void colouredFileNamesStayReadable()
