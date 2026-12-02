@@ -206,6 +206,7 @@ ecm_add_tests(
     settingsvalidationtest.cpp
     tabcolorstest.cpp
     startuptest.cpp
+    statusreadertest.cpp
     stylesheetstest.cpp
     symlinkstest.cpp
     symboliciconstest.cpp

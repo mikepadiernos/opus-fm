@@ -161,6 +161,37 @@ public:
     }
 };
 
+/// Answers fetchVaults() only when the test says so, as a slow Plasma Vault would.
+class DeferredVaultClient : public VaultClient
+{
+public:
+    using VaultClient::VaultClient;
+
+    QList<std::pair<QPointer<QObject>, VaultsCallback>> pending;
+
+    QList<PlasmaVaults::Vault> vaults(QString *error) const override
+    {
+        if (error) {
+            error->clear();
+        }
+        return {};
+    }
+    void fetchVaults(QObject *context, VaultsCallback callback) override
+    {
+        pending.append({context, std::move(callback)});
+    }
+    void answer(qsizetype index, const QList<PlasmaVaults::Vault> &list, const QString &error = {})
+    {
+        const auto &[context, callback] = pending.at(index);
+        if (context) {
+            callback(list, error);
+        }
+    }
+    void request(Request, const QString &) override
+    {
+    }
+};
+
 struct FakeKWin {
     bool running = true;
     std::optional<bool> loaded = false;
@@ -2087,11 +2118,12 @@ private Q_SLOTS:
             dialog.button(QDialogButtonBox::Apply)->click();
         };
 
-        // A missing folder is reported.
+        // A missing folder is reported. The folder is checked off the GUI thread, after typing pauses.
         folderChooser->setUrl(QUrl::fromLocalFile(vault + QStringLiteral("/Missing")));
-        QVERIFY2(status->text().contains(QStringLiteral("doesn't exist")), qPrintable(status->text()));
+        QVERIFY2(status->text().startsWith(QStringLiteral("Checking the vault folder")), qPrintable(status->text()));
+        QTRY_VERIFY2(status->text().contains(QStringLiteral("doesn't exist")), qPrintable(status->text()));
         folderChooser->setUrl(QUrl::fromLocalFile(vault));
-        QCOMPARE(status->text(), QStringLiteral("Wiki links, backlinks and tags use the Markdown notes in %1.").arg(vault));
+        QTRY_COMPARE(status->text(), QStringLiteral("Wiki links, backlinks and tags use the Markdown notes in %1.").arg(vault));
         apply();
         QCOMPARE(Settings::editorVaultFolder(), QUrl::fromLocalFile(vault));
         QCOMPARE(editor->vaultRoot(), vault);
@@ -3868,9 +3900,10 @@ private Q_SLOTS:
         allowUploads->setChecked(true);
         QVERIFY(folder->isEnabled());
         folder->setUrl(QUrl::fromLocalFile(uploads.path()));
-        QVERIFY2(uploadsStatus->text().contains(QDir::toNativeSeparators(uploads.path())), qPrintable(uploadsStatus->text()));
+        QTRY_VERIFY2(uploadsStatus->text().contains(QDir::toNativeSeparators(uploads.path())) && uploadsStatus->text().startsWith(QStringLiteral("Anyone")),
+                     qPrintable(uploadsStatus->text()));
         folder->setUrl(QUrl::fromLocalFile(uploads.filePath(QStringLiteral("missing"))));
-        QVERIFY2(uploadsStatus->text().contains(QStringLiteral("can't receive uploads")), qPrintable(uploadsStatus->text()));
+        QTRY_VERIFY2(uploadsStatus->text().contains(QStringLiteral("can't receive uploads")), qPrintable(uploadsStatus->text()));
         folder->setUrl(QUrl::fromLocalFile(uploads.path()));
         timeout->setValue(45);
         if (interfaces->count() > 0) {
@@ -4266,6 +4299,64 @@ private Q_SLOTS:
         enabled->setChecked(true);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(vaultsAction->isVisible());
+    }
+
+    void plasmaVaultListDropsStaleReplies()
+    {
+        const auto config = KSharedConfig::openConfig();
+        const auto restore = qScopeGuard([config] {
+            Settings::self()->setDefaults();
+            Settings::self()->save();
+            config->reparseConfiguration();
+        });
+        const auto vault = [](const QString &name) {
+            PlasmaVaults::Vault result;
+            result.name = name;
+            result.device = QStringLiteral("/vaults/") + name + QStringLiteral(".enc");
+            result.mountPoint = QStringLiteral("/home/user/Vaults/") + name;
+            result.status = PlasmaVaults::Status::Opened;
+            return result;
+        };
+        MainWindow window;
+        auto *client = new DeferredVaultClient;
+        window.setVaultClient(client);
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *enabled = dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_PlasmaVaultMenu"));
+        auto *vaults = dialog.findChild<HiddenItemsList *>(QStringLiteral("kcfg_PlasmaVaultHidden"));
+        auto *status = dialog.findChild<QLabel *>(QStringLiteral("plasmaVaultStatus"));
+        auto *refresh = dialog.findChild<QPushButton *>(QStringLiteral("refreshPlasmaVaults"));
+        QVERIFY(enabled && vaults && status && refresh);
+        QVERIFY(enabled->isChecked());
+
+        // Waiting for Plasma Vault doesn't block the dialog, and says so.
+        const qsizetype first = client->pending.size();
+        refresh->click();
+        refresh->click();
+        QCOMPARE(client->pending.size(), first + 2);
+        QCOMPARE(status->text(), QStringLiteral("Asking Plasma Vault for its vaults…"));
+        QCOMPARE(vaults->count(), 0);
+
+        // The newer reply arriving first wins; the older one is dropped when it arrives.
+        client->answer(first + 1, {vault(QStringLiteral("New"))});
+        QCOMPARE(vaults->count(), 1);
+        QCOMPARE(vaults->item(0)->text(), QStringLiteral("New (Open)"));
+        client->answer(first, {vault(QStringLiteral("Old")), vault(QStringLiteral("Older"))});
+        QCOMPARE(vaults->count(), 1);
+        QVERIFY2(status->text().contains(QStringLiteral("one vault")), qPrintable(status->text()));
+
+        // A reply arriving after the menu is turned off is dropped too.
+        refresh->click();
+        enabled->setChecked(false);
+        client->answer(client->pending.size() - 1, {vault(QStringLiteral("Late")), vault(QStringLiteral("Later"))});
+        QCOMPARE(vaults->count(), 1);
+        QVERIFY2(status->text().contains(QStringLiteral("hidden")), qPrintable(status->text()));
+
+        // A failure is explained in the status, and the list keeps the vaults it showed.
+        enabled->setChecked(true);
+        refresh->click();
+        client->answer(client->pending.size() - 1, {}, QStringLiteral("Plasma Vault is not available."));
+        QCOMPARE(status->text(), QStringLiteral("Plasma Vault is not available."));
+        QCOMPARE(vaults->count(), 1);
     }
 
     void encryptionTabChoosesTheFileActionsAndNames()
