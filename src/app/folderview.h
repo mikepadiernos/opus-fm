@@ -313,6 +313,8 @@ private:
     QString m_listingStateText;
     QString m_accessibleDescription;
     QHash<QWidget *, QLabel *> m_stateLabels;
+    /// The listing has started but has not yet delivered the folder's items.
+    bool m_rootItemsPending = false;
     bool m_informationHoverEnabled = false;
     bool m_historyExpanding = false;
     quint64 m_historyExpansionGeneration = 0;

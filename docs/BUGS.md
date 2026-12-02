@@ -15,10 +15,10 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 24 of 26 tracked bugs are merged into `main`. Two reports are open: #817
+> 26 of 28 tracked bugs are merged into `main`. Two reports are open: #817
 > in Backlog and the test-reliability report #797 in Development.
 > Issue states and project statuses were last checked against GitHub on
-> 2026-11-30.
+> 2026-12-01.
 
 ## Contents
 
@@ -34,6 +34,8 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
+| [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#817][issue-817] | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
@@ -150,6 +152,58 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Duplicate hidden items while listing
+
+- **Issue:** [#847][issue-847] ![Merged][merged]
+- **Severity:** Medium (folder panes; needs a cached folder and precise timing)
+- **Summary:** Showing hidden files in a pane just after it opened a folder
+  could list each hidden item twice.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
+  In the dev container, the new test listed three items instead of
+  `a.txt` and `.hidden.txt`.
+- **Steps to reproduce:** List a folder with hidden files so KIO caches it,
+  then open it in another pane and show hidden files before the listing
+  delivers its items. `MainWindow::applyViewDefaults()` may trigger this in the
+  app; not verified.
+- **Expected behaviour:** Each hidden item is listed once.
+- **Actual behaviour:** KIO emits a cached folder's items from a queued job.
+  `FolderView::setShowHiddenFiles()` called `KDirLister::emitChanges()`, which
+  added the hidden items from the cache before that job ran, and the job then
+  added them again.
+- **Resolution:** `FolderView` now tracks whether its listing has delivered
+  the folder's items. Until it has, showing or hiding hidden files restarts the
+  listing instead of calling `emitChanges()`. The new
+  `filtertest::showingHiddenFilesWhileACachedFolderListsAddsThemOnce` failed
+  before the fix and passes after it. `FolderPreview`, `YaziColumns` and
+  `FolderTree` use the same `emitChanges()` pattern and may be affected; not
+  verified.
+
+### Pinned items split groups
+
+- **Issue:** [#845][issue-845] ![Merged][merged]
+- **Severity:** High (crash when grouping a folder with pinned items)
+- **Summary:** With **Sort pinned items first** on, the default, grouping a
+  folder could crash the icons and cards views when a pinned item belonged to
+  a group other than the first.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
+  The new test crashed with SIGSEGV in the dev container. The same group split,
+  caused there by the hidden-items check, crashed in
+  `KCategorizedViewPrivate::rowsInserted()` from
+  `KCategorizedView::slotLayoutChanged()`.
+- **Steps to reproduce:** In a folder with a subfolder and some `.jpg` and
+  `.txt` files, pin a text file, switch to the icons view and group by
+  extension.
+- **Expected behaviour:** Pinned items go first within their own group, and
+  grouping never crashes.
+- **Actual behaviour:** `NameFilterProxyModel::subSortLessThan()` compared
+  pins before the group key, so a pinned item sorted above every group and its
+  group's rows were no longer contiguous, which `KCategorizedView` requires.
+  The details view would likely show the split group's heading twice.
+- **Resolution:** Pins are now compared after the group key, so pinned items
+  go first within their group. The new
+  `filtertest::pinnedItemsStayInsideTheirGroup` groups by extension and by
+  type in the icons view; it crashed before the fix and passes after it.
 
 ### Canceled library refresh marks missing
 
@@ -758,6 +812,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
 [issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
+[issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
+[issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

@@ -645,19 +645,19 @@ protected:
         }
         const bool leftPinned = pins.contains(itemAt(left).name());
         const bool rightPinned = rightPins.contains(itemAt(right).name());
-        if (Settings::pinnedItemsFirst() && leftPinned != rightPinned) {
-            return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
-        }
         if (m_groupBy != QLatin1String("none")) {
             const int byGroup = QString::localeAwareCompare(groupSortKey(left), groupSortKey(right));
             if (byGroup != 0) {
                 return sortOrder() == Qt::DescendingOrder ? byGroup > 0 : byGroup < 0;
             }
         }
+        // Pins and hidden items sort after the group key, since a categorized
+        // view needs each group's rows together (#845), and hidden items sort
+        // before the size key, so folders first applies within each part (#739).
+        if (Settings::pinnedItemsFirst() && leftPinned != rightPinned) {
+            return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
+        }
         if (m_hiddenLast) {
-            // After the group key, since a categorized view needs each group's
-            // rows together, and before the size key, so folders first applies
-            // within each part (#739).
             const bool leftHidden = isHiddenItem(itemAt(left));
             const bool rightHidden = isHiddenItem(itemAt(right));
             if (leftHidden != rightHidden) {
@@ -1085,6 +1085,7 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = true;
+            m_rootItemsPending = true;
             m_listingError.clear();
             m_loadingMessageDelay->start();
         }
@@ -1097,6 +1098,7 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_lister, &KDirLister::canceled, this, [this] {
         m_loading = false;
+        m_rootItemsPending = false;
         Q_EMIT loadingChanged(false);
     });
     connect(m_lister, &KDirLister::listingDirCompleted, this, [this](const QUrl &url) {
@@ -1105,6 +1107,9 @@ FolderView::FolderView(QWidget *parent)
             finishHistoryExpansionWhenIdle();
         }
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_rootItemsPending = false;
+        }
         if (m_loading && url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = false;
             Q_EMIT listingReady();
@@ -1135,6 +1140,10 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_lister, &KDirLister::itemsAdded, this, &FolderView::itemCountChanged);
     connect(m_lister, &KDirLister::itemsAdded, this, [this](const QUrl &directory, const KFileItemList &items) {
+        const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (directory.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_rootItemsPending = false;
+        }
         if (automaticFolderSizes() && !m_flat) {
             queueFolderSizes(items);
         }
@@ -1528,7 +1537,15 @@ void FolderView::setShowHiddenFiles(bool show)
         return;
     }
     m_lister->setShowHiddenFiles(show);
-    m_lister->emitChanges();
+    const QUrl listing = (m_flat ? FlatView::listingUrl(m_folder) : m_folder).adjusted(QUrl::StripTrailingSlash);
+    if (m_rootItemsPending && m_lister->url().adjusted(QUrl::StripTrailingSlash) == listing) {
+        // KIO emits a cached folder's items from a queued job. emitChanges()
+        // before that job runs adds the hidden items from the cache, and the
+        // job then adds them again, so restart the listing instead (#847).
+        m_lister->openUrl(listing);
+    } else {
+        m_lister->emitChanges();
+    }
     m_proxy->refreshHidden();
     Q_EMIT itemCountChanged();
     Q_EMIT hiddenFilesChanged(show);
