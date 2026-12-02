@@ -27,6 +27,8 @@
 #include "tabmodel.h"
 #include "taggingsettings.h"
 #include "themeprofiles.h"
+#include "thumbnailcache.h"
+#include "thumbnailcachewidget.h"
 #include "transferqueue.h"
 #include "treelines.h"
 #include "windoweffects.h"
@@ -4054,6 +4056,34 @@ private Q_SLOTS:
         Settings::setShowRemotePreviews(true);
         window.applySettings();
         QVERIFY(view->previewsShown());
+    }
+
+    void thumbnailCacheIsClearedWithoutChangingSettings()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *cache = dialog.findChild<ThumbnailCacheWidget *>(QStringLiteral("thumbnailCache"));
+        QVERIFY(cache);
+        QVERIFY(dialog.findChild<QWidget *>(QStringLiteral("previewsPage"))->isAncestorOf(cache));
+        QCOMPARE(cache->folder(), ThumbnailCache::path());
+
+        // Clearing happens at once; it isn't a change to apply or cancel (#749).
+        QTemporaryDir folder;
+        QVERIFY(QDir(folder.path()).mkpath(QStringLiteral("normal")));
+        QFile thumbnail(folder.filePath(QStringLiteral("normal/a.png")));
+        QVERIFY(thumbnail.open(QIODevice::WriteOnly));
+        thumbnail.write("png");
+        thumbnail.close();
+        cache->setConfirmation([](const QString &) {
+            return true;
+        });
+        cache->setFolder(folder.path());
+        QTRY_VERIFY(!cache->isBusy());
+        cache->clearCache();
+        QTRY_VERIFY(!cache->isBusy());
+        QVERIFY(!QFile::exists(thumbnail.fileName()));
+        QVERIFY(!dialog.button(QDialogButtonBox::Apply)->isEnabled());
     }
 
     void fuseMountsCountAsRemoteFolders()

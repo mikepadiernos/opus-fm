@@ -108,6 +108,7 @@ const Expected expectedButtons[] = {
     {"keyboardLabelHintsConfigure", Kind::External},
     {"keyboardCommandPaletteClearHistory", Kind::Immediate},
     {"keyboardCommandPaletteConfigure", Kind::External},
+    {"thumbnailCacheClear", Kind::Immediate},
 };
 }
 

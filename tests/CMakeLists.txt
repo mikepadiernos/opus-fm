@@ -214,6 +214,7 @@ ecm_add_tests(
     taglibrarytest.cpp
     terminalproviderstest.cpp
     textmatchtest.cpp
+    thumbnailcachetest.cpp
     themeprofilestest.cpp
     toolbaritemstest.cpp
     toolbarreferencetest.cpp
@@ -317,6 +318,12 @@ ecm_add_test(settingspersistenceuitest.cpp
 )
 
 ecm_add_test(settingsdismissaltest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(thumbnailcachewidgettest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI
