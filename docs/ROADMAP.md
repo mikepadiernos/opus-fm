@@ -2517,7 +2517,7 @@ subsection details.
         folder formats, pane locks, operation choices, saved profiles or
         workspace layouts. Distinguish the saved default from the effective
         value without changing the underlying precedence rules. [#395]
-  - [ ] Make page grouping, labels, descriptions and terminology consistent;
+  - [x] Make page grouping, labels, descriptions and terminology consistent;
         explain settings that affect shared KDE configuration or require a
         restart [#221]
   - [ ] Provide concise contextual help where a setting's effects are not
