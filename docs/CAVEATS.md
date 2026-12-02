@@ -119,6 +119,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
 |                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
 |                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
+|                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6794,6 +6795,54 @@ identified and stored.
   - Let a favourite open a group or a setting, as the settings search does.
   - Check the star button and menus on Plasma with Breeze and Orca.
 
+## Preferences responsive status
+
+Preferences reads the statuses that can be slow off the GUI thread: the Baloo
+indexer's state, pending rclone uploads, the LAN Sharing upload folder, the
+Markdown vault folder and Plasma Vault's vaults. Only the latest answer is
+applied, and the label says what is being checked until it arrives
+([#875](https://github.com/mikepadiernos/plasma-opus/issues/875),
+[#399](https://github.com/mikepadiernos/plasma-opus/issues/399)). See
+[settings](refinements/04-settings.md#responsive-status) for which statuses
+are read this way.
+
+- **Online Accounts:** **KDE Plasma › Online Accounts** reads KDE Online
+  Accounts with libaccounts-qt on the GUI thread when the tab is shown, which
+  reads a local SQLite database.
+- **KWin:** **KDE Plasma › KWin** asks KWin whether the script is loaded on
+  the GUI thread, waiting up to a second for each D-Bus call.
+- **Document viewers:** **Applications › Office** and **Applications ›
+  Media** look up the installed KParts viewers on the GUI thread when their
+  groups are shown, which can take a few hundred milliseconds the first time.
+- **Go › Plasma Vaults:** The menu still waits up to 3 seconds for Plasma
+  Vault when it opens.
+- **Background checks:** A check still running when Preferences closes
+  finishes in the background. Quitting Plasma Opus waits for it: a D-Bus
+  check within its timeout, and a folder check for as long as the drive
+  takes to answer.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  with fake slow reads. An unresponsive Baloo, Plasma Vault or network drive
+  on Plasma wasn't checked.
+
+- **Recommendation:** Expect Preferences to stay responsive while it checks
+  these statuses. If **KDE Plasma › KWin**, **KDE Plasma › Online Accounts**
+  or **Go › Plasma Vaults** pause, check that KWin, KDE Online Accounts and
+  Plasma Vault are running. Avoid quitting Plasma Opus right after choosing a
+  folder on an unreachable network drive, because quitting waits for that
+  check to finish.
+  - Comment:
+    [#875.7353016831](https://github.com/mikepadiernos/plasma-opus/issues/875#issuecomment-7353016831)
+- **Proposed improvements:**
+  - Read Online Accounts, the KWin script state and the KParts viewers with
+    `StatusReader` as well, once libaccounts-qt and KParts are confirmed safe
+    off the GUI thread.
+  - Let **Go › Plasma Vaults** use `VaultClient::fetchVaults` and fill the
+    menu when Plasma Vault answers.
+  - Give folder checks a timeout, so a check on an unreachable drive can't
+    delay quitting.
+  - Check with an unresponsive Baloo, Plasma Vault and network drive on
+    Plasma.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7078,6 +7127,8 @@ dependency and varies with the chosen output method.
 [issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
 [issue-874]: https://github.com/mikepadiernos/plasma-opus/issues/874
 [issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
+[issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
+[issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
 [issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358

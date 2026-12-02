@@ -2681,9 +2681,11 @@ tracked in [#871];
 [Preferences consistency](CAVEATS.md#preferences-consistency), tracked in
 [#872];
 [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
-tracked in [#873]; and
+tracked in [#873];
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages), tracked
-in [#874].
+in [#874]; and
+[Preferences responsive status](CAVEATS.md#preferences-responsive-status),
+tracked in [#875].
 
 ## Feature references
 
@@ -3381,3 +3383,4 @@ the end of this file.
 [#872]: https://github.com/mikepadiernos/plasma-opus/issues/872
 [#873]: https://github.com/mikepadiernos/plasma-opus/issues/873
 [#874]: https://github.com/mikepadiernos/plasma-opus/issues/874
+[#875]: https://github.com/mikepadiernos/plasma-opus/issues/875
