@@ -48,6 +48,7 @@
 #include "taggingsettings.h"
 #include "taglibrary.h"
 #include "themeprofiles.h"
+#include "thumbnailcachewidget.h"
 #include "windoweffects.h"
 #include "workspacecatalog.h"
 #include "workspacevaultsettings.h"
@@ -4489,6 +4490,10 @@ QWidget *SettingsDialog::createPreviewsPage()
     textLimit->setRange(1, 16384);
     textLimit->setSuffix(i18nc("@item:valuesuffix kibibytes", " KiB"));
     form->addRow(i18nc("@label:spinbox", "Maximum text in preview panel:"), textLimit);
+    // The shared thumbnail cache isn't a setting: clearing it happens at once and Cancel doesn't undo it (#749).
+    auto *thumbnailCache = new ThumbnailCacheWidget(page);
+    thumbnailCache->setObjectName(QStringLiteral("thumbnailCache"));
+    form->addRow(i18nc("@label", "Thumbnail cache:"), thumbnailCache);
     return page;
 }
 
