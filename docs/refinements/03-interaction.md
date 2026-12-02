@@ -30,7 +30,9 @@ accessible and responsive across pane and panel workflows.
 > [workflow accessibility](#workflow-accessibility)
 > ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463)) and
 > [icon-only controls](#icon-only-controls)
-> ([#485](https://github.com/mikepadiernos/plasma-opus/issues/485)) are
+> ([#485](https://github.com/mikepadiernos/plasma-opus/issues/485)) and
+> [filter visibility](#filter-visibility)
+> ([#543](https://github.com/mikepadiernos/plasma-opus/issues/543)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -45,6 +47,7 @@ accessible and responsive across pane and panel workflows.
 - [Application states](#application-states)
 - [Workflow accessibility](#workflow-accessibility)
 - [Icon-only controls](#icon-only-controls)
+- [Filter visibility](#filter-visibility)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -317,6 +320,39 @@ being its button didn't.
 `ShortcutToolTipTest` covers the wording and `WorkflowAccessibilityTest`
 covers the tooltips, their updates and the names. See
 [icon-only controls](../CAVEATS.md#icon-only-controls) for the limits.
+
+## Filter visibility
+
+[#543](https://github.com/mikepadiernos/plasma-opus/issues/543) made a pane's
+name filter, its scope and what it hides visible in the pane, and separated
+clearing it from the other filters and from Search.
+
+- **Counts:** while the filter bar has text, a count beside the field shows
+  how many items it shows out of those it would show without it, for example
+  _2 of 3_. Its tooltip, also the field's accessible description, says what
+  the filter matches, which kinds of items it applies to, how many more items
+  Ignored names, the **Hide in parent folder** option or a locked
+  password-protected folder hide, and whether hidden files are shown.
+- **Status bar:** without a selection, the item count reads _2 of 3 items
+  shown_ while the filter has text, in the shared status bar and in each
+  pane's own one. A selection still shows _1 of 2 selected_.
+- **Scope:** the scope button shows **Files**, **Folders** or **Files and
+  Folders** beside its icon, so the scope is visible without opening its menu.
+- **Restored filters:** a filter restored with the session or a workspace now
+  shows the filter bar. Before, the bar could stay hidden while the filter
+  still hid items.
+- **Clearing:** the close button is named **Clear name filter**, and its
+  tooltip says that hidden files and ignored names stay hidden. **Clear
+  Filter** and <kbd>Esc</kbd> are unchanged.
+- **Filtering and Search:** the placeholder reads _Filter this folder by
+  name…_, and the field's tooltip points to Search for subfolders and other
+  locations.
+- **Shared wording:** `FilterSummary` in `src/core/filtersummary.cpp` builds
+  the counts, the status bar text and the description.
+
+`FilterSummaryTest` covers the wording, and `FilterTest` covers the counts, the
+scope button, the status bar text and the restored filter bar. See
+[filter visibility](../CAVEATS.md#filter-visibility) for the limits.
 
 ## Proposal
 

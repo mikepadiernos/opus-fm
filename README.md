@@ -376,6 +376,9 @@ keeps the work already done and says which items were not attempted; see
 A folder list that shows no items says why, such as loading, an error, an
 empty folder or a filter, and disabled file actions say what they need; see
 [application states](docs/CAVEATS.md#application-states).
+An active name filter shows its scope and how many items it shows, in the
+filter bar and the status bar; see
+[filter visibility](docs/CAVEATS.md#filter-visibility).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)

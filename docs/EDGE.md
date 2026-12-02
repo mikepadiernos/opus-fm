@@ -295,6 +295,12 @@ reach.
   - **Verify:** Exclusions are applied consistently, and errors are
     distinguished from no matches.
   - **Coverage:** Not assessed.
+  - **Note:** The pane's name filter shows its scope and a _shown of total_
+    count, and its tooltip counts the items Ignored names and other filters
+    hide; a filter restored with the session shows the filter bar.
+    [Filter tests](../tests/filtertest.cpp) and
+    [filter summary tests](../tests/filtersummarytest.cpp) cover them. See
+    [filter visibility](CAVEATS.md#filter-visibility) for the limits.
 - **Index availability and staleness** · [#513][issue-513]
   - **Exercise:** Use an isolated Baloo fixture with disabled, incomplete or
     stale indexing and missing or unreadable index data. Search indexed types

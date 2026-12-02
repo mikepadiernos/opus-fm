@@ -32,8 +32,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [operation source and destination](03-interaction.md#operation-source-and-destination),
 > [batch outcomes](03-interaction.md#batch-outcomes),
 > [application states](03-interaction.md#application-states),
-> [workflow accessibility](03-interaction.md#workflow-accessibility) and
-> [icon-only controls](03-interaction.md#icon-only-controls).
+> [workflow accessibility](03-interaction.md#workflow-accessibility),
+> [icon-only controls](03-interaction.md#icon-only-controls) and
+> [filter visibility](03-interaction.md#filter-visibility).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

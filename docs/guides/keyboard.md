@@ -646,6 +646,9 @@ only while **Preferences › Interface › Folders and Tabs** says so.
   item of the folder, and in the details view those of expanded folders.
 - **Clear Filter** shows every item of the active pane again and closes its
   filter bar; the status bar says when the pane has no filter to clear.
+  While a filter has text, the filter bar and the status bar count the items
+  it shows, for example _2 of 3 items shown_. See
+  [filter visibility](../CAVEATS.md#filter-visibility) for the limits.
 - **Focus Preview Panel** shows the preview panel and moves the keyboard
   focus into it, so the arrow keys and <kbd>Page Up</kbd> and
   <kbd>Page Down</kbd> scroll a preview. **Focus Embedded Terminal** shows
