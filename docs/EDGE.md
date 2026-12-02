@@ -694,12 +694,32 @@ reach.
     the fields, keys and edits. Orca and the note on Plasma's styles aren't
     covered; see
     [Preferences list filters](CAVEATS.md#preferences-list-filters).
+- **Scope and precedence** · [#395][issue-395]
+  - **Exercise:** Hover the default view mode, a column, the colour scheme,
+    a Yazi pane default and a folder synchronization option in Preferences,
+    and one that is unavailable, such as the pane tint colour without a tint.
+    Activate a workspace with appearance overrides, open Preferences, then
+    remove its overrides with Preferences open.
+  - **Verify:** Each tooltip, and the description a screen reader reads,
+    ends with what takes the setting's place, first to last, and a folder's
+    format comes before the workspace. An unavailable control shows its
+    reason first and the notes after it. With the workspace, overridden
+    controls also say that it overrides them now and tabs holding them show
+    a notice naming it; both go when it stops overriding appearance, and
+    other settings say nothing about it.
+  - **Coverage:** [settings scope tests](../tests/settingsscopetest.cpp)
+    cover the list and its order and
+    [Preferences scope tests](../tests/settingsscopeuitest.cpp) the notes,
+    notices and unavailable controls. Panes' and folders' own state, Plasma's
+    styles and Orca aren't covered; see
+    [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
 [settings validation](../src/core/settingsvalidation.cpp),
 [settings search](../src/core/settingssearch.cpp),
-[list filters](../src/core/listfilter.cpp) and
+[list filters](../src/core/listfilter.cpp),
+[settings scope](../src/core/settingsscope.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
@@ -715,6 +735,8 @@ reach.
 [Preferences search tests](../tests/settingssearchuitest.cpp),
 [list filter tests](../tests/listfiltertest.cpp),
 [Preferences list filter tests](../tests/settingslistfiltertest.cpp),
+[settings scope tests](../tests/settingsscopetest.cpp),
+[Preferences scope tests](../tests/settingsscopeuitest.cpp),
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
@@ -730,6 +752,7 @@ reach.
 [Preferences small windows](CAVEATS.md#preferences-small-windows),
 [Preferences search](CAVEATS.md#preferences-search),
 [Preferences list filters](CAVEATS.md#preferences-list-filters),
+[Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -841,6 +864,7 @@ reach.
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
 [issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
+[issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
 [issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224

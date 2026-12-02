@@ -38,7 +38,9 @@ without promising rollback of changes owned by other components.
 > [settings search](#settings-search)
 > ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220)) and
 > [list filters](#list-filters)
-> ([#545](https://github.com/mikepadiernos/plasma-opus/issues/545)) are
+> ([#545](https://github.com/mikepadiernos/plasma-opus/issues/545)) and
+> [scope and precedence](#scope-and-precedence)
+> ([#395](https://github.com/mikepadiernos/plasma-opus/issues/395)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -57,6 +59,7 @@ without promising rollback of changes owned by other components.
 - [Small windows and long translations](#small-windows-and-long-translations)
 - [Settings search](#settings-search)
 - [List filters](#list-filters)
+- [Scope and precedence](#scope-and-precedence)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -539,6 +542,52 @@ field above the long lists of Preferences that people search through:
 one each. `ListFilterTest` covers the matching and `SettingsListFilterTest` the
 five fields, their keys and edits made while filtering. See
 [Preferences list filters](../CAVEATS.md#preferences-list-filters).
+
+## Scope and precedence
+
+[#395](https://github.com/mikepadiernos/plasma-opus/issues/395) says on each
+setting whose saved value is only a default what can take its place, and in
+which order. The tooltip, What's This help and accessible description of the
+control end with "This is a default. The first of these that applies is used
+instead:" and the list below; the settings search finds controls by it too.
+Nothing about the rules changes; Preferences only describes them.
+
+| Settings                                                                                  | What takes their place, first to last                            |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| View mode, sorting, hidden files, grouping, columns and automatic folder sizes            | A pane's locked format, then the folder's saved or inherited one |
+| Folder colour rules                                                                       | A colour chosen for the folder itself                            |
+| Yazi preview, its content, the parent column and column widths                            | The pane's own choice                                            |
+| Yazi mode for the left and right panes                                                    | The active workspace's Yazi mode, then the restored session      |
+| Location bar presentation of each pane                                                    | The pane's own choice, then the restored session                 |
+| Transfer conflicts, drop action, archive destination and search scope                     | A choice made for one operation or search                        |
+| Folder synchronization comparison and copy policy                                         | A choice made for one run, then a loaded comparison profile      |
+| Default remote protocol, user and authentication                                          | A saved connection's own settings                                |
+| Remote drive back ends, read-only mounting and mount folder                               | A connection's own Mount Options                                 |
+| Defaults for new workspaces                                                               | A workspace's own behaviors, once it is created                  |
+| Appearance a workspace can override, such as the colour scheme, fonts, tabs and view mode | The active workspace's overrides, then its theme profile, last   |
+
+- **Order:** A workspace's appearance comes after a folder's own format and
+  colour, as the window applies it, so a locked or saved folder format still
+  wins over a workspace's view mode.
+- **What applies now:** While the active workspace overrides appearance,
+  each overridden control also says, by name, that the workspace overrides it
+  now, that it shows the saved default and that the window uses the
+  workspace's value. A notice at the top of each tab holding one says how many
+  it overrides there, and that changing them changes the defaults, not the
+  workspace. They follow the workspace when the catalog changes and go when it
+  no longer overrides appearance.
+- **Unavailable controls:** A control that is unavailable keeps the reason
+  first, then the notes, and its own tooltip again when available.
+
+`SettingsScope` in `src/core/settingsscope.h` lists the settings and their
+sources, keeping only those the settings have, and `SettingsScopeNotes` in
+`src/app/settingsscopenotes.h` adds the notes and notices. `TooltipNote` in
+`src/app/tooltipnote.h` keeps named notes after a tooltip, as the effect notes
+of [immediate and shared effects](#immediate-and-shared-effects) now do too.
+`SettingsScopeTest` covers the table and its order, and `SettingsScopeUiTest`
+the notes on every listed control, the workspace notices and notes on
+unavailable controls. See
+[Preferences scope and precedence](../CAVEATS.md#preferences-scope-and-precedence).
 
 ## Proposal
 
