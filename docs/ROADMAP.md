@@ -2395,7 +2395,7 @@ subsection details.
         and operation dialogs, with a way to inspect the full original name.
         Preserve the actual filename and avoid truncation that hides a
         meaningful extension. [#486]
-  - [ ] Improve contextual help and discovery of pane actions, view modes and
+  - [x] Improve contextual help and discovery of pane actions, view modes and
         customization without mandatory onboarding or changes to existing
         settings. [#467]
   - [ ] Provide context-sensitive help from the main window, settings pages and
