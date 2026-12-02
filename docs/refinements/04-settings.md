@@ -22,9 +22,11 @@ without promising rollback of changes owned by other components.
 > [dismissal with pending changes](#dismissal-with-pending-changes)
 > ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) and
 > [Apply, OK and Cancel](#apply-ok-and-cancel)
-> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)) and
+> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)),
 > [inline validation](#inline-validation)
-> ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224)) are
+> ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224)) and
+> [page and all-page defaults](#page-and-all-page-defaults)
+> ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -36,6 +38,7 @@ without promising rollback of changes owned by other components.
 - [Dismissal with pending changes](#dismissal-with-pending-changes)
 - [Apply, OK and Cancel](#apply-ok-and-cancel)
 - [Inline validation](#inline-validation)
+- [Page and all-page defaults](#page-and-all-page-defaults)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -167,12 +170,12 @@ the main window and **Apply** being disabled when Preferences opens; see
 the buttons at the bottom of Preferences do. Each has a tooltip, also shown
 by **What's This?**, that says it acts on every page, not only the one shown.
 
-| Button       | What it does                                                                                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **OK**       | Applies and saves the changes on every page, then closes Preferences.                                                                                                   |
-| **Apply**    | Applies and saves the changes on every page, and keeps Preferences open.                                                                                                |
-| **Cancel**   | Closes Preferences without applying the changes, asking first while there are any. Actions that take effect immediately, such as adding a library, stay.                |
-| **Defaults** | Shows the default value of every setting on every page. Nothing changes until **Apply** or **OK** is pressed, and **Cancel** asks before discarding the shown defaults. |
+| Button       | What it does                                                                                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **OK**       | Applies and saves the changes on every page, then closes Preferences.                                                                                                  |
+| **Apply**    | Applies and saves the changes on every page, and keeps Preferences open.                                                                                               |
+| **Cancel**   | Closes Preferences without applying the changes, asking first while there are any. Actions that take effect immediately, such as adding a library, stay.               |
+| **Defaults** | Asks whether to show the defaults of the tab shown or of every page. Nothing changes until **Apply** or **OK** is pressed, and **Cancel** asks before discarding them. |
 
 - **Pending changes:** While changes aren't applied, **Changes not applied**
   is shown to the left of the buttons, so it's visible on every page. It goes
@@ -188,8 +191,8 @@ by **What's This?**, that says it acts on every page, not only the one shown.
   **Discard** show the saved settings again. Nothing outside Preferences, such
   as the file manager window or its palette, changes before **Apply**.
 
-**Defaults** acts on every page until page and all-page defaults
-([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) are added.
+**Defaults** asks which settings it acts on; see
+[page and all-page defaults](#page-and-all-page-defaults).
 `SettingsDismissalTest` covers the tooltips, the note following pending
 changes, invalid input still asking and showing the field, **Defaults**
 reaching a page that isn't shown, and **Discard** restoring the sidebar
@@ -239,6 +242,38 @@ covers the message placement, **Apply** being blocked, **Show** focusing the
 field, warnings, unchecked unavailable fields and the unavailable-option
 tooltips; see
 [Preferences validation](../CAVEATS.md#preferences-validation).
+
+## Page and all-page defaults
+
+[#223](https://github.com/mikepadiernos/plasma-opus/issues/223) makes
+**Defaults** ask which settings to restore, rather than restoring every page
+at once.
+
+| Choice                | What it does                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| **Only** _page › tab_ | Shows the defaults of the tab shown, such as **Translation › Dates**, and no others. |
+| **All Pages**         | Shows the defaults of every setting on every page, as **Defaults** did before.       |
+| **Cancel**            | Leaves every setting as it is.                                                       |
+
+- **Named by page and tab:** The question and the **Only** button name the
+  page and tab, or only the page when it has a single tab.
+- **Replaced edits:** The question says when changes that aren't applied would
+  be replaced: those on the tab shown by either choice, and those on other
+  pages by **All Pages**.
+- **Shown, not saved:** Either choice only shows the defaults. **Apply** or
+  **OK** saves them, and **Cancel** asks before showing the saved settings
+  again.
+- **Settings without entries:** Settings that Preferences keeps itself follow
+  the choice too: the selection filters, the shared KIO options, the global
+  shortcut on **KDE Plasma › System Tray** and the drop-down terminal
+  shortcut.
+
+`SettingsWidgetValues` in `src/app/settingsdefaults.cpp` shows the defaults of
+the settings bound to the tab, using the same value conversions as
+`KConfigDialogManager`. `SettingsDefaultsTest` covers the question, each
+choice, the replaced-edits wording, the settings without entries and
+**Cancel** afterwards; see
+[Preferences defaults](../CAVEATS.md#preferences-defaults).
 
 ## Proposal
 

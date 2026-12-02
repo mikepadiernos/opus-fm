@@ -579,6 +579,20 @@ reach.
     unchecked unavailable fields and unavailable-option tooltips. Screen
     reader output on Plasma isn't covered; see
     [Preferences validation](CAVEATS.md#preferences-validation).
+- **Page or all-page defaults** · [#223][issue-223]
+  - **Exercise:** Edit settings on the tab shown and on another page, press
+    **Defaults** and choose **Only**, **All Pages** or **Cancel**. Repeat on
+    the tab with the selection filters and then press **Cancel** in
+    Preferences.
+  - **Verify:** The question names the page and tab and says which edits are
+    replaced, **Only** leaves other pages, **All Pages** restores every page,
+    nothing is saved before **Apply** and **Cancel** shows the saved settings
+    again.
+  - **Coverage:** [Preferences defaults tests](../tests/settingsdefaultstest.cpp)
+    cover the question, each choice, the replaced-edits wording, the selection
+    filters following the choice and **Cancel** afterwards. The message box on
+    Plasma isn't covered; see
+    [Preferences defaults](CAVEATS.md#preferences-defaults).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
 [settings persistence](../src/core/settingspersistence.cpp),
@@ -589,6 +603,7 @@ reach.
 [Preferences saving tests](../tests/settingspersistenceuitest.cpp),
 [Preferences dismissal tests](../tests/settingsdismissaltest.cpp),
 [Preferences validation tests](../tests/settingsvalidationuitest.cpp),
+[Preferences defaults tests](../tests/settingsdefaultstest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
@@ -596,6 +611,7 @@ reach.
 [preferences saving](CAVEATS.md#preferences-saving),
 [Preferences dismissal](CAVEATS.md#preferences-dismissal),
 [Preferences validation](CAVEATS.md#preferences-validation),
+[Preferences defaults](CAVEATS.md#preferences-defaults),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -706,6 +722,7 @@ reach.
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
+[issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
 [issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
