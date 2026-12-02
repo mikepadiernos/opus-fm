@@ -38,6 +38,7 @@ first; related issues follow. The two long sections,
 |                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          |
 |                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                |
 |                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] |
+|                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             |
 |                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       |
 |                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                |
 |                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                |
@@ -438,6 +439,55 @@ tracked in its own issue:
     backend.
     - Comment:
       [#303.7029670421](https://github.com/mikepadiernos/plasma-opus/issues/303#issuecomment-7029670421)
+
+## Gallery image comparison
+
+The gallery's **Compare** view shows two images side by side, with linked
+zoom, pan and rotation
+([#857](https://github.com/mikepadiernos/plasma-opus/issues/857),
+[#763](https://github.com/mikepadiernos/plasma-opus/issues/763)). See
+[interaction](refinements/03-interaction.md#image-comparison) for how it
+works.
+
+- **Local images only:** Comparison works on the gallery's images, so it
+  supports local files only. Videos are skipped, and an animation shows its
+  first frame.
+- **Relative matching:** Linked views share a zoom relative to fitting each
+  image and a centre relative to each image's size. Two versions of a photo at
+  different sizes line up, but images with different aspect ratios or crops
+  don't show matching pixels, and there is no 1:1 pixel mode across sides.
+- **No difference view:** There is no overlay, swipe or difference mode; the
+  images are only shown side by side.
+- **Gallery tools unavailable:** While comparing, the information panel,
+  histogram, edits, marked-image operations and slideshow are hidden or
+  disabled. Starting a comparison asks to discard unsaved edits, and rotation
+  turns the view only.
+- **Esc closes the gallery:** <kbd>Esc</kbd> closes the whole gallery, as it
+  always has, rather than leaving comparison first.
+- **Memory:** Each side loads its full image, so comparing two very large
+  images uses about twice the memory of the single view. The gallery's size
+  limit applies to each image.
+- **Checked headlessly:** Checked with automated tests in a headless session;
+  rendering, touchpad gestures and high-DPI scaling weren't checked on Plasma.
+
+- **Recommendation:** Mark exactly the two images to compare in the
+  filmstrip, then press **Compare** or <kbd>C</kbd>; otherwise the current
+  image is compared with the next. Press <kbd>C</kbd> again to leave
+  comparison, since <kbd>Esc</kbd> closes the gallery. Save or discard gallery
+  edits first. To compare differently sized or cropped versions pixel for
+  pixel, resize or crop one to match first, for example with the gallery's
+  **More Edits › Resize…** and **Save Copy…**, or **Marked Images › Convert
+  Images…**, or open both in an image editor. Turn **Link Views** off to
+  inspect each side on its own, and on again to match the other side to the
+  one last used.
+  - Comment:
+    [#857.7339341060](https://github.com/mikepadiernos/plasma-opus/issues/857#issuecomment-7339341060)
+- **Proposed improvements:**
+  - Make <kbd>Esc</kbd> leave comparison before it closes the gallery.
+  - Offer a 1:1 pixel mode across sides, and an overlay, swipe or difference
+    view for same-sized images.
+  - Show each side's information panel while comparing.
+  - Compare remote images once the gallery supports them.
 
 ## Editor
 
@@ -6268,6 +6318,7 @@ dependency and varies with the chosen output method.
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
+[issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
 [issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
@@ -6300,6 +6351,7 @@ dependency and varies with the chosen output method.
 [issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
 [issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
 [issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
+[issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
