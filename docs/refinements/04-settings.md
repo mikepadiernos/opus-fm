@@ -22,7 +22,9 @@ without promising rollback of changes owned by other components.
 > [dismissal with pending changes](#dismissal-with-pending-changes)
 > ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) and
 > [Apply, OK and Cancel](#apply-ok-and-cancel)
-> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)) are
+> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)) and
+> [inline validation](#inline-validation)
+> ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224)) are
 > implemented; the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
@@ -33,6 +35,7 @@ without promising rollback of changes owned by other components.
 - [Persistence and save failures](#persistence-and-save-failures)
 - [Dismissal with pending changes](#dismissal-with-pending-changes)
 - [Apply, OK and Cancel](#apply-ok-and-cancel)
+- [Inline validation](#inline-validation)
 - [Proposal](#proposal)
   - [Proposed settings layout](#proposed-settings-layout)
   - [Mapping and behaviour](#mapping-and-behaviour)
@@ -174,12 +177,11 @@ by **What's This?**, that says it acts on every page, not only the one shown.
 - **Pending changes:** While changes aren't applied, **Changes not applied**
   is shown to the left of the buttons, so it's visible on every page. It goes
   once the changes are applied or discarded.
-- **Input that can't be applied:** Custom digits that aren't ten distinct
-  printable characters disable **OK** and **Apply**, but the changes still
-  count as pending, so the note stays and **Cancel** still asks. Choosing
-  **Apply** in the question shows **Translation › Language and Layout** with
-  the custom digits field focused, and Preferences stays open until the input
-  is corrected or discarded.
+- **Input that can't be applied:** An
+  [inline error](#inline-validation) disables **OK** and **Apply**, but the
+  changes still count as pending, so **Cancel** still asks. Choosing **Apply**
+  in the question shows the page with the first field in error focused, and
+  Preferences stays open until the input is corrected or discarded.
 - **Live previews:** Previews before **Apply** happen only inside
   Preferences: the sidebar style, the colour editor, the stylesheet sample
   and the theme options. They follow the edited values, so **Cancel** and
@@ -192,6 +194,51 @@ by **What's This?**, that says it acts on every page, not only the one shown.
 changes, invalid input still asking and showing the field, **Defaults**
 reaching a page that isn't shown, and **Discard** restoring the sidebar
 preview; see [Preferences dismissal](../CAVEATS.md#preferences-dismissal).
+
+## Inline validation
+
+[#224](https://github.com/mikepadiernos/plasma-opus/issues/224) checks typed
+input as it's edited and says how to fix it, in a message directly below the
+field. The message is also the field's accessible description, so a screen
+reader reads it with the field.
+
+| Field                                                                 | Rule                                                                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Translation › Dates:** Date format                                  | Empty, or includes d, M or y outside single quotes.                                                                                    |
+| **Translation › Dates:** Time format                                  | Empty, or includes h, H, m or s outside single quotes.                                                                                 |
+| **Translation › Language and Layout:** Custom digits                  | Ten distinct printable characters.                                                                                                     |
+| **Tools › File Tools:** Symbolic link name suffix                     | No slash.                                                                                                                              |
+| **Tools › File Tools:** Checksum filename                             | A name other than `.` or `..`, with no slash.                                                                                          |
+| **Interface › Folders and Tabs:** Home folder, left and right folders | A folder is required. A typed path must be full, starting with `/` or `~`. A file is an error and a missing local folder is a warning. |
+| **Gallery › Image Conversion:** Default batch destination             | Empty for the source folder, or a full path starting with `/`. A file is an error and a missing folder is a warning.                   |
+| **Tagging › Privacy:** Library backup folder                          | Empty for the default, or a full path. A file is an error; a missing folder is a warning that says it's created when first needed.     |
+
+- **Errors and warnings:** An error, shown in the colour scheme's negative
+  text colour, disables **OK** and **Apply** until it's corrected. A warning,
+  in the neutral text colour, only informs; the setting can still be applied.
+- **Finding the error:** While there's an error, the note beside the buttons
+  reads **A setting needs correcting** with a **Show** link, reachable from
+  the keyboard, that opens the page and tab with the first field in error and
+  focuses it. Choosing **Apply** when closing does the same.
+- **Unavailable fields:** A field that's disabled, such as the left and right
+  folders unless **On startup** is **Open fixed folders**, isn't checked and
+  can't block **Apply**. Its check runs again when it becomes available.
+- **Remote folders:** Addresses such as `sftp://` aren't checked, since the
+  server may be slow or offline; they're checked when opened.
+
+Options that depend on another setting say why they're unavailable. While
+disabled, the option's tooltip and accessible description read, for example,
+**Available when Density is Custom** or **Available when Show an icon in the
+system tray is on**; its own tooltip returns once it's enabled. This covers
+the options that another setting disables on the Interface, Themes,
+Branding, View, Archives, Tagging, Workspaces, Editor, Tools and Translation
+pages and on **KDE Plasma › System Tray**.
+
+`SettingsValidationTest` covers the rules, and `SettingsValidationUiTest`
+covers the message placement, **Apply** being blocked, **Show** focusing the
+field, warnings, unchecked unavailable fields and the unavailable-option
+tooltips; see
+[Preferences validation](../CAVEATS.md#preferences-validation).
 
 ## Proposal
 

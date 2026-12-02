@@ -564,19 +564,38 @@ reach.
     where it happens; other open windows keep their previous saved commands
     until they are reopened. Reverting or resetting a toolbar likewise changes
     only the window where it is chosen.
+- **Invalid or unavailable input** · [#224][issue-224]
+  - **Exercise:** In Preferences, type date and time formats without a date
+    or time part, file names with a slash, `.` or `..`, relative, missing and
+    file paths for folders, and remote addresses. Disable a field while it's
+    in error, and hover over options that another setting disables.
+  - **Verify:** Each message is below its field and read with it, errors
+    block **OK** and **Apply** while warnings don't, **Show** focuses the
+    first field in error on its page, disabled fields aren't checked, and
+    unavailable options say which setting enables them.
+  - **Coverage:** [Preferences validation tests](../tests/settingsvalidationuitest.cpp)
+    and [validation rule tests](../tests/settingsvalidationtest.cpp) cover
+    each rule, message placement, blocked **Apply**, **Show**, warnings,
+    unchecked unavailable fields and unavailable-option tooltips. Screen
+    reader output on Plasma isn't covered; see
+    [Preferences validation](CAVEATS.md#preferences-validation).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
-[settings persistence](../src/core/settingspersistence.cpp) and
+[settings persistence](../src/core/settingspersistence.cpp),
+[settings validation](../src/core/settingsvalidation.cpp) and
 [custom commands](../src/core/customcommands.cpp).
 **Tests:** [backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
 [Preferences saving tests](../tests/settingspersistenceuitest.cpp),
 [Preferences dismissal tests](../tests/settingsdismissaltest.cpp),
+[Preferences validation tests](../tests/settingsvalidationuitest.cpp),
+[validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
 [toolbar item tests](../tests/toolbaritemseditortest.cpp).
 **Caveats:** [backup caveats](CAVEATS.md#settings-backups),
 [preferences saving](CAVEATS.md#preferences-saving),
 [Preferences dismissal](CAVEATS.md#preferences-dismissal),
+[Preferences validation](CAVEATS.md#preferences-validation),
 [custom commands](CAVEATS.md#custom-commands),
 [toolbar custom items](CAVEATS.md#toolbar-custom-items),
 [toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard) and
@@ -687,6 +706,7 @@ reach.
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
+[issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
 [issue-494]: https://github.com/mikepadiernos/plasma-opus/issues/494
 [issue-495]: https://github.com/mikepadiernos/plasma-opus/issues/495
 [issue-496]: https://github.com/mikepadiernos/plasma-opus/issues/496
