@@ -40,8 +40,9 @@ guided by the [interface design](../philosophy/designs.md).
 > [context-sensitive help](03-interaction.md#context-sensitive-help),
 > [toolbar items by keyboard](03-interaction.md#toolbar-items-by-keyboard),
 > [animations](03-interaction.md#animations), the
-> [next item after removal](03-interaction.md#next-item-after-removal) and
-> [hidden items last](03-interaction.md#hidden-items-last).
+> [next item after removal](03-interaction.md#next-item-after-removal),
+> [hidden items last](03-interaction.md#hidden-items-last) and
+> [move into new folder](03-interaction.md#move-into-new-folder).
 
 Before starting, check issue and board state and follow the
 [project workflow](../../CLAUDE.md#project-workflow).

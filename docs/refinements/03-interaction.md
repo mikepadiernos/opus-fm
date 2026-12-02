@@ -46,7 +46,9 @@ accessible and responsive across pane and panel workflows.
 > [next item after removal](#next-item-after-removal)
 > ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738)) and
 > [hidden items last](#hidden-items-last)
-> ([#739](https://github.com/mikepadiernos/plasma-opus/issues/739)) are
+> ([#739](https://github.com/mikepadiernos/plasma-opus/issues/739)) and
+> [move into new folder](#move-into-new-folder)
+> ([#740](https://github.com/mikepadiernos/plasma-opus/issues/740)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -69,6 +71,7 @@ accessible and responsive across pane and panel workflows.
 - [Animations](#animations)
 - [Next item after removal](#next-item-after-removal)
 - [Hidden items last](#hidden-items-last)
+- [Move into new folder](#move-into-new-folder)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -601,6 +604,41 @@ items you usually work with stay at the top while hidden files are shown.
 folders first, by size and within groups, the folder format, the setting and
 the pane's sort menu. See [hidden items last](../CAVEATS.md#hidden-items-last)
 for the limits.
+
+## Move into new folder
+
+[#740](https://github.com/mikepadiernos/plasma-opus/issues/740) groups dropped
+items in one step, as in
+[Luciole](../philosophy/inspirations.md#luciole--interaction-details).
+
+- **Action:** **Move into New Folder…** in KIO's drop menu, after **Move
+  Here**, **Copy Here** and **Link Here**, asks for a folder name in the drop
+  target, creates the folder and moves the dropped items into it. The name
+  starts as **New Folder**, or a free variant of it when that name is taken.
+- **When it's offered:** The drop menu appears when **Dropping files without
+  a modifier key** in **Preferences › Interface › Confirmations** is **Ask
+  what to do**, the default, and no modifier key is held. The action is
+  disabled when the items can't be moved, when the drop target can't hold new
+  folders, or when a folder would be moved into a new folder inside itself.
+- **Never an existing folder:** A name that is already used, including by a
+  file or a broken link, is refused and asked for again, so items are never
+  merged into an existing folder. Empty names, `.`, `..` and names containing
+  `/` are refused the same way.
+- **Same as other moves:** The move goes through the transfer queue with its
+  conflict policy, password-gated folders are refused as for other moves, and
+  tag libraries follow the moved items. The action is also offered for remote
+  drop targets where KIO can create folders.
+- **Undo:** KIO's undo history records both steps, so **Undo** first moves the
+  items back and then removes the folder.
+- **KIO's own entry:** KIO 6.11 and later add a local-only **Move Into New
+  Folder** entry from a drop plugin that bypasses the transfer queue. Plasma
+  Opus hides that entry in favour of its own, and keeps other drop plugins.
+
+`NewFolderDropTest` covers the name checks, folders moved into themselves and
+the folder URL. `MoveIntoNewFolderUiTest` covers the move and both undo steps,
+an existing folder, unusable names, the drop menu with KIO's entry hidden, and
+the disabled action for a folder dropped into its own subfolder. See
+[move into new folder](../CAVEATS.md#move-into-new-folder) for the limits.
 
 ## Proposal
 

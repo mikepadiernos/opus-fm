@@ -165,7 +165,12 @@ reach.
     folders, so they work through linked folders. On a remote host they are
     computed from the paths as shown, so a remote folder reached through a
     link on the server can make a relative link point elsewhere; absolute
-    targets, the default, are unaffected.
+    targets, the default, are unaffected. **Move into New Folder…** in the
+    drop menu refuses a name that already exists, including a file or a
+    dangling link, so dropped items are never merged into an existing folder;
+    on a remote drop target the existing name is found when KIO can't create
+    the folder. [Move into new folder tests](../tests/moveintonewfolderuitest.cpp)
+    cover local existing names; remote names are not assessed.
 - **Partial queued work** · [#499][issue-499]
   - **Exercise:** Cancel a waiting, paused or running transfer, or disconnect a
     test destination mid-copy.
@@ -190,11 +195,13 @@ reach.
 [symbolic links](../src/core/symlinks.cpp).
 **Tests:** [queue tests](../tests/transferqueuetest.cpp),
 [symbolic-link tests](../tests/symlinkstest.cpp),
-[dialog tests](../tests/symlinkdialogtest.cpp) and
+[dialog tests](../tests/symlinkdialogtest.cpp),
+[move into new folder tests](../tests/moveintonewfolderuitest.cpp) and
 [removal selection tests](../tests/removalselectionuitest.cpp).
 **Caveats:** [transfer caveats](CAVEATS.md#transfer-queue),
-[batch outcomes](CAVEATS.md#batch-outcomes) and
-[next item after removal](CAVEATS.md#next-item-after-removal).
+[batch outcomes](CAVEATS.md#batch-outcomes),
+[next item after removal](CAVEATS.md#next-item-after-removal) and
+[move into new folder](CAVEATS.md#move-into-new-folder).
 
 ## Rename, duplicates and synchronization
 
