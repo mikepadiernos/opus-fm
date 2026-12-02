@@ -4,6 +4,7 @@
 
 #include "activityassociations.h"
 #include "helptopics.h"
+#include "settingspersistence.h"
 #include "yazimode.h"
 
 #include <KConfigDialog>
@@ -25,10 +26,12 @@ class EmbeddedMetadataMappingTable;
 class FieldTemplateEditor;
 class HiddenItemsList;
 class KKeySequenceWidget;
+class KMessageWidget;
 class KeymapImportDialog;
 class KPageWidgetItem;
 class KWinIntegration;
 class PreviewSizeSpinBox;
+class QAction;
 class QCheckBox;
 class QComboBox;
 class QGroupBox;
@@ -652,4 +655,33 @@ private:
      */
     QCheckBox *addSharedToggle(const QString &name, const QString &text, std::function<bool()> read, std::function<void(bool)> write, bool defaultValue);
     QList<SharedToggle> m_sharedToggles;
+
+    /// Runs once the slots of Apply or OK have saved, or after accept() alone.
+    void scheduleFinishApplying();
+    /**
+     * Saves the files the dialog writes and reports a file that couldn't be
+     * written, keeping the dialog open on OK. Loads settings that something
+     * else changed in the file meanwhile and that weren't edited here, and
+     * reports the edited ones, whose edits were kept.
+     */
+    void finishApplying();
+    /// Saves the files again after a failure and reports the result.
+    void retrySaving();
+    /// The configuration files the dialog writes.
+    QList<KSharedConfigPtr> savedConfigs() const;
+    /// The labels of @p names, the Settings items, for messages.
+    QStringList settingLabels(const QStringList &names) const;
+    /// Shows @p text in the save message as @p type, with Try Again when @p retry; an empty text hides it.
+    void showSaveMessage(const QString &text, int type, bool retry);
+    /// The stored settings when the dialog opened or last saved them, to find changes made elsewhere.
+    SettingsPersistence::Entries m_storedEntries;
+    /// The settings this process held before Apply or OK, to tell which ones the dialog changed.
+    SettingsPersistence::Entries m_heldBeforeApply;
+    /// The settings something else changed in the file, found when Apply or OK was pressed.
+    QStringList m_changedElsewhere;
+    bool m_applying = false;
+    bool m_closing = false;
+    bool m_finishScheduled = false;
+    KMessageWidget *m_saveMessage = nullptr;
+    QAction *m_retrySave = nullptr;
 };

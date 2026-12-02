@@ -45,6 +45,7 @@
 
 #include <KActionCollection>
 #include <KColorButton>
+#include <KConfigDialogManager>
 #include <KConfigGroup>
 #include <KEditListWidget>
 #include <KKeySequenceWidget>
@@ -102,6 +103,7 @@
 #include <algorithm>
 #include <functional>
 #include <limits>
+#include <utility>
 
 namespace
 {
@@ -483,6 +485,19 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     connect(style, &QComboBox::currentIndexChanged, this, validateNumerals);
     validateNumerals();
     allowShrinking();
+    m_saveMessage = new KMessageWidget(this);
+    m_saveMessage->setObjectName(QStringLiteral("settingsSaveMessage"));
+    m_saveMessage->setWordWrap(true);
+    m_saveMessage->setCloseButtonVisible(true);
+    m_saveMessage->hide();
+    m_retrySave = new QAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Try Again"), m_saveMessage);
+    m_retrySave->setObjectName(QStringLiteral("settingsSaveRetry"));
+    connect(m_retrySave, &QAction::triggered, this, &SettingsDialog::retrySaving);
+    // KPageDialog lays out its pages above its buttons.
+    if (auto *box = qobject_cast<QBoxLayout *>(layout())) {
+        box->insertWidget(box->indexOf(buttonBox()), m_saveMessage);
+    }
+    m_storedEntries = SettingsPersistence::stored(*Settings::self());
 }
 
 KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
@@ -3375,8 +3390,139 @@ void SettingsDialog::accept()
 {
     // Declining keeps Preferences open, showing the preset that stays applied.
     if (confirmYaziKeyPreset()) {
+        // OK's slots save the settings after this, so the dialog closes once they are saved.
+        m_closing = true;
+        scheduleFinishApplying();
+    }
+}
+
+void SettingsDialog::scheduleFinishApplying()
+{
+    if (m_finishScheduled) {
+        return;
+    }
+    m_finishScheduled = true;
+    QMetaObject::invokeMethod(this, &SettingsDialog::finishApplying, Qt::QueuedConnection);
+}
+
+QList<KSharedConfigPtr> SettingsDialog::savedConfigs() const
+{
+    QList<KSharedConfigPtr> configs{Settings::self()->sharedConfig()};
+    for (const KSharedConfigPtr &config : {KSharedConfig::openConfig(), KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)}) {
+        if (!configs.contains(config)) {
+            configs.append(config);
+        }
+    }
+    return configs;
+}
+
+QStringList SettingsDialog::settingLabels(const QStringList &names) const
+{
+    QStringList labels;
+    for (const QString &name : names) {
+        const KConfigSkeletonItem *item = Settings::self()->findItem(name);
+        QString label = item ? item->label() : QString();
+        if (label.isEmpty()) {
+            label = name;
+        }
+        if (label.endsWith(QLatin1Char(':'))) {
+            label.chop(1);
+        }
+        labels.append(label);
+    }
+    return labels;
+}
+
+void SettingsDialog::showSaveMessage(const QString &text, int type, bool retry)
+{
+    if (text.isEmpty()) {
+        m_saveMessage->hide();
+        return;
+    }
+    m_saveMessage->setMessageType(static_cast<KMessageWidget::MessageType>(type));
+    m_saveMessage->setText(text);
+    if (retry) {
+        m_saveMessage->addAction(m_retrySave);
+    } else {
+        m_saveMessage->removeAction(m_retrySave);
+    }
+    m_saveMessage->show();
+}
+
+void SettingsDialog::finishApplying()
+{
+    m_finishScheduled = false;
+    const bool closing = std::exchange(m_closing, false);
+    QStringList kept;
+    QStringList loaded;
+    QStringList failed;
+    if (std::exchange(m_applying, false)) {
+        failed = SettingsPersistence::sync(savedConfigs());
+        const SettingsPersistence::Entries held = SettingsPersistence::held(*Settings::self());
+        for (const QString &name : std::as_const(m_changedElsewhere)) {
+            (held.value(name) != m_heldBeforeApply.value(name) ? kept : loaded).append(name);
+        }
+        m_changedElsewhere.clear();
+        m_heldBeforeApply.clear();
+        if (failed.isEmpty()) {
+            if (!loaded.isEmpty()) {
+                // Everything is saved, so reading the file again loses nothing and brings in the other changes.
+                Settings::self()->config()->reparseConfiguration();
+                Settings::self()->load();
+                const auto managers = findChildren<KConfigDialogManager *>();
+                for (KConfigDialogManager *manager : managers) {
+                    manager->updateWidgets();
+                }
+                settingsChangedSlot();
+            }
+            m_storedEntries = SettingsPersistence::stored(*Settings::self());
+        }
+    }
+    if (!failed.isEmpty()) {
+        showSaveMessage(xi18nc("@info",
+                               "Your preferences couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits. Check "
+                               "that the folder can be written to and has free space, then try again.",
+                               failed.join(i18nc("@info list separator", ", "))),
+                        KMessageWidget::Error,
+                        true);
+        return;
+    }
+    QStringList report;
+    if (!kept.isEmpty()) {
+        report.append(i18nc("@info",
+                            "While Preferences was open, these were also changed outside Plasma Opus, and your changes replaced theirs: %1.",
+                            settingLabels(kept).join(i18nc("@info list separator", ", "))));
+    }
+    if (!loaded.isEmpty()) {
+        report.append(i18nc("@info",
+                            "These were changed outside Plasma Opus while Preferences was open, and their new values are now shown: %1.",
+                            settingLabels(loaded).join(i18nc("@info list separator", ", "))));
+    }
+    if (report.isEmpty()) {
+        if (m_saveMessage->messageType() == KMessageWidget::Error) {
+            m_saveMessage->hide();
+        }
+    } else {
+        showSaveMessage(report.join(QLatin1Char(' ')), kept.isEmpty() ? KMessageWidget::Information : KMessageWidget::Warning, false);
+    }
+    // Preferences stays open to show which edits replaced changes made elsewhere.
+    if (closing && kept.isEmpty()) {
         KConfigDialog::accept();
     }
+}
+
+void SettingsDialog::retrySaving()
+{
+    if (const QStringList failed = SettingsPersistence::sync(savedConfigs()); !failed.isEmpty()) {
+        showSaveMessage(xi18nc("@info",
+                               "Your preferences still couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits.",
+                               failed.join(i18nc("@info list separator", ", "))),
+                        KMessageWidget::Error,
+                        true);
+        return;
+    }
+    m_storedEntries = SettingsPersistence::stored(*Settings::self());
+    showSaveMessage(i18nc("@info", "Your preferences are saved."), KMessageWidget::Positive, false);
 }
 
 QWidget *SettingsDialog::createPreviewsPage()
@@ -4435,6 +4581,11 @@ SettingsDialog::addSharedToggle(const QString &name, const QString &text, std::f
 
 void SettingsDialog::updateSettings()
 {
+    // Before KConfigDialog saves the pages, which happens after this.
+    m_applying = true;
+    m_heldBeforeApply = SettingsPersistence::held(*Settings::self());
+    m_changedElsewhere = SettingsPersistence::changedElsewhere(m_storedEntries, SettingsPersistence::stored(*Settings::self()), m_heldBeforeApply);
+    scheduleFinishApplying();
     confirmYaziKeyPreset();
     if (m_yaziResetPending) {
         m_yaziResetPending = false;
