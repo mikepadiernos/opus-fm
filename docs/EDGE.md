@@ -606,6 +606,12 @@ reach.
     [workflow accessibility tests](../tests/workflowaccessibilitytest.cpp)
     cover them. See [icon-only controls](CAVEATS.md#icon-only-controls) for
     the limits.
+  - **Note:** [Interaction regression tests](../tests/interactionregressiontest.cpp)
+    ([#468][issue-468]) cover the reasons disabled actions give, preview
+    messages, named icon-only buttons with panels open in a 420 × 600 window,
+    a hidden menu bar and toolbar after a restart, and stored toolbar, menu
+    and shortcut customizations that survive an older ui.rc file and a
+    toolbar reset.
   - **Note:** Holding <kbd>Alt</kbd> with the open gesture shows
     **Properties** only when no other modifier is held, and an
     <kbd>Alt</kbd>+click in double-click mode still only selects.
@@ -646,7 +652,8 @@ reach.
 [band tests](../tests/minimapbandstest.cpp),
 [panel extent tests](../tests/panelextenttest.cpp),
 [main window tests](../tests/mainwindowtest.cpp),
-[Alt Properties tests](../tests/altpropertiesuitest.cpp) and
+[Alt Properties tests](../tests/altpropertiesuitest.cpp),
+[interaction regression tests](../tests/interactionregressiontest.cpp) and
 [date tests](../tests/localizeddatestest.cpp).
 **Caveats:** [embedded terminal](CAVEATS.md#embedded-terminal),
 [themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates),
@@ -685,6 +692,7 @@ reach.
 [issue-521]: https://github.com/mikepadiernos/plasma-opus/issues/521
 [issue-522]: https://github.com/mikepadiernos/plasma-opus/issues/522
 [issue-523]: https://github.com/mikepadiernos/plasma-opus/issues/523
+[issue-468]: https://github.com/mikepadiernos/plasma-opus/issues/468
 [issue-524]: https://github.com/mikepadiernos/plasma-opus/issues/524
 [issue-525]: https://github.com/mikepadiernos/plasma-opus/issues/525
 [issue-526]: https://github.com/mikepadiernos/plasma-opus/issues/526

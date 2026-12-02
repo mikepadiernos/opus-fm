@@ -64,9 +64,11 @@ accessible and responsive across pane and panel workflows.
 > implemented, and the [redo evaluation](#redo-evaluation)
 > ([#747](https://github.com/mikepadiernos/plasma-opus/issues/747)) is
 > recorded, and [image comparison](#image-comparison)
-> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)) and
+> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)),
 > [external document viewers](#external-document-viewers)
-> ([#764](https://github.com/mikepadiernos/plasma-opus/issues/764)) are
+> ([#764](https://github.com/mikepadiernos/plasma-opus/issues/764)) and
+> [interaction regressions](#interaction-regressions)
+> ([#468](https://github.com/mikepadiernos/plasma-opus/issues/468)) are
 > implemented; the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
@@ -99,6 +101,7 @@ accessible and responsive across pane and panel workflows.
 - [Redo evaluation](#redo-evaluation)
 - [Image comparison](#image-comparison)
 - [External document viewers](#external-document-viewers)
+- [Interaction regressions](#interaction-regressions)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
 - [Open questions](#open-questions)
@@ -993,6 +996,49 @@ button staying hidden for other files. See
 [external document viewers](../CAVEATS.md#external-document-viewers) for the
 limits.
 
+## Interaction regressions
+
+[#468](https://github.com/mikepadiernos/plasma-opus/issues/468) adds
+`InteractionRegressionTest` (`opusfm-interactionregressiontest`), which pins
+interactions that cross several features. It sits beside the existing
+checks rather than repeating them: `ActionConsistencyTest` covers labels,
+shortcuts and accessible names in the default window,
+`WorkflowAccessibilityTest` covers keyboard reach and focus, and
+`MainWindowTest` covers the menu bar's groups, session restore, toolbar
+editing and shortcut migration.
+
+- **Disabled actions:** With nothing selected, **Compress…**, **Create
+  Symbolic Link…**, **Compare Documents** and **Edit With** say to select
+  items first in their tooltip and status tip. Two items make **Create
+  Symbolic Link…** ask for a single item, two text files make **Compare
+  Documents** name the formats it compares, and a folder makes **Edit With**
+  ask for files only. Enabled actions get their own tips back.
+- **Preview messages:** The preview panel asks for one file when nothing or
+  more than one item is selected, and the compact panel says there is nothing
+  to preview.
+- **Narrow windows:** With the places, preview, tag and information panels
+  open, every visible icon-only button keeps an accessible name or tooltip,
+  both at 1200 × 700 and at 420 × 600.
+- **Restored layouts:** A menu bar hidden with **Show Menubar** stays hidden
+  in the next window, with the hamburger menu on the main toolbar and **Show
+  Menubar** unchecked, and a hidden main toolbar stays hidden. The test found
+  that KXmlGui restored the hidden menu bar but left **Show Menubar** checked,
+  so its first use did nothing; the window now matches the action to the menu
+  bar after loading its layout.
+- **Preserved customizations:** A ui.rc file saved by an earlier release,
+  with its own toolbar and menus, doesn't override the stored toolbar, hidden
+  menu entries or shortcuts, and newer menu entries such as **Compare
+  Documents** still appear. **Restore Default Toolbars** restores the
+  toolbars but keeps the context menu order, hidden context menu entries and
+  stored shortcuts.
+
+The checks run on Qt's offscreen platform, so they test names and states
+rather than what Orca announces or how Plasma draws the window; see
+[icon-only controls](../CAVEATS.md#icon-only-controls) for checking with a
+screen reader. Error states for remote listings and a tooltip for every
+action aren't covered: there is no remote listing fixture, and not every
+action needs a tooltip.
+
 ## Proposal
 
 Treat clarity of state as the shared theme: every pane, panel and dialog should
@@ -1086,6 +1132,7 @@ relying on colour, animation or a pointing device alone.
 11. Add focused interaction regressions for menu actions, layouts, navigation,
     responsiveness, errors and preserved customizations. Coordinate broader
     walkthroughs and accessibility coverage with [testing](06-testing.md).
+    [Interaction regressions](#interaction-regressions) are implemented.
     ([#468](https://github.com/mikepadiernos/plasma-opus/issues/468))
 
 ## Open questions
