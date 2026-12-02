@@ -169,6 +169,8 @@ add_library(opusfm_core STATIC
     draftstore.h
     documentformats.cpp
     documentformats.h
+    documentviewers.cpp
+    documentviewers.h
     duplicatefinder.cpp
     duplicatefinder.h
     editorproviders.cpp
