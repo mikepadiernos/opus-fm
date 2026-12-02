@@ -5,6 +5,7 @@
 #include "activityassociations.h"
 #include "helptopics.h"
 #include "settingspersistence.h"
+#include "settingsvalidation.h"
 #include "yazimode.h"
 
 #include <KConfigDialog>
@@ -217,10 +218,23 @@ protected:
 private:
     /// Whether any page has edits that aren't applied, even ones that can't be applied yet.
     bool changesPending();
-    /// Shows the note beside the buttons while changesPending().
+    /// Shows the note beside the buttons while changesPending() or a field has an error.
     void updatePendingChanges();
-    /// Shows and focuses the first input that keeps OK disabled; false if there's none.
+    /// Shows and focuses the first field with an error; false if there's none.
     bool showInvalidInput();
+    /**
+     * Checks @p field whenever it or the dialog changes, and shows the problem
+     * beside it. An error disables Apply and OK; a disabled field isn't checked.
+     * @param message the label that shows the problem; one is added below the
+     *        field's form row when null
+     */
+    void addFieldCheck(QWidget *field, std::function<SettingsValidation::Problem()> check, QLabel *message = nullptr);
+    /// Registers the checks of the fields on the pages built in the constructor.
+    void addSettingsChecks();
+    /// Runs the field checks and updates their messages, Apply and OK.
+    void validateFields();
+    /// Shows the page and tabs that hold @p widget.
+    void revealWidget(QWidget *widget);
 
 private:
     /**
@@ -720,6 +734,14 @@ private:
     bool m_finishScheduled = false;
     KMessageWidget *m_saveMessage = nullptr;
     QAction *m_retrySave = nullptr;
-    /// Beside the buttons while Apply is enabled.
+    /// Beside the buttons while Apply is enabled or a field has an error.
     QLabel *m_pendingChanges = nullptr;
+    struct FieldCheck {
+        QPointer<QWidget> field;
+        QPointer<QLabel> message;
+        std::function<SettingsValidation::Problem()> check;
+        bool error = false;
+    };
+    QList<FieldCheck> m_fieldChecks;
+    bool m_validating = false;
 };

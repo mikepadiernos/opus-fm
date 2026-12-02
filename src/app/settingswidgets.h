@@ -29,6 +29,13 @@ QComboBox *comboBox(const QString &entry, const QStringList &choices);
 QCheckBox *checkBox(const QString &entry, const QString &text);
 QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum);
 
+/**
+ * Explains why @p dependent is unavailable while it's disabled, in its tooltip
+ * and accessible description, such as "Available when Density is Custom". Its
+ * own tooltip and description are shown again while it's enabled.
+ */
+void explainUnavailable(QWidget *dependent, const QString &reason);
+
 /// Binds @p editor to @p entry through its @p property.
 template<typename Editor>
 Editor *bound(Editor *editor, const QString &entry, const char *property)

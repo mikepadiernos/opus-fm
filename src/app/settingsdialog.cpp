@@ -45,6 +45,7 @@
 
 #include <KActionCollection>
 #include <KColorButton>
+#include <KColorScheme>
 #include <KConfigDialogManager>
 #include <KConfigGroup>
 #include <KEditListWidget>
@@ -113,6 +114,7 @@ constexpr int SymbolicIconMaxSize = 24;
 using SettingsWidgets::bound;
 using SettingsWidgets::checkBox;
 using SettingsWidgets::comboBox;
+using SettingsWidgets::explainUnavailable;
 using SettingsWidgets::pixelSpinBox;
 
 /// Adds a density choice and its custom space, enabled only for Custom.
@@ -128,6 +130,7 @@ void addDensityRows(QFormLayout *form, const QString &densityEntry, const QStrin
         space->setEnabled(density->currentIndex() == static_cast<int>(Density::Items::Custom));
     };
     QObject::connect(density, &QComboBox::currentIndexChanged, space, updateCustom);
+    explainUnavailable(space, i18nc("@info:tooltip", "Available when Density is Custom"));
     updateCustom();
     form->addRow(i18nc("@label:listbox", "Density:"), density);
     form->addRow(i18nc("@label:spinbox", "Space above and below items:"), space);
@@ -469,21 +472,21 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     connect(position, &QComboBox::currentIndexChanged, this, preview);
     auto *numerals = findChild<QLineEdit *>(QStringLiteral("kcfg_CustomNumerals"));
     auto *style = findChild<QComboBox *>(QStringLiteral("kcfg_NumeralStyle"));
-    auto *numeralError = findChild<QLabel *>(QStringLiteral("numeralValidationError"));
-    const auto validateNumerals = [this, numerals, style, numeralError] {
-        const bool custom = style->currentIndex() == Settings::EnumNumeralStyle::CustomDigits;
-        const bool valid = !custom || LocalizedNumbers::validCustomNumerals(numerals->text());
-        numerals->setEnabled(custom);
-        numeralError->setVisible(!valid);
-        button(QDialogButtonBox::Ok)->setEnabled(valid);
-        if (!valid) {
-            button(QDialogButtonBox::Apply)->setEnabled(false);
-        }
+    const auto updateNumerals = [numerals, style] {
+        numerals->setEnabled(style->currentIndex() == Settings::EnumNumeralStyle::CustomDigits);
     };
-    connect(this, &KConfigDialog::widgetModified, this, validateNumerals);
-    connect(numerals, &QLineEdit::textChanged, this, validateNumerals);
-    connect(style, &QComboBox::currentIndexChanged, this, validateNumerals);
-    validateNumerals();
+    connect(style, &QComboBox::currentIndexChanged, this, updateNumerals);
+    updateNumerals();
+    explainUnavailable(numerals, i18nc("@info:tooltip", "Available when Digit shapes is Custom"));
+    addFieldCheck(
+        numerals,
+        [numerals] {
+            return LocalizedNumbers::validCustomNumerals(numerals->text())
+                ? SettingsValidation::Problem{}
+                : SettingsValidation::error(i18nc("@info", "Enter ten distinct printable symbols, in order from zero to nine."));
+        },
+        findChild<QLabel *>(QStringLiteral("numeralValidationError")));
+    addSettingsChecks();
     allowShrinking();
     m_saveMessage = new KMessageWidget(this);
     m_saveMessage->setObjectName(QStringLiteral("settingsSaveMessage"));
@@ -511,10 +514,11 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         if (QPushButton *apply = button(QDialogButtonBox::Apply)) {
             apply->installEventFilter(this);
         }
-        // Input that can't be applied disables Apply, but the changes are still pending.
-        connect(this, &KConfigDialog::widgetModified, this, &SettingsDialog::updatePendingChanges);
-        updatePendingChanges();
+        connect(m_pendingChanges, &QLabel::linkActivated, this, &SettingsDialog::showInvalidInput);
     }
+    // Input that can't be applied disables Apply and OK, but the changes are still pending.
+    connect(this, &KConfigDialog::widgetModified, this, &SettingsDialog::validateFields);
+    validateFields();
     // The buttons act on every page, not only the one shown.
     const auto explain = [this](QDialogButtonBox::StandardButton which, const QString &text) {
         if (QPushButton *pushButton = button(which)) {
@@ -756,6 +760,9 @@ QWidget *SettingsDialog::createSystemTrayPage()
         startHidden->setEnabled(show->isChecked());
     };
     connect(show, &QCheckBox::toggled, page, update);
+    explainUnavailable(minimize, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
+    explainUnavailable(close, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
+    explainUnavailable(startHidden, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
     update();
     return page;
 }
@@ -1205,6 +1212,7 @@ QWidget *SettingsDialog::createWorkspaceBehaviorsPage()
         selected->setEnabled(mode->currentIndex() == Settings::EnumWorkspaceDefaultBehaviorMode::Selected);
     };
     connect(mode, &QComboBox::currentIndexChanged, selected, updateSelected);
+    explainUnavailable(selected, i18nc("@info:tooltip", "Available when New workspaces apply is Selected"));
     updateSelected();
     auto *notice = new QLabel(i18nc("@info",
                                     "New workspaces start with these behaviors. Duplicated workspaces keep the behaviors of the workspace they "
@@ -1856,6 +1864,7 @@ QWidget *SettingsDialog::createListingExportPage()
     columnLayout->addWidget(checkBox(QStringLiteral("ListingExportGroup"), i18nc("@option:check", "Group or rating, as shown in the listing")));
     columns->setEnabled(custom->isChecked());
     connect(custom, &QCheckBox::toggled, columns, &QWidget::setEnabled);
+    explainUnavailable(columns, i18nc("@info:tooltip", "Available when Use export-specific columns is on"));
     form->addRow(columns);
     auto *notice = new QLabel(i18nc("@info", "Without export-specific columns, the current listing columns are exported."), page);
     notice->setWordWrap(true);
@@ -1934,6 +1943,7 @@ QWidget *SettingsDialog::createTransferQueuePage()
     concurrency->setRange(1, 16);
     concurrency->setEnabled(queue->isChecked());
     connect(queue, &QCheckBox::toggled, concurrency, &QWidget::setEnabled);
+    explainUnavailable(concurrency, i18nc("@info:tooltip", "Available when Limit concurrent copy and move transfers is on"));
     form->addRow(i18nc("@label:spinbox", "Maximum concurrent transfers:"), concurrency);
     form->addRow(i18nc("@label:listbox", "Existing destination:"),
                  comboBox(QStringLiteral("TransferConflictPolicy"),
@@ -2005,6 +2015,7 @@ QWidget *SettingsDialog::createEditorPage()
     form->addRow(i18nc("@label:spinbox", "PDF right margin:"), margin(QStringLiteral("EditorPdfMarginRight")));
     form->addRow(i18nc("@label:spinbox", "PDF bottom margin:"), margin(QStringLiteral("EditorPdfMarginBottom")));
     placement->setEnabled(opening->currentIndex() == Settings::EnumEditorOpening::Embedded);
+    explainUnavailable(placement, i18nc("@info:tooltip", "Available when Open editor in is Separate embedded area"));
     return page;
 }
 
@@ -2126,6 +2137,8 @@ QWidget *SettingsDialog::createFoldersAndTabsPage()
         right->setEnabled(fixed);
     };
     connect(mode, &QComboBox::currentIndexChanged, page, updateFixed);
+    explainUnavailable(left, i18nc("@info:tooltip", "Available when On startup is Open fixed folders"));
+    explainUnavailable(right, i18nc("@info:tooltip", "Available when On startup is Open fixed folders"));
     updateFixed();
 
     form->addRow(i18nc("@label:listbox", "On startup:"), mode);
@@ -2146,6 +2159,7 @@ QWidget *SettingsDialog::createFoldersAndTabsPage()
     inactiveOpacity->setSuffix(i18nc("@item:valuesuffix percent", "%"));
     connect(dimInactive, &QCheckBox::toggled, inactiveOpacity, &QWidget::setEnabled);
     inactiveOpacity->setEnabled(dimInactive->isChecked());
+    explainUnavailable(inactiveOpacity, i18nc("@info:tooltip", "Available when Dim the inactive pane is on"));
     form->addRow(QString(), dimInactive);
     form->addRow(i18nc("@label:spinbox", "Inactive pane opacity:"), inactiveOpacity);
     form->addRow(i18nc("@label:listbox", "Default second-pane destination:"),
@@ -2193,6 +2207,8 @@ QWidget *SettingsDialog::createColorSchemePage()
         tintStrength->setEnabled(tint->currentIndex() > 0);
     };
     connect(tint, &QComboBox::currentIndexChanged, page, updateTint);
+    explainUnavailable(tintColor, i18nc("@info:tooltip", "Available when Tint pane background isn't No tint"));
+    explainUnavailable(tintStrength, i18nc("@info:tooltip", "Available when Tint pane background isn't No tint"));
     updateTint();
     form->addRow(i18nc("@label:listbox", "Tint pane background:"), tint);
     form->addRow(i18nc("@label", "Tint colour:"), tintColor);
@@ -2297,6 +2313,7 @@ QWidget *SettingsDialog::createEffectsPage()
         customCorners->setEnabled(corners->currentIndex() == Settings::EnumCornerRadius::Custom);
     };
     connect(corners, &QComboBox::currentIndexChanged, page, updateCorners);
+    explainUnavailable(customCorners, i18nc("@info:tooltip", "Available when Corner radius is Custom"));
     updateCorners();
     auto *cornerRow = new QHBoxLayout;
     cornerRow->addWidget(corners);
@@ -2349,6 +2366,7 @@ QWidget *SettingsDialog::createLinesPage()
         reveal->setEnabled(dividers->currentIndex() == Settings::EnumDividers::Hidden);
     };
     connect(dividers, &QComboBox::currentIndexChanged, page, updateReveal);
+    explainUnavailable(reveal, i18nc("@info:tooltip", "Available when Dividers is Hidden"));
     updateReveal();
     auto *treeLines = comboBox(QStringLiteral("TreeLines"),
                                {i18nc("@item:inlistbox tree lines", "Follow widget style"),
@@ -2387,6 +2405,9 @@ QWidget *SettingsDialog::createLinesPage()
     connect(lineColors, &QComboBox::currentIndexChanged, page, updateLineColors);
     connect(lineColor, &KColorButton::changed, page, updateLineColors);
     connect(m_colorScheme, &ColorSchemeCombo::schemeChanged, page, updateLineColors);
+    explainUnavailable(lineColors, i18nc("@info:tooltip", "Available when Tree lines is Solid or Dotted"));
+    explainUnavailable(lineColor, i18nc("@info:tooltip", "Available when Tree line colours is Single colour, with solid or dotted tree lines"));
+    explainUnavailable(linePalette, i18nc("@info:tooltip", "Available when Tree line colours is By nesting depth, with solid or dotted tree lines"));
     updateLineColors();
     layout->addLayout(form);
     auto *explanation = new QLabel(i18nc("@info",
@@ -2535,6 +2556,7 @@ QWidget *SettingsDialog::createBarStylePage()
                               || (corners && corners->currentIndex() != Settings::EnumCornerRadius::FollowStyle));
     };
     connect(shape, &QComboBox::currentIndexChanged, page, updateIndicator);
+    explainUnavailable(indicator, i18nc("@info:tooltip", "Available when Tab shape or Corner radius doesn't follow the widget style"));
     if (corners) {
         connect(corners, &QComboBox::currentIndexChanged, page, updateIndicator);
     }
@@ -2605,6 +2627,7 @@ QWidget *SettingsDialog::createBrandingPresentationPage()
         preview->setAccessibleName(i18nc("@info accessible name", "Presentation preview: %1", variant->currentText()));
     };
     connect(enabled, &QCheckBox::toggled, page, update);
+    explainUnavailable(variant, i18nc("@info:tooltip", "Available when Show a brief presentation of the logo and version at startup is on"));
     connect(variant, &QComboBox::currentIndexChanged, page, update);
     preview->refresh = update;
     update();
@@ -2806,6 +2829,7 @@ QWidget *SettingsDialog::createViewGeneralPage()
     auto *minimapWidth = pixelSpinBox(QStringLiteral("FileListMinimapWidth"), 8, 64);
     connect(showMinimap, &QCheckBox::toggled, minimapWidth, &QWidget::setEnabled);
     minimapWidth->setEnabled(showMinimap->isChecked());
+    explainUnavailable(minimapWidth, i18nc("@info:tooltip", "Available when Show a minimap in each pane is on"));
     form->addRow(i18nc("@title:group", "File list:"), showMinimap);
     form->addRow(i18nc("@label:spinbox", "Minimap width:"), minimapWidth);
     form->addRow(i18nc("@title:group", "Tooltips:"), checkBox(QStringLiteral("ShowToolTips"), i18nc("@option:check", "Show the full name of shortened items")));
@@ -3661,27 +3685,44 @@ bool SettingsDialog::changesPending()
 
 void SettingsDialog::updatePendingChanges()
 {
-    if (m_pendingChanges) {
-        m_pendingChanges->setVisible(changesPending());
+    if (!m_pendingChanges) {
+        return;
     }
+    const bool invalid = std::any_of(m_fieldChecks.cbegin(), m_fieldChecks.cend(), [](const FieldCheck &check) {
+        return check.error;
+    });
+    if (invalid) {
+        m_pendingChanges->setText(i18nc("@info:status", "A setting needs correcting. <a href=\"#invalid\">Show</a>"));
+        m_pendingChanges->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    } else {
+        m_pendingChanges->setText(i18nc("@info:status", "Changes not applied"));
+        m_pendingChanges->setTextInteractionFlags(Qt::NoTextInteraction);
+    }
+    m_pendingChanges->setVisible(invalid || changesPending());
 }
 
 bool SettingsDialog::showInvalidInput()
 {
-    const QPushButton *ok = button(QDialogButtonBox::Ok);
-    auto *numerals = findChild<QLineEdit *>(QStringLiteral("kcfg_CustomNumerals"));
-    const auto *error = findChild<QLabel *>(QStringLiteral("numeralValidationError"));
-    if (!ok || ok->isEnabled() || !numerals || !error || error->isHidden()) {
-        return false;
+    for (const FieldCheck &check : std::as_const(m_fieldChecks)) {
+        if (check.error && check.field) {
+            revealWidget(check.field);
+            check.field->setFocus(Qt::OtherFocusReason);
+            return true;
+        }
     }
+    return false;
+}
+
+void SettingsDialog::revealWidget(QWidget *widget)
+{
     for (const auto &[page, iconName] : std::as_const(m_pageIcons)) {
-        if (page->widget()->isAncestorOf(numerals)) {
+        if (page->widget()->isAncestorOf(widget)) {
             setCurrentPage(page);
             break;
         }
     }
-    // Select the tab holding the field in each enclosing tab widget.
-    for (QWidget *child = numerals; child->parentWidget(); child = child->parentWidget()) {
+    // Select the tab holding the widget in each enclosing tab widget.
+    for (QWidget *child = widget; child->parentWidget(); child = child->parentWidget()) {
         for (QWidget *parent = child->parentWidget(); parent; parent = parent->parentWidget()) {
             if (auto *tabs = qobject_cast<QTabWidget *>(parent)) {
                 if (tabs->indexOf(child) >= 0) {
@@ -3691,14 +3732,176 @@ bool SettingsDialog::showInvalidInput()
             }
         }
     }
-    numerals->setFocus(Qt::OtherFocusReason);
-    return true;
+}
+
+namespace
+{
+/// The index of the item holding @p target directly in @p layout, or -1.
+int directIndex(QLayout *layout, const QObject *target)
+{
+    for (int i = 0; i < layout->count(); ++i) {
+        QLayoutItem *item = layout->itemAt(i);
+        if (item->widget() == target || item->layout() == target) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/// Adds @p message below the form row or vertical layout item that holds
+/// @p field, climbing out of horizontal rows such as a field and its button.
+void placeBelow(QWidget *field, QLabel *message)
+{
+    QObject *target = field;
+    for (QWidget *container = field->parentWidget(); container; target = container, container = container->parentWidget()) {
+        QList<QLayout *> layouts = container->findChildren<QLayout *>();
+        if (container->layout()) {
+            layouts.prepend(container->layout());
+        }
+        QLayout *layout = nullptr;
+        int index = -1;
+        for (QLayout *candidate : std::as_const(layouts)) {
+            index = directIndex(candidate, target);
+            if (index >= 0) {
+                layout = candidate;
+                break;
+            }
+        }
+        while (layout) {
+            if (auto *form = qobject_cast<QFormLayout *>(layout)) {
+                int row = -1;
+                QFormLayout::ItemRole role;
+                form->getItemPosition(index, &row, &role);
+                form->insertRow(row + 1, QString(), message);
+                return;
+            }
+            auto *box = qobject_cast<QBoxLayout *>(layout);
+            if (box && (box->direction() == QBoxLayout::TopToBottom || box->direction() == QBoxLayout::BottomToTop)) {
+                box->insertWidget(index + 1, message);
+                return;
+            }
+            auto *parent = qobject_cast<QLayout *>(layout->parent());
+            index = parent ? directIndex(parent, layout) : -1;
+            layout = index >= 0 ? parent : nullptr;
+        }
+    }
+}
+}
+
+void SettingsDialog::addFieldCheck(QWidget *field, std::function<SettingsValidation::Problem()> check, QLabel *message)
+{
+    if (!field) {
+        return;
+    }
+    if (!message) {
+        message = new QLabel(field->parentWidget());
+        message->setObjectName(field->objectName() + QStringLiteral("Problem"));
+        message->setWordWrap(true);
+        message->setTextFormat(Qt::PlainText);
+        message->hide();
+        placeBelow(field, message);
+    }
+    if (auto *edit = qobject_cast<QLineEdit *>(field)) {
+        connect(edit, &QLineEdit::textChanged, this, &SettingsDialog::validateFields);
+    } else if (auto *requester = qobject_cast<KUrlRequester *>(field)) {
+        connect(requester, &KUrlRequester::textChanged, this, &SettingsDialog::validateFields);
+    }
+    // A field that becomes unavailable isn't checked.
+    field->installEventFilter(this);
+    m_fieldChecks.append({field, message, std::move(check)});
+}
+
+void SettingsDialog::addSettingsChecks()
+{
+    const auto text = [this](const QString &entry, SettingsValidation::Problem (*check)(const QString &)) {
+        if (auto *edit = findChild<QLineEdit *>(QStringLiteral("kcfg_") + entry)) {
+            addFieldCheck(edit, [edit, check] {
+                return check(edit->text());
+            });
+        }
+    };
+    text(QStringLiteral("CustomDateFormat"), SettingsValidation::dateFormat);
+    text(QStringLiteral("CustomTimeFormat"), SettingsValidation::timeFormat);
+    text(QStringLiteral("SymlinkSuffix"), SettingsValidation::fileNameSuffix);
+    text(QStringLiteral("ChecksumFileName"), SettingsValidation::fileName);
+    if (auto *destination = findChild<QLineEdit *>(QStringLiteral("kcfg_GalleryBatchDestination"))) {
+        addFieldCheck(destination, [destination] {
+            return SettingsValidation::folderPath(destination->text().trimmed(), {.emptyAllowed = true});
+        });
+    }
+    const auto folder = [this](const QString &entry, SettingsValidation::FolderRules rules) {
+        auto *requester = findChild<KUrlRequester *>(QStringLiteral("kcfg_") + entry);
+        if (!requester) {
+            return;
+        }
+        addFieldCheck(requester, [requester, rules] {
+            const QString typed = requester->text().trimmed();
+            // KUrlRequester resolves ~ and addresses; a relative path would be resolved
+            // against an unpredictable folder, so it's reported instead.
+            if (!typed.isEmpty() && !typed.startsWith(QLatin1Char('/')) && !typed.startsWith(QLatin1Char('~')) && !typed.contains(QLatin1Char(':'))) {
+                return SettingsValidation::folderPath(typed, rules);
+            }
+            return SettingsValidation::folder(typed.isEmpty() ? QUrl() : requester->url(), rules);
+        });
+    };
+    folder(QStringLiteral("HomeUrl"), {});
+    folder(QStringLiteral("LeftStartUrl"), {});
+    folder(QStringLiteral("RightStartUrl"), {});
+    folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+}
+
+void SettingsDialog::validateFields()
+{
+    if (m_validating) {
+        return;
+    }
+    m_validating = true;
+    bool invalid = false;
+    for (FieldCheck &check : m_fieldChecks) {
+        if (!check.field || !check.message) {
+            continue;
+        }
+        const SettingsValidation::Problem problem = check.field->isEnabled() ? check.check() : SettingsValidation::Problem{};
+        check.error = problem.isError();
+        invalid = invalid || check.error;
+        check.message->setText(problem.message);
+        check.message->setVisible(bool(problem));
+        QPalette palette = check.message->palette();
+        if (problem) {
+            KColorScheme::adjustForeground(palette,
+                                           problem.isError() ? KColorScheme::NegativeText : KColorScheme::NeutralText,
+                                           check.message->foregroundRole(),
+                                           KColorScheme::Window);
+        }
+        check.message->setPalette(problem ? palette : QPalette());
+        if (check.field->isEnabled()) {
+            check.field->setAccessibleDescription(problem.message);
+        }
+    }
+    if (QPushButton *ok = button(QDialogButtonBox::Ok)) {
+        ok->setEnabled(!invalid);
+    }
+    if (QPushButton *apply = button(QDialogButtonBox::Apply); apply && invalid) {
+        apply->setEnabled(false);
+    }
+    m_validating = false;
+    updatePendingChanges();
 }
 
 bool SettingsDialog::eventFilter(QObject *watched, QEvent *event)
 {
-    if (event->type() == QEvent::EnabledChange && m_pendingChanges && watched == button(QDialogButtonBox::Apply)) {
-        updatePendingChanges();
+    if (event->type() == QEvent::EnabledChange) {
+        if (m_pendingChanges && watched == button(QDialogButtonBox::Apply)) {
+            updatePendingChanges();
+        }
+        if (auto *widget = qobject_cast<QWidget *>(watched)) {
+            if (std::any_of(m_fieldChecks.cbegin(), m_fieldChecks.cend(), [widget](const FieldCheck &check) {
+                    return check.field == widget;
+                })) {
+                // Queued, so an unavailable field's own description is shown first.
+                QMetaObject::invokeMethod(this, &SettingsDialog::validateFields, Qt::QueuedConnection);
+            }
+        }
     }
     return KConfigDialog::eventFilter(watched, event);
 }
@@ -3872,6 +4075,7 @@ QWidget *SettingsDialog::createArchivesPage()
     volumeSize->setToolTip(i18nc("@info:tooltip", "The volume size Compress offers, which you can change for each archive"));
     volumeSize->setEnabled(Settings::archiveSplitByDefault());
     connect(split, &QCheckBox::toggled, volumeSize, &QWidget::setEnabled);
+    explainUnavailable(volumeSize, i18nc("@info:tooltip", "Available when Split into volumes is on"));
     auto *splitRow = new QHBoxLayout;
     splitRow->addWidget(split);
     splitRow->addWidget(volumeSize, 1);
@@ -4067,6 +4271,7 @@ QWidget *SettingsDialog::createTaggingLibrariesPage()
         interval->setEnabled(when->currentIndex() != Settings::EnumAutomaticLibraryRefresh::Never);
     };
     connect(when, &QComboBox::currentIndexChanged, interval, updateInterval);
+    explainUnavailable(interval, i18nc("@info:tooltip", "Available when Refresh libraries automatically isn't Never"));
     updateInterval();
     layout->addWidget(automatic);
     layout->addStretch();
@@ -4118,6 +4323,7 @@ QWidget *SettingsDialog::createTaggingTagsPage()
     informationLayout->addWidget(showInherited);
     connect(showTags, &QCheckBox::toggled, showInherited, &QWidget::setEnabled);
     showInherited->setEnabled(showTags->isChecked());
+    explainUnavailable(showInherited, i18nc("@info:tooltip", "Available when Show the tags of the selected item is on"));
     layout->addWidget(information);
 
     auto *searching = new QGroupBox(i18nc("@title:group", "Searching"), page);
@@ -4538,6 +4744,7 @@ QWidget *SettingsDialog::createStatusBarPage()
         spacing->setEnabled(density->currentIndex() == Settings::EnumBarDensity::Custom);
     });
     spacing->setEnabled(density->currentIndex() == Settings::EnumBarDensity::Custom);
+    explainUnavailable(spacing, i18nc("@info:tooltip", "Available when Bar density is Custom"));
     form->addRow(i18nc("@label:listbox", "Bar density:"), density);
     form->addRow(i18nc("@label:spinbox", "Custom bar spacing:"), spacing);
     return page;

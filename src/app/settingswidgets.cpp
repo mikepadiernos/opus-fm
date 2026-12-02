@@ -88,6 +88,65 @@ QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum)
     spin->setSuffix(i18nc("@item:valuesuffix pixels", " px"));
     return spin;
 }
+
+namespace
+{
+/// Swaps a widget's tooltip and accessible description for the reason it's unavailable.
+class UnavailableReason : public QObject
+{
+public:
+    UnavailableReason(QWidget *widget, const QString &reason)
+        : QObject(widget)
+        , m_widget(widget)
+        , m_reason(reason)
+        , m_toolTip(widget->toolTip())
+        , m_description(widget->accessibleDescription())
+    {
+        widget->installEventFilter(this);
+        update();
+    }
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (watched == m_widget && !m_updating) {
+            if (event->type() == QEvent::EnabledChange) {
+                update();
+            } else if (event->type() == QEvent::ToolTipChange) {
+                // The widget's own tooltip changed, for example to describe a new value.
+                m_toolTip = m_widget->toolTip();
+                if (!m_widget->isEnabled()) {
+                    update();
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void update()
+    {
+        m_updating = true;
+        const bool enabled = m_widget->isEnabled();
+        m_widget->setToolTip(enabled ? m_toolTip : m_reason);
+        m_widget->setAccessibleDescription(enabled ? m_description : m_reason);
+        m_updating = false;
+    }
+
+    QWidget *m_widget;
+    QString m_reason;
+    QString m_toolTip;
+    QString m_description;
+    bool m_updating = false;
+};
+}
+
+void explainUnavailable(QWidget *dependent, const QString &reason)
+{
+    if (dependent) {
+        new UnavailableReason(dependent, reason);
+    }
+}
 }
 
 namespace
