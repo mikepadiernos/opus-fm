@@ -2672,8 +2672,10 @@ tracked in [#859];
 tracked in [#866];
 [Preferences accessibility](CAVEATS.md#preferences-accessibility), tracked in
 [#867]; [Preferences small windows](CAVEATS.md#preferences-small-windows),
-tracked in [#868]; and [Preferences search](CAVEATS.md#preferences-search),
-tracked in [#869].
+tracked in [#868]; [Preferences search](CAVEATS.md#preferences-search),
+tracked in [#869]; and
+[Preferences list filters](CAVEATS.md#preferences-list-filters), tracked in
+[#870].
 
 ## Feature references
 
@@ -3366,3 +3368,4 @@ the end of this file.
 [#867]: https://github.com/mikepadiernos/plasma-opus/issues/867
 [#868]: https://github.com/mikepadiernos/plasma-opus/issues/868
 [#869]: https://github.com/mikepadiernos/plasma-opus/issues/869
+[#870]: https://github.com/mikepadiernos/plasma-opus/issues/870

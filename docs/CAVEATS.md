@@ -114,6 +114,7 @@ first; related issues follow. The two long sections,
 |                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
 |                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
 |                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
+|                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -6550,9 +6551,45 @@ sidebar
     isn't found by its internal name.
   - List every match, with keys for the next and previous one.
   - Search the rows of lists with a model, with the
-    [list filters](https://github.com/mikepadiernos/plasma-opus/issues/545) of
-    M32.05.
+    [list filters](#preferences-list-filters) of M32.05.
   - Add keywords to pages and controls for synonyms and common misspellings.
+
+## Preferences list filters
+
+Five long lists in Preferences can be filtered from a field above them
+([#870](https://github.com/mikepadiernos/plasma-opus/issues/870),
+[#545](https://github.com/mikepadiernos/plasma-opus/issues/545)). See
+[settings](refinements/04-settings.md#list-filters) for the lists and how
+they match.
+
+- **Five lists:** Only the properties to read and to import, the customized
+  and navigation shortcuts and the Yazi preset keys have a filter. Other
+  lists, such as service menus and context menu actions, and lists in windows
+  opened from Preferences, have none.
+- **Shown text only:** A row matches by the text shown in its columns. Import
+  target choices and tooltips, such as a property's internal name like
+  `photoFNumber`, aren't matched.
+- **Headings stay expanded:** Filtering expands a heading holding a match,
+  even one collapsed by hand, and clearing the filter doesn't collapse it
+  again.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The note shown when nothing matches, on Plasma's styles, and the
+  announcement with Orca weren't checked.
+
+- **Recommendation:** Filter by a word shown in the row: a property's name as
+  listed, an action's name or a key as Preferences shows it, such as
+  <kbd>Ctrl</kbd>+<kbd>K</kbd>. Press <kbd>Esc</kbd> to clear the filter, and
+  collapse headings again by hand if you prefer them collapsed. For a list
+  without a filter, search Preferences for its page or tab and scroll the
+  list.
+  - Comment:
+    [#870.7349205270](https://github.com/mikepadiernos/plasma-opus/issues/870#issuecomment-7349205270)
+- **Proposed improvements:**
+  - Match a row's tooltip and, for import targets, its chosen target.
+  - Restore the headings' expanded state when the filter is cleared.
+  - Add a filter to other lists as they grow, such as service menus and
+    context menu actions.
+  - Check the note and announcement on Plasma with Breeze and Orca.
 
 ## Build, installation and references
 
@@ -6710,6 +6747,7 @@ dependency and varies with the chosen output method.
 [issue-541]: https://github.com/mikepadiernos/plasma-opus/issues/541
 [issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
 [issue-543]: https://github.com/mikepadiernos/plasma-opus/issues/543
+[issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -6829,6 +6867,7 @@ dependency and varies with the chosen output method.
 [issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
 [issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
 [issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
+[issue-870]: https://github.com/mikepadiernos/plasma-opus/issues/870
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
