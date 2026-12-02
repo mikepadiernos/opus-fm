@@ -372,3 +372,13 @@ foreach(icon_size 16x16 22x22 32x32)
     install(FILES icons/${icon_size}/org.kde.opusfilemanager.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/${icon_size}/apps)
 endforeach()
 install(FILES icons/symbolic/org.kde.opusfilemanager-symbolic.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/symbolic/apps)
+# The user documentation, with its folders kept so its links resolve; the help
+# viewer opens it at the topic for where help was asked. Keep the list in step
+# with HelpTopics::installedDocuments().
+set(opusfm_help_dir ${KDE_INSTALL_DATADIR}/opus-file-manager/help)
+install(FILES ${PROJECT_SOURCE_DIR}/README.md DESTINATION ${opusfm_help_dir})
+install(FILES ${PROJECT_SOURCE_DIR}/docs/CAVEATS.md DESTINATION ${opusfm_help_dir}/docs)
+install(FILES ${PROJECT_SOURCE_DIR}/docs/guides/keyboard.md ${PROJECT_SOURCE_DIR}/docs/guides/tagging.md ${PROJECT_SOURCE_DIR}/docs/guides/yazi-mode.md
+        DESTINATION ${opusfm_help_dir}/docs/guides)
+install(FILES ${PROJECT_SOURCE_DIR}/docs/integrations/kde-plasma.md ${PROJECT_SOURCE_DIR}/docs/integrations/nextcloud.md
+        DESTINATION ${opusfm_help_dir}/docs/integrations)
