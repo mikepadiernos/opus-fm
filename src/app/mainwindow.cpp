@@ -44,6 +44,7 @@
 #include "filediffdialog.h"
 #include "fileencryptiondialog.h"
 #include "filemanagerrequest.h"
+#include "filenamedisplay.h"
 #include "fileoperations.h"
 #include "filesplitdialog.h"
 #include "filetypeplaces.h"
@@ -4849,7 +4850,8 @@ namespace
 QString folderLabel(const QUrl &url)
 {
     const QString name = url.adjusted(QUrl::StripTrailingSlash).fileName();
-    return name.isEmpty() ? url.toDisplayString(QUrl::PreferLocalFile) : name;
+    // Isolated, so a right-to-left folder name doesn't reorder the sentence around it.
+    return FileNameDisplay::inText(name.isEmpty() ? url.toDisplayString(QUrl::PreferLocalFile) : name);
 }
 
 /// Names the source and destination of Copy or Move to Other Pane, so neither is ambiguous.

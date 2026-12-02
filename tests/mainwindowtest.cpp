@@ -2055,8 +2055,8 @@ private Q_SLOTS:
         QTRY_VERIFY(copy->isEnabled());
         for (QAction *action : {copy, move}) {
             const QString tip = action->toolTip();
-            QVERIFY2(tip.contains(QStringLiteral("1 item from “a” (%1)").arg(first->displayName())), qPrintable(tip));
-            QVERIFY2(tip.contains(QStringLiteral("to “b” (%1)").arg(second->displayName())), qPrintable(tip));
+            QVERIFY2(tip.contains(QStringLiteral("1 item from “\u2068a\u2069” (%1)").arg(first->displayName())), qPrintable(tip));
+            QVERIFY2(tip.contains(QStringLiteral("to “\u2068b\u2069” (%1)").arg(second->displayName())), qPrintable(tip));
             QVERIFY(!tip.contains(QStringLiteral("hidden")));
             QCOMPARE(action->statusTip(), tip);
         }
@@ -2068,13 +2068,13 @@ private Q_SLOTS:
         QCOMPARE(window.activePane(), second);
         QVERIFY(firstList->accessibleDescription().startsWith(QStringLiteral("Other pane")));
         QVERIFY(secondList->accessibleDescription().startsWith(QStringLiteral("Active pane")));
-        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “a” (%1)").arg(first->displayName())));
+        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “\u2068a\u2069” (%1)").arg(first->displayName())));
         QCOMPARE(first->view()->selectedItems().size(), 1);
         window.actionCollection()->action(QStringLiteral("switch_pane"))->trigger();
         QCOMPARE(window.activePane(), first);
         QCOMPARE(first->view()->selectedItems().size(), 1);
         QCOMPARE(first->view()->selectedItems().first().url(), file);
-        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “b”")));
+        QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("to “\u2068b\u2069”")));
 
         window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(false);
         QTRY_VERIFY(copy->toolTip().contains(QStringLiteral("hidden")));
