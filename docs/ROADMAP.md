@@ -2481,7 +2481,7 @@ subsection details.
 
   See the [settings plan](refinements/04-settings.md).
 
-  - [ ] Make settings persistence and recovery reliable across reopening the
+  - [x] Make settings persistence and recovery reliable across reopening the
         dialog, multiple windows and application restarts. Detect and report
         save failures or conflicting external changes without silently
         discarding user edits. [#397]
@@ -2661,8 +2661,9 @@ tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
 in [#855]; [Redo for file operations](CAVEATS.md#redo-for-file-operations),
 tracked in [#856];
 [Gallery image comparison](CAVEATS.md#gallery-image-comparison), tracked in
-[#857]; and [External document viewers](CAVEATS.md#external-document-viewers),
-tracked in [#858].
+[#857]; [External document viewers](CAVEATS.md#external-document-viewers),
+tracked in [#858]; and [Preferences saving](CAVEATS.md#preferences-saving),
+tracked in [#859].
 
 ## Feature references
 
@@ -3346,3 +3347,4 @@ the end of this file.
 [#856]: https://github.com/mikepadiernos/plasma-opus/issues/856
 [#857]: https://github.com/mikepadiernos/plasma-opus/issues/857
 [#858]: https://github.com/mikepadiernos/plasma-opus/issues/858
+[#859]: https://github.com/mikepadiernos/plasma-opus/issues/859
