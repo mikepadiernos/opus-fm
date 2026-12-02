@@ -221,7 +221,7 @@ public:
 public Q_SLOTS:
     /// Opens the help for the page and tab shown, in the help viewer.
     void showHelp() override;
-    /// Reloads workspace names and assignments after the catalog changes.
+    /// Reloads workspace names and assignments after the catalog changes, and the settings the active workspace overrides.
     void reloadWorkspaces();
 
 Q_SIGNALS:

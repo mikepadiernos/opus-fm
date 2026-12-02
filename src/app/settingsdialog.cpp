@@ -14,6 +14,7 @@
 #include "density.h"
 #include "desktoptray.h"
 #include "doubleshift.h"
+#include "effectiveappearance.h"
 #include "embeddedmetadatasettings.h"
 #include "folderpreview.h"
 #include "helpviewer.h"
@@ -37,6 +38,7 @@
 #include "settingsdefaults.h"
 #include "settingseffect.h"
 #include "settingsrestoredialog.h"
+#include "settingsscopenotes.h"
 #include "settingssearchfield.h"
 #include "settingswidgets.h"
 #include "startuppresentation.h"
@@ -462,7 +464,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                    {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
-    // The Activities, KRunner and KWin tabs offer the workspaces too.
+    SettingsScopeNotes::explain(this, Settings::self());
+    // The Activities, KRunner and KWin tabs offer the workspaces too, and the active one can override settings.
     reloadWorkspaces();
     if (QPushButton *help = buttonBox()->button(QDialogButtonBox::Help)) {
         help->setToolTip(i18nc("@info:tooltip", "Open the help for the page and tab shown"));
@@ -1411,11 +1414,13 @@ void SettingsDialog::reloadWorkspaces()
     QString error;
     if (!WorkspaceCatalog::load(config.group(QStringLiteral("Workspaces")), catalog, error)) {
         m_workspaceSummary->addItem(error);
+        SettingsScopeNotes::showActive(this, EffectiveAppearance::layer(), QString());
         return;
     }
     if (catalog.workspaces.isEmpty()) {
         m_workspaceSummary->addItem(i18nc("@item:inlistbox", "No workspaces"));
     }
+    QString activeName;
     QList<std::pair<QString, QString>> names;
     QMap<QString, int> assigned;
     for (const QString &workspaceId : std::as_const(catalog.locationAssignments)) {
@@ -1430,12 +1435,14 @@ void SettingsDialog::reloadWorkspaces()
                               workspace.shortLabel);
         if (workspace.id == catalog.activeId) {
             text = i18nc("@item:inlistbox active workspace", "%1 — active", text);
+            activeName = workspace.name;
         }
         auto *item = new QListWidgetItem(text, m_workspaceSummary);
         item->setData(Qt::UserRole, workspace.id);
         names.append({workspace.id, i18nc("@item:inlistbox workspace name and short label", "%1 (%2)", workspace.name, workspace.shortLabel)});
     }
     m_startupWorkspace->setWorkspaces(names);
+    SettingsScopeNotes::showActive(this, EffectiveAppearance::layer(), activeName);
     if (m_activityAssociations) {
         m_activityAssociations->setCatalog(catalog);
     }
