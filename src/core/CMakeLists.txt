@@ -186,6 +186,8 @@ add_library(opusfm_core STATIC
     navigationhistory.cpp
     navigationshortcuts.cpp
     navigationshortcuts.h
+    newfolderdrop.cpp
+    newfolderdrop.h
     nextcloudaccount.cpp
     nextcloudaccount.h
     nextcloudassets.cpp
