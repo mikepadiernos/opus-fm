@@ -187,6 +187,7 @@
 #include <KService>
 #include <KSharedConfig>
 #include <KStandardAction>
+#include <KStandardShortcut>
 #include <KTerminalLauncherJob>
 #include <KTextEditor/Document>
 #include <KToggleAction>
@@ -4620,6 +4621,13 @@ void MainWindow::setupActions()
 
     // Settings
     KStandardAction::preferences(this, &MainWindow::showSettings, actions);
+    auto *favoritePages = new KActionMenu(SymbolicIcon::fromTheme(QStringLiteral("starred")), i18nc("@action", "Favorite Preferences Pages"), this);
+    favoritePages->setToolTip(i18nc("@info:tooltip", "Open Preferences at a page marked as a favorite there"));
+    favoritePages->setPopupMode(QToolButton::InstantPopup);
+    actions->addAction(QStringLiteral("settings_favorite_pages"), favoritePages);
+    connect(favoritePages->menu(), &QMenu::aboutToShow, this, [this, favoritePages] {
+        fillFavoritePagesMenu(favoritePages->menu());
+    });
     QAction *keyboardMap = actions->addAction(QStringLiteral("keyboard_map"), this, &MainWindow::showKeyboardMap);
     keyboardMap->setText(i18nc("@action", "Keyboard Map…"));
     keyboardMap->setIcon(QIcon::fromTheme(QStringLiteral("help-keybord-shortcuts")));
@@ -10479,6 +10487,42 @@ void MainWindow::showToolbarSettings()
     showSettings();
     if (auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)))) {
         dialog->showToolbarPage();
+    }
+}
+
+void MainWindow::fillFavoritePagesMenu(QMenu *menu)
+{
+    menu->clear();
+    const KConfigGroup group = SettingsPages::stateGroup();
+    const QHash<QString, QString> titles = SettingsPages::titles(group);
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(group);
+    bool listed = false;
+    for (const SettingsPages::PageRef &ref : favorites) {
+        // Preferences keeps a title for each favourite it has a tab for, so a favourite without one isn't offered.
+        const QString title = titles.value(ref.toString());
+        if (title.isEmpty()) {
+            continue;
+        }
+        QAction *open = menu->addAction(title, this, [this, ref] {
+            showSettingsPage(ref);
+        });
+        open->setObjectName(QStringLiteral("favoritePage:") + ref.toString());
+        listed = true;
+    }
+    if (!listed) {
+        QAction *none = menu->addAction(i18nc("@item:inmenu", "No favorite pages"));
+        none->setEnabled(false);
+        none->setToolTip(i18nc("@info:tooltip %1 is a shortcut",
+                               "Mark a page with the star beside the buttons in Preferences, or press %1 there",
+                               KStandardShortcut::addBookmark().value(0).toString(QKeySequence::NativeText)));
+    }
+}
+
+void MainWindow::showSettingsPage(const SettingsPages::PageRef &ref)
+{
+    showSettings();
+    if (auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)))) {
+        dialog->showPageRef(ref);
     }
 }
 

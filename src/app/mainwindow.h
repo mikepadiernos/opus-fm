@@ -15,6 +15,7 @@
 #include "previewpanel.h"
 #include "rclone.h"
 #include "remoteprofiles.h"
+#include "settingspages.h"
 #include "tagpanel.h"
 #include "workspacecatalog.h"
 #include "yazimode.h"
@@ -695,6 +696,10 @@ private:
      */
     void showKeyboardHints();
     void showToolbarSettings();
+    /// Lists the favourite Preferences pages in @p menu, each opening Preferences at its page.
+    void fillFavoritePagesMenu(QMenu *menu);
+    /// Opens Preferences at the page and tab of @p ref.
+    void showSettingsPage(const SettingsPages::PageRef &ref);
     /// Applies the settings that only take effect in a new window.
     void applyViewDefaults();
     /// Stores whether the user left the Places panel shown.
