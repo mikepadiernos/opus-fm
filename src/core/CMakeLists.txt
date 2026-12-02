@@ -177,6 +177,8 @@ add_library(opusfm_core STATIC
     effectiveappearance.h
     executables.cpp
     executables.h
+    extractionspace.cpp
+    extractionspace.h
     embeddedmetadata.cpp
     embeddedmetadata.h
     imagedetails.cpp
