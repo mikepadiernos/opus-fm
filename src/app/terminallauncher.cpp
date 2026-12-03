@@ -59,10 +59,8 @@ Attempt addYakuakeSession(const QString &directory, bool retryWhenNotReady, cons
     if (terminals.isValid()) {
         terminal = TerminalProviders::firstYakuakeTerminalId(terminals.value());
     }
-    if (terminal < 0) {
-        const QDBusReply<int> active = sessions.call(QStringLiteral("activeTerminalId"));
-        terminal = active.isValid() ? active.value() : -1;
-    }
+    // Without the new session's terminal, the command isn't typed into another
+    // one, such as Yakuake's active terminal, which could be running a program.
     if (terminal < 0) {
         report(i18nc("@info:status", "Yakuake opened a session but did not report its terminal, so it starts in Yakuake's default folder."));
         return Attempt::Done;
@@ -130,6 +128,20 @@ void TerminalLauncher::open(Provider provider, const QUrl &folder, QWidget *wind
     }
     if (FolderGates::instance()->isLocked(folder) || FolderGates::instance()->isLocked(QUrl::fromLocalFile(directory))) {
         report(i18nc("@info:status", "Terminals cannot start in a folder that is protected with a password until it is unlocked."));
+        return;
+    }
+    // Yakuake types a cd command into its shell, and Konsole replaces
+    // environment variables in a session's folder, so either could act on a
+    // crafted folder name rather than open it.
+    if (provider == Provider::Yakuake && TerminalProviders::hasControlCharacters(directory)) {
+        report(i18nc("@info:status", "Yakuake cannot open a folder whose path contains control characters, such as a line break."));
+        return;
+    }
+    if (provider != Provider::Yakuake && TerminalProviders::konsoleReplaces(directory)) {
+        report(i18nc("@info:status %1 is a folder",
+                     "Terminals cannot start in %1 because its path contains a $ followed by the name of an environment variable, which the terminal "
+                     "would replace.",
+                     directory));
         return;
     }
     if (provider == Provider::SystemDefault) {

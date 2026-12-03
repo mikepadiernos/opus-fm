@@ -85,6 +85,31 @@ private Q_SLOTS:
         QCOMPARE(TerminalProviders::firstYakuakeTerminalId(QStringLiteral("x")), -1);
     }
 
+    void findsTextATerminalWouldActOn()
+    {
+        using TerminalProviders::hasControlCharacters;
+        QVERIFY(!hasControlCharacters(QStringLiteral("/tmp/it's here; $(echo) `x` \u00e9")));
+        for (const char16_t code : {u'\n', u'\r', u'\t', char16_t(0x03), char16_t(0x15), char16_t(0x1b), char16_t(0x7f), char16_t(0x9b)}) {
+            QVERIFY2(hasControlCharacters(QStringLiteral("/tmp/a") + QChar(code) + QStringLiteral("b")), qPrintable(QString::number(code, 16)));
+        }
+
+        using TerminalProviders::konsoleReplaces;
+        qputenv("OPUSFM_TERMINAL_TEST", "value");
+        qunsetenv("OPUSFM_TERMINAL_UNSET");
+        const auto restore = qScopeGuard([] {
+            qunsetenv("OPUSFM_TERMINAL_TEST");
+        });
+        QVERIFY(konsoleReplaces(QStringLiteral("/tmp/$OPUSFM_TERMINAL_TEST")));
+        QVERIFY(konsoleReplaces(QStringLiteral("/tmp/a$OPUSFM_TERMINAL_TEST.b")));
+        QVERIFY(konsoleReplaces(QStringLiteral("/tmp/$OPUSFM_TERMINAL_UNSET/$OPUSFM_TERMINAL_TEST")));
+        // As in Konsole: unset or empty variables, lower-case names, escaped
+        // dollars and a trailing $ are left alone.
+        QVERIFY(!konsoleReplaces(QStringLiteral("/tmp/$OPUSFM_TERMINAL_UNSET")));
+        QVERIFY(!konsoleReplaces(QStringLiteral("/tmp/$home $1 ${HOME} price$")));
+        QVERIFY(!konsoleReplaces(QStringLiteral("/tmp/\\$OPUSFM_TERMINAL_TEST")));
+        QVERIFY(!konsoleReplaces(QString()));
+    }
+
     void acceptsOnlyExistingLocalFolders()
     {
         QTemporaryDir folder;

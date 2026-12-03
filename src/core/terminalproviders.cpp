@@ -12,6 +12,8 @@
 #include <QStandardPaths>
 #include <QUrl>
 
+#include <algorithm>
+
 namespace TerminalProviders
 {
 QList<Provider> separateProviders()
@@ -167,5 +169,36 @@ int firstYakuakeTerminalId(const QString &terminalIds)
     bool ok = false;
     const int terminal = terminalIds.section(QLatin1Char(','), 0, 0).trimmed().toInt(&ok);
     return ok && terminal >= 0 ? terminal : -1;
+}
+
+bool hasControlCharacters(const QString &text)
+{
+    return std::any_of(text.cbegin(), text.cend(), [](QChar character) {
+        const char16_t code = character.unicode();
+        return code < 0x20 || (code >= 0x7f && code <= 0x9f);
+    });
+}
+
+bool konsoleReplaces(const QString &text)
+{
+    // Mirrors Konsole's ShellCommand::expandEnv: $ then an upper-case letter or
+    // underscore, then letters, digits or underscores, unless a backslash
+    // precedes it or the variable is unset or empty.
+    const auto leading = [](char16_t code) {
+        return code == u'_' || (code >= u'A' && code <= u'Z');
+    };
+    for (qsizetype dollar = text.indexOf(u'$'); dollar >= 0 && dollar + 1 < text.size(); dollar = text.indexOf(u'$', dollar + 1)) {
+        if ((dollar > 0 && text.at(dollar - 1) == u'\\') || !leading(text.at(dollar + 1).unicode())) {
+            continue;
+        }
+        qsizetype end = dollar + 1;
+        while (end < text.size() && (leading(text.at(end).unicode()) || (text.at(end) >= u'0' && text.at(end) <= u'9'))) {
+            ++end;
+        }
+        if (!qEnvironmentVariableIsEmpty(text.mid(dollar + 1, end - dollar - 1).toLocal8Bit().constData())) {
+            return true;
+        }
+    }
+    return false;
 }
 }

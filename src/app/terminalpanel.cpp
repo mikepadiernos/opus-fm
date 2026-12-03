@@ -31,6 +31,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <utility>
 
 TerminalPanel::TerminalPanel(QWidget *parent)
@@ -316,7 +317,12 @@ void TerminalPanel::sendHistorySearch(const QPointer<KParts::ReadOnlyPart> &part
                               program));
         return;
     }
-    terminal->sendInput(Atuin::searchInput(Atuin::executable()));
+    const QString atuin = Atuin::executable();
+    if (TerminalProviders::hasControlCharacters(atuin)) {
+        setStatus(i18nc("@info", "Atuin's path contains control characters, so it is not typed into the terminal."));
+        return;
+    }
+    terminal->sendInput(Atuin::searchInput(atuin));
     m_tabs->setCurrentWidget(part->widget());
     part->widget()->setFocus();
     setStatus(i18nc("@info", "Atuin's search shows the chosen command in the terminal without running it."), true);
@@ -439,6 +445,12 @@ void TerminalPanel::follow(const QUrl &folder)
         return;
     }
     const QString path = QDir::cleanPath(info.absoluteFilePath());
+    if (TerminalProviders::konsoleReplaces(path)) {
+        setStatus(i18nc("@info",
+                        "The active folder's path contains a $ followed by the name of an environment variable, which the terminal would replace. The "
+                        "terminal has not changed."));
+        return;
+    }
     for (const auto &part : std::as_const(m_parts)) {
         if (!part) {
             continue;
@@ -481,6 +493,16 @@ bool TerminalPanel::openProgram(const QString &program, const QStringList &argum
         return false;
     }
     const QString path = QDir::cleanPath(info.absoluteFilePath());
+    // Konsole replaces environment variables in a program and its arguments,
+    // so a file named $HOME would open the wrong file.
+    const bool replaced = std::any_of(arguments.cbegin(), arguments.cend(), &TerminalProviders::konsoleReplaces);
+    if (TerminalProviders::konsoleReplaces(program) || replaced) {
+        setStatus(i18nc("@info %1 is a program",
+                        "%1 was not started because a path contains a $ followed by the name of an environment variable, which the terminal would "
+                        "replace.",
+                        title));
+        return false;
+    }
     // TerminalInterface has no working directory for programs, so the session
     // inherits it from this process while the component creates and starts it.
     const QString previous = QDir::currentPath();

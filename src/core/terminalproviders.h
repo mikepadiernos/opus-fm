@@ -68,4 +68,18 @@ QString yakuakeService();
 QString yakuakeChangeDirectoryCommand(const QString &directory);
 /// The first terminal ID in Yakuake's comma-separated list, or -1 when there is none.
 int firstYakuakeTerminalId(const QString &terminalIds);
+
+/**
+ * Whether @p text contains a control character, such as a newline, Ctrl+C or
+ * Ctrl+U. Text typed into a shell must not: quoting doesn't stop the terminal
+ * from acting on them, so a folder name could run a command.
+ */
+bool hasControlCharacters(const QString &text);
+/**
+ * Whether Konsole would replace part of @p text with an environment
+ * variable, as it does for a session's folder and a program's arguments: a
+ * $ followed by the name of a variable that is set, such as $HOME. Such text
+ * can't reach the terminal unchanged.
+ */
+bool konsoleReplaces(const QString &text);
 }
