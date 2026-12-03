@@ -89,6 +89,18 @@ if(OPUSFM_THIN_ARCHIVES)
     set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> q --thin <TARGET> <LINK_FLAGS> <OBJECTS>")
 endif()
 
+# Line coverage for finding untested code; see docs/testing/coverage.md.
+option(OPUSFM_COVERAGE "Instrument the build for line coverage with gcov (GCC and Clang)" OFF)
+add_feature_info(Coverage OPUSFM_COVERAGE "Line coverage with gcov, reported by tools/testing/coverage.sh; for test builds only")
+if(OPUSFM_COVERAGE)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(--coverage)
+        add_link_options(--coverage)
+    else()
+        message(WARNING "OPUSFM_COVERAGE needs GCC or Clang and is ignored for ${CMAKE_CXX_COMPILER_ID}")
+    endif()
+endif()
+
 add_subdirectory(src)
 
 option(OPUSFM_RUST_PROTOTYPE "Build and test the Rust prototype of the advanced search query parser" OFF)
