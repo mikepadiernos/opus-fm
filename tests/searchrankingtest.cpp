@@ -2,8 +2,12 @@
 
 #include "searchranking.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QStandardPaths>
 #include <QTest>
+
+#include <algorithm>
 
 class SearchRankingTest : public QObject
 {
@@ -72,6 +76,55 @@ private Q_SLOTS:
                               QStringLiteral("/a/other.txt")}));
         QCOMPARE(SearchRanking::rank(paths, {}), paths);
         QCOMPARE(SearchRanking::rank(paths, {QStringLiteral("zzz"), QStringLiteral("notes")}).first(), QStringLiteral("/a/notes.txt"));
+    }
+
+    // score() finds base names without QFileInfo, for speed; they must agree.
+    void scoresBaseNamesLikeFileInfo()
+    {
+        const QStringList names{QStringLiteral("archive.tar.gz"),
+                                QStringLiteral(".bashrc"),
+                                QStringLiteral(".config.bak"),
+                                QStringLiteral("README"),
+                                QStringLiteral("trailing."),
+                                QStringLiteral(".."),
+                                QStringLiteral("Résumé.Final.PDF"),
+                                QStringLiteral("dir/inner.name.txt")};
+        for (const QString &name : names) {
+            const QFileInfo info(name);
+            for (const QString &base : {info.completeBaseName(), info.baseName()}) {
+                if (!base.isEmpty()) {
+                    QCOMPARE(SearchRanking::score(name, base.toUpper()), 1000);
+                }
+            }
+        }
+        QCOMPARE(SearchRanking::score(QStringLiteral("archive.tar.gz"), QStringLiteral("archive.tar")), 1000);
+        QVERIFY(SearchRanking::score(QStringLiteral(".bashrc"), QStringLiteral("bashrc")) < 1000);
+    }
+
+    void ranksLikeScoring()
+    {
+        const QStringList terms{QStringLiteral("report"), QStringLiteral(" Notes "), QStringLiteral("reprot")};
+        const QStringList paths{QStringLiteral("/x/annual-reprot.pdf"),
+                                QStringLiteral("/x/meetingNotes.md"),
+                                QStringLiteral("/x/unrelated.txt"),
+                                QStringLiteral("/x/report.pdf"),
+                                QStringLiteral("/x//sub/../r-e-p-o-r-t.txt")};
+        QList<std::pair<int, QString>> expected;
+        for (const QString &path : paths) {
+            int best = 0;
+            for (const QString &term : terms) {
+                best = std::max(best, SearchRanking::score(QFileInfo(QDir::cleanPath(path)).fileName(), term));
+            }
+            expected.append({best, path});
+        }
+        std::stable_sort(expected.begin(), expected.end(), [](const auto &left, const auto &right) {
+            return left.first > right.first;
+        });
+        QStringList order;
+        for (const auto &[value, path] : std::as_const(expected)) {
+            order.append(path);
+        }
+        QCOMPARE(SearchRanking::rank(paths, terms), order);
     }
 };
 
