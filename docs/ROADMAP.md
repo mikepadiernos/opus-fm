@@ -2564,7 +2564,7 @@ subsection details.
   - [x] Measure clean and incremental build times, identify bottlenecks and
         evaluate improvements against the same baseline without compromising
         build correctness or the existing CMake workflow. [#677]
-  - [ ] Prototype and integrate Rust implementations for selected, profiled
+  - [x] Prototype and integrate Rust implementations for selected, profiled
         self-contained core hotspots where benchmarks demonstrate a benefit. Use
         the M21 pilot where applicable, a narrow safe C++/Rust interface and
         existing Qt/KDE facilities; account for build, packaging and dependency
