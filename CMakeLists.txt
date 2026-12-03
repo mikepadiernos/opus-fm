@@ -72,6 +72,23 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     XmlGui
 )
 
+# Faster development builds; see docs/development/build-performance.md.
+option(OPUSFM_SPLIT_DEBUG_INFO "Write debug information to .dwo files beside the objects, so linking reads less (GCC and Clang)" OFF)
+add_feature_info(SplitDebugInfo OPUSFM_SPLIT_DEBUG_INFO "Debug information in .dwo files in the build tree, for faster linking; not for installed builds")
+if(OPUSFM_SPLIT_DEBUG_INFO)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        add_compile_options(-gsplit-dwarf)
+    else()
+        message(WARNING "OPUSFM_SPLIT_DEBUG_INFO needs GCC or Clang and is ignored for ${CMAKE_CXX_COMPILER_ID}")
+    endif()
+endif()
+option(OPUSFM_THIN_ARCHIVES "Make the internal static libraries thin archives, which refer to their objects instead of copying them" OFF)
+add_feature_info(ThinArchives OPUSFM_THIN_ARCHIVES "Internal static libraries as thin archives, which are faster to update")
+if(OPUSFM_THIN_ARCHIVES)
+    set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qc --thin <TARGET> <LINK_FLAGS> <OBJECTS>")
+    set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> q --thin <TARGET> <LINK_FLAGS> <OBJECTS>")
+endif()
+
 add_subdirectory(src)
 
 option(OPUSFM_RUST_PROTOTYPE "Build and test the Rust prototype of the advanced search query parser" OFF)
