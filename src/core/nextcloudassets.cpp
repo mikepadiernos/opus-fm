@@ -28,19 +28,24 @@ using Leaves = QList<QPair<QString, QString>>;
 /**
  * Reads the rest of the current element: its own text and the text of each
  * element without children below it, named by their path from the element,
- * such as "gps/latitude".
+ * such as "gps/latitude". Elements nested more than MaxPropertyDepth levels
+ * below the current element make the reader fail.
  */
-void readTree(QXmlStreamReader &reader, const QString &prefix, QString &text, Leaves &leaves)
+void readTree(QXmlStreamReader &reader, const QString &prefix, QString &text, Leaves &leaves, int depth = 0)
 {
     while (!reader.atEnd()) {
         reader.readNext();
         if (reader.isCharacters()) {
             text += reader.text();
         } else if (reader.isStartElement()) {
+            if (depth == Nextcloud::MaxPropertyDepth) {
+                reader.raiseError(QStringLiteral("Property nested too deeply"));
+                return;
+            }
             const QString name = prefix.isEmpty() ? reader.name().toString() : prefix + QLatin1Char('/') + reader.name();
             QString childText;
             Leaves childLeaves;
-            readTree(reader, name, childText, childLeaves);
+            readTree(reader, name, childText, childLeaves, depth + 1);
             if (childLeaves.isEmpty()) {
                 leaves.append({name, childText.trimmed()});
             } else {
