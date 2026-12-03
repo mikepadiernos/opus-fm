@@ -63,10 +63,11 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 Folders or URLs passed to the binary open as described in
 [Arguments](../../README.md#arguments).
 
-| CMake option                 | Effect                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `-DBUILD_TESTING=ON`         | Builds the QtTest suites in `tests/` for `ctest`                                                              |
-| `-DOPUSFM_RUST_PROTOTYPE=ON` | Builds and tests the Rust query-parser prototype; off by default. See the [Rust prototype](rust-prototype.md) |
+| CMake option                                                | Effect                                                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `-DBUILD_TESTING=ON`                                        | Builds the QtTest suites in `tests/` for `ctest`                                                                          |
+| `-DOPUSFM_RUST_PROTOTYPE=ON`                                | Builds and tests the Rust query-parser prototype; off by default. See the [Rust prototype](rust-prototype.md)             |
+| `-DOPUSFM_SPLIT_DEBUG_INFO=ON`, `-DOPUSFM_THIN_ARCHIVES=ON` | Faster development builds, with `-DCMAKE_LINKER_TYPE=MOLD`; off by default. See [build performance](build-performance.md) |
 
 > [!TIP]
 > If `build` was created before the project folder was renamed, use a fresh
@@ -87,7 +88,9 @@ tools/dev-container/run.sh ctest --test-dir build-container --output-on-failure 
 
 Run `tools/dev-container/run.sh` without a command for an interactive shell,
 or with `--rebuild` to rebuild the image. The repository is mounted at `/src`,
-and ccache data persists between runs.
+and ccache data persists between runs, up to `CCACHE_MAXSIZE` (20G unless
+set). The image includes the mold linker for
+[faster development builds](build-performance.md).
 
 > [!IMPORTANT]
 > The container has no Plasma session. Verify visual, KWin and Plasma
@@ -136,6 +139,7 @@ packages:
 | clang-tidy (optional)                  | Any                    | 22.1.8        |
 | Clazy (optional)                       | Any                    | 1.17          |
 | Cppcheck (optional)                    | Any                    | 2.22.0        |
+| mold (optional)                        | Any                    | 2.40.4        |
 
 > [!TIP]
 > clang-format versions can format the same code differently. Use
@@ -145,14 +149,14 @@ packages:
 
 ## Formatting and checks
 
-| Area            | How                                                                                                                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                     |
-| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                     |
-| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container`. Reports go to `build-container/analysis/`; see [static analysis](../acceptance/analysis.md) for the configuration and its limits |
-| Performance     | Profile startup, opening Preferences and page switches with `tools/benchmark/startup.py`; see [startup and settings profiling](performance.md) for the marks, the baseline and the targets                                                       |
-| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../../po/README.md)                                                                                                                                             |
-| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](../screenshots/README.md)                                                                                                                                                   |
+| Area            | How                                                                                                                                                                                                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                                                           |
+| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                                                           |
+| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container`. Reports go to `build-container/analysis/`; see [static analysis](../acceptance/analysis.md) for the configuration and its limits                                       |
+| Performance     | Profile startup, opening Preferences and page switches with `tools/benchmark/startup.py`; see [startup and settings profiling](performance.md) for the marks, the baseline and the targets. Time builds with `tools/benchmark/build.py`; see [build performance](build-performance.md) |
+| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../../po/README.md)                                                                                                                                                                                   |
+| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](../screenshots/README.md)                                                                                                                                                                                         |
 
 ## Code conventions
 

@@ -1049,6 +1049,21 @@ reach.
     that the sidebar face type and icon size persist. The opening time is
     measured with `tools/benchmark/startup.py --pages`; see
     [Preferences opening time](CAVEATS.md#preferences-opening-time).
+- **Faster development builds** · [#677][issue-677]
+  - **Exercise:** Configure fresh Debug trees with and without
+    `-DCMAKE_LINKER_TYPE=MOLD`, `-DOPUSFM_SPLIT_DEBUG_INFO=ON` and
+    `-DOPUSFM_THIN_ARCHIVES=ON`; touch a source file in `src/app/`, one in
+    `src/core/` and a header, and rebuild; switch an existing tree's linker;
+    run `tools/benchmark/build.py` on a folder that isn't a build tree.
+  - **Verify:** Every configuration builds the same targets and passes the
+    suite, and a touched file rebuilds what depends on it. The script
+    refuses to delete the source tree or a folder that isn't a CMake build
+    tree. Debugging works with split debug information.
+  - **Coverage:** Measured manually with `tools/benchmark/build.py`; the
+    full suite passed with all three options. Debugging with split debug
+    information and builds on Plasma hosts aren't assessed; see
+    [build performance](development/build-performance.md#limits) and
+    [Test relinking](CAVEATS.md#test-relinking).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1081,6 +1096,7 @@ reach.
 [issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
 [issue-478]: https://github.com/mikepadiernos/plasma-opus/issues/478
 [issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
+[issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

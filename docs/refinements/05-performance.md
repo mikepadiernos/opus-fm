@@ -22,8 +22,11 @@ preserving behaviour and avoiding unproven language rewrites.
 > ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)) cut the
 > time to an interactive window by 46%. Targeted fixes
 > ([#479](https://github.com/mikepadiernos/plasma-opus/issues/479)) made
-> opening Preferences 30% faster than the baseline, short of its 40% target;
-> the later steps are not yet implemented. The
+> opening Preferences 30% faster than the baseline, short of its 40% target.
+> Opt-in [build options](../development/build-performance.md)
+> ([#677](https://github.com/mikepadiernos/plasma-opus/issues/677)) made a
+> Debug build after changing one source file about 72% faster in the dev
+> container; the later steps are not yet implemented. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
