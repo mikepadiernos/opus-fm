@@ -974,6 +974,18 @@ ecm_add_test(uiconventionstest.cpp
 )
 target_compile_definitions(uiconventionstest PRIVATE OPUSFM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
+# Benchmarks of per-item core code. Under ctest they check their results and
+# take about 2 s, without time limits; run the binary directly to compare
+# timings. See docs/development/core-benchmarks.md.
+ecm_add_test(corebenchmark.cpp
+    LINK_LIBRARIES opusfm_core Qt6::Test
+    NAME_PREFIX "opusfm-"
+)
+if(OPUSFM_RUST_PROTOTYPE)
+    target_link_libraries(corebenchmark opus_searchquery)
+    target_compile_definitions(corebenchmark PRIVATE OPUSFM_RUST_PROTOTYPE)
+endif()
+
 if(OPUSFM_RUST_PROTOTYPE)
     ecm_add_test(rustsearchquerytest.cpp
         LINK_LIBRARIES opusfm_core opus_searchquery Qt6::Test Qt6::Concurrent
