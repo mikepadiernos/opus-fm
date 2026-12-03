@@ -7,7 +7,9 @@
 # visual behavior still need verification on Plasma.
 #
 # Build and use it through tools/dev-container/run.sh. The base image provides
-# clang-tidy; this adds Clazy and Cppcheck for tools/analysis/run.sh.
+# clang-tidy; this adds Clazy and Cppcheck for tools/analysis/run.sh, and the
+# mold linker for faster development builds (see
+# docs/development/build-performance.md).
 
 ARG BASE_IMAGE=plasma-impresario-dev
 FROM ${BASE_IMAGE}
@@ -79,6 +81,7 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         corrosion \
         clazy \
         cppcheck \
+        mold \
     && dnf clean all
 
 # Gettext ignores LANGUAGE under the C locale, which the translation tests
