@@ -2581,7 +2581,7 @@ subsection details.
   Use the [edge-case inventory](EDGE.md) as input; its scenarios are not
   confirmed bugs and may overlap existing tests.
 
-  - [ ] Inventory every implemented feature and map its supported entry points
+  - [x] Inventory every implemented feature and map its supported entry points
         to reproducible automated or documented manual tests. Record gaps and
         unavailable features explicitly; use coverage reports to identify gaps
         without treating coverage as proof of correctness. Extend the matrix as
