@@ -23,6 +23,10 @@ confirmed defects.
 > ([#470](https://github.com/mikepadiernos/plasma-opus/issues/470)) maps
 > features and entry points to tests and manual records, measures line
 > coverage by area and lists the gaps. The
+> [trust boundary review](../testing/security.md)
+> ([#473](https://github.com/mikepadiernos/plasma-opus/issues/473)) tested
+> hostile names, archives, commands and imported data, and fixed what it
+> found. The
 > [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.

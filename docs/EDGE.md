@@ -1094,6 +1094,20 @@ reach.
     a stand-in libmpv without its functions. A libmpv that is missing
     entirely or has another major version isn't tested; see
     [performance checks](development/performance.md#checks).
+- **Hostile names and imported files** · [#473][issue-473]
+  - **Exercise:** Open a terminal, Yakuake or the embedded terminal in a
+    folder named `$HOME`, or with a line break or Ctrl+U in its name. Extract
+    a password-protected archive with `../` entries, links or a wrong
+    password. Restore a backup made by someone else, open a `.flatpakref`
+    whose `Name` is `..`, and save from a sandboxed application that
+    suggests `../name`.
+  - **Verify:** Nothing runs, opens or is written outside the folder shown or
+    chosen; each refusal says why; a failed extraction leaves no folder; a
+    restore never brings back custom commands or locks settings.
+  - **Coverage:** See the [trust boundary review](testing/security.md) for
+    the tests at each boundary. **Run in Terminal** and Kwi aren't checked;
+    see [Terminal folder names](CAVEATS.md#terminal-folder-names) and
+    [Imported settings and profiles](CAVEATS.md#imported-settings-and-profiles).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1129,6 +1143,7 @@ reach.
 [issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
 [issue-480]: https://github.com/mikepadiernos/plasma-opus/issues/480
 [issue-481]: https://github.com/mikepadiernos/plasma-opus/issues/481
+[issue-473]: https://github.com/mikepadiernos/plasma-opus/issues/473
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
