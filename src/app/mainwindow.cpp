@@ -2663,9 +2663,8 @@ void MainWindow::extractProtectedToOtherPane()
                 auto *watcher = new QFutureWatcher<QString>(this);
                 connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, target] {
                     const QString error = watcher->result();
-                    showStatusMessage(
-                        error.isEmpty() ? i18nc("@info:status archive extraction", "Extracted to %1", target)
-                                        : i18nc("@info:status archive extraction", "Extraction failed: %1. A partial folder may remain at %2.", error, target));
+                    showStatusMessage(error.isEmpty() ? i18nc("@info:status archive extraction", "Extracted to %1", target)
+                                                      : i18nc("@info:status archive extraction", "Extraction failed: %1", error));
                     watcher->deleteLater();
                 });
                 watcher->setFuture(QtConcurrent::run([archivePath, target, password] {

@@ -45,7 +45,10 @@ QString baseName(const QString &fileName);
  */
 TestResult testIntegrity(const QString &fileName, const QString &password, QString *error = nullptr);
 
-/// Extracts an encrypted local archive into a new local directory. Existing
-/// destinations, unsafe paths and archive links are rejected.
+/**
+ * Extracts an encrypted local archive into a new local directory. Existing
+ * destinations, unsafe paths and archive links are rejected; when extraction
+ * fails, the directory it created is removed.
+ */
 QString extractProtected(const QString &fileName, const QString &destination, const QString &password);
 }
