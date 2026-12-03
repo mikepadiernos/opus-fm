@@ -212,6 +212,131 @@ private Q_SLOTS:
         QCOMPARE(library.entry(u"photos/cat.jpg"_s)->fields, (QMap<QString, QString>{{u"f-title"_s, u"Kept"_s}}));
     }
 
+    void breaksCyclesInVisitOrder()
+    {
+        QJsonObject document = sampleDocument();
+        const auto tag = [](const QString &id, const QStringList &parents) {
+            return QJsonObject{{u"id"_s, id}, {u"name"_s, id}, {u"parents"_s, QJsonArray::fromStringList(parents)}};
+        };
+        document.insert(u"tags"_s,
+                        QJsonArray{tag(u"A"_s, {u"B"_s, u"C"_s}),
+                                   tag(u"B"_s, {u"C"_s, u"A"_s}),
+                                   tag(u"C"_s, {u"A"_s, u"D"_s}),
+                                   tag(u"D"_s, {u"B"_s}),
+                                   tag(u"E"_s, {u"A"_s})});
+        document.remove(u"groups"_s);
+        document.remove(u"entries"_s);
+        QTemporaryDir dir;
+        QString error;
+        const TagLibrary::Library library = TagLibrary::Library::fromJson(document, dir.path(), &error);
+        QVERIFY2(!library.isNull(), qPrintable(error));
+        // Depth-first from A: C → A, then D → B, then B → A close cycles, in that order.
+        QCOMPARE(library.tag(u"A"_s)->parents, (QStringList{u"B"_s, u"C"_s}));
+        QCOMPARE(library.tag(u"B"_s)->parents, QStringList{u"C"_s});
+        QCOMPARE(library.tag(u"C"_s)->parents, QStringList{u"D"_s});
+        QVERIFY(library.tag(u"D"_s)->parents.isEmpty());
+        QCOMPARE(library.tag(u"E"_s)->parents, QStringList{u"A"_s});
+        QCOMPARE(library.warnings(),
+                 (QStringList{u"Removed a parent of tag “C” that formed a cycle."_s,
+                              u"Removed a parent of tag “D” that formed a cycle."_s,
+                              u"Removed a parent of tag “B” that formed a cycle."_s}));
+    }
+
+    void loadsLongParentChains()
+    {
+        // Each tag's parent is the next one, and the last one's is the first, so finding the cycle walks the whole chain.
+        constexpr int count = 200000;
+        QByteArray tags;
+        for (int i = 0; i < count; ++i) {
+            tags += (i ? ",{\"id\":\"t"_ba : "{\"id\":\"t"_ba) + QByteArray::number(i) + "\",\"name\":\"T" + QByteArray::number(i) + "\",\"parents\":[\"t"
+                + QByteArray::number((i + 1) % count) + "\"]}";
+        }
+        const QJsonObject document = QJsonDocument::fromJson("{\"format\":\"plasma-opus-library\",\"version\":1,\"tags\":[" + tags + "]}").object();
+        QVERIFY(!document.isEmpty());
+        QTemporaryDir dir;
+        QString error;
+        const TagLibrary::Library library = TagLibrary::Library::fromJson(document, dir.path(), &error);
+        QVERIFY2(!library.isNull(), qPrintable(error));
+        QCOMPARE(library.tags().size(), count);
+        QCOMPARE(library.tags().first().parents, QStringList{u"t1"_s});
+        QVERIFY(library.tags().last().parents.isEmpty());
+        QCOMPARE(library.warnings(), QStringList{u"Removed a parent of tag “T%1” that formed a cycle."_s.arg(count - 1)});
+    }
+
+    void deduplicatesLongAliasLists()
+    {
+        constexpr int count = 200000;
+        QJsonArray aliases;
+        QStringList expected;
+        for (int i = 0; i < count; ++i) {
+            aliases.append(u"alias%1"_s.arg(i));
+            expected.append(u"alias%1"_s.arg(i));
+        }
+        // Repeats are dropped, keeping the first; aliases differing only in case are kept.
+        aliases.append(u"alias0"_s);
+        aliases.append(u"alias%1"_s.arg(count - 1));
+        aliases.append(u"ALIAS0"_s);
+        expected.append(u"ALIAS0"_s);
+        QJsonObject document = sampleDocument();
+        document.insert(u"tags"_s, QJsonArray{QJsonObject{{u"id"_s, u"t"_s}, {u"name"_s, u"T"_s}, {u"aliases"_s, aliases}}});
+        document.remove(u"groups"_s);
+        document.remove(u"entries"_s);
+        QTemporaryDir dir;
+        QString error;
+        const TagLibrary::Library library = TagLibrary::Library::fromJson(document, dir.path(), &error);
+        QVERIFY2(!library.isNull(), qPrintable(error));
+        QCOMPARE(library.tag(u"t"_s)->aliases, expected);
+    }
+
+    void ignoresInvalidEntrySizesAndTimes()
+    {
+        const auto entry = [](const QString &id, const QJsonValue &size, const QJsonValue &modified) {
+            return QJsonObject{{u"id"_s, id}, {u"path"_s, id}, {u"kind"_s, u"file"_s}, {u"size"_s, size}, {u"modified"_s, modified}};
+        };
+        QJsonObject document = sampleDocument();
+        document.insert(u"entries"_s,
+                        QJsonArray{entry(u"huge"_s, 1e300, -1e300),
+                                   entry(u"negative"_s, -5, u"12"_s),
+                                   entry(u"edge"_s, 9223372036854775808.0, std::numeric_limits<double>::infinity()),
+                                   // Times before 1970 are valid.
+                                   entry(u"valid"_s, 4096, -86400000),
+                                   QJsonObject{{u"id"_s, u"absent"_s}, {u"path"_s, u"absent"_s}, {u"kind"_s, u"file"_s}}});
+        QTemporaryDir dir;
+        QString error;
+        const TagLibrary::Library library = TagLibrary::Library::fromJson(document, dir.path(), &error);
+        QVERIFY2(!library.isNull(), qPrintable(error));
+        for (const QString &path : {u"huge"_s, u"negative"_s, u"edge"_s, u"absent"_s}) {
+            QCOMPARE(library.entry(path)->size, 0);
+            QCOMPARE(library.entry(path)->modified, 0);
+        }
+        QCOMPARE(library.entry(u"valid"_s)->size, 4096);
+        QCOMPARE(library.entry(u"valid"_s)->modified, -86400000);
+        QCOMPARE(library.warnings(), QStringList{u"Ignored 6 invalid file sizes or modification times."_s});
+    }
+
+    void refusesOversizedDocuments()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath(TagLibrary::fileName());
+        QByteArray data = QJsonDocument(sampleDocument()).toJson();
+        data.append(QByteArray(TagLibrary::MaxDocumentSize + 1 - data.size(), ' '));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly) && file.write(data) == data.size());
+        file.close();
+        data.clear();
+
+        QString error;
+        QVERIFY(TagLibrary::Library::load(dir.path(), &error).isNull());
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!TagLibrary::moveDocument(dir.path(), TagLibrary::Storage::PrivateFolder).isEmpty());
+        QVERIFY(QFile::exists(path));
+        QVERIFY(!QFile::exists(TagLibrary::privateDocumentPath(dir.path())));
+
+        // A document at the limit is read.
+        QVERIFY(file.resize(TagLibrary::MaxDocumentSize));
+        QVERIFY2(!TagLibrary::Library::load(dir.path(), &error).isNull(), qPrintable(error));
+    }
+
     void savingLeavesFolderMetadataAlone()
     {
         QTemporaryDir dir;

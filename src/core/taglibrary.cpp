@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
@@ -19,6 +20,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include <sys/stat.h>
 #include <sys/statvfs.h>
@@ -152,16 +154,33 @@ QStringList stringList(const QJsonValue &value, bool *ok)
         *ok = false;
         return result;
     }
+    QSet<QString> seen;
     for (const QJsonValue &item : value.toArray()) {
         if (!item.isString()) {
             *ok = false;
             return {};
         }
-        if (!result.contains(item.toString())) {
-            result.append(item.toString());
+        const QString text = item.toString();
+        if (!seen.contains(text)) {
+            seen.insert(text);
+            result.append(text);
         }
     }
     return result;
+}
+
+/// Reads an integer such as a size, at least @p minimum: 0 when @p value is absent, or nullopt when it is invalid.
+std::optional<qint64> integerValue(const QJsonValue &value, qint64 minimum)
+{
+    if (value.isUndefined()) {
+        return 0;
+    }
+    const double number = value.toDouble();
+    // Converting a number outside the range of qint64, which ends just below 2^63, is undefined; NaN fails both tests.
+    if (!value.isDouble() || !(number >= double(minimum) && number < 0x1p63)) {
+        return std::nullopt;
+    }
+    return qint64(number);
 }
 
 QJsonArray toArray(const QStringList &list)
@@ -187,27 +206,38 @@ void breakCycles(QList<TagLibrary::Tag> &tags, QStringList &warnings)
         Done
     };
     QHash<QString, State> state;
-    std::function<void(const QString &)> visit = [&](const QString &id) {
-        state.insert(id, Active);
-        TagLibrary::Tag &tag = tags[index.value(id)];
-        for (qsizetype i = 0; i < tag.parents.size();) {
-            const QString parent = tag.parents.at(i);
+    // Depth-first, with an explicit stack so long chains of parents can't overflow the call stack.
+    struct Frame {
+        qsizetype tag;
+        qsizetype parent;
+    };
+    QList<Frame> stack;
+    for (qsizetype start = 0; start < tags.size(); ++start) {
+        if (state.value(tags.at(start).id, Unvisited) != Unvisited) {
+            continue;
+        }
+        state.insert(tags.at(start).id, Active);
+        stack.append({start, 0});
+        while (!stack.isEmpty()) {
+            Frame &frame = stack.last();
+            TagLibrary::Tag &tag = tags[frame.tag];
+            if (frame.parent == tag.parents.size()) {
+                state.insert(tag.id, Done);
+                stack.removeLast();
+                continue;
+            }
+            const QString parent = tag.parents.at(frame.parent);
             const State parentState = state.value(parent, Unvisited);
             if (parentState == Active) {
                 warnings.append(i18nc("@info", "Removed a parent of tag “%1” that formed a cycle.", tag.name));
-                tag.parents.removeAt(i);
+                tag.parents.removeAt(frame.parent);
                 continue;
             }
+            ++frame.parent;
             if (parentState == Unvisited) {
-                visit(parent);
+                state.insert(parent, Active);
+                stack.append({index.value(parent), 0});
             }
-            ++i;
-        }
-        state.insert(id, Done);
-    };
-    for (const TagLibrary::Tag &tag : std::as_const(tags)) {
-        if (state.value(tag.id, Unvisited) == Unvisited) {
-            visit(tag.id);
         }
     }
 }
@@ -221,6 +251,31 @@ QString TagLibrary::fileName()
 bool TagLibrary::isLibraryFile(const QString &name)
 {
     return name.startsWith(fileName());
+}
+
+std::optional<QByteArray> TagLibrary::readDocument(QFile &file, QString *error)
+{
+    const auto tooLarge = [&file, error] {
+        if (error) {
+            *error = i18nc("@info", "%1 is larger than %2 and was not read.", file.fileName(), QLocale().formattedDataSize(MaxDocumentSize));
+        }
+        return std::nullopt;
+    };
+    if (file.size() > MaxDocumentSize) {
+        return tooLarge();
+    }
+    // Sequential devices don't report a size, so they are read up to the limit.
+    const QByteArray data = file.read(file.isSequential() ? MaxDocumentSize + 1 : file.size());
+    if (file.error() != QFileDevice::NoError) {
+        if (error) {
+            *error = i18nc("@info", "Could not read %1: %2", file.fileName(), file.errorString());
+        }
+        return std::nullopt;
+    }
+    if (data.size() > MaxDocumentSize) {
+        return tooLarge();
+    }
+    return data;
 }
 
 QString TagLibrary::folderDocumentPath(const QString &root)
@@ -276,14 +331,18 @@ QString TagLibrary::moveDocument(const QString &root, Storage target)
     if (!file.open(QIODevice::ReadOnly)) {
         return i18nc("@info", "Could not read the library %1: %2", source, file.errorString());
     }
-    const QByteArray data = file.readAll();
+    QString error;
+    const std::optional<QByteArray> read = readDocument(file, &error);
     file.close();
+    if (!read) {
+        return error;
+    }
+    const QByteArray &data = *read;
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(data, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         return i18nc("@info", "The library %1 is not valid JSON: %2", source, parseError.errorString());
     }
-    QString error;
     if (Library::fromJson(document.object(), clean, &error).isNull()) {
         return error;
     }
@@ -411,8 +470,12 @@ TagLibrary::Library TagLibrary::Library::load(const QString &root, QString *erro
         }
         return {};
     }
+    const std::optional<QByteArray> data = readDocument(file, error);
+    if (!data) {
+        return {};
+    }
     QJsonParseError parseError;
-    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    const QJsonDocument document = QJsonDocument::fromJson(*data, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         if (error) {
             *error = i18nc("@info", "The library %1 is not valid JSON: %2", path, parseError.errorString());
@@ -554,6 +617,7 @@ TagLibrary::Library TagLibrary::Library::fromJson(const QJsonObject &document, c
     QSet<QString> paths;
     qsizetype droppedTags = 0;
     qsizetype droppedValues = 0;
+    qsizetype droppedHints = 0;
     for (const QJsonValue &value : entries) {
         const QJsonObject object = value.toObject();
         Entry entry;
@@ -561,8 +625,11 @@ TagLibrary::Library TagLibrary::Library::fromJson(const QJsonObject &document, c
         entry.path = object.value(QStringLiteral("path")).toString();
         const QString kind = object.value(QStringLiteral("kind")).toString();
         entry.folder = kind == QLatin1String("folder");
-        entry.size = qint64(object.value(QStringLiteral("size")).toDouble());
-        entry.modified = qint64(object.value(QStringLiteral("modified")).toDouble());
+        const std::optional<qint64> size = integerValue(object.value(QStringLiteral("size")), 0);
+        const std::optional<qint64> modified = integerValue(object.value(QStringLiteral("modified")), std::numeric_limits<qint64>::min());
+        entry.size = size.value_or(0);
+        entry.modified = modified.value_or(0);
+        droppedHints += !size + !modified;
         entry.device = object.value(QStringLiteral("device")).toString().toULongLong();
         entry.inode = object.value(QStringLiteral("inode")).toString().toULongLong();
         entry.missing = object.value(QStringLiteral("missing")).toBool();
@@ -594,6 +661,10 @@ TagLibrary::Library TagLibrary::Library::fromJson(const QJsonObject &document, c
     }
     if (droppedValues) {
         library.m_warnings.append(i18ncp("@info", "Removed one invalid field value.", "Removed %1 invalid field values.", droppedValues));
+    }
+    if (droppedHints) {
+        library.m_warnings.append(
+            i18ncp("@info", "Ignored one invalid file size or modification time.", "Ignored %1 invalid file sizes or modification times.", droppedHints));
     }
     library.reindex();
     return library;

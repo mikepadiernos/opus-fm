@@ -41,8 +41,12 @@ QJsonObject readObject(const QString &path, QString *problem)
         *problem = i18nc("@info", "Could not read %1: %2", path, file.errorString());
         return {};
     }
+    const std::optional<QByteArray> data = TagLibrary::readDocument(file, problem);
+    if (!data) {
+        return {};
+    }
     QJsonParseError parseError;
-    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    const QJsonDocument document = QJsonDocument::fromJson(*data, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         *problem = i18nc("@info", "%1 is not valid JSON: %2", path, parseError.errorString());
         return {};
