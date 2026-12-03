@@ -126,6 +126,7 @@ first; related issues follow. The two long sections,
 |                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             |
 |                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
 |                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             |
+|                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -7119,6 +7120,38 @@ before these changes and a target of 177 ms.
   - Look up the sidebar's symbolic icons once per session rather than each
     time Preferences opens.
 
+## Test relinking
+
+Every test executable links the internal static libraries, so changing one
+library source file relinks the application and every test that uses that
+library: 108 build steps for a file in `src/app/` and 279 for one in
+`src/core/`
+([#882](https://github.com/mikepadiernos/plasma-opus/issues/882),
+[#677](https://github.com/mikepadiernos/plasma-opus/issues/677)). In the
+headless dev container, a Debug build after touching
+`src/app/settingsdialog.cpp` took a median of 190 s, nearly all of it
+linking; see [build performance](development/build-performance.md).
+
+- **Only build time is affected:** Builds stay correct, and installed
+  builds are unchanged.
+- **The faster options are opt-in:** The mold linker, split debug
+  information and thin archives brought the same build to 52 s, but they're
+  off by default and the relinks remain the largest cost.
+
+- **Recommendation:** Configure development trees with
+  `-DCMAKE_LINKER_TYPE=MOLD -DOPUSFM_SPLIT_DEBUG_INFO=ON -DOPUSFM_THIN_ARCHIVES=ON`.
+  While iterating, build only the targets you're testing, such as
+  `cmake --build build --target opus-file-manager settingsdialogtest`, and
+  build everything before running the full suite.
+  - Comment:
+    [#882.7365882576](https://github.com/mikepadiernos/plasma-opus/issues/882#issuecomment-7365882576)
+- **Proposed improvements:**
+  - Build the internal libraries as shared libraries in development builds,
+    so a change relinks one library rather than every test, and keep static
+    libraries for installed builds.
+  - Merge small test executables that share fixtures, so fewer executables
+    link the libraries.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7412,6 +7445,8 @@ dependency and varies with the chosen output method.
 [issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
 [issue-881]: https://github.com/mikepadiernos/plasma-opus/issues/881
 [issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
+[issue-882]: https://github.com/mikepadiernos/plasma-opus/issues/882
+[issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748

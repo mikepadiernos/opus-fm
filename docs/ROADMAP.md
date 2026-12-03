@@ -2694,9 +2694,9 @@ tracked in [#878];
 [Representative settings coverage](CAVEATS.md#representative-settings-coverage),
 tracked in [#879];
 [Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked
-in [#880]; and
+in [#880];
 [Preferences opening time](CAVEATS.md#preferences-opening-time), tracked in
-[#881].
+[#881]; and [Test relinking](CAVEATS.md#test-relinking), tracked in [#882].
 
 ## Feature references
 
@@ -3401,3 +3401,4 @@ the end of this file.
 [#879]: https://github.com/mikepadiernos/plasma-opus/issues/879
 [#880]: https://github.com/mikepadiernos/plasma-opus/issues/880
 [#881]: https://github.com/mikepadiernos/plasma-opus/issues/881
+[#882]: https://github.com/mikepadiernos/plasma-opus/issues/882
