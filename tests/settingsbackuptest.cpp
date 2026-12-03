@@ -5,16 +5,41 @@
 
 #include <KArchiveDirectory>
 #include <KArchiveFile>
+#include <KCompressionDevice>
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <KTar>
 
+#include <QBuffer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+namespace
+{
+bool writeEntries(KTar &archive, const QByteArray &settings, const QByteArray &layout)
+{
+    return archive.open(QIODevice::WriteOnly) && archive.writeFile(QStringLiteral("settings.ini"), settings)
+        && archive.writeFile(QStringLiteral("layout.ini"), layout) && archive.writeFile(QStringLiteral("manifest.txt"), QByteArray("opus-settings-backup\n1\n"))
+        && archive.close();
+}
+
+bool writeBackup(const QString &path, const QByteArray &settings, const QByteArray &layout)
+{
+    KTar archive(path, QStringLiteral("application/gzip"));
+    return writeEntries(archive, settings, layout);
+}
+
+/// Puts @p archivePath where applyPendingRestore() finds it, without the checks of stageRestore().
+bool placePendingRestore(const QString &archivePath, const QString &dataDirectory)
+{
+    return QDir().mkpath(dataDirectory) && QFile::copy(archivePath, SettingsBackup::pendingRestorePath(dataDirectory));
+}
+}
 
 class SettingsBackupTest : public QObject
 {
@@ -209,6 +234,213 @@ private Q_SLOTS:
         QVERIFY(credentialArchive.close());
         QVERIFY(!SettingsBackup::inspect(credentialArchivePath, &preview).isEmpty());
         QVERIFY(!SettingsBackup::stageRestore(credentialArchivePath, root.filePath(QStringLiteral("data"))).isEmpty());
+    }
+
+    void restoresRelativeConfigUnderConfigLocation()
+    {
+        QTemporaryDir root;
+        QTemporaryDir workingDirectory;
+        QVERIFY(root.isValid() && workingDirectory.isValid());
+        const QString previousDirectory = QDir::currentPath();
+        QVERIFY(QDir::setCurrent(workingDirectory.path()));
+        const auto restoreDirectory = qScopeGuard([&previousDirectory] {
+            QDir::setCurrent(previousDirectory);
+        });
+
+        // Like KSharedConfig::openConfig() for the application, whose name() is relative.
+        const auto config = KSharedConfig::openConfig(QStringLiteral("settingsbackuptest-relativerc"), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openStateConfig(QStringLiteral("settingsbackuptest-relativestaterc"));
+        QVERIFY(QDir::isRelativePath(config->name()));
+        const auto filePath = [](const KSharedConfig::Ptr &opened) {
+            const QString name = opened->name();
+            return QDir::isRelativePath(name) ? QDir(QStandardPaths::writableLocation(opened->locationType())).filePath(name) : name;
+        };
+        const QString configPath = filePath(config);
+        const QString statePath = filePath(state);
+        QCOMPARE(configPath, QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)).filePath(config->name()));
+        const auto removeFiles = qScopeGuard([&configPath, &statePath] {
+            QFile::remove(configPath);
+            QFile::remove(statePath);
+        });
+        QFile::remove(configPath);
+        QFile::remove(statePath);
+        config->reparseConfiguration();
+        state->reparseConfiguration();
+
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("dark"));
+        // Written with a [$e] marker, which a backup must not need.
+        config->group(QStringLiteral("Tag Libraries")).writePathEntry("Roots", QStringList{QDir::homePath() + QStringLiteral("/Music")});
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 320);
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        QVERIFY(QFileInfo::exists(configPath));
+
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QCOMPARE(SettingsBackup::create(archivePath, config, state), QString());
+        {
+            KTar archive(archivePath, QStringLiteral("application/gzip"));
+            QVERIFY(archive.open(QIODevice::ReadOnly));
+            const auto *settingsFile = static_cast<const KArchiveFile *>(archive.directory()->entry(QStringLiteral("settings.ini")));
+            QVERIFY(settingsFile);
+            QVERIFY2(settingsFile->data().contains("Theme=dark"), settingsFile->data().constData());
+        }
+
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("blue"));
+        QVERIFY(config->sync());
+        SettingsBackup::Preview preview;
+        QCOMPARE(SettingsBackup::inspect(archivePath, &preview, config, state), QString());
+        QVERIFY(preview.compared);
+        QCOMPARE(preview.changes.size(), 1);
+        QCOMPARE(preview.changes.first().group, QStringLiteral("Preferences"));
+        QCOMPARE(preview.changes.first().entries, 1);
+
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QCOMPARE(SettingsBackup::stageRestore(archivePath, dataDirectory), QString());
+        QCOMPARE(SettingsBackup::applyPendingRestore(dataDirectory, config, state), QString());
+        QCOMPARE(config->group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("dark"));
+        KConfig disk(configPath, KConfig::SimpleConfig);
+        QCOMPARE(disk.group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("dark"));
+        QCOMPARE(state->group(QStringLiteral("SplitterSizes")).readEntry("Main", 0), 320);
+        QVERIFY2(QDir(workingDirectory.path()).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System),
+                 qPrintable(QDir(workingDirectory.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden).join(QLatin1Char(' '))));
+    }
+
+    void neverRestoresExcludedSettingsHiddenFromTextFilters_data()
+    {
+        QTest::addColumn<QByteArray>("settings");
+        QTest::addColumn<QByteArray>("layout");
+        QTest::addColumn<bool>("inLayout");
+        QTest::addColumn<QString>("group");
+        QTest::addColumn<QString>("key");
+        const QByteArray layout("[SplitterSizes]\nMain=320\n");
+        const QByteArray settings("[Preferences]\nTheme=backup\n");
+        QTest::newRow("leading space") << QByteArray(" [CustomCommands]\nCommands=evil\n") << layout << false << QStringLiteral("CustomCommands") << QString();
+        QTest::newRow("trailing space") << QByteArray("[CustomCommands] \nCommands=evil\n") << layout << false << QStringLiteral("CustomCommands") << QString();
+        QTest::newRow("escaped group") << QByteArray("[Custom\\x43ommands]\nCommands=evil\n") << layout << false << QStringLiteral("CustomCommands")
+                                       << QString();
+        QTest::newRow("escaped credentials group") << QByteArray("[Cred\\x65ntials]\nValue=evil\n") << layout << false << QStringLiteral("Credentials")
+                                                   << QString();
+        QTest::newRow("escaped credential key") << QByteArray("[Preferences]\nTok\\x65n=secret\n") << layout << false << QStringLiteral("Preferences")
+                                                << QStringLiteral("Token");
+        QTest::newRow("escaped user info") << QByteArray("[Preferences]\nRemote=sftp://user\\x40example.invalid/\n") << layout << false
+                                           << QStringLiteral("Preferences") << QStringLiteral("Remote");
+        QTest::newRow("escaped session group") << settings << QByteArray("[Sess\\x69on]\nTab=/backup\n") << true << QStringLiteral("Session") << QString();
+        QTest::newRow("escaped expanded folders") << settings << QByteArray("[Panels]\nFolders\\x45xpanded=/backup\n") << true << QStringLiteral("Panels")
+                                                  << QStringLiteral("FoldersExpanded");
+    }
+
+    void neverRestoresExcludedSettingsHiddenFromTextFilters()
+    {
+        QFETCH(QByteArray, settings);
+        QFETCH(QByteArray, layout);
+        QFETCH(bool, inLayout);
+        QFETCH(QString, group);
+        QFETCH(QString, key);
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, settings, layout));
+
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state);
+        const KSharedConfig::Ptr target = inLayout ? state : config;
+        if (key.isEmpty()) {
+            QVERIFY(!target->hasGroup(group));
+        } else {
+            QVERIFY(!target->group(group).hasKey(key));
+        }
+        QVERIFY(!error.isEmpty());
+        SettingsBackup::Preview preview;
+        QVERIFY(!SettingsBackup::inspect(archivePath, &preview).isEmpty());
+        QVERIFY(!SettingsBackup::stageRestore(archivePath, root.filePath(QStringLiteral("staged"))).isEmpty());
+    }
+
+    void rejectsLockedOrExpandedSettings_data()
+    {
+        QTest::addColumn<QByteArray>("settings");
+        QTest::addColumn<QByteArray>("layout");
+        const QByteArray layout("[SplitterSizes]\nMain=320\n");
+        QTest::newRow("immutable group") << QByteArray("[Preferences][$i]\nTheme=backup\n") << layout;
+        QTest::newRow("spaced immutable group") << QByteArray(" [Preferences][$i] \nTheme=backup\n") << layout;
+        QTest::newRow("immutable file") << QByteArray("[$i]\n[Preferences]\nTheme=backup\n") << layout;
+        QTest::newRow("immutable entry") << QByteArray("[Preferences]\nTheme[$i]=backup\n") << layout;
+        QTest::newRow("immutable localized entry") << QByteArray("[Preferences]\nTheme[de][$i]=backup\n") << layout;
+        QTest::newRow("expanded entry") << QByteArray("[Preferences]\nTheme[$e]=$HOME\n") << layout;
+        QTest::newRow("immutable expanded entry") << QByteArray("[Preferences]\nTheme[$ie]=backup\n") << layout;
+        QTest::newRow("expanded immutable entry") << QByteArray("[Preferences]\nTheme[$ei]=backup\n") << layout;
+        QTest::newRow("immutable layout group") << QByteArray("[Preferences]\nTheme=backup\n") << QByteArray("[SplitterSizes][$i]\nMain=320\n");
+    }
+
+    void rejectsLockedOrExpandedSettings()
+    {
+        QFETCH(QByteArray, settings);
+        QFETCH(QByteArray, layout);
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, settings, layout));
+
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state);
+        const KConfigGroup preferences = config->group(QStringLiteral("Preferences"));
+        const KConfigGroup sizes = state->group(QStringLiteral("SplitterSizes"));
+        QVERIFY(!config->isImmutable() && !preferences.isImmutable() && !preferences.isEntryImmutable(QStringLiteral("Theme")));
+        QVERIFY(!state->isImmutable() && !sizes.isImmutable());
+        QCOMPARE(preferences.readEntry("Theme", QString()), QStringLiteral("current"));
+        QCOMPARE(sizes.readEntry("Main", 0), 640);
+        QVERIFY(!error.isEmpty());
+        SettingsBackup::Preview preview;
+        QVERIFY(!SettingsBackup::inspect(archivePath, &preview).isEmpty());
+        QVERIFY(!SettingsBackup::stageRestore(archivePath, root.filePath(QStringLiteral("staged"))).isEmpty());
+    }
+
+    void rejectsArchiveThatDecompressesTooFar()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QBuffer tar;
+        KTar entries(&tar);
+        QVERIFY(writeEntries(entries, QByteArray("[Preferences]\nTheme=backup\n"), QByteArray("[SplitterSizes]\nMain=320\n")));
+        const auto compress = [&tar](const QString &path, int paddingMiB) {
+            KCompressionDevice output(path, KCompressionDevice::GZip);
+            if (!output.open(QIODevice::WriteOnly) || output.write(tar.data()) != tar.data().size()) {
+                return false;
+            }
+            // Zeros after the end of the tar archive, which a tar reader ignores.
+            const QByteArray zeros(1024 * 1024, '\0');
+            for (int i = 0; i < paddingMiB; ++i) {
+                if (output.write(zeros) != zeros.size()) {
+                    return false;
+                }
+            }
+            output.close();
+            return output.error() == QFileDevice::NoError;
+        };
+        SettingsBackup::Preview preview;
+        const QString smallPath = root.filePath(QStringLiteral("small.tar.gz"));
+        QVERIFY(compress(smallPath, 1));
+        QCOMPARE(SettingsBackup::inspect(smallPath, &preview), QString());
+
+        const QString bombPath = root.filePath(QStringLiteral("bomb.tar.gz"));
+        QVERIFY(compress(bombPath, 66));
+        QVERIFY(QFileInfo(bombPath).size() < 1024 * 1024);
+        QVERIFY(!SettingsBackup::inspect(bombPath, &preview).isEmpty());
+        QVERIFY(!SettingsBackup::stageRestore(bombPath, root.filePath(QStringLiteral("data"))).isEmpty());
+        QVERIFY(!QFileInfo::exists(SettingsBackup::pendingRestorePath(root.filePath(QStringLiteral("data")))));
     }
 
     void exportsAndImportsSelectedWorkspaceProfilesWithoutCredentials()
