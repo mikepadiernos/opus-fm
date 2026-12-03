@@ -2,7 +2,6 @@
 
 #include "statusreader.h"
 
-#include <QElapsedTimer>
 #include <QSemaphore>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -28,8 +27,6 @@ private Q_SLOTS:
         StatusReader reader;
         auto release = std::make_shared<QSemaphore>();
         QString applied;
-        QElapsedTimer timer;
-        timer.start();
         reader.read(
             [release] {
                 release->acquire();
@@ -38,8 +35,8 @@ private Q_SLOTS:
             [&applied](const QString &result) {
                 applied = result;
             });
-        // The read waits for the semaphore, so returning at all proves it runs elsewhere.
-        QVERIFY(timer.elapsed() < 1000);
+        // The read waits for the semaphore, so returning at all proves it runs
+        // elsewhere; no time limit is needed.
         QVERIFY(reader.isReading());
         QVERIFY(applied.isEmpty());
         release->release();
