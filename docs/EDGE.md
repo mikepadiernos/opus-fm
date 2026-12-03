@@ -1077,6 +1077,23 @@ reach.
     per-name scores; the [core benchmarks](../tests/corebenchmark.cpp)
     check the 5000-result case. Responsiveness on Plasma isn't assessed;
     see [core benchmarks](development/core-benchmarks.md#limits).
+- **Performance checks and libmpv failures** · [#481][issue-481]
+  - **Exercise:** Run `ctest` without Python 3 or `dbus-run-session`; run
+    `tools/benchmark/startup.py --check` with a binary that fails to start
+    or quits early; compare labels with no runs in common, or from different
+    build types. Play media with mpv chosen when libmpv is missing, has the
+    wrong major version or lacks a function.
+  - **Verify:** Missing tools leave the startup check out rather than
+    failing it. A failed run, a missing or misordered mark or a timeout
+    fails the check, whatever the machine's speed. Comparisons explain why
+    nothing matched and warn about mixed build types. Playback falls back to
+    Qt Multimedia with a notice giving the reason, and loading isn't retried
+    for every file.
+  - **Coverage:** `opusfm-startup-check`, `opusfm-benchmark-tools` and
+    [the libmpv failure tests](../tests/mpvloadfailuretest.cpp), which use
+    a stand-in libmpv without its functions. A libmpv that is missing
+    entirely or has another major version isn't tested; see
+    [performance checks](development/performance.md#checks).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1111,6 +1128,7 @@ reach.
 [issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
 [issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
 [issue-480]: https://github.com/mikepadiernos/plasma-opus/issues/480
+[issue-481]: https://github.com/mikepadiernos/plasma-opus/issues/481
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

@@ -22,8 +22,9 @@ changes against.
 - [Benchmark script](#benchmark-script)
 - [Baseline](#baseline)
 - [Findings](#findings)
-- [Changes measured](#changes-measured)
 - [Targets](#targets)
+- [Changes measured](#changes-measured)
+- [Checks](#checks)
 - [Limits](#limits)
 
 ## Recording a profile
@@ -258,7 +259,9 @@ the first time a player is created, resolves the 15 functions it uses and
 keeps the library loaded until the app quits. If it can't be loaded, the
 player reports why and playback falls back to Qt Multimedia with a notice, as
 when mpv can't start. `MpvPlayerTest` checks that libmpv isn't loaded until
-a player is created.
+a player is created, and `MpvLoadFailureTest` loads a stand-in libmpv without
+its functions to check the error, that loading isn't retried, and the
+fallback with its notice.
 
 | Measure                                            |  Baseline |     After | Change |
 | -------------------------------------------------- | --------: | --------: | -----: |
@@ -317,6 +320,42 @@ the dialog is built, saved about 20 ms in the constructor but added about
 across all 21 page groups; see
 [Preferences opening time](../CAVEATS.md#preferences-opening-time).
 
+## Checks
+
+These checks keep the measured paths working without timing limits, so they
+pass or fail the same way on any machine ([#481]):
+
+| Check                                       | What it does                                                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `opusfm-startup-check`                      | Under `ctest`, runs `startup.py --check` once with `--pages`; fails if the app exits with an error or a mark is missing, repeated, out of order or timed out |
+| `opusfm-benchmark-tools`                    | Tests the scripts' checks, comparisons and Ninja log parsing on synthetic data                                                                               |
+| `StartupProfileTest`, `StartupProfilerTest` | The marks, the file format and timeouts; see [Marks](#marks)                                                                                                 |
+| `MpvPlayerTest`, `MpvLoadFailureTest`       | libmpv loads on first use, and a libmpv that can't be used falls back to Qt Multimedia                                                                       |
+| `SettingsDialogTest`                        | Reloading the editors leaves **Apply** and **Defaults** matching the settings                                                                                |
+| `corebenchmark`                             | The [core benchmarks](core-benchmarks.md) check their results; their timings are only reported                                                               |
+
+The startup check needs Python 3 and `dbus-run-session`; without them it
+isn't added. Ordinary tests don't assert how fast something runs, only that
+it happens; the few time checks that remain compare with a designed delay,
+such as a transfer's speed limit, or catch only a stall of a minute or more.
+
+To compare two builds, give their runs different labels in one file and pass
+both to `--compare`. It lists each mark's median before and after, the
+change, and whether the change is larger than the wider of the two
+interquartile ranges; a smaller change may be noise:
+
+```sh
+tools/benchmark/startup.py --binary before/bin/opus-file-manager --runs 10 \
+    --modes warm --pages --label before --output compare.jsonl
+tools/benchmark/startup.py --binary after/bin/opus-file-manager --runs 10 \
+    --modes warm --pages --label after --output compare.jsonl
+tools/benchmark/startup.py --summarize compare.jsonl --compare before after --markdown
+```
+
+Run the two builds alternately when the host is busy, as for the
+[changes measured](#changes-measured), and compare only runs of the same
+build type, mode and options.
+
 ## Limits
 
 These limits are tracked in the
@@ -336,6 +375,7 @@ caveat:
 
 [#478]: https://github.com/mikepadiernos/plasma-opus/issues/478
 [#479]: https://github.com/mikepadiernos/plasma-opus/issues/479
+[#481]: https://github.com/mikepadiernos/plasma-opus/issues/481
 
 ---
 

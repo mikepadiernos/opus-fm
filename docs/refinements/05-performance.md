@@ -30,7 +30,11 @@ preserving behaviour and avoiding unproven language rewrites.
 > ([#480](https://github.com/mikepadiernos/plasma-opus/issues/480)) found
 > ranking search results to be the only slow per-item path; it is now 6 to
 > 14 times faster in C++, and no hotspot showed enough benefit to integrate
-> Rust. The later steps are not yet implemented. The
+> Rust. Reproducible [checks](../development/performance.md#checks)
+> ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481)) profile a
+> start through every Preferences page under `ctest`, test a libmpv that
+> can't be used, and compare labelled runs, all without timing thresholds.
+> The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
