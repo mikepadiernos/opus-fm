@@ -6,7 +6,9 @@ Runs the app repeatedly with OPUSFM_STARTUP_PROFILE set, each run in its own
 private D-Bus session and with its home, configuration, cache, data and state
 folders in a temporary profile, so it never reads or changes your own. Each
 run's marks are appended to a JSON Lines file, which --summarize turns into
-timing distributions. See docs/development/performance.md.
+timing distributions, and --summarize with --compare into the change between
+two labels. --check fails when a run doesn't complete every expected step, so
+ctest can run it without timing limits. See docs/development/performance.md.
 
 Modes:
   first  a new profile for every run: the first start after installing,
@@ -31,6 +33,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BINARY = ROOT / "build" / "bin" / "opus-file-manager"
 SUMMARY_MEMORY_MARKS = ("window-interactive", "panes-ready", "settings-ready", "done")
+# Marks every completed run has; --check reports runs without them.
+REQUIRED_MARKS = ("main", "application", "window-constructed", "window-shown", "window-interactive", "panes-ready", "done")
+TIMEOUT_MARKS = ("panes-timeout", "settings-timeout")
 
 
 def make_profile(base, files, config):
@@ -118,6 +123,7 @@ def benchmark(args):
         sys.exit("dbus-run-session is needed, or pass --no-dbus-session.")
     base = Path(tempfile.mkdtemp(prefix="opus-profile-"))
     lines = []
+    failures = 0
     try:
         for mode in modes:
             shared = None
@@ -132,16 +138,60 @@ def benchmark(args):
                 line = run_once(args, folders, mode, index)
                 if line:
                     lines.append(line)
-                    with open(args.output, "a") as out:
-                        out.write(json.dumps(line, separators=(",", ":")) + "\n")
+                    if str(args.output) != "-":
+                        with open(args.output, "a") as out:
+                            out.write(json.dumps(line, separators=(",", ":")) + "\n")
+                elif args.check:
+                    failures += 1
                 print(f"{mode} run {index}/{args.runs}: {'ok' if line else 'failed'}", file=sys.stderr)
     finally:
         if args.keep:
             print(f"Profiles kept in {base}", file=sys.stderr)
         else:
             shutil.rmtree(base, ignore_errors=True)
-    print(f"Wrote {len(lines)} runs to {args.output}", file=sys.stderr)
+    if str(args.output) != "-":
+        print(f"Wrote {len(lines)} runs to {args.output}", file=sys.stderr)
+    if args.check:
+        for line in lines:
+            found = problems(line)
+            for problem in found:
+                print(f"{line['run']['mode']} run {line['run']['index']}: {problem}", file=sys.stderr)
+            failures += 1 if found else 0
+        print(f"Checked {len(lines)} runs: {failures} with problems", file=sys.stderr)
+        return 1 if failures or not lines else 0
     return 0 if lines else 1
+
+
+def problems(line):
+    """Functional problems in a profile line, without any time limits.
+
+    Reports missing, repeated or misordered marks, timeouts, Preferences pages
+    shown that don't match the pages built, and a failed exit.
+    """
+    run = line.get("run", {})
+    marks = line.get("marks", [])
+    names = [mark["name"] for mark in marks]
+    found = []
+    required = list(REQUIRED_MARKS) + (["settings-ready"] if run.get("settings") else [])
+    found += [f"no {name} mark" for name in required if name not in names]
+    found += [f"timed out: {name}" for name in TIMEOUT_MARKS if name in names]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        found.append("repeated marks: " + ", ".join(repeated))
+    for before, after in zip(marks, marks[1:]):
+        if after["ms"] < before["ms"]:
+            found.append(f"{after['name']} is earlier than {before['name']}")
+            break
+    if run.get("pages"):
+        built = [name[len("settings/") :] for name in names if name.startswith("settings/page:")]
+        shown = [name for name in names if name.startswith("page:")]
+        if not shown:
+            found.append("no Preferences page was shown")
+        elif shown != built:
+            found.append("the Preferences pages shown don't match the pages built")
+    if run.get("exit", 0) != 0:
+        found.append(f"exit code {run['exit']}")
+    return found
 
 
 def percentile(values, fraction):
@@ -159,6 +209,75 @@ def describe(values):
         "p90": percentile(values, 0.9),
         "max": max(values),
     }
+
+
+def read_lines(path):
+    with open(path) as source:
+        return [json.loads(text) for text in source if text.strip()]
+
+
+def mark_times(lines, name):
+    """The time of mark @name in each line that has it."""
+    return [mark["ms"] for line in lines for mark in line["marks"] if mark["name"] == name]
+
+
+def comparison(lines, base, candidate):
+    """Compares the runs labelled @base and @candidate, mode by mode.
+
+    Returns {mode: [(mark, base median, candidate median, change, beyond)]},
+    where beyond says whether the change is larger than the wider of the two
+    interquartile ranges, so a smaller change may be noise.
+    """
+    result = {}
+    modes = []
+    for line in lines:
+        if line["run"].get("mode", "") not in modes:
+            modes.append(line["run"].get("mode", ""))
+    for mode in modes:
+        runs = {label: [line for line in lines if line["run"].get("label", "") == label and line["run"].get("mode", "") == mode] for label in (base, candidate)}
+        if not runs[base] or not runs[candidate]:
+            continue
+        names = []
+        for line in runs[base]:
+            for mark in line["marks"]:
+                if mark["name"] not in names:
+                    names.append(mark["name"])
+        rows = []
+        for name in names:
+            before = mark_times(runs[base], name)
+            after = mark_times(runs[candidate], name)
+            if not before or not after:
+                continue
+            spread = max(percentile(values, 0.75) - percentile(values, 0.25) for values in (before, after))
+            change = statistics.median(after) - statistics.median(before)
+            rows.append((name, statistics.median(before), statistics.median(after), change, abs(change) > spread))
+        result[mode] = rows
+    return result
+
+
+def compare(path, base, candidate, markdown):
+    lines = read_lines(path)
+    builds = {line["run"].get("build", "") for line in lines if line["run"].get("label", "") in (base, candidate)}
+    if len(builds) > 1:
+        print(f"Warning: the runs are from different build types: {', '.join(sorted(builds))}", file=sys.stderr)
+    result = comparison(lines, base, candidate)
+    if not result:
+        sys.exit(f"No mode has runs labelled both {base} and {candidate}.")
+    for mode, rows in result.items():
+        print(("### " if markdown else "") + f"{candidate} against {base}, {mode or 'manual'}\n")
+        if markdown:
+            print("| Mark | Before ms | After ms | Change ms | Change | Beyond spread |")
+            print("| ---- | --------: | -------: | --------: | -----: | ------------- |")
+        else:
+            print(f"{'mark':40} {'before':>9} {'after':>9} {'change':>9} {'%':>7}  beyond spread")
+        for name, before, after, change, beyond in rows:
+            percent = f"{100.0 * change / before:+.1f}%" if before else "-"
+            if markdown:
+                print(f"| `{name}` | {before:.1f} | {after:.1f} | {change:+.1f} | {percent} | {'yes' if beyond else 'no'} |")
+            else:
+                print(f"{name:40} {before:9.1f} {after:9.1f} {change:+9.1f} {percent:>7}  {'yes' if beyond else 'no'}")
+        print()
+    return 0
 
 
 def summarize(path, markdown):
@@ -234,15 +353,21 @@ def main():
     parser.add_argument("--files", type=int, default=200, help="files in the profile's home folder, which the window opens (default: %(default)s)")
     parser.add_argument("--config", type=Path, help="a folder copied into each profile's configuration folder")
     parser.add_argument("--label", default="", help="recorded with each run, such as the machine or change measured")
-    parser.add_argument("--output", type=Path, default=Path("startup-profile.jsonl"), help="appended to (default: %(default)s)")
+    parser.add_argument("--output", type=Path, default=Path("startup-profile.jsonl"), help="appended to, or - to keep no results (default: %(default)s)")
     parser.add_argument("--timeout", type=float, default=120, help="seconds before a run is stopped (default: %(default)s)")
     parser.add_argument("--drop-caches", action="store_true", help="allow the cold mode to drop the page cache")
     parser.add_argument("--no-dbus-session", action="store_true", help="use the current D-Bus session; Plasma Opus must not be running")
     parser.add_argument("--keep", action="store_true", help="keep the temporary profiles")
     parser.add_argument("--summarize", type=Path, metavar="FILE", help="summarise FILE instead of running")
+    parser.add_argument("--compare", nargs=2, metavar=("BASE", "CANDIDATE"), help="with --summarize, compare the runs labelled CANDIDATE with those labelled BASE")
+    parser.add_argument("--check", action="store_true", help="fail when a run fails or its marks are missing, repeated, out of order or timed out; no time limits")
     parser.add_argument("--markdown", action="store_true", help="summarise as Markdown tables")
     args = parser.parse_args()
+    if args.compare and not args.summarize:
+        parser.error("--compare needs --summarize FILE")
     if args.summarize:
+        if args.compare:
+            return compare(args.summarize, args.compare[0], args.compare[1], args.markdown)
         return summarize(args.summarize, args.markdown)
     if args.runs < 1:
         sys.exit("--runs must be at least 1")
