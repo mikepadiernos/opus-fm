@@ -2569,7 +2569,7 @@ subsection details.
         the M21 pilot where applicable, a narrow safe C++/Rust interface and
         existing Qt/KDE facilities; account for build, packaging and dependency
         costs without rewriting widgets or replacing KIO. [#480]
-  - [ ] Add reproducible performance checks and functional regression tests for
+  - [x] Add reproducible performance checks and functional regression tests for
         startup, settings and any Rust-backed paths. Compare before and after
         under the same conditions, cover error and cancellation behaviour, and
         avoid hardware-dependent pass/fail thresholds in ordinary tests. [#481]
