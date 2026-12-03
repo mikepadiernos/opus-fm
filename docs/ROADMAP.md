@@ -2557,7 +2557,7 @@ subsection details.
   - [x] Reduce GUI-thread startup work by deferring nonessential initialization
         and loading where appropriate. Preserve restored sessions, pane
         readiness, error reporting and user-selected startup behaviour. [#478]
-  - [ ] Speed up opening settings and switching pages through measured
+  - [x] Speed up opening settings and switching pages through measured
         improvements such as lazy page creation and background loading where
         safe. Preserve search, validation, Apply/Cancel, immediate effects and
         unsaved changes, including for pages not yet opened. [#479]
