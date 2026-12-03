@@ -672,6 +672,26 @@ if(OPUSFM_HAVE_MPV)
         LINK_LIBRARIES opusfm_core Qt6::Test
         NAME_PREFIX "opusfm-"
     )
+
+    # A stand-in libmpv with the same soname as the real one but none of its
+    # functions, found first through LD_LIBRARY_PATH.
+    string(REGEX MATCH "^[0-9]+" opusfm_mpv_major "${MPV_VERSION}")
+    add_library(opusfm_fakempv SHARED fakempv.cpp)
+    set_target_properties(opusfm_fakempv PROPERTIES
+        OUTPUT_NAME mpv
+        SOVERSION ${opusfm_mpv_major}
+        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fakempv
+    )
+    ecm_add_test(mpvloadfailuretest.cpp
+        LINK_LIBRARIES opusfm_app Qt6::Test
+        NAME_PREFIX "opusfm-"
+        GUI
+    )
+    add_dependencies(mpvloadfailuretest opusfm_fakempv)
+    target_compile_definitions(mpvloadfailuretest PRIVATE OPUSFM_FAKE_MPV_DIR="${CMAKE_CURRENT_BINARY_DIR}/fakempv")
+    set_property(TEST opusfm-mpvloadfailuretest APPEND PROPERTY ENVIRONMENT_MODIFICATION
+        LD_LIBRARY_PATH=path_list_prepend:${CMAKE_CURRENT_BINARY_DIR}/fakempv
+    )
 endif()
 
 ecm_add_test(remotepreviewtest.cpp
@@ -995,6 +1015,25 @@ if(OPUSFM_RUST_PROTOTYPE)
         COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${CMAKE_CURRENT_BINARY_DIR}/cargo-test
             ${Rust_CARGO_CACHED} test --offline --manifest-path ${PROJECT_SOURCE_DIR}/rust/searchquery/Cargo.toml
     )
+endif()
+
+# Reproducible performance checks without time limits: the benchmark
+# scripts' own tests, and one profiled start through every Preferences page,
+# which fails if a step is missing, out of order or times out. See
+# docs/development/performance.md#checks.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+find_program(OPUSFM_DBUS_RUN_SESSION dbus-run-session)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME opusfm-benchmark-tools COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/benchmark/test_benchmarks.py)
+    set_tests_properties(opusfm-benchmark-tools PROPERTIES ENVIRONMENT PYTHONDONTWRITEBYTECODE=1)
+    if(OPUSFM_DBUS_RUN_SESSION)
+        add_test(NAME opusfm-startup-check
+            COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/benchmark/startup.py
+                --binary $<TARGET_FILE:opus-file-manager> --runs 1 --modes warm --pages --files 20
+                --check --output - --label ctest
+        )
+        set_tests_properties(opusfm-startup-check PROPERTIES ENVIRONMENT PYTHONDONTWRITEBYTECODE=1 TIMEOUT 600)
+    endif()
 endif()
 
 # Qt's test mode keeps configuration and data in $HOME/.qttest, where every test
