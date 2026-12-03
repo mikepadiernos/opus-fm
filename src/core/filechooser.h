@@ -87,10 +87,11 @@ struct Request {
     /// A filter to apply without offering a choice, when filters is empty.
     Filter fixedFilter;
     ChoiceList choices;
+    /// The suggested file name, without folders, or an empty string.
     QString currentName;
     /// The suggested folder, or an empty URL.
     QUrl currentFolder;
-    /// The file being saved again, or an empty URL.
+    /// The absolute path of the file being saved again, or an empty URL.
     QUrl currentFile;
     /// The names of the files SaveFiles saves.
     QStringList files;
