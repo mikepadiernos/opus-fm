@@ -127,6 +127,8 @@ first; related issues follow. The two long sections,
 |                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
 |                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             |
 |                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             |
+|                             | [Imported settings and profiles](#imported-settings-and-profiles)        | [#883][issue-883], [#473][issue-473]                                                                             |
+|                             | [Terminal folder names](#terminal-folder-names)                          | [#884][issue-884], [#473][issue-473]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -7152,6 +7154,78 @@ linking; see [build performance](development/build-performance.md).
   - Merge small test executables that share fixtures, so fewer executables
     link the libraries.
 
+## Imported settings and profiles
+
+Restoring a settings backup and importing workspace profiles accept data that
+someone else may have prepared
+([#883](https://github.com/mikepadiernos/plasma-opus/issues/883),
+[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)). A restore
+refuses backups that would bring back excluded settings, such as custom
+commands, however their group names are spelled; that lock settings with
+KConfig's `[$i]` marker or expand variables with `[$e]`; or that decompress to
+more than about 65 MiB. See the [security review](testing/security.md).
+
+- **Security-relevant settings restore like any other:** A backup can turn on
+  running executables when they're opened, give the MCP server write access
+  or turn off its audit log, allow embedded metadata writes, or set start
+  folders on a remote server. The [restore preview](#settings-restore-preview)
+  counts the entries that change in each group but doesn't single these out.
+- **Workspace profiles can name remote locations:** Activating an imported
+  workspace opens its tabs, including tabs on remote servers, without asking
+  first.
+- **Imported tag names can contain invisible characters:** A metadata import
+  can create tag names with control or bidirectional formatting characters,
+  which can make two tags look alike.
+
+- **Recommendation:** Restore backups and import workspace profiles only from
+  sources you trust, such as your own backups. After a restore, check in
+  Preferences what happens when an executable file is opened, the MCP
+  server's access and audit log, embedded metadata writing and the start
+  folders. Before activating an imported workspace, review its tabs in
+  **Manage Workspaces…**.
+  - Comment:
+    [#883.7367854343](https://github.com/mikepadiernos/plasma-opus/issues/883#issuecomment-7367854343)
+- **Proposed improvements:**
+  - List security-relevant settings that a backup changes separately in the
+    restore preview, with their old and new values.
+  - Ask before an imported workspace connects to a remote location for the
+    first time.
+  - Reject or show control and bidirectional characters in imported tag
+    names.
+
+## Terminal folder names
+
+Terminals can act on folder and file names rather than open them, so Plasma
+Opus refuses names that a terminal would change
+([#884](https://github.com/mikepadiernos/plasma-opus/issues/884),
+[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)):
+
+- **Yakuake:** Yakuake opens a folder by typing a `cd` command into its
+  shell. Quoting doesn't stop the terminal from acting on control characters,
+  so a folder whose path contains one, such as a line break or Ctrl+U, could
+  run a command. Yakuake refuses such folders, and the command is never typed
+  into a terminal other than the new session's.
+- **Konsole and the embedded terminal:** Konsole replaces `$NAME` in a
+  session's folder and a program's arguments with the environment variable's
+  value. A folder whose path contains `$` followed by the name of a variable
+  that is set, such as `$HOME`, would start the session somewhere else, so
+  separate and embedded terminals refuse it, and terminal editors and SSH
+  sessions refuse such arguments.
+- **Not checked:** **Run in Terminal** with KDE's default terminal isn't
+  checked for `$NAME`, and how Kwi handles these names wasn't verified.
+
+- **Recommendation:** Rename the folder, or open the terminal in its parent
+  folder and enter it with a quoted `cd`, such as `cd '$HOME'`. Only folders
+  whose path contains `$` before the name of a variable that is set, or a
+  control character for Yakuake, are refused.
+  - Comment:
+    [#884.7367855156](https://github.com/mikepadiernos/plasma-opus/issues/884#issuecomment-7367855156)
+- **Proposed improvements:**
+  - Start terminals in such folders through the process's working folder
+    rather than Konsole's folder setting, if Konsole and Kwi leave that
+    unchanged.
+  - Apply the same check to **Run in Terminal**.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -7447,6 +7521,9 @@ dependency and varies with the chosen output method.
 [issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
 [issue-882]: https://github.com/mikepadiernos/plasma-opus/issues/882
 [issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
+[issue-883]: https://github.com/mikepadiernos/plasma-opus/issues/883
+[issue-884]: https://github.com/mikepadiernos/plasma-opus/issues/884
+[issue-473]: https://github.com/mikepadiernos/plasma-opus/issues/473
 [issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
