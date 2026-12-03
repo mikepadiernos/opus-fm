@@ -1064,6 +1064,19 @@ reach.
     information and builds on Plasma hosts aren't assessed; see
     [build performance](development/build-performance.md#limits) and
     [Test relinking](CAVEATS.md#test-relinking).
+- **Ranking search results** · [#480][issue-480]
+  - **Exercise:** With ranking on, search for a term that matches thousands
+    of names, one that matches only by content, and several terms. Include
+    hidden files, names with several dots or none, accented and camel-case
+    names, and paths with repeated or trailing slashes.
+  - **Verify:** Results appear in the same order as before the change, ties
+    keep their search order, and the window stays responsive when a large
+    search finishes.
+  - **Coverage:** [Ranking tests](../tests/searchrankingtest.cpp) cover the
+    score tiers, base names against `QFileInfo` and ranking against
+    per-name scores; the [core benchmarks](../tests/corebenchmark.cpp)
+    check the 5000-result case. Responsiveness on Plasma isn't assessed;
+    see [core benchmarks](development/core-benchmarks.md#limits).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
@@ -1097,6 +1110,7 @@ reach.
 [issue-478]: https://github.com/mikepadiernos/plasma-opus/issues/478
 [issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
 [issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
+[issue-480]: https://github.com/mikepadiernos/plasma-opus/issues/480
 [issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
 [issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
 [issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222

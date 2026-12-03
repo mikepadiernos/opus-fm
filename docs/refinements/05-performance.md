@@ -26,7 +26,11 @@ preserving behaviour and avoiding unproven language rewrites.
 > Opt-in [build options](../development/build-performance.md)
 > ([#677](https://github.com/mikepadiernos/plasma-opus/issues/677)) made a
 > Debug build after changing one source file about 72% faster in the dev
-> container; the later steps are not yet implemented. The
+> container. [Core benchmarks](../development/core-benchmarks.md)
+> ([#480](https://github.com/mikepadiernos/plasma-opus/issues/480)) found
+> ranking search results to be the only slow per-item path; it is now 6 to
+> 14 times faster in C++, and no hotspot showed enough benefit to integrate
+> Rust. The later steps are not yet implemented. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
@@ -142,7 +146,9 @@ part of the baseline; see
 
 - Which hardware, session sizes and environments are representative?
 - What improvement targets are justified by the measured baseline?
-- Which Rust candidates deliver enough benefit to justify their costs?
+- Which Rust candidates deliver enough benefit to justify their costs? None
+  so far; see the
+  [M32 hotspot evaluation](../development/rust-prototype.md#m32-hotspot-evaluation).
 
 ---
 

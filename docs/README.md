@@ -119,15 +119,16 @@ adapts the reference to KDE; use the roadmap for implementation status.
 
 ## Contributor material
 
-| Document                                              | What it covers                                                                   |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [Development guide](development/README.md)            | Building, testing, dev container, mise tasks, conventions and workflow           |
-| [Project instructions](../CLAUDE.md)                  | Authoritative conventions, project workflow, branches and issue handling         |
-| [Release notes template](releases/TEMPLATE.md)        | Starting point for GitHub release notes                                          |
-| [Rust prototype](development/rust-prototype.md)       | M21 query-parser pilot, M23 tagging evaluation and criteria for later Rust work  |
-| [Qt Widgets and Qt Quick](development/qt-quick.md)    | Toolkit decision, Qt Quick embedding rules and criteria for candidates           |
-| [Settings pages](development/settings-pages.md)       | Conventions for Preferences pages, their helpers and the tests that enforce them |
-| [Startup profiling](development/performance.md)       | Profiling startup and Preferences, the performance baseline and M32.06 targets   |
-| [Build performance](development/build-performance.md) | Build-time baseline, bottlenecks and options for faster development builds       |
-| [Translations](../po/README.md)                       | Extracting messages and updating language catalogues                             |
-| [Screenshots](screenshots/README.md)                  | Capture conditions and file names to keep when updating screenshots              |
+| Document                                              | What it covers                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Development guide](development/README.md)            | Building, testing, dev container, mise tasks, conventions and workflow                            |
+| [Project instructions](../CLAUDE.md)                  | Authoritative conventions, project workflow, branches and issue handling                          |
+| [Release notes template](releases/TEMPLATE.md)        | Starting point for GitHub release notes                                                           |
+| [Rust prototype](development/rust-prototype.md)       | M21 query-parser pilot, M23 tagging and M32 hotspot evaluations, and criteria for later Rust work |
+| [Qt Widgets and Qt Quick](development/qt-quick.md)    | Toolkit decision, Qt Quick embedding rules and criteria for candidates                            |
+| [Settings pages](development/settings-pages.md)       | Conventions for Preferences pages, their helpers and the tests that enforce them                  |
+| [Startup profiling](development/performance.md)       | Profiling startup and Preferences, the performance baseline and M32.06 targets                    |
+| [Build performance](development/build-performance.md) | Build-time baseline, bottlenecks and options for faster development builds                        |
+| [Core benchmarks](development/core-benchmarks.md)     | Benchmarks of per-item core code and the faster search ranking                                    |
+| [Translations](../po/README.md)                       | Extracting messages and updating language catalogues                                              |
+| [Screenshots](screenshots/README.md)                  | Capture conditions and file names to keep when updating screenshots                               |
