@@ -2561,7 +2561,7 @@ subsection details.
         improvements such as lazy page creation and background loading where
         safe. Preserve search, validation, Apply/Cancel, immediate effects and
         unsaved changes, including for pages not yet opened. [#479]
-  - [ ] Measure clean and incremental build times, identify bottlenecks and
+  - [x] Measure clean and incremental build times, identify bottlenecks and
         evaluate improvements against the same baseline without compromising
         build correctness or the existing CMake workflow. [#677]
   - [ ] Prototype and integrate Rust implementations for selected, profiled
