@@ -76,7 +76,7 @@ order** (with issue references) and **Open questions**.
 | 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square) |
 | 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square) |
 | 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square) |
-| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)       |
+| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square) |
 
 ## Cross-cutting plans
 

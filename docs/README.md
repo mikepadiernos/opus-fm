@@ -81,6 +81,7 @@ flowchart TD
 | [Caveats and limitations](CAVEATS.md)                              | Restrictions, dependencies and workarounds                 |
 | [Edge cases](EDGE.md)                                              | Potential boundary conditions and test scenarios           |
 | [Acceptance records](acceptance/README.md)                         | M32.01 review, test results, workloads and static analysis |
+| [Testing records](testing/README.md)                               | M32.07 coverage, security, privacy and environment testing |
 
 > [!IMPORTANT]
 > Refinement plans are proposals, pending tasks are handoffs, and edge cases are

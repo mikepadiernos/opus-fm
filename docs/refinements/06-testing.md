@@ -6,7 +6,7 @@
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 [![Edge cases](https://img.shields.io/badge/edge-cases-3daee9?style=flat-square)](../EDGE.md)
 ![M32.07 Functional and security testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** exercise every implemented functionality and its security-sensitive
 boundaries, record evidence and gaps, and avoid treating test candidates as
@@ -18,7 +18,12 @@ confirmed defects.
 [6. Performance](05-performance.md) → **7. Testing**
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development. The
+> [feature and test coverage](../testing/coverage.md) inventory
+> ([#470](https://github.com/mikepadiernos/plasma-opus/issues/470)) maps
+> features and entry points to tests and manual records, measures line
+> coverage by area and lists the gaps. The
+> [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.
 
@@ -33,7 +38,8 @@ confirmed defects.
 
 Plasma Opus has 202 QtTest source files in `tests/`, run with `ctest`
 alongside the installer test (`tests/installtest.sh`) and, when their tools
-are installed, AppStream and desktop-file validation. There is no map from
+are installed, AppStream and desktop-file validation. When M32.07 was
+planned, there was no map from
 implemented features and entry points to the tests or manual checks that
 cover them. The repository has no CI workflow, CMake has no sanitizer or
 clang-tidy options, and static analysis and sanitizer runs are not part of
