@@ -103,6 +103,15 @@ QString snapName(const QString &path, const Locations &locations)
     return name == QLatin1String("bin") || name.startsWith(QLatin1Char('.')) ? QString() : name;
 }
 
+// Flatpak's own rules for application IDs, as flatpak_is_valid_name checks
+// them: at least three dot-separated elements of letters, digits, _ and -,
+// none starting with a digit, - only in the last, and at most 255 characters.
+bool isFlatpakId(const QString &id)
+{
+    static const QRegularExpression valid(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+\\.[A-Za-z_-][A-Za-z0-9_-]*$"));
+    return id.size() <= 255 && valid.match(id).hasMatch();
+}
+
 bool flatpakInstalled(const QString &installation, const QString &id, bool runtime)
 {
     return !installation.isEmpty() && !id.isEmpty() && QFileInfo(installation + (runtime ? QStringLiteral("/runtime/") : QStringLiteral("/app/")) + id).isDir();
@@ -228,7 +237,12 @@ Package identify(const QString &path, const QString &mimeType, const Locations &
     case Kind::FlatpakRef: {
         const KConfig config(path, KConfig::SimpleConfig);
         const KConfigGroup group = config.group(QStringLiteral("Flatpak Ref"));
+        // The reference names the app to run, update or uninstall, so a name
+        // that isn't a valid ID, such as ../runtime/x, is never used.
         package.id = group.readEntry("Name");
+        if (!isFlatpakId(package.id)) {
+            package.id.clear();
+        }
         package.name = group.readEntry("Title", package.id);
         package.branch = group.readEntry("Branch");
         package.source = group.readEntry("Url");
