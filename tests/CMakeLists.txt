@@ -7,6 +7,10 @@ ecm_add_test(applicationicontest.cpp applicationicontest.qrc
     GUI
 )
 add_test(NAME opusfm-installer COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/installtest.sh ${PROJECT_SOURCE_DIR}/install.sh)
+if(OPUSFM_HAVE_MPV)
+    add_test(NAME opusfm-mpv-autogen COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/mpvautogentest.sh
+        ${PROJECT_SOURCE_DIR} ${Qt6_DIR} ${PKG_CONFIG_EXECUTABLE})
+endif()
 add_test(NAME opusfm-analysis-runner COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/analysisrunnertest.sh ${PROJECT_SOURCE_DIR}/tools/analysis/run.sh)
 
 set(opusfm_desktop_file ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.desktop)
