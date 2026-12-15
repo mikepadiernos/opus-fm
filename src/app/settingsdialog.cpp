@@ -5,6 +5,7 @@
 #include "activityassociationseditor.h"
 #include "adaptivescrollarea.h"
 #include "appearancedefaults.h"
+#include "appearancestyle.h"
 #include "ark.h"
 #include "batchrenamedialog.h"
 #include "colorschemes.h"
@@ -186,6 +187,29 @@ KUrlRequester *folderRequester(const QString &entry)
     return requester;
 }
 
+/// Opens a verified System Settings module and reports missing modules or launch failures.
+QPushButton *systemSettingsHandoffButton(const QString &text, const QString &name, const QString &module, QWidget *parent, QLabel *status)
+{
+    auto *button = new QPushButton(text, parent);
+    button->setObjectName(name);
+    SettingsEffect::mark(button, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
+    QObject::connect(button, &QPushButton::clicked, button, [module, status] {
+        const auto qmlModule = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), module);
+        const auto widgetModule = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings_qwidgets"), module);
+        if (!qmlModule.isValid() && !widgetModule.isValid()) {
+            status->setText(i18nc("@info %1 is a System Settings module", "The System Settings module %1 is not installed.", module));
+            return;
+        }
+        const QString launcher = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
+        if (launcher.isEmpty() || !QProcess::startDetached(launcher, {module})) {
+            status->setText(i18nc("@info", "Could not open the System Settings module."));
+            return;
+        }
+        status->setText(i18nc("@info", "Opened System Settings. Changes there affect the desktop, not only Plasma Opus."));
+    });
+    return button;
+}
+
 /**
  * The shortcuts of @p window's actions and of its panes' toolbar actions,
  * which a Yazi mode key preset can shadow. Actions whose shortcuts work only
@@ -344,6 +368,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                                   QStringLiteral("window"),
                                   &m_toolbarTabs);
     addTabbedPage({{createColorSchemePage(), i18nc("@title:tab", "Colour Scheme"), QStringLiteral("colour-scheme")},
+                   {createWidgetStylePage(), i18nc("@title:tab", "Widget Style"), QStringLiteral("widget-style")},
                    {createCustomColorsPage(), i18nc("@title:tab", "Custom Colours"), QStringLiteral("custom-colours")},
                    {createEffectsPage(), i18nc("@title:tab", "Effects"), QStringLiteral("effects")},
                    {createLinesPage(), i18nc("@title:tab", "Lines"), QStringLiteral("lines")},
@@ -2667,6 +2692,79 @@ QWidget *SettingsDialog::createColorSchemePage()
                               page);
     notice->setWordWrap(true);
     layout->addWidget(notice);
+    auto *status = new QLabel(page);
+    status->setObjectName(QStringLiteral("plasmaColorSchemeStatus"));
+    status->setWordWrap(true);
+    layout->addWidget(systemSettingsHandoffButton(i18nc("@action:button", "Configure Plasma colour scheme…"),
+                                                  QStringLiteral("configurePlasmaColorScheme"),
+                                                  QStringLiteral("kcm_colors"),
+                                                  page,
+                                                  status),
+                      0,
+                      Qt::AlignLeading);
+    layout->addWidget(status);
+    layout->addStretch();
+    return page;
+}
+
+QWidget *SettingsDialog::createWidgetStylePage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    auto *form = new QFormLayout;
+    auto *style = bound(new WidgetStyleCombo(page), QStringLiteral("WidgetStyle"), "widgetStyle");
+    form->addRow(i18nc("@label:listbox", "Application style:"), style);
+    layout->addLayout(form);
+
+    auto *unavailable = new QLabel(page);
+    unavailable->setObjectName(QStringLiteral("widgetStyleUnavailable"));
+    unavailable->setWordWrap(true);
+    const auto updateUnavailable = [style, unavailable] {
+        const QString selected = style->widgetStyle();
+        const QString message = selected.isEmpty() || AppearanceStyle::widgetStyleAvailable(selected)
+            ? QString()
+            : i18nc("@info %1 is an unavailable widget style",
+                    "The selected style %1 is not installed. Plasma's style remains active until the Qt style plugin becomes available.",
+                    selected);
+        unavailable->setText(message);
+        unavailable->setVisible(!message.isEmpty());
+    };
+    connect(style, &WidgetStyleCombo::widgetStyleChanged, page, updateUnavailable);
+    updateUnavailable();
+    layout->addWidget(unavailable);
+
+    auto *note = new QLabel(i18nc("@info",
+                                  "This widget style applies only to Plasma Opus. It is not included in portable theme profiles or workspace "
+                                  "appearance overrides. Plasma's colour scheme, Plasma style and window decorations are system-wide settings."),
+                            page);
+    note->setWordWrap(true);
+    layout->addWidget(note);
+
+    auto *status = new QLabel(page);
+    status->setObjectName(QStringLiteral("plasmaStyleStatus"));
+    status->setWordWrap(true);
+    layout->addWidget(systemSettingsHandoffButton(i18nc("@action:button", "Configure Plasma application style…"),
+                                                  QStringLiteral("configurePlasmaWidgetStyle"),
+                                                  QStringLiteral("kcm_style"),
+                                                  page,
+                                                  status),
+                      0,
+                      Qt::AlignLeading);
+    layout->addWidget(systemSettingsHandoffButton(i18nc("@action:button", "Configure Plasma style…"),
+                                                  QStringLiteral("configurePlasmaStyle"),
+                                                  QStringLiteral("kcm_desktoptheme"),
+                                                  page,
+                                                  status),
+                      0,
+                      Qt::AlignLeading);
+    layout->addWidget(systemSettingsHandoffButton(i18nc("@action:button", "Configure window decorations…"),
+                                                  QStringLiteral("configureWindowDecorations"),
+                                                  QStringLiteral("kcm_kwindecoration"),
+                                                  page,
+                                                  status),
+                      0,
+                      Qt::AlignLeading);
+    layout->addWidget(status);
     layout->addStretch();
     return page;
 }
@@ -2722,9 +2820,8 @@ QWidget *SettingsDialog::createEffectsPage()
                               i18nc("@item:inlistbox corner radius", "Medium"),
                               i18nc("@item:inlistbox corner radius", "Large"),
                               i18nc("@item:inlistbox corner radius", "Custom")});
-    corners->setToolTip(i18nc("@info:tooltip",
-                              "Rounds item highlights, cards, input fields, tabs and tooltips. Buttons, combo boxes and panels keep the "
-                              "widget style's corners."));
+    corners->setToolTip(
+        i18nc("@info:tooltip", "Applies one radius to item highlights, cards, buttons, combo boxes, input fields, tabs, tooltips and framed panels."));
     m_cornerRadius = corners;
     auto *customCorners = new QSpinBox;
     customCorners->setObjectName(QStringLiteral("kcfg_CustomCornerRadius"));
@@ -2780,7 +2877,9 @@ QWidget *SettingsDialog::createLinesPage()
         QStringLiteral("Dividers"),
         {i18nc("@item:inlistbox dividers", "Follow widget style"), i18nc("@item:inlistbox dividers", "Thin"), i18nc("@item:inlistbox dividers", "Hidden")});
     dividers->setToolTip(
-        i18nc("@info:tooltip", "Applies to splitter handles, panel and toolbar separators, header and grid lines and the frames of panes and panels."));
+        i18nc("@info:tooltip",
+              "Applies to decorative splitter handles, panel and toolbar separators, header and grid lines, and pane, panel and dialog frames. "
+              "Focus, selection and active-tab indicators remain visible."));
     form->addRow(i18nc("@label:listbox", "Dividers:"), dividers);
     auto *reveal = checkBox(QStringLiteral("RevealDividersOnHover"), i18nc("@option:check", "Show hidden dividers under the pointer"));
     form->addRow(QString(), reveal);
@@ -2834,7 +2933,9 @@ QWidget *SettingsDialog::createLinesPage()
     layout->addLayout(form);
     auto *explanation = new QLabel(i18nc("@info",
                                          "Hidden splitters can still be dragged, change the pointer shape and can be moved with the Move Pane "
-                                         "Divider actions. Reset Pane and Panel Sizes restores their default positions."),
+                                         "Divider actions. Keyboard focus, selected items and active-tab indicators remain visible. Change item "
+                                         "selection and focus under Highlights, or the active-tab indicator under Tabs and Status Bars. Reset "
+                                         "Pane and Panel Sizes restores their default positions."),
                                    page);
     explanation->setWordWrap(true);
     layout->addWidget(explanation);

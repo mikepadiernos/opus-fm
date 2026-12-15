@@ -911,6 +911,12 @@ ecm_add_test(colorschemestest.cpp
     GUI
 )
 
+ecm_add_test(appearancestyletest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(settingstest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"

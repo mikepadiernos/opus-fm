@@ -2791,9 +2791,15 @@ The M17 theme options have these limits
 The M18 theme settings have these limits
 ([#687](https://github.com/mikepadiernos/plasma-opus/issues/687)):
 
-- **Corner radius:** A corner radius other than **Follow widget style** rounds
-  item highlights, cards, text fields, tabs and tooltips. Buttons, combo boxes
-  and panel frames keep the widget style's corners.
+- **Widget style:** Plasma Opus follows Plasma's widget style unless an
+  app-local style is selected. An unavailable style remains selected but the
+  app falls back to the Plasma style until its Qt plugin is installed. This
+  app-local choice is not included in portable theme profiles or workspace
+  appearance overrides.
+- **Corner radius:** A chosen radius applies to app-drawn item highlights,
+  cards, buttons, combo boxes, text fields, tabs, tooltips and framed panels
+  that use standard Qt style primitives. Focus and selection indicators remain
+  visible, and the radius does not reduce control hit areas.
 - **Plasma accent:** Colours that follow the Plasma accent are updated live
   only when Plasma announces a change to `kdeglobals`. An accent change written
   without a change notification appears after the next settings change or
@@ -2816,8 +2822,10 @@ The M18 theme settings have these limits
   without a Plasma session.
 
 - **Recommendation:**
-  - **Corner radius:** Choose the radius closest to the widget style's own
-    corners so that rounded and unrounded controls look consistent.
+  - **Widget style:** Use **Follow Plasma** to keep using the desktop's
+    application style. Use the System Settings links to change global Plasma
+    colours, style or window decorations.
+  - **Corner radius:** Choose a radius that suits the selected widget style.
   - **Plasma accent:** If the accent changes without updating the window,
     apply settings again or restart Plasma Opus.
   - **Workspace preview:** Preview before applying other settings, then choose
@@ -2831,7 +2839,6 @@ The M18 theme settings have these limits
   - Comment:
     [#687.7149624993](https://github.com/mikepadiernos/plasma-opus/issues/687#issuecomment-7149624993)
 - **Proposed improvements:**
-  - Round buttons, combo boxes and panel frames with the chosen radius.
   - Preview in every window and keep the preview after applying settings.
   - Show every saved option in the workspace appearance editor.
   - Allow a per-workspace stylesheet.
