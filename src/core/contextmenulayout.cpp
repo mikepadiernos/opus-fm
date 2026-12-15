@@ -37,6 +37,7 @@ constexpr std::array entries{
     Entry{"terminal", "folder"},
     Entry{"content_chart", "folder"},
     Entry{"add_to_favorites", "folder"},
+    Entry{"add_to_places", "folder"},
     Entry{"folder_look", "folder"},
     Entry{"occupied_space", "folder"},
     Entry{"archives", "archives"},

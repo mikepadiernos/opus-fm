@@ -721,6 +721,8 @@ private:
     void showFolderTreeMenu(const QUrl &url, const QPoint &globalPos);
     /// Adds the selected folders, or the current folder, to Favorites.
     void addToFavorites();
+    /// Adds the selected folders, or the current folder, to Places.
+    void addToPlaces();
     /**
      * Extracts each selected archive into a new folder named after it in
      * the other pane's folder, never overwriting an existing one.

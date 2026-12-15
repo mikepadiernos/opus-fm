@@ -904,6 +904,28 @@ private Q_SLOTS:
         QVERIFY(window.favorites()->contains(m_a));
     }
 
+    void addToPlacesAddsCurrentFolder()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        QAction *action = window.actionCollection()->action(QStringLiteral("add_to_places"));
+        QVERIFY(action);
+        action->trigger();
+        auto *places = window.findChild<KFilePlacesView *>();
+        QVERIFY(places);
+        auto *model = qobject_cast<KFilePlacesModel *>(places->model());
+        QVERIFY(model);
+        bool found = false;
+        for (int row = 0; row < model->rowCount(); ++row) {
+            if (model->url(model->index(row, 0)) == m_a) {
+                found = true;
+                model->removePlace(model->index(row, 0));
+                break;
+            }
+        }
+        QVERIFY(found);
+    }
+
     void treeFollowsTheActivePane()
     {
         MainWindow window;

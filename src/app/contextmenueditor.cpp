@@ -42,6 +42,7 @@ QHash<QString, QString> labels()
         {QStringLiteral("terminal"), i18nc("@item:inlistbox context menu entry", "Open Terminal Here and Open Terminal With")},
         {QStringLiteral("content_chart"), i18nc("@item:inlistbox context menu entry", "Folder Content Chart")},
         {QStringLiteral("add_to_favorites"), i18nc("@item:inlistbox context menu entry", "Add to Favorites")},
+        {QStringLiteral("add_to_places"), i18nc("@item:inlistbox context menu entry", "Add to Places")},
         {QStringLiteral("folder_look"), i18nc("@item:inlistbox context menu entry", "Folder Look")},
         {QStringLiteral("occupied_space"), i18nc("@item:inlistbox context menu entry", "Calculate Occupied Space")},
         {QStringLiteral("archives"), i18nc("@item:inlistbox context menu entry", "Extract, Test and Open Archives")},
