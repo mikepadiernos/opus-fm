@@ -62,6 +62,9 @@ preview. Both behaviours can be changed in Preferences.
   edit text with drafts and edit supported media metadata. Preview, text and
   metadata panels can be placed in the left or right column or below the
   panes.
+- **Editor buttons:** the editor header uses theme icons. Turn off **Preferences
+  › Editor › Show labels on editor buttons** for icon-only controls. Labels are
+  enabled by default; **Apply** updates open editors without restarting.
 - **Yazi mode**
   [![M25–M26](https://img.shields.io/badge/M25%E2%80%93M26-8957e5?style=flat-square)](docs/ROADMAP.md#m25-yazi-mode):
   an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by the Yazi

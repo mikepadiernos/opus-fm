@@ -5,6 +5,8 @@
 #include "markdownexport.h"
 #include "safetextdocument.h"
 #include "settings.h"
+#include "shortcuttooltip.h"
+#include "symbolicicon.h"
 #include "uiconventions.h"
 #include "vaultsettings.h"
 #include "wikilinks.h"
@@ -56,6 +58,24 @@
 
 namespace
 {
+/**
+ * Creates a header button with a label and theme icon.
+ * @param text translated action label
+ * @param iconName regular theme icon name
+ * @param parent owning widget
+ * @returns the header button
+ */
+QToolButton *headerButton(const QString &text, const QString &iconName, QWidget *parent)
+{
+    auto *button = new QToolButton(parent);
+    button->setText(text);
+    button->setIcon(SymbolicIcon::fromTheme(iconName));
+    button->setToolTip(text);
+    button->setAccessibleName(text);
+    button->setFocusPolicy(Qt::StrongFocus);
+    return button;
+}
+
 QString defaultDraftDirectory()
 {
     const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -87,19 +107,22 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     m_title->setObjectName(QStringLiteral("editorTitle"));
     m_title->setTextFormat(Qt::PlainText);
     UiConventions::makeHeading(m_title);
-    auto *open = new QPushButton(i18nc("@action", "Open…"), this);
+    auto *open = headerButton(i18nc("@action", "Open…"), QStringLiteral("document-open"), this);
     open->setObjectName(QStringLiteral("editorOpen"));
     m_openButton = open;
-    auto *save = new QPushButton(i18nc("@action", "Save"), this);
+    auto *save = headerButton(i18nc("@action", "Save"), QStringLiteral("document-save"), this);
+    save->setObjectName(QStringLiteral("editorSave"));
     save->setShortcut(QKeySequence::Save);
-    auto *saveAs = new QPushButton(i18nc("@action", "Save As…"), this);
-    m_sourceMode = new QPushButton(i18nc("@action", "Source"), this);
+    save->setToolTip(ShortcutToolTip::text(save->text(), save->shortcut()));
+    auto *saveAs = headerButton(i18nc("@action", "Save As…"), QStringLiteral("document-save-as"), this);
+    saveAs->setObjectName(QStringLiteral("editorSaveAs"));
+    m_sourceMode = headerButton(i18nc("@action", "Source"), QStringLiteral("code-context"), this);
     m_sourceMode->setObjectName(QStringLiteral("editorSourceMode"));
     m_sourceMode->setCheckable(true);
-    m_visualMode = new QPushButton(i18nc("@action", "Visual"), this);
+    m_visualMode = headerButton(i18nc("@action", "Visual"), QStringLiteral("document-edit"), this);
     m_visualMode->setObjectName(QStringLiteral("editorVisualMode"));
     m_visualMode->setCheckable(true);
-    auto *preview = new QPushButton(i18nc("@action", "Markdown Preview"), this);
+    auto *preview = headerButton(i18nc("@action", "Markdown Preview"), QStringLiteral("document-preview"), this);
     m_previewToggle = preview;
     preview->setObjectName(QStringLiteral("editorMarkdownPreview"));
     preview->setCheckable(true);
@@ -111,12 +134,11 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     dialect->addItem(i18nc("@item:inlistbox", "CommonMark"));
     dialect->hide();
     m_dialect = dialect;
-    auto *pdf = new QPushButton(i18nc("@action", "Export PDF…"), this);
+    auto *pdf = headerButton(i18nc("@action", "Export PDF…"), QStringLiteral("document-export"), this);
     pdf->setObjectName(QStringLiteral("editorExportPdf"));
-    auto *vault = new QToolButton(this);
+    auto *vault = headerButton(i18nc("@action", "Vault"), QStringLiteral("folder-documents"), this);
     m_vaultButton = vault;
     vault->setObjectName(QStringLiteral("editorVault"));
-    vault->setText(i18nc("@action", "Vault"));
     vault->setToolTip(i18nc("@info:tooltip", "Choose a folder of Markdown notes for wiki links and backlinks"));
     vault->setPopupMode(QToolButton::InstantPopup);
     auto *vaultMenu = new QMenu(vault);
@@ -128,9 +150,8 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     m_vaultRescan->setObjectName(QStringLiteral("editorVaultRescan"));
     m_vaultClose = vaultMenu->addAction(i18nc("@action", "Close Vault"));
     m_vaultClose->setObjectName(QStringLiteral("editorVaultClose"));
-    auto *placement = new QToolButton(this);
+    auto *placement = headerButton(i18nc("@action", "Placement"), QStringLiteral("view-choose"), this);
     placement->setObjectName(QStringLiteral("editorPlacement"));
-    placement->setText(i18nc("@action", "Placement"));
     placement->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(placement);
     placement->setMenu(menu);
@@ -147,7 +168,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     addPlacement(i18nc("@action", "Right of Panes"), QStringLiteral("editorPlaceRight"), Placement::Right);
     addPlacement(i18nc("@action", "Maximized"), QStringLiteral("editorPlaceMaximized"), Placement::Maximized);
     addPlacement(i18nc("@action", "Separate Window"), QStringLiteral("editorPlaceWindow"), Placement::Window);
-    auto *hide = new QPushButton(i18nc("@action", "Hide"), this);
+    auto *hide = headerButton(i18nc("@action", "Hide"), QStringLiteral("window-close"), this);
     hide->setObjectName(QStringLiteral("editorHide"));
     m_placementButton = placement;
     m_hideButton = hide;
@@ -273,27 +294,27 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     m_documentStatusLayout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_documentStatus);
     m_documentStatus->hide();
-    connect(open, &QPushButton::clicked, this, [this] {
+    connect(open, &QToolButton::clicked, this, [this] {
         const QUrl url = QFileDialog::getOpenFileUrl(this, i18nc("@title:window", "Open Text File"));
         if (!url.isEmpty()) {
             openUrl(url);
         }
     });
-    connect(save, &QPushButton::clicked, this, [this] {
+    connect(save, &QToolButton::clicked, this, [this] {
         if (syncVisual()) {
             m_document->documentSave();
         }
     });
-    connect(saveAs, &QPushButton::clicked, this, [this] {
+    connect(saveAs, &QToolButton::clicked, this, [this] {
         if (syncVisual()) {
             m_document->documentSaveAs();
         }
     });
-    connect(m_sourceMode, &QPushButton::clicked, this, [this] {
+    connect(m_sourceMode, &QToolButton::clicked, this, [this] {
         ++m_modeRevision;
         setVisualMode(false);
     });
-    connect(m_visualMode, &QPushButton::clicked, this, [this] {
+    connect(m_visualMode, &QToolButton::clicked, this, [this] {
         ++m_modeRevision;
         setVisualMode(true);
     });
@@ -361,7 +382,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
         }
     });
     connect(dialect, &QComboBox::currentIndexChanged, this, &EditorPanel::refreshPreview);
-    connect(preview, &QPushButton::toggled, this, [this, dialect](bool shown) {
+    connect(preview, &QToolButton::toggled, this, [this, dialect](bool shown) {
         refreshPreview();
         dialect->setVisible(shown);
         m_preview->setVisible(shown);
@@ -405,7 +426,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
             m_draftTimer->start();
         }
     });
-    connect(pdf, &QPushButton::clicked, this, [this] {
+    connect(pdf, &QToolButton::clicked, this, [this] {
         if (!syncVisual()) {
             return;
         }
@@ -433,7 +454,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
             KMessageBox::error(this, i18nc("@info", "Could not export PDF: %1", error));
         }
     });
-    connect(hide, &QPushButton::clicked, this, &EditorPanel::hideRequested);
+    connect(hide, &QToolButton::clicked, this, &EditorPanel::hideRequested);
     connect(m_document, &KTextEditor::Document::documentNameChanged, this, &EditorPanel::updateTitle);
     connect(m_document, &KTextEditor::Document::modifiedChanged, this, &EditorPanel::updateTitle);
     connect(KTextEditor::Editor::instance(), &KTextEditor::Editor::configChanged, this, &EditorPanel::applySettings);
@@ -1088,6 +1109,7 @@ bool EditorPanel::saveDraft()
 
 void EditorPanel::applySettings()
 {
+    applyHeaderSettings();
     QFont font = m_view->configValue(QStringLiteral("font")).value<QFont>();
     font.setPointSize(Settings::editorFontSize());
     m_view->setConfigValue(QStringLiteral("font"), font);
@@ -1111,6 +1133,16 @@ void EditorPanel::applySettings()
         m_draftTimer->start();
     }
     applyMarkdownSettings();
+}
+
+void EditorPanel::applyHeaderSettings()
+{
+    const auto style = Settings::editorShowButtonLabels() ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly;
+    for (int i = 0; i < m_header->count(); ++i) {
+        if (auto *button = qobject_cast<QToolButton *>(m_header->itemAt(i)->widget())) {
+            button->setToolButtonStyle(style);
+        }
+    }
 }
 
 void EditorPanel::applyMarkdownSettings()

@@ -2431,6 +2431,9 @@ QWidget *SettingsDialog::createEditorPage()
     font->setSuffix(i18nc("@item:valuesuffix points", " pt"));
     form->addRow(i18nc("@label:spinbox", "Font size:"), font);
     form->addRow(QString(), checkBox(QStringLiteral("EditorWordWrap"), i18nc("@option:check", "Wrap long lines")));
+    auto *labels = checkBox(QStringLiteral("EditorShowButtonLabels"), i18nc("@option:check", "Show labels on editor buttons"));
+    labels->setToolTip(i18nc("@info:tooltip", "Show text beside icons in the editor's top button row."));
+    form->addRow(QString(), labels);
     form->addRow(i18nc("@label:listbox", "Default Markdown mode:"),
                  comboBox(QStringLiteral("EditorMarkdownMode"), {i18nc("@item:inlistbox", "Source"), i18nc("@item:inlistbox", "Visual")}));
     form->addRow(QString(), checkBox(QStringLiteral("EditorDraftsEnabled"), i18nc("@option:check", "Save drafts automatically")));

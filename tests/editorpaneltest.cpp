@@ -2,6 +2,7 @@
 
 #include "editorpanel.h"
 #include "settings.h"
+#include "testicontheme.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -21,6 +22,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTabWidget>
@@ -29,7 +31,22 @@
 #include <QTextBrowser>
 #include <QTextEdit>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeWidget>
+
+namespace
+{
+const QStringList HeaderButtonNames = {QStringLiteral("editorOpen"),
+                                       QStringLiteral("editorSave"),
+                                       QStringLiteral("editorSaveAs"),
+                                       QStringLiteral("editorSourceMode"),
+                                       QStringLiteral("editorVisualMode"),
+                                       QStringLiteral("editorMarkdownPreview"),
+                                       QStringLiteral("editorExportPdf"),
+                                       QStringLiteral("editorVault"),
+                                       QStringLiteral("editorPlacement"),
+                                       QStringLiteral("editorHide")};
+}
 
 class EditorPanelTest : public QObject
 {
@@ -40,6 +57,81 @@ private Q_SLOTS:
     {
         QStandardPaths::setTestModeEnabled(true);
         Settings::self()->setDefaults();
+    }
+
+    void headerButtonsUseSymbolicThemeIcons()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto restoreTheme = qScopeGuard([name = QIcon::themeName(), paths = QIcon::themeSearchPaths()] {
+            QIcon::setThemeSearchPaths(paths);
+            QIcon::setThemeName(name);
+        });
+        QVERIFY(TestIconTheme::install(directory.path(),
+                                       {},
+                                       {QStringLiteral("document-open"),
+                                        QStringLiteral("document-save"),
+                                        QStringLiteral("document-save-as"),
+                                        QStringLiteral("code-context"),
+                                        QStringLiteral("document-edit"),
+                                        QStringLiteral("document-preview"),
+                                        QStringLiteral("document-export"),
+                                        QStringLiteral("folder-documents"),
+                                        QStringLiteral("view-choose"),
+                                        QStringLiteral("window-close")}));
+        EditorPanel editor(nullptr, directory.filePath(QStringLiteral("drafts")));
+        QVERIFY(Settings::editorShowButtonLabels());
+        for (const QString &name : HeaderButtonNames) {
+            auto *button = editor.findChild<QToolButton *>(name);
+            QVERIFY2(button, qPrintable(name));
+            QVERIFY2(!button->icon().isNull(), qPrintable(name));
+            QCOMPARE(TestIconTheme::colorAt(button->icon(), 16), TestIconTheme::SymbolicColor);
+            QCOMPARE(TestIconTheme::colorAt(button->icon(), 48), TestIconTheme::RegularColor);
+            QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+            QVERIFY(!button->text().isEmpty());
+            QVERIFY(!button->toolTip().isEmpty());
+            QCOMPARE(button->accessibleName(), button->text());
+            QVERIFY(button->focusPolicy() & Qt::TabFocus);
+        }
+    }
+
+    void headerButtonLabelsApplyLive()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        Settings::setEditorDraftsEnabled(false);
+        EditorPanel editor(nullptr, directory.filePath(QStringLiteral("drafts")));
+        const QString source = QStringLiteral("# Preserve this document\n");
+        QVERIFY(editor.document()->setText(source));
+        QStringList labels;
+        for (const QString &name : HeaderButtonNames) {
+            auto *button = editor.findChild<QToolButton *>(name);
+            QVERIFY2(button, qPrintable(name));
+            labels.append(button->text());
+        }
+        auto *preview = editor.findChild<QToolButton *>(QStringLiteral("editorMarkdownPreview"));
+        preview->setChecked(true);
+        for (bool showLabels : {false, true}) {
+            Settings::setEditorShowButtonLabels(showLabels);
+            editor.applySettings();
+            const auto expected = showLabels ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly;
+            for (qsizetype i = 0; i < HeaderButtonNames.size(); ++i) {
+                auto *button = editor.findChild<QToolButton *>(HeaderButtonNames.at(i));
+                QCOMPARE(button->toolButtonStyle(), expected);
+                QCOMPARE(button->text(), labels.at(i));
+                QCOMPARE(button->accessibleName(), labels.at(i));
+                QVERIFY(!button->toolTip().isEmpty());
+            }
+            QVERIFY(preview->isChecked());
+            QCOMPARE(editor.document()->text(), source);
+            QVERIFY(editor.document()->isModified());
+            QCOMPARE(editor.findChild<QToolButton *>(QStringLiteral("editorSave"))->shortcut(), QKeySequence(QKeySequence::Save));
+            QVERIFY(editor.findChild<QToolButton *>(QStringLiteral("editorSave"))
+                        ->toolTip()
+                        .contains(QKeySequence(QKeySequence::Save).toString(QKeySequence::NativeText)));
+            EditorPanel newlyCreated(nullptr, directory.filePath(QStringLiteral("new-drafts")));
+            QCOMPARE(newlyCreated.findChild<QToolButton *>(QStringLiteral("editorSave"))->toolButtonStyle(), expected);
+        }
     }
 
     void textAndDraftSettingsApply()
@@ -79,7 +171,7 @@ private Q_SLOTS:
         editor.show();
         const QString source = QStringLiteral("A ~~strike~~ and **bold**\n");
         QVERIFY(editor.document()->setText(source));
-        auto *previewToggle = editor.findChild<QPushButton *>(QStringLiteral("editorMarkdownPreview"));
+        auto *previewToggle = editor.findChild<QAbstractButton *>(QStringLiteral("editorMarkdownPreview"));
         auto *preview = editor.findChild<QTextBrowser *>(QStringLiteral("editorRenderedMarkdown"));
         auto *dialect = editor.findChild<QComboBox *>(QStringLiteral("editorMarkdownDialect"));
         QVERIFY(previewToggle && preview && dialect);
@@ -118,8 +210,8 @@ private Q_SLOTS:
         QVERIFY(editor.openUrl(url));
         auto *visual = editor.findChild<QTextEdit *>(QStringLiteral("editorVisualText"));
         auto *enable = editor.findChild<QPushButton *>(QStringLiteral("editorEnableVisualEditing"));
-        auto *sourceMode = editor.findChild<QPushButton *>(QStringLiteral("editorSourceMode"));
-        auto *visualMode = editor.findChild<QPushButton *>(QStringLiteral("editorVisualMode"));
+        auto *sourceMode = editor.findChild<QAbstractButton *>(QStringLiteral("editorSourceMode"));
+        auto *visualMode = editor.findChild<QAbstractButton *>(QStringLiteral("editorVisualMode"));
         QVERIFY(visual && enable && sourceMode && visualMode);
         QTRY_VERIFY(visual->isVisible());
         QVERIFY(visual->isReadOnly());
@@ -208,7 +300,7 @@ private Q_SLOTS:
         EditorPanel editor(nullptr, directory.filePath(QStringLiteral("drafts")));
         editor.show();
         QVERIFY(editor.openUrl(QUrl::fromLocalFile(source.fileName())));
-        auto *sourceMode = editor.findChild<QPushButton *>(QStringLiteral("editorSourceMode"));
+        auto *sourceMode = editor.findChild<QAbstractButton *>(QStringLiteral("editorSourceMode"));
         QTRY_VERIFY(sourceMode && sourceMode->isChecked());
     }
 
@@ -223,7 +315,7 @@ private Q_SLOTS:
         EditorPanel editor(nullptr, directory.filePath(QStringLiteral("drafts")));
         editor.show();
         QVERIFY(editor.openUrl(QUrl::fromLocalFile(source.fileName())));
-        auto *sourceMode = editor.findChild<QPushButton *>(QStringLiteral("editorSourceMode"));
+        auto *sourceMode = editor.findChild<QAbstractButton *>(QStringLiteral("editorSourceMode"));
         auto *visual = editor.findChild<QTextEdit *>(QStringLiteral("editorVisualText"));
         QTest::qWait(50);
         QVERIFY(sourceMode && sourceMode->isChecked());
@@ -474,7 +566,7 @@ private Q_SLOTS:
         auto *panel = editor.findChild<QWidget *>(QStringLiteral("editorVaultPanel"));
         auto *backlinks = editor.findChild<QListWidget *>(QStringLiteral("editorBacklinks"));
         auto *status = editor.findChild<QLabel *>(QStringLiteral("editorVaultStatus"));
-        auto *previewToggle = editor.findChild<QPushButton *>(QStringLiteral("editorMarkdownPreview"));
+        auto *previewToggle = editor.findChild<QAbstractButton *>(QStringLiteral("editorMarkdownPreview"));
         auto *preview = editor.findChild<QTextBrowser *>(QStringLiteral("editorRenderedMarkdown"));
         auto *rescan = editor.findChild<QAction *>(QStringLiteral("editorVaultRescan"));
         QVERIFY(panel && backlinks && status && previewToggle && preview && rescan);
@@ -611,7 +703,7 @@ private Q_SLOTS:
         Settings::setEditorVaultFolder(QUrl::fromLocalFile(root));
         EditorPanel editor(nullptr, directory.filePath(QStringLiteral("drafts")));
         editor.show();
-        auto *previewToggle = editor.findChild<QPushButton *>(QStringLiteral("editorMarkdownPreview"));
+        auto *previewToggle = editor.findChild<QAbstractButton *>(QStringLiteral("editorMarkdownPreview"));
         auto *preview = editor.findChild<QTextBrowser *>(QStringLiteral("editorRenderedMarkdown"));
         auto *dialect = editor.findChild<QComboBox *>(QStringLiteral("editorMarkdownDialect"));
         auto *tabs = editor.findChild<QTabWidget *>(QStringLiteral("editorVaultTabs"));
