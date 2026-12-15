@@ -2212,9 +2212,10 @@ real hardware. The results so far are in the
   [#471](https://github.com/mikepadiernos/plasma-opus/issues/471),
   [#472](https://github.com/mikepadiernos/plasma-opus/issues/472), and
   [#491](https://github.com/mikepadiernos/plasma-opus/issues/491).
-- **Blockers:** The documented dev-container image and its Plasma Impresario
-  checkout were absent. Real desktop, accessibility and remote-service checks
-  require a dedicated test session and disposable services.
+- **Blockers:** Full tests and the remaining desktop, accessibility and
+  remote-service walkthroughs have not been completed. The isolated guest
+  supplies a test session and disposable services, but does not replace
+  human accessibility checks or verification on real hardware.
 - **Confirmed state:** The eight issues above and the milestone parent are
   open; their roadmap items remain unchecked. On 2026-12-14, board access
   was restored and the started features were reconciled: #473 and #679 are
@@ -2246,14 +2247,24 @@ real hardware. The results so far are in the
   credentials found in session tab URLs; the focused session and workspace
   suites passed with the proposed filtering and legacy cleanup, including
   ASan/UBSan with leak detection disabled.
+  On 2026-12-15, a disposable Fedora guest was provisioned with Plasma,
+  Orca, synthetic SFTP and WebDAV fixtures, Nextcloud and its desktop client.
+  The documented development image and the application were built in the
+  guest, and the application started in Plasma. `undoredotest` passed all
+  16 cases there, including the cross-filesystem case. Plasma and Orca started
+  with accessibility enabled; guest audio capture was verified with a
+  synthetic tone, but host playback and the human walkthrough remain
+  unverified. Focused standalone ThreadSanitizer probes passed with
+  instrumented Qt Core and Qt Test; their scope and remaining limitations are
+  in the [sanitizer run record](testing/sanitizers.md). In that guest, the
+  instrumented build and probe scripts and their logs are under `~/qt-tsan/`.
 - **Steps to resume:** Recheck the board and advance issues without moving
   backward; set target dates as appropriate. Build and run the focused and
   full tests in an isolated, supported environment, including separate
   sanitizer runs.
-  Investigate the ThreadSanitizer reports from the status-reader and
-  application icon tests with an instrumented Qt toolchain.
-  Complete dependency-advisory and synthetic-secret checks, verify the
-  skipped cross-filesystem case in a suitable isolated environment, then record
+  Re-run the project ThreadSanitizer suites with a compatible instrumented
+  Qt toolchain and investigate any remaining reports.
+  Complete dependency-advisory and synthetic-secret checks, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed
   issues and update the roadmap before merging the finished milestone.
