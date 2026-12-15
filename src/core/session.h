@@ -69,7 +69,7 @@ struct WindowSession {
 namespace Session
 {
 void save(const WindowSession &session, KConfigGroup &group);
-/// Panes without a saved view mode, such as sessions saved before view modes
-/// were recorded, use @p defaultViewMode.
-WindowSession load(const KConfigGroup &group, int defaultViewMode = 0);
+/// Removes credentials from stored tab URLs when loading and logs sync failures.
+/// Panes without a saved view mode use @p defaultViewMode.
+WindowSession load(KConfigGroup group, int defaultViewMode = 0);
 }

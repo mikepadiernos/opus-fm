@@ -763,7 +763,7 @@ private Q_SLOTS:
         QVERIFY(!migrateStartAtLogin(group));
         QVERIFY(!group.hasKey("StartAtLogin"));
 
-        // An entry made from File › Cloud Sync… before the setting existed turns it on.
+        // An entry made from Tools › Cloud Sync… before the setting existed turns it on.
         QVERIFY(setStartAtLogin(true, QStringLiteral("/usr/bin/opus"), {}));
         QVERIFY(migrateStartAtLogin(group));
         QVERIFY(group.readEntry("StartAtLogin", false));

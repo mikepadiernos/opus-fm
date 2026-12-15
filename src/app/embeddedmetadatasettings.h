@@ -6,9 +6,11 @@
 #include "taglibrary.h"
 
 #include <QHash>
+#include <QSet>
 #include <QStringList>
 #include <QWidget>
 
+class ListFilterField;
 class QComboBox;
 class QTreeWidget;
 class QTreeWidgetItem;
@@ -70,7 +72,7 @@ public:
     void setFields(const QList<TagLibrary::Field> &fields);
     /// Shows the rows of @p keys only; the mappings of hidden properties are kept.
     void setVisibleKeys(const QStringList &keys);
-    /// Whether a shown property is mapped.
+    /// Whether a property setVisibleKeys() shows is mapped, whether or not the filter hides it.
     bool hasVisibleMappings() const;
 
     /// The target choice of property @p key.
@@ -83,8 +85,11 @@ private:
     void fillTarget(const QString &key);
 
     QTreeWidget *m_table;
+    ListFilterField *m_filter;
     QHash<QString, QTreeWidgetItem *> m_rows;
     QHash<QString, QComboBox *> m_targets;
+    /// The properties setVisibleKeys() shows; the filter hides the others.
+    QSet<QString> m_visibleKeys;
     MetadataImport::NamedMappings m_mappings;
     QList<TagLibrary::Field> m_fields;
 };

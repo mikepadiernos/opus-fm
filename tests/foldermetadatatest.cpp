@@ -112,6 +112,39 @@ private Q_SLOTS:
         QCOMPARE(actual.sortKey, expected.sortKey);
         QCOMPARE(actual.sortAscending, expected.sortAscending);
         QCOMPARE(actual.group, expected.group);
+        QVERIFY(!actual.hasHiddenLast);
+    }
+
+    void hiddenLastRoundTripsAndClears()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        FolderMetadata::Format expected;
+        expected.view = QStringLiteral("list");
+        expected.sortKey = QStringLiteral("name");
+        expected.group = QStringLiteral("none");
+        expected.hiddenLast = true;
+        expected.hasHiddenLast = true;
+        QVERIFY(FolderMetadata::setFormat(folder.path(), expected));
+
+        FolderMetadata::Format actual;
+        QVERIFY(FolderMetadata::format(FolderMetadata::read(folder.path()), &actual));
+        QVERIFY(actual.hasHiddenLast);
+        QVERIFY(actual.hiddenLast);
+
+        expected.hiddenLast = false;
+        QVERIFY(FolderMetadata::setFormat(folder.path(), expected));
+        QVERIFY(FolderMetadata::format(FolderMetadata::read(folder.path()), &actual));
+        QVERIFY(actual.hasHiddenLast);
+        QVERIFY(!actual.hiddenLast);
+
+        expected.hasHiddenLast = false;
+        QVERIFY(FolderMetadata::setFormat(folder.path(), expected));
+        QVERIFY(FolderMetadata::format(FolderMetadata::read(folder.path()), &actual));
+        QVERIFY(!actual.hasHiddenLast);
+        QFile file(folder.filePath(QStringLiteral(".mfm.json")));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(!QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("format")).toObject().contains(QStringLiteral("hiddenLast")));
     }
 
     void sanitizesLoadedMetadata()
@@ -423,6 +456,7 @@ private Q_SLOTS:
         QTest::newRow("unknown view") << QByteArray("{\"format\":{\"view\":\"gallery\",\"group\":\"none\"}}") << int(Format);
         QTest::newRow("columns not an array") << QByteArray("{\"format\":{\"view\":\"list\",\"group\":\"none\",\"columns\":\"size\"}}") << int(Format);
         QTest::newRow("sort order as text") << QByteArray("{\"format\":{\"view\":\"list\",\"group\":\"none\",\"sortAsc\":\"no\"}}") << int(Format);
+        QTest::newRow("hidden last as text") << QByteArray("{\"format\":{\"view\":\"list\",\"group\":\"none\",\"hiddenLast\":\"yes\"}}") << int(Format);
         QTest::newRow("unknown view cleared") << QByteArray("{\"format\":{\"view\":\"gallery\",\"group\":\"none\"}}") << int(ClearFormat);
         QTest::newRow("not an object") << QByteArray("[1,2]") << int(Label);
         QTest::newRow("invalid JSON") << QByteArray("{\"labels\":") << int(Hidden);

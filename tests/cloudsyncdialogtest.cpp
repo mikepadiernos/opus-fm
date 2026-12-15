@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -368,12 +369,43 @@ private Q_SLOTS:
         QVERIFY(review);
         QVERIFY(sched->needsReview(id));
         QCOMPARE(review->findChild<QTreeWidget *>(QStringLiteral("cloudSyncChanges"))->topLevelItemCount(), 2);
+        QVERIFY(button(review, "cloudSyncConfirm")->isDefault());
         button(review, "cloudSyncConfirm")->click();
         QTRY_COMPARE_WITH_TIMEOUT(sched->lastReport(id).outcome, Report::Outcome::Succeeded, 60000);
         QTRY_COMPARE(sched->state(id), Scheduler::State::Idle);
         QCOMPARE(QFile(path(QStringLiteral("remote/a.txt"))).size(), 5);
         QCOMPARE(QFile(path(QStringLiteral("local/b.txt"))).size(), 6);
         QVERIFY2(pairs->topLevelItem(0)->text(3).startsWith(QStringLiteral("Synchronized")), qPrintable(pairs->topLevelItem(0)->text(3)));
+
+        // Skipped items are counted in the tooltip and listed in the run details.
+        QVERIFY(!button(&dialog, "cloudSyncDetails")->isEnabled());
+        QVERIFY(QFile::link(path(QStringLiteral("local/a.txt")), path(QStringLiteral("local/link.txt"))));
+        button(&dialog, "cloudSyncNow")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!sched->lastReport(id).skipped.isEmpty(), 60000);
+        QTRY_COMPARE(sched->state(id), Scheduler::State::Idle);
+        QVERIFY(pairs->topLevelItem(0)->toolTip(3).contains(QStringLiteral("1 item skipped")));
+        QVERIFY(button(&dialog, "cloudSyncDetails")->isEnabled());
+        QStringList listed;
+        auto *poll = new QTimer(&dialog);
+        poll->setInterval(20);
+        connect(poll, &QTimer::timeout, poll, [poll, &listed] {
+            auto *box = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!box) {
+                return;
+            }
+            poll->stop();
+            if (auto *list = box->findChild<QListWidget *>()) {
+                for (int row = 0; row < list->count(); ++row) {
+                    listed.append(list->item(row)->text());
+                }
+            }
+            box->reject();
+        });
+        poll->start();
+        button(&dialog, "cloudSyncDetails")->click();
+        QTRY_VERIFY(!QApplication::activeModalWidget());
+        QVERIFY2(listed.join(QLatin1Char('\n')).contains(QStringLiteral("link.txt")), qPrintable(listed.join(QLatin1Char('\n'))));
+        QVERIFY(QFile::remove(path(QStringLiteral("local/link.txt"))));
 
         // Reviewing on request shows a preview without changing anything.
         QVERIFY(writeFile(path(QStringLiteral("local/c.txt")), "new"));
@@ -399,7 +431,15 @@ private Q_SLOTS:
         button(&dialog, "cloudSyncPauseAccount")->click();
         QVERIFY(!sched->isPaused(*sched->pair(id)));
 
-        // Removing keeps both folders.
+        // Removing asks first, names the folder and keeps both folders.
+        answerWhenShown(QMessageBox::No, [](QMessageBox *box) {
+            QVERIFY(box->text().contains(QStringLiteral("Both folders and their files are kept")));
+            QCOMPARE(box->defaultButton(), box->button(QMessageBox::No));
+        });
+        button(&dialog, "cloudSyncRemove")->click();
+        QTRY_VERIFY(!QApplication::activeModalWidget());
+        QCOMPARE(sched->pairs().size(), 1);
+        answerWhenShown(QMessageBox::Yes);
         button(&dialog, "cloudSyncRemove")->click();
         QVERIFY(sched->pairs().isEmpty());
         QCOMPARE(pairs->topLevelItemCount(), 0);
@@ -455,6 +495,18 @@ private Q_SLOTS:
         metered->setChecked(false);
         QVERIFY(!sched->pausesOnMeteredConnections());
         QVERIFY(!Settings::cloudSyncPauseOnMetered());
+    }
+
+    void reviewWithDeletionsDefaultsToCancel()
+    {
+        const Pair pair = makePair(QStringLiteral("docs"), QStringLiteral("remote-docs"));
+        Report report;
+        report.preview = {{QStringLiteral("old.txt"), QStringLiteral("Delete from the remote"), true}};
+        CloudSyncReviewDialog review(pair, report, nullptr);
+        auto *buttons = review.findChild<QDialogButtonBox *>();
+        QVERIFY(buttons->button(QDialogButtonBox::Cancel)->isDefault());
+        QVERIFY(!button(&review, "cloudSyncConfirm")->isDefault());
+        QVERIFY(review.findChild<QLabel *>(QStringLiteral("cloudSyncChangesSummary"))->text().contains(QStringLiteral("1 item will be deleted")));
     }
 
 private:

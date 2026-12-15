@@ -2,6 +2,7 @@
 
 #include "fileencryptiondialog.h"
 
+#include "batchoutcome.h"
 #include "settings.h"
 #include "symbolicicon.h"
 
@@ -180,12 +181,19 @@ FileEncryptionDialog::FileEncryptionDialog(Operation operation, const QStringLis
     connect(m_runner, &FileEncryptionRunner::finished, this, [this](bool canceled) {
         m_cancel->setEnabled(false);
         if (canceled) {
+            int done = 0;
             for (QTreeWidgetItem *row : std::as_const(m_rows)) {
                 if (!row->data(1, Qt::UserRole).toBool()) {
-                    row->setText(1, i18nc("@info:status", "Skipped"));
+                    row->setText(1, i18nc("@info:status", "Not processed"));
+                } else {
+                    ++done;
                 }
             }
-            m_status->setText(i18nc("@info", "Canceled. Files already written are kept."));
+            QString text = BatchOutcome::stoppedAfter(done - m_interrupted, m_paths.size());
+            if (m_failures > 0) {
+                text += QLatin1Char(' ') + i18ncp("@info", "%1 file failed before stopping.", "%1 files failed before stopping.", m_failures);
+            }
+            m_status->setText(text);
         } else if (m_failures > 0) {
             m_status->setText(i18ncp("@info", "Finished: %1 of %2 file failed.", "Finished: %1 of %2 files failed.", m_failures, m_paths.size()));
         } else {
@@ -385,6 +393,7 @@ void FileEncryptionDialog::start()
         m_rows.append(row);
     }
     m_failures = 0;
+    m_interrupted = 0;
     m_start->setEnabled(false);
     m_cancel->setEnabled(true);
     m_status->setText(i18nc("@info", "Starting…"));
@@ -397,7 +406,8 @@ void FileEncryptionDialog::showOutcome(int index, const Outcome &outcome)
     if (!row) {
         return;
     }
-    m_failures += !outcome.success;
+    m_failures += !outcome.success && !outcome.canceled;
+    m_interrupted += outcome.canceled;
     row->setData(1, Qt::UserRole, true);
     QString icon = outcome.success ? QStringLiteral("dialog-ok-apply") : QStringLiteral("dialog-error");
     if (m_operation == Operation::Verify) {

@@ -8,6 +8,8 @@
 #include "colorschemes.h"
 #include "combinedpanel.h"
 #include "compressdialog.h"
+#include "contextmenueditor.h"
+#include "contextmenulayout.h"
 #include "customstylesheet.h"
 #include "density.h"
 #include "detailsview.h"
@@ -16,6 +18,7 @@
 #include "foldertree.h"
 #include "folderview.h"
 #include "mainwindow.h"
+#include "mounttable.h"
 #include "pane.h"
 #include "previewpanel.h"
 #include "settingsdialog.h"
@@ -24,6 +27,8 @@
 #include "tabmodel.h"
 #include "taggingsettings.h"
 #include "themeprofiles.h"
+#include "thumbnailcache.h"
+#include "thumbnailcachewidget.h"
 #include "transferqueue.h"
 #include "treelines.h"
 #include "windoweffects.h"
@@ -107,6 +112,18 @@ public:
         return QProxyStyle::pixelMetric(metric, option, widget);
     }
 };
+
+namespace
+{
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
+}
 
 class SettingsTest : public QObject
 {
@@ -709,6 +726,7 @@ private Q_SLOTS:
         QVERIFY(style);
         QCOMPARE(style->radius(), 8);
         QCOMPARE(AppearanceStyle::cornerRadius(3), 8);
+        QCOMPARE(CardDelegate::cardCornerRadius(QRectF(0, 0, 100, 100)), 8.0);
         QCOMPARE(style->baseStyle(), original);
         Pane *pane = window.findChildren<Pane *>().constFirst();
         QCOMPARE(pane->view()->style(), style);
@@ -1568,6 +1586,10 @@ private Q_SLOTS:
         QVERIFY(preview && metadata);
         preview->setCurrentIndex(Settings::EnumPreviewPlacement::Right);
         metadata->setCurrentIndex(Settings::EnumMetadataPlacement::Below);
+        // The dialog tracks user selection in plain combo boxes.
+        Q_EMIT preview->activated(preview->currentIndex());
+        Q_EMIT metadata->activated(metadata->currentIndex());
+        QTRY_VERIFY(dialog->button(QDialogButtonBox::Apply)->isEnabled());
         dialog->button(QDialogButtonBox::Apply)->click();
         QCOMPARE(Settings::previewPlacement(), Settings::EnumPreviewPlacement::Right);
         QCOMPARE(Settings::metadataPlacement(), Settings::EnumMetadataPlacement::Below);
@@ -1682,7 +1704,7 @@ private Q_SLOTS:
         QCOMPARE(Settings::galleryBatchFormat(), Settings::EnumGalleryBatchFormat::Jpeg);
         QCOMPARE(Settings::galleryBatchQuality(), 77);
         QCOMPARE(Settings::galleryBatchDestination(), m_root.path());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(information->isChecked());
         QCOMPARE(interval->value(), 3);
         QVERIFY(loop->isChecked());
@@ -1866,7 +1888,7 @@ private Q_SLOTS:
         QVERIFY(!unavailable.toOtherPane());
 
         QVERIFY(dialog.button(QDialogButtonBox::RestoreDefaults)->isEnabled());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_FavoritesVisible"))->isChecked());
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -2003,7 +2025,7 @@ private Q_SLOTS:
         group.writeEntry("Patterns", QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.cpp"), QStringLiteral("*.png")});
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(group.readEntry("Patterns", QStringList()), (QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.png")}));
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(group.readEntry("Patterns", QStringList()).isEmpty());
         editor->setRules({QStringLiteral("*.jpg"), QStringLiteral("*.png")});
@@ -2016,7 +2038,7 @@ private Q_SLOTS:
         QCOMPARE(group.readEntry("Patterns", QStringList()), (QStringList{QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.gif")}));
         showLabels->setChecked(!showLabels->isChecked());
         dialog.button(QDialogButtonBox::Apply)->click();
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(group.readEntry("Patterns", QStringList()), QStringList{QStringLiteral("*.gif")});
         group.deleteEntry("Patterns");
@@ -2581,7 +2603,9 @@ private Q_SLOTS:
         auto *bar = window.activePane()->findChild<QTabBar *>();
         QVERIFY(bar && bar->count() > 0);
         const int current = bar->currentIndex();
-        QTRY_COMPARE(bar->tabTextColor(current), red);
+        // Coloured text keeps its hue but stays readable on the tab bar.
+        const QColor redText = ColorSchemes::readable(red, bar->palette().color(QPalette::Window), 4.5);
+        QTRY_COMPARE(bar->tabTextColor(current), redText);
         QVERIFY(!bar->tabData(current).isValid());
         const QImage plainStatus = window.statusBar()->grab().toImage();
 
@@ -2656,7 +2680,7 @@ private Q_SLOTS:
         Settings::setTabColorStrength(Settings::EnumTabColorStrength::Text);
         window.applySettings();
         QVERIFY(!bar->tabData(current).isValid());
-        QCOMPARE(bar->tabTextColor(current), red);
+        QCOMPARE(bar->tabTextColor(current), redText);
 
         // Shaded status bars get a background and a divider.
         const QImage shadedStatus = window.statusBar()->grab().toImage();
@@ -3402,7 +3426,7 @@ private Q_SLOTS:
         QVERIFY(Settings::hiddenContextActions().contains(QStringLiteral("rename")));
         QVERIFY(Settings::hiddenServiceActions().contains(QStringLiteral("opusfmSettingsTest")));
         QVERIFY(Settings::hiddenServiceActions().contains(QStringLiteral("not-installed")));
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(Settings::hiddenContextActions().isEmpty());
         QVERIFY(Settings::hiddenServiceActions().isEmpty());
@@ -3530,6 +3554,136 @@ private Q_SLOTS:
         QVERIFY(!changed.contains(QStringLiteral("Delete Permanently")));
         QVERIFY(changed.contains(QStringLiteral("Copy To")));
         QVERIFY(changed.contains(QStringLiteral("Move To")));
+    }
+
+    void contextMenuOrderAndVisibilityApply()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+
+        // Opens the context menu for the items and returns its entries, with separators as "-".
+        const auto menuTexts = [view](const KFileItemList &items) {
+            QStringList texts;
+            auto *poll = new QTimer;
+            QObject::connect(poll, &QTimer::timeout, poll, [poll, &texts] {
+                auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                if (!menu) {
+                    return;
+                }
+                const auto actions = menu->actions();
+                for (const QAction *action : actions) {
+                    texts.append(action->isSeparator() ? QStringLiteral("-") : action->text().remove(u'&'));
+                }
+                poll->deleteLater();
+                menu->close();
+            });
+            poll->start(20);
+            Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(10, 10)), items);
+            return texts;
+        };
+
+        const QStringList defaults = menuTexts({KFileItem(m_b)});
+        QCOMPARE(defaults.first(), QStringLiteral("Open"));
+        QCOMPARE(defaults.last(), QStringLiteral("Properties"));
+        QVERIFY(defaults.contains(QStringLiteral("Batch Rename…")));
+        QVERIFY(defaults.indexOf(QStringLiteral("Cut")) < defaults.indexOf(QStringLiteral("Rename…")));
+
+        QStringList order = ContextMenuLayout::defaultOrder();
+        order.move(order.indexOf(QStringLiteral("properties")), 0);
+        order.move(order.indexOf(QStringLiteral("rename")), 1);
+        order.move(order.indexOf(QStringLiteral("copy_path")), order.indexOf(QStringLiteral("new_menu")));
+        Settings::setContextMenuOrder(ContextMenuLayout::stored(order));
+        // The service-menu entry cannot be hidden from this list.
+        Settings::setHiddenContextActions({QStringLiteral("batch_rename"), ContextMenuLayout::ServiceMenus.toString()});
+
+        const QStringList changed = menuTexts({KFileItem(m_b)});
+        QCOMPARE(changed.first(), QStringLiteral("Properties"));
+        // Properties and Rename are in different groups.
+        QCOMPARE(changed.at(1), QStringLiteral("-"));
+        QCOMPARE(changed.at(2), QStringLiteral("Rename…"));
+        QVERIFY(changed.indexOf(QStringLiteral("Rename…")) < changed.indexOf(QStringLiteral("Open")));
+        QVERIFY(!changed.contains(QStringLiteral("Batch Rename…")));
+        QVERIFY(changed.contains(QStringLiteral("Create Symbolic Link…")));
+
+        // The empty-space menu uses the same order for the entries that apply to it.
+        const QStringList empty = menuTexts({});
+        QCOMPARE(empty.first(), QStringLiteral("Properties"));
+        QVERIFY(empty.indexOf(QStringLiteral("Copy Path")) >= 0);
+        QVERIFY(empty.indexOf(QStringLiteral("Copy Path")) < empty.indexOf(QStringLiteral("Paste")));
+        QVERIFY(!empty.contains(QStringLiteral("Rename…")));
+    }
+
+    void contextMenuEditorReordersAndResets()
+    {
+        MainWindow window;
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *editor = dialog.findChild<ContextMenuEditor *>(QStringLiteral("contextMenuEditor"));
+        auto *field = dialog.findChild<ContextMenuOrderField *>(QStringLiteral("kcfg_ContextMenuOrder"));
+        auto *list = dialog.findChild<HiddenItemsList *>(QStringLiteral("kcfg_HiddenContextActions"));
+        auto *up = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuMoveUp"));
+        auto *down = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuMoveDown"));
+        auto *reset = dialog.findChild<QPushButton *>(QStringLiteral("contextMenuReset"));
+        QVERIFY(editor && field && list && up && down && reset);
+        QCOMPARE(editor->list(), list);
+        QCOMPARE(editor->orderField(), field);
+        QCOMPARE(editor->shownOrder(), ContextMenuLayout::defaultOrder());
+        QVERIFY(field->order().isEmpty());
+        const auto row = [list](const QString &id) {
+            for (int index = 0; index < list->count(); ++index) {
+                if (list->item(index)->data(Qt::UserRole).toString() == id) {
+                    return index;
+                }
+            }
+            return -1;
+        };
+        QVERIFY(!(list->item(row(ContextMenuLayout::ServiceMenus.toString()))->flags() & Qt::ItemIsUserCheckable));
+        QVERIFY(list->item(row(QStringLiteral("rename")))->flags() & Qt::ItemIsUserCheckable);
+
+        list->setCurrentRow(0);
+        QVERIFY(!up->isEnabled());
+        QVERIFY(down->isEnabled());
+        const int properties = row(QStringLiteral("properties"));
+        list->setCurrentRow(properties);
+        QVERIFY(!down->isEnabled());
+        QSignalSpy changed(field, &ContextMenuOrderField::orderChanged);
+        up->click();
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(row(QStringLiteral("properties")), properties - 1);
+        QCOMPARE(list->currentRow(), properties - 1);
+        list->item(row(QStringLiteral("rename")))->setCheckState(Qt::Unchecked);
+        QVERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QStringList expected = ContextMenuLayout::defaultOrder();
+        expected.swapItemsAt(expected.size() - 1, expected.size() - 2);
+        QCOMPARE(Settings::contextMenuOrder(), expected);
+        QCOMPARE(Settings::hiddenContextActions(), QStringList{QStringLiteral("rename")});
+
+        // A reopened dialog shows the saved order.
+        {
+            SettingsDialog reopened(placesOf(window), &window);
+            auto *saved = reopened.findChild<ContextMenuEditor *>(QStringLiteral("contextMenuEditor"));
+            QVERIFY(saved);
+            QCOMPARE(saved->shownOrder(), expected);
+        }
+
+        reset->click();
+        QCOMPARE(editor->shownOrder(), ContextMenuLayout::defaultOrder());
+        QVERIFY(list->hiddenItems().isEmpty());
+        QVERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QVERIFY(Settings::contextMenuOrder().isEmpty());
+        QVERIFY(Settings::hiddenContextActions().isEmpty());
+
+        // Restore Defaults also resets the order.
+        editor->setOrder(expected);
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QCOMPARE(Settings::contextMenuOrder(), expected);
+        restoreAllDefaults(dialog);
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QVERIFY(Settings::contextMenuOrder().isEmpty());
     }
 
     void contextListsAndTransferMenusApply()
@@ -3905,6 +4059,75 @@ private Q_SLOTS:
         QVERIFY(view->previewsShown());
     }
 
+    void thumbnailCacheIsClearedWithoutChangingSettings()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *cache = dialog.findChild<ThumbnailCacheWidget *>(QStringLiteral("thumbnailCache"));
+        QVERIFY(cache);
+        QVERIFY(dialog.findChild<QWidget *>(QStringLiteral("previewsPage"))->isAncestorOf(cache));
+        QCOMPARE(cache->folder(), ThumbnailCache::path());
+
+        // Clearing happens at once; it isn't a change to apply or cancel (#749).
+        QTemporaryDir folder;
+        QVERIFY(QDir(folder.path()).mkpath(QStringLiteral("normal")));
+        QFile thumbnail(folder.filePath(QStringLiteral("normal/a.png")));
+        QVERIFY(thumbnail.open(QIODevice::WriteOnly));
+        thumbnail.write("png");
+        thumbnail.close();
+        cache->setConfirmation([](const QString &) {
+            return true;
+        });
+        cache->setFolder(folder.path());
+        QTRY_VERIFY(!cache->isBusy());
+        cache->clearCache();
+        QTRY_VERIFY(!cache->isBusy());
+        QVERIFY(!QFile::exists(thumbnail.fileName()));
+        QVERIFY(!dialog.button(QDialogButtonBox::Apply)->isEnabled());
+    }
+
+    void fuseMountsCountAsRemoteFolders()
+    {
+        // A local folder on a FUSE mount without a disk, such as rclone, follows the remote-folder settings (#748).
+        MountTable::setMountInfoForTesting(QByteArray("22 1 259:2 / / rw - ext4 /dev/sda1 rw\n41 22 0:41 / ") + QFile::encodeName(m_a.toLocalFile())
+                                           + QByteArray(" rw - fuse.rclone remote: rw\n"));
+        const auto restore = qScopeGuard([] {
+            MountTable::setMountInfoForTesting(std::nullopt);
+        });
+        Settings::setShowPreviews(true);
+        Settings::setShowRemotePreviews(false);
+        Settings::setAutomaticLocalFolderSizes(true);
+        Settings::setAutomaticRemoteFolderSizes(false);
+        MainWindow window;
+        window.openUrls({m_b});
+        FolderView *view = window.activePane()->view();
+        QVERIFY(!view->isRemoteFolder());
+        QVERIFY(view->previewsShown());
+        QVERIFY(view->automaticFolderSizes());
+
+        window.activePane()->setUrl(m_a);
+        QVERIFY(view->isRemoteFolder());
+        QVERIFY(view->previewsEnabled());
+        QVERIFY(!view->previewsShown());
+        QVERIFY(!view->automaticFolderSizes());
+        Settings::setShowRemotePreviews(true);
+        Settings::setAutomaticRemoteFolderSizes(true);
+        window.applySettings();
+        QVERIFY(view->previewsShown());
+        QVERIFY(view->automaticFolderSizes());
+
+        window.activePane()->setUrl(m_b);
+        QVERIFY(!view->isRemoteFolder());
+
+        SettingsDialog dialog(placesOf(window), &window);
+        for (const QString &name : {QStringLiteral("remoteFolderSizesNote"), QStringLiteral("remotePreviewsNote")}) {
+            auto *note = dialog.findChild<QLabel *>(name);
+            QVERIFY2(note, qPrintable(name));
+            QVERIFY(note->text().contains(QLatin1String("FUSE")));
+        }
+    }
+
     void previewsOnlyGenerateForTheCurrentView()
     {
         Settings::setShowPreviews(true);
@@ -3981,6 +4204,29 @@ private Q_SLOTS:
         }
         dialog.button(QDialogButtonBox::Apply)->click();
         QCOMPARE(Settings::previewPlugins(), QStringList{list->item(0)->data(Qt::UserRole).toString()});
+    }
+
+    void previewPluginListKeepsStoredOrderAndUnknownPlugins()
+    {
+        PreviewPluginList list;
+        if (list.count() < 2) {
+            QSKIP("needs at least two KIO thumbnailer plugins installed");
+        }
+        const QString first = list.item(0)->data(Qt::UserRole).toString();
+        const QString second = list.item(1)->data(Qt::UserRole).toString();
+        const QStringList stored{second, QStringLiteral("notinstalledthumbnail"), first};
+        list.setPlugins(stored);
+        QCOMPARE(list.plugins(), stored);
+
+        list.item(1)->setCheckState(Qt::Unchecked);
+        QCOMPARE(list.plugins(), (QStringList{QStringLiteral("notinstalledthumbnail"), first}));
+        list.item(1)->setCheckState(Qt::Checked);
+        QCOMPARE(list.plugins(), stored);
+
+        // Newly checked plugins follow the stored ones.
+        list.setPlugins({QStringLiteral("notinstalledthumbnail"), second});
+        list.item(0)->setCheckState(Qt::Checked);
+        QCOMPARE(list.plugins(), (QStringList{QStringLiteral("notinstalledthumbnail"), second, first}));
     }
 
     void placesPanelVisibility()

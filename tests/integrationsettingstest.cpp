@@ -73,6 +73,7 @@
 
 #include <KToolBar>
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
@@ -89,6 +90,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -102,6 +104,7 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
 
@@ -152,6 +155,37 @@ public:
             error->clear();
         }
         return list;
+    }
+    void request(Request, const QString &) override
+    {
+    }
+};
+
+/// Answers fetchVaults() only when the test says so, as a slow Plasma Vault would.
+class DeferredVaultClient : public VaultClient
+{
+public:
+    using VaultClient::VaultClient;
+
+    QList<std::pair<QPointer<QObject>, VaultsCallback>> pending;
+
+    QList<PlasmaVaults::Vault> vaults(QString *error) const override
+    {
+        if (error) {
+            error->clear();
+        }
+        return {};
+    }
+    void fetchVaults(QObject *context, VaultsCallback callback) override
+    {
+        pending.append({context, std::move(callback)});
+    }
+    void answer(qsizetype index, const QList<PlasmaVaults::Vault> &list, const QString &error = {})
+    {
+        const auto &[context, callback] = pending.at(index);
+        if (context) {
+            callback(list, error);
+        }
     }
     void request(Request, const QString &) override
     {
@@ -230,6 +264,18 @@ public:
 private:
     std::shared_ptr<FakeKWin> m;
 };
+}
+
+namespace
+{
+/// Presses Defaults and chooses to restore every page.
+void restoreAllDefaults(SettingsDialog &dialog)
+{
+    dialog.setDefaultsChoice([](const QString &, const QString &) {
+        return SettingsDialog::DefaultsScope::AllPages;
+    });
+    dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+}
 }
 
 class IntegrationSettingsTest : public QObject
@@ -720,7 +766,7 @@ private Q_SLOTS:
         }
 
         key->setKeySequence(QKeySequence());
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(key->keySequence(), DesktopTray::defaultGlobalShortcut());
     }
 
@@ -756,7 +802,7 @@ private Q_SLOTS:
         source->current = QStringLiteral("home");
         source->names = {{QStringLiteral("home"), QStringLiteral("Home")}, {QStringLiteral("work"), QStringLiteral("Work")}};
         window.activityController()->setSource(source);
-        // View › Activity Associations opens the tab.
+        // View › Workspaces › Activity Associations… opens the tab.
         window.showActivityAssociations();
         auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)));
         QVERIFY(dialog);
@@ -801,7 +847,7 @@ private Q_SLOTS:
         QCOMPARE(ActivityAssociations::find(stored, QStringLiteral("work"))->secondaryFolder, folder);
 
         // Restore Defaults turns associations off but keeps them, like workspaces.
-        dialog->button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(*dialog);
         QVERIFY(!enabled->isChecked());
         QVERIFY(!list->isEnabled());
         QCOMPARE(page->findChild<ActivityAssociationsEditor *>()->associations().size(), 2);
@@ -871,7 +917,7 @@ private Q_SLOTS:
         QVERIFY(!Settings::kdeConnectRememberDevice());
         QVERIFY(!state.hasKey("LastDevice"));
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(enabled->isChecked());
         QVERIFY(remember->isChecked());
     }
@@ -965,7 +1011,7 @@ private Q_SLOTS:
         apply->click();
         QVERIFY(!Settings::runnerEnabled());
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(enabled->isChecked());
         QVERIFY(offerWorkspaces->isChecked());
         QVERIFY(workspaces->isEnabled());
@@ -1089,7 +1135,7 @@ private Q_SLOTS:
         QVERIFY(status->text().contains(QStringLiteral("without KDE Online Accounts support")));
 #endif
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(!enabled->isChecked());
         QVERIFY(!accounts->isEnabled());
         apply->click();
@@ -1196,7 +1242,7 @@ private Q_SLOTS:
         QCOMPARE(entries.indexOf(preview) + 1, position);
         QTRY_VERIFY(customization.readEntry("Actions", QStringList()).contains(QStringLiteral("action:mount_points")));
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(removable->isChecked());
         QVERIFY(hideSystem->isChecked());
         QVERIFY(toolbar->isChecked());
@@ -1382,7 +1428,7 @@ private Q_SLOTS:
         QVERIFY(!apply->isEnabled());
 
         // Restore Defaults resets the options and keeps the assignments.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(restoreWindows->isChecked());
         QVERIFY(!tile->isChecked());
         QVERIFY(!follow->isChecked());
@@ -1554,7 +1600,7 @@ private Q_SLOTS:
                 assigned = key;
             });
         QCOMPARE(shortcut->keySequence(), key);
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(!enabled->isChecked());
         QCOMPARE(edge->currentIndex(), int(Settings::EnumDropDownEdge::Top));
         QCOMPARE(height->value(), 50);
@@ -1638,7 +1684,7 @@ private Q_SLOTS:
         QVERIFY(!Settings::searchOfferLiveFallback());
         QVERIFY(rank->isHidden());
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(ranking->isChecked());
         QVERIFY(fallback->isChecked());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -1746,7 +1792,7 @@ private Q_SLOTS:
             QCOMPARE(Settings::fileTypeCategoriesHidden(), (QStringList{QStringLiteral("images"), QStringLiteral("large-files")}));
         }
 
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QCOMPARE(size->value(), 100);
         dialog.button(QDialogButtonBox::Apply)->click();
         QTRY_COMPARE(listed().size(), FileTypePlaces::categories().size());
@@ -2072,11 +2118,12 @@ private Q_SLOTS:
             dialog.button(QDialogButtonBox::Apply)->click();
         };
 
-        // A missing folder is reported.
+        // A missing folder is reported. The folder is checked off the GUI thread, after typing pauses.
         folderChooser->setUrl(QUrl::fromLocalFile(vault + QStringLiteral("/Missing")));
-        QVERIFY2(status->text().contains(QStringLiteral("doesn't exist")), qPrintable(status->text()));
+        QVERIFY2(status->text().startsWith(QStringLiteral("Checking the vault folder")), qPrintable(status->text()));
+        QTRY_VERIFY2(status->text().contains(QStringLiteral("doesn't exist")), qPrintable(status->text()));
         folderChooser->setUrl(QUrl::fromLocalFile(vault));
-        QCOMPARE(status->text(), QStringLiteral("Wiki links, backlinks and tags use the Markdown notes in %1.").arg(vault));
+        QTRY_COMPARE(status->text(), QStringLiteral("Wiki links, backlinks and tags use the Markdown notes in %1.").arg(vault));
         apply();
         QCOMPARE(Settings::editorVaultFolder(), QUrl::fromLocalFile(vault));
         QCOMPARE(editor->vaultRoot(), vault);
@@ -2397,6 +2444,8 @@ private Q_SLOTS:
         view.open(QUrl::fromLocalFile(audio), false, false);
         QVERIFY(view.player());
         backend->setCurrentIndex(Settings::EnumMediaBackend::Mpv);
+        // The dialog tracks user selection in plain combo boxes.
+        Q_EMIT backend->activated(backend->currentIndex());
         QVERIFY2(status->text().startsWith(QStringLiteral("mpv plays audio")), qPrintable(status->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -2671,6 +2720,7 @@ private Q_SLOTS:
         QVERIFY(group->isEnabled());
 
         choice->setCurrentIndex(Settings::EnumMailRemoteFiles::Skip);
+        Q_EMIT choice->activated(choice->currentIndex());
         QVERIFY2(status->text().contains(QStringLiteral("without downloading them")), qPrintable(status->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
@@ -2816,9 +2866,21 @@ private Q_SLOTS:
         }
         QVERIFY2(names.contains(QStringLiteral("NAS")), qPrintable(names.join(QLatin1Char(','))));
 
-        // Remove takes effect immediately too.
+        // Remove takes effect immediately too, after confirmation.
         QCOMPARE(list->currentItem()->text(), QStringLiteral("NAS"));
+        QTimer poll;
+        poll.setInterval(20);
+        connect(&poll, &QTimer::timeout, this, [&poll] {
+            QWidget *prompt = QApplication::activeModalWidget();
+            auto *buttons = prompt ? prompt->findChild<QDialogButtonBox *>() : nullptr;
+            if (buttons && buttons->button(QDialogButtonBox::Yes)) {
+                poll.stop();
+                buttons->button(QDialogButtonBox::Yes)->click();
+            }
+        });
+        poll.start();
         page->findChild<QPushButton *>(QStringLiteral("remoteProfileRemove"))->click();
+        poll.stop();
         saved = RemoteProfiles::load(profilesGroup);
         QCOMPARE(saved.size(), 2);
         QCOMPARE(saved.at(0).name, QStringLiteral("Build"));
@@ -3301,7 +3363,7 @@ private Q_SLOTS:
             dialog.button(QDialogButtonBox::Apply)->click();
         };
 
-        // The pair editor of File › Cloud Sync… adds a pair at once, using the default interval.
+        // The pair editor of Tools › Cloud Sync… adds a pair at once, using the default interval.
         page->findChild<QPushButton *>(QStringLiteral("cloudSyncAdd"))->click();
         CloudSyncPairDialog *editor = nullptr;
         QTRY_VERIFY((editor = dialog.findChild<CloudSyncPairDialog *>()) && editor->isVisible());
@@ -3346,7 +3408,17 @@ private Q_SLOTS:
 
         // Removing the pair takes effect at once, even if Preferences is cancelled.
         pairs->setCurrentItem(pairs->topLevelItem(0));
+        QTimer confirmRemoval;
+        confirmRemoval.setInterval(20);
+        connect(&confirmRemoval, &QTimer::timeout, this, [&confirmRemoval] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                confirmRemoval.stop();
+                box->button(QMessageBox::Yes)->click();
+            }
+        });
+        confirmRemoval.start();
         page->findChild<QPushButton *>(QStringLiteral("cloudSyncRemove"))->click();
+        confirmRemoval.stop();
         QVERIFY(scheduler->pairs().isEmpty());
         dialog.reject();
         QVERIFY(CloudSync::load(config->group(QStringLiteral("CloudSyncPairs"))).isEmpty());
@@ -3616,7 +3688,7 @@ private Q_SLOTS:
         QVERIFY(!group.readEntry("Shares", true));
 
         // Defaults restore the earlier behaviour.
-        dialog.button(QDialogButtonBox::RestoreDefaults)->click();
+        restoreAllDefaults(dialog);
         QVERIFY(serverMetadata->isChecked() && maxAge->isEnabled());
         QVERIFY(shares->isChecked() && linkExpiry->isEnabled());
         QVERIFY(desktopMenu->isChecked() && desktopStatus->isEnabled());
@@ -3744,7 +3816,7 @@ private Q_SLOTS:
         // The tray menu offers Cloud Activity… only while the setting is checked.
         DesktopTray *tray = window.desktopTray();
         inTray->setChecked(false);
-        QVERIFY2(panelStatus->text().contains(QStringLiteral("only in the File menu")), qPrintable(panelStatus->text()));
+        QVERIFY2(panelStatus->text().contains(QStringLiteral("only in the Tools menu")), qPrintable(panelStatus->text()));
         QTRY_VERIFY(dialog.button(QDialogButtonBox::Apply)->isEnabled());
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(!Settings::cloudActivityInTray());
@@ -3803,7 +3875,7 @@ private Q_SLOTS:
             QVERIFY(page->isAncestorOf(widget));
         }
 
-        // The defaults match what File › Share on Local Network… started with before.
+        // The defaults match what File › Send and Share › Share on Local Network… started with before.
         QCOMPARE(protocol->currentIndex(), int(Settings::EnumLanShareProtocol::BrowsersAndWebDav));
         QVERIFY(https->isChecked());
         QCOMPARE(port->value(), 0);
@@ -3814,7 +3886,7 @@ private Q_SLOTS:
         QCOMPARE(interfaces->count(), LanShare::networkInterfaces().size());
         QVERIFY2(interfacesStatus->text().contains(QStringLiteral("Public addresses")), qPrintable(interfacesStatus->text()));
         QVERIFY2(uploadsStatus->text().contains(QStringLiteral("read-only")), qPrintable(uploadsStatus->text()));
-        QVERIFY(note->text().contains(QStringLiteral("File › Share on Local Network…")));
+        QVERIFY(note->text().contains(QStringLiteral("File › Send and Share › Share on Local Network…")));
 
         // The status follows the choices.
         https->setChecked(false);
@@ -3828,9 +3900,10 @@ private Q_SLOTS:
         allowUploads->setChecked(true);
         QVERIFY(folder->isEnabled());
         folder->setUrl(QUrl::fromLocalFile(uploads.path()));
-        QVERIFY2(uploadsStatus->text().contains(QDir::toNativeSeparators(uploads.path())), qPrintable(uploadsStatus->text()));
+        QTRY_VERIFY2(uploadsStatus->text().contains(QDir::toNativeSeparators(uploads.path())) && uploadsStatus->text().startsWith(QStringLiteral("Anyone")),
+                     qPrintable(uploadsStatus->text()));
         folder->setUrl(QUrl::fromLocalFile(uploads.filePath(QStringLiteral("missing"))));
-        QVERIFY2(uploadsStatus->text().contains(QStringLiteral("can't receive uploads")), qPrintable(uploadsStatus->text()));
+        QTRY_VERIFY2(uploadsStatus->text().contains(QStringLiteral("can't receive uploads")), qPrintable(uploadsStatus->text()));
         folder->setUrl(QUrl::fromLocalFile(uploads.path()));
         timeout->setValue(45);
         if (interfaces->count() > 0) {
@@ -4226,6 +4299,64 @@ private Q_SLOTS:
         enabled->setChecked(true);
         dialog.button(QDialogButtonBox::Apply)->click();
         QVERIFY(vaultsAction->isVisible());
+    }
+
+    void plasmaVaultListDropsStaleReplies()
+    {
+        const auto config = KSharedConfig::openConfig();
+        const auto restore = qScopeGuard([config] {
+            Settings::self()->setDefaults();
+            Settings::self()->save();
+            config->reparseConfiguration();
+        });
+        const auto vault = [](const QString &name) {
+            PlasmaVaults::Vault result;
+            result.name = name;
+            result.device = QStringLiteral("/vaults/") + name + QStringLiteral(".enc");
+            result.mountPoint = QStringLiteral("/home/user/Vaults/") + name;
+            result.status = PlasmaVaults::Status::Opened;
+            return result;
+        };
+        MainWindow window;
+        auto *client = new DeferredVaultClient;
+        window.setVaultClient(client);
+        SettingsDialog dialog(placesOf(window), &window);
+        auto *enabled = dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_PlasmaVaultMenu"));
+        auto *vaults = dialog.findChild<HiddenItemsList *>(QStringLiteral("kcfg_PlasmaVaultHidden"));
+        auto *status = dialog.findChild<QLabel *>(QStringLiteral("plasmaVaultStatus"));
+        auto *refresh = dialog.findChild<QPushButton *>(QStringLiteral("refreshPlasmaVaults"));
+        QVERIFY(enabled && vaults && status && refresh);
+        QVERIFY(enabled->isChecked());
+
+        // Waiting for Plasma Vault doesn't block the dialog, and says so.
+        const qsizetype first = client->pending.size();
+        refresh->click();
+        refresh->click();
+        QCOMPARE(client->pending.size(), first + 2);
+        QCOMPARE(status->text(), QStringLiteral("Asking Plasma Vault for its vaults…"));
+        QCOMPARE(vaults->count(), 0);
+
+        // The newer reply arriving first wins; the older one is dropped when it arrives.
+        client->answer(first + 1, {vault(QStringLiteral("New"))});
+        QCOMPARE(vaults->count(), 1);
+        QCOMPARE(vaults->item(0)->text(), QStringLiteral("New (Open)"));
+        client->answer(first, {vault(QStringLiteral("Old")), vault(QStringLiteral("Older"))});
+        QCOMPARE(vaults->count(), 1);
+        QVERIFY2(status->text().contains(QStringLiteral("one vault")), qPrintable(status->text()));
+
+        // A reply arriving after the menu is turned off is dropped too.
+        refresh->click();
+        enabled->setChecked(false);
+        client->answer(client->pending.size() - 1, {vault(QStringLiteral("Late")), vault(QStringLiteral("Later"))});
+        QCOMPARE(vaults->count(), 1);
+        QVERIFY2(status->text().contains(QStringLiteral("hidden")), qPrintable(status->text()));
+
+        // A failure is explained in the status, and the list keeps the vaults it showed.
+        enabled->setChecked(true);
+        refresh->click();
+        client->answer(client->pending.size() - 1, {}, QStringLiteral("Plasma Vault is not available."));
+        QCOMPARE(status->text(), QStringLiteral("Plasma Vault is not available."));
+        QCOMPARE(vaults->count(), 1);
     }
 
     void encryptionTabChoosesTheFileActionsAndNames()

@@ -5,6 +5,7 @@
 #include "batchconversiondialog.h"
 #include "fileoperations.h"
 #include "imagebackground.h"
+#include "imagecomparisonview.h"
 #include "imageediting.h"
 #include "localizeddates.h"
 #include "localizednumbers.h"
@@ -13,6 +14,7 @@
 #include "symbolicicon.h"
 
 #include <KFileMetaData/PropertyInfo>
+#include <KGuiItem>
 #include <KIO/Global>
 #include <KJob>
 #include <KLocalizedString>
@@ -176,6 +178,9 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
     , m_save(new QPushButton(i18nc("@action", "Save Copy…"), this))
     , m_editsButton(new QToolButton(this))
     , m_markedButton(new QToolButton(this))
+    , m_compare(new QPushButton(i18nc("@action", "Compare"), this))
+    , m_editsBar(new QWidget(this))
+    , m_comparison(new ImageComparisonView(this))
     , m_timer(new QTimer(this))
 {
     setObjectName(QStringLiteral("galleryWindow"));
@@ -249,7 +254,11 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
     auto *zoomOut = new QPushButton(i18nc("@action", "Zoom Out"), this);
     auto *zoomIn = new QPushButton(i18nc("@action", "Zoom In"), this);
     auto *fit = new QPushButton(i18nc("@action", "Fit"), this);
+    m_compare->setObjectName(QStringLiteral("galleryCompare"));
+    m_compare->setCheckable(true);
+    m_comparison->hide();
     auto *info = new QPushButton(i18nc("@action", "Information"), this);
+    m_information = info;
     info->setCheckable(true);
     info->setObjectName(QStringLiteral("galleryInformation"));
     auto *thumbnails = new QPushButton(i18nc("@action", "Thumbnails"), this);
@@ -269,6 +278,7 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
     toolbar->addWidget(zoomOut);
     toolbar->addWidget(zoomIn);
     toolbar->addWidget(fit);
+    toolbar->addWidget(m_compare);
     toolbar->addWidget(m_slideshow);
     toolbar->addWidget(info);
     toolbar->addWidget(thumbnails);
@@ -277,11 +287,14 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
     stage->addWidget(m_previous);
     stage->addWidget(m_stage, 1);
     stage->addWidget(m_next);
+    stage->addWidget(m_comparison, 1);
     stage->addWidget(m_infoPanel);
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(toolbar);
     layout->addLayout(stage, 1);
-    auto *edits = new QHBoxLayout;
+    m_editsBar->setObjectName(QStringLiteral("galleryEditsBar"));
+    auto *edits = new QHBoxLayout(m_editsBar);
+    edits->setContentsMargins(0, 0, 0, 0);
     m_rotate->setObjectName(QStringLiteral("galleryRotate"));
     m_flip->setObjectName(QStringLiteral("galleryFlip"));
     m_save->setObjectName(QStringLiteral("gallerySave"));
@@ -337,7 +350,7 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
     });
     edits->addWidget(m_markedButton);
     edits->addStretch();
-    layout->addLayout(edits);
+    layout->addWidget(m_editsBar);
     layout->addWidget(m_filmstrip);
 
     connect(m_previous, &QPushButton::clicked, this, [this] {
@@ -353,8 +366,12 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
         zoom(1.25);
     });
     connect(fit, &QPushButton::clicked, this, &GalleryWindow::fitImage);
+    connect(m_compare, &QPushButton::toggled, this, &GalleryWindow::setComparing);
+    connect(m_comparison, &ImageComparisonView::leftChanged, this, [this](const QUrl &url) {
+        markCurrent(m_urls.indexOf(url));
+    });
     connect(info, &QPushButton::toggled, this, [this](bool visible) {
-        m_infoPanel->setVisible(visible);
+        m_infoPanel->setVisible(visible && !m_comparing);
         scheduleDetails();
     });
     info->setChecked(Settings::galleryShowInformation());
@@ -442,17 +459,33 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
         binding->setKeys(found->shortcuts);
         connect(binding, &QShortcut::activated, this, callback);
     };
-    shortcut(QStringLiteral("gallery_previous"), [this] {
-        showIndex(m_index + (layoutDirection() == Qt::RightToLeft ? 1 : -1));
+    // While comparing, the navigation keys step the side last used.
+    const auto stepBy = [this](int delta) {
+        if (m_comparing) {
+            m_comparison->step(m_comparison->activeSide(), delta);
+        } else {
+            showIndex(m_index + delta);
+        }
+    };
+    shortcut(QStringLiteral("gallery_previous"), [this, stepBy] {
+        stepBy(layoutDirection() == Qt::RightToLeft ? 1 : -1);
     });
-    shortcut(QStringLiteral("gallery_next"), [this] {
-        showIndex(m_index + (layoutDirection() == Qt::RightToLeft ? -1 : 1));
+    shortcut(QStringLiteral("gallery_next"), [this, stepBy] {
+        stepBy(layoutDirection() == Qt::RightToLeft ? -1 : 1);
     });
-    shortcut(QStringLiteral("gallery_first"), [this] {
-        showIndex(0);
+    shortcut(QStringLiteral("gallery_first"), [this, stepBy] {
+        if (m_comparing) {
+            stepBy(-m_comparison->index(m_comparison->activeSide()));
+        } else {
+            showIndex(0);
+        }
     });
-    shortcut(QStringLiteral("gallery_last"), [this] {
-        showIndex(m_urls.size() - 1);
+    shortcut(QStringLiteral("gallery_last"), [this, stepBy] {
+        if (m_comparing) {
+            stepBy(int(comparableImages().size()) - 1 - m_comparison->index(m_comparison->activeSide()));
+        } else {
+            showIndex(m_urls.size() - 1);
+        }
     });
     shortcut(QStringLiteral("gallery_zoom_in"), [this] {
         zoom(1.25);
@@ -467,10 +500,19 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
         toggleSlideshow();
     });
     shortcut(QStringLiteral("gallery_information"), [info] {
-        info->toggle();
+        if (info->isEnabled()) {
+            info->toggle();
+        }
+    });
+    shortcut(QStringLiteral("gallery_compare"), [this] {
+        if (m_compare->isEnabled()) {
+            m_compare->toggle();
+        }
     });
     shortcut(QStringLiteral("gallery_rotate"), [this] {
-        if (m_rotate->isEnabled()) {
+        if (m_comparing) {
+            m_comparison->rotate(90);
+        } else if (m_rotate->isEnabled()) {
             m_rotate->click();
         }
     });
@@ -482,8 +524,9 @@ GalleryWindow::GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, 
         }
     });
     shortcut(QStringLiteral("gallery_copy_image"), [this] {
-        if (!m_image.isNull()) {
-            QApplication::clipboard()->setImage(m_image);
+        const QImage image = m_comparing ? m_comparison->image(m_comparison->activeSide()) : m_image;
+        if (!image.isNull()) {
+            QApplication::clipboard()->setImage(image);
         }
     });
 
@@ -511,6 +554,7 @@ QList<KeyBindings::Binding> GalleryWindow::keyBindings()
         binding(QStringLiteral("gallery_fit"), i18nc("@action", "Fit Image"), {QKeySequence(Qt::Key_0)}),
         binding(QStringLiteral("gallery_slideshow"), i18nc("@action", "Start or Stop Slideshow"), {QKeySequence(Qt::Key_Space)}),
         binding(QStringLiteral("gallery_information"), i18nc("@action", "Show or Hide Information"), {QKeySequence(Qt::Key_I)}),
+        binding(QStringLiteral("gallery_compare"), i18nc("@action", "Compare Images"), {QKeySequence(Qt::Key_C)}),
         binding(QStringLiteral("gallery_rotate"), i18nc("@action", "Rotate Right"), {QKeySequence(Qt::Key_R)}),
         binding(QStringLiteral("gallery_full_screen"), i18nc("@action", "Full Screen"), {QKeySequence(Qt::Key_F)}),
         binding(QStringLiteral("gallery_copy_image"), i18nc("@action", "Copy Image"), QKeySequence::keyBindings(QKeySequence::Copy)),
@@ -525,6 +569,117 @@ GalleryWindow::~GalleryWindow()
 void GalleryWindow::applyPresentationSettings()
 {
     m_view->setBackgroundBrush(imageBackgroundBrush());
+    m_comparison->applyPresentationSettings();
+}
+
+bool GalleryWindow::startComparison()
+{
+    if (!m_comparing && m_compare->isEnabled()) {
+        m_compare->setChecked(true);
+    }
+    return m_comparing;
+}
+
+bool GalleryWindow::isComparing() const
+{
+    return m_comparing;
+}
+
+QList<QUrl> GalleryWindow::comparableImages() const
+{
+    QList<QUrl> result;
+    for (const QUrl &url : m_urls) {
+        if (!m_videos.contains(url)) {
+            result.append(url);
+        }
+    }
+    return result;
+}
+
+void GalleryWindow::setComparing(bool comparing)
+{
+    const auto finish = [this] {
+        const QSignalBlocker blocker(m_compare);
+        m_compare->setChecked(m_comparing);
+        updateNavigation();
+    };
+    if (comparing == m_comparing) {
+        finish();
+        return;
+    }
+    if (!comparing) {
+        m_comparing = false;
+        const int index = m_urls.indexOf(m_comparison->url(ImageComparisonView::Left));
+        m_comparison->clear();
+        m_comparison->hide();
+        m_previous->show();
+        m_stage->show();
+        m_next->show();
+        m_editsBar->show();
+        m_infoPanel->setVisible(m_information->isChecked());
+        m_index = -1;
+        finish();
+        showIndex(std::max(index, 0));
+        return;
+    }
+    const QList<QUrl> images = comparableImages();
+    if (images.size() < 2 || m_editing || m_operationRunning || !confirmDiscard()) {
+        finish();
+        return;
+    }
+    if (m_timer->isActive()) {
+        toggleSlideshow();
+    }
+    m_cropAction->setChecked(false);
+    int left = -1;
+    int right = -1;
+    const QList<QUrl> marked = markedImages();
+    if (marked.size() == 2) {
+        left = images.indexOf(marked.at(0));
+        right = images.indexOf(marked.at(1));
+    } else {
+        // The current image, or the first image after the current video.
+        for (int i = std::max(m_index, 0); i < m_urls.size() && left < 0; ++i) {
+            left = images.indexOf(m_urls.at(i));
+        }
+        left = std::max(left, 0);
+        right = left + 1 < images.size() ? left + 1 : left - 1;
+    }
+    m_comparing = true;
+    // Comparison loads the images from disk; unsaved edits were discarded above.
+    m_modified = false;
+    m_edited = false;
+    ++m_generation;
+    m_pendingIndex = -1;
+    clearPlayback();
+    m_image = {};
+    m_pixmap->setPixmap({});
+    m_info->clear();
+    m_previous->hide();
+    m_stage->hide();
+    m_next->hide();
+    m_infoPanel->hide();
+    m_editsBar->hide();
+    m_comparison->show();
+    m_comparison->setImages(images, left, right);
+    markCurrent(m_urls.indexOf(images.at(left)));
+    finish();
+}
+
+void GalleryWindow::markCurrent(int index)
+{
+    if (index < 0 || index >= m_urls.size()) {
+        return;
+    }
+    m_index = index;
+    m_title->setText(i18nc("@title", "%1 (%2 of %3)", m_urls.at(index).fileName(), index + 1, m_urls.size()));
+    {
+        const QSignalBlocker blocker(m_filmstrip);
+        m_filmstrip->setCurrentRow(index);
+    }
+    queueVisibleThumbnails();
+    updateNavigation();
+    Q_EMIT currentUrlChanged(m_urls.at(index));
 }
 
 QList<QUrl> GalleryWindow::markedImages() const
@@ -653,6 +808,18 @@ void GalleryWindow::showIndex(int index)
         return;
     }
     if (index < 0 || index >= m_urls.size() || index == m_index) {
+        return;
+    }
+    if (m_comparing) {
+        // The filmstrip and Home or End choose the left image.
+        const int image = comparableImages().indexOf(m_urls.at(index));
+        if (image < 0) {
+            const QSignalBlocker blocker(m_filmstrip);
+            m_filmstrip->setCurrentRow(m_index);
+            return;
+        }
+        markCurrent(index);
+        m_comparison->showLeft(image);
         return;
     }
     if (!confirmDiscard()) {
@@ -967,13 +1134,19 @@ void GalleryWindow::changeEvent(QEvent *event)
 
 void GalleryWindow::fitImage()
 {
-    if (!m_image.isNull()) {
+    if (m_comparing) {
+        m_comparison->fit();
+    } else if (!m_image.isNull()) {
         m_view->fitInView(m_pixmap, Qt::KeepAspectRatio);
     }
 }
 
 void GalleryWindow::zoom(qreal factor)
 {
+    if (m_comparing) {
+        m_comparison->zoom(factor);
+        return;
+    }
     if (m_image.isNull()) {
         return;
     }
@@ -982,7 +1155,7 @@ void GalleryWindow::zoom(qreal factor)
 
 void GalleryWindow::toggleSlideshow()
 {
-    if (m_editing) {
+    if (m_editing || (m_comparing && !m_timer->isActive())) {
         return;
     }
     if (m_timer->isActive()) {
@@ -998,7 +1171,12 @@ void GalleryWindow::updateNavigation()
 {
     m_previous->setEnabled(!m_editing && m_index > 0);
     m_next->setEnabled(!m_editing && m_index >= 0 && m_index + 1 < m_urls.size());
-    m_slideshow->setEnabled(!m_editing && m_urls.size() > 1);
+    m_slideshow->setEnabled(!m_editing && !m_comparing && m_urls.size() > 1);
+    const bool comparable = comparableImages().size() >= 2;
+    m_compare->setEnabled(m_comparing || (!m_editing && comparable));
+    m_compare->setToolTip(comparable ? i18nc("@info:tooltip", "Show two images side by side: the two marked images, or this image and the next.")
+                                     : i18nc("@info:tooltip", "Open the gallery with at least two images to compare them."));
+    m_information->setEnabled(!m_comparing);
     const bool editable = !m_editing && !m_image.isNull() && !m_movie;
     m_rotate->setEnabled(editable);
     m_flip->setEnabled(editable);
@@ -1279,9 +1457,20 @@ void GalleryWindow::replaceOriginal()
         return;
     }
     const bool changed = original.size() != m_originalSize || original.lastModified() != m_originalModified;
-    const QString warning = changed ? i18nc("@info", "The original file has changed on disk. Replace it anyway? Its metadata will not be preserved.")
-                                    : i18nc("@info", "Replace the original file? Its metadata will not be preserved.");
-    if (KMessageBox::warningContinueCancel(this, warning, i18nc("@title:window", "Replace Original"), KStandardGuiItem::cont(), KStandardGuiItem::cancel())
+    const QString warning = changed ? i18nc("@info",
+                                            "The original file “%1” has changed on disk. Replace it with the edited image anyway? "
+                                            "Its metadata will not be preserved. This cannot be undone.",
+                                            original.fileName())
+                                    : i18nc("@info",
+                                            "Replace the original file “%1” with the edited image? Its metadata will not be preserved. This cannot be undone.",
+                                            original.fileName());
+    if (KMessageBox::warningContinueCancel(this,
+                                           warning,
+                                           i18nc("@title:window", "Replace Original"),
+                                           KGuiItem(i18nc("@action:button", "Replace Original"), QStringLiteral("document-save")),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous)
         != KMessageBox::Continue) {
         return;
     }
@@ -1301,12 +1490,16 @@ void GalleryWindow::replaceOriginal()
 
 bool GalleryWindow::confirmDiscard()
 {
+    const QString name = m_urls.value(m_index).fileName();
     if (m_editing) {
         return KMessageBox::warningContinueCancel(this,
-                                                  i18nc("@info", "An image edit is still running. Close and discard it?"),
+                                                  name.isEmpty() ? i18nc("@info", "An image edit is still running. Close and discard it?")
+                                                                 : i18nc("@info", "An edit of “%1” is still running. Close and discard it?", name),
                                                   i18nc("@title:window", "Image Edit in Progress"),
                                                   KStandardGuiItem::discard(),
-                                                  KStandardGuiItem::cancel())
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     }
     if (!m_modified) {
@@ -1316,10 +1509,12 @@ bool GalleryWindow::confirmDiscard()
         toggleSlideshow();
     }
     return KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info", "Discard the unsaved image edits?"),
+                                              i18nc("@info", "Discard the unsaved edits to “%1”? This cannot be undone.", name),
                                               i18nc("@title:window", "Unsaved Image Edits"),
                                               KStandardGuiItem::discard(),
-                                              KStandardGuiItem::cancel())
+                                              KStandardGuiItem::cancel(),
+                                              QString(),
+                                              KMessageBox::Notify | KMessageBox::Dangerous)
         == KMessageBox::Continue;
 }
 

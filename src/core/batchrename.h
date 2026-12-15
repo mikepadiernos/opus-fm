@@ -41,6 +41,10 @@ struct Plan {
 struct Result {
     QStringList renamed;
     QString error;
+    /// The source of the row that failed, when the error concerns one row.
+    QString failed;
+    /// Renaming stopped because it was canceled; earlier renames are kept.
+    bool canceled = false;
 };
 
 Plan plan(const QList<Input> &inputs, const QString &pattern, int start, int padding);

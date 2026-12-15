@@ -4,6 +4,7 @@
 
 #include "folderview.h"
 #include "pane.h"
+#include "uiconventions.h"
 #include "yazicolumns.h"
 
 #include <KFilePlacesView>
@@ -354,7 +355,7 @@ bool KeyboardHintOverlay::start(const QList<Target> &targets, const QString &alp
         label->setPalette(palette);
         label->setAutoFillBackground(true);
         label->setFrameShape(QFrame::Box);
-        label->setContentsMargins(2, 0, 2, 0);
+        label->setContentsMargins(UiConventions::TinySpacing, 0, UiConventions::TinySpacing, 0);
         label->setTextFormat(Qt::RichText);
         label->setAccessibleName(i18nc("@info accessible name of a keyboard hint, %1 its keys, %2 its target", "%1: %2", m_labels.at(i), target.name));
         label->setAccessibleDescription(kindText(target.kind));

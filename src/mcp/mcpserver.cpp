@@ -754,6 +754,9 @@ McpServer::Result McpServer::searchFiles(const QJsonObject &arguments) const
         filters |= QDir::Hidden;
     }
     QDirIterator iterator(folder.path, filters, QDirIterator::Subdirectories);
+    // The folder may be a symbolic link; the iterator follows no links below
+    // it, so replacing it with its target gives each entry's real folder.
+    const QString realFolder = QFileInfo(folder.path).canonicalFilePath();
     QJsonArray results;
     int visited = 0;
     bool truncated = false;
@@ -763,7 +766,7 @@ McpServer::Result McpServer::searchFiles(const QJsonObject &arguments) const
             break;
         }
         const QFileInfo info = iterator.nextFileInfo();
-        if (expression.match(info.fileName()).hasMatch() && !isProtected(info.path())) {
+        if (expression.match(info.fileName()).hasMatch() && !isProtected(QDir::cleanPath(realFolder + info.path().mid(folder.path.size())))) {
             results.append(QJsonObject{{QStringLiteral("path"), info.filePath()}, {QStringLiteral("type"), typeOf(info)}});
         }
     }

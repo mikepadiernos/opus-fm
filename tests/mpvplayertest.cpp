@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "mpvplayer.h"
+#include "mpvlibrary.h"
 #include "wavfixture.h"
 
 #include <QFile>
@@ -9,6 +10,16 @@
 #include <QTest>
 
 #include <clocale>
+
+namespace
+{
+/// Whether a library whose file name contains @p name is mapped into this process.
+bool mapped(const QByteArray &name)
+{
+    QFile maps(QStringLiteral("/proc/self/maps"));
+    return maps.open(QIODevice::ReadOnly) && maps.readAll().contains(name);
+}
+}
 
 class MpvPlayerTest : public QObject
 {
@@ -22,8 +33,21 @@ private:
 private Q_SLOTS:
     void initTestCase()
     {
+        // libmpv is loaded when the first player starts, not with the program.
+        QVERIFY(!MpvLibrary::loadAttempted());
+        QVERIFY(!mapped("libmpv"));
         QVERIFY(m_dir.isValid());
         QVERIFY(writeSilentWav(m_dir.filePath(QStringLiteral("silence.wav")), 3000));
+    }
+
+    void loadsLibmpvOnFirstUse()
+    {
+        MpvPlayer player(m_headless);
+        QVERIFY2(player.isValid(), qPrintable(player.errorString()));
+        QVERIFY(MpvLibrary::loadAttempted());
+        QVERIFY(MpvLibrary::api());
+        QVERIFY(MpvLibrary::errorString().isEmpty());
+        QVERIFY(mapped("libmpv"));
     }
 
     void startsWithTheNumericLocaleItNeeds()

@@ -168,6 +168,8 @@ struct Outcome {
     QString output;
     QString message;
     QList<Signature> signatures;
+    /// True when canceling interrupted this file; its partial result was removed.
+    bool canceled = false;
 };
 }
 

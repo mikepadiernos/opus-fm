@@ -99,7 +99,11 @@ var workspace = {
     currentDesktopChanged: makeSignal(),
     desktopsChanged: makeSignal(),
     windowList: function () { return this.windows; },
-    clientArea: function () { return {x: 0, y: 0, width: 1920, height: 1080}; },
+    // An output's optional "area" overrides the default work area.
+    clientArea: function (option, target) {
+        var output = target && target.name !== undefined ? target : (target ? target.output : null);
+        return output && output.area ? output.area : {x: 0, y: 0, width: 1920, height: 1080};
+    },
     sendClientToScreen: function (window, output) { window.output = output; },
     tilingForScreen: function () {
         return {
@@ -212,7 +216,7 @@ private Q_SLOTS:
     {
         QVERIFY(load(QString(), QStringLiteral("workspace.windows.push(makeWindow({}));")));
         QCOMPARE(run(QStringLiteral("callsTo('Sync').length")).toInt(), 1);
-        QCOMPARE(run(QStringLiteral("callsTo('Sync')[0].args[0]")).toString(), QStringLiteral("1"));
+        QCOMPARE(run(QStringLiteral("callsTo('Sync')[0].args[0]")).toString(), QStringLiteral("2"));
         QCOMPARE(run(QStringLiteral("callsTo('Sync')[0].service")).toString(), QStringLiteral("org.kde.opus-file-manager"));
         QCOMPARE(run(QStringLiteral("state.pid")).toInt(), 0);
         QCOMPARE(run(QStringLiteral("callsTo('DesktopsChanged').length")).toInt(), 0);
@@ -270,6 +274,82 @@ private Q_SLOTS:
         process(reply({{QStringLiteral("commands"), QJsonArray{KWinScript::restoreCommand(placement)}}}));
         QVERIFY(run(QStringLiteral("main.tile === tiles[0]")).toBool());
         QVERIFY(run(QStringLiteral("main.onAllDesktops")).toBool());
+    }
+
+    void fitsARestoredPlacementToTheAvailableArea()
+    {
+        QVERIFY(load(text(reply()), QStringLiteral("var main = makeWindow({}); workspace.windows.push(main);")));
+        // Saved on a display that is no longer connected.
+        KWinScript::Placement placement;
+        placement.screen = QStringLiteral("DP-2");
+        placement.geometry = QRect(2200, 200, 900, 600);
+        process(reply({{QStringLiteral("commands"), QJsonArray{KWinScript::restoreCommand(placement)}}}));
+        QCOMPARE(run(QStringLiteral("main.output.name")).toString(), QStringLiteral("DP-1"));
+        QCOMPARE(run(QStringLiteral("JSON.stringify(main.frameGeometry)")).toString(), QStringLiteral(R"({"x":1020,"y":200,"width":900,"height":600})"));
+
+        // Saved at a larger resolution than the display now has.
+        run(QStringLiteral("screens[0].area = {x: 0, y: 0, width: 1280, height: 720};"));
+        placement.screen = QStringLiteral("DP-1");
+        placement.geometry = QRect(100, 50, 2000, 1200);
+        process(reply({{QStringLiteral("commands"), QJsonArray{KWinScript::restoreCommand(placement)}}}));
+        QCOMPARE(run(QStringLiteral("JSON.stringify(main.frameGeometry)")).toString(), QStringLiteral(R"({"x":0,"y":0,"width":1280,"height":720})"));
+        QCOMPARE(run(QStringLiteral("callsTo('WindowChanged').length")).toInt(), 0);
+    }
+
+    void keepsThePlacementWhenADisplayIsRemoved()
+    {
+        QVERIFY(load(text(reply()), QStringLiteral("var main = makeWindow({output: screens[1]}); workspace.windows.push(main);")));
+        run(QStringLiteral("main.frameGeometry = {x: 2000, y: 100, width: 800, height: 600}; main.interactiveMoveResizeFinished.emit();"));
+        QCOMPARE(run(QStringLiteral("callsTo('WindowChanged').length")).toInt(), 1);
+        const auto last = [this] {
+            return KWinScript::placementFromJson(run(QStringLiteral("callsTo('WindowChanged')[callsTo('WindowChanged').length - 1].args[0]")).toString());
+        };
+
+        // KWin moves the window off a disconnected display; the reports keep
+        // the saved output and geometry.
+        run(
+            QStringLiteral("workspace.screens = [screens[0]]; main.output = screens[0]; main.frameGeometry = {x: 0, y: 0, width: 800, height: 600};"
+                           "main.outputChanged.emit(); main.tileChanged.emit();"));
+        auto placement = last();
+        QVERIFY(placement);
+        QCOMPARE(placement->screen, QStringLiteral("HDMI-A-1"));
+        QCOMPARE(placement->geometry, QRect(2000, 100, 800, 600));
+
+        // Other changes by the user are saved with the kept placement.
+        run(QStringLiteral("main.keepAbove = true; main.keepAboveChanged.emit();"));
+        placement = last();
+        QVERIFY(placement->keepAbove);
+        QCOMPARE(placement->screen, QStringLiteral("HDMI-A-1"));
+
+        // Moving the window saves where the user put it.
+        run(QStringLiteral("main.frameGeometry = {x: 10, y: 20, width: 800, height: 600}; main.interactiveMoveResizeFinished.emit();"));
+        placement = last();
+        QCOMPARE(placement->screen, QStringLiteral("DP-1"));
+        QCOMPARE(placement->geometry, QRect(10, 20, 800, 600));
+        QVERIFY(run(QStringLiteral("allArgumentsAreStrings()")).toBool());
+    }
+
+    void keepsAFittedRestoreUntilTheUserMovesTheWindow()
+    {
+        QVERIFY(load(text(reply()), QStringLiteral("var main = makeWindow({}); workspace.windows.push(main);")));
+        KWinScript::Placement placement;
+        placement.screen = QStringLiteral("DP-2");
+        placement.geometry = QRect(2200, 200, 900, 600);
+        process(reply({{QStringLiteral("commands"), QJsonArray{KWinScript::restoreCommand(placement)}}}));
+        run(QStringLiteral("main.keepAbove = true; main.keepAboveChanged.emit();"));
+        auto reported = KWinScript::placementFromJson(run(QStringLiteral("callsTo('WindowChanged')[0].args[0]")).toString());
+        QVERIFY(reported);
+        QCOMPARE(reported->screen, QStringLiteral("DP-2"));
+        QCOMPARE(reported->geometry, QRect(2200, 200, 900, 600));
+
+        // When KWin brings the window back to its saved output, its own
+        // placement is reported again.
+        run(
+            QStringLiteral("var returned = {name: 'DP-2'}; workspace.screens = [screens[0], screens[1], returned];"
+                           "main.output = returned; main.outputChanged.emit();"));
+        reported = KWinScript::placementFromJson(run(QStringLiteral("callsTo('WindowChanged')[1].args[0]")).toString());
+        QCOMPARE(reported->screen, QStringLiteral("DP-2"));
+        QCOMPARE(reported->geometry, QRect(1020, 200, 900, 600));
     }
 
     void placesCompanionsBesideTheMainWindow()

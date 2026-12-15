@@ -329,10 +329,33 @@ private Q_SLOTS:
             QTRY_VERIFY(!banner->isHidden());
             auto *discard = editor.findChild<QPushButton *>(QStringLiteral("editorDiscardDraft"));
             QVERIFY(discard);
+            QTimer cancelPrompt;
+            cancelPrompt.setInterval(10);
+            connect(&cancelPrompt, &QTimer::timeout, &editor, [] {
+                if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                    dialog->reject();
+                }
+            });
+            cancelPrompt.start();
             discard->click();
-            QVERIFY(banner->isHidden());
+            cancelPrompt.stop();
+            QVERIFY(!banner->isHidden());
             QString error;
             DraftStore store(drafts);
+            QCOMPARE(store.drafts(url, &error).size(), 1);
+            QTimer confirmPrompt;
+            confirmPrompt.setInterval(10);
+            connect(&confirmPrompt, &QTimer::timeout, &editor, [] {
+                if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                    if (auto *box = dialog->findChild<QDialogButtonBox *>()) {
+                        box->button(QDialogButtonBox::Yes)->click();
+                    }
+                }
+            });
+            confirmPrompt.start();
+            discard->click();
+            confirmPrompt.stop();
+            QVERIFY(banner->isHidden());
             QVERIFY(store.drafts(url, &error).isEmpty());
             QVERIFY(error.isEmpty());
         }

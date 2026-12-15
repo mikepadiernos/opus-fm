@@ -3,6 +3,8 @@
 #include "mainwindow.h"
 #include "metadataeditdialog.h"
 
+#include "actionavailability.h"
+#include "actionhelp.h"
 #include "activitycontroller.h"
 #include "activityreporting.h"
 #include "adminmode.h"
@@ -24,23 +26,28 @@
 #include "combinedpanel.h"
 #include "commandpalettebar.h"
 #include "compressdialog.h"
+#include "compressedfile.h"
 #include "contentchartdialog.h"
+#include "contextmenulayout.h"
 #include "customcommanddialog.h"
 #include "customstylesheet.h"
 #include "density.h"
 #include "desktoptray.h"
 #include "diskimagebackend.h"
 #include "diskimages.h"
+#include "dockextentkeeper.h"
 #include "doubleshift.h"
 #include "dropdownwindow.h"
 #include "duplicatefinderdialog.h"
 #include "editorpanel.h"
 #include "effectiveappearance.h"
 #include "executables.h"
+#include "extractionspacecheck.h"
 #include "favoritesmodel.h"
 #include "filediffdialog.h"
 #include "fileencryptiondialog.h"
 #include "filemanagerrequest.h"
+#include "filenamedisplay.h"
 #include "fileoperations.h"
 #include "filesplitdialog.h"
 #include "filetypeplaces.h"
@@ -49,10 +56,12 @@
 #include "foldergatedialog.h"
 #include "foldergates.h"
 #include "foldermetadata.h"
+#include "foldersizes.h"
 #include "foldersyncdialog.h"
 #include "foldertree.h"
 #include "folderview.h"
 #include "gallerywindow.h"
+#include "helpviewer.h"
 #include "hiddenfolders.h"
 #include "indexbackend.h"
 #include "indexstatusdialog.h"
@@ -63,9 +72,11 @@
 #include "keyboardhintoverlay.h"
 #include "keyboardmapdialog.h"
 #include "kwinintegration.h"
+#include "motioneffects.h"
 
 #include "labelcolor.h"
 #include "lansharedialog.h"
+#include "layoutregions.h"
 #include "libraryautorefresh.h"
 #include "libraryregistry.h"
 #include "linkednavigation.h"
@@ -80,11 +91,14 @@
 #include "nextcloudsharesdialog.h"
 #include "nextcloudtagsdialog.h"
 #include "onlineaccountsmenu.h"
+#include "operationhistory.h"
+#include "operationsdialog.h"
 #include "packagetools.h"
 #include "pane.h"
 #include "pathfiltereditor.h"
 #include "plasmavaultmenu.h"
 #include "previewpanel.h"
+#include "rebalancingsplitter.h"
 #include "remotemountdialog.h"
 #include "remotemounts.h"
 #include "remoteprofilesdialog.h"
@@ -101,6 +115,7 @@
 #include "shortcuthintpopup.h"
 #include "shortcutreference.h"
 #include "startup.h"
+#include "startupprofile.h"
 #include "symbolicicon.h"
 #include "symlinkdialog.h"
 #include "symlinks.h"
@@ -114,12 +129,15 @@
 #include "terminallauncher.h"
 #include "terminalpanel.h"
 #include "toolbarcustomizer.h"
+#include "toolbaroverflow.h"
 #include "transferqueue.h"
 #include "transferqueuedialog.h"
 
 #include "themeprofiles.h"
+#include "uiconventions.h"
 #include "viewsettings.h"
 #include "windoweffects.h"
+#include "windowfit.h"
 #include "windowsequencehints.h"
 #include "windowshortcuts.h"
 #include "workspaceappearance.h"
@@ -144,6 +162,7 @@
 #include <KGlobalAccel>
 #include <KGuiItem>
 #include <KHamburgerMenu>
+#include <KHelpMenu>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/AuthInfo>
 #include <KIO/CommandLauncherJob>
@@ -169,6 +188,7 @@
 #include <KService>
 #include <KSharedConfig>
 #include <KStandardAction>
+#include <KStandardShortcut>
 #include <KTerminalLauncherJob>
 #include <KTextEditor/Document>
 #include <KToggleAction>
@@ -179,6 +199,7 @@
 #include <KXMLGUIFactory>
 #include <Solid/Device>
 
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QCheckBox>
@@ -198,6 +219,7 @@
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLayout>
@@ -211,6 +233,7 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScopedValueRollback>
+#include <QScreen>
 #include <QScrollArea>
 #include <QSet>
 #include <QSignalBlocker>
@@ -232,6 +255,7 @@
 #endif
 
 #include <algorithm>
+#include <functional>
 
 // The XMLGUI rc file is compiled into the static library; make sure the
 // linker keeps it even though nothing else references the resource.
@@ -266,6 +290,43 @@ static_assert(int(WorkspaceCatalog::EditorPlacement::Below) == int(EditorPanel::
 static_assert(int(WorkspaceCatalog::EditorPlacement::Right) == int(EditorPanel::Placement::Right));
 static_assert(int(WorkspaceCatalog::EditorPlacement::Maximized) == int(EditorPanel::Placement::Maximized));
 static_assert(int(WorkspaceCatalog::EditorPlacement::Window) == int(EditorPanel::Placement::Window));
+static_assert(int(WorkspaceCatalog::PreviewPlacement::Left) == int(PreviewPanel::Placement::Left));
+static_assert(int(WorkspaceCatalog::EditorPlacement::Left) == int(EditorPanel::Placement::Left));
+// Settings store these placements by name; casts between them rely on the same order.
+static_assert(int(Settings::EnumPreviewPlacement::Left) == int(PreviewPanel::Placement::Left));
+static_assert(int(Settings::EnumMetadataPlacement::Left) == int(MetadataEditDialog::Placement::Left));
+static_assert(int(Settings::EnumTagPanelPlacement::Below) == int(TagPanel::Placement::Below));
+static_assert(int(Settings::EnumTagPanelPlacement::Left) == int(TagPanel::Placement::Left));
+
+/// Whether the editor placement docks it in a side column or the footer.
+bool editorDocked(EditorPanel::Placement placement)
+{
+    return placement == EditorPanel::Placement::Below || placement == EditorPanel::Placement::Right || placement == EditorPanel::Placement::Left;
+}
+
+EditorPanel::Placement editorDockedPlacement(int embedded)
+{
+    switch (embedded) {
+    case Settings::EnumEditorEmbeddedPlacement::Right:
+        return EditorPanel::Placement::Right;
+    case Settings::EnumEditorEmbeddedPlacement::Left:
+        return EditorPanel::Placement::Left;
+    default:
+        return EditorPanel::Placement::Below;
+    }
+}
+
+Settings::EnumEditorEmbeddedPlacement::type editorEmbeddedPlacement(EditorPanel::Placement placement)
+{
+    switch (placement) {
+    case EditorPanel::Placement::Right:
+        return Settings::EnumEditorEmbeddedPlacement::Right;
+    case EditorPanel::Placement::Left:
+        return Settings::EnumEditorEmbeddedPlacement::Left;
+    default:
+        return Settings::EnumEditorEmbeddedPlacement::Below;
+    }
+}
 
 class PaddedStatusBar : public QStatusBar
 {
@@ -499,9 +560,8 @@ QString labelText(LabelColor color)
  * single selected folder, the locked password-gated folder that hides the
  * shown folder, or the shown folder when nothing is selected.
  */
-QString passwordFolder(Pane *pane)
+QString passwordFolder(Pane *pane, const KFileItemList &selected)
 {
-    const KFileItemList selected = pane->view()->selectedItems();
     QUrl url;
     if (selected.size() == 1 && selected.first().isDir()) {
         url = selected.first().url();
@@ -535,9 +595,26 @@ QString previewMimeType(const KFileItem &item, bool determine = false)
 }
 
 MainWindow::MainWindow(QWidget *parent)
+    : MainWindow(parent, nullptr)
+{
+}
+
+MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     : KXmlGuiWindow(parent)
     , m_placesModel(new SymbolicPlacesModel(this))
+    , m_primary(primary)
 {
+    // Only the first window is profiled; see StartupProfile.
+    const auto profile = [primary](const char *step) {
+        if (!primary) {
+            StartupProfile::mark(QLatin1String("window/") + QLatin1String(step));
+        }
+    };
+    profile("begin");
+    if (m_primary) {
+        // Read by the Preferences pages, which look up the tray icon and the cloud services there.
+        setProperty("opusServiceOwner", QVariant::fromValue<QObject *>(m_primary.data()));
+    }
     initResources();
     if (!KWindowSystem::isPlatformX11() || KX11Extras::compositingActive()) {
         setAttribute(Qt::WA_TranslucentBackground);
@@ -576,11 +653,18 @@ MainWindow::MainWindow(QWidget *parent)
             m_popularFolderVisits.insert(url.adjusted(QUrl::StripTrailingSlash).toString(QUrl::FullyEncoded), qMax(0, popularVisits.value(i)));
         }
     }
+    profile("configuration");
     setupPanes();
+    profile("panes");
     setupPlaces();
+    profile("places");
     setupPanels();
+    profile("panels");
     setupStatusBar();
+    profile("status-bar");
     setupActions();
+    profile("actions");
+    m_dockExtents = new DockExtentKeeper(this);
     new ShortcutGuard(this);
     // Installed after the guard, so it sees the keys the guard keeps from shortcuts.
     m_windowSequenceHints = new WindowSequenceHints(this, [this] {
@@ -590,63 +674,76 @@ MainWindow::MainWindow(QWidget *parent)
         return activePane();
     });
     m_keyboardHints = new KeyboardHintOverlay(this);
-    m_desktopTray = new DesktopTray(this, actionCollection());
-    connect(m_desktopTray, &DesktopTray::openRequested, this, [this](const QUrl &url) {
-        openUrls({url});
-    });
-    connect(m_desktopTray, &DesktopTray::transfersRequested, this, &MainWindow::showTransferQueue);
-    connect(m_desktopTray, &DesktopTray::cloudSyncRequested, this, &MainWindow::showCloudSync);
-    m_cloudSync = new CloudSync::Scheduler(KSharedConfig::openConfig(), this);
-    connect(m_cloudSync, &CloudSync::Scheduler::attentionNeeded, this, [this](const QString &id, const QString &message) {
-        const auto pair = m_cloudSync->pair(id);
-        const QString text = pair ? i18nc("@info:status %1 is a folder, %2 a status", "Cloud Sync of %1: %2", pair->localPath, message) : message;
-        showStatusMessage(text);
-        m_desktopTray->setAttention(text);
-    });
-    if (QCoreApplication *application = QCoreApplication::instance()) {
-        // The main window is never deleted, so the running pair stops here,
-        // keeping the changes it has made.
-        connect(application, &QCoreApplication::aboutToQuit, m_cloudSync, &CloudSync::Scheduler::stop);
+    if (m_primary) {
+        // A window opened for a moved tab shares the process-wide services of the first window.
+        m_desktopTray = m_primary->m_desktopTray;
+        m_cloudSync = m_primary->m_cloudSync;
+        m_cloudActivity = m_primary->m_cloudActivity;
+        m_kwin = m_primary->m_kwin;
+        m_dropDown = m_primary->m_dropDown;
+        m_primary->m_secondaryWindows.append(this);
+    } else {
+        m_desktopTray = new DesktopTray(this, actionCollection());
+        connect(m_desktopTray, &DesktopTray::openRequested, this, [this](const QUrl &url) {
+            openUrls({url});
+        });
+        connect(m_desktopTray, &DesktopTray::transfersRequested, this, &MainWindow::showTransferQueue);
+        connect(m_desktopTray, &DesktopTray::cloudSyncRequested, this, &MainWindow::showCloudSync);
+        m_cloudSync = new CloudSync::Scheduler(KSharedConfig::openConfig(), this);
+        connect(m_cloudSync, &CloudSync::Scheduler::attentionNeeded, this, [this](const QString &id, const QString &message) {
+            const auto pair = m_cloudSync->pair(id);
+            const QString text = pair ? i18nc("@info:status %1 is a folder, %2 a status", "Cloud Sync of %1: %2", pair->localPath, message) : message;
+            showStatusMessage(text);
+            m_desktopTray->setAttention(text);
+        });
+        if (QCoreApplication *application = QCoreApplication::instance()) {
+            // The main window is never deleted, so the running pair stops here,
+            // keeping the changes it has made.
+            connect(application, &QCoreApplication::aboutToQuit, m_cloudSync, &CloudSync::Scheduler::stop);
+        }
+        m_cloudSync->start();
+        m_cloudActivity = new CloudActivity::Monitor(this);
+        m_cloudActivity->setTransferQueue(FileOperations::transferQueue());
+        m_cloudActivity->setScheduler(m_cloudSync);
+        applyCloudLimits(CloudActivity::loadLimits(KSharedConfig::openConfig()->group(CloudActivity::limitsGroupName())));
+        connect(m_desktopTray, &DesktopTray::cloudActivityRequested, this, &MainWindow::showCloudActivity);
+        m_desktopTray->setQuitCheck([this] {
+            return waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Quitting now stops the uploads."), {}, true);
+        });
+        // Files written before an earlier session ended upload only when their remote is mounted again.
+        if (const QStringList pending = CloudActivity::remotesWithPendingUploads(CloudActivity::rcloneCacheDir()); !pending.isEmpty()) {
+            const QString text = i18ncp("@info:status %2 is a list of remotes",
+                                        "Files written to %2 have not been uploaded yet. Mount the remote to upload them.",
+                                        "Files written to %2 have not been uploaded yet. Mount the remotes to upload them.",
+                                        pending.size(),
+                                        QLocale().createSeparatedList(pending));
+            showStatusMessage(text);
+            m_cloudActivity->addEvent(i18nc("@info source of an event", "Cloud Storage"), text);
+        }
+        m_kwin = new KWinIntegration(std::make_unique<SystemKWinBackend>(), KSharedConfig::openConfig(), KSharedConfig::openStateConfig(), this);
     }
-    m_cloudSync->start();
-    m_cloudActivity = new CloudActivity::Monitor(this);
-    m_cloudActivity->setTransferQueue(FileOperations::transferQueue());
-    m_cloudActivity->setScheduler(m_cloudSync);
-    applyCloudLimits(CloudActivity::loadLimits(KSharedConfig::openConfig()->group(CloudActivity::limitsGroupName())));
-    connect(m_desktopTray, &DesktopTray::cloudActivityRequested, this, &MainWindow::showCloudActivity);
-    m_desktopTray->setQuitCheck([this] {
-        return waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Quitting now stops the uploads."), {}, true);
-    });
-    // Files written before an earlier session ended upload only when their remote is mounted again.
-    if (const QStringList pending = CloudActivity::remotesWithPendingUploads(CloudActivity::rcloneCacheDir()); !pending.isEmpty()) {
-        const QString text = i18ncp("@info:status %2 is a list of remotes",
-                                    "Files written to %2 have not been uploaded yet. Mount the remote to upload them.",
-                                    "Files written to %2 have not been uploaded yet. Mount the remotes to upload them.",
-                                    pending.size(),
-                                    QLocale().createSeparatedList(pending));
-        showStatusMessage(text);
-        m_cloudActivity->addEvent(i18nc("@info source of an event", "Cloud Storage"), text);
-    }
-    m_kwin = new KWinIntegration(std::make_unique<SystemKWinBackend>(), KSharedConfig::openConfig(), KSharedConfig::openStateConfig(), this);
     m_diskImages = std::make_unique<SystemDiskImageBackend>();
     m_packageTools = new SystemPackageTools(this);
-    m_kwin->registerOnBus();
-    m_kwin->setWorkspaceProvider([this] {
-        return m_currentWorkspaceId;
-    });
-    const auto openOtherWorkspace = [this](const QString &id) {
-        if (id != m_currentWorkspaceId) {
-            openWorkspace(id);
-        }
-    };
-    connect(m_kwin, &KWinIntegration::desktopWorkspaceRequested, this, openOtherWorkspace);
-    connect(m_kwin, &KWinIntegration::edgeActivated, this, &MainWindow::toggleDropDown);
-    m_dropDown = new DropDownWindow(this, m_kwin);
-    connect(m_dropDown, &DropDownWindow::notice, this, [this](const QString &text) {
-        statusBar()->showMessage(text, 5000);
-    });
-    connect(m_dropDown, &DropDownWindow::workspaceRequested, this, openOtherWorkspace);
-    m_kwin->requestSync();
+    if (!m_primary) {
+        m_kwin->registerOnBus();
+        m_kwin->setWorkspaceProvider([this] {
+            return m_currentWorkspaceId;
+        });
+        const auto openOtherWorkspace = [this](const QString &id) {
+            if (id != m_currentWorkspaceId) {
+                openWorkspace(id);
+            }
+        };
+        connect(m_kwin, &KWinIntegration::desktopWorkspaceRequested, this, openOtherWorkspace);
+        connect(m_kwin, &KWinIntegration::edgeActivated, this, &MainWindow::toggleDropDown);
+        m_dropDown = new DropDownWindow(this, m_kwin);
+        connect(m_dropDown, &DropDownWindow::notice, this, [this](const QString &text) {
+            statusBar()->showMessage(text, 5000);
+        });
+        connect(m_dropDown, &DropDownWindow::workspaceRequested, this, openOtherWorkspace);
+        m_kwin->requestSync();
+    }
+    profile("services");
     m_activityController = new ActivityController(
         this,
         [this] {
@@ -671,7 +768,10 @@ MainWindow::MainWindow(QWidget *parent)
         centralLayout->addWidget(panes, 1);
         setCentralWidget(central);
     }
-    m_activityController->setSource(new PlasmaActivitySource);
+    if (!m_primary) {
+        // Only the first window offers to apply Activity associations.
+        m_activityController->setSource(new PlasmaActivitySource);
+    }
     applyWorkspaceSelectorPlacement();
     m_combinedPanel->setWorkspaceLocations(m_workspaceLocations);
     connect(m_workspaceLocations, &WorkspaceLocations::changed, this, [this] {
@@ -690,18 +790,29 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_placesModel, &QAbstractItemModel::dataChanged, this, scheduleWorkspaceRefresh);
     reloadWorkspaceCatalog();
     watchWorkspaceCatalog();
+    profile("workspaces");
 
     setStandardToolBarMenuEnabled(true);
     // Before the window loads its ui.rc file, so KXmlGui doesn't keep shortcuts that are now stored elsewhere.
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
     setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
+    profile("xmlgui");
+    // KXmlGui restores a hidden menu bar without unchecking Show Menubar, so its first use would do nothing.
+    if (QAction *showMenuBar = actionCollection()->action(KStandardAction::name(KStandardAction::ShowMenubar))) {
+        showMenuBar->setChecked(!menuBar()->isHidden());
+    }
+    routeHandbookToHelpViewer();
     WindowShortcuts::apply(this);
+    ToolbarOverflow::describe(toolBar());
+    updatePaneShortcutHints();
+    showPanelShortcutHints();
     // Rebuilding the menus and toolbars gives every action its default shortcuts again.
     connect(guiFactory(), &KXMLGUIFactory::makingChanges, this, [this](bool changing) {
         if (changing) {
             WindowShortcuts::prepareRebuild(this);
         } else {
             WindowShortcuts::apply(this);
+            updatePaneShortcutHints();
         }
     });
     // Made before anything else follows shortcutsSaved, so it all sees the stored shortcuts.
@@ -724,6 +835,8 @@ MainWindow::MainWindow(QWidget *parent)
             }
         }
     });
+    // Runs in every window, including those that only received another window's shortcuts.
+    connect(guiFactory(), &KXMLGUIFactory::shortcutsSaved, this, &MainWindow::updatePaneShortcutHints);
     m_toolbarCustomizer = new ToolbarCustomizer(toolBar(), actionCollection(), this, {m_left, m_right});
     connect(m_toolbarCustomizer, &ToolbarCustomizer::toolbarSettingsRequested, this, &MainWindow::showToolbarSettings);
     connect(guiFactory(), &KXMLGUIFactory::makingChanges, m_toolbarCustomizer, [this](bool changing) {
@@ -767,12 +880,17 @@ MainWindow::MainWindow(QWidget *parent)
         connect(dock, &QDockWidget::visibilityChanged, this, scheduleWorkspaceIndicator);
         connect(dock, &QDockWidget::dockLocationChanged, this, scheduleWorkspaceIndicator);
         connect(dock, &QDockWidget::topLevelChanged, this, scheduleWorkspaceIndicator);
+        returnFocusWhenHidden(dock);
+    }
+    for (QWidget *panel : std::initializer_list<QWidget *>{m_previewPanel, m_terminalPanel, m_searchPanel}) {
+        returnFocusWhenHidden(panel);
     }
     connect(m_toolbarCustomizer, &ToolbarCustomizer::editingChanged, this, scheduleWorkspaceIndicator);
     refreshWorkspaceSelector();
     const KConfigGroup panels = KSharedConfig::openStateConfig()->group(QLatin1String(PanelsGroup));
     setPanelLayout(panels.readEntry("Layout", QString()) == QLatin1String("Separate") ? PanelLayout::Separate : PanelLayout::Combined);
     applyPanelSettings();
+    profile("panel-layout");
 
     connect(KIO::FileUndoManager::self(), &KIO::FileUndoManager::undoAvailable, this, [this](bool available) {
         m_undoAction->setEnabled(available);
@@ -793,17 +911,24 @@ MainWindow::MainWindow(QWidget *parent)
     // An app-local scheme does not follow Plasma's palette, so Plasma's accent
     // is layered over it again when it changes.
     m_plasmaColorsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
-    connect(m_plasmaColorsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+    connect(m_plasmaColorsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group, const QByteArrayList &names) {
         if ((group.name() == QLatin1String("General") || group.name().startsWith(QLatin1String("Colors:")))
             && EffectiveAppearance::accentColor() == QLatin1String(ColorSchemes::PlasmaAccent)
             && !ColorSchemes::path(EffectiveAppearance::colorScheme()).isEmpty()) {
             applyColorScheme();
         }
+        // Plasma's animation speed; instant turns Plasma Opus's motion off too.
+        if (group.name() == QLatin1String("KDE") && names.contains("AnimationDurationFactor")) {
+            applyAppearanceStyle();
+        }
     });
     applySettings();
     updateActions();
-    QTimer::singleShot(0, this, &MainWindow::mountRemoteProfilesAtStartup);
-    if (Settings::restoreSearchPanel() && KSharedConfig::openStateConfig()->group(QStringLiteral("SearchPanel")).readEntry("Visible", false)) {
+    profile("settings-applied");
+    if (!m_primary) {
+        QTimer::singleShot(0, this, &MainWindow::mountRemoteProfilesAtStartup);
+    }
+    if (!m_primary && Settings::restoreSearchPanel() && KSharedConfig::openStateConfig()->group(QStringLiteral("SearchPanel")).readEntry("Visible", false)) {
         // Deferred so the panel searches the folder opened after construction.
         QTimer::singleShot(0, this, [this] {
             const QScopedValueRollback<bool> restoring(m_restoringSearchPanel, true);
@@ -952,7 +1077,7 @@ void MainWindow::changeEvent(QEvent *event)
 void MainWindow::applyAppearanceStyle()
 {
     AppearanceStyle::apply(AppearanceStyle::configured());
-    setDockOptions(dockOptions().setFlag(QMainWindow::AnimatedDocks, AppearanceStyle::panelAnimationsEnabled(this)));
+    setDockOptions(dockOptions().setFlag(QMainWindow::AnimatedDocks, MotionEffects::duration(this, Motion::Kind::Movement) > 0));
     // Tree lines are drawn by the views themselves.
     for (QTreeView *tree : findChildren<QTreeView *>()) {
         tree->viewport()->update();
@@ -977,14 +1102,24 @@ void MainWindow::childEvent(QChildEvent *event)
     if (event->type() == QEvent::ChildPolished) {
         if (auto *dock = qobject_cast<QDockWidget *>(event->child())) {
             applyPanelOpacity(dock);
+            if (m_dockExtents) {
+                m_dockExtents->watch(dock);
+            }
         }
     }
 }
 
 MainWindow::~MainWindow()
 {
+    // Windows opened for moved tabs use this window's services.
+    const QList<QPointer<MainWindow>> secondaries = std::exchange(m_secondaryWindows, {});
+    for (const QPointer<MainWindow> &window : secondaries) {
+        delete window.data();
+    }
     delete findChild<WorkspaceDialog *>(QStringLiteral("workspaceDialog"));
-    EditorPanel::setWorkspaceVault({});
+    if (!m_primary) {
+        EditorPanel::setWorkspaceVault({});
+    }
     if (m_toolbarCustomizer) {
         m_toolbarCustomizer->setEditing(false);
     }
@@ -1422,7 +1557,7 @@ bool MainWindow::captureWorkspaceLayout(WorkspaceCatalog::Layout &layout, QStrin
     presentation.terminalPlacement =
         m_workspaceSplitter->orientation() == Qt::Horizontal ? WorkspaceCatalog::TerminalPlacement::Right : WorkspaceCatalog::TerminalPlacement::Below;
     if (m_rightWindow) {
-        presentation.detachedPaneGeometry = m_rightWindow->geometry();
+        presentation.detachedPaneGeometry = WindowFit::geometryToSave(m_rightWindowRequestedGeometry, m_rightWindowAppliedGeometry, m_rightWindow->geometry());
     }
     presentation.toolbarActions = m_toolbarCustomizer->toolbarConfiguration();
     presentation.paneToolbars.insert(QStringLiteral("Left"), {m_left->toolbarActions(), m_left->visibleToolbarActions(), m_left->hiddenToolbarActions()});
@@ -1431,9 +1566,9 @@ bool MainWindow::captureWorkspaceLayout(WorkspaceCatalog::Layout &layout, QStrin
     presentation.terminalVisible = m_terminalPanelAction->isChecked();
     presentation.editorPresent = m_editor;
     if (m_editor) {
-        presentation.editorVisible = m_editorPlacement == EditorPanel::Placement::Panel                                ? !m_editor->isHidden()
-            : m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right ? !m_editorDock->isHidden()
-                                                                                                                       : !m_editorWindow->isHidden();
+        presentation.editorVisible = m_editorPlacement == EditorPanel::Placement::Panel ? !m_editor->isHidden()
+            : editorDocked(m_editorPlacement)                                           ? !m_editorDock->isHidden()
+                                                                                        : !m_editorWindow->isHidden();
     }
     const auto recordNames = [&presentation](const auto &widgets) {
         for (const auto *widget : widgets) {
@@ -1583,7 +1718,7 @@ bool MainWindow::restoreWorkspaceLayout(const WorkspaceCatalog::Layout &layout, 
         return false;
     }
     if (p.panePlacement == WorkspaceCatalog::PanePlacement::Window && m_rightWindow && !p.detachedPaneGeometry.isEmpty()) {
-        m_rightWindow->setGeometry(p.detachedPaneGeometry);
+        restoreDetachedPaneGeometry(p.detachedPaneGeometry);
     }
     if (p.toolbarActions) {
         m_toolbarCustomizer->setToolbarConfiguration(*p.toolbarActions);
@@ -1661,10 +1796,13 @@ void MainWindow::saveNewToolbarConfig()
 
 void MainWindow::setupPanes()
 {
-    m_workspaceSplitter = new QSplitter(Qt::Vertical, this);
+    // Double-clicking a divider restores these default weights for the widgets beside it.
+    auto *workspaceSplitter = new RebalancingSplitter(Qt::Vertical, this);
+    workspaceSplitter->setDefaultWeights({3, 1, 1});
+    m_workspaceSplitter = workspaceSplitter;
     m_workspaceSplitter->setObjectName(QStringLiteral("workspaceSplitter"));
     m_workspaceSplitter->setChildrenCollapsible(false);
-    m_splitter = new QSplitter(Qt::Horizontal, m_workspaceSplitter);
+    m_splitter = new RebalancingSplitter(Qt::Horizontal, m_workspaceSplitter);
     m_splitter->setObjectName(QStringLiteral("paneSplitter"));
     m_splitter->setChildrenCollapsible(false);
     m_left = new Pane(m_placesModel, m_tabColors, m_splitter, QStringLiteral("Left"));
@@ -1680,8 +1818,11 @@ void MainWindow::setupPanes()
     m_previewPanel->hide();
     m_previewDock = new QDockWidget(i18nc("@title:window", "Preview"), this);
     m_previewDock->setObjectName(QStringLiteral("previewDock"));
-    m_previewDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_previewDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Preview));
     m_previewDock->setFeatures(QDockWidget::DockWidgetClosable);
+    // The footer spans the window under all three columns (#583).
+    setCorner(Qt::BottomLeftCorner, Qt::BottomDockWidgetArea);
+    setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
     addDockWidget(Qt::BottomDockWidgetArea, m_previewDock);
     m_previewDock->hide();
     m_splitter->setStretchFactor(0, 1);
@@ -1729,7 +1870,9 @@ void MainWindow::setupPanes()
     m_workspaceSplitter->setStretchFactor(0, 3);
     m_workspaceSplitter->setStretchFactor(1, 1);
     m_workspaceSplitter->setStretchFactor(2, 1);
-    m_searchSplitter = new QSplitter(Qt::Vertical, this);
+    auto *searchSplitter = new RebalancingSplitter(Qt::Vertical, this);
+    searchSplitter->setDefaultWeights({3, 1});
+    m_searchSplitter = searchSplitter;
     m_searchSplitter->setObjectName(QStringLiteral("searchSplitter"));
     m_searchSplitter->setChildrenCollapsible(false);
     m_searchSplitter->addWidget(m_workspaceSplitter);
@@ -1752,6 +1895,9 @@ void MainWindow::setupPanes()
 
 void MainWindow::connectPane(Pane *pane)
 {
+    connect(pane, &Pane::tabDetachRequested, this, [this, pane](int index, const QPoint &globalPos) {
+        moveTabToNewWindow(pane, index, globalPos);
+    });
     connect(pane, &Pane::activated, this, [this, pane] {
         setActivePane(pane);
     });
@@ -1767,6 +1913,17 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::yaziModeChanged, this, [this, pane] {
         if (pane == activePane()) {
             updateActions();
+        }
+    });
+    // The pane toolbar can change these too; keep the View menu on the active pane's state.
+    connect(pane->view(), &FolderView::previewsEnabledChanged, this, [this, pane] {
+        if (pane == activePane()) {
+            syncViewToggles();
+        }
+    });
+    connect(pane->view(), &FolderView::hiddenFilesChanged, this, [this, pane] {
+        if (pane == activePane()) {
+            syncViewToggles();
         }
     });
     connect(pane, &Pane::yaziPreviewChanged, this, [this, pane] {
@@ -1804,6 +1961,11 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::urlChanged, this, [this, pane](const QUrl &url) {
         syncLinkedPane(pane, url);
         recordFolderVisit(pane, url);
+        if (m_yaziSearchPane == pane && !url.matches(m_yaziSearchUrl, QUrl::StripTrailingSlash)) {
+            // The status row describes a search of the folder the pane has left.
+            pane->yaziColumns()->clearSearchStatus();
+            m_yaziSearchPane = nullptr;
+        }
         pane->view()->setFlat(m_flatLocations.contains(flatKey(url)));
         const bool clearedHoveredInformation = m_hoveredInformationPane == pane;
         if (clearedHoveredInformation) {
@@ -1839,9 +2001,21 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::statusMessage, this, &MainWindow::showStatusMessage);
     connect(pane->view(), &FolderView::listingReady, this, [this, pane] {
         fetchNextcloudPermissions(pane);
+        if (pane == m_active) {
+            updateActions();
+        }
+    });
+    connect(pane->tabs(), &TabModel::tabStateChanged, this, [this, pane] {
+        if (pane == m_active) {
+            updateActions();
+        }
     });
     connect(pane->view(), &FolderView::itemActivated, this, [this, pane](const KFileItem &item) {
         activatePaneItem(pane, item);
+    });
+    connect(pane->view(), &FolderView::propertiesRequested, this, [this, pane](const KFileItem &item) {
+        setActivePane(pane);
+        FileOperations::showProperties(KFileItemList{item}, this);
     });
     connect(pane->view(), &FolderView::contextMenuRequested, this, [this, pane](const QPoint &pos, const KFileItemList &items) {
         setActivePane(pane);
@@ -1874,6 +2048,7 @@ void MainWindow::connectPane(Pane *pane)
         setActivePane(pane);
         trash();
     });
+    connect(pane, &Pane::filterSummaryChanged, this, &MainWindow::updateStatusBar);
     connect(pane->view(), &FolderView::itemCountChanged, this, [this, pane] {
         updateStatusBar();
         if (pane == m_active) {
@@ -1911,6 +2086,7 @@ void MainWindow::setupPlaces()
 {
     addFileTypePlaces();
     m_placesView = new KFilePlacesView(this);
+    m_placesView->setAccessibleName(i18nc("@label:listbox", "Places"));
     m_placesView->setModel(m_placesModel);
     m_placesView->setDropOnPlaceEnabled(true);
     m_placesView->setAutoResizeItemsEnabled(false);
@@ -1918,7 +2094,7 @@ void MainWindow::setupPlaces()
     m_placesDock = new QDockWidget(i18nc("@title:window", "Places"), this);
     m_placesDock->setObjectName(QStringLiteral("placesDock"));
     m_placesDock->setWidget(m_placesView);
-    m_placesDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    m_placesDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Navigation));
     m_placesDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
     addDockWidget(Qt::LeftDockWidgetArea, m_placesDock);
 
@@ -1947,7 +2123,8 @@ void MainWindow::setupPanels()
         auto *dock = new QDockWidget(title, this);
         dock->setObjectName(objectName);
         dock->setWidget(widget);
-        dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+        // The Information panel shares the side columns with the navigation panels.
+        dock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Navigation));
         dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
         addDockWidget(Qt::LeftDockWidgetArea, dock);
         return dock;
@@ -2015,20 +2192,20 @@ void MainWindow::setupPanels()
     m_tagDock = new QDockWidget(i18nc("@title:window", "Tags"), this);
     m_tagDock->setObjectName(QStringLiteral("tagDock"));
     m_tagDock->setWidget(m_tagPanel);
-    m_tagDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_tagDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Tags));
     m_tagDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetClosable);
     TaggingSettings::migrateTagPanelPlacement();
-    const bool tagsBelow = Settings::tagPanelPlacement() == Settings::EnumTagPanelPlacement::Below;
-    addDockWidget(tagsBelow ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_tagDock);
-    m_tagPanel->setPlacement(tagsBelow ? TagPanel::Placement::Below : TagPanel::Placement::Right);
+    const auto tagPlacement = static_cast<TagPanel::Placement>(Settings::tagPanelPlacement());
+    addDockWidget(LayoutRegions::placementDockArea(tagPlacement), m_tagDock);
+    m_tagPanel->setPlacement(tagPlacement);
     m_tagDock->hide();
     connect(m_tagPanel, &TagPanel::placementRequested, this, &MainWindow::setTagPanelPlacement);
     connect(m_tagPanel, &TagPanel::closeRequested, m_tagDock, &QDockWidget::hide);
     connect(m_tagDock, &QDockWidget::dockLocationChanged, this, [this](Qt::DockWidgetArea area) {
-        if (area == Qt::RightDockWidgetArea || area == Qt::BottomDockWidgetArea) {
-            const bool below = area == Qt::BottomDockWidgetArea;
-            m_tagPanel->setPlacement(below ? TagPanel::Placement::Below : TagPanel::Placement::Right);
-            saveTagPanelPlacement(below);
+        if (LayoutRegions::dockAreas(LayoutRegions::Pane::Tags).testFlag(area)) {
+            const auto placement = LayoutRegions::dockPlacement(area, TagPanel::Placement::Right);
+            m_tagPanel->setPlacement(placement);
+            saveTagPanelPlacement(placement);
         }
     });
     connect(m_tagDock, &QDockWidget::visibilityChanged, this, [this](bool visible) {
@@ -2074,12 +2251,15 @@ TabColors *MainWindow::tabColors() const
 
 void MainWindow::compress()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     QStringList sources;
     for (const KFileItem &item : selected) {
-        if (!item.localPath().isEmpty()) {
-            sources.append(item.localPath());
+        if (item.localPath().isEmpty()) {
+            // Leaving remote items out silently would make an incomplete archive.
+            showStatusMessage(i18nc("@info:status", "Select local files or folders to compress."));
+            return;
         }
+        sources.append(item.localPath());
     }
     if (sources.isEmpty()) {
         return;
@@ -2121,10 +2301,18 @@ void MainWindow::compress()
     const QString archivePath = directory.filePath(fileName);
 
     auto *watcher = new QFutureWatcher<ArchiveWriter::Volumes>(this);
-    connect(watcher, &QFutureWatcher<ArchiveWriter::Volumes>::finished, this, [this, watcher, fileName] {
+    connect(watcher, &QFutureWatcher<ArchiveWriter::Volumes>::finished, this, [this, watcher, fileName, archivePath] {
         const ArchiveWriter::Volumes written = watcher->result();
         if (!written.error.isEmpty()) {
-            showStatusMessage(i18nc("@info:status", "Could not create %1: %2", fileName, written.error));
+            watcher->deleteLater();
+            // Compression runs in the background, so a status bar message alone is easily missed.
+            const QString kept = QFileInfo::exists(archivePath) ? i18nc("@info %1 is a file name", "%1 remains; see the details for what was left.", fileName)
+                                                                : i18nc("@info", "No incomplete archive was left behind.");
+            KMessageBox::detailedError(this,
+                                       i18nc("@info %1 is a file name, %2 explains what remains", "Could not create %1. %2", fileName, kept),
+                                       written.error,
+                                       i18nc("@title:window", "Compression Failed"));
+            return;
         } else if (written.files.size() > 1) {
             showStatusMessage(i18ncp("@info:status",
                                      "Created %2 in %1 volume, starting with %3",
@@ -2154,7 +2342,7 @@ void MainWindow::compress()
 
 void MainWindow::setSelectionLabel(const QString &label)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2168,7 +2356,7 @@ void MainWindow::setSelectionLabel(const QString &label)
 
 void MainWindow::setSelectionColor(const QString &color)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2182,7 +2370,7 @@ void MainWindow::setSelectionColor(const QString &color)
 
 void MainWindow::setSelectionRating(int rating)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2196,7 +2384,7 @@ void MainWindow::setSelectionRating(int rating)
 
 void MainWindow::setSelectionNote()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty()) {
         return;
     }
@@ -2237,7 +2425,7 @@ void MainWindow::setSelectionNote()
 
 void MainWindow::toggleSelectionPin()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         const QFileInfo info(item.localPath());
         QString error;
@@ -2363,7 +2551,7 @@ void MainWindow::editFolderLook(const QUrl &folder)
 void MainWindow::extractToOtherPane()
 {
     const QUrl destination = inactivePane()->url();
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     for (const KFileItem &item : selected) {
         const QUrl archive = Archives::browseUrl(item.mostLocalUrl(), item.mimetype());
         const bool arkOnly = !archive.isValid() && isArkOnlyArchive(item);
@@ -2374,6 +2562,28 @@ void MainWindow::extractToOtherPane()
             showStatusMessage(i18nc("@info:status archive extraction", "Ark can only extract %1 into a local folder.", item.name()));
             continue;
         }
+        const QString archivePath = item.mostLocalUrl().toLocalFile();
+        const auto status = [this](const QString &message) {
+            showStatusMessage(message);
+        };
+        if (Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype())) {
+            QString name = CompressedFile::innerName(item.name());
+            if (destination.isLocalFile() && QFileInfo::exists(QDir(destination.toLocalFile()).filePath(name))) {
+                name = KFileUtils::suggestName(destination, name);
+            }
+            QUrl target = destination;
+            target.setPath(QDir(destination.path()).filePath(name));
+            ExtractionSpaceCheck::run(
+                this,
+                archivePath,
+                destination,
+                ExtractionSpace::Extractor::KioWorker,
+                [this, archivePath, target] {
+                    extractCompressedFile(CompressedFile::innerUrl(archivePath), target);
+                },
+                status);
+            continue;
+        }
         QString name = Archives::baseName(item.name());
         if (destination.isLocalFile() && QFileInfo::exists(QDir(destination.toLocalFile()).filePath(name))) {
             name = KFileUtils::suggestName(destination, name);
@@ -2381,18 +2591,34 @@ void MainWindow::extractToOtherPane()
         QUrl target = destination;
         target.setPath(QDir(destination.path()).filePath(name));
         if (!arkOnly) {
-            extractArchive(archive, target);
+            ExtractionSpaceCheck::run(
+                this,
+                archivePath,
+                destination,
+                ExtractionSpace::Extractor::KioWorker,
+                [this, archive, target] {
+                    extractArchive(archive, target);
+                },
+                status);
             continue;
         }
         if (!Ark::isInstalled()) {
             launchArk({});
             return;
         }
-        if (!QDir().mkdir(target.toLocalFile())) {
-            showStatusMessage(i18nc("@info:status archive extraction", "Could not create the folder %1.", target.toLocalFile()));
-            continue;
-        }
-        launchArk(Ark::extractArguments(item.localPath(), target.toLocalFile()));
+        ExtractionSpaceCheck::run(
+            this,
+            archivePath,
+            destination,
+            ExtractionSpace::Extractor::Ark,
+            [this, archivePath, target] {
+                if (!QDir().mkdir(target.toLocalFile())) {
+                    showStatusMessage(i18nc("@info:status archive extraction", "Could not create the folder %1.", target.toLocalFile()));
+                    return;
+                }
+                launchArk(Ark::extractArguments(archivePath, target.toLocalFile()));
+            },
+            status);
     }
 }
 
@@ -2403,8 +2629,9 @@ void MainWindow::extractProtectedToOtherPane()
         showStatusMessage(i18nc("@info:status archive extraction", "Password-protected archives require a local destination."));
         return;
     }
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
-        if (item.localPath().isEmpty() || Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()) {
+    for (const KFileItem &item : actionItems()) {
+        if (item.localPath().isEmpty() || Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()
+            || Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype())) {
             continue;
         }
         bool accepted = false;
@@ -2427,17 +2654,26 @@ void MainWindow::extractProtectedToOtherPane()
         }
         const QString target = QDir(destination.toLocalFile()).filePath(name);
         const QString archivePath = item.localPath();
-        auto *watcher = new QFutureWatcher<QString>(this);
-        connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, target] {
-            const QString error = watcher->result();
-            showStatusMessage(error.isEmpty()
-                                  ? i18nc("@info:status archive extraction", "Extracted to %1", target)
-                                  : i18nc("@info:status archive extraction", "Extraction failed: %1. A partial folder may remain at %2.", error, target));
-            watcher->deleteLater();
-        });
-        watcher->setFuture(QtConcurrent::run([archivePath, target, password] {
-            return Archives::extractProtected(archivePath, target, password);
-        }));
+        ExtractionSpaceCheck::run(
+            this,
+            archivePath,
+            destination,
+            ExtractionSpace::Extractor::Protected,
+            [this, archivePath, target, password] {
+                auto *watcher = new QFutureWatcher<QString>(this);
+                connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, target] {
+                    const QString error = watcher->result();
+                    showStatusMessage(error.isEmpty() ? i18nc("@info:status archive extraction", "Extracted to %1", target)
+                                                      : i18nc("@info:status archive extraction", "Extraction failed: %1", error));
+                    watcher->deleteLater();
+                });
+                watcher->setFuture(QtConcurrent::run([archivePath, target, password] {
+                    return Archives::extractProtected(archivePath, target, password);
+                }));
+            },
+            [this](const QString &message) {
+                showStatusMessage(message);
+            });
     }
 }
 
@@ -2469,14 +2705,41 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
             }
             KIO::CopyJob *copy = KIO::copy(*entries, target);
             KIO::FileUndoManager::self()->recordCopyJob(copy);
+            FileOperations::operationHistory()->trackCopyJob(copy);
             KJobWidgets::setWindow(copy, this);
+            connect(copy, &KJob::result, this, [this, target](KJob *copied) {
+                if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
+                    showStatusMessage(i18nc("@info:status archive extraction",
+                                            "Extraction failed: %1. A partial folder may remain at %2.",
+                                            copied->errorString(),
+                                            target.toDisplayString(QUrl::PreferLocalFile)));
+                }
+            });
         });
+    });
+}
+
+void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
+{
+    KIO::CopyJob *copy = KIO::copyAs(source, target);
+    // A file that appeared at the target since it was named is kept.
+    copy->setAutoRename(true);
+    KIO::FileUndoManager::self()->recordCopyJob(copy);
+    FileOperations::operationHistory()->trackCopyJob(copy);
+    KJobWidgets::setWindow(copy, this);
+    connect(copy, &KJob::result, this, [this, target](KJob *copied) {
+        if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
+            showStatusMessage(i18nc("@info:status archive extraction",
+                                    "Extraction failed: %1. A partial file may remain at %2.",
+                                    copied->errorString(),
+                                    target.toDisplayString(QUrl::PreferLocalFile)));
+        }
     });
 }
 
 void MainWindow::openInArk()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().localPath().isEmpty()) {
         showStatusMessage(i18nc("@info:status", "Select one local archive to open in Ark."));
         return;
@@ -2497,7 +2760,7 @@ void MainWindow::openInArk()
 
 void MainWindow::addToArchive()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.isEmpty() || std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
             return item.localPath().isEmpty();
         })) {
@@ -2527,7 +2790,7 @@ void MainWindow::addToArchive()
 
 bool MainWindow::addSelectionToArchive(const QString &archivePath)
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     QStringList sources;
     for (const KFileItem &item : selected) {
         if (!item.localPath().isEmpty()) {
@@ -2570,7 +2833,10 @@ bool MainWindow::addSelectionToArchive(const QString &archivePath)
                                                   sources.size(),
                                                   archive.fileName()),
                                            i18nc("@title:window", "Add to Archive"),
-                                           KGuiItem(i18nc("@action:button", "Add"), QStringLiteral("archive-insert")));
+                                           KGuiItem(i18nc("@action:button", "Add"), QStringLiteral("archive-insert")),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer != KMessageBox::Continue) {
         return false;
     }
@@ -2603,7 +2869,7 @@ void MainWindow::setPackageTools(PackageTools *tools)
 
 KFileItem MainWindow::selectedPackage() const
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().localPath().isEmpty() || !AppPackages::isPackage(selected.first().localPath(), selected.first().mimetype())) {
         return {};
     }
@@ -2821,7 +3087,7 @@ bool MainWindow::searchFileTypeLive(const QUrl &url, const QUrl &folder)
 
 KFileItem MainWindow::selectedDiskImage() const
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     if (selected.size() != 1 || selected.first().isDir() || selected.first().localPath().isEmpty() || !DiskImages::isDiskImage(selected.first().mimetype())) {
         return {};
     }
@@ -2915,7 +3181,7 @@ void MainWindow::launchArk(const QStringList &arguments)
 
 void MainWindow::addToFavorites()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     bool addedSelection = false;
     for (const KFileItem &item : selected) {
         if (item.isDir()) {
@@ -2928,13 +3194,48 @@ void MainWindow::addToFavorites()
     }
 }
 
+void MainWindow::addToPlaces()
+{
+    const KFileItemList selected = actionItems();
+    bool addedSelection = false;
+    const auto addPlace = [this](const QUrl &url, const QString &name) {
+        if (!url.isValid() || url.isEmpty()) {
+            return;
+        }
+        for (int row = 0; row < m_placesModel->rowCount(); ++row) {
+            const QModelIndex index = m_placesModel->index(row, 0);
+            if (m_placesModel->url(index) == url) {
+                return;
+            }
+        }
+        m_placesModel->addPlace(name, url);
+    };
+    for (const KFileItem &item : selected) {
+        if (item.isDir()) {
+            addPlace(item.targetUrl(), item.text());
+            addedSelection = true;
+        }
+    }
+    if (!addedSelection) {
+        const QUrl url = activePane()->url();
+        QString name = url.fileName();
+        if (name.isEmpty()) {
+            name = url.host();
+        }
+        if (name.isEmpty()) {
+            name = i18nc("@label", "Folder");
+        }
+        addPlace(url, name);
+    }
+}
+
 void MainWindow::setupStatusBar()
 {
     setStatusBar(new PaddedStatusBar(this));
     auto *indicators = new QWidget(this);
     m_statusBarLayout = new QHBoxLayout(indicators);
-    m_statusBarLayout->setContentsMargins(8, 0, 8, 0);
-    m_statusBarLayout->setSpacing(8);
+    m_statusBarLayout->setContentsMargins(UiConventions::headerMargins());
+    m_statusBarLayout->setSpacing(UiConventions::LargeSpacing);
     m_itemsLabel = new QLabel(indicators);
     m_itemsLabel->setObjectName(QStringLiteral("itemsLabel"));
     m_messageLabel = new QLabel(indicators);
@@ -2948,8 +3249,8 @@ void MainWindow::setupStatusBar()
         auto *bar = new QWidget(pane);
         bar->setObjectName(QStringLiteral("paneStatusBar"));
         auto *layout = new QHBoxLayout(bar);
-        layout->setContentsMargins(8, 0, 8, 0);
-        layout->setSpacing(8);
+        layout->setContentsMargins(UiConventions::headerMargins());
+        layout->setSpacing(UiConventions::LargeSpacing);
         auto *items = new QLabel(bar);
         items->setObjectName(pane == m_left ? QStringLiteral("leftItemsLabel") : QStringLiteral("rightItemsLabel"));
         auto *freeSpace = new QLabel(bar);
@@ -3003,7 +3304,7 @@ void MainWindow::setupActions()
     QAction *restoreWorkspace = actions->addAction(QStringLiteral("restore_workspace_layout"), this, &MainWindow::restoreActiveWorkspaceLayout);
     restoreWorkspace->setText(i18nc("@action", "Restore Saved Workspace Layout…"));
     QAction *workspaces = actions->addAction(QStringLiteral("manage_workspaces"), this, &MainWindow::showWorkspaces);
-    workspaces->setText(i18nc("@action", "Workspaces…"));
+    workspaces->setText(i18nc("@action", "Manage Workspaces…"));
     workspaces->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-grid")));
     QAction *activityAssociations = actions->addAction(QStringLiteral("activity_associations"), this, &MainWindow::showActivityAssociations);
     activityAssociations->setText(i18nc("@action", "Activity Associations…"));
@@ -3020,7 +3321,10 @@ void MainWindow::setupActions()
     toggleDropDown->setText(i18nc("@action", "Show or Hide Drop-Down Window"));
     toggleDropDown->setIcon(SymbolicIcon::fromTheme(QStringLiteral("go-down")));
     // Unassigned by default; the user chooses one under Preferences › KDE Plasma › KWin.
-    KGlobalAccel::setGlobalShortcut(toggleDropDown, QList<QKeySequence>{});
+    // Only the first window registers it, so the shortcut belongs to one action.
+    if (!m_primary) {
+        KGlobalAccel::setGlobalShortcut(toggleDropDown, QList<QKeySequence>{});
+    }
 
     // File
     m_newFileMenu = new KNewFileMenu(this);
@@ -3089,6 +3393,7 @@ void MainWindow::setupActions()
     contentChart->setIcon(QIcon::fromTheme(QStringLiteral("view-statistics")));
     QAction *search = actions->addAction(QStringLiteral("search_folder"), this, &MainWindow::showSearch);
     search->setText(i18nc("@action", "Search Current Folder…"));
+    search->setToolTip(i18nc("@info:tooltip", "Search the active pane's folder"));
     search->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
     actions->setDefaultShortcut(search, Qt::CTRL | Qt::ALT | Qt::Key_F);
     QAction *indexStatus = actions->addAction(QStringLiteral("index_status"), this, &MainWindow::showIndexStatus);
@@ -3224,6 +3529,10 @@ void MainWindow::setupActions()
     QAction *transferQueue = actions->addAction(QStringLiteral("transfer_queue"), this, &MainWindow::showTransferQueue);
     transferQueue->setText(i18nc("@action", "Transfer Queue…"));
     transferQueue->setIcon(QIcon::fromTheme(QStringLiteral("view-list-details")));
+    QAction *operations = actions->addAction(QStringLiteral("operations"), this, &MainWindow::showOperations);
+    operations->setText(i18nc("@action", "Operations…"));
+    operations->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
+    operations->setToolTip(i18nc("@info:tooltip", "Show the running and finished file operations of this session"));
     QAction *editor = actions->addAction(QStringLiteral("open_editor"), this, &MainWindow::openEditor);
     editor->setText(i18nc("@action", "Open Editor"));
     editor->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-pim-notes")));
@@ -3281,7 +3590,7 @@ void MainWindow::setupActions()
     }
     connect(openInOfficeMenu, &QMenu::aboutToShow, this, [this, openInOfficeMenu] {
         QList<OfficeApps::Kind> kinds;
-        const KFileItemList items = activePane()->view()->selectedItems();
+        const KFileItemList items = actionItems();
         for (const KFileItem &item : items) {
             const OfficeApps::Kind kind = OfficeApps::kind(item.mimetype());
             if (!kinds.contains(kind)) {
@@ -3315,25 +3624,25 @@ void MainWindow::setupActions()
     actions->addAction(QStringLiteral("act_as_admin"), actAsAdmin);
     connect(actAsAdmin, &KToggleAction::triggered, this, &MainWindow::setActingAsAdministrator);
     QAction *protectFolder = actions->addAction(QStringLiteral("protect_folder"), this, [this] {
-        FolderGateDialog::protect(this, passwordFolder(activePane()));
+        FolderGateDialog::protect(this, passwordFolder(activePane(), actionItems()));
     });
     protectFolder->setText(i18nc("@action", "Protect with Password…"));
     protectFolder->setToolTip(i18nc("@info:tooltip", "Require a password before Plasma Opus shows the selected folder's contents; this is not encryption"));
     protectFolder->setIcon(SymbolicIcon::fromTheme(QStringLiteral("folder-locked")));
     QAction *unlockFolder = actions->addAction(QStringLiteral("unlock_folder"), this, [this] {
-        FolderGateDialog::unlock(this, passwordFolder(activePane()));
+        FolderGateDialog::unlock(this, passwordFolder(activePane(), actionItems()));
     });
     unlockFolder->setText(i18nc("@action", "Unlock…"));
     unlockFolder->setToolTip(i18nc("@info:tooltip", "Enter the password of the selected protected folder to show its contents"));
     unlockFolder->setIcon(SymbolicIcon::fromTheme(QStringLiteral("object-unlocked")));
     QAction *changeFolderPassword = actions->addAction(QStringLiteral("change_folder_password"), this, [this] {
-        FolderGateDialog::changePassword(this, passwordFolder(activePane()));
+        FolderGateDialog::changePassword(this, passwordFolder(activePane(), actionItems()));
     });
     changeFolderPassword->setText(i18nc("@action", "Change Password…"));
     changeFolderPassword->setToolTip(i18nc("@info:tooltip", "Change the password of the selected protected folder"));
     changeFolderPassword->setIcon(SymbolicIcon::fromTheme(QStringLiteral("lock-edit")));
     QAction *removeFolderPassword = actions->addAction(QStringLiteral("remove_folder_password"), this, [this] {
-        FolderGateDialog::removeProtection(this, passwordFolder(activePane()));
+        FolderGateDialog::removeProtection(this, passwordFolder(activePane(), actionItems()));
     });
     removeFolderPassword->setText(i18nc("@action", "Remove Password Protection…"));
     removeFolderPassword->setToolTip(i18nc("@info:tooltip", "Stop requiring a password for the selected protected folder"));
@@ -3350,6 +3659,14 @@ void MainWindow::setupActions()
     QAction *compare = actions->addAction(QStringLiteral("compare_files"), this, &MainWindow::compareFiles);
     compare->setText(i18nc("@action", "Compare Files"));
     compare->setIcon(QIcon::fromTheme(QStringLiteral("document-edit")));
+    QAction *compareImages = actions->addAction(QStringLiteral("compare_images"), this, &MainWindow::compareImages);
+    compareImages->setText(i18nc("@action", "Compare Images"));
+    compareImages->setToolTip(i18nc("@info:tooltip", "Show the selected images side by side in the gallery"));
+    compareImages->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
+    QAction *compareDocuments = actions->addAction(QStringLiteral("compare_documents"), this, &MainWindow::compareDocuments);
+    compareDocuments->setText(i18nc("@action", "Compare Documents"));
+    compareDocuments->setToolTip(i18nc("@info:tooltip", "Open the two selected documents side by side in a document viewer"));
+    compareDocuments->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-split-left-right")));
     QAction *exportDefault = actions->add<QAction>(QStringLiteral("export_listing"));
     exportDefault->setText(i18nc("@action", "Export Listing…"));
     connect(exportDefault, &QAction::triggered, this, [this] {
@@ -3369,7 +3686,20 @@ void MainWindow::setupActions()
     KStandardAction::quit(this, &MainWindow::close, actions);
 
     // Edit
-    m_undoAction = KStandardAction::undo(KIO::FileUndoManager::self(), &KIO::FileUndoManager::undo, actions);
+    // KIO's undo history is shared by every window; parent its prompts and
+    // errors to the window that asked, and skip a stale trigger, which KIO
+    // would assert on. KIO's redo isn't offered: see the redo evaluation in
+    // docs/refinements/03-interaction.md.
+    m_undoAction = KStandardAction::undo(
+        this,
+        [this] {
+            KIO::FileUndoManager *undo = KIO::FileUndoManager::self();
+            if (undo->isUndoAvailable()) {
+                undo->uiInterface()->setParentWidget(this);
+                undo->undo();
+            }
+        },
+        actions);
     m_undoAction->setEnabled(KIO::FileUndoManager::self()->isUndoAvailable());
     // The platform alternates (Shift+Delete for cut, Backspace for back…)
     // collide with the file-manager bindings below, so pin single keys.
@@ -3441,7 +3771,7 @@ void MainWindow::setupActions()
     actions->addAction(QStringLiteral("select_menu"), selectMenu->menuAction());
 
     QAction *copyPath = actions->addAction(QStringLiteral("copy_path"), this, [this] {
-        const KFileItemList items = activePane()->view()->selectedItemsOrRoot();
+        const KFileItemList items = actionItemsOrRoot();
         QStringList paths;
         for (const KFileItem &item : items) {
             paths.append(item.url().toDisplayString(QUrl::PreferLocalFile));
@@ -3546,7 +3876,7 @@ void MainWindow::setupActions()
         m_right->setInactiveDimming(enabled, Settings::inactivePaneOpacity());
     });
 
-    m_terminalPanelAction = new KToggleAction(i18nc("@action", "Show Embedded Terminal"), this);
+    m_terminalPanelAction = new KToggleAction(i18nc("@action", "Embedded Terminal"), this);
     actions->addAction(QStringLiteral("show_embedded_terminal"), m_terminalPanelAction);
     connect(m_terminalPanel, &TerminalPanel::closeRequested, this, [this] {
         m_terminalPanelAction->setChecked(false);
@@ -3574,7 +3904,7 @@ void MainWindow::setupActions()
     terminalHistory->setToolTip(i18nc("@info:tooltip", "Open Atuin's command history search in the embedded terminal without running the chosen command"));
     terminalHistory->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
 
-    m_searchPanelAction = new KToggleAction(i18nc("@action", "Show Search Panel"), this);
+    m_searchPanelAction = new KToggleAction(i18nc("@action", "Search Panel"), this);
     m_searchPanelAction->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
     actions->addAction(QStringLiteral("show_search_panel"), m_searchPanelAction);
     connect(m_searchPanel, &SearchPanel::closeRequested, this, [this] {
@@ -3682,7 +4012,7 @@ void MainWindow::setupActions()
     });
 
     QAction *showPlaces = m_placesDock->toggleViewAction();
-    showPlaces->setText(i18nc("@action", "Show Places Panel"));
+    showPlaces->setText(i18nc("@action", "Places Panel"));
     showPlaces->setIcon(QIcon::fromTheme(QStringLiteral("compass")));
     actions->addAction(QStringLiteral("show_places"), showPlaces);
     actions->setDefaultShortcut(showPlaces, Qt::Key_F9);
@@ -3698,12 +4028,14 @@ void MainWindow::setupActions()
         updateActions();
     });
     compactView->setText(i18nc("@action", "Compact View"));
+    compactView->setToolTip(i18nc("@info:tooltip", "Show the active pane's folder in the compact view"));
     compactView->setIcon(QIcon::fromTheme(QStringLiteral("view-list-tree")));
     QAction *cardView = actions->addAction(QStringLiteral("card_view"), this, [this] {
         activePane()->view()->setViewMode(FolderView::ViewMode::Cards);
         updateActions();
     });
     cardView->setText(i18nc("@action", "Card View"));
+    cardView->setToolTip(i18nc("@info:tooltip", "Show the active pane's folder as cards"));
     cardView->setIcon(QIcon::fromTheme(QStringLiteral("view-grid"), QIcon::fromTheme(QStringLiteral("view-list-icons"))));
 
     m_yaziModeAction =
@@ -3810,10 +4142,17 @@ void MainWindow::setupActions()
     });
     openFormatSource->setText(i18nc("@action", "Go to Folder Format Source"));
     QAction *clearFormat = actions->addAction(QStringLiteral("clear_folder_format"), this, [this] {
-        if (KMessageBox::warningContinueCancel(
-                this,
-                i18nc("@info", "Remove this folder's saved format? Other supported metadata is kept, but unsupported fields may be discarded."),
-                i18nc("@title:window", "Remove Folder Format"))
+        const QUrl folder = activePane()->url();
+        if (KMessageBox::warningContinueCancel(this,
+                                               i18nc("@info %1 is a folder name",
+                                                     "Remove the saved format of “%1”? Its view then follows an inherited folder rule or the "
+                                                     "default view. Other supported metadata is kept, but unsupported fields may be discarded.",
+                                                     folder.fileName().isEmpty() ? folder.toDisplayString(QUrl::PreferLocalFile) : folder.fileName()),
+                                               i18nc("@title:window", "Remove Folder Format"),
+                                               KGuiItem(i18nc("@action:button", "Remove Format"), QStringLiteral("edit-delete")),
+                                               KStandardGuiItem::cancel(),
+                                               QString(),
+                                               KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue) {
             activePane()->view()->clearLocalFolderFormat();
             updateActions();
@@ -3886,10 +4225,12 @@ void MainWindow::setupActions()
 
     m_hiddenFilesAction = new KToggleAction(QIcon::fromTheme(QStringLiteral("view-hidden")), i18nc("@action", "Show Hidden Files"), this);
     actions->addAction(QStringLiteral("show_hidden_files"), m_hiddenFilesAction);
+    m_hiddenFilesAction->setToolTip(i18nc("@info:tooltip", "Show hidden files in the active pane"));
     actions->setDefaultShortcut(m_hiddenFilesAction, Qt::CTRL | Qt::Key_H);
     connect(m_hiddenFilesAction, &KToggleAction::toggled, this, &MainWindow::setShowHiddenFiles);
 
     m_previewsAction = new KToggleAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Previews"), this);
+    m_previewsAction->setToolTip(i18nc("@info:tooltip", "Show previews in the active pane"));
     m_previewsAction->setChecked(true);
     actions->addAction(QStringLiteral("show_previews"), m_previewsAction);
     connect(m_previewsAction, &KToggleAction::toggled, this, &MainWindow::setPreviewsEnabled);
@@ -3938,6 +4279,9 @@ void MainWindow::setupActions()
         if (items.size() == 1) {
             FileOperations::open(items.first(), this);
         }
+    });
+    connect(m_previewPanel, &PreviewPanel::viewerRequested, this, [this](const KFileItem &item, int page) {
+        openInDocumentViewer({item}, page);
     });
     connect(m_previewPanel, &PreviewPanel::editorRequested, this, [this](const QUrl &url, const QString &text, bool modified) {
         if (m_editor && m_editor->document()->url() == url && m_editor->document()->isModified()) {
@@ -3996,6 +4340,7 @@ void MainWindow::setupActions()
             activePane()->reload();
         },
         actions);
+    reload->setToolTip(i18nc("@info:tooltip", "Refresh the active pane"));
     // F5 is copy-to-other-pane here, so reload must not keep the F5 default.
     actions->setDefaultShortcut(reload, Qt::CTRL | Qt::Key_R);
 
@@ -4006,6 +4351,7 @@ void MainWindow::setupActions()
             activePane()->goBack();
         },
         actions);
+    back->setToolTip(i18nc("@info:tooltip", "Go back in the active pane"));
     actions->setDefaultShortcut(back, Qt::ALT | Qt::Key_Left);
     QAction *forward = KStandardAction::forward(
         this,
@@ -4013,6 +4359,7 @@ void MainWindow::setupActions()
             activePane()->goForward();
         },
         actions);
+    forward->setToolTip(i18nc("@info:tooltip", "Go forward in the active pane"));
     actions->setDefaultShortcut(forward, Qt::ALT | Qt::Key_Right);
     QAction *up = KStandardAction::up(
         this,
@@ -4020,6 +4367,7 @@ void MainWindow::setupActions()
             activePane()->goUp();
         },
         actions);
+    up->setToolTip(i18nc("@info:tooltip", "Go to the parent folder in the active pane"));
     actions->setDefaultShortcuts(up, {Qt::Key_Backspace, Qt::ALT | Qt::Key_Up});
     KStandardAction::home(
         this,
@@ -4147,6 +4495,7 @@ void MainWindow::setupActions()
         activePane()->newTab();
     });
     newTab->setText(i18nc("@action", "New Tab"));
+    newTab->setToolTip(i18nc("@info:tooltip", "Open a new tab in the active pane"));
     newTab->setIcon(QIcon::fromTheme(QStringLiteral("tab-new")));
     actions->setDefaultShortcut(newTab, Qt::CTRL | Qt::Key_T);
 
@@ -4244,6 +4593,7 @@ void MainWindow::setupActions()
         activePane()->showFilterBar();
     });
     filter->setText(i18nc("@action", "Filter…"));
+    filter->setToolTip(i18nc("@info:tooltip", "Filter the active pane"));
     filter->setIcon(QIcon::fromTheme(QStringLiteral("view-filter")));
     actions->setDefaultShortcut(filter, Qt::CTRL | Qt::Key_F);
     QAction *clearFilter = actions->addAction(QStringLiteral("clear_filter"), this, [this] {
@@ -4260,6 +4610,10 @@ void MainWindow::setupActions()
     addFavorite->setIcon(QIcon::fromTheme(QStringLiteral("bookmark-new")));
     actions->setDefaultShortcut(addFavorite, Qt::CTRL | Qt::Key_D);
 
+    QAction *addPlace = actions->addAction(QStringLiteral("add_to_places"), this, &MainWindow::addToPlaces);
+    addPlace->setText(i18nc("@action", "Add to Places"));
+    addPlace->setIcon(QIcon::fromTheme(QStringLiteral("bookmark-new")));
+
     m_panelLayoutAction = new KSelectAction(QIcon::fromTheme(QStringLiteral("sidebar-show")), i18nc("@action", "Panels"), this);
     m_panelLayoutAction->setItems({i18nc("@item:inmenu panel layout", "Combined Panel"), i18nc("@item:inmenu panel layout", "Separate Places and Folders")});
     actions->addAction(QStringLiteral("panel_layout"), m_panelLayoutAction);
@@ -4273,7 +4627,7 @@ void MainWindow::setupActions()
                                            return activePane()->url();
                                        },
                                        [this] {
-                                           return activePane()->view()->selectedItems();
+                                           return actionItems();
                                        },
                                        [this](const QString &message) {
                                            showStatusMessage(message);
@@ -4324,6 +4678,13 @@ void MainWindow::setupActions()
 
     // Settings
     KStandardAction::preferences(this, &MainWindow::showSettings, actions);
+    auto *favoritePages = new KActionMenu(SymbolicIcon::fromTheme(QStringLiteral("starred")), i18nc("@action", "Favorite Preferences Pages"), this);
+    favoritePages->setToolTip(i18nc("@info:tooltip", "Open Preferences at a page marked as a favorite there"));
+    favoritePages->setPopupMode(QToolButton::InstantPopup);
+    actions->addAction(QStringLiteral("settings_favorite_pages"), favoritePages);
+    connect(favoritePages->menu(), &QMenu::aboutToShow, this, [this, favoritePages] {
+        fillFavoritePagesMenu(favoritePages->menu());
+    });
     QAction *keyboardMap = actions->addAction(QStringLiteral("keyboard_map"), this, &MainWindow::showKeyboardMap);
     keyboardMap->setText(i18nc("@action", "Keyboard Map…"));
     keyboardMap->setIcon(QIcon::fromTheme(QStringLiteral("help-keybord-shortcuts")));
@@ -4403,7 +4764,6 @@ void MainWindow::setActivePane(Pane *pane)
     if (m_dualLayoutAction) {
         toggleLayout(m_dualLayoutAction->isChecked());
     }
-    m_hiddenFilesAction->setChecked(pane->view()->showHiddenFiles());
     syncFolderTrees();
     updateActions();
     updateStatusBar();
@@ -4442,6 +4802,14 @@ void MainWindow::focusPreviewPanel()
     }
     if (!m_previewPanel->focusContent()) {
         showStatusMessage(i18nc("@info:status", "The preview panel has nothing to move the keyboard focus to."));
+    }
+}
+
+void MainWindow::returnFocusWhenHidden(QWidget *panel)
+{
+    if (panel && !panel->property("opusReturnsFocus").toBool()) {
+        panel->setProperty("opusReturnsFocus", true);
+        panel->installEventFilter(this);
     }
 }
 
@@ -4576,29 +4944,47 @@ void MainWindow::saveSession()
     state->sync();
 }
 
+bool MainWindow::otherWindowVisible() const
+{
+    const QList<KMainWindow *> windows = KMainWindow::memberList();
+    return std::any_of(windows.cbegin(), windows.cend(), [this](KMainWindow *member) {
+        return member != this && qobject_cast<MainWindow *>(member) && member->isVisible();
+    });
+}
+
 bool MainWindow::queryClose()
 {
-    const auto transfers = FileOperations::transferQueue()->entries();
-    const bool transfersPending = std::any_of(transfers.cbegin(), transfers.cend(), [](const QueuedTransfer *transfer) {
+    // Transfers and uploads only stop when the last window closes.
+    const bool lastWindow = !otherWindowVisible();
+    const auto transfers = lastWindow ? FileOperations::transferQueue()->entries() : QList<QueuedTransfer *>();
+    const auto pendingTransfers = std::count_if(transfers.cbegin(), transfers.cend(), [](const QueuedTransfer *transfer) {
         return transfer->state() == QueuedTransfer::State::Waiting || transfer->state() == QueuedTransfer::State::Running
             || transfer->state() == QueuedTransfer::State::Paused;
     });
-    if (transfersPending
+    if (pendingTransfers > 0
         && KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info",
-                                                    "Transfers are still queued or running. Closing the application may cancel active transfers "
-                                                    "and discards waiting transfers. Close this window anyway?"),
+                                              i18ncp("@info",
+                                                     "%1 transfer is still queued or running. Closing the application may cancel an active "
+                                                     "transfer and discards a waiting one. Close this window anyway?",
+                                                     "%1 transfers are still queued or running. Closing the application may cancel active "
+                                                     "transfers and discards waiting ones. Close this window anyway?",
+                                                     int(pendingTransfers)),
                                               i18nc("@title:window", "Transfers in Progress"),
-                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
+                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")),
+                                              KStandardGuiItem::cancel(),
+                                              QString(),
+                                              KMessageBox::Notify | KMessageBox::Dangerous)
             != KMessageBox::Continue) {
         return false;
     }
+    const int tabCount = m_left->tabs()->count() + m_right->tabs()->count();
     const bool severalTabs = m_left->tabs()->count() > 1 || m_right->tabs()->count() > 1;
     if (Settings::confirmClosingMultipleTabs() && severalTabs
-        && KMessageBox::warningContinueCancel(this,
-                                              i18nc("@info", "This window has several tabs open. Close them all?"),
-                                              i18nc("@title:window", "Close Tabs"),
-                                              KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
+        && KMessageBox::warningContinueCancel(
+               this,
+               i18ncp("@info", "This window has %1 tab open. Close it?", "This window has %1 tabs open. Close them all?", tabCount),
+               i18nc("@title:window", "Close Tabs"),
+               KGuiItem(i18nc("@action:button", "Close Window"), QStringLiteral("window-close")))
             != KMessageBox::Continue) {
         return false;
     }
@@ -4614,7 +5000,13 @@ bool MainWindow::queryClose()
             return false;
         }
     }
-    if (!waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Closing now stops the uploads."), {}, true)) {
+    // Preferences closes with this window, so it asks about pending changes first.
+    for (SettingsDialog *dialog : findChildren<SettingsDialog *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (!dialog->close()) {
+            return false;
+        }
+    }
+    if (lastWindow && !waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Closing now stops the uploads."), {}, true)) {
         return false;
     }
     if (m_editorDock && !m_editorDock->isHidden()) {
@@ -4637,7 +5029,11 @@ bool MainWindow::queryClose()
             return false;
         }
     }
-    saveSession();
+    if (!m_primary) {
+        saveSession();
+        // While windows opened for moved tabs are shown, the first window only hides, as they use its services.
+        setAttribute(Qt::WA_DeleteOnClose, lastWindow);
+    }
     return KXmlGuiWindow::queryClose();
 }
 
@@ -4678,11 +5074,71 @@ void MainWindow::saveProperties(KConfigGroup &group)
     Session::save(session, group);
 }
 
+KFileItemList MainWindow::actionItems() const
+{
+    // While a context menu is open, its actions target the items it was
+    // opened for, even if the selection or listing changes underneath it.
+    if (m_contextItems) {
+        return *m_contextItems;
+    }
+    return activePane()->view()->selectedItems();
+}
+
+KFileItemList MainWindow::actionItemsOrRoot() const
+{
+    KFileItemList result = actionItems();
+    if (result.isEmpty()) {
+        const KFileItem root = activePane()->view()->rootItem();
+        if (!root.isNull()) {
+            result.append(root);
+        }
+    }
+    return result;
+}
+
+namespace
+{
+QString folderLabel(const QUrl &url)
+{
+    const QString name = url.adjusted(QUrl::StripTrailingSlash).fileName();
+    // Isolated, so a right-to-left folder name doesn't reorder the sentence around it.
+    return FileNameDisplay::inText(name.isEmpty() ? url.toDisplayString(QUrl::PreferLocalFile) : name);
+}
+
+/// Names the source and destination of Copy or Move to Other Pane, so neither is ambiguous.
+QString otherPaneTransferText(bool move, int count, const Pane *source, const Pane *destination)
+{
+    const QString from = folderLabel(source->url());
+    const QString to = folderLabel(destination->url());
+    if (count == 0) {
+        return move
+            ? i18nc("@info:tooltip %1 is a folder, %2 is First Pane or Second Pane", "Move the selected items to “%1” (%2)", to, destination->displayName())
+            : i18nc("@info:tooltip %1 is a folder, %2 is First Pane or Second Pane", "Copy the selected items to “%1” (%2)", to, destination->displayName());
+    }
+    return move ? i18ncp("@info %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                         "Move %1 item from “%2” (%3) to “%4” (%5)",
+                         "Move %1 items from “%2” (%3) to “%4” (%5)",
+                         count,
+                         from,
+                         source->displayName(),
+                         to,
+                         destination->displayName())
+                : i18ncp("@info %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                         "Copy %1 item from “%2” (%3) to “%4” (%5)",
+                         "Copy %1 items from “%2” (%3) to “%4” (%5)",
+                         count,
+                         from,
+                         source->displayName(),
+                         to,
+                         destination->displayName());
+}
+} // namespace
+
 void MainWindow::updateActions()
 {
     KActionCollection *actions = actionCollection();
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     const bool hasSelection = !selected.isEmpty();
     const KFileItemListProperties props(selected);
     const KFileItem root = view->rootItem();
@@ -4696,29 +5152,72 @@ void MainWindow::updateActions()
     actions->action(QStringLiteral("swap_pane_sides"))->setEnabled(bothVisible);
     const bool swapWholeSides = Settings::paneSwapMode() == Settings::EnumPaneSwapMode::WholeSides;
     actions->action(QStringLiteral("swap_panes"))->setEnabled(swapWholeSides ? bothVisible : currentTabsCanSwap);
-    actions->action(QStringLiteral("copy_to_other_pane"))->setEnabled(hasSelection);
-    actions->action(QStringLiteral("move_to_other_pane"))->setEnabled(hasSelection && props.supportsMoving());
-    actions->action(QStringLiteral("rename"))->setEnabled(hasSelection && props.supportsMoving());
-    actions->action(QStringLiteral("batch_rename"))
-        ->setEnabled(hasSelection && props.supportsMoving() && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                         return item.url().isLocalFile();
-                     }));
-    actions->action(QStringLiteral("create_symlink"))->setEnabled(selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()));
-    actions->action(QStringLiteral("move_to_trash"))->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
-    actions->action(QStringLiteral("delete"))->setEnabled(hasSelection && props.supportsDeleting());
-    actions->action(stdName(KStandardAction::Cut))->setEnabled(hasSelection && props.supportsMoving());
-    actions->action(stdName(KStandardAction::Copy))->setEnabled(hasSelection);
-    actions->action(QStringLiteral("open_terminal"))->setEnabled(activePane()->url().isLocalFile());
+    QAction *copyToOther = actions->action(QStringLiteral("copy_to_other_pane"));
+    QAction *moveToOther = actions->action(QStringLiteral("move_to_other_pane"));
+    copyToOther->setEnabled(hasSelection);
+    moveToOther->setEnabled(hasSelection && props.supportsMoving());
+    // Name both folders, since the destination may be off screen or in a hidden pane.
+    const QString hiddenNote = isDualLayout() && !inactivePane()->isHidden()
+        ? QString()
+        : QLatin1Char(' ') + i18nc("@info:tooltip", "The other pane is hidden in the current layout.");
+    for (QAction *action : {copyToOther, moveToOther}) {
+        const QString text = otherPaneTransferText(action == moveToOther, selected.size(), activePane(), inactivePane()) + hiddenNote;
+        action->setToolTip(text);
+        action->setStatusTip(text);
+    }
+    // Say why selection actions are unavailable instead of leaving them silently disabled.
+    auto available = [actions, hasSelection](const QString &name, bool enabled, const QString &reason) {
+        ActionAvailability::set(actions->action(name), enabled, hasSelection ? reason : ActionAvailability::selectItemsFirst());
+    };
+    const QString cannotMove = i18nc("@info:tooltip", "The selected items can't be moved or renamed at this location.");
+    available(QStringLiteral("rename"), hasSelection && props.supportsMoving(), cannotMove);
+    const bool allLocal = std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return item.url().isLocalFile();
+    });
+    available(QStringLiteral("batch_rename"),
+              hasSelection && props.supportsMoving() && allLocal,
+              props.supportsMoving() ? ActionAvailability::localItemsOnly() : cannotMove);
+    const bool archivable = hasSelection && std::none_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+                                return item.localPath().isEmpty();
+                            });
+    available(QStringLiteral("compress"), archivable, ActionAvailability::localItemsOnly());
+    available(QStringLiteral("add_to_archive"), archivable, ActionAvailability::localItemsOnly());
+    available(QStringLiteral("create_symlink"),
+              selected.size() == 1 && Symlinks::supportsLinking(selected.first().mostLocalUrl()),
+              selected.size() == 1 ? i18nc("@info:tooltip", "This location doesn't support symbolic links.") : ActionAvailability::selectOneItem());
+    QAction *trashAction = actions->action(QStringLiteral("move_to_trash"));
+    trashAction->setEnabled(hasSelection && props.supportsDeleting() && props.isLocal());
+    // Say why Move to Trash is unavailable instead of leaving it silently disabled.
+    trashAction->setToolTip(hasSelection && props.supportsDeleting() && !props.isLocal()
+                                ? i18nc("@info:tooltip", "Remote locations have no trash. Use Delete Permanently instead.")
+                                : i18nc("@info:tooltip", "Move the selected items to the trash"));
+    available(QStringLiteral("delete"),
+              hasSelection && props.supportsDeleting(),
+              i18nc("@info:tooltip", "The selected items can't be deleted at this location."));
+    available(stdName(KStandardAction::Cut), hasSelection && props.supportsMoving(), cannotMove);
+    available(stdName(KStandardAction::Copy), hasSelection, {});
+    const QString localFolderOnly = i18nc("@info:tooltip", "Available only in folders on this computer.");
+    ActionAvailability::set(actions->action(QStringLiteral("open_terminal")), activePane()->url().isLocalFile(), localFolderOnly);
     QAction *actAsAdmin = actions->action(QStringLiteral("act_as_admin"));
     actAsAdmin->setEnabled(AdminMode::canToggle(activePane()->url()));
     actAsAdmin->setChecked(AdminMode::isAdminUrl(activePane()->url()));
-    actions->action(QStringLiteral("open_terminal_with"))->setEnabled(activePane()->url().isLocalFile());
-    actions->action(QStringLiteral("edit_with"))->setEnabled(hasSelection && std::none_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                 return item.isDir();
-                                                             }));
-    actions->action(QStringLiteral("open_in_office"))->setEnabled(hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                      return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
-                                                                  }));
+    ActionAvailability::set(actions->action(QStringLiteral("open_terminal_with")), activePane()->url().isLocalFile(), localFolderOnly);
+    available(QStringLiteral("edit_with"),
+              hasSelection
+                  && std::none_of(selected.cbegin(),
+                                  selected.cend(),
+                                  [](const KFileItem &item) {
+                                      return item.isDir();
+                                  }),
+              i18nc("@info:tooltip", "Select files only; folders can't be opened with an editor."));
+    available(QStringLiteral("open_in_office"),
+              hasSelection
+                  && std::all_of(selected.cbegin(),
+                                 selected.cend(),
+                                 [](const KFileItem &item) {
+                                     return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+                                 }),
+              i18nc("@info:tooltip", "Select office documents only."));
     QAction *editFile = actions->action(QStringLiteral("edit_file"));
     const bool editable = selected.size() == 1 && !selected.first().isDir() && EditTools::category(selected.first().mimetype()) != EditTools::Category::None;
     editFile->setEnabled(editable);
@@ -4744,7 +5243,7 @@ void MainWindow::updateActions()
         action->setEnabled(commandEnabled);
     }
     actions->action(QStringLiteral("content_chart"))->setEnabled(activePane()->url().isValid() && !activePane()->url().isEmpty());
-    actions->action(QStringLiteral("find_duplicates"))->setEnabled(activePane()->url().isLocalFile());
+    ActionAvailability::set(actions->action(QStringLiteral("find_duplicates")), activePane()->url().isLocalFile(), localFolderOnly);
     actions->action(QStringLiteral("compare_pane_folders"))
         ->setEnabled(isDualLayout() && !inactivePane()->isHidden() && activePane()->url().isValid() && !activePane()->url().isEmpty()
                      && inactivePane()->url().isValid() && !inactivePane()->url().isEmpty());
@@ -4753,7 +5252,8 @@ void MainWindow::updateActions()
     const bool localFiles = hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
                                 return item.url().isLocalFile() && item.isFile() && !item.isLink();
                             });
-    actions->action(QStringLiteral("create_checksum"))->setEnabled(localFiles);
+    const QString localFilesReason = i18nc("@info:tooltip", "Select files on this computer only; folders and symbolic links aren't supported.");
+    available(QStringLiteral("create_checksum"), localFiles, localFilesReason);
     actions->action(QStringLiteral("kdeconnect_send"))->setEnabled(hasSelection && Settings::kdeConnectSharing());
     actions->action(QStringLiteral("send_by_email"))
         ->setEnabled(Settings::sendByEmail() && std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
@@ -4766,13 +5266,19 @@ void MainWindow::updateActions()
                                                     return !item.localPath().isEmpty();
                                                 })
                                   : activePane()->url().isLocalFile());
-    actions->action(QStringLiteral("verify_checksum"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("edit_metadata"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("split_file"))->setEnabled(localFiles && selected.size() == 1);
-    actions->action(QStringLiteral("combine_files"))->setEnabled(localFiles);
-    actions->action(QStringLiteral("encryption"))->setEnabled(hasSelection && std::all_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-                                                                  return item.url().isLocalFile() && !item.isDir();
-                                                              }));
+    const QString oneLocalFile = localFiles ? i18nc("@info:tooltip", "Select a single file first.") : localFilesReason;
+    available(QStringLiteral("verify_checksum"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("edit_metadata"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("split_file"), localFiles && selected.size() == 1, oneLocalFile);
+    available(QStringLiteral("combine_files"), localFiles, localFilesReason);
+    available(QStringLiteral("encryption"),
+              hasSelection
+                  && std::all_of(selected.cbegin(),
+                                 selected.cend(),
+                                 [](const KFileItem &item) {
+                                     return item.url().isLocalFile() && !item.isDir();
+                                 }),
+              i18nc("@info:tooltip", "Select files on this computer only; folders aren't supported."));
     actions->action(QStringLiteral("compare_files"))->setEnabled(!comparisonFiles(activePane(), inactivePane(), isDualLayout()).isEmpty());
     const bool hasMedia = std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
         if (item.isDir() || !item.url().isLocalFile()) {
@@ -4781,21 +5287,44 @@ void MainWindow::updateActions()
         const QString mime = item.mimetype();
         return mime.startsWith(QLatin1String("image/")) || mime.startsWith(QLatin1String("video/"));
     });
-    actions->action(QStringLiteral("open_gallery"))->setEnabled(hasMedia);
-    actions->action(QStringLiteral("test_archive_integrity"))->setEnabled(std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-        return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-    }));
-    actions->action(QStringLiteral("extract_protected_archive"))->setEnabled(std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
-        return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-    }));
-    actions->action(QStringLiteral("open_in_ark"))
-        ->setEnabled(selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
-                     && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
-                         || arkBackends().canRead(selected.first().mimetype())));
+    available(QStringLiteral("open_gallery"), hasMedia, i18nc("@info:tooltip", "Select images or videos on this computer."));
+    const bool hasImage = std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return !item.isDir() && item.url().isLocalFile() && item.mimetype().startsWith(QLatin1String("image/"));
+    });
+    available(QStringLiteral("compare_images"), hasImage, i18nc("@info:tooltip", "Select images on this computer."));
+    const KFileItemList documentPair = comparisonFiles(activePane(), inactivePane(), isDualLayout());
+    available(QStringLiteral("compare_documents"),
+              !documentPair.isEmpty()
+                  && std::all_of(documentPair.cbegin(),
+                                 documentPair.cend(),
+                                 [](const KFileItem &item) {
+                                     return DocumentViewers::isSupported(item.mimetype());
+                                 }),
+              i18nc("@info:tooltip", "Select two PDF, e-book, comic book or DjVu documents on this computer."));
+    available(QStringLiteral("test_archive_integrity"),
+              std::any_of(selected.cbegin(),
+                          selected.cend(),
+                          [](const KFileItem &item) {
+                              return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
+                          }),
+              i18nc("@info:tooltip", "Select an archive."));
+    available(QStringLiteral("extract_protected_archive"),
+              std::any_of(selected.cbegin(),
+                          selected.cend(),
+                          [](const KFileItem &item) {
+                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid()
+                                  && !Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype());
+                          }),
+              i18nc("@info:tooltip", "Select an archive on this computer."));
+    available(QStringLiteral("open_in_ark"),
+              selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
+                  && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
+                      || arkBackends().canRead(selected.first().mimetype())),
+              i18nc("@info:tooltip", "Select a single archive on this computer."));
     const bool diskImage = !selectedDiskImage().isNull();
-    actions->action(QStringLiteral("mount_disk_image"))->setEnabled(diskImage);
-    actions->action(QStringLiteral("unmount_disk_image"))->setEnabled(diskImage);
-    actions->action(QStringLiteral("application_package"))->setEnabled(!selectedPackage().isNull());
+    available(QStringLiteral("mount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
+    available(QStringLiteral("unmount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
+    available(QStringLiteral("application_package"), !selectedPackage().isNull(), i18nc("@info:tooltip", "Select an application package."));
 
     bool pasteEnabled = false;
     const QString pasteText = FileOperations::pasteActionText(root, &pasteEnabled);
@@ -4849,6 +5378,9 @@ void MainWindow::updateActions()
     actions->action(QStringLiteral("automatic_remote_folder_sizes"))->setChecked(Settings::automaticRemoteFolderSizes());
     const bool details = view->viewMode() == FolderView::ViewMode::Details;
     m_viewModeAction->setText(details ? i18nc("@action", "Icons View") : i18nc("@action", "Details View"));
+    m_viewModeAction->setToolTip(details ? i18nc("@info:tooltip", "Show the active pane's folder as icons")
+                                         : i18nc("@info:tooltip", "Show the active pane's folder in the details view"));
+    syncViewToggles();
     m_viewModeAction->setIcon(SymbolicIcon::fromTheme(details ? QStringLiteral("view-list-icons") : QStringLiteral("view-list-details")));
     actions->action(QStringLiteral("calculate_occupied_space"))->setEnabled(!view->rootItem().isNull());
     m_jumpBackAction->setEnabled(m_jumpBackPoints.value(activePane()).isValid());
@@ -4868,7 +5400,7 @@ void MainWindow::updateFolderGateActions()
 {
     KActionCollection *actions = actionCollection();
     const FolderGates *gates = FolderGates::instance();
-    const QString folder = passwordFolder(activePane());
+    const QString folder = passwordFolder(activePane(), actionItems());
     const bool gate = gates->isGate(folder);
     const bool locked = gate && gates->isGateLocked(folder);
     actions->action(QStringLiteral("protect_folder"))
@@ -4881,7 +5413,7 @@ void MainWindow::updateFolderGateActions()
     // Nothing that reads, copies, moves or deletes the contents of a locked
     // password-gated folder is offered for it, or inside it.
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     const bool folderLocked = view->isGateLocked();
     const bool selectionLocked = std::any_of(selected.cbegin(), selected.cend(), [gates](const KFileItem &item) {
         return gates->touchesLocked(item.url());
@@ -4917,6 +5449,8 @@ void MainWindow::updateFolderGateActions()
         QStringLiteral("encryption"),
         QStringLiteral("compare_files"),
         QStringLiteral("open_gallery"),
+        QStringLiteral("compare_images"),
+        QStringLiteral("compare_documents"),
         QStringLiteral("calculate_folder_sizes"),
         QStringLiteral("calculate_occupied_space"),
         QStringLiteral("assign_tags"),
@@ -4953,6 +5487,10 @@ void MainWindow::updateStatusBar()
         const KFileItemList selected = pane->view()->selectedItems();
         const int total = pane->view()->itemCount();
         if (selected.isEmpty()) {
+            const FilterSummary::Input summary = pane->filterSummary();
+            if (!summary.filter.isEmpty() && summary.shown == total) {
+                return FilterSummary::statusText(summary);
+            }
             return i18ncp("@info:status", "%1 item", "%1 items", total);
         }
         KIO::filesize_t size = 0;
@@ -5315,29 +5853,42 @@ void MainWindow::saveSelectionFilter()
 
 void MainWindow::calculateOccupiedSpace()
 {
-    const KFileItemList items = activePane()->view()->selectedItemsOrRoot();
+    const KFileItemList items = actionItemsOrRoot();
     if (items.isEmpty()) {
         return;
     }
     showStatusMessage(i18nc("@info:status", "Calculating occupied space…"));
+    // The result can arrive after other navigation, so name what was measured.
+    const QString subject = items.size() == 1 ? items.first().name() : i18ncp("@info:status", "%1 item", "%1 items", items.size());
     KIO::DirectorySizeJob *job = KIO::directorySize(items);
+    FolderSizes::Tracker::watch(job);
     KJobWidgets::setWindow(job, this);
-    connect(job, &KJob::result, this, [this, job] {
+    connect(job, &KJob::result, this, [this, job, subject] {
         if (job->error()) {
-            showStatusMessage(job->errorString());
+            showStatusMessage(i18nc("@info:status %1 is a name or item count, %2 the error",
+                                    "Could not calculate the occupied space of %1: %2",
+                                    subject,
+                                    job->errorString()));
             return;
         }
-        showStatusMessage(i18nc("@info:status occupied size",
-                                "%1 occupied in %2 and %3",
-                                KIO::convertSize(job->totalSize()),
+        const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
+        const qsizetype unreadable = tracker ? tracker->unreadable().size() : 0;
+        QString message = i18nc("@info:status occupied size; %1 is a name or item count",
+                                "%1: %2 occupied in %3 and %4",
+                                subject,
+                                FolderSizes::displayText(KIO::convertSize(job->totalSize()), unreadable > 0),
                                 i18ncp("@info:status", "%1 file", "%1 files", job->totalFiles()),
-                                i18ncp("@info:status", "%1 folder", "%1 folders", job->totalSubdirs())));
+                                i18ncp("@info:status", "%1 folder", "%1 folders", job->totalSubdirs()));
+        if (unreadable > 0) {
+            message += u' ' + FolderSizes::leftOutSentence(int(unreadable));
+        }
+        showStatusMessage(message);
     });
 }
 
 void MainWindow::testArchiveIntegrity()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         if (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isEmpty()) {
             continue;
@@ -5447,10 +5998,12 @@ void MainWindow::setupEditor()
     m_editor->hide();
     m_editorDock = new QDockWidget(i18nc("@title:window", "Editor"), this);
     m_editorDock->setObjectName(QStringLiteral("editorDock"));
-    m_editorDock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    m_editorDock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Editor));
     setDockTitleVisible(m_editorDock, Settings::embeddedPanelTitlesVisible());
     addDockWidget(Qt::BottomDockWidgetArea, m_editorDock);
     m_editorDock->hide();
+    returnFocusWhenHidden(m_editor);
+    returnFocusWhenHidden(m_editorDock);
     m_editorWindow = new QDialog(this, Qt::Window);
     m_editorWindow->setObjectName(QStringLiteral("editorWindow"));
     m_editorWindow->setWindowTitle(i18nc("@title:window", "Editor"));
@@ -5463,9 +6016,9 @@ void MainWindow::setupEditor()
             break;
         case EditorPanel::Placement::Below:
         case EditorPanel::Placement::Right:
+        case EditorPanel::Placement::Left:
             Settings::setEditorOpening(Settings::EnumEditorOpening::Embedded);
-            Settings::setEditorEmbeddedPlacement(placement == EditorPanel::Placement::Below ? Settings::EnumEditorEmbeddedPlacement::Below
-                                                                                            : Settings::EnumEditorEmbeddedPlacement::Right);
+            Settings::setEditorEmbeddedPlacement(editorEmbeddedPlacement(placement));
             break;
         case EditorPanel::Placement::Maximized:
             Settings::setEditorOpening(Settings::EnumEditorOpening::Maximized);
@@ -5484,6 +6037,7 @@ void MainWindow::setupEditor()
             break;
         case EditorPanel::Placement::Below:
         case EditorPanel::Placement::Right:
+        case EditorPanel::Placement::Left:
             savePanelDockSize(m_editorDock, QStringLiteral("EditorDock"));
             m_editorDock->hide();
             break;
@@ -5498,8 +6052,7 @@ void MainWindow::setupEditor()
         if (m_movingEditor) {
             return;
         }
-        if (m_editorDock->isHidden() && m_editorDock->widget() == m_editor
-            && (m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right)) {
+        if (m_editorDock->isHidden() && m_editorDock->widget() == m_editor && editorDocked(m_editorPlacement)) {
             savePanelDockSize(m_editorDock, QStringLiteral("EditorDock"));
         }
         toggleLayout(m_dualLayoutAction->isChecked());
@@ -5523,7 +6076,8 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
         break;
     case EditorPanel::Placement::Below:
     case EditorPanel::Placement::Right:
-        addDockWidget(placement == EditorPanel::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_editorDock);
+    case EditorPanel::Placement::Left:
+        addDockWidget(LayoutRegions::placementDockArea(placement), m_editorDock);
         m_editorDock->setWidget(m_editor);
         m_editorDock->show();
         m_editor->show();
@@ -5539,8 +6093,7 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
         }
         break;
     }
-    const bool embedded =
-        placement == EditorPanel::Placement::Panel || placement == EditorPanel::Placement::Below || placement == EditorPanel::Placement::Right;
+    const bool embedded = placement == EditorPanel::Placement::Panel || editorDocked(placement);
     m_editor->setPanelTitleVisible(!embedded || Settings::embeddedPanelTitlesVisible());
     toggleLayout(m_dualLayoutAction->isChecked());
     restoreSplitterSizes(true, false);
@@ -5549,7 +6102,7 @@ void MainWindow::setEditorPlacement(EditorPanel::Placement placement)
 
 void MainWindow::openEditor()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     showEditor(items.size() == 1 && !items.first().isDir() ? items.first().url() : QUrl());
 }
 
@@ -5559,7 +6112,7 @@ bool MainWindow::showEditor(const QUrl &url)
         setupEditor();
     }
     const bool alreadyOpen = (m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden())
-        || ((m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right) && !m_editorDock->isHidden())
+        || (editorDocked(m_editorPlacement) && !m_editorDock->isHidden())
         || ((m_editorPlacement == EditorPanel::Placement::Maximized || m_editorPlacement == EditorPanel::Placement::Window) && !m_editorWindow->isHidden());
     if (!url.isEmpty() && !m_editor->openUrl(url)) {
         return false;
@@ -5580,8 +6133,7 @@ bool MainWindow::showEditor(const QUrl &url)
     }
     switch (Settings::editorOpening()) {
     case Settings::EnumEditorOpening::Embedded:
-        setEditorPlacement(Settings::editorEmbeddedPlacement() == Settings::EnumEditorEmbeddedPlacement::Right ? EditorPanel::Placement::Right
-                                                                                                               : EditorPanel::Placement::Below);
+        setEditorPlacement(editorDockedPlacement(Settings::editorEmbeddedPlacement()));
         break;
     case Settings::EnumEditorOpening::Maximized:
         setEditorPlacement(EditorPanel::Placement::Maximized);
@@ -5598,7 +6150,7 @@ bool MainWindow::showEditor(const QUrl &url)
 
 void MainWindow::editFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || items.first().isDir()) {
         showStatusMessage(i18nc("@info:status", "Select one file to edit."));
         return;
@@ -5640,7 +6192,7 @@ void MainWindow::editWithEditor(EditorProviders::Editor editor)
         showStatusMessage(EditorProviders::unavailableReason(editor));
         return;
     }
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QList<QUrl> urls;
     urls.reserve(items.size());
     for (const KFileItem &item : items) {
@@ -5687,7 +6239,7 @@ void MainWindow::editWithEditor(EditorProviders::Editor editor)
 
 void MainWindow::openInOfficeApp(OfficeApps::App app)
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QList<QUrl> urls;
     QStringList mimeTypes;
     urls.reserve(items.size());
@@ -5724,8 +6276,70 @@ void MainWindow::updateTerminalPanelVisibility()
 
 void MainWindow::openGallery()
 {
+    if (GalleryWindow *gallery = createGallery()) {
+        gallery->show();
+    }
+}
+
+void MainWindow::compareImages()
+{
+    // One selected image opens the gallery on it alone, as the roadmap asks;
+    // Compare in the gallery then pairs it with the next.
+    const KFileItemList selected = actionItems();
+    const auto images = std::count_if(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
+        return !item.isDir() && item.url().isLocalFile() && item.mimetype().startsWith(QLatin1String("image/"));
+    });
+    if (GalleryWindow *gallery = createGallery()) {
+        if (images >= 2) {
+            gallery->startComparison();
+        }
+        gallery->show();
+    }
+}
+
+void MainWindow::compareDocuments()
+{
+    const KFileItemList items = comparisonFiles(activePane(), inactivePane(), isDualLayout());
+    if (items.isEmpty()) {
+        showStatusMessage(i18nc("@info:status", "Select two documents on this computer to compare."));
+        return;
+    }
+    openInDocumentViewer(items);
+}
+
+void MainWindow::setDocumentViewerFinder(const DocumentViewers::Finder &finder)
+{
+    m_documentViewerFinder = finder;
+}
+
+void MainWindow::openInDocumentViewer(const KFileItemList &items, int page)
+{
+    QList<DocumentViewers::Document> documents;
+    documents.reserve(items.size());
+    for (const KFileItem &item : items) {
+        documents.append({item.mostLocalUrl(), item.mimetype()});
+    }
+    QString error;
+    const auto launch = DocumentViewers::prepare(documents, page, &error, m_documentViewerFinder);
+    if (!launch) {
+        showStatusMessage(error);
+        return;
+    }
+    const QString name = DocumentViewers::name(launch->viewer);
+    auto *job = new KIO::CommandLauncherJob(launch->executable, launch->arguments, this);
+    job->setDesktopName(DocumentViewers::desktopName(launch->viewer));
+    connect(job, &KJob::result, this, [this, name](KJob *finished) {
+        if (finished->error()) {
+            showStatusMessage(i18nc("@info:status %1 is a document viewer, %2 the error", "Could not start %1: %2", name, finished->errorString()));
+        }
+    });
+    job->start();
+}
+
+GalleryWindow *MainWindow::createGallery()
+{
     FolderView *view = activePane()->view();
-    const KFileItemList selected = view->selectedItems();
+    const KFileItemList selected = actionItems();
     QSet<QUrl> selectedUrls;
     for (const KFileItem &item : selected) {
         selectedUrls.insert(item.url());
@@ -5747,7 +6361,7 @@ void MainWindow::openGallery()
     }
     if (urls.isEmpty()) {
         showStatusMessage(i18nc("@info:status", "No local images or videos are available for the gallery."));
-        return;
+        return nullptr;
     }
     int index = urls.indexOf(view->currentItem().url());
     if (index < 0 && !selected.isEmpty()) {
@@ -5766,12 +6380,20 @@ void MainWindow::openGallery()
             source->currentView()->setFocus();
         }
     });
-    gallery->show();
+    return gallery;
 }
 
 void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFileItemList &items)
 {
+    m_contextItems = items;
+    updateActions();
     QMenu menu(this);
+    const auto releaseItems = qScopeGuard([this] {
+        m_contextItems.reset();
+        if (m_active) {
+            updateActions();
+        }
+    });
     menu.setObjectName(QStringLiteral("fileContextMenu"));
     KActionCollection *actions = actionCollection();
     const KConfigGroup context = KSharedConfig::openConfig()->group(QStringLiteral("ContextMenu"));
@@ -5779,41 +6401,73 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     const auto visible = [&hidden](const char *id) {
         return !hidden.contains(QLatin1String(id));
     };
+    const auto add = [&menu, actions](const QString &name) {
+        menu.addAction(actions->action(name));
+    };
+    // Builders for the entries that apply to this menu, emitted in the saved order with a
+    // separator between groups. QMenu collapses repeated separators left by empty entries.
+    QHash<QString, std::function<void()>> entries;
+    const auto populate = [&menu, &entries, &hidden] {
+        QString lastGroup;
+        const QStringList order = ContextMenuLayout::normalized(Settings::contextMenuOrder());
+        for (const QString &id : order) {
+            const auto entry = entries.constFind(id);
+            if (entry == entries.cend() || (ContextMenuLayout::isHideable(id) && hidden.contains(id))) {
+                continue;
+            }
+            const QString group = ContextMenuLayout::group(id);
+            if (!lastGroup.isEmpty() && group != lastGroup) {
+                menu.addSeparator();
+            }
+            lastGroup = group;
+            (*entry)();
+        }
+    };
 
     if (items.isEmpty()) {
-        if (visible("new_menu")) {
+        QAction *folderLook = nullptr;
+        entries.insert(QStringLiteral("new_menu"), [this, pane, &menu] {
             m_newFileMenu->setWorkingDirectory(pane->url());
             m_newFileMenu->checkUpToDate();
             menu.addAction(m_newFileMenu);
-        }
-        menu.addSeparator();
-        if (visible("paste")) {
+        });
+        entries.insert(QStringLiteral("paste"), [this, &menu] {
             menu.addAction(m_pasteAction);
+        });
+        if (context.readEntry("ShowOpenInNewTab", true)) {
+            entries.insert(QStringLiteral("new_tab"), [add] {
+                add(QStringLiteral("new_tab"));
+            });
         }
-        if (visible("new_tab") && context.readEntry("ShowOpenInNewTab", true)) {
-            menu.addAction(actions->action(QStringLiteral("new_tab")));
+        entries.insert(QStringLiteral("refresh"), [add] {
+            add(stdName(KStandardAction::Redisplay));
+        });
+        if (Settings::showOpenTerminal()) {
+            entries.insert(QStringLiteral("terminal"), [add] {
+                add(QStringLiteral("open_terminal"));
+                add(QStringLiteral("open_terminal_with"));
+            });
         }
-        menu.addSeparator();
-        if (visible("refresh")) {
-            menu.addAction(actions->action(stdName(KStandardAction::Redisplay)));
-        }
-        if (visible("terminal") && Settings::showOpenTerminal()) {
-            menu.addAction(actions->action(QStringLiteral("open_terminal")));
-            menu.addAction(actions->action(QStringLiteral("open_terminal_with")));
-        }
-        menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
-        menu.addAction(actions->action(QStringLiteral("content_chart")));
-        QAction *folderLook = nullptr;
+        entries.insert(QStringLiteral("occupied_space"), [add] {
+            add(QStringLiteral("calculate_occupied_space"));
+        });
+        entries.insert(QStringLiteral("content_chart"), [add] {
+            add(QStringLiteral("content_chart"));
+        });
         if (pane->url().isLocalFile()) {
-            folderLook = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
+            entries.insert(QStringLiteral("folder_look"), [&menu, &folderLook] {
+                folderLook = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
+            });
         }
-        if (visible("copy_path") && Settings::showCopyPath()) {
-            menu.addAction(actions->action(QStringLiteral("copy_path")));
+        if (Settings::showCopyPath()) {
+            entries.insert(QStringLiteral("copy_path"), [add] {
+                add(QStringLiteral("copy_path"));
+            });
         }
-        menu.addSeparator();
-        if (visible("properties")) {
-            menu.addAction(actions->action(QStringLiteral("properties")));
-        }
+        entries.insert(QStringLiteral("properties"), [add] {
+            add(QStringLiteral("properties"));
+        });
+        populate();
         if (menu.exec(globalPos) == folderLook && folderLook) {
             editFolderLook(pane->url());
         }
@@ -5846,21 +6500,31 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     }
 
     QAction *openAction = nullptr;
-    if (visible("open")) {
-        openAction = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Open"));
-    }
     QAction *openInTab = nullptr;
     QAction *openInOtherPane = nullptr;
-    if (singleFolder) {
-        if (visible("open_in_tab") && Settings::showOpenInNewTab()) {
-            openInTab = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-new")), i18nc("@action:inmenu", "Open in New Tab"));
-        }
-        if (m_dualLayoutAction->isChecked() && visible("open_in_other_pane") && Settings::showOpenInOtherPane()) {
-            openInOtherPane = menu.addAction(QIcon::fromTheme(QStringLiteral("view-split-left-right")), i18nc("@action:inmenu", "Open in Other Pane"));
-        }
-    }
     m_fileItemActions->setItemListProperties(props);
-    if (visible("open_with")) {
+    const bool filesOnly = std::none_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+        return item.isDir();
+    });
+    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+        return !item.localPath().isEmpty();
+    });
+    const bool singleLocalFolder = singleFolder && items.first().isLocalFile();
+
+    entries.insert(QStringLiteral("open"), [&menu, &openAction] {
+        openAction = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Open"));
+    });
+    if (singleFolder && Settings::showOpenInNewTab()) {
+        entries.insert(QStringLiteral("open_in_tab"), [&menu, &openInTab] {
+            openInTab = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-new")), i18nc("@action:inmenu", "Open in New Tab"));
+        });
+    }
+    if (singleFolder && m_dualLayoutAction->isChecked() && Settings::showOpenInOtherPane()) {
+        entries.insert(QStringLiteral("open_in_other_pane"), [&menu, &openInOtherPane] {
+            openInOtherPane = menu.addAction(QIcon::fromTheme(QStringLiteral("view-split-left-right")), i18nc("@action:inmenu", "Open in Other Pane"));
+        });
+    }
+    entries.insert(QStringLiteral("open_with"), [this, &menu, &items] {
         m_fileItemActions->insertOpenWithActionsTo(nullptr, &menu, QStringList());
         const bool mediaSelection = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             const QString mime = item.mimetype();
@@ -5876,191 +6540,193 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
                 }
             });
         }
-        const bool filesOnly = std::none_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-            return item.isDir();
-        });
-        if (filesOnly) {
+    });
+    if (filesOnly) {
+        entries.insert(QStringLiteral("edit"), [add, &items] {
             if (items.size() == 1 && EditTools::category(items.first().mimetype()) != EditTools::Category::None) {
-                menu.addAction(actions->action(QStringLiteral("edit_file")));
+                add(QStringLiteral("edit_file"));
             }
-            menu.addAction(actions->action(QStringLiteral("edit_with")));
-        }
-        const bool officeOnly = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-            return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+            add(QStringLiteral("edit_with"));
         });
-        if (officeOnly) {
-            menu.addAction(actions->action(QStringLiteral("open_in_office")));
-        }
+    }
+    if (std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
+            return !item.isDir() && OfficeApps::isOfficeDocument(item.mimetype());
+        })) {
+        entries.insert(QStringLiteral("open_in_office"), [add] {
+            add(QStringLiteral("open_in_office"));
+        });
     }
 
-    menu.addSeparator();
-    if (visible("cut")) {
-        menu.addAction(actions->action(stdName(KStandardAction::Cut)));
+    entries.insert(QStringLiteral("cut"), [add] {
+        add(stdName(KStandardAction::Cut));
+    });
+    entries.insert(QStringLiteral("copy"), [add] {
+        add(stdName(KStandardAction::Copy));
+    });
+    if (singleFolder) {
+        entries.insert(QStringLiteral("paste"), [this, &menu] {
+            menu.addAction(m_pasteAction);
+        });
     }
-    if (visible("copy")) {
-        menu.addAction(actions->action(stdName(KStandardAction::Copy)));
-    }
-    if (singleFolder && visible("paste")) {
-        menu.addAction(m_pasteAction);
-    }
-    if (visible("copy_to")) {
+    entries.insert(QStringLiteral("copy_to"), [this, add, &menu, &items] {
         if (Settings::copyToSubmenu()) {
             addTransferMenu(&menu, items, false);
         } else if (Settings::showCopyToOtherPane()) {
-            menu.addAction(actions->action(QStringLiteral("copy_to_other_pane")));
+            add(QStringLiteral("copy_to_other_pane"));
         }
-    }
-    if (visible("move_to")) {
+    });
+    entries.insert(QStringLiteral("move_to"), [this, add, &menu, &items] {
         if (Settings::moveToSubmenu()) {
             addTransferMenu(&menu, items, true);
         } else if (Settings::showMoveToOtherPane()) {
-            menu.addAction(actions->action(QStringLiteral("move_to_other_pane")));
+            add(QStringLiteral("move_to_other_pane"));
         }
-    }
+    });
     if (Settings::showCopyMoveToMenus()) {
-        QList<QUrl> urls;
-        urls.reserve(items.size());
-        for (const KFileItem &item : items) {
-            urls.append(item.url());
-        }
-        m_copyToMenu->setUrls(urls);
-        m_copyToMenu->setReadOnly(!props.supportsMoving());
-        m_copyToMenu->addActionsTo(&menu);
+        entries.insert(QStringLiteral("copy_move_menus"), [this, &menu, &items, &props] {
+            m_copyToMenu->setUrls(urlsOf(items));
+            m_copyToMenu->setReadOnly(!props.supportsMoving());
+            m_copyToMenu->addActionsTo(&menu);
+        });
     }
-    menu.addSeparator();
-    if (visible("rename")) {
-        menu.addAction(actions->action(QStringLiteral("rename")));
+
+    entries.insert(QStringLiteral("rename"), [add] {
+        add(QStringLiteral("rename"));
+    });
+    entries.insert(QStringLiteral("batch_rename"), [add] {
+        add(QStringLiteral("batch_rename"));
+    });
+    entries.insert(QStringLiteral("create_symlink"), [add] {
+        add(QStringLiteral("create_symlink"));
+    });
+    entries.insert(QStringLiteral("trash"), [add] {
+        add(QStringLiteral("move_to_trash"));
+    });
+    if (Settings::showDelete()) {
+        entries.insert(QStringLiteral("delete"), [add] {
+            add(QStringLiteral("delete"));
+        });
     }
-    menu.addAction(actions->action(QStringLiteral("batch_rename")));
-    menu.addAction(actions->action(QStringLiteral("create_symlink")));
-    if (visible("trash")) {
-        menu.addAction(actions->action(QStringLiteral("move_to_trash")));
-    }
-    if (visible("delete") && Settings::showDelete()) {
-        menu.addAction(actions->action(QStringLiteral("delete")));
-    }
-    menu.addSeparator();
-    if (singleFolder && items.first().isLocalFile() && visible("terminal") && Settings::showOpenTerminal()) {
-        menu.addAction(actions->action(QStringLiteral("open_terminal")));
-        menu.addAction(actions->action(QStringLiteral("open_terminal_with")));
-    }
-    if (singleFolder && !FolderGates::localPath(items.first().url()).isEmpty()) {
-        if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
-            menu.addAction(actions->action(QStringLiteral("change_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("remove_folder_password")));
-            menu.addAction(actions->action(QStringLiteral("lock_protected_folders")));
-        } else {
-            menu.addAction(actions->action(QStringLiteral("protect_folder")));
-        }
-    }
-    if (actions->action(QStringLiteral("encryption"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("encryption")));
-    }
-    if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("send_by_email")));
+
+    if (singleLocalFolder && Settings::showOpenTerminal()) {
+        entries.insert(QStringLiteral("terminal"), [add] {
+            add(QStringLiteral("open_terminal"));
+            add(QStringLiteral("open_terminal_with"));
+        });
     }
     if (singleFolder) {
-        menu.addAction(actions->action(QStringLiteral("content_chart")));
-        menu.addAction(actions->action(QStringLiteral("add_to_favorites")));
-        if (items.first().isLocalFile()) {
+        entries.insert(QStringLiteral("content_chart"), [add] {
+            add(QStringLiteral("content_chart"));
+        });
+        entries.insert(QStringLiteral("add_to_favorites"), [add] {
+            add(QStringLiteral("add_to_favorites"));
+        });
+        entries.insert(QStringLiteral("add_to_places"), [add] {
+            add(QStringLiteral("add_to_places"));
+        });
+    }
+    if (singleLocalFolder) {
+        entries.insert(QStringLiteral("folder_look"), [this, &menu, &items] {
             QAction *look = menu.addAction(i18nc("@action:inmenu", "Folder Look…"));
             connect(look, &QAction::triggered, this, [this, url = items.first().targetUrl()] {
                 editFolderLook(url);
             });
-        }
+        });
     }
-
-    const bool allLocal = std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
-        return !item.localPath().isEmpty();
+    entries.insert(QStringLiteral("occupied_space"), [add] {
+        add(QStringLiteral("calculate_occupied_space"));
     });
-    if (allLocal && actions->action(QStringLiteral("assign_tags"))->isEnabled()) {
-        menu.addAction(actions->action(QStringLiteral("assign_tags")));
-        menu.addAction(actions->action(QStringLiteral("edit_fields")));
-        menu.addAction(actions->action(QStringLiteral("import_metadata")));
-    }
-    if (!allLocal) {
-        addNextcloudItemMenu(&menu, items);
+
+    // Archives, disk images and packages
+    if (std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
+            return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
+        })) {
+        entries.insert(QStringLiteral("archives"), [add, &items] {
+            add(QStringLiteral("extract_to_other_pane"));
+            add(QStringLiteral("extract_protected_archive"));
+            add(QStringLiteral("test_archive_integrity"));
+            if (items.size() == 1) {
+                add(QStringLiteral("open_in_ark"));
+            }
+        });
     }
     if (allLocal) {
-        QMenu *metadata = menu.addMenu(i18nc("@menu", "Metadata"));
-        QMenu *labels = metadata->addMenu(i18nc("@menu", "Label"));
-        QAction *clearLabel = labels->addAction(i18nc("@action:inmenu", "No Label"));
-        connect(clearLabel, &QAction::triggered, this, [this] {
-            setSelectionLabel(QString());
+        entries.insert(QStringLiteral("compress"), [add] {
+            add(QStringLiteral("compress"));
+            if (Ark::isInstalled()) {
+                add(QStringLiteral("add_to_archive"));
+            }
         });
-        for (LabelColor color : LabelColors::all()) {
-            const QString key = LabelColors::key(color);
-            QAction *label = labels->addAction(labelText(color));
-            connect(label, &QAction::triggered, this, [this, key] {
-                setSelectionLabel(key);
-            });
-        }
-
-        QMenu *colors = metadata->addMenu(i18nc("@menu", "File Colour"));
-        QAction *clearColor = colors->addAction(i18nc("@action:inmenu", "No Colour"));
-        connect(clearColor, &QAction::triggered, this, [this] {
-            setSelectionColor(QString());
-        });
-        for (LabelColor color : LabelColors::all()) {
-            const QString value = LabelColors::rgb(color).name();
-            QAction *entry = colors->addAction(labelText(color));
-            connect(entry, &QAction::triggered, this, [this, value] {
-                setSelectionColor(value);
-            });
-        }
-
-        QMenu *ratings = metadata->addMenu(i18nc("@menu", "Rating"));
-        QAction *clearRating = ratings->addAction(i18nc("@action:inmenu", "No Rating"));
-        connect(clearRating, &QAction::triggered, this, [this] {
-            setSelectionRating(0);
-        });
-        for (int rating = 1; rating <= 5; ++rating) {
-            QAction *entry = ratings->addAction(i18ncp("@action:inmenu", "%1 Star", "%1 Stars", rating));
-            connect(entry, &QAction::triggered, this, [this, rating] {
-                setSelectionRating(rating);
-            });
-        }
-        QAction *note = metadata->addAction(i18nc("@action:inmenu", "Edit Note…"));
-        connect(note, &QAction::triggered, this, &MainWindow::setSelectionNote);
-        QAction *pin = metadata->addAction(i18nc("@action:inmenu", "Toggle Pin"));
-        connect(pin, &QAction::triggered, this, &MainWindow::toggleSelectionPin);
-    }
-    const bool anyArchive = std::any_of(items.cbegin(), items.cend(), [this](const KFileItem &item) {
-        return !item.isDir() && (Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid() || isArkOnlyArchive(item));
-    });
-    if (anyArchive) {
-        menu.addAction(actions->action(QStringLiteral("extract_to_other_pane")));
-        menu.addAction(actions->action(QStringLiteral("extract_protected_archive")));
-        menu.addAction(actions->action(QStringLiteral("test_archive_integrity")));
-        if (items.size() == 1) {
-            menu.addAction(actions->action(QStringLiteral("open_in_ark")));
-        }
     }
     if (items.size() == 1 && !selectedDiskImage().isNull()) {
-        const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
-        menu.addAction(actions->action(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image")));
+        entries.insert(QStringLiteral("disk_image"), [this, add, &items] {
+            const bool attached = m_diskImages->pluginInstalled() && m_diskImages->status(items.first().localPath()).state != DiskImageBackend::State::Detached;
+            add(attached ? QStringLiteral("unmount_disk_image") : QStringLiteral("mount_disk_image"));
+        });
     }
     if (items.size() == 1 && !selectedPackage().isNull()) {
-        menu.addAction(actions->action(QStringLiteral("application_package")));
+        entries.insert(QStringLiteral("application_package"), [add] {
+            add(QStringLiteral("application_package"));
+        });
+    }
+
+    // Tags, metadata and Nextcloud
+    if (allLocal && actions->action(QStringLiteral("assign_tags"))->isEnabled()) {
+        entries.insert(QStringLiteral("tags"), [add] {
+            add(QStringLiteral("assign_tags"));
+            add(QStringLiteral("edit_fields"));
+            add(QStringLiteral("import_metadata"));
+        });
     }
     if (allLocal) {
-        menu.addAction(actions->action(QStringLiteral("compress")));
-        if (Ark::isInstalled()) {
-            menu.addAction(actions->action(QStringLiteral("add_to_archive")));
-        }
-    }
-    menu.addAction(actions->action(QStringLiteral("calculate_occupied_space")));
-    if (visible("copy_path") && Settings::showCopyPath()) {
-        menu.addAction(actions->action(QStringLiteral("copy_path")));
+        entries.insert(QStringLiteral("metadata"), [this, &menu] {
+            addMetadataMenu(&menu);
+        });
+    } else {
+        entries.insert(QStringLiteral("nextcloud"), [this, &menu, &items] {
+            addNextcloudItemMenu(&menu, items);
+        });
     }
 
+    // Protect and share
+    if (singleFolder && !FolderGates::localPath(items.first().url()).isEmpty()) {
+        entries.insert(QStringLiteral("protect"), [add, gates, &items] {
+            if (gates->isGate(FolderGates::canonicalPath(FolderGates::localPath(items.first().url())))) {
+                add(QStringLiteral("change_folder_password"));
+                add(QStringLiteral("remove_folder_password"));
+                add(QStringLiteral("lock_protected_folders"));
+            } else {
+                add(QStringLiteral("protect_folder"));
+            }
+        });
+    }
+    if (actions->action(QStringLiteral("encryption"))->isEnabled()) {
+        entries.insert(QStringLiteral("encryption"), [add] {
+            add(QStringLiteral("encryption"));
+        });
+    }
+    if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
+        entries.insert(QStringLiteral("send_by_email"), [add] {
+            add(QStringLiteral("send_by_email"));
+        });
+    }
+    if (Settings::showCopyPath()) {
+        entries.insert(QStringLiteral("copy_path"), [add] {
+            add(QStringLiteral("copy_path"));
+        });
+    }
+    // KDE service-menu order and visibility are managed separately; only the block's position is customizable.
     // Mount Disk Image replaces the Mount ISO plugin's own entries, which report no errors.
-    m_fileItemActions->addActionsTo(&menu, KFileItemActions::MenuActionSource::All, {}, Settings::hiddenServiceActions() + QStringList{DiskImages::pluginId()});
-
-    menu.addSeparator();
-    if (visible("properties")) {
-        menu.addAction(actions->action(QStringLiteral("properties")));
-    }
+    entries.insert(ContextMenuLayout::ServiceMenus.toString(), [this, &menu] {
+        m_fileItemActions->addActionsTo(&menu,
+                                        KFileItemActions::MenuActionSource::All,
+                                        {},
+                                        Settings::hiddenServiceActions() + QStringList{DiskImages::pluginId()});
+    });
+    entries.insert(QStringLiteral("properties"), [add] {
+        add(QStringLiteral("properties"));
+    });
+    populate();
 
     QAction *chosen = menu.exec(globalPos);
     if (chosen && chosen == openAction) {
@@ -6078,6 +6744,52 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
     }
 }
 
+void MainWindow::addMetadataMenu(QMenu *menu)
+{
+    QMenu *metadata = menu->addMenu(i18nc("@menu", "Metadata"));
+    QMenu *labels = metadata->addMenu(i18nc("@menu", "Label"));
+    QAction *clearLabel = labels->addAction(i18nc("@action:inmenu", "No Label"));
+    connect(clearLabel, &QAction::triggered, this, [this] {
+        setSelectionLabel(QString());
+    });
+    for (LabelColor color : LabelColors::all()) {
+        const QString key = LabelColors::key(color);
+        QAction *label = labels->addAction(labelText(color));
+        connect(label, &QAction::triggered, this, [this, key] {
+            setSelectionLabel(key);
+        });
+    }
+
+    QMenu *colors = metadata->addMenu(i18nc("@menu", "File Colour"));
+    QAction *clearColor = colors->addAction(i18nc("@action:inmenu", "No Colour"));
+    connect(clearColor, &QAction::triggered, this, [this] {
+        setSelectionColor(QString());
+    });
+    for (LabelColor color : LabelColors::all()) {
+        const QString value = LabelColors::rgb(color).name();
+        QAction *entry = colors->addAction(labelText(color));
+        connect(entry, &QAction::triggered, this, [this, value] {
+            setSelectionColor(value);
+        });
+    }
+
+    QMenu *ratings = metadata->addMenu(i18nc("@menu", "Rating"));
+    QAction *clearRating = ratings->addAction(i18nc("@action:inmenu", "No Rating"));
+    connect(clearRating, &QAction::triggered, this, [this] {
+        setSelectionRating(0);
+    });
+    for (int rating = 1; rating <= 5; ++rating) {
+        QAction *entry = ratings->addAction(i18ncp("@action:inmenu", "%1 Star", "%1 Stars", rating));
+        connect(entry, &QAction::triggered, this, [this, rating] {
+            setSelectionRating(rating);
+        });
+    }
+    QAction *note = metadata->addAction(i18nc("@action:inmenu", "Edit Note…"));
+    connect(note, &QAction::triggered, this, &MainWindow::setSelectionNote);
+    QAction *pin = metadata->addAction(i18nc("@action:inmenu", "Toggle Pin"));
+    connect(pin, &QAction::triggered, this, &MainWindow::toggleSelectionPin);
+}
+
 void MainWindow::addTransferMenu(QMenu *menu, const KFileItemList &items, bool move)
 {
     auto *submenu = menu->addMenu(move ? i18nc("@title:menu", "Move To") : i18nc("@title:menu", "Copy To"));
@@ -6086,7 +6798,7 @@ void MainWindow::addTransferMenu(QMenu *menu, const KFileItemList &items, bool m
     const QList<QUrl> sources = urlsOf(items);
     const auto transfer = [this, sources, move](const QUrl &destination) {
         if (move) {
-            FileOperations::move(sources, destination, this);
+            activePane()->view()->followRemoval(sources, FileOperations::move(sources, destination, this));
         } else {
             FileOperations::copy(sources, destination, this);
         }
@@ -6121,7 +6833,7 @@ void MainWindow::compareFiles()
 
 void MainWindow::createSymlink()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const QUrl target = items.size() == 1 ? items.first().mostLocalUrl() : QUrl();
     if (!Symlinks::supportsLinking(target)) {
         KMessageBox::error(this, i18nc("@info", "Select one file or folder in a location that supports symbolic links."));
@@ -6180,7 +6892,7 @@ void MainWindow::exportListing(bool pdf)
     if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty()) {
         return;
     }
-    const QString destination = dialog.selectedFiles().first();
+    const QString destination = dialog.selectedFiles().constFirst();
     const QString error = pdf ? ListingExport::toPdf(table, destination) : ListingExport::toCsv(table, destination);
     if (!error.isEmpty()) {
         KMessageBox::error(this, i18nc("@info", "Could not export the listing: %1", error));
@@ -6191,7 +6903,7 @@ void MainWindow::exportListing(bool pdf)
 
 void MainWindow::showContentChart()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const QUrl folder = items.size() == 1 && items.first().isDir() ? items.first().url() : activePane()->url();
     if (!folder.isValid() || folder.isEmpty()) {
         KMessageBox::error(this, i18nc("@info", "No folder is available to scan."));
@@ -6236,6 +6948,7 @@ void MainWindow::showYaziSearch(Pane *pane, bool contents)
         return;
     }
     m_yaziSearchPane = pane;
+    m_yaziSearchUrl = pane->url();
     search->prepareFolderSearch(contents ? LiveSearch::Field::Contents : LiveSearch::Field::FileName);
     if (const QString limitation = search->locationLimitation(); !limitation.isEmpty()) {
         pane->yaziColumns()->setSearchStatus(limitation, false);
@@ -6297,7 +7010,7 @@ void MainWindow::showDuplicateFinder()
 
 void MainWindow::createChecksumFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile() && item.isFile() && !item.isLink();
         })) {
@@ -6317,7 +7030,7 @@ void MainWindow::createChecksumFile()
     if (chooser.exec() != QDialog::Accepted || chooser.selectedFiles().isEmpty()) {
         return;
     }
-    auto *dialog = new ChecksumDialog(ChecksumDialog::Mode::Create, paths, chooser.selectedFiles().first(), this);
+    auto *dialog = new ChecksumDialog(ChecksumDialog::Mode::Create, paths, chooser.selectedFiles().constFirst(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
 }
@@ -6380,7 +7093,7 @@ void MainWindow::setKdeConnectClient(KdeConnectClient *client)
 
 void MainWindow::sendByEmail()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !Settings::sendByEmail()) {
         return;
     }
@@ -6391,7 +7104,7 @@ void MainWindow::sendByEmail()
 
 void MainWindow::sendToDevice()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !Settings::kdeConnectSharing()) {
         return;
     }
@@ -6449,7 +7162,7 @@ void MainWindow::setActingAsAdministrator(bool enabled)
 void MainWindow::shareOnNetwork()
 {
     QStringList paths;
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     for (const KFileItem &item : items) {
         if (!item.localPath().isEmpty()) {
             paths.append(item.localPath());
@@ -7812,7 +8525,7 @@ void MainWindow::mountRemoteProfilesForWorkspace(const QString &workspaceId)
 
 void MainWindow::verifyChecksumFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         KMessageBox::error(this, i18nc("@info", "Select one local checksum file that is not a symbolic link."));
         return;
@@ -7824,7 +8537,7 @@ void MainWindow::verifyChecksumFile()
 
 void MainWindow::splitFile()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         KMessageBox::error(this, i18nc("@info", "Select one local file that is not a symbolic link."));
         return;
@@ -7836,7 +8549,7 @@ void MainWindow::splitFile()
 
 void MainWindow::combineFiles()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.isEmpty() || !std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile() && item.isFile() && !item.isLink();
         })) {
@@ -7862,7 +8575,7 @@ void MainWindow::encryptSelection(FileEncryption::Operation operation)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile() || item.isDir()) {
             continue;
         }
@@ -7911,7 +8624,7 @@ void MainWindow::openSelectionInKleopatra(bool decrypt)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile() || item.isDir()) {
             continue;
         }
@@ -7952,7 +8665,7 @@ void MainWindow::updateEncryptionActions()
     using FileEncryption::Kind;
     using FileEncryption::Tool;
     KActionCollection *actions = actionCollection();
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     const bool localFiles = !items.isEmpty() && std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
         return item.url().isLocalFile() && !item.isDir();
     });
@@ -8128,6 +8841,27 @@ void MainWindow::moveSecondPaneToTab()
     updateActions();
 }
 
+void MainWindow::restoreDetachedPaneGeometry(const QRect &requested)
+{
+    QList<QRect> available;
+    const auto screens = QGuiApplication::screens();
+    for (const QScreen *screen : screens) {
+        available.append(screen->availableGeometry());
+    }
+    // The saved geometry may belong to a display that is now disconnected or
+    // smaller, so keep the window on a screen that exists.
+    const QRect fitted = WindowFit::fitted(requested, available);
+    if (KWindowSystem::isPlatformWayland()) {
+        // The compositor places windows on Wayland; only the size applies.
+        m_rightWindow->resize(fitted.size());
+        m_rightWindowAppliedGeometry = QRect(m_rightWindow->geometry().topLeft(), fitted.size());
+    } else {
+        m_rightWindow->setGeometry(fitted);
+        m_rightWindowAppliedGeometry = fitted;
+    }
+    m_rightWindowRequestedGeometry = requested;
+}
+
 void MainWindow::popOutSecondPane()
 {
     if (m_rightWindow) {
@@ -8158,6 +8892,8 @@ void MainWindow::popOutSecondPane()
     window->installEventFilter(this);
     window->setCentralWidget(m_right);
     m_rightWindow = window;
+    m_rightWindowRequestedGeometry = QRect();
+    m_rightWindowAppliedGeometry = QRect();
     m_dualLayoutAction->setChecked(false);
     m_movingSecondPane = false;
     setActivePane(m_right);
@@ -8239,34 +8975,59 @@ void MainWindow::syncLinkedPane(Pane *pane, const QUrl &url)
 
 void MainWindow::copyToOtherPane()
 {
-    FileOperations::copy(urlsOf(activePane()->view()->selectedItems()), inactivePane()->url(), this);
+    const KFileItemList items = actionItems();
+    if (items.isEmpty()) {
+        return;
+    }
+    showStatusMessage(i18ncp("@info:status %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                             "Copying %1 item from “%2” (%3) to “%4” (%5)",
+                             "Copying %1 items from “%2” (%3) to “%4” (%5)",
+                             items.size(),
+                             folderLabel(activePane()->url()),
+                             activePane()->displayName(),
+                             folderLabel(inactivePane()->url()),
+                             inactivePane()->displayName()));
+    FileOperations::copy(urlsOf(items), inactivePane()->url(), this);
 }
 
 void MainWindow::moveToOtherPane()
 {
-    FileOperations::move(urlsOf(activePane()->view()->selectedItems()), inactivePane()->url(), this);
+    const KFileItemList items = actionItems();
+    if (items.isEmpty()) {
+        return;
+    }
+    showStatusMessage(i18ncp("@info:status %2 and %4 are folders, %3 and %5 are First Pane or Second Pane",
+                             "Moving %1 item from “%2” (%3) to “%4” (%5)",
+                             "Moving %1 items from “%2” (%3) to “%4” (%5)",
+                             items.size(),
+                             folderLabel(activePane()->url()),
+                             activePane()->displayName(),
+                             folderLabel(inactivePane()->url()),
+                             inactivePane()->displayName()));
+    const QList<QUrl> sources = urlsOf(items);
+    activePane()->view()->followRemoval(sources, FileOperations::move(sources, inactivePane()->url(), this));
 }
 
 void MainWindow::cut()
 {
-    FileOperations::copyToClipboard(urlsOf(activePane()->view()->selectedItems()), true);
+    FileOperations::copyToClipboard(urlsOf(actionItems()), true);
 }
 
 void MainWindow::copy()
 {
-    FileOperations::copyToClipboard(urlsOf(activePane()->view()->selectedItems()), false);
+    FileOperations::copyToClipboard(urlsOf(actionItems()), false);
 }
 
 void MainWindow::paste()
 {
-    const KFileItemList selected = activePane()->view()->selectedItems();
+    const KFileItemList selected = actionItems();
     const QUrl destination = selected.size() == 1 && selected.first().isDir() ? selected.first().targetUrl() : activePane()->url();
     FileOperations::paste(destination, this);
 }
 
 void MainWindow::rename()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() > 1 && std::all_of(items.cbegin(), items.cend(), [](const KFileItem &item) {
             return item.url().isLocalFile();
         })) {
@@ -8280,7 +9041,7 @@ void MainWindow::rename()
 
 void MainWindow::batchRename()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     QStringList paths;
     for (const KFileItem &item : items) {
         if (!item.url().isLocalFile()) {
@@ -8300,7 +9061,7 @@ void MainWindow::batchRename()
 
 void MainWindow::editMetadata()
 {
-    const KFileItemList items = activePane()->view()->selectedItems();
+    const KFileItemList items = actionItems();
     if (items.size() != 1 || !items.first().url().isLocalFile() || !items.first().isFile() || items.first().isLink()) {
         showStatusMessage(i18nc("@info", "Select one local regular file to edit metadata."));
         return;
@@ -8314,7 +9075,7 @@ void MainWindow::openMetadataEditor(const QString &path)
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     auto *dock = new MetadataDock(dialog, this);
     dock->setObjectName(QStringLiteral("metadataEditorDock%1").arg(++m_metadataDockSerial));
-    dock->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::RightDockWidgetArea);
+    dock->setAllowedAreas(LayoutRegions::dockAreas(LayoutRegions::Pane::Metadata));
     dock->setFeatures(QDockWidget::DockWidgetClosable);
     setDockTitleVisible(dock, Settings::embeddedPanelTitlesVisible());
     m_metadataDocks.append(dock);
@@ -8346,7 +9107,7 @@ void MainWindow::setMetadataPlacement(MetadataEditDialog *dialog, QDockWidget *d
         dialog->setParent(this, Qt::Dialog);
         dialog->show();
     } else {
-        addDockWidget(placement == MetadataEditDialog::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, dock);
+        addDockWidget(LayoutRegions::placementDockArea(placement), dock);
         dialog->setParent(dock, Qt::Widget);
         dock->setWidget(dialog);
         dock->show();
@@ -8373,7 +9134,7 @@ void MainWindow::setPreviewPlacement(PreviewPanel::Placement placement)
     if (placement == PreviewPanel::Placement::Pane) {
         m_splitter->insertWidget(2, m_previewPanel);
     } else {
-        addDockWidget(placement == PreviewPanel::Placement::Below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_previewDock);
+        addDockWidget(LayoutRegions::placementDockArea(placement), m_previewDock);
         m_previewDock->setWidget(m_previewPanel);
     }
     m_previewPanel->setPlacement(placement);
@@ -8386,6 +9147,17 @@ void MainWindow::showTransferQueue()
     auto *dialog = new TransferQueueDialog(FileOperations::transferQueue(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
+}
+
+void MainWindow::showOperations()
+{
+    if (!m_operationsDialog) {
+        m_operationsDialog = new OperationsDialog(FileOperations::operationHistory(), this);
+        m_operationsDialog->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    m_operationsDialog->show();
+    m_operationsDialog->raise();
+    m_operationsDialog->activateWindow();
 }
 
 void MainWindow::showCustomCommand()
@@ -8401,7 +9173,7 @@ void MainWindow::showCustomCommandPreset(const QString &name)
         return;
     }
     QStringList paths;
-    for (const KFileItem &item : activePane()->view()->selectedItems()) {
+    for (const KFileItem &item : actionItems()) {
         if (!item.url().isLocalFile()) {
             showStatusMessage(i18nc("@info", "Commands require local selected items."));
             return;
@@ -8455,6 +9227,10 @@ void MainWindow::refreshCustomCommandActions()
             it = m_customCommandActions.erase(it);
             // A command saved again under this name starts without the deleted one's shortcuts.
             WindowShortcuts::forget(action->objectName());
+            if (m_toolbarCustomizer) {
+                // Toolbars keep the command's place, shown as unavailable, until it is saved again.
+                m_toolbarCustomizer->keepCustomItem(action);
+            }
             actionCollection()->removeAction(action);
         } else {
             ++it;
@@ -8464,6 +9240,9 @@ void MainWindow::refreshCustomCommandActions()
         // A saved command's stored shortcut may be one of the extra navigation keys.
         WindowShortcuts::applyNavigationKeys(this);
     }
+    if (m_toolbarCustomizer) {
+        m_toolbarCustomizer->refreshCustomItems();
+    }
     if (m_active) {
         updateActions();
     }
@@ -8471,17 +9250,19 @@ void MainWindow::refreshCustomCommandActions()
 
 void MainWindow::trash()
 {
-    FileOperations::trash(urlsOf(activePane()->view()->selectedItems()), this);
+    const QList<QUrl> urls = urlsOf(actionItems());
+    activePane()->view()->followRemoval(urls, FileOperations::trash(urls, this));
 }
 
 void MainWindow::deletePermanently()
 {
-    FileOperations::deletePermanently(urlsOf(activePane()->view()->selectedItems()), this);
+    const QList<QUrl> urls = urlsOf(actionItems());
+    activePane()->view()->followRemoval(urls, FileOperations::deletePermanently(urls, this));
 }
 
 void MainWindow::showProperties()
 {
-    FileOperations::showProperties(activePane()->view()->selectedItemsOrRoot(), this);
+    FileOperations::showProperties(actionItemsOrRoot(), this);
 }
 
 void MainWindow::openTerminal()
@@ -8642,8 +9423,7 @@ void MainWindow::toggleLayout(bool dual)
     const bool rightWasVisible = !m_secondPaneInTab && !m_rightWindow && !m_right->isHidden();
     const bool preview = m_previewPanelAction && m_previewPanelAction->isChecked();
     const bool editorEmbedded = m_editor
-        && ((m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden())
-            || ((m_editorPlacement == EditorPanel::Placement::Below || m_editorPlacement == EditorPanel::Placement::Right) && !m_editorDock->isHidden()));
+        && ((m_editorPlacement == EditorPanel::Placement::Panel && !m_editor->isHidden()) || (editorDocked(m_editorPlacement) && !m_editorDock->isHidden()));
     const bool terminalShown = (m_terminalPanelAction && m_terminalPanelAction->isChecked()) || (m_searchPanelAction && m_searchPanelAction->isChecked());
     const bool previewInPane = preview && m_previewPlacement == PreviewPanel::Placement::Pane;
     m_left->setVisible((dual && (!previewInPane || editorEmbedded || terminalShown)) || activePane() == m_left);
@@ -8710,11 +9490,12 @@ void MainWindow::saveSplitterSizes()
          {{m_splitter, QStringLiteral("Workspace")}, {m_terminalPanel, QStringLiteral("Terminal")}, {m_searchPanel, QStringLiteral("Search")}});
     save(m_searchSplitter, {{m_workspaceSplitter, QStringLiteral("SearchWorkspace")}, {m_searchPanel, QStringLiteral("SeparateSearch")}});
     if (m_editorDock && !m_editorDock->isHidden() && !m_editorDock->isFloating()) {
-        const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-        const int dimension = right ? width() : height();
+        const Qt::DockWidgetArea area = dockWidgetArea(m_editorDock);
+        const bool across = LayoutRegions::sizedAcross(area);
+        const int dimension = across ? width() : height();
         if (dimension > 0) {
-            group.writeEntry(right ? "EditorDockRight" : "EditorDockBelow",
-                             qBound(1, int(qint64(right ? m_editorDock->width() : m_editorDock->height()) * 10000 / dimension), 6000));
+            group.writeEntry(LayoutRegions::dockSizeKey(QStringLiteral("EditorDock"), area),
+                             qBound(1, int(qint64(across ? m_editorDock->width() : m_editorDock->height()) * 10000 / dimension), 6000));
         }
     }
     if (!m_previewDock->isHidden()) {
@@ -8844,12 +9625,13 @@ void MainWindow::restoreEditorDockSize()
     }
     const KConfigGroup group =
         KSharedConfig::openStateConfig()->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-    const char *key = right ? "EditorDockRight" : "EditorDockBelow";
+    const Qt::DockWidgetArea area = dockWidgetArea(m_editorDock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const QString key = LayoutRegions::dockSizeKey(QStringLiteral("EditorDock"), area);
     if (group.hasKey(key)) {
         const int fraction = qBound(1, group.readEntry(key, 2500), 6000);
-        const int dimension = right ? width() : height();
-        resizeDocks({m_editorDock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, right ? Qt::Horizontal : Qt::Vertical);
+        const int dimension = across ? width() : height();
+        resizeDocks({m_editorDock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
     }
 }
 
@@ -8858,15 +9640,15 @@ void MainWindow::savePanelDockSize(QDockWidget *dock, const QString &name)
     if (!dock || dock->isFloating()) {
         return;
     }
-    const bool right = dockWidgetArea(dock) == Qt::RightDockWidgetArea;
-    const int dimension = right ? width() : height();
+    const Qt::DockWidgetArea area = dockWidgetArea(dock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const int dimension = across ? width() : height();
     if (dimension <= 0) {
         return;
     }
     const auto state = KSharedConfig::openStateConfig();
     KConfigGroup group = state->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    group.writeEntry(name + (right ? QStringLiteral("Right") : QStringLiteral("Below")),
-                     qBound(1, int(qint64(right ? dock->width() : dock->height()) * 10000 / dimension), 6000));
+    group.writeEntry(LayoutRegions::dockSizeKey(name, area), qBound(1, int(qint64(across ? dock->width() : dock->height()) * 10000 / dimension), 6000));
     state->sync();
 }
 
@@ -8877,12 +9659,13 @@ void MainWindow::restorePanelDockSize(QDockWidget *dock, const QString &name)
     }
     const KConfigGroup group =
         KSharedConfig::openStateConfig()->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
-    const bool right = dockWidgetArea(dock) == Qt::RightDockWidgetArea;
-    const QString key = name + (right ? QStringLiteral("Right") : QStringLiteral("Below"));
+    const Qt::DockWidgetArea area = dockWidgetArea(dock);
+    const bool across = LayoutRegions::sizedAcross(area);
+    const QString key = LayoutRegions::dockSizeKey(name, area);
     if (group.hasKey(key)) {
-        const int dimension = right ? width() : height();
+        const int dimension = across ? width() : height();
         const int fraction = qBound(1, group.readEntry(key, 2500), 6000);
-        resizeDocks({dock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, right ? Qt::Horizontal : Qt::Vertical);
+        resizeDocks({dock}, {qMax(1, int(qint64(dimension) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
     }
 }
 
@@ -8916,27 +9699,41 @@ void MainWindow::resetSplitterSizes()
     const auto state = KSharedConfig::openStateConfig();
     KConfigGroup group = state->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
     group.deleteGroup();
-    group.writeEntry("EditorDockRight", 2500);
-    group.writeEntry("EditorDockBelow", 2500);
-    group.writeEntry("PreviewDockRight", 2500);
-    group.writeEntry("PreviewDockBelow", 2500);
-    group.writeEntry("MetadataDockRight", 2500);
-    group.writeEntry("MetadataDockBelow", 2500);
-    group.writeEntry("TagDockRight", 2000);
-    group.writeEntry("TagDockBelow", 2000);
+    for (const auto &[name, fraction] : {std::pair{QStringLiteral("EditorDock"), 2500},
+                                         std::pair{QStringLiteral("PreviewDock"), 2500},
+                                         std::pair{QStringLiteral("MetadataDock"), 2500},
+                                         std::pair{QStringLiteral("TagDock"), 2000}}) {
+        for (const Qt::DockWidgetArea area : {Qt::LeftDockWidgetArea, Qt::RightDockWidgetArea, Qt::BottomDockWidgetArea}) {
+            group.writeEntry(LayoutRegions::dockSizeKey(name, area), fraction);
+        }
+    }
     state->sync();
     m_splitter->setSizes(QList<int>(m_splitter->count(), 1));
     m_workspaceSplitter->setSizes({3, 1, 1});
     m_searchSplitter->setSizes({3, 1});
     if (m_editorDock && !m_editorDock->isHidden() && !m_editorDock->isFloating()) {
-        const bool right = dockWidgetArea(m_editorDock) == Qt::RightDockWidgetArea;
-        resizeDocks({m_editorDock}, {qMax(1, (right ? width() : height()) / 4)}, right ? Qt::Horizontal : Qt::Vertical);
+        const bool across = LayoutRegions::sizedAcross(dockWidgetArea(m_editorDock));
+        resizeDocks({m_editorDock}, {qMax(1, (across ? width() : height()) / 4)}, across ? Qt::Horizontal : Qt::Vertical);
     }
     restorePanelDockSize(m_previewDock, QStringLiteral("PreviewDock"));
     restorePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
     for (const auto &dock : std::as_const(m_metadataDocks)) {
         restorePanelDockSize(dock, QStringLiteral("MetadataDock"));
     }
+    // Docked navigation panels return to a fifth of the window and the
+    // Information panel to a quarter, as the other panels do.
+    m_dockExtents->forget();
+    const auto resetDocks = [this](const QList<QDockWidget *> &docks, int fraction) {
+        for (QDockWidget *dock : docks) {
+            if (!dock || dock->isHidden() || dock->isFloating()) {
+                continue;
+            }
+            const bool across = LayoutRegions::sizedAcross(dockWidgetArea(dock));
+            resizeDocks({dock}, {qMax(1, int(qint64(across ? width() : height()) * fraction / 10000))}, across ? Qt::Horizontal : Qt::Vertical);
+        }
+    };
+    resetDocks({m_placesDock, m_foldersDock, m_combinedDock}, 2000);
+    resetDocks({m_informationDock}, 2500);
 }
 
 void MainWindow::setStackedLayout(bool stacked)
@@ -9077,23 +9874,22 @@ void MainWindow::reloadLibraryViews(const QString &root)
 
 void MainWindow::setTagPanelPlacement(TagPanel::Placement placement)
 {
-    const bool below = placement == TagPanel::Placement::Below;
     const bool shown = !m_tagDock->isHidden();
     if (shown) {
         savePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
     }
-    addDockWidget(below ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, m_tagDock);
+    addDockWidget(LayoutRegions::placementDockArea(placement), m_tagDock);
     m_tagDock->setVisible(shown);
     m_tagPanel->setPlacement(placement);
-    saveTagPanelPlacement(below);
+    saveTagPanelPlacement(placement);
     restorePanelDockSize(m_tagDock, QStringLiteral("TagDock"));
 }
 
 void MainWindow::applyTagSettings()
 {
-    const bool below = Settings::tagPanelPlacement() == Settings::EnumTagPanelPlacement::Below;
-    if ((dockWidgetArea(m_tagDock) == Qt::BottomDockWidgetArea) != below) {
-        setTagPanelPlacement(below ? TagPanel::Placement::Below : TagPanel::Placement::Right);
+    const auto placement = static_cast<TagPanel::Placement>(Settings::tagPanelPlacement());
+    if (dockWidgetArea(m_tagDock) != LayoutRegions::placementDockArea(placement)) {
+        setTagPanelPlacement(placement);
     }
     // Tag colours may have been shown or hidden.
     if (!m_tagDock->isHidden()) {
@@ -9107,11 +9903,10 @@ void MainWindow::applyTagSettings()
     }
 }
 
-void MainWindow::saveTagPanelPlacement(bool below)
+void MainWindow::saveTagPanelPlacement(TagPanel::Placement placement)
 {
-    const auto placement = below ? Settings::EnumTagPanelPlacement::Below : Settings::EnumTagPanelPlacement::Right;
-    if (Settings::tagPanelPlacement() != placement) {
-        Settings::setTagPanelPlacement(placement);
+    if (Settings::tagPanelPlacement() != int(placement)) {
+        Settings::setTagPanelPlacement(static_cast<Settings::EnumTagPanelPlacement::type>(placement));
         Settings::self()->save();
     }
 }
@@ -9274,7 +10069,9 @@ void MainWindow::applySettings()
     applyLocationPresentationDefaults();
     applyWorkspaceSelectorPlacement();
     scheduleWorkspaceSelectorRefresh();
-    m_desktopTray->applySettings();
+    if (!m_primary) {
+        m_desktopTray->applySettings();
+    }
     m_activityController->applySettings();
     syncFileTypePlaces();
     actionCollection()->action(QStringLiteral("kdeconnect_send"))->setVisible(Settings::kdeConnectSharing());
@@ -9317,7 +10114,9 @@ void MainWindow::applySettings()
         KdeConnectShare::forgetDevice();
     }
     // The KWin script reads the window management and drop-down options at its next sync.
-    m_kwin->requestSync();
+    if (!m_primary) {
+        m_kwin->requestSync();
+    }
     const bool toolbarsLocked = Settings::lockToolbars();
     QAction *customizeToolbar = actionCollection()->action(QStringLiteral("customize_main_toolbar"));
     customizeToolbar->setEnabled(!toolbarsLocked);
@@ -9401,6 +10200,7 @@ void MainWindow::applySettings()
             view->setColumnVisible(KDirModel::Type, Settings::showTypeColumn());
         }
         view->setSortFoldersFirst(Settings::foldersFirst());
+        view->reloadSortHiddenLast();
         view->setShowToolTips(Settings::showToolTips());
         view->setDragFromAnywhere(Settings::dragFromAnywhere());
         view->setItemSpacing(Density::itemSpace(itemDensity<Settings::EnumDetailsDensity>(Settings::detailsDensity()), Settings::detailsCustomSpace()),
@@ -9537,8 +10337,7 @@ void MainWindow::applyEmbeddedPanelTitles()
         setDockTitleVisible(dock, visible);
     }
     if (m_editor) {
-        const bool embedded = m_editorPlacement == EditorPanel::Placement::Panel || m_editorPlacement == EditorPanel::Placement::Below
-            || m_editorPlacement == EditorPanel::Placement::Right;
+        const bool embedded = m_editorPlacement == EditorPanel::Placement::Panel || editorDocked(m_editorPlacement);
         m_editor->setPanelTitleVisible(!embedded || visible);
     }
 }
@@ -9551,6 +10350,19 @@ void MainWindow::rememberPlacesShown(bool shown)
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
+    // Qt sends the hide event before it moves the focus out of the widget, so
+    // the active pane takes the focus instead of the next control in the chain.
+    if (event->type() == QEvent::Hide && !event->spontaneous() && watched->property("opusReturnsFocus").toBool()) {
+        auto *panel = static_cast<QWidget *>(watched);
+        const QWidget *focus = QApplication::focusWidget();
+        QWidget *view = activePane()->view()->currentView();
+        if (focus && (focus == panel || panel->isAncestorOf(focus)) && view->isVisible() && !panel->isAncestorOf(view)) {
+            if (view->window() != focus->window()) {
+                view->window()->activateWindow();
+            }
+            view->setFocus(Qt::OtherFocusReason);
+        }
+    }
     if (watched == m_placesDock && event->type() == QEvent::Close) {
         rememberPlacesShown(false);
     }
@@ -9570,8 +10382,38 @@ void MainWindow::applyViewDefaults()
         pane->view()->setSorting(Settings::sortColumn(), order);
         pane->view()->setShowHiddenFiles(Settings::showHiddenFiles());
     }
-    m_previewsAction->setChecked(Settings::showPreviews());
-    setPreviewsEnabled(Settings::showPreviews());
+    for (Pane *pane : {m_left, m_right}) {
+        pane->view()->setPreviewsEnabled(Settings::showPreviews());
+    }
+    syncViewToggles();
+}
+
+void MainWindow::routeHandbookToHelpViewer()
+{
+    QAction *handbook = actionCollection()->action(KStandardAction::name(KStandardAction::HelpContents));
+    if (!handbook) {
+        return;
+    }
+    // KDE's Help menu asks KHelpCenter for a DocBook handbook, which Plasma
+    // Opus doesn't have, and fails silently. Only its connection is replaced:
+    // the action, and the shortcuts the user gave it, stay as they are.
+    if (auto *helpMenu = findChild<KHelpMenu *>()) {
+        disconnect(handbook, &QAction::triggered, helpMenu, nullptr);
+    }
+    handbook->setToolTip(i18nc("@info:tooltip", "Open the Plasma Opus documentation at the topic for where the keyboard focus is"));
+    connect(handbook, &QAction::triggered, this, &MainWindow::showContextHelp, Qt::UniqueConnection);
+}
+
+void MainWindow::showContextHelp()
+{
+    HelpTopics::Context context = HelpTopics::Context::MainWindow;
+    const QWidget *focus = QApplication::focusWidget();
+    if (m_tagPanel && focus && (focus == m_tagPanel || m_tagPanel->isAncestorOf(focus))) {
+        context = HelpTopics::Context::TagPanel;
+    } else if (Pane *pane = activePane(); pane && pane->yaziMode()) {
+        context = HelpTopics::Context::YaziMode;
+    }
+    HelpViewer::open(this, HelpTopics::forContext(context));
 }
 
 void MainWindow::showCommandPalette()
@@ -9647,8 +10489,23 @@ void MainWindow::showSettings()
     }
     auto *dialog = new SettingsDialog(m_placesModel, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &KConfigDialog::settingsChanged, this, &MainWindow::applySettings);
-    connect(dialog, &SettingsDialog::customCommandsChanged, this, &MainWindow::refreshCustomCommandActions);
+    // Applied to every window, including those opened for moved tabs.
+    connect(dialog, &KConfigDialog::settingsChanged, this, [] {
+        const QList<KMainWindow *> windows = KMainWindow::memberList();
+        for (KMainWindow *member : windows) {
+            if (auto *window = qobject_cast<MainWindow *>(member)) {
+                window->applySettings();
+            }
+        }
+    });
+    connect(dialog, &SettingsDialog::customCommandsChanged, this, [] {
+        const QList<KMainWindow *> windows = KMainWindow::memberList();
+        for (KMainWindow *member : windows) {
+            if (auto *window = qobject_cast<MainWindow *>(member)) {
+                window->refreshCustomCommandActions();
+            }
+        }
+    });
     connect(dialog, &SettingsDialog::manageWorkspacesRequested, this, &MainWindow::showWorkspaces);
     connect(dialog, &SettingsDialog::showItemsRequested, this, [this](const QList<QUrl> &items) {
         showItems(items);
@@ -9690,6 +10547,42 @@ void MainWindow::showToolbarSettings()
     showSettings();
     if (auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)))) {
         dialog->showToolbarPage();
+    }
+}
+
+void MainWindow::fillFavoritePagesMenu(QMenu *menu)
+{
+    menu->clear();
+    const KConfigGroup group = SettingsPages::stateGroup();
+    const QHash<QString, QString> titles = SettingsPages::titles(group);
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(group);
+    bool listed = false;
+    for (const SettingsPages::PageRef &ref : favorites) {
+        // Preferences keeps a title for each favourite it has a tab for, so a favourite without one isn't offered.
+        const QString title = titles.value(ref.toString());
+        if (title.isEmpty()) {
+            continue;
+        }
+        QAction *open = menu->addAction(title, this, [this, ref] {
+            showSettingsPage(ref);
+        });
+        open->setObjectName(QStringLiteral("favoritePage:") + ref.toString());
+        listed = true;
+    }
+    if (!listed) {
+        QAction *none = menu->addAction(i18nc("@item:inmenu", "No favorite pages"));
+        none->setEnabled(false);
+        none->setToolTip(i18nc("@info:tooltip %1 is a shortcut",
+                               "Mark a page with the star beside the buttons in Preferences, or press %1 there",
+                               KStandardShortcut::addBookmark().value(0).toString(QKeySequence::NativeText)));
+    }
+}
+
+void MainWindow::showSettingsPage(const SettingsPages::PageRef &ref)
+{
+    showSettings();
+    if (auto *dialog = qobject_cast<SettingsDialog *>(KConfigDialog::exists(QLatin1String(SettingsDialog::Name)))) {
+        dialog->showPageRef(ref);
     }
 }
 
@@ -9762,6 +10655,62 @@ void MainWindow::setShowHiddenFiles(bool show)
 
 void MainWindow::setPreviewsEnabled(bool enabled)
 {
-    m_left->view()->setPreviewsEnabled(enabled);
-    m_right->view()->setPreviewsEnabled(enabled);
+    activePane()->view()->setPreviewsEnabled(enabled);
+}
+
+void MainWindow::syncViewToggles()
+{
+    if (!m_previewsAction || !m_hiddenFilesAction) {
+        return;
+    }
+    const FolderView *view = activePane()->view();
+    const QSignalBlocker blockPreviews(m_previewsAction);
+    const QSignalBlocker blockHidden(m_hiddenFilesAction);
+    m_previewsAction->setChecked(view->previewsEnabled());
+    m_hiddenFilesAction->setChecked(view->showHiddenFiles());
+}
+
+void MainWindow::updatePaneShortcutHints()
+{
+    QHash<QString, QKeySequence> shortcuts;
+    for (const QString &name : {QStringLiteral("go_back"),
+                                QStringLiteral("go_forward"),
+                                QStringLiteral("go_up"),
+                                QStringLiteral("view_redisplay"),
+                                QStringLiteral("show_previews"),
+                                QStringLiteral("show_hidden_files"),
+                                QStringLiteral("show_filter_bar"),
+                                QStringLiteral("search_folder"),
+                                QStringLiteral("toggle_yazi_mode"),
+                                QStringLiteral("new_tab")}) {
+        if (const QAction *action = actionCollection()->action(name)) {
+            shortcuts.insert(name, action->shortcut());
+        }
+    }
+    for (Pane *pane : {m_left, m_right}) {
+        pane->setShortcutHints(shortcuts);
+    }
+    // What's This? help names the current shortcut, so it follows changed bindings.
+    for (const QString &name : ActionHelp::actionNames()) {
+        if (QAction *action = actionCollection()->action(name)) {
+            action->setWhatsThis(ActionHelp::withShortcut(ActionHelp::text(name), action->shortcuts()));
+        }
+    }
+}
+
+void MainWindow::showPanelShortcutHints()
+{
+    // Panel buttons that do what a window action does, without being its button.
+    static const QList<QPair<QString, QString>> buttons{
+        {QStringLiteral("previewGallery"), QStringLiteral("open_gallery")},
+        {QStringLiteral("previewClose"), QStringLiteral("show_preview_panel")},
+        {QStringLiteral("searchPanelClose"), QStringLiteral("show_search_panel")},
+        {QStringLiteral("terminalPanelClose"), QStringLiteral("show_embedded_terminal")},
+    };
+    for (const auto &[buttonName, actionName] : buttons) {
+        auto *button = findChild<QAbstractButton *>(buttonName);
+        if (button) {
+            UiConventions::showShortcutInToolTip(button, actionCollection()->action(actionName), button->toolTip());
+        }
+    }
 }

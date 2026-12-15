@@ -55,4 +55,6 @@ private:
     KPasswordLineEdit *m_passwordEdit = nullptr;
     QList<QTreeWidgetItem *> m_rows;
     int m_failures = 0;
+    /// Files interrupted by canceling, whose partial results were removed.
+    int m_interrupted = 0;
 };

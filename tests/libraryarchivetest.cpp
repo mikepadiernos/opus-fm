@@ -65,6 +65,7 @@ private Q_SLOTS:
     void restoresCopiesOfLibraryDocuments();
     void refusesInvalidExports_data();
     void refusesInvalidExports();
+    void refusesOversizedExports();
     void restoresPrivateLibraries();
     void prunesOnlyOlderBackupsOfTheLibrary();
 
@@ -398,6 +399,23 @@ void LibraryArchiveTest::refusesInvalidExports()
     QCOMPARE(readAll(path(TagLibrary::fileName())), document);
 
     QVERIFY(LibraryArchive::preview(m_root, QDir(m_exports->path()).filePath(QStringLiteral("absent.json")), &error).isNull());
+}
+
+void LibraryArchiveTest::refusesOversizedExports()
+{
+    const QString source = QDir(m_exports->path()).filePath(QStringLiteral("large.json"));
+    QByteArray data = readAll(path(TagLibrary::fileName()));
+    QVERIFY(!data.isEmpty());
+    data.append(QByteArray(TagLibrary::MaxDocumentSize + 1 - data.size(), ' '));
+    QVERIFY(writeAll(source, data));
+    data.clear();
+    QString error;
+    QVERIFY(LibraryArchive::preview(m_root, source, &error).isNull());
+    QVERIFY(!error.isEmpty());
+
+    // An export at the limit is read.
+    QVERIFY(QFile::resize(source, TagLibrary::MaxDocumentSize));
+    QVERIFY2(!LibraryArchive::preview(m_root, source, &error).isNull(), qPrintable(error));
 }
 
 void LibraryArchiveTest::restoresPrivateLibraries()

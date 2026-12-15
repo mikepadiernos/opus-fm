@@ -227,6 +227,10 @@
       <label>Sort folders before files</label>
       <default>true</default>
     </entry>
+    <entry name="HiddenLast" type="Bool">
+      <label>Sort shown hidden files and folders after visible ones</label>
+      <default>false</default>
+    </entry>
     <entry name="ShowHiddenFiles" type="Bool">
       <label>Show hidden files in a new window</label>
       <default>false</default>
@@ -436,7 +440,7 @@
   </group>
   <group name="Previews">
     <entry name="PreviewPlacement" type="Enum">
-      <choices><choice name="Pane"/><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Pane"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Right</default>
     </entry>
     <entry name="PreviewMediaAutoplay" type="Bool"><default>false</default></entry>
@@ -673,7 +677,7 @@
   </group>
   <group name="MetadataEditor">
     <entry name="MetadataPlacement" type="Enum">
-      <choices><choice name="Window"/><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Window"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Window</default>
     </entry>
     <entry name="MetadataAudioTitle" type="Bool"><default>true</default></entry>
@@ -798,7 +802,7 @@
   </group>
   <group name="KdeConnect">
     <entry name="KdeConnectSharing" type="Bool">
-      <label>Offer File › Send to Device… to send files with KDE Connect</label>
+      <label>Offer File › Send and Share › Send to Device… to send files with KDE Connect</label>
       <default>true</default>
     </entry>
     <entry name="KdeConnectRememberDevice" type="Bool">
@@ -993,7 +997,7 @@
       <default>Panel</default>
     </entry>
     <entry name="EditorEmbeddedPlacement" type="Enum">
-      <choices><choice name="Below"/><choice name="Right"/></choices>
+      <choices><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
       <default>Below</default>
     </entry>
     <entry name="EditorFontSize" type="Int"><default>12</default><min>6</min><max>72</max></entry>
@@ -1348,6 +1352,10 @@
     <entry name="CopyToSubmenu" type="Bool"><default>false</default></entry>
     <entry name="MoveToSubmenu" type="Bool"><default>false</default></entry>
     <entry name="HiddenContextActions" type="StringList"><default></default></entry>
+    <entry name="ContextMenuOrder" type="StringList">
+      <label>Order of the Plasma Opus context-menu entries; empty for the default order</label>
+      <default></default>
+    </entry>
     <entry name="HiddenServiceActions" type="StringList"><default></default></entry>
   </group>
   <group name="SettingsDialog">
@@ -1786,10 +1794,11 @@
       <max>10080</max>
     </entry>
     <entry name="TagPanelPlacement" type="Enum">
-      <label>Where the embedded tag panel docks in the window: on the right or below the panes</label>
+      <label>Where the embedded tag panel docks in the window: on the right, below the panes or on the left</label>
       <choices>
         <choice name="Right"/>
         <choice name="Below"/>
+        <choice name="Left"/>
       </choices>
       <default>Right</default>
     </entry>
@@ -2121,7 +2130,7 @@
       <default>true</default>
     </entry>
   </group>
-  <!-- The starting choices of File › Share on Local Network…, read by LanShare::defaultsFromSettings(). -->
+  <!-- The starting choices of File › Send and Share › Share on Local Network…, read by LanShare::defaultsFromSettings(). -->
   <group name="LanShare">
     <entry name="LanShareProtocol" key="Protocol" type="Enum">
       <label>Whether shares serve folder pages to browsers, WebDAV to file managers or both</label>

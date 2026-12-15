@@ -17,9 +17,10 @@ Manager behaviour that informs its parity goals.
 > [!NOTE]
 > The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
-> the MVP published after M14. M15–M31 have since been merged into `main`,
-> and M32 is planned. Blocked work and verification handoffs are recorded in
-> [pending tasks](TODO.md).
+> the MVP published after M14. M15–M31 have since been merged into `main`.
+> M32 is in development: its M32.01 review and acceptance pass is complete,
+> with results in the [acceptance records](acceptance/README.md). Blocked
+> work and verification handoffs are recorded in [pending tasks](TODO.md).
 
 ## At a glance
 
@@ -30,19 +31,19 @@ Status follows the milestones' parent issues on the
 features in M27–M31 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status              | Jump to                         |
-| ---------- | -------------------------------------------- | ------------------- | ------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]   | [M01](#m01-core-dual-pane)      |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]   | [M05](#m05-preview-and-gallery) |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged]   | [M09](#m09-tools)               |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged]   | [M15](#m15-workspaces)          |
-| M17–M18    | Themes and their settings                    | ![Merged][merged]   | [M17](#m17-themes)              |
-| M19–M20    | Branding and its settings                    | ![Merged][merged]   | [M19](#m19-branding)            |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged]   | [M21](#m21-advanced-search)     |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged]   | [M23](#m23-native-tagging)      |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]   | [M25](#m25-yazi-mode)           |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]   | [M27](#m27-integrations)        |
-| M32        | Refinements                                  | ![Planned][planned] | [M32](#m32-refinements)         |
+| Milestones | Focus                                        | Status                      | Jump to                         |
+| ---------- | -------------------------------------------- | --------------------------- | ------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)      |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery) |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)               |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)          |
+| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)              |
+| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)            |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)     |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)      |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)           |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
+| M32        | Refinements                                  | ![Development][development] | [M32](#m32-refinements)         |
 
 ## Contents
 
@@ -2247,46 +2248,50 @@ subsection details.
 
 - **M32.01: Review and acceptance**
 
-  See the [review and acceptance plan](refinements/00-review-and-acceptance.md).
+  See the [review and acceptance plan](refinements/00-review-and-acceptance.md)
+  and the [acceptance records](acceptance/README.md).
 
   Coordinate acceptance across M32. The workflow inventory [#470], end-to-end
   exercise [#471], environment matrix [#472], static analysis [#475] and startup
   benchmark [#477] stay in M32.06 and M32.07 and feed this review.
 
-  - [ ] Review end-to-end file-management workflows, including browsing, file
+  - [x] Review end-to-end file-management workflows, including browsing, file
         operations, search, tagging, Yazi mode, preview and editing, remote
         locations, sync and integrations. Prioritize remaining friction by
         frequency and severity with reproducible examples, and route each
         finding to the relevant M32 subsection. [#805]
-  - [ ] Refine usability, accessibility, keyboard navigation and visual
+  - [x] Refine usability, accessibility, keyboard navigation and visual
         consistency across panes, dialogs, settings, preview, search and
         integration surfaces. Coordinate with the menus, layouts, interaction
         and settings subsections rather than duplicating their detailed work.
         [#806]
-  - [ ] Tune performance, reliability and resource use across realistic
+  - [x] Tune performance, reliability and resource use across realistic
         workloads: large and deep folders, many tabs and workspaces, slow or
         disconnected remote locations, long transfers, thumbnail-heavy views,
         search indexes and cloud sync. Record the environment and compare
-        against the startup baseline. [#807]
-  - [ ] Validate KIO and remote locations, mounts, Plasma and KWin, the system
+        against the startup baseline. Real-hardware measurements are a
+        [pending handoff](TODO.md#workloads-on-real-hardware-807). [#807]
+  - [x] Validate KIO and remote locations, mounts, Plasma and KWin, the system
         file chooser portal, Nextcloud, cloud sync and any available Plasma
         Impresario handoff together, including missing, disabled and failing
-        components. Record combinations that could not be exercised. [#808]
-  - [ ] Compare supported workflows with the principles in the
+        components. Record combinations that could not be exercised.
+        Plasma-session verification is a
+        [pending handoff](TODO.md#combined-integrations-on-plasma-808). [#808]
+  - [x] Compare supported workflows with the principles in the
         [inspirations guide](philosophy/inspirations.md), such as Dolphin,
         Directory Opus, Krusader, MiXplorer and Yazi, and prioritize gaps
         without assuming feature parity. Keep adaptations consistent with KDE
         conventions. [#809]
-  - [ ] Record reproducible acceptance results and regression coverage for
+  - [x] Record reproducible acceptance results and regression coverage for
         each refinement area. Link the coverage matrix, end-to-end runs,
         environment matrix and startup baseline rather than repeating them.
         [#810]
-  - [ ] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
+  - [x] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
         classify static-analysis findings. Evaluate open analyzers such as
         clang-tidy, Clazy and Cppcheck, and PVS-Studio only where licensing and
         host support allow. Report every analyzer limitation explicitly.
         [#811]
-  - [ ] Resolve refinement findings or triage them as issues, then document
+  - [x] Resolve refinement findings or triage them as issues, then document
         remaining limitations in the [caveats](CAVEATS.md) and record
         acceptance results. Do not treat unexercised environments or open
         findings as passing. [#812]
@@ -2295,18 +2300,18 @@ subsection details.
 
   See the [menus plan](refinements/01-menus.md).
 
-  - [ ] Synchronize menu and toolbar action state with the active pane,
+  - [x] Synchronize menu and toolbar action state with the active pane,
         selection and location as tabs change or listings refresh. Keep
         context-menu actions targeted at the selection for which they were
         opened. [#482]
-  - [ ] Review main, pane and context menus for logical groups, consistent
+  - [x] Review main, pane and context menus for logical groups, consistent
         action names and discoverable shortcuts. Reuse KXmlGui and KDE actions
         while preserving customized menus and destructive-action confirmations.
         [#458]
-  - [ ] Make toolbar and pane actions consistent and discoverable, with overflow
+  - [x] Make toolbar and pane actions consistent and discoverable, with overflow
         in narrow windows and a clear indication of the affected pane. Preserve
         toolbar customization and shortcut bindings. [#460]
-  - [ ] Reorder, hide and restore Plasma Opus actions in context menus,
+  - [x] Reorder, hide and restore Plasma Opus actions in context menus,
         extending the M02 action choices, with a reset to defaults. Keep KDE
         service-menu order and Dolphin-shared visibility separate. (MiXplorer)
         [#673]
@@ -2315,18 +2320,18 @@ subsection details.
 
   See the [layouts plan](refinements/02-layouts.md).
 
-  - [ ] Restore windows to a usable, visible position after monitor, resolution
+  - [x] Restore windows to a usable, visible position after monitor, resolution
         or scale changes while preserving saved geometry for when the display
         returns. Do not override placement decisions owned by the window
         manager. [#483]
-  - [ ] Review splitter and panel behaviour when changing orientation,
+  - [x] Review splitter and panel behaviour when changing orientation,
         maximizing, hiding panels or swapping panes. Preserve each applicable
         saved layout and make it easy to recover a pane or panel that has become
         too small to use. [#484]
-  - [ ] Adapt panes, panels, dialogs and menus to small windows, high DPI, long
+  - [x] Adapt panes, panels, dialogs and menus to small windows, high DPI, long
         translations and right-to-left layouts. Keep both panes and essential
         controls accessible without discarding user-selected layouts. [#464]
-  - [ ] Implement the five-region [interface design](philosophy/designs.md),
+  - [x] Implement the five-region [interface design](philosophy/designs.md),
         with file panes in the middle column, sidebar panes in either side
         column and embedded panes in either side column, the middle column or
         footer. Preserve existing placements and saved layouts, and integrate
@@ -2334,20 +2339,20 @@ subsection details.
         Review first-run pane, tab, panel, toolbar and window-layout defaults;
         apply revised defaults only to new configurations or an explicitly
         confirmed reset, never over saved layouts or sessions. [#583] [#461]
-  - [ ] Extend the existing toolbar customizer so users can add, arrange and
+  - [x] Extend the existing toolbar customizer so users can add, arrange and
         remove custom items, including saved commands and scripts, on the main
         toolbar and either pane toolbar. Preserve per-toolbar placement, labels
         and icons across restarts and report unavailable items without silently
         discarding them. [#492]
-  - [ ] Provide a way to revert a toolbar's edits made during the current
+  - [x] Provide a way to revert a toolbar's edits made during the current
         customization session and to reset an individual toolbar after
         confirmation. Keep other toolbars, menu entries and saved commands
         unchanged; explain which edits have already been saved. [#540]
-  - [ ] Make built-in toolbar actions easy to find and add to existing
+  - [x] Make built-in toolbar actions easy to find and add to existing
         customized toolbars, including actions introduced by updates. Offer a
         searchable, labelled reference as a sliding or floating pane without
         requiring a reset or automatically changing saved layouts. [#539]
-  - [ ] Harmonize spacing, alignment, icons, labels and visual hierarchy across
+  - [x] Harmonize spacing, alignment, icons, labels and visual hierarchy across
         windows, panels, menus and dialogs. Follow the active KDE theme and icon
         conventions without hard-coding colours or replacing user-selected
         styling. [#462]
@@ -2356,117 +2361,118 @@ subsection details.
 
   See the [interaction plan](refinements/03-interaction.md).
 
-  - [ ] Prevent late listing, preview and search results from updating the wrong
+  - [x] Prevent late listing, preview and search results from updating the wrong
         pane, tab or dialog after navigation, cancellation or closure. Retain
         the user's current selection and focus where possible. [#489]
-  - [ ] Review destructive-operation confirmations to identify affected items,
+  - [x] Review destructive-operation confirmations to identify affected items,
         destination and consequences where applicable; retain KDE confirmation
         policies and use a safe default without introducing redundant prompts.
         [#487]
-  - [ ] Clarify which pane supplies selected items and which location receives
+  - [x] Clarify which pane supplies selected items and which location receives
         an operation before it runs, using accessible labels rather than colour
         alone. Allow changing the active pane without losing its selection and
         do not change KIO's operation or conflict semantics. [#542]
-  - [ ] Make partial completion, skipped items and failures in batch operations
+  - [x] Make partial completion, skipped items and failures in batch operations
         understandable, with actionable details and a clear distinction between
         cancellation and rollback. Reuse existing KIO reporting where
         appropriate. [#488]
-  - [ ] Explain loading, empty, filtered, unavailable and error states. Show
+  - [x] Explain loading, empty, filtered, unavailable and error states. Show
         progress and cancellation where supported, explain disabled actions and
         avoid duplicate KIO notifications or hidden failures. [#465]
-  - [ ] Review keyboard navigation, focus restoration, screen-reader names and
+  - [x] Review keyboard navigation, focus restoration, screen-reader names and
         contrast across workflows. Reuse M31 shortcuts and KDE accessibility
         facilities without intercepting text or terminal input. [#463]
-  - [ ] Give icon-only controls meaningful tooltips and accessible names,
+  - [x] Give icon-only controls meaningful tooltips and accessible names,
         including relevant shortcuts and pane context where useful. Keep those
         hints current when the user changes shortcuts or toolbar configuration.
         [#485]
-  - [ ] Make active file-list filters and their scope visible in the affected
+  - [x] Make active file-list filters and their scope visible in the affected
         pane, including visible and hidden counts where available. Provide a
         clear way to remove the quick filter without implying that other filters
         were removed; distinguish filtering the current listing from searching
         other locations. [#543]
-  - [ ] Display long, similar and bidirectional filenames clearly in listings
+  - [x] Display long, similar and bidirectional filenames clearly in listings
         and operation dialogs, with a way to inspect the full original name.
         Preserve the actual filename and avoid truncation that hides a
         meaningful extension. [#486]
-  - [ ] Improve contextual help and discovery of pane actions, view modes and
+  - [x] Improve contextual help and discovery of pane actions, view modes and
         customization without mandatory onboarding or changes to existing
         settings. [#467]
-  - [ ] Provide context-sensitive help from the main window, settings pages and
+  - [x] Provide context-sensitive help from the main window, settings pages and
         supported dialogs using KDE help facilities and an accessible Help
         action. Open the relevant local documentation where available; explain
         missing help instead of silently failing, and avoid overriding user
         shortcut bindings. [#541]
-  - [ ] Make adding and editing custom toolbar items discoverable and usable by
+  - [x] Make adding and editing custom toolbar items discoverable and usable by
         keyboard as well as drag and drop. Pane toolbar items must use the
         intended pane and selection; preserve command preview and confirmation
         and do not delete the underlying saved command when removing a toolbar
         item. [#493]
-  - [ ] Add subtle, consistent animations for UI transitions such as panels and
+  - [x] Add subtle, consistent animations for UI transitions such as panels and
         dialogs where they improve orientation. Respect desktop animation and
         reduced-motion preferences where available, provide an app-level way to
         disable motion, and keep interactions responsive and states clear
         without it. Test both animated and motion-disabled behaviour. [#469]
-  - [ ] After deleting, trashing or moving selected items out of a listing,
+  - [x] After deleting, trashing or moving selected items out of a listing,
         select the next remaining item, or the previous one when none follows,
         so keyboard work can continue. Apply this only to the pane where the
         operation started; leave the selection alone when items disappear
         because of external changes. (Luciole) [#738]
-  - [ ] Add a sort option that lists shown hidden files and folders after
+  - [x] Add a sort option that lists shown hidden files and folders after
         visible ones in every view; folders first applies within each group.
         Remember it with the other sort settings, including folder formats.
         (Luciole) [#739]
-  - [ ] Add **Move into New Folder…** to the drop menu: ask for a folder name
+  - [x] Add **Move into New Folder…** to the drop menu: ask for a folder name
         in the drop target, create the folder and move the dropped items into
         it. Extend KIO's drop menu rather than replacing it, never overwrite
         an existing folder, and record both steps in KIO's undo history.
         (Luciole) [#740]
-  - [ ] Open an item's Properties by holding <kbd>Alt</kbd> with the usual
+  - [x] Open an item's Properties by holding <kbd>Alt</kbd> with the usual
         open gesture: double-click, or a single click in single-click mode.
         Keep Alt-modified drag and drop and selection unchanged. (Luciole)
         [#741]
-  - [ ] Drag a tab out of the tab bar to open it in a new window, keeping its
+  - [x] Drag a tab out of the tab bar to open it in a new window, keeping its
         location, history, view settings, name and pin, and close the original
         tab. Leave the last tab of a pane in place and keep the existing
         reopen-closed-tab history accurate. (Luciole) [#742]
-  - [ ] Mark recursive folder sizes that are incomplete, for example because
+  - [x] Mark recursive folder sizes that are incomplete, for example because
         some subfolders could not be read, with ≥ in the Size column and a
         tooltip explaining why, so a partial total is not mistaken for the
         final size. (Luciole) [#743]
-  - [ ] Add an operations panel that lists running and recently finished file
+  - [x] Add an operations panel that lists running and recently finished file
         operations with Cancel, Details, Copy Report and Retry Failed for
         items that failed or were skipped. Build on KIO jobs and the existing
         transfer queue, keep Plasma's job notifications, keep the history for
         the current session only and let users clear finished entries.
         (Luciole) [#744]
-  - [ ] Before extracting an archive, estimate the space needed in the
+  - [x] Before extracting an archive, estimate the space needed in the
         destination and any temporary folder, and warn when it may not fit,
         with a choice to continue. Explain that the check is an estimate and
         still report write errors, including for formats that do not record
         sizes. (Luciole) [#745]
-  - [ ] Browse and extract single compressed files that are not tar archives,
+  - [x] Browse and extract single compressed files that are not tar archives,
         such as `dump.sql.gz`, `.bz2`, `.xz` and `.zst`, as one file named
         without the suffix. Reuse KArchive's compression devices, show the
         size as unknown until extracted and never overwrite an existing file.
         (Luciole) [#746]
-  - [ ] Evaluate redo for undone file operations. KIO's undo manager has no
-        redo, so a custom layer would repeat an undone operation only after
-        checking that the affected items have not changed since, and refuse
-        otherwise. Ship it only if a prototype proves reliable with KIO's undo
-        history and remote locations. (Luciole) [#747]
-  - [ ] Compare two selected images side by side in the gallery with linked
+  - [x] Evaluate redo for undone file operations. KIO's undo manager added
+        redo in KDE Frameworks 6.17; offer it only if it repeats an undone
+        operation after checking that the affected items have not changed
+        since, and refuses otherwise. Ship it only if a prototype proves
+        reliable with KIO's undo history and remote locations. (Luciole)
+        [#747]
+  - [x] Compare two selected images side by side in the gallery with linked
         zoom, pan and rotation, and step through either side independently.
         Keep the comparison local like the gallery, never modify the images
         and show a single image when only one is selected. (Lektra) [#763]
-  - [ ] Open the document shown in the preview panel in an external viewer at
+  - [x] Open the document shown in the preview panel in an external viewer at
         the previewed page, and open two selected documents side by side, with
         viewers that support these on the command line, such as Okular and
         Lektra. Pass paths as arguments without a shell, use the page only
         where the preview provider reports it, and report a missing viewer,
         unsupported location or launch failure. Launch Lektra only as a
         separate application, because it is AGPL-licensed. (Lektra) [#764]
-  - [ ] Add focused interaction tests for menu actions, default and restored
+  - [x] Add focused interaction tests for menu actions, default and restored
         layouts, keyboard and accessible navigation, responsive controls and
         error states; preserve existing user customizations in regression cases.
         [#468]
@@ -2475,67 +2481,67 @@ subsection details.
 
   See the [settings plan](refinements/04-settings.md).
 
-  - [ ] Make settings persistence and recovery reliable across reopening the
+  - [x] Make settings persistence and recovery reliable across reopening the
         dialog, multiple windows and application restarts. Detect and report
         save failures or conflicting external changes without silently
         discarding user edits. [#397]
-  - [ ] Review closing the settings dialog with pending changes, including
+  - [x] Review closing the settings dialog with pending changes, including
         window close and keyboard dismissal. Give a clear apply, discard or
         cancel choice where needed, without implying that immediate external
         changes are undone. [#490]
-  - [ ] Explain Apply, OK and Cancel, including pending changes and restoration
+  - [x] Explain Apply, OK and Cancel, including pending changes and restoration
         of live previews when changes are cancelled [#222]
-  - [ ] Validate inputs with actionable inline errors and focus the affected
+  - [x] Validate inputs with actionable inline errors and focus the affected
         control; explain unavailable or dependent options [#224]
-  - [ ] Offer an explicit choice to restore defaults for the current page or all
+  - [x] Offer an explicit choice to restore defaults for the current page or all
         pages, with confirmation before discarding changes [#223]
-  - [ ] Audit settings that open external KDE dialogs or immediately modify
+  - [x] Audit settings that open external KDE dialogs or immediately modify
         saved searches, collections, presets and commands. Make their scope and
         immediate effects clear before the action; do not imply that Cancel can
         undo changes owned by another component. [#396]
-  - [ ] Clarify the boundaries of reset, backup and restore: preview affected
+  - [x] Clarify the boundaries of reset, backup and restore: preview affected
         app-owned settings, distinguish excluded credentials and shared KDE
         data, and preserve confirmation and restart requirements from M12.
         [#398]
-  - [ ] Support keyboard navigation, visible focus, screen-reader labels and
+  - [x] Support keyboard navigation, visible focus, screen-reader labels and
         accessible error messages throughout the dialog [#225]
-  - [ ] Adapt pages and navigation to small windows, high DPI, long translations
+  - [x] Adapt pages and navigation to small windows, high DPI, long translations
         and right-to-left layouts without clipping controls or labels [#226]
-  - [ ] Search settings by name and description; show matching pages and open
+  - [x] Search settings by name and description; show matching pages and open
         the relevant tab and control [#220]
-  - [ ] Add keyboard-accessible filtering to existing long, searchable
+  - [x] Add keyboard-accessible filtering to existing long, searchable
         configuration lists where useful. Show when no entries match and let
         users clear the filter without changing hidden items or losing unsaved
         edits. [#545]
-  - [ ] Explain setting scope and precedence where defaults can be overridden by
+  - [x] Explain setting scope and precedence where defaults can be overridden by
         folder formats, pane locks, operation choices, saved profiles or
         workspace layouts. Distinguish the saved default from the effective
         value without changing the underlying precedence rules. [#395]
-  - [ ] Make page grouping, labels, descriptions and terminology consistent;
+  - [x] Make page grouping, labels, descriptions and terminology consistent;
         explain settings that affect shared KDE configuration or require a
         restart [#221]
-  - [ ] Provide concise contextual help where a setting's effects are not
+  - [x] Provide concise contextual help where a setting's effects are not
         obvious [#227]
-  - [ ] Let users mark frequently used settings pages for quick access and open
+  - [x] Let users mark frequently used settings pages for quick access and open
         a specific page from an appropriate interface action. Preserve page
         identity across navigation and restarts without changing settings
         values. [#544]
-  - [ ] Keep settings pages responsive when loading large lists, profiles or
+  - [x] Keep settings pages responsive when loading large lists, profiles or
         provider data. Explain missing dependencies and permission failures
         without blocking the dialog or silently replacing saved choices. [#399]
-  - [ ] Classify FUSE mounts without a local disk device, such as sshfs,
+  - [x] Classify FUSE mounts without a local disk device, such as sshfs,
         rclone and gocryptfs, as remote for **Show remote previews** and
         automatic remote folder sizes, while FUSE file systems on a local
         disk, such as NTFS-3G, stay local. Explain the classification next to
         those settings. (Luciole) [#748]
-  - [ ] Show the size of the thumbnail cache and offer to clear it after
+  - [x] Show the size of the thumbnail cache and offer to clear it after
         confirmation. Explain that the cache is shared with Dolphin and other
         applications and is rebuilt as folders are viewed. (Luciole) [#749]
-  - [ ] Establish reusable search, accessibility, validation and help
+  - [x] Establish reusable search, accessibility, validation and help
         conventions for existing and future pages, including shortcuts, search,
         tagging, integrations, themes and branding. Review pages as implemented
         without blocking M32 on features that remain unavailable. [#400]
-  - [ ] Add focused tests for settings search, keyboard access, validation,
+  - [x] Add focused tests for settings search, keyboard access, validation,
         Apply/Cancel and defaults, persistence failures and shared or immediate
         changes across representative existing pages. Extend coverage as later
         settings pages are added. [#401]
@@ -2544,26 +2550,26 @@ subsection details.
 
   See the [performance and startup plan](refinements/05-performance.md).
 
-  - [ ] Profile and benchmark cold and warm startup through the first
+  - [x] Profile and benchmark cold and warm startup through the first
         interactive window, settings opening and first-page readiness. Record
         representative configurations, timing distributions and memory use, then
         set measurable improvement targets against the baseline. [#477]
-  - [ ] Reduce GUI-thread startup work by deferring nonessential initialization
+  - [x] Reduce GUI-thread startup work by deferring nonessential initialization
         and loading where appropriate. Preserve restored sessions, pane
         readiness, error reporting and user-selected startup behaviour. [#478]
-  - [ ] Speed up opening settings and switching pages through measured
+  - [x] Speed up opening settings and switching pages through measured
         improvements such as lazy page creation and background loading where
         safe. Preserve search, validation, Apply/Cancel, immediate effects and
         unsaved changes, including for pages not yet opened. [#479]
-  - [ ] Measure clean and incremental build times, identify bottlenecks and
+  - [x] Measure clean and incremental build times, identify bottlenecks and
         evaluate improvements against the same baseline without compromising
         build correctness or the existing CMake workflow. [#677]
-  - [ ] Prototype and integrate Rust implementations for selected, profiled
+  - [x] Prototype and integrate Rust implementations for selected, profiled
         self-contained core hotspots where benchmarks demonstrate a benefit. Use
         the M21 pilot where applicable, a narrow safe C++/Rust interface and
         existing Qt/KDE facilities; account for build, packaging and dependency
         costs without rewriting widgets or replacing KIO. [#480]
-  - [ ] Add reproducible performance checks and functional regression tests for
+  - [x] Add reproducible performance checks and functional regression tests for
         startup, settings and any Rust-backed paths. Compare before and after
         under the same conditions, cover error and cancellation behaviour, and
         avoid hardware-dependent pass/fail thresholds in ordinary tests. [#481]
@@ -2571,54 +2577,136 @@ subsection details.
 - **M32.07: Extensive functional and security testing**
 
   See the [testing plan](refinements/06-testing.md).
+  Representative results and explicit gaps are in the
+  [testing records](testing/README.md); residual environment checks are in
+  the [M32.07 handoff](TODO.md#m3207-residual-verification).
 
   Use the [edge-case inventory](EDGE.md) as input; its scenarios are not
   confirmed bugs and may overlap existing tests.
 
-  - [ ] Inventory every implemented feature and map its supported entry points
+  - [x] Inventory every implemented feature and map its supported entry points
         to reproducible automated or documented manual tests. Record gaps and
         unavailable features explicitly; use coverage reports to identify gaps
         without treating coverage as proof of correctness. Extend the matrix as
         functionality ships without blocking M32 on unimplemented milestones.
         [#470]
-  - [ ] Review security-sensitive trust boundaries and test adversarial inputs
+  - [x] Review security-sensitive trust boundaries and test adversarial inputs
         for file operations, archives, paths and symbolic links, external
         commands, terminal integration and imported data. Verify validation,
         permissions, confirmations and error handling without executing
         untrusted code. [#473]
-  - [ ] Test privacy and secret handling in settings, sessions, backups, logs,
+  - [x] Test privacy and secret handling in settings, sessions, backups, logs,
         temporary files and remote connections. Use isolated test config, home
         and trash locations and synthetic credentials; never use real user data.
         [#474]
-  - [ ] Run suitable static analysis and dependency checks and perform a
+  - [x] Run suitable static analysis and dependency checks and perform a
         documented security review. Evaluate tools such as clang-tidy and
         PVS-Studio, including licensing and integration costs, and use the C++
         Core Guidelines where compatible with Qt/KDE ownership and conventions.
         Track reproducible findings, severity and remediation separately; do not
         claim that testing proves the application is secure. [#475]
-  - [ ] Run focused tests with AddressSanitizer and UndefinedBehaviorSanitizer
+  - [x] Run focused tests with AddressSanitizer and UndefinedBehaviorSanitizer
         on a supported toolchain. Evaluate ThreadSanitizer separately for
         concurrent paths and leak detection where supported. Consider
         MemorySanitizer or HWAddressSanitizer only where their toolchain and
         platform requirements can be met. Document unsupported environments and
         investigate findings before treating them as defects. [#678]
-  - [ ] Evaluate running the applicable tests, formatting and analysis in CI
+  - [x] Evaluate running the applicable tests, formatting and analysis in CI
         using documented toolchains and dependencies. Keep sanitizer
         configurations separate where required and report unavailable checks
         explicitly. [#679]
-  - [ ] Exercise workflows end to end alongside unit and integration tests.
+  - [x] Exercise workflows end to end alongside unit and integration tests.
         Cover successful operations, invalid input, cancellation, failures,
         recovery, persistence and feature interactions. Verify destructive
         operations and confirmations using isolated temporary fixtures. [#471]
-  - [ ] Test accessibility, keyboard and pointer interaction, animations,
+  - [x] Test accessibility, keyboard and pointer interaction, animations,
         layouts, translations and desktop configurations across a documented
         representative matrix. Include missing optional dependencies and local
         and remote failure scenarios; report environments that could not be
         exercised. [#472]
-  - [ ] Conduct documented usability walkthroughs of common first-run and
+  - [x] Conduct documented usability walkthroughs of common first-run and
         experienced workflows, including keyboard and assistive-technology use.
         Track confusing steps and regressions with reproducible examples and
         resolve or triage them. [#491]
+
+**Caveats:**
+[KArchive 7z header bytes](CAVEATS.md#karchive-7z-header-bytes), tracked in
+[#894](https://github.com/mikepadiernos/plasma-opus/issues/894);
+[Delayed KDE Wallet unlock](CAVEATS.md#delayed-kde-wallet-unlock), tracked in
+[#897](https://github.com/mikepadiernos/plasma-opus/issues/897);
+[Small windows and large text](CAVEATS.md#small-windows-and-large-text), tracked
+in [#824];
+[Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
+tracked in [#825]; [Toolbar custom items](CAVEATS.md#toolbar-custom-items),
+tracked in [#826];
+[Toolbar revert and reset](CAVEATS.md#toolbar-revert-and-reset), tracked in
+[#827]; [Built-in action reference](CAVEATS.md#built-in-action-reference),
+tracked in [#828]; [Visual conventions](CAVEATS.md#visual-conventions), tracked
+in [#829]; [Late results](CAVEATS.md#late-results), tracked in [#830];
+[Destructive confirmations](CAVEATS.md#destructive-confirmations), tracked in
+[#831];
+[Operation source and destination](CAVEATS.md#operation-source-and-destination),
+tracked in [#832]; [Batch outcomes](CAVEATS.md#batch-outcomes), tracked in
+[#833]; [Application states](CAVEATS.md#application-states), tracked in [#834];
+[Workflow accessibility](CAVEATS.md#workflow-accessibility), tracked in [#835];
+[Icon-only controls](CAVEATS.md#icon-only-controls), tracked in [#836];
+[Filter visibility](CAVEATS.md#filter-visibility), tracked in [#837];
+[Difficult filenames](CAVEATS.md#difficult-filenames), tracked in [#838];
+[Contextual help](CAVEATS.md#contextual-help), tracked in [#839];
+[Context-sensitive help](CAVEATS.md#context-sensitive-help), tracked in [#840];
+[Toolbar items by keyboard](CAVEATS.md#toolbar-items-by-keyboard), tracked in
+[#841]; [Animations](CAVEATS.md#animations), tracked in [#842];
+[Next item after removal](CAVEATS.md#next-item-after-removal), tracked in
+[#843]; [Hidden items last](CAVEATS.md#hidden-items-last), tracked in [#844];
+[Move into new folder](CAVEATS.md#move-into-new-folder), tracked in [#849];
+[Alt opens Properties](CAVEATS.md#alt-opens-properties), tracked in [#850];
+[Tabs in new windows](CAVEATS.md#tabs-in-new-windows), tracked in [#851];
+[Incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes), tracked in
+[#852]; [Operations panel](CAVEATS.md#operations-panel), tracked in [#853];
+[Space before extraction](CAVEATS.md#space-before-extraction), tracked in
+[#854]; [Single compressed files](CAVEATS.md#single-compressed-files), tracked
+in [#855]; [Redo for file operations](CAVEATS.md#redo-for-file-operations),
+tracked in [#856];
+[Gallery image comparison](CAVEATS.md#gallery-image-comparison), tracked in
+[#857]; [External document viewers](CAVEATS.md#external-document-viewers),
+tracked in [#858]; [Preferences saving](CAVEATS.md#preferences-saving),
+tracked in [#859];
+[Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in [#860];
+[Preferences validation](CAVEATS.md#preferences-validation), tracked in
+[#861]; [Preferences defaults](CAVEATS.md#preferences-defaults), tracked in
+[#862]; [Preferences effects](CAVEATS.md#preferences-effects), tracked in
+[#865]; [Settings restore preview](CAVEATS.md#settings-restore-preview),
+tracked in [#866];
+[Preferences accessibility](CAVEATS.md#preferences-accessibility), tracked in
+[#867]; [Preferences small windows](CAVEATS.md#preferences-small-windows),
+tracked in [#868]; [Preferences search](CAVEATS.md#preferences-search),
+tracked in [#869];
+[Preferences list filters](CAVEATS.md#preferences-list-filters), tracked in
+[#870];
+[Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
+tracked in [#871];
+[Preferences consistency](CAVEATS.md#preferences-consistency), tracked in
+[#872];
+[Preferences contextual help](CAVEATS.md#preferences-contextual-help),
+tracked in [#873];
+[Preferences favourite pages](CAVEATS.md#preferences-favourite-pages), tracked
+in [#874];
+[Preferences responsive status](CAVEATS.md#preferences-responsive-status),
+tracked in [#875];
+[Remote folder classification](CAVEATS.md#remote-folder-classification),
+tracked in [#876]; [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
+in [#877];
+[Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage),
+tracked in [#878];
+[Representative settings coverage](CAVEATS.md#representative-settings-coverage),
+tracked in [#879];
+[Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked
+in [#880];
+[Preferences opening time](CAVEATS.md#preferences-opening-time), tracked in
+[#881]; [Test relinking](CAVEATS.md#test-relinking), tracked in [#882];
+[Imported settings and profiles](CAVEATS.md#imported-settings-and-profiles),
+tracked in [#883]; and
+[Terminal folder names](CAVEATS.md#terminal-folder-names), tracked in [#884].
 
 ## Feature references
 
@@ -3261,6 +3349,7 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
 [#806]: https://github.com/mikepadiernos/plasma-opus/issues/806
@@ -3270,3 +3359,58 @@ the end of this file.
 [#810]: https://github.com/mikepadiernos/plasma-opus/issues/810
 [#811]: https://github.com/mikepadiernos/plasma-opus/issues/811
 [#812]: https://github.com/mikepadiernos/plasma-opus/issues/812
+[#824]: https://github.com/mikepadiernos/plasma-opus/issues/824
+[#825]: https://github.com/mikepadiernos/plasma-opus/issues/825
+[#826]: https://github.com/mikepadiernos/plasma-opus/issues/826
+[#827]: https://github.com/mikepadiernos/plasma-opus/issues/827
+[#828]: https://github.com/mikepadiernos/plasma-opus/issues/828
+[#829]: https://github.com/mikepadiernos/plasma-opus/issues/829
+[#830]: https://github.com/mikepadiernos/plasma-opus/issues/830
+[#831]: https://github.com/mikepadiernos/plasma-opus/issues/831
+[#832]: https://github.com/mikepadiernos/plasma-opus/issues/832
+[#833]: https://github.com/mikepadiernos/plasma-opus/issues/833
+[#834]: https://github.com/mikepadiernos/plasma-opus/issues/834
+[#835]: https://github.com/mikepadiernos/plasma-opus/issues/835
+[#836]: https://github.com/mikepadiernos/plasma-opus/issues/836
+[#837]: https://github.com/mikepadiernos/plasma-opus/issues/837
+[#838]: https://github.com/mikepadiernos/plasma-opus/issues/838
+[#839]: https://github.com/mikepadiernos/plasma-opus/issues/839
+[#840]: https://github.com/mikepadiernos/plasma-opus/issues/840
+[#841]: https://github.com/mikepadiernos/plasma-opus/issues/841
+[#842]: https://github.com/mikepadiernos/plasma-opus/issues/842
+[#843]: https://github.com/mikepadiernos/plasma-opus/issues/843
+[#844]: https://github.com/mikepadiernos/plasma-opus/issues/844
+[#849]: https://github.com/mikepadiernos/plasma-opus/issues/849
+[#850]: https://github.com/mikepadiernos/plasma-opus/issues/850
+[#851]: https://github.com/mikepadiernos/plasma-opus/issues/851
+[#852]: https://github.com/mikepadiernos/plasma-opus/issues/852
+[#853]: https://github.com/mikepadiernos/plasma-opus/issues/853
+[#854]: https://github.com/mikepadiernos/plasma-opus/issues/854
+[#855]: https://github.com/mikepadiernos/plasma-opus/issues/855
+[#856]: https://github.com/mikepadiernos/plasma-opus/issues/856
+[#857]: https://github.com/mikepadiernos/plasma-opus/issues/857
+[#858]: https://github.com/mikepadiernos/plasma-opus/issues/858
+[#859]: https://github.com/mikepadiernos/plasma-opus/issues/859
+[#860]: https://github.com/mikepadiernos/plasma-opus/issues/860
+[#861]: https://github.com/mikepadiernos/plasma-opus/issues/861
+[#862]: https://github.com/mikepadiernos/plasma-opus/issues/862
+[#865]: https://github.com/mikepadiernos/plasma-opus/issues/865
+[#866]: https://github.com/mikepadiernos/plasma-opus/issues/866
+[#867]: https://github.com/mikepadiernos/plasma-opus/issues/867
+[#868]: https://github.com/mikepadiernos/plasma-opus/issues/868
+[#869]: https://github.com/mikepadiernos/plasma-opus/issues/869
+[#870]: https://github.com/mikepadiernos/plasma-opus/issues/870
+[#871]: https://github.com/mikepadiernos/plasma-opus/issues/871
+[#872]: https://github.com/mikepadiernos/plasma-opus/issues/872
+[#873]: https://github.com/mikepadiernos/plasma-opus/issues/873
+[#874]: https://github.com/mikepadiernos/plasma-opus/issues/874
+[#875]: https://github.com/mikepadiernos/plasma-opus/issues/875
+[#876]: https://github.com/mikepadiernos/plasma-opus/issues/876
+[#877]: https://github.com/mikepadiernos/plasma-opus/issues/877
+[#878]: https://github.com/mikepadiernos/plasma-opus/issues/878
+[#879]: https://github.com/mikepadiernos/plasma-opus/issues/879
+[#880]: https://github.com/mikepadiernos/plasma-opus/issues/880
+[#881]: https://github.com/mikepadiernos/plasma-opus/issues/881
+[#882]: https://github.com/mikepadiernos/plasma-opus/issues/882
+[#883]: https://github.com/mikepadiernos/plasma-opus/issues/883
+[#884]: https://github.com/mikepadiernos/plasma-opus/issues/884

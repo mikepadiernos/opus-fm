@@ -303,6 +303,29 @@ private Q_SLOTS:
         QVERIFY(Nextcloud::metadataRequest().contains(QStringLiteral("<oc:fileid/>")));
     }
 
+    void deeplyNestedPropertiesAreRejected()
+    {
+        const auto response = [](int depth) -> QByteArray {
+            return "<?xml version=\"1.0\"?>\n<d:multistatus xmlns:d=\"DAV:\" xmlns:nc=\"http://nextcloud.org/ns\"><d:response>"
+                   "<d:href>/remote.php/dav/files/alice/a.jpg</d:href><d:propstat><d:prop><nc:metadata-photos-exif>"
+                + QByteArray("<a>").repeated(depth) + "x" + QByteArray("</a>").repeated(depth)
+                + "</nc:metadata-photos-exif></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>";
+        };
+        QString error;
+        const auto parsed = Nextcloud::parseMetadata(response(Nextcloud::MaxPropertyDepth), &error);
+        QVERIFY2(parsed, qPrintable(error));
+        QCOMPARE(parsed->size(), 1);
+        QCOMPARE(parsed->first().metadata.size(), 1);
+        QCOMPARE(parsed->first().metadata.first().key.count(QLatin1Char('/')), Nextcloud::MaxPropertyDepth - 1);
+        QCOMPARE(parsed->first().metadata.first().value, QStringLiteral("x"));
+
+        for (const int depth : {100000, Nextcloud::MaxPropertyDepth + 1}) {
+            error.clear();
+            QVERIFY(!Nextcloud::parseMetadata(response(depth), &error));
+            QVERIFY(!error.isEmpty());
+        }
+    }
+
     void previewUrlsAskForAScaledImage()
     {
         QCOMPARE(Nextcloud::previewRequestSize(QSize(10, 10)), QSize(64, 64));

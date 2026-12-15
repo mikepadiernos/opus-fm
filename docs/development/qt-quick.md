@@ -55,7 +55,7 @@ implemented with Widgets and KDE Frameworks:
 | Startup presentation motion | `QVariantAnimation` in `src/app/startuppresentation.cpp`                                                                                      |
 | Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`                                                                  |
 | Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp`                                                               |
-| M32.04 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](refinements/03-interaction.md) |
+| M32.04 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](../refinements/03-interaction.md) |
 
 Window blur comes from KWin, not from the toolkit, so Qt Quick would not
 improve it.
@@ -71,7 +71,7 @@ Media**, and the backend button beside the playback controls, choose between
 Qt Multimedia and mpv. Qt Multimedia remains the fallback when a build lacks
 libmpv or OpenGL is unavailable for video.
 
-[KWin scripts](integrations/kde-plasma.md#kwin-scripts) can use QML, but they
+[KWin scripts](../integrations/kde-plasma.md#kwin-scripts) can use QML, but they
 are separate packages that KWin runs. They are not part of the application's
 user interface and do not change this decision.
 

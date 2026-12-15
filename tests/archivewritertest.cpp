@@ -180,6 +180,28 @@ private Q_SLOTS:
         QVERIFY(!ArchiveWriter::write(path(QStringLiteral("missing/folder/out.zip")), Format::Zip, {path(QStringLiteral("note.txt"))}).isEmpty());
     }
 
+    void removesIncompleteArchives()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QStringList sources{path(QStringLiteral("note.txt")), root.filePath(QStringLiteral("missing.txt"))};
+        for (const Format format : {Format::Zip, Format::TarGz, Format::SevenZip}) {
+            const QString archive = root.filePath(QStringLiteral("out.") + ArchiveWriter::suffix(format));
+            QVERIFY(!ArchiveWriter::write(archive, format, sources).isEmpty());
+            QVERIFY2(!QFile::exists(archive), qPrintable(archive));
+        }
+        const QString encrypted = root.filePath(QStringLiteral("encrypted.zip"));
+        QVERIFY(!ArchiveWriter::writeEncryptedZip(encrypted, Format::Zip, sources, QStringLiteral("secret")).isEmpty());
+        QVERIFY(!QFile::exists(encrypted));
+        // An existing file is never removed by a failed write.
+        QFile existing(root.filePath(QStringLiteral("existing.zip")));
+        QVERIFY(existing.open(QIODevice::WriteOnly));
+        existing.write("keep");
+        existing.close();
+        QVERIFY(!ArchiveWriter::writeEncryptedZip(existing.fileName(), Format::Zip, sources, QStringLiteral("secret")).isEmpty());
+        QVERIFY(QFile::exists(existing.fileName()));
+    }
+
     void encryptedZipRequiresPasswordAndExtractsSafely()
     {
         QTemporaryDir root;

@@ -11,7 +11,7 @@
         "Id": "opusfilemanager",
         "License": "GPL-3.0-or-later",
         "Name": "Plasma Opus Window Management",
-        "Version": "1",
+        "Version": "2",
         "Website": "https://github.com/mikepadiernos/plasma-opus"
     },
     "X-Plasma-API": "javascript",

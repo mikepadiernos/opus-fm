@@ -36,6 +36,18 @@ bool isAtOrBelow(const QUrl &url, const QUrl &root)
     return normalized(url) == normalized(root) || root.isParentOf(url);
 }
 
+/// Home or Root for those roots, otherwise empty.
+QString rootTitle(const QUrl &root)
+{
+    if (normalized(root) == normalized(QUrl::fromLocalFile(QDir::homePath()))) {
+        return i18nc("@item:intable the user's home folder", "Home");
+    }
+    if (normalized(root) == QUrl::fromLocalFile(QStringLiteral("/"))) {
+        return i18nc("@item:intable the filesystem root", "Root");
+    }
+    return {};
+}
+
 /// Sorted folders below one root, without ignored names or folders hidden by their metadata; the root item is titled Home or Root.
 class RootProxyModel : public KDirSortFilterProxyModel
 {
@@ -44,11 +56,7 @@ public:
         : KDirSortFilterProxyModel(parent)
         , m_ignoreList(IgnoreList::fromConfig(KSharedConfig::openConfig()->group(QStringLiteral("Files"))))
     {
-        if (normalized(root) == normalized(QUrl::fromLocalFile(QDir::homePath()))) {
-            m_rootTitle = i18nc("@item:intable the user's home folder", "Home");
-        } else if (normalized(root) == QUrl::fromLocalFile(QStringLiteral("/"))) {
-            m_rootTitle = i18nc("@item:intable the filesystem root", "Root");
-        }
+        m_rootTitle = rootTitle(root);
     }
 
     QVariant data(const QModelIndex &index, int role) const override
@@ -142,6 +150,9 @@ FolderTree::FolderTree(const QList<QUrl> &roots, QWidget *parent)
 
         auto *tree = new FolderTreeView(this);
         tree->setModel(proxy);
+        tree->setAccessibleName(i18nc("@info:accessible %1 is the tree's root folder, such as Home or Root",
+                                      "Folders in %1",
+                                      rootTitle(root).isEmpty() ? root.toDisplayString(QUrl::PreferLocalFile) : rootTitle(root)));
         tree->setHeaderHidden(true);
         for (int column = 1; column < KDirModel::ColumnCount; ++column) {
             tree->setColumnHidden(column, true);

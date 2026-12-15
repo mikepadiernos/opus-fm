@@ -43,7 +43,8 @@
 > (M27–M28) and Nextcloud integration (M29–M30), each followed by a settings
 > milestone, and keyboard shortcut settings (M31). Features marked with a
 > milestone badge below are on `main` but not in v0.2.0. See the
-> [roadmap](docs/ROADMAP.md#at-a-glance) for status and the planned M32.
+> [roadmap](docs/ROADMAP.md#at-a-glance) for status and the M32 refinements
+> in development.
 
 ## Features
 
@@ -59,7 +60,8 @@ preview. Both behaviours can be changed in Preferences.
   per-folder formats.
 - **Preview and edit:** preview documents and media, use the image gallery,
   edit text with drafts and edit supported media metadata. Preview, text and
-  metadata panels can be placed beside or below the panes.
+  metadata panels can be placed in the left or right column or below the
+  panes.
 - **Yazi mode**
   [![M25–M26](https://img.shields.io/badge/M25%E2%80%93M26-8957e5?style=flat-square)](docs/ROADMAP.md#m25-yazi-mode):
   an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by the Yazi
@@ -71,14 +73,18 @@ preview. Both behaviours can be changed in Preferences.
 ### Manage files
 
 - **File operations:** KDE file actions, queued transfers, undo, batch rename,
-  duplicate finding and listing export. **File › Create Symbolic Link…** names
+  duplicate finding and listing export. **Tools › Operations…** lists the
+  session's copies, moves, trash and deletes with reports and Retry Failed.
+  **File › Create Symbolic Link…** names
   the link and places it beside its target, in the other pane's folder or in
   another folder, with an absolute or relative target path. Links can also be
   created on remote hosts whose KIO worker supports them, such as SFTP, when
   the link and its target are on the same host.
 - **Archives and file tools:** browse and manage archives, including
-  AES-encrypted ZIP creation and protected extraction. Create and verify
-  SHA-256 checksum files, and split and combine files.
+  AES-encrypted ZIP creation and protected extraction. Extraction checks the
+  space it needs first and asks when it may not fit. Single compressed files
+  such as `dump.sql.gz` open like a folder holding the decompressed file.
+  Create and verify SHA-256 checksum files, and split and combine files.
 - **Compare and sync:** compare files or folders and preview per-item actions
   before synchronizing local folders.
 - **Automate:** save scripts and commands, and preview them before running
@@ -142,7 +148,8 @@ preview. Both behaviours can be changed in Preferences.
   radius, dividers and coloured tree lines, folder colour rules, fonts, spacing
   and motion. Save them as theme profiles with an optional stylesheet, or let
   each workspace apply its own appearance. Plasma's appearance remains the
-  default.
+  default, and short transitions follow Plasma's animation settings, with an
+  option to reduce or turn them off.
 - **Branding**
   [![M19–M20](https://img.shields.io/badge/M19%E2%80%93M20-8957e5?style=flat-square)](docs/ROADMAP.md#m19-branding):
   an original [name, logo and application icon](docs/BRANDING.md), and an
@@ -166,6 +173,11 @@ preview. Both behaviours can be changed in Preferences.
     part of the window.
   - **Share:** export shortcuts to a keymap file, and preview changes and
     conflicts before importing one.
+  - **Focus:** closing a panel that has the keyboard focus returns it to the
+    active pane, coloured file names and tabs stay readable in every colour
+    scheme, and icon-only buttons name their shortcut in the tooltip; see
+    [workflow accessibility](docs/CAVEATS.md#workflow-accessibility) and
+    [icon-only controls](docs/CAVEATS.md#icon-only-controls).
 
 ## Screenshots
 
@@ -274,21 +286,46 @@ application; file and action icons follow the active desktop theme. See
 
 Baloo provides indexed search, Konsole provides the embedded terminal,
 ExifTool supports media metadata editing, and libmpv offers embedded mpv
-playback in previews and the gallery. See the [caveats](docs/CAVEATS.md) for
+playback in previews and the gallery. libmpv is loaded the first time media
+plays rather than at startup, so packages built with it must depend on the
+libmpv runtime explicitly. See the [caveats](docs/CAVEATS.md) for
 requirements and restrictions and the [translation guide](po/README.md) for
 language setup.
 
 ## Customize the interface
 
-- **Panes and panels:** swap current tabs or whole pane sides, dim the
-  inactive pane, and save or reset splitter sizes by orientation. Change
+- **Panes and panels:** arrange the window in a header, three columns and a
+  footer: the file panes fill the middle column, navigation and Information
+  panels dock in either side column, and the preview, editor, metadata and tag
+  panels move to either side column or the footer from their placement menus.
+  Swap current tabs or whole pane sides, dim the
+  inactive pane, and save or reset splitter sizes by orientation. Double-click
+  a divider to rebalance the panes or panels beside it; docked panels regain
+  their size when a maximized window is restored and maximized again. Change
   combined panel section order, visibility and titles; embedded panel titles
-  can be hidden separately from navigation-panel titles.
+  can be hidden separately from navigation-panel titles. Both panes stay side
+  by side in small windows, and **Preferences** and other large dialogs scroll
+  rather than outgrow small screens, large text or long translations.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
   button appearance and lock editing. Toolbar context menus provide editing and
   settings access; the main toolbar also retains KDE's toolbar options. Saved
-  scripts and commands can become main-toolbar buttons; running them still
-  requires preview and confirmation.
+  scripts and commands can become buttons on the main toolbar and either pane
+  toolbar, each with its own label, icon and button style; running them still
+  requires preview and confirmation. A deleted command stays in place as an
+  unavailable item until you remove it. **Revert Changes** undoes one
+  toolbar's edits from the current customization session, and **Reset This
+  Toolbar…** restores one toolbar's defaults after confirmation without
+  changing the others or the menus. The **Toolbar Actions** panel is a
+  searchable reference that shows each action's menu and shortcut, marks
+  actions added since the last customization as **New** and adds the selected
+  action with **Add to Toolbar** without dragging. Its **Items on This
+  Toolbar** list moves, removes and changes any toolbar's entries from the
+  keyboard, and removing an item never deletes its saved command. A pane
+  toolbar's command runs in that pane's folder and selection. Buttons that do
+  not fit a narrow window or pane move to the toolbar's **More Toolbar
+  Actions** button. Pane toolbar tooltips name the pane they affect and the
+  matching shortcut, while main toolbar and **View** menu actions apply to the
+  active pane.
 - **Tabs and status:** position tab bars per pane and layout, or keep them
   together between stacked panes. Show or hide close buttons and configure
   status-bar indicators and their order.
@@ -304,7 +341,10 @@ language setup.
   [M18](docs/ROADMAP.md#m18-theme-settings)). The **Branding** page turns the
   optional startup presentation on and chooses its logo
   ([M20](docs/ROADMAP.md#m20-branding-settings)). Edit a workspace's theme
-  profile and appearance overrides in **View › Workspaces…**.
+  profile and appearance overrides in **View › Workspaces › Manage
+  Workspaces…**. Panels and dialogs share KDE's spacing units, bold headings
+  and flat header buttons, and new tag and folder colours start from the
+  accent colour.
 - **Backup:** back up settings and window and panel layouts, or preview a
   restore that applies on the next launch. Review the
   [backup limitations](docs/CAVEATS.md#settings-backups) before sharing or
@@ -333,6 +373,36 @@ Preferences also include
 > Synchronization is not undoable and can leave partial results; automatic
 > transfer overwrite can replace files without asking.
 
+Prompts before deleting, replacing or discarding something name what they
+affect, state the action on their button and default to **Cancel**. Deleting
+files and moving them to the trash follow the **Confirmations** options in
+System Settings › File Management; see
+[destructive confirmations](docs/CAVEATS.md#destructive-confirmations).
+**Copy to Other Pane** and **Move to Other Pane** name their source and
+destination folders in their tooltips and in the status bar; see
+[operation source and destination](docs/CAVEATS.md#operation-source-and-destination).
+Stopping a batch, such as a synchronization, transfer, rename or encryption,
+keeps the work already done and says which items were not attempted; see
+[batch outcomes](docs/CAVEATS.md#batch-outcomes).
+A folder list that shows no items says why, such as loading, an error, an
+empty folder or a filter, and disabled file actions say what they need; see
+[application states](docs/CAVEATS.md#application-states).
+An active name filter shows its scope and how many items it shows, in the
+filter bar and the status bar; see
+[filter visibility](docs/CAVEATS.md#filter-visibility).
+Names with direction, control or invisible characters, or a space at either
+end, show those characters as visible marks and explain them in a tooltip, and
+long names keep their extension visible; see
+[difficult filenames](docs/CAVEATS.md#difficult-filenames).
+**Help › What's This?** (<kbd>Shift</kbd>+<kbd>F1</kbd>) explains pane
+actions, view modes, customization and the parts of a pane, with their current
+shortcuts; see [contextual help](docs/CAVEATS.md#contextual-help).
+**Help › Plasma Opus Handbook** (<kbd>F1</kbd>), the Preferences **Help**
+button and the **Help** buttons of the keyboard map, keymap import and
+Nextcloud accounts dialogs open the installed documentation at the part that
+matches the window, page or tab, with the online page as a fallback; see
+[context-sensitive help](docs/CAVEATS.md#context-sensitive-help).
+
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
 [reported bugs](docs/BUGS.md) for tracked issues, and [edge cases](docs/EDGE.md)
 for possible scenarios that are not confirmed bugs.
@@ -342,9 +412,9 @@ for possible scenarios that are not confirmed bugs.
 | Area      | Guide                                                              | What it covers                                                |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Index     | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references       |
-| Features  | [Native tagging](docs/guides/tagging.md)                                  | Library format, tags, fields, search, backups and settings    |
-| Features  | [Yazi mode](docs/guides/yazi-mode.md)                                     | Per-pane column browsing, keys, persistence and settings      |
-| Features  | [Keyboard](docs/guides/keyboard.md)                                       | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
+| Features  | [Native tagging](docs/guides/tagging.md)                           | Library format, tags, fields, search, backups and settings    |
+| Features  | [Yazi mode](docs/guides/yazi-mode.md)                              | Per-pane column browsing, keys, persistence and settings      |
+| Features  | [Keyboard](docs/guides/keyboard.md)                                | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |
 | Features  | [Translations](po/README.md)                                       | Catalogues, languages and regional formats                    |
 | Features  | [Branding](docs/BRANDING.md)                                       | Name, logo, icons and startup presentation                    |
 | Features  | [Screenshots](docs/screenshots/README.md)                          | Captured views and how they were made                         |
@@ -357,4 +427,4 @@ for possible scenarios that are not confirmed bugs.
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |
 | Tracking  | [Edge cases](docs/EDGE.md)                                         | Possible scenarios worth testing                              |
-| Develop   | [Development guide](docs/development/README.md)                           | Building, testing, dev container and project workflow         |
+| Develop   | [Development guide](docs/development/README.md)                    | Building, testing, dev container and project workflow         |

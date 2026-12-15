@@ -38,6 +38,8 @@ first; related issues follow. The two long sections,
 |                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          |
 |                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                |
 |                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] |
+|                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             |
+|                             | [External document viewers](#external-document-viewers)                  | [#858][issue-858], [#764][issue-764]                                                                             |
 |                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       |
 |                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                |
 |                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                |
@@ -61,10 +63,39 @@ first; related issues follow. The two long sections,
 | **Workspaces and panes**    | [Workspace layouts](#workspace-layouts)                                  | [#700][issue-700]                                                                                                |
 |                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                |
 |                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
+|                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
+|                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
+|                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
+|                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
+|                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
+|                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
+|                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
+|                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
+|                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
+|                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
+|                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
+|                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
+|                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
+|                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
+|                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
+|                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
+|                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
+|                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
+|                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
+|                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
+|                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             |
+|                             | [Single compressed files](#single-compressed-files)                      | [#855][issue-855], [#746][issue-746]                                                                             |
+|                             | [Redo for file operations](#redo-for-file-operations)                    | [#856][issue-856], [#747][issue-747]                                                                             |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
 |                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
+|                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
+|                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
+|                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
+|                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             |
+|                             | [Built-in action reference](#built-in-action-reference)                  | [#828][issue-828], [#539][issue-539]                                                                             |
+|                             | [Visual conventions](#visual-conventions)                                | [#829][issue-829], [#462][issue-462]                                                                             |
 | **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
 |                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
 | **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
@@ -74,6 +105,30 @@ first; related issues follow. The two long sections,
 |                             | [Keyboard shortcuts](#keyboard-shortcuts)                                | [#771][issue-771]                                                                                                |
 |                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
 |                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
+|                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
+|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
+|                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
+|                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
+|                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
+|                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
+|                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
+|                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
+|                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
+|                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
+|                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
+|                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
+|                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
+|                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
+|                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
+|                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             |
+|                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             |
+|                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             |
+|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             |
+|                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
+|                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             |
+|                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             |
+|                             | [Imported settings and profiles](#imported-settings-and-profiles)        | [#883][issue-883], [#473][issue-473]                                                                             |
+|                             | [Terminal folder names](#terminal-folder-names)                          | [#884][issue-884], [#473][issue-473]                                                                             |
 |                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
 |                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
 
@@ -137,7 +192,7 @@ tracked in its own issue:
   ([#732][issue-732])
 
   - **Recommendation:** Keep the parts together and open the first with 7-Zip,
-    or join them with **File › Combine Files**, naming the result after the
+    or join them with **Tools › Combine Files…**, naming the result after the
     original archive. Check free space before splitting.
     - Comment: [#732.7200937321][comment-732]
   - **Alternative:** For RAR multi-volume archives, choose **More Options in
@@ -156,8 +211,8 @@ tracked in its own issue:
     enter passwords at its prompt rather than putting them in command arguments.
     - Comment: [#36.7021740511][comment-36]
     - Comment: [#255.7021741358][comment-255]
-  - **Alternative:** Try standalone Ark with its 7z backend, or **File › Open
-    in Ark**.
+  - **Alternative:** Try standalone Ark with its 7z backend, or **File › Archive
+    › Open in Ark**.
     - Comment:
       [#36.7029665511](https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7029665511)
   - **Ark:** **More Options in Ark…** creates encrypted 7z archives through
@@ -165,25 +220,46 @@ tracked in its own issue:
     password handling; see [Ark integration](#ark-integration).
     - Comment: [#36.7021740511][comment-36]
 
+### KArchive 7z header bytes
+
+- **Issue:** [#894](https://github.com/mikepadiernos/plasma-opus/issues/894).
+- **Current behaviour:** KArchive `6.33.0-1.fc44` can reject valid encrypted 7z
+  archives with `Error while reading main streams information`. Its signed-byte
+  parser mistakes a `0xFF` coder-property byte for end of input. Randomly
+  generated encrypted fixtures can therefore fail intermittently; retrying the
+  same affected archive does not repair it.
+- **Development image:** The exact affected Fedora package is overlaid with the
+  matching upstream source release and the pinned
+  [upstream correction](https://invent.kde.org/frameworks/karchive/-/commit/381140f0a527d676d57b9fecef50bcfdc2c41b2c).
+  The image runs upstream's deterministic `0xFF` regression before installing
+  the library. This does not update a desktop's distribution library.
+- **Recommendation:** Use a KArchive build containing the correction. Until an
+  update is available, retain the original archive and defer built-in extraction
+  rather than retrying until it works or disabling safety checks.
+  [Ark integration](#ark-integration) describes an alternative and its
+  shared-system password-argument limitation.
+  - Comment:
+    [#894.7741065095](https://github.com/mikepadiernos/plasma-opus/issues/894#issuecomment-7741065095)
+
 ### Ark integration
 
 Plasma Opus hands archives to Ark, KDE's archiving tool, when it is installed
 ([#313][issue-313], [#280](https://github.com/mikepadiernos/plasma-opus/issues/280),
 [#647](https://github.com/mikepadiernos/plasma-opus/issues/647)):
 
-- **Current behaviour:** **File › Open in Ark** opens one local archive in
-  Ark's own window, where entries can be added, renamed or removed and
-  encrypted archives opened with Ark's password prompt. **Extract to Other
-  Pane** uses Ark only for local formats that no KIO archive worker can
-  browse, such as RAR. It creates a new, uniquely named folder in the other
-  pane's local folder and runs Ark in batch mode there, so nothing existing is
-  overwritten. **More Options in Ark…** in the Compress dialog opens Ark's own
-  Compress dialog for the selection, with encrypted 7z, encrypted file names,
-  compression levels and multi-volume archives where the installed backends
-  support them. **File › Add to Archive…** adds the selection to an archive
-  Ark can write, after a confirmation. Plasma Opus reads which formats Ark can
-  open and write from Ark's installed backend plugins and the programs they
-  need, and refuses formats Ark can only extract, such as RAR without `rar`.
+- **Current behaviour:** **File › Archive › Open in Ark** opens one local
+  archive in Ark's own window, where entries can be added, renamed or removed
+  and encrypted archives opened with Ark's password prompt. **Extract to Other
+  Pane** uses Ark only for local formats that no KIO archive worker can browse,
+  such as RAR. It creates a new, uniquely named folder in the other pane's local
+  folder and runs Ark in batch mode there, so nothing existing is overwritten.
+  **More Options in Ark…** in the Compress dialog opens Ark's own Compress
+  dialog for the selection, with encrypted 7z, encrypted file names, compression
+  levels and multi-volume archives where the installed backends support them.
+  **File › Archive › Add to Archive…** adds the selection to an archive Ark can
+  write, after a confirmation. Plasma Opus reads which formats Ark can open and
+  write from Ark's installed backend plugins and the programs they need, and
+  refuses formats Ark can only extract, such as RAR without `rar`.
 - **Limits:** Ark reports its own progress, password prompts and errors;
   Plasma Opus reports only a missing Ark or a failed start. If Ark fails or is
   cancelled, the new folder stays, possibly empty. **Add to Archive** changes
@@ -410,6 +486,108 @@ tracked in its own issue:
     - Comment:
       [#303.7029670421](https://github.com/mikepadiernos/plasma-opus/issues/303#issuecomment-7029670421)
 
+## Gallery image comparison
+
+The gallery's **Compare** view shows two images side by side, with linked
+zoom, pan and rotation
+([#857](https://github.com/mikepadiernos/plasma-opus/issues/857),
+[#763](https://github.com/mikepadiernos/plasma-opus/issues/763)). See
+[interaction](refinements/03-interaction.md#image-comparison) for how it
+works.
+
+- **Local images only:** Comparison works on the gallery's images, so it
+  supports local files only. Videos are skipped, and an animation shows its
+  first frame.
+- **Relative matching:** Linked views share a zoom relative to fitting each
+  image and a centre relative to each image's size. Two versions of a photo at
+  different sizes line up, but images with different aspect ratios or crops
+  don't show matching pixels, and there is no 1:1 pixel mode across sides.
+- **No difference view:** There is no overlay, swipe or difference mode; the
+  images are only shown side by side.
+- **Gallery tools unavailable:** While comparing, the information panel,
+  histogram, edits, marked-image operations and slideshow are hidden or
+  disabled. Starting a comparison asks to discard unsaved edits, and rotation
+  turns the view only.
+- **Esc closes the gallery:** <kbd>Esc</kbd> closes the whole gallery, as it
+  always has, rather than leaving comparison first.
+- **Memory:** Each side loads its full image, so comparing two very large
+  images uses about twice the memory of the single view. The gallery's size
+  limit applies to each image.
+- **Checked headlessly:** Checked with automated tests in a headless session;
+  rendering, touchpad gestures and high-DPI scaling weren't checked on Plasma.
+
+- **Recommendation:** Mark exactly the two images to compare in the
+  filmstrip, then press **Compare** or <kbd>C</kbd>; otherwise the current
+  image is compared with the next. Press <kbd>C</kbd> again to leave
+  comparison, since <kbd>Esc</kbd> closes the gallery. Save or discard gallery
+  edits first. To compare differently sized or cropped versions pixel for
+  pixel, resize or crop one to match first, for example with the gallery's
+  **More Edits › Resize…** and **Save Copy…**, or **Marked Images › Convert
+  Images…**, or open both in an image editor. Turn **Link Views** off to
+  inspect each side on its own, and on again to match the other side to the
+  one last used.
+  - Comment:
+    [#857.7339341060](https://github.com/mikepadiernos/plasma-opus/issues/857#issuecomment-7339341060)
+- **Proposed improvements:**
+  - Make <kbd>Esc</kbd> leave comparison before it closes the gallery.
+  - Offer a 1:1 pixel mode across sides, and an overlay, swipe or difference
+    view for same-sized images.
+  - Show each side's information panel while comparing.
+  - Compare remote images once the gallery supports them.
+
+## External document viewers
+
+**Open in Viewer** in the preview panel and **Tools › Compare › Compare
+Documents** open documents in Okular or Lektra, started as separate
+applications
+([#858](https://github.com/mikepadiernos/plasma-opus/issues/858),
+[#764](https://github.com/mikepadiernos/plasma-opus/issues/764)). See
+[interaction](refinements/03-interaction.md#external-document-viewers) for
+how it works.
+
+- **Page from Okular's part only:** The page comes from the preview part's
+  scriptable `currentPage()` slot, which Okular's part provides. With another
+  part, or before a page is shown, the viewer opens at its own remembered
+  position. **Compare Documents** never passes a page.
+- **Fixed viewer order:** There is no preference for the viewer. One document
+  opens in Okular when it is installed, otherwise Lektra; two open in Lektra
+  when it is installed, otherwise Okular. Viewers are looked up as `okular`
+  and `lektra` in `PATH`, so Flatpak or Snap installs aren't found.
+- **Okular doesn't split:** Okular opens two documents in tabs or windows, as
+  its own settings decide, not side by side.
+- **Lektra's synchronized views:** Lektra documents `--sync-views` for the
+  same file shown twice. With two different documents it keeps zoom and
+  scroll in step, which can drift when page sizes differ. Inference: this
+  wasn't checked with a real Lektra.
+- **Local files only:** Remote documents, such as on SFTP, SMB or Nextcloud,
+  and files inside archives aren't opened. The panel's button is disabled for
+  them, and **Compare Documents** needs two files on this computer.
+- **Formats:** PDF, e-book, comic book, DjVu and help files are offered;
+  office documents aren't. Lektra isn't used for help files, RAR or 7z comic
+  books or Kindle KF8 files.
+- **Start failures only:** Plasma Opus reports a missing viewer or a failure
+  to start it. A viewer that starts but can't open the document reports that
+  itself.
+- **Checked headlessly:** Checked with automated tests using stand-in viewers
+  in a headless session; Okular's part, real viewers and startup feedback
+  weren't checked on Plasma.
+
+- **Recommendation:** Install Okular for **Open in Viewer**, and Lektra to
+  see two documents side by side with synchronized scrolling. For a Flatpak
+  or Snap viewer, put a small `okular` or `lektra` script in a folder on
+  `PATH`, such as `~/.local/bin`, that runs it with the same arguments, for
+  example `exec flatpak run org.kde.okular "$@"`. To open a remote document
+  at its page, copy it to a folder on this computer first, or open it from a
+  mounted folder. When Okular is installed and only one document should open
+  in Lektra, open it with **Open With** instead.
+  - Comment:
+    [#858.7339892460](https://github.com/mikepadiernos/plasma-opus/issues/858#issuecomment-7339892460)
+- **Proposed improvements:**
+  - Add a document viewer preference under **Preferences › Applications**.
+  - Find Flatpak and Snap viewers by their application IDs.
+  - Read the current page from other preview parts that report one.
+  - Open remote documents from a temporary local copy, as the editor does.
+
 ## Editor
 
 The text editor's drafts, Markdown handling and editing in the preview have
@@ -521,15 +699,17 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
   Yazi checkbox is changed. When startup opens the home folder or fixed
   folders, panes start with their default mode from **Preferences › Yazi
   Mode › Activation**, which is off unless changed.
-- **Performance:** The first listing of very large folders (10,000+ items)
-  is slow with or without Yazi mode.
+- **Performance:** Since M32.01, the first listing of a folder with 20,000
+  files takes about 1.1 s with or without Yazi mode, without stalling the
+  window. Switching such a folder to the Compact view still takes about 1.4 s
+  ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
 
 - **Recommendation:**
   - **Scope:** Use Yazi itself, for example in the embedded terminal, when
     you need its plugins or configuration.
   - **Locations:** Browse unsupported locations in the normal view; the mode
     resumes at the next supported folder. Hide the preview with **View › Yazi
-    Preview** in slow remote folders.
+    Mode Options › Yazi Preview** in slow remote folders.
   - **Preview:** Switch the column to file information (<kbd>i</kbd> with
     Vim-style keys) on slow connections, and open large files with **Open
     With**.
@@ -547,13 +727,15 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
     or use **Restore Yazi Mode Defaults** in Preferences to make every pane
     follow the defaults again. Turn on a workspace's **Yazi mode** option to
     restore Yazi state independently of views.
-  - **Performance:** Filter or split very large folders.
+  - **Performance:** Avoid the Compact view in very large folders; use
+    Details or Icons, or filter the folder first.
   - Comment:
     [#723.7180859654](https://github.com/mikepadiernos/plasma-opus/issues/723#issuecomment-7180859654)
 - **Proposed improvements:**
   - A remote preview download policy shared with the preview panel.
   - Track paste and trash jobs in the Yazi transfer indicator.
-  - Faster first listings of very large folders.
+  - A faster Compact view layout for very large folders
+    ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
 
 ## Yazi mode settings
 
@@ -572,10 +754,10 @@ Yazi Mode** have these limits
   as 180, 540 and 360. The narrow-pane limits are fixed: the preview column
   hides below about 480 pixels and the parent column below about 320.
 - **Keyboard:** Preset keys can't be edited one by one. The conflict review
-  checks the window that opened Preferences, leaves out shortcuts that only
-  work while their own widget has focus and sees shortcut edits only after
-  they are saved. **View › Vim-Style Keys in Yazi Mode** switches presets
-  without reviewing conflicts.
+  checks the window that opened Preferences, leaves out shortcuts that only work
+  while their own widget has focus and sees shortcut edits only after they are
+  saved. **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** switches
+  presets without reviewing conflicts.
 - **Preview:** There is no Yazi-specific size, provider or remote-download
   setting. Remote preview downloads stop at fixed caps (8 MiB for images,
   128 MiB for other files) and ignore **Show previews in remote folders**;
@@ -791,7 +973,7 @@ have these limits
     or date, and add a name or content term when an indexed search reaches
     the 200,000-match limit.
   - **Index status:** Check Baloo's indexing configuration and status in
-    **File › Indexing Status…**, and use **Check Index Coverage** to confirm
+    **Tools › Indexing Status…**, and use **Check Index Coverage** to confirm
     that a folder's files are indexed, or `balooctl6 status` for details
     Baloo doesn't expose to applications.
   - **Indexed metadata and ranking:** Use whole words in indexed `meta:`
@@ -1416,11 +1598,18 @@ visibility. They have these limits
   linked panes must be unlinked first.
 - **Older snapshots:** Older snapshots may require replacement before they can
   be applied.
+- **Changed displays:** A detached pane saved on a display that is now missing
+  or smaller opens fitted onto an available screen, and saving the layout keeps
+  its original geometry until the window is moved or resized
+  ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)). On
+  Wayland, only its size is restored; KWin chooses its position.
 
 - **Recommendation:** Save editor drafts separately and start a terminal session
   before switching to a layout that shows it. Finish metadata and toolbar edits,
   and unlink panes when prompted. Replace older snapshots with **Save Current
-  Layout**. Explicitly switch to apply a saved layout after startup.
+  Layout**. Explicitly switch to apply a saved layout after startup. To stop
+  using a display, move or resize the detached pane window, then choose **Save
+  Current Layout**.
   - Comment:
     [#700.7163113449](https://github.com/mikepadiernos/plasma-opus/issues/700#issuecomment-7163113449)
 
@@ -1483,6 +1672,1057 @@ starting folders and has these limits
 - **Alternative:** Navigate the two locations independently.
   - Comment:
     [#322.7029674758](https://github.com/mikepadiernos/plasma-opus/issues/322#issuecomment-7029674758)
+
+## Late results
+
+Panes, panels and dialogs ignore asynchronous results for a folder, item or
+request they no longer show, with these limits
+([#830](https://github.com/mikepadiernos/plasma-opus/issues/830),
+[#489](https://github.com/mikepadiernos/plasma-opus/issues/489)). See
+[interaction](refinements/03-interaction.md#late-results) for the paths
+audited and fixed.
+
+- **Audited paths only:** The audit covered listings, folder sizes, previews,
+  the gallery, searches, checksums, the font preview, occupied space and
+  Nextcloud requests. Asynchronous work added later needs its own check, and
+  KDE's own dialogs, such as KIO job and properties dialogs, weren't audited.
+- **Status bar messages stay:** A status bar message from earlier work, such
+  as a folder error or an occupied space result, can still appear after
+  navigating. It names what it describes but isn't withdrawn.
+- **Yazi status unlinks for good:** Once a pane leaves the folder of a search
+  started with its Yazi keys, its status row no longer follows that search,
+  even after returning to the folder.
+- **Live search offer:** **Search Current Folder Live** is withdrawn whenever
+  the search panel moves to another folder, even if it later returns to the
+  folder searched.
+- **File chooser:** Unreadable folder metadata and other secondary folder
+  errors are no longer reported in the file chooser, where they were shown as
+  a listing failure.
+- **Local timing only:** The regressions use local folders. Slow remote
+  listings, such as SFTP or WebDAV, haven't been checked for late results.
+
+- **Recommendation:** Read a status bar message with the item or folder it
+  names, since it can describe work started before the last navigation. After
+  leaving the folder of a search started with the Yazi keys, follow and cancel
+  it from the search panel. To repeat an indexed search live in another folder,
+  run the search again there. In the file chooser, open the folder in Plasma
+  Opus to see secondary folder errors. Report any pane, panel or dialog that
+  shows results for an item or folder no longer shown, with the steps and
+  whether the location was remote.
+  - Comment:
+    [#830.7322091022](https://github.com/mikepadiernos/plasma-opus/issues/830#issuecomment-7322091022)
+- **Proposed improvements:**
+  - Withdraw status bar messages tied to a folder when the pane leaves it.
+  - Add a shared request token helper in `src/core/` for asynchronous
+    callbacks.
+  - Extend the hung remote benchmark to check late results with slow listings.
+  - Report secondary folder errors in the file chooser without treating them
+    as listing failures.
+
+## Destructive confirmations
+
+Prompts before deleting, replacing or discarding something name what they
+affect, use a button that states the action and keep **Cancel** as the
+default, with these limits
+([#831](https://github.com/mikepadiernos/plasma-opus/issues/831),
+[#487](https://github.com/mikepadiernos/plasma-opus/issues/487)). See
+[interaction](refinements/03-interaction.md#destructive-confirmations) for the
+prompts reviewed.
+
+- **KDE's own prompts:** Deleting files and moving them to the trash use KIO's
+  confirmations, which follow the **Confirmations** options in System Settings
+  › File Management (`ConfirmTrash` and `ConfirmDelete` in `kiorc`). Plasma
+  Opus doesn't customize them, and by default KIO doesn't ask before moving
+  items to the trash.
+- **Duplicate finder asks twice:** With KIO's trash confirmation turned on,
+  moving duplicates to the trash asks in the duplicate finder after rechecking
+  the files, then again in KIO.
+- **Low-risk prompts unchanged:** Some prompts for saved items that are easy
+  to recreate, such as comparison profiles, keep a generic question style.
+- **Typed suffixes:** When a backup, keymap or keyboard map name lacks the
+  expected suffix, Plasma Opus adds it and asks before replacing an existing
+  file. A name typed with a different suffix is saved as typed, and only the
+  file dialog asks about it.
+- **Checked headlessly:** Default buttons, button text and named targets are
+  covered by automated tests in a headless session. Screen-reader output and
+  Plasma's styling of dangerous buttons haven't been checked in a Plasma
+  session.
+
+- **Recommendation:** To be asked before files are deleted or moved to the
+  trash, set the **Confirmations** options in System Settings › File
+  Management. With trash confirmation on, expect two prompts from the
+  duplicate finder. Type the full name and suffix when saving a backup, keymap
+  or keyboard map. Read the named item and action button before confirming;
+  Return and Escape both cancel. Report any destructive prompt that doesn't
+  name what it affects or that confirms on Return.
+  - Comment:
+    [#831.7323982955](https://github.com/mikepadiernos/plasma-opus/issues/831#issuecomment-7323982955)
+- **Proposed improvements:**
+  - Check screen-reader output and dangerous button styling in a Plasma
+    session.
+  - Ask once when trashing duplicates with KIO's trash confirmation on.
+  - Move the remaining generic prompts to `ConfirmPrompt`.
+
+## Operation source and destination
+
+**Copy to Other Pane** and **Move to Other Pane** name their source and
+destination, and each pane's folder list has an accessible name and
+description, with these limits
+([#832](https://github.com/mikepadiernos/plasma-opus/issues/832),
+[#542](https://github.com/mikepadiernos/plasma-opus/issues/542)). See
+[interaction](refinements/03-interaction.md#operation-source-and-destination)
+for what changed.
+
+- **Tooltips in menus:** The source and destination appear in the toolbar
+  button tooltip and in the status bar tip shown while hovering over a menu
+  entry. Qt doesn't show tooltips for menu entries by default, and a keyboard
+  shortcut such as F5 or F6 shows neither before the operation runs.
+- **Transient status message:** The message naming both folders when the
+  operation starts disappears after a few seconds. KIO's progress notification
+  and conflict dialogs are unchanged and name items in their own terms.
+- **No persistent label:** The panes have no visible source or destination
+  label. The active pane is shown by focus, its highlighted location bar and
+  optional inactive-pane dimming; screen readers announce its role through the
+  folder list's accessible description.
+- **Hidden other pane:** In the single-pane layout, the operations still use
+  the hidden pane's folder. The tooltip says that the other pane is hidden,
+  but nothing else shows the destination.
+- **Checked headlessly:** The tooltips, accessible names and kept selection
+  are covered by automated tests in a headless session. Screen-reader output
+  hasn't been checked in a Plasma session.
+
+- **Recommendation:** Before pressing F5 or F6, check which pane is active: it
+  has the keyboard focus and the highlighted location bar, and **Dim Inactive
+  Pane** makes the other pane easier to tell apart. Hover over the toolbar
+  button or menu entry to read the source and destination; the status bar
+  repeats them when the operation starts. In the single-pane layout, switch to
+  the dual layout first to see the destination. With a screen reader, read the
+  folder list's description to learn whether a pane is active. Report any case
+  where the named source or destination differs from the folders used.
+  - Comment:
+    [#832.7324440244](https://github.com/mikepadiernos/plasma-opus/issues/832#issuecomment-7324440244)
+- **Proposed improvements:**
+  - Add an optional visible source and destination label to the panes.
+  - Confirm the destination before F5 or F6 runs when the other pane is
+    hidden.
+  - Check screen-reader output in a Plasma session.
+
+## Batch outcomes
+
+Batch work says what it finished, what it skipped and what stopping keeps,
+with these limits
+([#833](https://github.com/mikepadiernos/plasma-opus/issues/833),
+[#488](https://github.com/mikepadiernos/plasma-opus/issues/488)). Stopping a
+batch is not a rollback. See
+[interaction](refinements/03-interaction.md#batch-outcomes) for what changed.
+
+- **KIO operations:** Copying, moving, deleting and trashing still report
+  through KIO's progress notification and error dialogs. Plasma Opus doesn't
+  list which items succeeded, failed or were skipped.
+- **Skipped transfers:** A queued transfer whose conflicts were skipped,
+  automatically or by choice, ends as **Completed**; the queue doesn't count
+  the skipped items.
+- **Checksum verification:** Canceling verification discards the results
+  already checked.
+- **rsync output:** Folder synchronization shows rsync's own messages for
+  items it couldn't transfer, without a per-item list.
+- **Long lists:** Cloud synchronization caps its error tooltip and lists every
+  item in **Run Details…**, but other lists, such as Nextcloud tag results,
+  aren't capped.
+- **Encryption progress:** Encryption and decryption show their progress only
+  in their dialog, not in Plasma's notifications.
+- **Checked headlessly:** The messages are covered by automated tests in a
+  headless session; they haven't been checked in a Plasma session.
+
+- **Recommendation:** Treat stopping as “stop here”, not “undo”. After
+  stopping or a partial run, check the destination before running the batch
+  again: copied, moved, renamed, encrypted and synchronized items stay as they
+  are. In batch rename, rows marked **Not attempted** can be renamed by running
+  it again; in encryption, rows marked **Not processed** were left unchanged.
+  For cloud synchronization, open **Run Details…** to see every error and
+  skipped item. For KIO copies and moves, read the Plasma notification, and
+  for queued transfers set the conflict policy to **Ask** to see which items
+  are skipped. Verify checksums again after canceling to see every result.
+  Report any batch that says it kept or skipped something it didn't.
+  - Comment:
+    [#833.7328149399](https://github.com/mikepadiernos/plasma-opus/issues/833#issuecomment-7328149399)
+- **Proposed improvements:**
+  - Count skipped items in the transfer queue and show them in its status.
+  - Keep checksum results checked before canceling.
+  - Parse rsync's per-item errors into a list.
+  - Report encryption progress through `KJob` and Plasma's notifications.
+  - Check the messages in a Plasma session.
+
+## Application states
+
+A folder list that shows no items says why, and disabled file actions say what
+they need, with these limits
+([#834](https://github.com/mikepadiernos/plasma-opus/issues/834),
+[#465](https://github.com/mikepadiernos/plasma-opus/issues/465)). See
+[interaction](refinements/03-interaction.md#application-states) for what
+changed.
+
+- **Folder list only:** The state message appears in the pane's folder list.
+  The search panel, previews, folder tree, Yazi columns and other panels keep
+  their own empty and error states.
+- **Partly filtered lists:** The filter message appears only when nothing
+  matches. When the filter hides some items, the filter bar and the status bar
+  count them instead; see [filter visibility](#filter-visibility).
+- **Hidden files:** Items hidden because **Show Hidden Files** is off aren't
+  counted, so an empty folder notes that hidden files aren't shown even when it
+  has none.
+- **Disabled actions:** Reasons cover file actions that need a selection and
+  actions that need a local folder. Others, such as sending by email, KDE
+  Connect, network sharing, custom commands, tab and layout actions, are still
+  disabled without a reason. Depending on the widget style, menus may not show
+  the status bar tip of a disabled entry.
+- **Error text:** A folder that can't be opened shows KIO's error as given
+  until it is reloaded or the pane leaves it.
+- **Checked headlessly:** The messages, tooltips and accessible descriptions
+  are covered by automated tests in a headless session; they haven't been
+  checked in a Plasma session or with a screen reader.
+
+- **Recommendation:** When a pane shows no items, read the message in the
+  list: clear the filter bar, turn on **Show Hidden Files**, review Ignored
+  names in Preferences, unlock the password-protected folder or use **Reload**,
+  as it suggests. When a filter hides only some items, read the count beside
+  the filter field or in the status bar. When an action is disabled, hover over
+  its toolbar button or menu entry to read what it needs; if no reason appears,
+  check whether the action needs a setting, a local folder or both panes.
+  Report any message that doesn't match what the folder contains.
+  - Comment:
+    [#834.7328527278](https://github.com/mikepadiernos/plasma-opus/issues/834#issuecomment-7328527278)
+- **Proposed improvements:**
+  - Give the remaining disabled actions reasons through `ActionAvailability`.
+  - Use the same state messages in the search panel and Yazi columns.
+  - Check the messages with a screen reader in a Plasma session.
+
+## Workflow accessibility
+
+Keyboard focus, screen-reader names and contrast across the pane and panel
+workflows have these limits
+([#835](https://github.com/mikepadiernos/plasma-opus/issues/835),
+[#463](https://github.com/mikepadiernos/plasma-opus/issues/463)). See
+[interaction](refinements/03-interaction.md#workflow-accessibility) for what
+changed.
+
+- **Audited views:** The automated name check covers the main window with every
+  panel shown, the filter bar, Yazi mode and the command palette, and
+  Preferences. Dialogs opened from menus, such as **Rename…**, batch rename,
+  synchronization or Nextcloud dialogs, rely on their own tests and aren't part
+  of this audit.
+- **Information panel:** Without a selection, the Information panel has no
+  control that takes the keyboard focus, so <kbd>Tab</kbd> passes over it.
+- **Focus return:** The focus goes back to the active pane when a panel hides
+  while it has the focus. Closing a dialog still relies on Qt returning the
+  focus to where it was. A floating panel returns the focus to the main window
+  only if KWin lets the window activate.
+- **Contrast reference:** Coloured file names are measured against the colour
+  scheme's view background, not a pane tint, an alternate row colour or the
+  selection. Folder icon tints and tag swatches aren't adjusted. The colour
+  shown in the colour picker is the stored colour, so it can differ from the
+  adjusted text.
+- **Checked headlessly:** The focus, name and contrast checks run in a headless
+  session with Qt's default palette. They haven't been checked in a Plasma
+  session with Breeze, Breeze Dark or a high-contrast scheme, or with Orca.
+
+- **Recommendation:** Move between regions with **Focus First Pane**, **Focus
+  Second Pane**, **Focus Preview Panel** and **Focus Embedded Terminal**, and
+  give them keys in **Preferences › Keyboard › Navigation**. To read the
+  Information panel without a selection, select an item first or use the
+  screen reader's review mode. If a coloured name is still hard to read, for
+  example under a pane tint or on the selection, choose a darker or lighter
+  colour, or set **Tint pane background** to **No tint**. For the most
+  contrast, use a high-contrast Plasma colour scheme; Plasma Opus then follows
+  its colours and suspends tints, blur and translucency. Report any dialog
+  control that a screen reader announces without a name.
+  - Comment:
+    [#835.7329235024](https://github.com/mikepadiernos/plasma-opus/issues/835#issuecomment-7329235024)
+- **Proposed improvements:**
+  - Extend the name audit to every dialog.
+  - Measure name contrast against the pane tint and the selection.
+  - Check the focus, names and contrast with Orca in a Plasma session.
+
+## Icon-only controls
+
+Shortcuts in the tooltips of icon-only controls have these limits
+([#836](https://github.com/mikepadiernos/plasma-opus/issues/836),
+[#485](https://github.com/mikepadiernos/plasma-opus/issues/485)). See
+[interaction](refinements/03-interaction.md#icon-only-controls) for what
+changed.
+
+- **Scope:** Only buttons that do what a window action does show a shortcut.
+  The filter bar's scope and close buttons, panel options menus and the pane
+  **View Mode** and **Sort** menus have none, because no window action does
+  what they do. <kbd>Esc</kbd> in the filter field closes the filter bar, but
+  the close button's tooltip doesn't say so, because Vim-style navigation
+  makes <kbd>Esc</kbd> leave the field instead.
+- **One shortcut:** A tooltip names the first assigned shortcut. Alternate
+  shortcuts aren't listed.
+- **Action buttons:** Main toolbar buttons and the Yazi mode status button are
+  their action's own button. KDE's tooltip helper adds their shortcut when the
+  tooltip appears, so the stored tooltip, and what a screen reader reads, has
+  no shortcut.
+- **Screen readers:** Screen-reader names leave out the shortcut. Qt passes
+  the tooltip, with the shortcut, as the accessible description when a button
+  has none, but this hasn't been checked with Orca.
+- **Checked headlessly:** The tooltips and names were checked in a headless
+  session only, not in a Plasma session.
+
+- **Recommendation:** Hover over a button to see its shortcut, or open **Help ›
+  Keyboard Map…** and type the action's name to find its keys. Change a
+  shortcut in **Settings › Configure Keyboard Shortcuts…** or **Preferences ›
+  Keyboard**; the tooltips of the pane toolbars, the new tab button and the
+  panel buttons follow it. In the filter field, press <kbd>Esc</kbd> to close
+  the filter bar; with Vim-style navigation, <kbd>Esc</kbd> leaves the field
+  and keeps the filter, and the **Clear name filter** button closes it.
+  - Comment:
+    [#836.7329627086](https://github.com/mikepadiernos/plasma-opus/issues/836#issuecomment-7329627086)
+- **Proposed improvements:**
+  - List alternate shortcuts in the tooltip.
+  - Give the filter bar's close button a tooltip that follows the Esc setting.
+  - Check the descriptions with Orca in a Plasma session.
+
+## Filter visibility
+
+The filter bar and the status bar show what a pane's name filter hides, with
+these limits
+([#837](https://github.com/mikepadiernos/plasma-opus/issues/837),
+[#543](https://github.com/mikepadiernos/plasma-opus/issues/543)). See
+[interaction](refinements/03-interaction.md#filter-visibility) for what
+changed.
+
+- **Top-level items:** The counts cover the items of the shown folder. In the
+  Details view, the items of expanded folders aren't counted.
+- **Short delay:** The counts are taken 50 ms after the items or the filter
+  change, so they settle once a listing that arrives in batches is complete.
+  Until then, the status bar shows the plain item count.
+- **Cost:** Counting what the filter hides checks every item of the folder
+  against the other filters again, so very large folders take longer.
+- **Flat views:** In a flat view, the tooltip doesn't count the items other
+  filters hide, because the view leaves out folders.
+- **Hidden files:** The tooltip says whether hidden files are shown but doesn't
+  count them, because KIO doesn't list them while **Show Hidden Files** is off.
+- **Yazi mode:** The current column also shows its own **Filter:** indicator.
+  The counts haven't been compared with the Yazi columns.
+- **Checked headlessly:** The counts, the tooltips and the accessible names
+  were checked in a headless session only, not in a Plasma session or with a
+  screen reader.
+
+- **Recommendation:** Read the count beside the filter field, such as _2 of
+  3_, or the status bar, such as _2 of 3 items shown_, and hover over the
+  count to see what the filter applies to and what else hides items. Change
+  the scope with the button beside the count. To remove only the name filter,
+  use the **Clear name filter** button, **Edit › Clear Filter** or
+  <kbd>Esc</kbd> in the filter field. Hidden files and ignored names stay
+  hidden: turn on **Show Hidden Files** or review **Ignored names** in
+  **Preferences › Files › Rules**. To look in subfolders or other locations,
+  use Search.
+  - Comment:
+    [#837.7330013912](https://github.com/mikepadiernos/plasma-opus/issues/837#issuecomment-7330013912)
+- **Proposed improvements:**
+  - Count the items of expanded folders in the Details view.
+  - Count hidden files when **Show Hidden Files** is off.
+  - Show the same counts in the Yazi columns' **Filter:** indicator.
+  - Check the counts and descriptions with Orca in a Plasma session.
+
+## Difficult filenames
+
+Folder lists, search results and the batch rename preview mark characters that
+make a name hard to read or let it pass for another name, with these limits
+([#838](https://github.com/mikepadiernos/plasma-opus/issues/838),
+[#486](https://github.com/mikepadiernos/plasma-opus/issues/486)). See
+[interaction](refinements/03-interaction.md#difficult-filenames) for what
+changed.
+
+- **Other places:** Tab titles, the location bar, the window title, the Places
+  panel, the Information panel and Plasma Opus's own dialogs and confirmations
+  show names without marks. Only the **Copy to Other Pane** and **Move to
+  Other Pane** tooltips and status bar text isolate folder names.
+- **KDE dialogs:** KIO's own dialogs, such as the rename, overwrite and delete
+  prompts and the progress notifications, are unchanged.
+- **Inline rename:** The rename editor shows the actual name, without marks,
+  so control and direction characters are not visible while editing.
+- **Look-alike letters:** Only Latin, Greek and Cyrillic letters mixed within
+  one word are noted. Look-alikes from other scripts, digits or punctuation
+  are not, and a mixed name isn't marked in the list itself, only in its
+  tooltip.
+- **Joiners:** Zero-width joiners and non-joiners aren't marked, because
+  several scripts and emoji sequences need them.
+- **Eliding:** Middle eliding keeps the end of a long name visible, but a very
+  narrow column can still cut part of a long extension. The Card view and tab
+  titles elide in their own way.
+- **Checked headlessly:** The marks, tooltips and eliding were checked in a
+  headless session only, not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Hover over a name in a folder list, search results or
+  the batch rename preview to see its marked form, such as
+  _photo[U+202E]gpj.exe_, and what is unusual about it. Use **Copy Path** to
+  copy the actual name, and rename a misleading file from the list. Tab
+  titles, the location bar, Plasma Opus's own confirmations and KIO's dialogs
+  show names without marks, so before acting on such a name in one of them,
+  compare it with the list.
+  - Comment:
+    [#838.7330450287](https://github.com/mikepadiernos/plasma-opus/issues/838#issuecomment-7330450287)
+- **Proposed improvements:**
+  - Show the marked form in tab titles, the location bar and Plasma Opus's own
+    confirmations.
+  - Mark mixed-script names in the list, not only in the tooltip.
+  - Show control and direction characters in the inline rename editor.
+  - Check the marks and eliding with Orca in a Plasma session.
+
+## Contextual help
+
+Pane actions, view modes, customization and the parts of a pane explain
+themselves through KDE's **What's This?**, with these limits
+([#839](https://github.com/mikepadiernos/plasma-opus/issues/839),
+[#467](https://github.com/mikepadiernos/plasma-opus/issues/467)). See
+[interaction](refinements/03-interaction.md#contextual-help) for what changed.
+
+- **Selected actions:** Only the pane, view mode and customization actions
+  listed in the interaction plan have What's This? help. Other actions,
+  Preferences pages and dialogs have none; Preferences and some dialogs open
+  the documentation through their **Help** button instead, as described in
+  [context-sensitive help](#context-sensitive-help).
+- **Pane parts:** The folder list, tab bar, location bar and filter bar explain
+  themselves. The Yazi columns, the pane toolbar, the status bar and the
+  panels have no help of their own, and the pane parts' help doesn't name
+  shortcuts.
+- **Pointer needed:** After **Help › What's This?**, KDE's What's This? mode
+  expects a click on the part to explain, so it isn't usable from the keyboard
+  alone.
+- **Checked headlessly:** The help and its shortcut line were checked in a
+  headless session only, not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Choose **Help › What's This?**
+  (<kbd>Shift</kbd>+<kbd>F1</kbd> by default), then click a menu action,
+  toolbar button or part of a pane, such as the folder list, tab bar, location
+  bar or filter bar, to see what it does and its current shortcut. From the
+  keyboard, use **Help › Keyboard Map…** to search actions by name and **Help ›
+  Shortcut Hints** for the keys that work where the focus is.
+  - Comment:
+    [#839.7330774995](https://github.com/mikepadiernos/plasma-opus/issues/839#issuecomment-7330774995)
+- **Proposed improvements:**
+  - Add What's This? help to the remaining actions and the controls of
+    Preferences pages and dialogs.
+  - Explain the Yazi columns, pane toolbars, status bar and panels.
+  - Offer the help from the keyboard, for example in the keyboard map's
+    details.
+  - Check the help with Orca in a Plasma session.
+
+## Context-sensitive help
+
+**Help › Plasma Opus Handbook**, the Preferences **Help** button and the
+**Help** buttons of some dialogs open the installed documentation at the part
+that matches where help was asked, with these limits
+([#840](https://github.com/mikepadiernos/plasma-opus/issues/840),
+[#541](https://github.com/mikepadiernos/plasma-opus/issues/541)). See
+[interaction](refinements/03-interaction.md#context-sensitive-help) for what
+changed.
+
+- **Selected documents:** Only the README, these caveats, the Yazi mode,
+  tagging and keyboard guides, the KDE Plasma integration notes and the
+  Nextcloud notes are installed as help. Links to other documents, such as the
+  roadmap or the development guide, open online when clicked.
+- **English only:** The help is the English project documentation; it isn't
+  translated with the interface.
+- **Images as text:** Images, badges and screenshots are shown as their
+  alternative text, and remote resources are never loaded.
+- **Simplified HTML:** HTML blocks in the documentation are turned into plain
+  Markdown, so centred blocks, collapsible sections and some tables lose their
+  layout.
+- **Tab positions:** Help for a Preferences tab follows the tab's position on
+  its page. Tests guard the mapping, but a reordered tab needs the mapping
+  updated.
+- **Build folders:** Running from a build folder without installing has no
+  local help; the viewer says so and offers the online page.
+- **Not in KHelpCenter:** No KDE handbook is built with KDocTools, so the help
+  isn't listed in KHelpCenter and the `help:/` scheme doesn't reach it.
+- **Checked headlessly:** The help was checked in a headless session only, not
+  in a Plasma session or with a screen reader.
+
+- **Recommendation:** Press <kbd>F1</kbd>, or choose **Help › Plasma Opus
+  Handbook**, for help on the current window: it opens the features overview,
+  or the tagging or Yazi mode guide when the focus is in the tag panel or the
+  active pane is in Yazi mode. In Preferences, use the **Help** button, or
+  <kbd>F1</kbd>, for the current page and tab, and in the keyboard map, keymap
+  import and Nextcloud accounts dialogs use their **Help** button. When running
+  from a build folder, install Plasma Opus or use **Open Online** for the same
+  page on GitHub.
+  - Comment:
+    [#840.7332534988](https://github.com/mikepadiernos/plasma-opus/issues/840#issuecomment-7332534988)
+- **Proposed improvements:**
+  - Install the remaining user documentation, or generate a KDocTools handbook
+    from it so it appears in KHelpCenter.
+  - Translate the help with the interface.
+  - Show local screenshots in the viewer.
+  - Map Preferences tabs by a stable name rather than their position.
+  - Check the help with Orca in a Plasma session.
+
+## Toolbar items by keyboard
+
+The **Toolbar Actions** panel adds, moves, removes and changes toolbar entries,
+including saved commands, from the keyboard, with these limits
+([#841](https://github.com/mikepadiernos/plasma-opus/issues/841),
+[#493](https://github.com/mikepadiernos/plasma-opus/issues/493)). See
+[interaction](refinements/03-interaction.md#toolbar-items-by-keyboard) for what
+changed.
+
+- **Only in the panel:** The keys work in the **Items on This Toolbar** list,
+  not on the toolbar buttons themselves.
+- **One place at a time:** **Earlier** and **Later** move an entry one place
+  per press. There is no key to move it straight to the start or end, or to
+  another toolbar.
+- **Pane items stay enabled:** A command on a pane toolbar stays enabled even
+  when its pane can't run commands, such as for a remote folder or a
+  password-protected folder that is still locked. The reason shows in the
+  status bar only after it is clicked.
+- **The pane becomes active:** Running a pane toolbar's command makes that pane
+  the active one, so the focus moves to it.
+- **Checked headlessly:** The panel was checked in a headless session only,
+  not in a Plasma session or with a screen reader.
+
+- **Recommendation:** Choose **Customize Main Toolbar**, then **Add to
+  Toolbar** to add an entry to the main or either pane toolbar. Under **Items
+  on This Toolbar**, choose the toolbar and select an entry. Press
+  <kbd>Ctrl</kbd>+<kbd>Up</kbd> or <kbd>Ctrl</kbd>+<kbd>Down</kbd> to move it,
+  <kbd>Delete</kbd> to remove it, or the <kbd>Menu</kbd> key
+  (<kbd>Shift</kbd>+<kbd>F10</kbd>) for its icon, label and button style.
+  Removing an entry never deletes the saved command. To move an entry to
+  another toolbar, remove it and add it there. When a pane toolbar's command
+  doesn't run, check the status bar: commands need a local folder and local
+  selected items, and a password-protected folder must be unlocked first.
+  - Comment:
+    [#841.7332914325](https://github.com/mikepadiernos/plasma-opus/issues/841#issuecomment-7332914325)
+- **Proposed improvements:**
+  - Keyboard focus and editing on the toolbar buttons themselves.
+  - Move an entry to the start, the end or another toolbar from the list.
+  - Show a pane item as disabled when its own pane can't run the command.
+  - Check the panel with Orca in a Plasma session.
+
+## Animations
+
+**Animations** in **Preferences › Themes › Motion and Accessibility** controls
+Plasma Opus's own transitions, with these limits
+([#842](https://github.com/mikepadiernos/plasma-opus/issues/842),
+[#469](https://github.com/mikepadiernos/plasma-opus/issues/469)). See
+[interaction](refinements/03-interaction.md#animations) for what changed.
+
+- **Dialogs and windows:** Plasma Opus doesn't animate dialogs or windows.
+  KWin's window effects open, close and minimize them, and the app's **Off**
+  setting doesn't stop them.
+- **Plasma's speed:** Plasma Opus reads Plasma's **Animation speed** only to
+  switch its motion off at **Instant**. Other speeds change the durations only
+  as far as the widget style applies them, and Plasma Opus caps every
+  transition at 400 ms.
+- **Few transitions:** Only the filter bar, messages, docked panels, the
+  shortcut hint popup and the startup splash animate. Panels shown or hidden
+  from the View menu, tabs and view changes switch at once.
+- **Checked headlessly:** The durations and transitions were checked in a
+  headless session only, not in a Plasma session with KWin.
+
+- **Recommendation:** Set **Animations** to **Reduced** to keep only fades, or
+  **Off** for no motion in Plasma Opus. Setting **Animation speed** in System
+  Settings › General Behavior to **Instant** turns Plasma Opus's motion off as
+  well, and applies to open windows at once. To stop dialogs and windows
+  animating, turn off KWin's window open and close effects, such as **Scale**,
+  **Glide** or **Fade**, in System Settings › Desktop Effects; the Plasma Opus
+  setting doesn't control them. State never depends on motion: a bar or
+  message is usable as soon as it appears, and hiding is instant.
+  - Comment:
+    [#842.7333294365](https://github.com/mikepadiernos/plasma-opus/issues/842#issuecomment-7333294365)
+- **Proposed improvements:**
+  - Check the transitions and Plasma's animation speed in a Plasma session
+    with KWin.
+  - Scale Plasma Opus's durations by Plasma's animation speed when the widget
+    style doesn't.
+  - Consider short transitions for panels shown from the View menu, where they
+    help orientation.
+
+## Next item after removal
+
+After **Move to Trash**, **Delete Permanently**, **Move to Other Pane** or the
+**Move To** menu removes items from a listing, the pane where the operation
+started selects the next remaining item, or the previous one when none
+follows, with these limits
+([#843](https://github.com/mikepadiernos/plasma-opus/issues/843),
+[#738](https://github.com/mikepadiernos/plasma-opus/issues/738)). See
+[interaction](refinements/03-interaction.md#next-item-after-removal) for what
+changed.
+
+- **Other moves:** Items moved by **Cut** and **Paste** or by drag and drop
+  don't move the selection; the pane's selection is left empty.
+- **First removed item:** With several items selected, the selection moves to
+  the item after the first of them in view order, not after the last.
+- **Late notifications:** KIO reports removed items shortly after the
+  operation ends. Items reported more than 5 seconds after it ends leave the
+  selection alone, as an external change would.
+- **Originating pane only:** A pane that lists the same folder, or a folder
+  the items are moved into, doesn't change its selection.
+- **Checked headlessly:** Deleting was checked in a headless session with a
+  private session bus. **Move to Trash** and the moves use the same path but
+  weren't run in automated tests or checked in a Plasma session.
+
+- **Recommendation:** To keep working from the keyboard after clearing items,
+  use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
+  Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other Pane**
+  (<kbd>F6</kbd>) or the **Move To** menu rather than **Cut** and **Paste** or
+  drag and drop. When removing items that aren't next to each other, expect
+  the selection to land after the first of them. If the selection doesn't
+  move, for example after a very slow remote operation, click an item or use
+  the arrow keys to select one again.
+  - Comment:
+    [#843.7333696859](https://github.com/mikepadiernos/plasma-opus/issues/843#issuecomment-7333696859)
+- **Proposed improvements:**
+  - Follow **Cut** and **Paste** and drag-and-drop moves started from the
+    pane.
+  - Track the removed items until KIO reports them, rather than for a fixed
+    time after the operation ends.
+  - Check **Move to Trash** and the moves in a Plasma session, and cover them
+    in automated tests.
+
+## Hidden items last
+
+**Hidden Items Last** in each pane's sort menu lists shown hidden files and
+folders after the visible ones, with these limits
+([#844](https://github.com/mikepadiernos/plasma-opus/issues/844),
+[#739](https://github.com/mikepadiernos/plasma-opus/issues/739)). See
+[interaction](refinements/03-interaction.md#hidden-items-last) for what
+changed.
+
+- **Saved formats keep their choice:** A folder format saved after this option
+  records it, and Plasma Opus saves a format for a local folder whenever its
+  sorting or view changes. Changing **Hidden files and folders after visible
+  ones** in **Preferences › View › General** then no longer affects that
+  folder; only folders without a format, or with one saved before this option,
+  follow it.
+- **Not saved everywhere:** Remote folders, flat views and panes with a locked
+  format don't save the choice. It lasts until the pane lists another folder.
+- **Other lists:** The Yazi parent column, folder previews and search results
+  keep their own order.
+- **Flagged folders:** Folders marked **Hide in parent folder** count as hidden
+  only on local storage, as the flag itself does.
+- **Checked headlessly:** The order, the folder format and the sort menu were
+  checked in a headless session, not in a Plasma session.
+
+- **Recommendation:** Choose **Hidden Items Last** from the sort menu in each
+  folder where you want it, rather than relying on the setting, since any
+  folder whose sorting or view you have changed keeps its own choice. Choosing
+  it again in a folder updates that folder's format. In remote folders and
+  flat views, choose it again after opening the folder, or turn the setting on
+  to make it the default there. Expect the Yazi parent column, folder previews
+  and search results to keep their own order.
+  - Comment:
+    [#844.7334308332](https://github.com/mikepadiernos/plasma-opus/issues/844#issuecomment-7334308332)
+- **Proposed improvements:**
+  - Offer to apply a changed setting to folders that have a saved format.
+  - Remember the choice for remote folders and flat views, for example per
+    location in the session state.
+  - Check the order in a Plasma session.
+
+## Move into new folder
+
+**Move into New Folder…** in the drop menu creates a folder in the drop
+target and moves the dropped items into it, with these limits
+([#849](https://github.com/mikepadiernos/plasma-opus/issues/849),
+[#740](https://github.com/mikepadiernos/plasma-opus/issues/740)). See
+[interaction](refinements/03-interaction.md#move-into-new-folder) for what
+changed.
+
+- **Drop menu only:** The action is only in KIO's drop menu, so it isn't
+  offered when a drop copies or moves without asking. That is the case when
+  **Dropping files without a modifier key** in **Preferences › Interface ›
+  Confirmations** is **Copy** or **Move**, when <kbd>Ctrl</kbd>,
+  <kbd>Shift</kbd> or <kbd>Alt</kbd> is held, and for drops on the same device
+  when Plasma is set to move dropped files without asking; then
+  <kbd>Shift</kbd> shows the menu. There is no menu or keyboard action for
+  selected items.
+- **Not in the same folder:** Dropping items onto the folder they are already
+  in does nothing, so items can't be grouped where they are by dropping them
+  onto the empty area of their own pane.
+- **KIO's own entry:** KIO 6.11 and later add their own local-only **Move Into
+  New Folder** entry. Plasma Opus hides it by its translated label, leaving
+  other drop plugins in place; if KIO changes the label, both entries show.
+- **Remote names:** For a remote drop target, an existing name is found only
+  when the folder can't be created, so KIO reports the error instead of asking
+  again for another name. Nothing is moved.
+- **Two steps:** The folder is created at once, while the move waits in the
+  transfer queue behind other transfers. **Undo** first moves the items back
+  and then removes the folder.
+- **Checked headlessly:** The drop menu, the name prompt, the move and undo
+  were checked in a headless session with local folders, not in a Plasma
+  session or with a remote drop target.
+
+- **Recommendation:** Keep **Dropping files without a modifier key** at **Ask
+  what to do** (the default) to have **Move into New Folder…** on every drop.
+  If Plasma moves dropped files on the same device without asking, hold
+  <kbd>Shift</kbd> while dropping to show the menu. To group items inside the
+  folder they are in, show that folder in the other pane and drop them there,
+  or drop them onto a subfolder to group them inside it. For a remote drop
+  target, choose a name that isn't in use; after KIO reports that it exists,
+  drop the items again and choose another. To reverse the whole operation,
+  choose **Undo** twice: once to move the items back and once to remove the
+  folder.
+  - Comment:
+    [#849.7335408276](https://github.com/mikepadiernos/plasma-opus/issues/849#issuecomment-7335408276)
+- **Proposed improvements:**
+  - Offer **Move into New Folder…** for selected items from the context menu
+    and the keyboard, without dragging.
+  - Allow it for drops onto the folder the items are already in.
+  - Check a remote name before creating the folder, so the name can be asked
+    for again.
+  - Hide KIO's entry by its plugin ID if KIO adds a way to do so.
+  - Check the drop menu in a Plasma session and with a remote drop target.
+
+## Alt opens Properties
+
+Holding <kbd>Alt</kbd> with the open gesture, a double-click or a single click
+in single-click mode, opens **Properties** for the item under the pointer, with
+these limits ([#850](https://github.com/mikepadiernos/plasma-opus/issues/850),
+[#741](https://github.com/mikepadiernos/plasma-opus/issues/741)). See
+[interaction](refinements/03-interaction.md#alt-opens-properties) for what
+changed.
+
+- **Window managers:** A window manager that uses <kbd>Alt</kbd> to move or
+  resize windows with the mouse takes the click before Plasma Opus sees it.
+  KWin uses <kbd>Meta</kbd> by default, so this happens on Plasma only when
+  **Modifier key** in **System Settings › Window Management › Window Behavior ›
+  Window Actions** is set to <kbd>Alt</kbd>.
+- **Clicked item only:** The gesture shows the properties of the item under
+  the pointer, even when other items are selected.
+  <kbd>Alt</kbd>+<kbd>Return</kbd> shows the properties of the whole
+  selection.
+- **Fixed modifier:** The gesture always uses <kbd>Alt</kbd>, whatever
+  shortcut **Properties** has, and it can't be turned off.
+- **Other lists:** The Yazi parent column, folder previews and search results
+  open items as before.
+- **Checked headlessly:** Both click modes were checked in a headless session,
+  not in a Plasma session or under KWin.
+
+- **Recommendation:** Use <kbd>Alt</kbd>+double-click, or <kbd>Alt</kbd>+click
+  in single-click mode, to check one item's properties without opening it. To
+  see the properties of several items together, select them and press
+  <kbd>Alt</kbd>+<kbd>Return</kbd>, or choose **Properties** from the context
+  menu. If <kbd>Alt</kbd>+click moves the window instead, set **Modifier key**
+  in **System Settings › Window Management › Window Behavior › Window
+  Actions** to <kbd>Meta</kbd>, KWin's default, or use
+  <kbd>Alt</kbd>+<kbd>Return</kbd>. For an item in the Yazi parent column, a
+  folder preview or search results, open the folder that contains it in a
+  pane, select the item and press <kbd>Alt</kbd>+<kbd>Return</kbd>.
+  - Comment:
+    [#850.7335762533](https://github.com/mikepadiernos/plasma-opus/issues/850#issuecomment-7335762533)
+- **Proposed improvements:**
+  - Show the properties of the whole selection when the clicked item is part
+    of it.
+  - Offer the gesture in the Yazi parent column and search results.
+  - Add a setting to choose the modifier or turn the gesture off.
+  - Check the gesture in a Plasma session under KWin.
+
+## Tabs in new windows
+
+Dragging a tab away from the tab bar, or choosing **Move Tab to New Window** in
+its context menu, moves the tab into a window of its own, with these limits
+([#851](https://github.com/mikepadiernos/plasma-opus/issues/851),
+[#742](https://github.com/mikepadiernos/plasma-opus/issues/742)). See
+[interaction](refinements/03-interaction.md#tabs-in-new-windows) for what
+changed.
+
+- **Not restored:** Only the first window saves the session, so windows opened
+  for moved tabs, and their tabs, aren't restored at the next start. KDE
+  session restore isn't used.
+- **First window's services:** The tray icon, the D-Bus services, the
+  drop-down window, Activity offers and global shortcuts belong to the first
+  window. Launching Plasma Opus again, a FileManager1 request or the tray icon
+  opens folders in, or shows, the first window only.
+- **Hidden first window:** While other windows are open, closing the first
+  window hides it instead of closing it. The transfers and uploads warnings
+  appear only when the last window closes.
+- **Remote mounts per window:** rclone and remote mounts started from a window
+  stop when that window closes.
+- **No drop onto a window:** Dropping a tab onto another window or pane opens
+  a new window; tabs can't be moved between existing windows.
+- **Sorting not copied:** The view mode, location presentation, hidden files
+  and folders-first options are copied, but sorting follows the folder's saved
+  format or the defaults. The filter isn't copied.
+- **Placement:** The window opens under the pointer only where the platform
+  lets applications place windows, which Wayland doesn't.
+- **Shared window size:** All windows share the saved window size, so
+  whichever window saves it last sets the size used at the next start.
+- **Checked headlessly:** Moving tabs was checked in a headless session, not
+  in a Plasma session, under KWin or on Wayland.
+
+- **Recommendation:** Move a tab to a new window to work on two locations in
+  separate windows, for example on different screens or virtual desktops. For
+  locations you want back at the next start, keep them as tabs in the first
+  window or save them in a workspace, since moved windows aren't restored.
+  Keep the first window open while you use the others: the tray icon,
+  launching Plasma Opus again and file requests from other applications all
+  use it. To move a tab back, open its folder in a tab of the first window and
+  close the other window. Unmount remote drives from the window that mounted
+  them before closing it, or mount them from the first window so they stay
+  mounted. On Wayland, move the new window into place yourself. Set sorting in
+  the new window if the folder has no saved format.
+  - Comment:
+    [#851.7336399843](https://github.com/mikepadiernos/plasma-opus/issues/851#issuecomment-7336399843)
+- **Proposed improvements:**
+  - Save and restore every window in the session, or use KDE session restore.
+  - Drop a tab onto another window's tab bar to move it there.
+  - Open folders from the tray icon and other launches in the most recently
+    active window.
+  - Keep remote mounts in the first window, so closing another window doesn't
+    stop them.
+  - Copy the pane's sorting into the new window.
+  - Check moving tabs in a Plasma session, under KWin and on Wayland.
+
+## Incomplete folder sizes
+
+A recursive folder size that left out folders KIO couldn't list is shown as a
+lower bound, such as **≥ 1.2 GiB**, in the Size column, **Calculate Occupied
+Space** and the **Folder Content Chart**, with these limits
+([#852](https://github.com/mikepadiernos/plasma-opus/issues/852),
+[#743](https://github.com/mikepadiernos/plasma-opus/issues/743)). See
+[interaction](refinements/03-interaction.md#incomplete-folder-sizes) for what
+changed.
+
+- **Listing failures only:** Only folders whose listing fails are detected.
+  Entries a KIO worker leaves out of a listing without reporting an error
+  aren't noticed, and whether a remote location reports failed subfolders
+  depends on its KIO worker.
+- **Partial values used as they are:** Sorting by Size and the chart's shares
+  use the partial total; an incomplete folder isn't sorted separately.
+- **Links not marked:** Symbolic links aren't followed and hard links are
+  counted once, as before. A total that leaves those out isn't marked, since
+  nothing failed.
+- **Short explanation:** The tooltip lists the first three folders left out
+  and only the first error. The status message of **Calculate Occupied Space**
+  gives only the count.
+- **Properties dialog:** KDE's **Properties** dialog calculates its own size
+  and isn't marked.
+- **Checked headlessly:** Checked in a headless session with a folder too deep
+  to list, and with a folder without read permission when not run as root.
+  Remote locations weren't checked.
+
+- **Recommendation:** Treat a size shown with “≥” as the least the folder
+  holds. Hover it in the Size column or the **Folder Content Chart** to see
+  which folders weren't read and why. To measure a local folder completely,
+  fix the permissions of those folders, or turn on **Act as Administrator** in
+  the **File** menu, which needs kio-admin, and calculate the size again. For
+  remote locations, don't assume a size without “≥” is complete; check it on
+  the server where it matters, for example before copying to a nearly full
+  destination.
+  - Comment:
+    [#852.7336771664](https://github.com/mikepadiernos/plasma-opus/issues/852#issuecomment-7336771664)
+- **Proposed improvements:**
+  - List every folder left out in a dialog opened from the tooltip or the
+    status message, with a way to copy the list.
+  - Offer to measure again as administrator when local folders were left out.
+  - Sort incomplete sizes after complete ones of the same value.
+  - Check the marker with remote locations, such as SFTP and SMB.
+
+## Operations panel
+
+**Tools › Operations…** lists the session's file operations with **Cancel
+Operation**, **Details…**, **Copy Report** and **Retry Failed**, with these
+limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
+[#744](https://github.com/mikepadiernos/plasma-opus/issues/744)). See
+[interaction](refinements/03-interaction.md#operations-panel) for what changed.
+
+- **Skips inside folders:** KIO reports the items it transfers but not the
+  ones it skips, so a folder that may be incomplete is listed and retried as a
+  whole. The retry writes into the folder the first run created and skips the
+  files that run reported as transferred.
+- **Retry conflicts:** A retry asks about every other conflict, whatever the
+  **Existing destination** setting, so it never overwrites or renames
+  silently.
+- **Retry destination:** If the original destination folder no longer exists,
+  nothing is retried and the panel says so.
+- **Not listed:** Pasting raw data, such as an image or text, isn't listed.
+  Operations started by other applications, including Dolphin, aren't listed.
+- **Trash and delete:** KIO doesn't report trash or delete progress per item,
+  so an unfinished trash or delete lists every item as one that may remain,
+  and a retry includes those that still exist.
+- **Session only:** The list isn't saved. Beyond 100 finished entries the
+  oldest are dropped.
+- **Checked headlessly:** Checked with local folders in a headless session.
+  Remote locations and a destination disconnected mid-transfer weren't
+  checked.
+
+- **Recommendation:** Open **Details…** to see what an operation finished
+  before retrying it. After **Retry Failed** on a folder, expect to be asked
+  about files that already exist in the destination but weren't transferred by
+  the first run, such as files you skipped; answer **Skip** to keep them. If
+  the destination was moved or deleted, recreate it or copy the items again by
+  hand. For a trash or delete that didn't finish, check the folder for what
+  remains before retrying. Copy the report before quitting if you need to keep
+  it, and use Plasma's notifications for operations started by other
+  applications.
+  - Comment:
+    [#853.7337239020](https://github.com/mikepadiernos/plasma-opus/issues/853#issuecomment-7337239020)
+- **Proposed improvements:**
+  - Record skipped items when KIO reports them, so a retry can name the exact
+    files inside a folder.
+  - Offer the conflict policy as a choice when retrying.
+  - List raw-data pastes, and report trash and delete progress per item if
+    KIO adds the signals.
+  - Keep the history across sessions as an option.
+
+## Space before extraction
+
+**Extract to Other Pane** and **Extract Protected Archive to Other Pane**
+estimate the space an extraction needs and ask before extracting when it may
+not fit, with these limits
+([#854](https://github.com/mikepadiernos/plasma-opus/issues/854),
+[#745](https://github.com/mikepadiernos/plasma-opus/issues/745)). See
+[interaction](refinements/03-interaction.md#space-before-extraction) for what
+changed.
+
+- **Estimate only:** The need comes from the sizes the archive records, with
+  each file rounded up to 4 KiB and a margin of 1% plus 16 MiB. Block sizes,
+  compression, sparse files (counted at full size) and other writers can make
+  the real need differ.
+- **Lower bounds:** Reading a compressed tar archive means decompressing it, so
+  the estimate stops after 5 seconds. The prompt then says "at least" and that
+  more space may be needed. Archives that don't record some sizes are treated
+  the same way.
+- **Unknown estimates:** 7z archives with encrypted file names, formats
+  libarchive can't list and archives on remote locations can't be estimated.
+  The status bar says so and the extraction goes ahead.
+- **Temporary copy:** KIO's tar worker writes the whole decompressed tar
+  archive to the temporary folder first. The check assumes the worker uses the
+  same temporary folder as Plasma Opus (`TMPDIR`). Ark's own temporary use
+  isn't known and isn't checked.
+- **Memory:** KIO's 7z worker holds file data in memory while extracting;
+  memory isn't checked.
+- **One archive at a time:** When several archives are extracted at once, each
+  is checked against the current free space separately, not against their
+  combined need.
+- **Remote destinations:** Free space is asked of the destination's KIO
+  worker; a worker that doesn't report it gives an unknown result.
+- **Checked headlessly:** Checked with local folders in a headless session.
+  Running out of space during extraction and remote destinations weren't
+  checked.
+
+- **Recommendation:** Treat **Space May Run Out** as a warning, not a
+  guarantee: free some space or choose another destination before choosing
+  **Extract Anyway**. When the prompt says "at least", or the status bar says
+  the space couldn't be fully estimated, allow extra room, especially for large
+  compressed tar archives. Extract several large archives one at a time, and
+  keep the temporary folder on a file system with room for an uncompressed copy
+  of a tar archive. If an extraction stops because space ran out, delete the
+  partial folder it names in the status bar before trying again.
+  - Comment:
+    [#854.7337794390](https://github.com/mikepadiernos/plasma-opus/issues/854#issuecomment-7337794390)
+- **Proposed improvements:**
+  - Check the combined need when several archives are extracted at once.
+  - Read the temporary folder the KIO worker actually uses, and estimate Ark's
+    temporary use.
+  - Continue a time-limited estimate in the background and update the prompt.
+  - Check space again during extraction and pause before the disk fills.
+
+## Single compressed files
+
+Plasma Opus browses and extracts single compressed files that aren't tar
+archives, such as `dump.sql.gz`, with its own read-only KIO worker, with these
+limits ([#855](https://github.com/mikepadiernos/plasma-opus/issues/855),
+[#746](https://github.com/mikepadiernos/plasma-opus/issues/746)). See
+[interaction](refinements/03-interaction.md#single-compressed-files) for what
+changed.
+
+- **Unknown size:** The decompressed size is known only after reading the whole
+  file, so the Size column shows **Unknown**, and other places that show a file
+  size, such as sorting by size, treat it as 0. The space check decompresses
+  the file to measure it and gives a lower bound after 5 seconds.
+- **Worker needed:** The worker is a plugin installed with Plasma Opus. Without
+  it, for example when only the executable is copied, opening such a file hands
+  it to another application, as before. An install under a prefix such as
+  `~/.local` is found by the main Plasma Opus window, not by its file chooser
+  or other applications.
+- **Read-only:** The decompressed file can be opened, previewed and copied, but
+  not changed, renamed or deleted inside the compressed file.
+- **Name:** The inner name is the file name without its compression suffix. The
+  original name a gzip file can store is ignored, and a file without a known
+  suffix keeps its name.
+- **Formats:** gzip, bzip2, xz, zstd and lzip, as far as the system's libarchive
+  supports them. Unix `compress` (`.Z`), `.lzma` and Brotli (`.br`) files
+  aren't supported.
+- **Local files only:** Compressed files on remote locations aren't browsed
+  this way.
+- **Integrity checks:** Damaged or truncated data stops the extraction with an
+  error, and a partial file may remain at the destination. Gzip files are
+  checked against their stored checksum and length; data after the last gzip
+  member is ignored, as `gzip` does.
+- **Checked headlessly:** Checked in a headless session. Opening the inner file
+  in other applications and the system file chooser weren't checked on Plasma.
+
+- **Recommendation:** Use **Extract to Other Pane** to get a decompressed copy
+  whose size, type and contents other applications can rely on, and extract it
+  to a local folder with room to spare, since the size is unknown in advance.
+  If an extraction reports damaged or truncated data, delete the partial file
+  it names before trying again, and get a fresh copy of the compressed file.
+  When opening such a file hands it to another application, check that Plasma
+  Opus is fully installed, including its KIO plugin, rather than run from a
+  copied executable. For formats it doesn't support, use Ark or the command
+  line.
+  - Comment:
+    [#855.7338238067](https://github.com/mikepadiernos/plasma-opus/issues/855#issuecomment-7338238067)
+- **Proposed improvements:**
+  - Read the uncompressed size gzip and xz files record, where it's reliable,
+    to show a size before extracting.
+  - Use the original name a gzip file stores, when it's safe and differs from
+    the suffix-less name.
+  - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
+  - Remove a partial file when an extraction fails.
+
+## Redo for file operations
+
+Plasma Opus offers **Edit › Undo** for file operations but no Redo
+([#856](https://github.com/mikepadiernos/plasma-opus/issues/856),
+[#747](https://github.com/mikepadiernos/plasma-opus/issues/747)). The redo KIO
+added in KDE Frameworks 6.17 was evaluated and doesn't meet the roadmap's
+condition of repeating an undone operation only after checking that the
+affected items haven't changed. See
+[interaction](refinements/03-interaction.md#redo-evaluation) for the
+evaluation.
+
+- **Deletes a replacement:** Redoing the move of a symbolic link across file
+  systems deletes whatever is at the link's original path, without checking
+  that it's still the link. A regular file saved there after the undo is lost.
+- **Acts on a replacement:** Redo doesn't check that the items it moves,
+  renames, copies or trashes are the ones that were undone. A file that took
+  the original name after the undo is moved or trashed instead, and a changed
+  source is copied as it is now.
+- **Partial redo:** When a step fails, for example because an item now exists
+  at the destination, the steps before it stay done and the operation is
+  dropped from both histories, so Undo can't reverse them.
+- **No reliable guard:** KIO keeps the contents of its undo history private,
+  and records paste, drop, rename, batch rename and trash inside its own jobs.
+  Plasma Opus can't see exactly what a redo would do, so it can't check it
+  first.
+- **Shared history:** KIO's undo history is per process. Undo in Plasma Opus
+  doesn't affect Dolphin's history or the other way round.
+- **Checked headlessly:** Checked with local folders, a second file system and
+  the trash in a headless session. Remote locations weren't checked; the
+  decision doesn't depend on them.
+
+- **Recommendation:** To repeat an undone operation, run it again from the
+  menu, a shortcut or drag and drop, so KIO's conflict handling and the
+  transfer queue apply as usual. Before undoing a large or mixed operation you
+  may want again, note what it was, or use **Tools › Operations…** to see its
+  sources and destination. Avoid redoing in another file manager after undoing
+  in Plasma Opus; KIO's history is per application, so its Redo can't see that
+  operation. Where another KDE application offers KIO's Redo, don't use it
+  after moving symbolic links between file systems, and check the original
+  locations first.
+  - Comment:
+    [#856.7338811539](https://github.com/mikepadiernos/plasma-opus/issues/856#issuecomment-7338811539)
+- **Proposed improvements:**
+  - Ask KIO to check that a link's original path is still the link before
+    deleting it, and to stop a redo when an item it would read has changed
+    since the undo.
+  - Ask KIO to keep a partial redo in the undo history, or to expose the steps
+    of an undo command, so a client can check them first.
+  - Re-evaluate offering Redo when KIO changes; `UndoRedoTest` fails when the
+    link case no longer deletes the replacement.
 
 ## Themes
 
@@ -1660,6 +2900,230 @@ Native Qt/KDE dock titles and column headers follow the active widget style
   - Comment:
     [#560.7071231166](https://github.com/mikepadiernos/plasma-opus/issues/560#issuecomment-7071231166)
 
+## Small windows and large text
+
+The main window and the largest dialogs fit small screens, large text and
+right-to-left layouts, and **Preferences** pages scroll when the dialog is
+smaller than them
+([#824](https://github.com/mikepadiernos/plasma-opus/issues/824),
+[#464](https://github.com/mikepadiernos/plasma-opus/issues/464)). See
+[layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
+for the measured sizes.
+
+- **Page list width:** The **Preferences** page list keeps the fixed width KDE
+  Frameworks gives it, about 300 pixels, so with long translations the pages
+  have less room and scroll sideways sooner.
+- **Unverified conditions:** Fractional scaling on real high-DPI displays and
+  real translations on a Plasma session have not been verified; the automated
+  tests scale the font instead.
+
+- **Recommendation:** If **Preferences** is taller than the screen, move it
+  with Meta+drag to reach its buttons, or lower the font size while changing
+  settings; every page scrolls, so its controls stay reachable. With long
+  translations or a narrow screen, scroll the page sideways or search for the
+  setting. Check fractional scaling and your language on your own Plasma
+  session, and report clipped controls with a screenshot, the scale factor and
+  the language.
+  - Comment:
+    [#824.7311562654](https://github.com/mikepadiernos/plasma-opus/issues/824#issuecomment-7311562654)
+- **Proposed improvements:**
+  - Replace the fixed-width page list with one that narrows or collapses to
+    icons in a small dialog.
+
+## Region placement varies by pane
+
+The five-region layout gives the preview, editor, metadata editor and tag panel
+a left-column placement
+([#825](https://github.com/mikepadiernos/plasma-opus/issues/825),
+[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)). See
+[layouts](refinements/02-layouts.md#five-region-layout) for the regions each
+pane can use.
+
+- **Middle column only:** The terminal and search panel stay in the middle
+  column, beside or below the file panes. They cannot move to a side column or
+  the footer.
+- **No middle column:** The metadata editor and tag panel cannot replace a file
+  pane; they use the side columns, the footer or, for the metadata editor, a
+  separate window.
+- **Dragging:** The tag panel and the navigation panels keep the region they
+  are dragged to. The docked editor can be dragged while its title bar is
+  shown, but it returns to its saved placement the next time it opens. The
+  preview and metadata editor move only through their **Placement** menus or
+  **Preferences**.
+- **Unverified conditions:** Left-column panels in right-to-left layouts, and
+  the full-width footer on a real Plasma session with KWin, have not been
+  verified; the automated tests run headless.
+
+- **Recommendation:** Choose each panel's region from its **Placement** menu or
+  in **Preferences**; that choice is saved and restored. Drag only the tag
+  panel and navigation panels between regions. If the editor reopens somewhere
+  other than where you dragged it, choose the region from its **Placement**
+  menu. To keep the terminal or search panel apart from the file panes, use
+  **Below** or **Right** in their settings. Check left-column panels in
+  right-to-left layouts and the full-width footer on your own Plasma session,
+  and report problems with a screenshot, the layout direction and the panels
+  involved.
+  - Comment:
+    [#825.7312045565](https://github.com/mikepadiernos/plasma-opus/issues/825#issuecomment-7312045565)
+- **Proposed improvements:**
+  - Save the editor's region when its dock is dragged, as the tag panel does.
+  - Let the preview and metadata editor docks be dragged between regions.
+  - Offer side-column and footer placements for the terminal and search panel.
+
+## Toolbar custom items
+
+Saved commands on the main and pane toolbars have these limits
+([#826](https://github.com/mikepadiernos/plasma-opus/issues/826),
+[#492](https://github.com/mikepadiernos/plasma-opus/issues/492)). See
+[layouts](refinements/02-layouts.md#toolbar-custom-items) for how custom items
+work.
+
+- **Identified by name:** A toolbar item refers to its saved command by name.
+  Renaming a command leaves the item unavailable under the old name; saving a
+  command under the old name again restores it.
+- **Other windows:** Only the window where commands are saved or deleted
+  updates its toolbars at once. Other open windows keep their previous saved
+  commands until they are reopened.
+- **Saved commands only:** Only saved commands keep their place while missing.
+  Other entries that no longer exist, such as an action removed in a later
+  version, are dropped from a toolbar the next time it is saved.
+- **Workspace layouts:** Workspace layouts save each toolbar's items and order,
+  but not item labels, icons or button styles; those stay the same in every
+  layout.
+- **Pane toolbars:** Pane toolbars hold actions and saved commands, but not
+  separators or expanding spaces.
+
+- **Recommendation:** Before renaming a saved command, note which toolbars show
+  it; after renaming, add the command again and remove the unavailable item.
+  Reopen other windows after saving or deleting commands. To remove an item you
+  no longer need, choose **Customize Main Toolbar**, then drag the item to the
+  **Toolbar Actions** list or right-click it and choose **Remove from
+  Toolbar**. Set labels, icons and button styles once; they apply in every
+  workspace layout.
+  - Comment:
+    [#826.7313070283](https://github.com/mikepadiernos/plasma-opus/issues/826#issuecomment-7313070283)
+- **Proposed improvements:**
+  - Give saved commands a stable identifier so renaming keeps their toolbar
+    items.
+  - Notify other windows when saved commands change.
+  - Keep other missing entries in place as unavailable, as saved commands are.
+  - Save item labels, icons and button styles with workspace layouts.
+
+## Toolbar revert and reset
+
+Reverting and resetting toolbars has these limits
+([#827](https://github.com/mikepadiernos/plasma-opus/issues/827),
+[#540](https://github.com/mikepadiernos/plasma-opus/issues/540)). See
+[layouts](refinements/02-layouts.md#toolbar-revert-and-reset) for how revert
+and reset work.
+
+- **Session only:** **Revert Changes** restores a toolbar as it was when
+  **Customize Main Toolbar** was chosen. Edits are saved as they are made, so
+  once customization ends they can no longer be reverted; only **Reset This
+  Toolbar…** remains.
+- **Pane buttons on the main toolbar:** Reverting or resetting a pane toolbar
+  leaves that pane's buttons on the main toolbar, so they stay off the pane
+  toolbar until they are dragged back.
+- **Workspace layouts:** Revert and reset change the current toolbars only. A
+  workspace layout that saved toolbar items brings its items back the next time
+  it is loaded.
+- **Other windows:** Revert and reset apply to the window where they are
+  chosen. Other open windows keep their toolbars until they are reopened.
+
+- **Recommendation:** Revert unwanted edits before closing the **Toolbar
+  Actions** panel; after that, use **Reset This Toolbar…** from the toolbar's
+  context menu and customize it again. After reverting or resetting a pane
+  toolbar, drag any of its buttons you want back from the main toolbar to the
+  pane toolbar. To keep a reverted or reset toolbar in a workspace layout, save
+  the layout again. Reopen other windows to see the change.
+  - Comment:
+    [#827.7313676811](https://github.com/mikepadiernos/plasma-opus/issues/827#issuecomment-7313676811)
+- **Proposed improvements:**
+  - Keep each toolbar's previous state after customization ends, so the last
+    session can be reverted later.
+  - Offer to return a pane's buttons from the main toolbar when its pane toolbar
+    is reset.
+  - Offer to update the active workspace layout after a revert or reset.
+  - Notify other windows when toolbars change.
+
+## Built-in action reference
+
+The searchable action reference in the **Toolbar Actions** panel has these
+limits ([#828](https://github.com/mikepadiernos/plasma-opus/issues/828),
+[#539](https://github.com/mikepadiernos/plasma-opus/issues/539)). See
+[layouts](refinements/02-layouts.md#built-in-action-reference) for how the
+reference works.
+
+- **New by name:** Actions are remembered by their internal names, so a
+  renamed action is marked **New**, and a removed action that returns later
+  isn't.
+- **First run and upgrades:** The first run, including the first run after
+  upgrading from a version without the reference, records the current actions
+  and marks nothing new.
+- **While customizing only:** The reference is available only while
+  **Customize Main Toolbar** is active.
+- **Menu paths:** The menu shown for an action comes from the menu bar only.
+  Actions found only in context menus, the hamburger menu or with a shortcut
+  show no menu, and menus that fill themselves only as they are shown may list
+  no entries.
+- **Pane toolbars:** A pane toolbar takes only actions with a pane
+  counterpart, such as **Back** or **Reload**, and saved commands; other
+  actions can be added to the main toolbar only.
+
+- **Recommendation:** Search rather than relying on the menu shown: the
+  search field also matches the internal name, shortcut and description.
+  Treat **New** as a hint for actions added since the last customization, not
+  a changelog, and check the release notes after an upgrade. Add an action
+  that a pane toolbar can't take to the main toolbar.
+  - Comment:
+    [#828.7320966757](https://github.com/mikepadiernos/plasma-opus/issues/828#issuecomment-7320966757)
+- **Proposed improvements:**
+  - Record the version that introduced each action, so new actions survive
+    renames and first runs after upgrades.
+  - Include context menu and hamburger menu paths.
+  - Offer the reference outside customization, such as from the command
+    palette.
+  - Let pane toolbars host any window action.
+
+## Visual conventions
+
+The shared spacing, heading, panel header and colour conventions have these
+limits ([#829](https://github.com/mikepadiernos/plasma-opus/issues/829),
+[#462](https://github.com/mikepadiernos/plasma-opus/issues/462)). See
+[layouts](refinements/02-layouts.md#visual-conventions) for the conventions.
+
+- **Checked headlessly:** The conventions are checked in the headless
+  container with the Fusion style. Breeze, other styles, fractional scaling
+  and long translations haven't been compared side by side on Plasma.
+- **Source checks only:** `UiConventionsTest` looks for literal spacing,
+  literal colours and `...` in `src/app/*.cpp` line by line. Values built in
+  other ways, `.ui` files, KDE's own dialogs and fixed sizes such as minimum
+  widths aren't checked.
+- **Fixed units:** Spacing uses Kirigami's fixed units rather than the active
+  style's layout metrics, so a style with wider spacing still gets these
+  values inside panels.
+- **Editor header:** The editor panel keeps its text buttons, including
+  **Placement** and **Hide**, rather than the icon buttons of the other panel
+  headers.
+- **Colour defaults:** New tags, tag groups and folder colour rules start from
+  the accent colour, so their suggested colour differs between colour schemes.
+
+- **Recommendation:** On Plasma, compare the preview, search, terminal, tag
+  and Information panels with Breeze at 100% and a fractional scale, and with
+  a long translation, and report any panel whose header, padding or headings
+  differ from the others. Choose a tag or folder colour explicitly when it
+  must stay the same across colour schemes. When adding widgets, use
+  `UiConventions` rather than literal margins and run `UiConventionsTest`.
+  - Comment:
+    [#829.7321528587](https://github.com/mikepadiernos/plasma-opus/issues/829#issuecomment-7321528587)
+- **Proposed improvements:**
+  - Take spacing from the active style's layout metrics where they are larger
+    than the Kirigami units.
+  - Give the editor panel the same icon header buttons as the other panels.
+  - Add screenshot comparisons of the panel headers on Plasma to the
+    acceptance records.
+  - Extend the source checks to `.ui` files and fixed widget sizes.
+
 ## Jalali dates
 
 With a Persian regional locale or an explicit Jalali calendar override, Plasma
@@ -1781,15 +3245,14 @@ improvements** for each topic; all of them link to the same issue comment.
   Activities**. Without the Activities service, nothing is offered and
   removed Activities cannot be told apart from existing ones.
   ([#387](https://github.com/mikepadiernos/plasma-opus/issues/387))
-- **KDE Connect sharing:** **File › Send to Device…** sends only local
-  regular files; folders, remote KIO locations and special files are listed
-  as unsupported and skipped. A successful reply from KDE Connect means it
-  accepted the files, not that they arrived: the transfer's progress, result
+- **KDE Connect sharing:** **File › Send and Share › Send to Device…** sends
+  only local regular files; folders, remote KIO locations and special files are
+  listed as unsupported and skipped. A successful reply from KDE Connect means
+  it accepted the files, not that they arrived: the transfer's progress, result
   and any failure appear only in KDE Connect's notifications, not in Plasma
   Opus. Device states are read when the dialog opens or KDE Connect reports a
-  change, with short blocking D-Bus calls. The action is not in the file
-  context menu, where KDE Connect's own **Send to** service menu may already
-  appear.
+  change, with short blocking D-Bus calls. The action is not in the file context
+  menu, where KDE Connect's own **Send to** service menu may already appear.
   ([#389](https://github.com/mikepadiernos/plasma-opus/issues/389))
 - **KRunner:** The plugin works only from an installed build: KRunner
   finds it through the installed plugin file and starts the helper through
@@ -1877,9 +3340,9 @@ improvements** for each topic; all of them link to the same issue comment.
   - **Plasma Activities:** Turn associations on and choose each Activity's
     workspace, behaviours and folders under **Preferences › KDE Plasma ›
     Activities**. To apply the current Activity's association at any time,
-    including at start or after choosing **Not Now**, use **View › Apply
-    Activity Association**. Close default-folder tabs you no longer need, and
-    clear associations of removed Activities once they are not coming back.
+    including at start or after choosing **Not Now**, use **View › Workspaces ›
+    Apply Activity Association**. Close default-folder tabs you no longer need,
+    and clear associations of removed Activities once they are not coming back.
   - **KDE Connect sharing:** To send a folder, compress it first with
     **Compress…** and send the archive; copy remote files to a local folder
     before sending. Watch KDE Connect's notification to confirm delivery. If a
@@ -1909,7 +3372,7 @@ improvements** for each topic; all of them link to the same issue comment.
     which restores the previous `kde-portals.conf`.
   - **File-type categories:** Open a category from the main window's Places,
     not from a file dialog. If indexed results look incomplete, open
-    **File › Indexing Status…** to check the indexer and the folder's
+    **Tools › Indexing Status…** to check the indexer and the folder's
     coverage, or choose **Search a Folder Live…** to read the files directly.
     Clear a category you don't use under **Preferences › KDE Plasma ›
     Baloo**, and check it there to restore it. For other sizes or formats,
@@ -2009,6 +3472,12 @@ improvements** for each topic; all of them link to the same issue comment.
   shortcut list. Only the main window's placement is kept, one per workspace,
   without its maximized or full-screen state; a placement is kept only once
   the window has been moved, resized or retiled with that workspace current.
+  A placement is applied when Plasma Opus starts or switches workspaces, not
+  when a display returns. When its output is missing or smaller, the window
+  is fitted into the work area of the output it is on, and when KWin moves
+  the window off a disconnected display, the saved placement is kept until
+  the window is moved or resized. Script version 2 adds this; an installed
+  version 1 keeps the earlier behaviour until it is updated.
   Tiled companions are only Plasma Opus's own detached windows, such as the
   gallery and the popped-out second pane; terminals, editors and other
   applications it opens are separate processes and are not placed.
@@ -2058,7 +3527,10 @@ improvements** for each topic; all of them link to the same issue comment.
     contacted Plasma Opus, press **Refresh**, or **Disable** and **Enable** it
     there. Run Plasma Opus outside Flatpak for window management. Leave the
     processing shortcut unassigned. Use **Configure Window Rules…** there for
-    placements the script does not restore, such as maximized state.
+    placements the script does not restore, such as maximized state. When the
+    status reports an older script version, choose **Update** there. After
+    reconnecting a display, switch to the workspace again to restore its
+    placement.
   - **Drop-down window:** Turn it on and choose a global shortcut under
     **Preferences › KDE Plasma › KWin**, and install the KWin script there
     so it keeps above other windows and out of the taskbar. Enable **Sliding
@@ -2076,8 +3548,9 @@ improvements** for each topic; all of them link to the same issue comment.
     installing, show tool progress, update or remove AppImage menu entries when
     the file moves, and recognize custom Flatpak installations.
   - **KWin script:** Verify the script on X11 and Wayland with each supported
-    Plasma release, keep maximized and full-screen state, and record a placement
-    when a workspace is saved as well as when the window moves. Ask KWin to
+    Plasma release, keep maximized and full-screen state, record a placement
+    when a workspace is saved as well as when the window moves, and offer to
+    restore a kept placement when its display returns. Ask KWin to
     place other applications started from Plasma Opus, such as terminals and
     editors, through XDG activation tokens.
   - **Drop-down window:** Roll the drop-down window up instead of closing it,
@@ -2172,7 +3645,12 @@ improvements** for each topic; all of them link to the same issue comment.
   subtitle or speed control, and mpv's keyboard shortcuts don't apply. If libmpv
   only starts with the C numeric locale, Plasma Opus switches the C library's
   number parsing to it; Qt's number formatting is unaffected. Playback errors
-  appear where the preview or video would be. The separate **Open with mpv**
+  appear where the preview or video would be. libmpv is loaded the first time
+  mpv plays, not when Plasma Opus starts, so packaging tools that find
+  dependencies from linked libraries don't see it; if the libmpv runtime is
+  missing, the notice says libmpv couldn't be loaded and Qt Multimedia plays
+  ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)). The
+  separate **Open with mpv**
   action opens selected local audio and video in the mpv application. The
   container used for development has no OpenGL, so drawing video on Wayland and
   X11 awaits [verification on Plasma](TODO.md#mpv-integration-563).
@@ -2213,7 +3691,10 @@ improvements** for each topic; all of them link to the same issue comment.
   - **Embedded mpv playback:** Use **Open with mpv** from the context menu
     for volume, tracks, subtitles and mpv's own configuration. If video stays
     black or the notice reports OpenGL, choose **Qt Multimedia** with the
-    backend button or under **Preferences › Applications › Media**.
+    backend button or under **Preferences › Applications › Media**. If the
+    notice says libmpv couldn't be loaded, install your distribution's libmpv
+    runtime, such as `mpv-libs` on Fedora or `libmpv2` on Debian and Ubuntu;
+    packagers should list it as a dependency of builds with mpv playback.
   - Comment: [#728.7196797397][comment-728]
 - **Proposed improvements:**
   - **Terminal providers:** Find Flatpak terminals, show Yakuake's window
@@ -2229,7 +3710,8 @@ improvements** for each topic; all of them link to the same issue comment.
     position in ebook previews.
   - **Embedded mpv playback:** Volume, track and subtitle controls and mpv's
     keyboard shortcuts in the embedded player, an option to read the user's mpv
-    configuration, and playing remote files without a full download.
+    configuration, playing remote files without a full download, and
+    reporting a missing libmpv runtime before playback.
 
 ### Markdown vaults
 
@@ -2509,7 +3991,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     for changes in both directions, run two plans. Back up data whose
     permissions or ownership matter, and allow deletions under **Preferences ›
     Remote and Cloud › Sync** only for folders you have backed up.
-  - **Cloud sync:** Add pairs under **File › Cloud Sync…** or **Preferences ›
+  - **Cloud sync:** Add pairs under **Tools › Cloud Sync…** or **Preferences ›
     Remote and Cloud › Sync**, and check **Synchronize in the background after
     login** so they run on their intervals. Read the first run's review and any
     large deletion before choosing **Synchronize**. Choose a backup mode when
@@ -2519,7 +4001,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     Rename one side of a file-and-folder conflict, and move whole folders with
     the remote's own tools to avoid copying them again. Check the tray icon or
     the dialog for pairs that need attention.
-  - **Cloud activity:** Open **File › Cloud Activity…**, or **Cloud
+  - **Cloud activity:** Open **Tools › Cloud Activity…**, or **Cloud
     Activity…** in the tray menu, to follow transfers and errors. Set a
     bandwidth limit when uploads slow other traffic and an offline cache large
     enough for the files you reopen, in the window or under **Preferences ›
@@ -2528,7 +4010,7 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
     or logging out; if you continue without waiting, mount the remote again
     later to finish uploading. Before importing definitions on another computer,
     configure the same rclone remotes there, then sign in to each connection and
-    resume the imported pairs under **File › Cloud Sync…**.
+    resume the imported pairs under **Tools › Cloud Sync…**.
   - Comment: [#728.7196797397][comment-728]
 - **Proposed improvements:**
   - **Remote connections:** Show saved connections in Places, test a connection
@@ -2666,28 +4148,26 @@ allow PORT/tcp`, removing the ufw rule afterwards. For paired phones, KDE
 
 ### Mail and Plasma Impresario
 
-- **Send by Email:** **File › Send by Email…** opens a new message in
-  the default mail client, chosen in System Settings › Default
-  Applications, and never sends it. **Preferences › Applications › Mail**
-  names the client, turns the action off and can skip remote files
-  ([Mail client and remote file settings](#mail-settings)). Folders
-  and missing, unreadable or special files are listed and skipped. Unless
-  remote files are skipped, a remote file is attached only after you allow
-  a private local copy, which is downloaded into a temporary folder that
-  only you can read and kept until Plasma Opus quits, because the mail
-  client may read it later. Most clients receive the
-  files as `attach` parameters in a `mailto:` URL, and Thunderbird through
-  its own command line; whether they are attached is up to the client, so
-  Plasma Opus reports that the composer opened, not what it attached. A
+- **Send by Email:** **File › Send and Share › Send by Email…** opens a new
+  message in the default mail client, chosen in System Settings › Default
+  Applications, and never sends it. **Preferences › Applications › Mail** names
+  the client, turns the action off and can skip remote files ([Mail client and
+  remote file settings](#mail-settings)). Folders and missing, unreadable or
+  special files are listed and skipped. Unless remote files are skipped, a
+  remote file is attached only after you allow a private local copy, which is
+  downloaded into a temporary folder that only you can read and kept until
+  Plasma Opus quits, because the mail client may read it later. Most clients
+  receive the files as `attach` parameters in a `mailto:` URL, and Thunderbird
+  through its own command line; whether they are attached is up to the client,
+  so Plasma Opus reports that the composer opened, not what it attached. A
   client that is registered but fails to start is not reported. Plasma
-  Impresario currently ignores attachments from other applications, so
-  Plasma Opus warns before and after opening it and asks you to drag the
-  files from the dialog's list into its composer instead. Inside
-  a Flatpak or Snap sandbox, the XDG Email portal attaches the files
-  instead, and Plasma Opus reports only that the portal accepted the
-  request. The container used for development has no mail client or
-  portal, so both await
-  [verification on Plasma](TODO.md#send-by-email-on-plasma-656).
+  Impresario currently ignores attachments from other applications, so Plasma
+  Opus warns before and after opening it and asks you to drag the files from the
+  dialog's list into its composer instead. Inside a Flatpak or Snap sandbox, the
+  XDG Email portal attaches the files instead, and Plasma Opus reports only that
+  the portal accepted the request. The container used for development has no
+  mail client or portal, so both await [verification on
+  Plasma](TODO.md#send-by-email-on-plasma-656).
   ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656))
 - **Mail attachments:** Local files in the **Send by Email** list can be
   dragged into any composer. A remote file can be dragged only after its
@@ -3155,12 +4635,11 @@ The behaviour these settings control is described under
 
 - **Recommendation:**
   - **Mount manager display:** Keep **Show only removable devices** checked
-    under **Preferences › KDE Plasma › Mount Manager** for a short **Go ›
-    Mount Points** menu of USB drives and discs, and use **File › Mount
-    Manager…** for other disks. Clear **Hide pseudo, snap and other system
-    file systems** only to check what is mounted where, and clear **Show the
-    Mount Points menu on the main toolbar** if you reach devices from the
-    Places panel instead.
+    under **Preferences › KDE Plasma › Mount Manager** for a short **Go › Mount
+    Points** menu of USB drives and discs, and use **Tools › Mount Manager…**
+    for other disks. Clear **Hide pseudo, snap and other system file systems**
+    only to check what is mounted where, and clear **Show the Mount Points menu
+    on the main toolbar** if you reach devices from the Places panel instead.
   - **KWin script management:** Choose **Install and Enable** under
     **Preferences › KDE Plasma › KWin** in a Plasma session, and **Update** when
     it appears after upgrading Plasma Opus. Clear the behaviours you do not want
@@ -3215,7 +4694,7 @@ The behaviour these settings control is described under
 - **Terminal provider settings:** **Separate terminal** under
   **Preferences › Applications › Terminal** chooses what **Open Terminal
   Here** opens, on the toolbar and in the folder context menus, after
-  **Apply** or **OK**. **File › Open Terminal With** still offers every
+  **Apply** or **OK**. **Tools › Open Terminal With** still offers every
   terminal, and running an executable in a terminal still uses KDE's default
   terminal. The tab marks the terminals that aren't installed, checking
   `PATH` and the installed components. A chosen terminal that
@@ -3318,12 +4797,12 @@ The behaviour these settings control is described under
 
 - **Recommendation:**
   - **Terminal provider settings:** Choose the terminal you use most as
-    **Separate terminal** under **Preferences › Applications › Terminal**,
-    for example Yakuake for a drop-down terminal, or keep **Default
-    Terminal** to follow **System Settings › Default Applications**. Pick one
-    the tab doesn't mark as not installed, and use **File › Open Terminal
-    With** for a one-off choice. Choose **Embedded terminal** there as well,
-    then open a new session in the terminal panel.
+    **Separate terminal** under **Preferences › Applications › Terminal**, for
+    example Yakuake for a drop-down terminal, or keep **Default Terminal** to
+    follow **System Settings › Default Applications**. Pick one the tab doesn't
+    mark as not installed, and use **Tools › Open Terminal With** for a one-off
+    choice. Choose **Embedded terminal** there as well, then open a new session
+    in the terminal panel.
   - **Atuin history settings:** Choose **The current session, or a new one
     when it is busy** under **Preferences › Applications › Terminal** to
     search history while a long command runs, or **A new session** to keep
@@ -3432,7 +4911,9 @@ The behaviour these settings control is described under
   there unless the setting was changed there as well, in which case
   **Apply** keeps the Preferences choice. The tab says what plays audio and
   video: without mpv support in the build, **mpv** is marked as not built in
-  and can't be chosen; with mpv chosen but no OpenGL, it says Qt Multimedia
+  and can't be chosen. A build with mpv support doesn't load libmpv to check
+  it, so a missing libmpv runtime is reported only when playback starts. With
+  mpv chosen but no OpenGL, it says Qt Multimedia
   plays video, checking OpenGL once per session. It also reports whether the
   mpv application that **Open with mpv** starts is in `PATH`. The tab has no
   volume or other mpv options.
@@ -3454,21 +4935,20 @@ The behaviour these settings control is described under
   Discover and `appimageupdatetool` are in `PATH`. In the container it is
   verified with the tools missing or simulated.
   ([#296](https://github.com/mikepadiernos/plasma-opus/issues/296))
-- **Archive settings:** The **Creation** group under **Preferences ›
-  Archives › Defaults**, an existing page rather than a new **Applications**
-  tab, sets only what the **Compress** dialog starts with; each archive can
-  still be changed there. The settings apply from the next **Compress** after
-  **Apply** or **OK**. The volume size, from 1 MiB, applies only when
-  splitting is checked, here or in the dialog, and split archives keep the
-  limits of [Split archives](#archives). Clearing **Offer a password for ZIP
-  archives** hides the password fields, so ZIP archives are written
-  unencrypted; there is no setting to require a password, and 7z archives
-  are always written without one. The settings don't apply to **More Options
-  in Ark…** or **File › Add to Archive…**, which use Ark's own options. The
-  group reports whether Ark is installed and can write encrypted 7z archives,
-  checking when Preferences opens. The container has no Ark, so only the
-  missing-Ark report is verified there.
-  ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
+- **Archive settings:** The **Creation** group under **Preferences › Archives ›
+  Defaults**, an existing page rather than a new **Applications** tab, sets only
+  what the **Compress** dialog starts with; each archive can still be changed
+  there. The settings apply from the next **Compress** after **Apply** or
+  **OK**. The volume size, from 1 MiB, applies only when splitting is checked,
+  here or in the dialog, and split archives keep the limits of [Split
+  archives](#archives). Clearing **Offer a password for ZIP archives** hides the
+  password fields, so ZIP archives are written unencrypted; there is no setting
+  to require a password, and 7z archives are always written without one. The
+  settings don't apply to **More Options in Ark…** or **File › Archive › Add to
+  Archive…**, which use Ark's own options. The group reports whether Ark is
+  installed and can write encrypted 7z archives, checking when Preferences
+  opens. The container has no Ark, so only the missing-Ark report is verified
+  there. ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
 
 - **Recommendation:**
   - **Office settings:** Choose the office application you use most under
@@ -3522,20 +5002,19 @@ The behaviour these settings control is described under
 ### Mail settings
 
 - **Mail client settings:** The **Client** group under **Preferences ›
-  Applications › Mail** names the default mail client, the `mailto:`
-  handler that KDE's application list resolves, and reports when none is set
-  or when the client can't receive attached files, such as Plasma
-  Impresario. It reads the client again each time the tab is shown, so it
-  doesn't follow a change made in System Settings while the tab stays open.
-  **Configure Default Applications…** opens Plasma's Default Applications
-  settings, or reports that they aren't installed; Plasma Opus never changes
-  the default itself. Inside a Flatpak or Snap sandbox the tab can't see the
-  client and says that the desktop portal chooses it. Clearing **Offer Send
-  by Email for selected files** hides **File › Send by Email…** and leaves it
-  out of the context menus after **Apply** or **OK**; a **Send by Email**
-  window that is already open stays usable. The container has no mail client
-  or System Settings, so the client is verified with a fake one and opening
-  Default Applications only by its absence
+  Applications › Mail** names the default mail client, the `mailto:` handler
+  that KDE's application list resolves, and reports when none is set or when the
+  client can't receive attached files, such as Plasma Impresario. It reads the
+  client again each time the tab is shown, so it doesn't follow a change made in
+  System Settings while the tab stays open. **Configure Default Applications…**
+  opens Plasma's Default Applications settings, or reports that they aren't
+  installed; Plasma Opus never changes the default itself. Inside a Flatpak or
+  Snap sandbox the tab can't see the client and says that the desktop portal
+  chooses it. Clearing **Offer Send by Email for selected files** hides **File ›
+  Send and Share › Send by Email…** and leaves it out of the context menus after
+  **Apply** or **OK**; a **Send by Email** window that is already open stays
+  usable. The container has no mail client or System Settings, so the client is
+  verified with a fake one and opening Default Applications only by its absence
   ([Plasma check](TODO.md#mail-client-settings-on-plasma-666)).
   ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666))
 - **Remote mail file settings:** **Remote files** in the **Remote Files**
@@ -3671,7 +5150,7 @@ The behaviour these settings control is described under
   only with fakes ([Plasma check](TODO.md#remote-drive-settings-on-plasma-704)).
   ([#704](https://github.com/mikepadiernos/plasma-opus/issues/704))
 - **Cloud sync settings:** The pair list under **Preferences › Remote and
-  Cloud › Sync** is the one in **File › Cloud Sync…**: adding, editing,
+  Cloud › Sync** is the one in **Tools › Cloud Sync…**: adding, editing,
   removing, pausing and synchronizing pairs take effect immediately, even if
   Preferences is cancelled, and the list appears only when Preferences is opened
   from a Plasma Opus window. No supported remote reports changes, so every pair
@@ -3692,34 +5171,34 @@ The behaviour these settings control is described under
   login uses its own autostart entry beside the one **Remote Drives** writes;
   both start the same tray instance. While the setting is checked, each
   **Apply** or **OK** writes the entry again, even if it was removed in Plasma's
-  Autostart settings, and an entry made from **File › Cloud Sync…** before the
+  Autostart settings, and an entry made from **Tools › Cloud Sync…** before the
   setting existed turns it on. The container has no Plasma session or
   NetworkManager, so starting at login and metered detection are tested only
   with a test-mode autostart folder and a fake check ([Plasma
   check](TODO.md#cloud-sync-settings-on-plasma-720)).
   ([#720](https://github.com/mikepadiernos/plasma-opus/issues/720))
 - **rsync settings:** The **rsync Backend** group under **Preferences › Remote
-  and Cloud › Sync** sets how **File › Compare and Synchronize Folders…**
-  starts; a dialog already open keeps its backend, filters and copy policy,
-  although its runs follow the current deletion setting. The comparison profile
-  is loaded only when the dialog starts with rsync, for a folder on an SSH host
-  or with **Synchronize local folders with rsync by default**; switching to
-  rsync later keeps the dialog's filters and applies only the copy policy, and
-  switching back applies the built-in default from **Tools › Folder Sync**. A
-  deleted profile isn't loaded: the dialog reports it and the tab lists it as
-  **Unavailable profile**. While deletions aren't allowed, rsync offers no
-  **Delete** actions, planned deletions become **Skip** when switching to rsync,
-  and plans with deletions are refused; once allowed, rsync's deletions are
-  permanent and skip the trash. Turning rsync off also stops comparisons with
-  folders on SSH hosts, which only rsync reaches. The dry run and confirmation
-  can't be turned off, the copy speed limit under **Tools › Folder Sync** is
-  shared with the built-in backend, and cloud sync pairs never use rsync. The
-  container has rsync but no SSH host or ksshaskpass, so the settings are tested
-  with local folders and an unreachable SSH address ([Plasma
+  and Cloud › Sync** sets how **Tools › Compare › Compare and Synchronize
+  Folders…** starts; a dialog already open keeps its backend, filters and copy
+  policy, although its runs follow the current deletion setting. The comparison
+  profile is loaded only when the dialog starts with rsync, for a folder on an
+  SSH host or with **Synchronize local folders with rsync by default**;
+  switching to rsync later keeps the dialog's filters and applies only the copy
+  policy, and switching back applies the built-in default from **Tools › Folder
+  Sync**. A deleted profile isn't loaded: the dialog reports it and the tab
+  lists it as **Unavailable profile**. While deletions aren't allowed, rsync
+  offers no **Delete** actions, planned deletions become **Skip** when switching
+  to rsync, and plans with deletions are refused; once allowed, rsync's
+  deletions are permanent and skip the trash. Turning rsync off also stops
+  comparisons with folders on SSH hosts, which only rsync reaches. The dry run
+  and confirmation can't be turned off, the copy speed limit under **Tools ›
+  Folder Sync** is shared with the built-in backend, and cloud sync pairs never
+  use rsync. The container has rsync but no SSH host or ksshaskpass, so the
+  settings are tested with local folders and an unreachable SSH address ([Plasma
   check](TODO.md#rsync-settings-on-plasma-366)).
   ([#366](https://github.com/mikepadiernos/plasma-opus/issues/366))
 - **Transfer and cache settings:** The limits under **Preferences › Remote and
-  Cloud › Transfers and Cache** are the ones in **File › Cloud Activity…**:
+  Cloud › Transfers and Cache** are the ones in **Tools › Cloud Activity…**:
   applying Preferences updates the window, and a change in the window updates
   the settings, but Preferences, while open, keeps showing the values it opened
   with and writes them back when another change is applied. The limits apply
@@ -3735,18 +5214,18 @@ The behaviour these settings control is described under
   opened for that long leave the cache at rclone's next check, even when it has
   room, while files waiting to upload stay. Hiding **Cloud Activity…** removes
   it only from the tray menu, which appears only while the tray icon is shown or
-  pairs synchronize in the background; **File › Cloud Activity…** stays. The
+  pairs synchronize in the background; **Tools › Cloud Activity…** stays. The
   container has no rclone, FUSE or Plasma tray, so the limits are tested as the
   generated rclone options and the tray menu with a fake tray host ([Plasma
   check](TODO.md#transfer-and-cache-settings-on-plasma-721)).
   ([#721](https://github.com/mikepadiernos/plasma-opus/issues/721))
-- **LAN sharing settings:** The choices under **Preferences › Remote and
-  Cloud › LAN Sharing** apply when **File › Share on Local Network…** opens;
-  running shares and open windows keep their choices. Choices made in the window
-  apply to that share only, and the window no longer remembers the last share's
-  port, HTTPS, time limit or upload folder. Interfaces are matched by name, so
-  an interface that is renamed or added later starts checked, and cleared
-  interfaces that disappear stay cleared. Public addresses always start
+- **LAN sharing settings:** The choices under **Preferences › Remote and Cloud ›
+  LAN Sharing** apply when **File › Send and Share › Share on Local Network…**
+  opens; running shares and open windows keep their choices. Choices made in the
+  window apply to that share only, and the window no longer remembers the last
+  share's port, HTTPS, time limit or upload folder. Interfaces are matched by
+  name, so an interface that is renamed or added later starts checked, and
+  cleared interfaces that disappear stay cleared. Public addresses always start
   unchecked. With **Browsers only**, file managers can't browse folders but can
   still download a file through its link; with **File managers only (WebDAV)**,
   browsers get no folder pages or upload form but can still download files
@@ -3802,15 +5281,15 @@ The behaviour these settings control is described under
   - **rsync settings:** Keep deletions turned off and **Only replace older
     files** chosen unless one folder should mirror the other, and allow
     deletions only for folders you have backed up. Save a profile with the
-    filters you use for SSH hosts in **File › Compare and Synchronize Folders…**
-    and choose it as the comparison profile, and turn on rsync for local folders
-    only when you want rsync's itemized dry run for them too.
+    filters you use for SSH hosts in **Tools › Compare › Compare and Synchronize
+    Folders…** and choose it as the comparison profile, and turn on rsync for
+    local folders only when you want rsync's itemized dry run for them too.
   - **Transfer and cache settings:** Set a bandwidth limit below your upload
     speed when mounted remotes slow other traffic, and keep four or fewer
     parallel transfers for providers that limit requests. Size the offline cache
     for the files you reopen, divided among the remotes you mount at once, and
     keep cached files for 24 hours or more to work offline through a day. Change
-    the limits with Preferences closed when using **File › Cloud Activity…**,
+    the limits with Preferences closed when using **Tools › Cloud Activity…**,
     then unmount and mount remotes again. For davfs2 mounts, set the cache in
     `davfs2.conf`.
   - **LAN sharing settings:** Keep HTTPS on and the time limit at 30 minutes or
@@ -3849,7 +5328,7 @@ The behaviour these settings control is described under
     own speed limit.
   - **Transfer and cache settings:** Apply new limits to running mounts through
     rclone's remote control instead of waiting for the next mount, follow
-    changes made in **File › Cloud Activity…** while Preferences is open, show
+    changes made in **Tools › Cloud Activity…** while Preferences is open, show
     how much of the cache each remote uses, and limit the bandwidth of KIO FUSE
     mounts and KIO pairs.
   - **LAN sharing settings:** Choose interfaces by the network they connect to
@@ -3952,6 +5431,26 @@ The behaviour these settings control is described under
   - **File encryption settings:** Choose the default keys to encrypt for and
     sign with, decrypt into a chosen folder, and follow Kleopatra's own file
     name settings.
+
+## Delayed KDE Wallet unlock
+
+On Fedora 44 with Plasma 6.8.4 and Frameworks 6.33.0, one synthetic
+Nextcloud verification run left **Check** reporting no saved sign-in after
+a delayed wallet unlock. Retrying did not recover it. The encrypted wallet
+contained the expected credential, and direct Secret Service and KWallet
+compatibility reads succeeded. Restarting the task user's `kiod6` with the
+wallet unlocked restored authenticated checks without another browser login.
+The exact timeout/handle interaction is unconfirmed; this is not an
+established application source defect or credential disclosure
+([#897](https://github.com/mikepadiernos/plasma-opus/issues/897)).
+
+**Recommendation:** Unlock the intended KDE Wallet before checking saved
+Nextcloud accounts. If delayed unlock leaves an account appearing signed
+out, save work and start a fresh Plasma session before checking again. Do
+not copy passwords into account settings or disable wallet encryption.
+See the [recommendation comment][comment-897-wallet].
+
+[comment-897-wallet]: https://github.com/mikepadiernos/plasma-opus/issues/897#issuecomment-7743384558
 
 ## Nextcloud integration
 
@@ -4723,6 +6222,1051 @@ Settings backups have these limits
   - Comment:
     [#433.7040727966](https://github.com/mikepadiernos/plasma-opus/issues/433#issuecomment-7040727966)
 
+## Preferences saving
+
+**Apply** and **OK** in Preferences save settings at once, report a settings
+file that can't be written and handle settings changed in the file by another
+program while Preferences is open
+([#859](https://github.com/mikepadiernos/plasma-opus/issues/859),
+[#397](https://github.com/mikepadiernos/plasma-opus/issues/397)). See
+[settings](refinements/04-settings.md#persistence-and-save-failures) for how
+it works.
+
+- **Only while Preferences is open:** Changes made to the file before
+  Preferences opens aren't noticed. Plasma Opus keeps its earlier values until
+  it starts again, and Preferences shows them; saving doesn't overwrite those
+  changes unless the same setting is edited.
+- **Checked on Apply or OK:** External changes are found when **Apply** or
+  **OK** is pressed, not as they happen, and **Cancel** doesn't look for them.
+- **Plasma Opus settings only:** Only the settings in `opus-file-managerrc`
+  that Preferences edits through its pages are compared. Shared KDE settings
+  in `kiorc`, such as confirmations and preview limits, are saved and their
+  failures reported, but changes to them made elsewhere aren't detected.
+  Lists Preferences stores in groups of their own, such as selection filters,
+  and other settings files, such as `kservicemenurc`, aren't checked either.
+- **Later edit wins:** When the same setting changed in both places, the value
+  set in Preferences replaces the other one. Preferences lists those settings
+  but doesn't show the replaced values.
+- **Failures still apply:** Settings that couldn't be saved stay in effect
+  until Plasma Opus quits and are lost after that unless **Try Again**
+  succeeds. Settings saved outside Preferences, for example when a window
+  closes, report no failures.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where a folder in place of the settings file stands in for a read-only or
+  full disk. A real full disk and sync tools weren't checked on Plasma.
+
+- **Recommendation:** Press **Apply** or **OK** soon after a change, and close
+  Preferences before editing `opus-file-managerrc` by hand or restoring it
+  with another program; restart Plasma Opus afterwards so it reads the new
+  file. When a save failure is reported, free disk space or make `~/.config`
+  and the file writable, then press **Try Again** before quitting. When
+  Preferences warns that its values replaced other changes, check the listed
+  settings and set them again if the other value was wanted. For shared KDE
+  settings, such as confirmations, change them in one place at a time.
+  - Comment:
+    [#859.7340954143](https://github.com/mikepadiernos/plasma-opus/issues/859#issuecomment-7340954143)
+- **Proposed improvements:**
+  - Watch the settings files while Preferences is open and report external
+    changes before **Apply**.
+  - Show the replaced value beside each setting in the warning, with a way to
+    keep it.
+  - Compare `kiorc` and the list groups, such as selection filters, as well.
+  - Reload settings changed elsewhere while Preferences is closed.
+
+## Preferences dismissal
+
+Preferences asks before closing while changes aren't applied or couldn't be
+saved ([#860](https://github.com/mikepadiernos/plasma-opus/issues/860),
+[#490](https://github.com/mikepadiernos/plasma-opus/issues/490)), and its
+buttons say what they do
+([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)).
+**Cancel**, **Esc**, the window's close button and closing the main window
+that Preferences was opened from all ask first. See
+[settings](refinements/04-settings.md#dismissal-with-pending-changes) for how
+it works.
+
+- **Doesn't list the changes:** The question and the **Changes not applied**
+  note say that changes aren't applied, but not which settings or pages
+  changed.
+- **Defaults asks first:** **Defaults** asks whether to show the defaults of
+  the tab shown or of every page, and **All Pages** replaces edits on every
+  page; see [Preferences defaults](#preferences-defaults).
+- **Immediate actions stay:** Actions that take effect at once, such as adding
+  a library, aren't undone by **Discard**; the question says so.
+- **Apply while a window closes:** Choosing **Apply** while closing the main
+  window saves and closes Preferences, but the main window stays open.
+- **Its own window only:** Preferences belongs to the window it was opened
+  from. Closing another window doesn't ask, and Preferences stays open.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question in place of the message box. The
+  message box itself and logging out of Plasma with Preferences open weren't
+  checked on Plasma.
+
+- **Recommendation:** Press **Apply** or **OK** before closing Preferences, so
+  the question doesn't come up. When it does, read it as covering every page:
+  **Apply** keeps all edits and **Discard** drops all of them, so choose
+  **Keep Editing** first if you aren't sure what you changed. Before choosing
+  **All Pages** under **Defaults**, apply the edits you want to keep. Undo
+  actions such as adding a library where they were made. If you choose
+  **Apply** while closing the main window, close the window again once
+  Preferences has closed. After **Preferences Not Saved**, fix the file or the
+  disk and choose **Try Again**; **Close Anyway** keeps the applied values only
+  until Plasma Opus quits.
+  - Comment:
+    [#860.7342212473](https://github.com/mikepadiernos/plasma-opus/issues/860#issuecomment-7342212473)
+- **Proposed improvements:**
+  - List the changed settings or pages in the question and the note.
+  - Close the main window as well after **Apply** succeeds.
+  - Ask when any window closes while Preferences has pending changes, and when
+    the session ends.
+
+## Preferences validation
+
+Preferences checks typed date and time formats, file names and folders as
+they're edited, and explains why dependent options are unavailable
+([#861](https://github.com/mikepadiernos/plasma-opus/issues/861),
+[#224](https://github.com/mikepadiernos/plasma-opus/issues/224)). See
+[settings](refinements/04-settings.md#inline-validation) for the fields and
+rules.
+
+- **Some fields only:** Date and time formats, custom digits, the symbolic
+  link suffix, the checksum filename and the home, start, batch destination
+  and library backup folders are checked. Other typed fields, and the pages
+  under **KDE Plasma** (other than **System Tray**), **Applications**,
+  **Remote and Cloud**, **Security** and **Keyboard**, keep their own status
+  messages and have no inline checks.
+- **Not every dependent option says why:** Options that another setting
+  disables explain themselves on the main pages and on **KDE Plasma › System
+  Tray**. Options on the other integration and **Keyboard** pages, and
+  buttons that need a selection, are disabled without saying why.
+- **Formats are only partly checked:** A date or time format must include a
+  date or time part. Other mistakes, such as a mistyped symbol, aren't
+  reported and show up only in the listing.
+- **Remote folders aren't checked:** Addresses such as `sftp://` are accepted
+  as typed and checked only when opened.
+- **Saved values are checked too:** A saved value that's invalid, for example
+  after editing the configuration file by hand, shows its error when
+  Preferences opens and blocks **OK** and **Apply** until it's corrected;
+  **Cancel** still closes.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The message colours in the active colour scheme and screen reader output
+  weren't checked on Plasma.
+
+- **Recommendation:** When **OK** and **Apply** are disabled, choose **Show**
+  in the note beside the buttons to go to the field in error, and follow its
+  message. A warning, such as a folder that doesn't exist yet, can be applied
+  as it is. For a remote folder, check that it opens before relying on it as
+  the home or start folder. Check a custom date or time format in the listing
+  after applying it. When an option is disabled, hover over it to see which
+  setting enables it; on the integration and **Keyboard** pages, read the
+  page's own status message. If Preferences opens with an error you didn't
+  make, correct the field and press **Apply**; **Defaults** with **Only**
+  would reset the whole tab, not only that field.
+  - Comment:
+    [#861.7343863235](https://github.com/mikepadiernos/plasma-opus/issues/861#issuecomment-7343863235)
+- **Proposed improvements:**
+  - Check the remaining typed fields, including those on the integration and
+    **Keyboard** pages, with the same shared checks.
+  - Explain every option that another setting disables, and buttons that need
+    a selection.
+  - Show a sample of a custom date or time format beside the field.
+  - Check remote folders on request, without blocking **Apply**.
+
+## Preferences defaults
+
+**Defaults** in Preferences asks whether to show the defaults of the tab shown
+or of every page
+([#862](https://github.com/mikepadiernos/plasma-opus/issues/862),
+[#223](https://github.com/mikepadiernos/plasma-opus/issues/223)). Nothing is
+saved until **Apply** or **OK** is pressed. See
+[settings](refinements/04-settings.md#page-and-all-page-defaults) for how it
+works.
+
+- **The tab, not the whole page:** **Only** restores the tab shown. The other
+  tabs of the same sidebar page, such as **Translation › Language and
+  Layout** while **Dates** is shown, keep their settings.
+- **Enabled while anything differs:** **Defaults** is enabled while any
+  setting on any page differs from its default, even when the tab shown
+  already shows its defaults; **Only** then changes nothing.
+- **Doesn't list the settings:** The question says whether changes that
+  aren't applied would be replaced, but not which settings change.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question in place of the message box. The
+  message box and its buttons with long translations weren't checked on
+  Plasma.
+
+- **Recommendation:** Show the tab to reset, press **Defaults** and choose
+  **Only**. To reset a whole page, do the same on each of its tabs. Before
+  choosing **All Pages**, apply the edits you want to keep; the question says
+  when there are any on other pages. Check the defaults shown, then press
+  **Apply** or **OK**; **Cancel** shows the saved settings again after asking.
+  - Comment:
+    [#862.7344288106](https://github.com/mikepadiernos/plasma-opus/issues/862#issuecomment-7344288106)
+- **Proposed improvements:**
+  - Offer the whole sidebar page as a choice as well as the tab.
+  - Leave out **Only** when the tab shown already shows its defaults, and list
+    the settings that would change.
+  - Restore a single setting to its default from the field itself.
+
+## Preferences effects
+
+Buttons in Preferences that act outside **Apply**, **OK** and **Cancel** say
+so before they're pressed
+([#865](https://github.com/mikepadiernos/plasma-opus/issues/865),
+[#396](https://github.com/mikepadiernos/plasma-opus/issues/396)): those that
+change something at once, open a manager or another component's window, use
+the saved settings, or close Preferences before opening an editor. See
+[settings](refinements/04-settings.md#immediate-and-shared-effects) for how it
+works.
+
+- **Tooltip only:** The explanation is in the button's tooltip, **What's
+  This?** text and accessible description, not visible beside the button.
+- **Classified by name:** Buttons are classified by object name. The
+  convention test checks only buttons whose text starts with words such as
+  **Open**, **Configure**, **Manage** or **Clear**, so a new button that acts
+  at once under another word isn't caught.
+- **Page notes instead:** Pages whose lists change at once, such as **Remote
+  and Cloud › Connections** and **Sync**, say so in a note on the page rather
+  than on each button.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  where the tests answer the question about pending changes. The tooltips
+  with long translations weren't checked on Plasma.
+
+- **Recommendation:** Before pressing a button that opens, manages, clears or
+  installs something, hover over it or use **What's This?** to see whether it
+  acts at once. Its changes, or those made in the window it opens, stay even
+  if Preferences is cancelled; undo them where they were made, such as in
+  System Settings or the manager window. Apply or discard pending changes
+  before opening a toolbar or panel editor; Preferences asks first in any
+  case. On pages with a note, the note applies to every button on the page.
+  - Comment:
+    [#865.7344933770](https://github.com/mikepadiernos/plasma-opus/issues/865#issuecomment-7344933770)
+- **Proposed improvements:**
+  - Show a short visible label, such as **Takes effect now**, beside buttons
+    that act at once.
+  - Classify buttons by their action rather than their object name, and
+    extend the convention test to every button that changes saved data.
+  - Mark the buttons on pages that rely on a page note.
+
+## Settings restore preview
+
+**Restore Backup…** lists what a backup replaces before asking, and
+Preferences says what backup, restore and **Defaults** leave out
+([#866](https://github.com/mikepadiernos/plasma-opus/issues/866),
+[#398](https://github.com/mikepadiernos/plasma-opus/issues/398)). See
+[settings](refinements/04-settings.md#reset-backup-and-restore-boundaries)
+for how it works, and [Settings backups](#settings-backups) for what a backup
+leaves out.
+
+- **Groups, not pages:** The preview names each group as it appears in
+  `opus-file-managerrc` or `opus-file-managerstaterc`, such as `Search` or
+  `SplitterSizes`, rather than its Preferences page. It counts the entries
+  that change but doesn't show their values.
+- **Compared once:** The comparison uses the saved settings when the preview
+  opens. Settings saved before Plasma Opus starts again, such as window sizes
+  saved when it quits, are replaced too but aren't in the comparison.
+- **Fixed lists:** The lists of kept and shared data describe what every
+  backup leaves out; they aren't read from the backup. Credential-like entries
+  are still recognized by key names and value patterns.
+- **Shared settings in Defaults:** The **Defaults** question mentions shared
+  settings only for settings Preferences saves to files of other KDE
+  applications, such as KIO confirmations and Places sections.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The preview window on Plasma wasn't checked.
+
+- **Recommendation:** Read the list of replaced groups before pressing
+  **Restore on Next Launch**. If it lists groups you don't expect, cancel and
+  use **Create Backup…** first, so the current settings can be restored
+  later. After confirming, quit soon, since settings saved before Plasma Opus
+  starts again are replaced too. To bring back only part of a backup, change
+  those settings in Preferences instead, or import workspace profiles under
+  **Workspaces › Portability**. Back up excluded and shared data, such as
+  custom commands and Places, separately.
+  - Comment:
+    [#866.7346087673](https://github.com/mikepadiernos/plasma-opus/issues/866#issuecomment-7346087673)
+- **Proposed improvements:**
+  - Name the Preferences page of each group and show the old and new value of
+    each entry.
+  - Compare again when the restore is applied and report what was restored.
+  - Offer to back up the current settings before a restore is staged.
+
+## Preferences accessibility
+
+Preferences can be used from the keyboard and with a screen reader on every
+page ([#867](https://github.com/mikepadiernos/plasma-opus/issues/867),
+[#225](https://github.com/mikepadiernos/plasma-opus/issues/225)). See
+[settings](refinements/04-settings.md#keyboard-and-screen-readers) for how it
+works.
+
+- **Names from labels:** Names come from each control's label, group or list
+  editor, so the parts of one field share its label, such as **Exclude** for
+  both the list and the text field on **Tagging › Libraries**. A name doesn't
+  say which page or tab the control is on.
+- **Built controls only:** Controls are named once Preferences is built.
+  Windows opened from Preferences, such as managers and editors, keep their
+  own names.
+- **Tab order:** The <kbd>Tab</kbd> order follows the order in which controls
+  are created. It isn't checked against the layout, including in right-to-left
+  languages.
+- **Moving between regions:** There's no key that moves focus straight to the
+  sidebar, the page or the buttons; <kbd>Tab</kbd> and
+  <kbd>Shift</kbd>+<kbd>Tab</kbd> move through them in order.
+- **Announcements:** A new error is announced while typing, which can
+  interrupt speech. Announcements need a screen reader that supports them
+  through AT-SPI.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  Orca, the focus indicators of Breeze and high-contrast colour schemes on
+  Plasma weren't checked.
+
+- **Recommendation:** Use <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> to move through the pages and tabs of
+  Preferences, and <kbd>Shift</kbd>+<kbd>Tab</kbd> from the page to reach the
+  sidebar. When a field's name doesn't say enough, the label read just before
+  it, or the page and tab, give the context. If a screen reader doesn't
+  announce an input error, move focus away from the field and back: the error
+  is the field's description. Report a control whose name is unclear or whose
+  <kbd>Tab</kbd> order is out of place, with its page and tab.
+  - Comment:
+    [#867.7346875732](https://github.com/mikepadiernos/plasma-opus/issues/867#issuecomment-7346875732)
+- **Proposed improvements:**
+  - Add a key that moves focus between the sidebar, the page and the buttons.
+  - Check the <kbd>Tab</kbd> order against the layout, including right-to-left.
+  - Give the parts of a field names that say what each part is.
+  - Check Preferences with Orca, Breeze's focus indicators and high-contrast
+    colour schemes on Plasma.
+
+## Preferences small windows
+
+Every page and tab of Preferences is checked at the dialog's smallest size with
+large text, in right-to-left layouts, in a long pseudo-translation and at
+high-DPI scale factors
+([#868](https://github.com/mikepadiernos/plasma-opus/issues/868),
+[#226](https://github.com/mikepadiernos/plasma-opus/issues/226)). See
+[settings](refinements/04-settings.md#small-windows-and-long-translations) for
+what was fixed.
+
+- **Pseudo-translation:** The checks lengthen every text by half with words of
+  five letters. Real translations, long unbroken words and other scripts
+  weren't checked.
+- **Smallest size:** At its smallest size, 40 characters by 10 lines of page,
+  most pages scroll in both directions.
+- **Wrapped messages:** Preferences lets a wrapped message take the height its
+  text needs by changing the text label inside KDE Frameworks' message widget.
+  Other dialogs don't, so a wrapped message in a narrow column there can still
+  lose its last lines.
+- **Windows opened from Preferences:** Managers and editors opened from a page
+  weren't checked.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  including scale factors of 1.25 to 2. Plasma's styles, fractional scaling on
+  real displays and real translations on Plasma weren't checked.
+
+- **Recommendation:** If a page of Preferences scrolls in a small window, make
+  the dialog larger or maximize it; every page scrolls in both directions, so
+  its controls stay reachable. If text or a control is cut off, widen the
+  dialog, and report it with a screenshot, the page and tab, the scale factor
+  and the language. Messages in other dialogs that lose their last lines in a
+  narrow window show them in full when the window is wider.
+  - Comment:
+    [#868.7347470746](https://github.com/mikepadiernos/plasma-opus/issues/868#issuecomment-7347470746)
+- **Proposed improvements:**
+  - Run the checks with real translations, such as German, Finnish and Arabic,
+    when their catalogues are available.
+  - Check the windows opened from Preferences, and wrapped messages in other
+    dialogs, the same way.
+  - Report the message height to KDE Frameworks so the workaround can go.
+  - Check Preferences with Breeze and fractional scaling on Plasma.
+
+## Preferences search
+
+Preferences can be searched by name and description from the field above the
+sidebar
+([#869](https://github.com/mikepadiernos/plasma-opus/issues/869),
+[#220](https://github.com/mikepadiernos/plasma-opus/issues/220)). See
+[settings](refinements/04-settings.md#settings-search) for how it matches.
+
+- **KDE Frameworks' field:** The search takes over the field KDE Frameworks
+  puts above the sidebar, which it finds by an internal object name, and stops
+  KDE's own search by disconnecting it. A KDE Frameworks version that renames
+  or rewires the field can leave KDE's search in its place, which matches only
+  visible label, button and choice text and doesn't open the match, or run
+  both at once.
+- **Lists and other windows:** Rows of lists, tables and trees, such as
+  shortcuts, custom commands and toolbar items, aren't searched, nor are
+  managers and editors opened from a page.
+- **No list of matches:** The sidebar lists the pages with a match and frames
+  mark the matches, but there is no list of every match or key for the next
+  one. A page with several matches opens the tab of its best.
+- **Words as written:** Words match the current language's text as written,
+  ignoring case and accents. Synonyms, misspellings and English names in
+  another language aren't found.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The frames on Plasma's styles and the announcement with Orca weren't
+  checked.
+
+- **Recommendation:** If a setting isn't found, search for another word from
+  its label or tooltip, or for the name of its page or tab, and press
+  <kbd>Esc</kbd> to clear the search and browse every page. For an entry in a
+  list, such as a shortcut, search for the list's page and use the list's own
+  filter where it has one. If the search field is missing or matches only
+  visible text after a KDE Frameworks update, report it with the KDE
+  Frameworks version.
+  - Comment:
+    [#869.7348406328](https://github.com/mikepadiernos/plasma-opus/issues/869#issuecomment-7348406328)
+- **Proposed improvements:**
+  - Ask KDE Frameworks for a public way to provide a page search, so the field
+    isn't found by its internal name.
+  - List every match, with keys for the next and previous one.
+  - Search the rows of lists with a model, with the
+    [list filters](#preferences-list-filters) of M32.05.
+  - Add keywords to pages and controls for synonyms and common misspellings.
+
+## Preferences list filters
+
+Five long lists in Preferences can be filtered from a field above them
+([#870](https://github.com/mikepadiernos/plasma-opus/issues/870),
+[#545](https://github.com/mikepadiernos/plasma-opus/issues/545)). See
+[settings](refinements/04-settings.md#list-filters) for the lists and how
+they match.
+
+- **Five lists:** Only the properties to read and to import, the customized
+  and navigation shortcuts and the Yazi preset keys have a filter. Other
+  lists, such as service menus and context menu actions, and lists in windows
+  opened from Preferences, have none.
+- **Shown text only:** A row matches by the text shown in its columns. Import
+  target choices and tooltips, such as a property's internal name like
+  `photoFNumber`, aren't matched.
+- **Headings stay expanded:** Filtering expands a heading holding a match,
+  even one collapsed by hand, and clearing the filter doesn't collapse it
+  again.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The note shown when nothing matches, on Plasma's styles, and the
+  announcement with Orca weren't checked.
+
+- **Recommendation:** Filter by a word shown in the row: a property's name as
+  listed, an action's name or a key as Preferences shows it, such as
+  <kbd>Ctrl</kbd>+<kbd>K</kbd>. Press <kbd>Esc</kbd> to clear the filter, and
+  collapse headings again by hand if you prefer them collapsed. For a list
+  without a filter, search Preferences for its page or tab and scroll the
+  list.
+  - Comment:
+    [#870.7349205270](https://github.com/mikepadiernos/plasma-opus/issues/870#issuecomment-7349205270)
+- **Proposed improvements:**
+  - Match a row's tooltip and, for import targets, its chosen target.
+  - Restore the headings' expanded state when the filter is cleared.
+  - Add a filter to other lists as they grow, such as service menus and
+    context menu actions.
+  - Check the note and announcement on Plasma with Breeze and Orca.
+
+## Preferences scope and precedence
+
+Preferences says on each setting whose saved value is only a default what can
+take its place, and in which order, and which settings the active workspace
+overrides now
+([#871](https://github.com/mikepadiernos/plasma-opus/issues/871),
+[#395](https://github.com/mikepadiernos/plasma-opus/issues/395)). See
+[settings](refinements/04-settings.md#scope-and-precedence) for the settings
+and their order.
+
+- **Only workspace appearance is shown live:** The notes say what can take a
+  setting's place. Only the active workspace's appearance is shown as applying
+  now. A pane's locked format, the current folder's saved format, a
+  workspace's own behaviors and a pane's own Yazi or location bar choice
+  aren't, because they belong to each window and pane, which Preferences
+  can't see.
+- **One window's workspace:** The workspace appearance in effect is shared by
+  every window, as the last window to apply it set it, and the notice names
+  the saved active workspace. With several windows on different workspaces,
+  it describes one of them.
+- **Refreshed with the catalog:** The notes and notices follow the workspace
+  when Preferences opens and when the workspace catalog changes. A workspace
+  appearance previewed in the workspace editor while Preferences is open isn't
+  shown until it is saved, and notices added after the first settings search
+  aren't found by it until Preferences is opened again.
+- **Listed by hand:** The settings with a source are listed in
+  `SettingsScope`. Every appearance setting a workspace can override is
+  included automatically, but a new setting that a pane, folder or operation
+  can override must be added to the list.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips and notices on Plasma's styles, and the descriptions with Orca,
+  weren't checked.
+
+- **Recommendation:** Read a setting's tooltip to see what can take its place,
+  then check those first: **View › Folder Format** for a pane's locked format
+  or the folder's saved one, the workspace editor for a workspace's appearance
+  and behaviors, and the pane itself for its Yazi and location bar choices. A
+  notice at the top of a tab means the active workspace overrides settings
+  there; to change what the window shows, edit the workspace's appearance
+  rather than the default. After previewing a workspace's appearance, save it
+  or close and reopen Preferences to update the notices. With several windows
+  on different workspaces, check the workspace editor for the workspace each
+  window shows.
+  - Comment:
+    [#871.7350105791](https://github.com/mikepadiernos/plasma-opus/issues/871#issuecomment-7350105791)
+- **Proposed improvements:**
+  - Pass Preferences a read-only view of the window that opened it, so it can
+    show the pane's locked format, the current folder's format and the
+    workspace's behaviors as applying now.
+  - Keep the workspace appearance per window, and refresh the notes and
+    notices when it changes, including previews.
+  - Check the tooltips, notices and descriptions on Plasma with Breeze and
+    Orca.
+
+## Preferences consistency
+
+Preferences says on each setting that takes effect later, or that is saved
+where other applications read it, when it takes effect or where it is saved,
+and its labels, titles and terms follow one style
+([#872](https://github.com/mikepadiernos/plasma-opus/issues/872),
+[#221](https://github.com/mikepadiernos/plasma-opus/issues/221)). See
+[settings](refinements/04-settings.md#consistency-and-later-effects) for the
+settings and their notes.
+
+- **Listed by hand:** The settings that take effect later or are saved in
+  shared configuration are listed in `SettingsImpact`, and the controls kept
+  outside the settings are marked where they are created. A new one must be
+  added there; the tests check that the listed ones carry their note, not that
+  the list is complete.
+- **Startup settings aren't marked:** Settings about starting, such as the
+  startup folders and mode, the startup workspace and starting hidden in the
+  system tray, aren't marked, because their labels already say they apply at
+  start.
+- **"In new windows" labels:** The default view mode, sorting and hidden files
+  are still labelled "in new windows", though open panes also use them when
+  they next open a folder without a format of its own. Their tooltips say so.
+- **Grouping unchanged:** The sidebar groups and tabs are checked for
+  consistent titles, not regrouped; the
+  [proposed settings layout](refinements/04-settings.md#proposed-settings-layout)
+  remains a proposal.
+- **Mechanical style checks:** The tests check colons, full stops, spaces,
+  title case, "file name" and the ellipsis character, not wording or meaning,
+  and not spelling.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips on Plasma's styles, and the descriptions with Orca, weren't
+  checked.
+
+- **Recommendation:** Hover a setting to see when it takes effect or where it
+  is saved. For one that takes effect when Plasma Opus starts again, quit
+  Plasma Opus, including from the system tray, and start it again. For one
+  that applies to new windows, open a new window or, for the view mode,
+  sorting and hidden files, another folder in a pane; a folder with a saved
+  format, or a pane with a locked one, keeps its own. For a gallery setting,
+  close the gallery and open it again. A setting saved in KIO's, KDE's service
+  menu or the Places panel's settings changes Dolphin and other KDE
+  applications too, and **Restore Defaults** says when the tab shown holds
+  one, so restore only the tab when other applications should keep theirs.
+  - Comment:
+    [#872.7350949817](https://github.com/mikepadiernos/plasma-opus/issues/872#issuecomment-7350949817)
+- **Proposed improvements:**
+  - Apply the view defaults and previews to open windows at once, or offer
+    to.
+  - Mark startup settings too, or gather them on one page.
+  - Register when a setting is read where the code reads it, so the list
+    can't fall behind.
+  - Check the tooltips and descriptions on Plasma with Breeze and Orca.
+
+## Preferences contextual help
+
+Preferences gives concise contextual help on settings whose effect their label
+and options don't make obvious, ahead of any precedence or later-effect note in
+their tooltip, **What's This?** and accessible description
+([#873](https://github.com/mikepadiernos/plasma-opus/issues/873),
+[#227](https://github.com/mikepadiernos/plasma-opus/issues/227)). See
+[settings](refinements/04-settings.md#contextual-help) for the settings that
+have help.
+
+- **Listed by hand:** The help lives in `SettingsHelp`, one sentence or two per
+  setting, written from the code that reads it. A change to that code doesn't
+  update the help; the tests check that each text exists, is short and reaches
+  its control, and a few facts against the code, not every sentence.
+- **Selected settings only:** 27 settings have help. Settings whose label says
+  enough, and those whose page already has a note, such as the system tray,
+  the terminal panel and digit shapes, have none.
+- **Tooltips, not inline text:** The help is shown on hover, by **What's
+  This?** and to screen readers, not under each control, so it isn't visible
+  at a glance or on touch screens.
+- **Labels unchanged:** Where the help shows that a label overstates a
+  setting, such as "Allow writing library values into files' embedded
+  metadata", which only turns on **Edit Embedded Metadata…** in the **Import
+  Embedded Metadata** window, the label is unchanged.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The tooltips on Plasma's styles, and the descriptions with Orca, weren't
+  checked.
+
+- **Recommendation:** Hover a setting, or let a screen reader read its
+  description, to see the help. The settings search also finds a setting by
+  its help text.
+  - Comment:
+    [#873.7351698507](https://github.com/mikepadiernos/plasma-opus/issues/873#issuecomment-7351698507)
+- **Proposed improvements:**
+  - Update a setting's text in `src/core/settingshelp.cpp` with any change to
+    the code that reads it, and add help with each new setting whose label
+    doesn't make its effect obvious.
+  - Relabel settings whose help corrects their label, starting with the
+    embedded metadata one.
+  - Show the help under the control on touch screens, where the pages have
+    room.
+  - Check the tooltips and descriptions on Plasma with Breeze and Orca.
+
+## Preferences favourite pages
+
+Preferences lets you mark pages as favourites with the star beside its
+buttons, or with KDE's **Add Bookmark** keys, **Ctrl+B** by default, and open
+them from the star's menu or from **Settings › Favorite Preferences Pages** in
+the main window. It reopens at the page and tab where it last closed
+([#874](https://github.com/mikepadiernos/plasma-opus/issues/874),
+[#544](https://github.com/mikepadiernos/plasma-opus/issues/544)). See
+[settings](refinements/04-settings.md#favourite-pages) for how pages are
+identified and stored.
+
+- **Titles cached for the menu:** The main window lists the titles Preferences
+  stored the last time it was open, so after a language change they stay in
+  the old language until Preferences opens again. It lists only favourites
+  Preferences stored a title for, so one added by editing the state file shows
+  once Preferences has opened.
+- **Keys from English titles:** Each tab's key comes from its English title
+  when the key was added. A renamed tab keeps its old key, so the key can stop
+  matching its title; a tab whose key changes loses its favourites.
+- **Missing pages kept:** A favourite whose page or tab no longer exists isn't
+  offered in Preferences or, once Preferences has opened, in the main window,
+  but stays stored, so it comes back if the tab does. It counts towards the
+  limit of 24 favourites.
+- **Page and tab only:** A favourite opens a tab, not a group or a setting on
+  it, and doesn't scroll the tab.
+- **Explicit pages win:** Opening Preferences with **Toolbar Settings…**,
+  **Activity Associations…** or **Configure KWin Integration…** shows their
+  tab, not the last page.
+- **Checked headlessly:** Checked with automated tests in a headless session.
+  The star button and menus on Plasma's styles, and the keys with other
+  keyboard layouts, weren't checked.
+
+- **Recommendation:** Mark a page with the star or the Add Bookmark keys, and
+  open it from the star's menu or from **Settings › Favorite Preferences
+  Pages**. Open Preferences once after changing the language, so the main
+  window lists the favourites in the new language. Remove a favourite from
+  Preferences while its tab is shown; a favourite of a tab that no longer
+  exists can only be cleared by deleting the `[PreferencesPages]` group of
+  `opus-file-managerstaterc`.
+  - Comment:
+    [#874.7352502712](https://github.com/mikepadiernos/plasma-opus/issues/874#issuecomment-7352502712)
+- **Proposed improvements:**
+  - Refresh the stored titles when the language changes, without opening
+    Preferences.
+  - Offer **Remove** for favourites whose tab no longer exists, and keep a
+    table of renamed keys so favourites follow a renamed tab.
+  - Let a favourite open a group or a setting, as the settings search does.
+  - Check the star button and menus on Plasma with Breeze and Orca.
+
+## Preferences responsive status
+
+Preferences reads the statuses that can be slow off the GUI thread: the Baloo
+indexer's state, pending rclone uploads, the LAN Sharing upload folder, the
+Markdown vault folder and Plasma Vault's vaults. Only the latest answer is
+applied, and the label says what is being checked until it arrives
+([#875](https://github.com/mikepadiernos/plasma-opus/issues/875),
+[#399](https://github.com/mikepadiernos/plasma-opus/issues/399)). See
+[settings](refinements/04-settings.md#responsive-status) for which statuses
+are read this way.
+
+- **Online Accounts:** **KDE Plasma › Online Accounts** reads KDE Online
+  Accounts with libaccounts-qt on the GUI thread when the tab is shown, which
+  reads a local SQLite database.
+- **KWin:** **KDE Plasma › KWin** asks KWin whether the script is loaded on
+  the GUI thread, waiting up to a second for each D-Bus call.
+- **Document viewers:** **Applications › Office** and **Applications ›
+  Media** look up the installed KParts viewers on the GUI thread when their
+  groups are shown, which can take a few hundred milliseconds the first time.
+- **Go › Plasma Vaults:** The menu still waits up to 3 seconds for Plasma
+  Vault when it opens.
+- **Background checks:** A check still running when Preferences closes
+  finishes in the background. Quitting Plasma Opus waits for it: a D-Bus
+  check within its timeout, and a folder check for as long as the drive
+  takes to answer.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  with fake slow reads. An unresponsive Baloo, Plasma Vault or network drive
+  on Plasma wasn't checked.
+
+- **Recommendation:** Expect Preferences to stay responsive while it checks
+  these statuses. If **KDE Plasma › KWin**, **KDE Plasma › Online Accounts**
+  or **Go › Plasma Vaults** pause, check that KWin, KDE Online Accounts and
+  Plasma Vault are running. Avoid quitting Plasma Opus right after choosing a
+  folder on an unreachable network drive, because quitting waits for that
+  check to finish.
+  - Comment:
+    [#875.7353016831](https://github.com/mikepadiernos/plasma-opus/issues/875#issuecomment-7353016831)
+- **Proposed improvements:**
+  - Read Online Accounts, the KWin script state and the KParts viewers with
+    `StatusReader` as well, once libaccounts-qt and KParts are confirmed safe
+    off the GUI thread.
+  - Let **Go › Plasma Vaults** use `VaultClient::fetchVaults` and fill the
+    menu when Plasma Vault answers.
+  - Give folder checks a timeout, so a check on an unreachable drive can't
+    delay quitting.
+  - Check with an unresponsive Baloo, Plasma Vault and network drive on
+    Plasma.
+
+## Remote folder classification
+
+**Show previews in remote folders** and **Automatically calculate remote
+folder sizes** also apply to local folders on a network file system, such as
+NFS or CIFS, and on a FUSE mount whose source isn't a device under `/dev`,
+such as sshfs, rclone or gocryptfs. FUSE file systems on a disk, such as
+NTFS-3G, stay local, and a note under each setting explains this
+([#876](https://github.com/mikepadiernos/plasma-opus/issues/876),
+[#748](https://github.com/mikepadiernos/plasma-opus/issues/748)). See
+[settings](refinements/04-settings.md#remote-folders) for the
+classification.
+
+- **When it is decided:** The folder is classified from
+  `/proc/self/mountinfo` when it is opened or redirected. A mount made or
+  removed at the open folder takes effect when the folder is opened again.
+- **Local encrypted folders:** gocryptfs, encfs and other FUSE file systems
+  over a local folder count as remote, because their source is a folder, not
+  a device, so they follow the remote settings even on a fast disk.
+- **Other FUSE sources:** A FUSE file system whose source is a file or a name
+  rather than a device, such as squashfuse, bindfs or a mounted AppImage,
+  counts as remote.
+- **Symbolic links:** The path is compared as written. A folder reached
+  through a symbolic link into a remote mount counts as local, and one
+  reached through a link out of it counts as remote.
+- **Other features:** Only the file listings' previews and automatic folder
+  sizes use this classification. The preview panel, the Information panel
+  and other features still treat files on these mounts as local.
+- **Help text:** The tooltip of **Show previews in remote folders** still
+  speaks of remote files only; the note under the setting gives the
+  classification.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  with a mount table set for tests. Real sshfs, rclone, gocryptfs and NTFS-3G
+  mounts on Plasma weren't checked.
+
+- **Recommendation:** Expect previews and automatic folder sizes on sshfs,
+  rclone, NFS and CIFS folders to follow the remote-folder settings. To show
+  previews on a local encrypted folder, such as gocryptfs, turn on **Show
+  previews in remote folders**. To calculate its folder sizes, turn on
+  **View › Folder Sizes › Automatically Calculate Folder Sizes for This
+  Format** in it, or the remote default. After mounting or unmounting at the
+  folder you are viewing, open the folder again. Open a remote mount by its
+  own path, not through a symbolic link, so it is classified as remote.
+  - Comment:
+    [#876.7353509073](https://github.com/mikepadiernos/plasma-opus/issues/876#issuecomment-7353509073)
+- **Proposed improvements:**
+  - Reclassify the open folder when the mount table changes, for example
+    with Solid or by watching `/proc/self/mountinfo`.
+  - Treat FUSE file systems over a local folder, such as gocryptfs and
+    encfs, as local when their source folder is on a local disk.
+  - Resolve symbolic links before classifying the folder.
+  - Use the same classification in the preview panel and the Information
+    panel.
+  - Mention the classification in the tooltip of **Show previews in remote
+    folders**.
+  - Check with real sshfs, rclone, gocryptfs and NTFS-3G mounts on Plasma.
+
+## Thumbnail cache
+
+**Interface › Previews** shows the size of the shared thumbnail cache,
+`$XDG_CACHE_HOME/thumbnails`, and **Clear Cache…** removes its files after
+confirmation. Measuring and clearing run off the GUI thread, and a note says
+that Dolphin and other applications share the cache and that thumbnails are
+made again as folders are viewed
+([#877](https://github.com/mikepadiernos/plasma-opus/issues/877),
+[#749](https://github.com/mikepadiernos/plasma-opus/issues/749)). See
+[settings](refinements/04-settings.md#thumbnail-cache) for how it works.
+
+- **Whole folder:** The size counts every file in the folder, including
+  failed-thumbnail markers under `fail/` and anything else stored there.
+  Symbolic links count as files of no size and are removed, not followed.
+- **When it is measured:** The cache is measured each time the tab is shown.
+  Thumbnails made while it is shown are counted the next time.
+- **At once:** Clearing happens when it is confirmed; **Cancel** doesn't undo
+  it and there is no undo. A thumbnail another application is writing at
+  that moment may be removed or left behind.
+- **Shown previews:** Open folders, here and in other applications, keep
+  showing the previews they have loaded; they are made again when the folder
+  is reloaded or viewed later.
+- **Other caches:** Thumbnails kept elsewhere aren't included, such as
+  `.sh_thumbnails` folders on removable media or the caches of Flatpak
+  applications under `~/.var/app`.
+- **Closing:** A measurement or clearing still running when Preferences
+  closes finishes in the background, and quitting Plasma Opus waits for it.
+- **Checked headlessly:** Checked with automated tests in a headless session,
+  run as root, so the count of files that couldn't be removed wasn't
+  exercised. A large cache on Plasma, and Dolphin running at the same time,
+  weren't checked.
+
+- **Recommendation:** Clear the thumbnail cache when it has grown large or
+  holds outdated or broken thumbnails, not routinely; viewing folders
+  afterwards makes the thumbnails again, which takes a while for large
+  folders of images or videos. Close Dolphin and other file managers first,
+  or reload their folders afterwards, so they don't keep showing old
+  previews. To free the caches of Flatpak applications or removable media,
+  remove their thumbnail folders separately.
+  - Comment:
+    [#877.7353909531](https://github.com/mikepadiernos/plasma-opus/issues/877#issuecomment-7353909531)
+- **Proposed improvements:**
+  - Show the size of each thumbnail size folder and of failed-thumbnail
+    markers, and offer to clear only failed thumbnails.
+  - Watch the cache while the tab is shown, so its size stays current.
+  - Reload the open folders' previews after clearing.
+  - Check the count of files that can't be removed as a user other than
+    root, and with a large cache and Dolphin running on Plasma.
+
+## Unavailable-reason coverage
+
+A control that another option turns off says what turns it back on, such as
+"Available when Allow uploads is on", in its tooltip and accessible
+description. A dialog-wide test fails for a settings field that becomes
+unavailable without a reason
+([#878](https://github.com/mikepadiernos/plasma-opus/issues/878),
+[#400](https://github.com/mikepadiernos/plasma-opus/issues/400)). See
+[settings](refinements/04-settings.md#page-conventions) and
+[Settings pages](development/settings-pages.md#unavailable-controls) for the
+convention.
+
+- **Check boxes only:** The test toggles each option's check box. A field
+  that a combo box or spin box turns off, such as one available when
+  **Density** is Custom, is checked only when it is unavailable when the
+  dialog opens.
+- **Two options:** A field that needs two options is checked only for the
+  option whose change turns it off from the defaults.
+- **Settings fields only:** Buttons, such as **Refresh List**, and the
+  drop-down window's shortcut field aren't checked. The shortcut field gives
+  no reason; its status says when the shortcut can't be changed from
+  Preferences.
+- **Whole groups:** A field turned off with its whole group or page isn't
+  checked.
+- **Untranslated:** The test recognises a reason by the word "available",
+  so it runs without translations.
+
+- **Recommendation:** When a page adds a control that another option turns
+  off, call `explainUnavailable()` for it whatever kind of control turns it
+  off. For a combo box or spin box dependency, add a focused test that
+  selects the value turning the field off and checks its tooltip, as the
+  **Digit shapes** test does. No workaround is needed: a field without a
+  reason still works and keeps its own tooltip.
+  - Comment:
+    [#878.7354310803](https://github.com/mikepadiernos/plasma-opus/issues/878#issuecomment-7354310803)
+- **Proposed improvements:**
+  - Step through each combo box's items and set each spin box to its minimum
+    in the dialog-wide test.
+  - Check push buttons that an option turns off.
+
+## Representative settings coverage
+
+`SettingsRepresentativePagesTest` follows one setting on representative tabs
+of Preferences through search, keyboard access, validation, Apply, defaults,
+Cancel, a failed save and the notes on later or shared effects
+([#879](https://github.com/mikepadiernos/plasma-opus/issues/879),
+[#401](https://github.com/mikepadiernos/plasma-opus/issues/401)). The walk is
+representative, not exhaustive; see
+[settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
+
+- **Check boxes and text fields only:** Eleven check boxes and four checked
+  text and folder fields are walked. Combo boxes, spin boxes, list editors
+  and settings shared with KIO, the Places panel or global shortcuts aren't;
+  the dialog-wide tests and the tests of their own sections cover them.
+- **Manual rows:** A new page isn't walked until a row is added for it.
+- **Save failures:** The test makes saving fail by replacing the settings
+  file with a folder, and only for the check boxes. The tests run as root in
+  the container, so a read-only file isn't exercised.
+- **Headless:** The walk runs offscreen without a Plasma session, so Orca and
+  Plasma's own key handling aren't checked.
+
+- **Recommendation:** When a page is added, add a row for one of its
+  settings, as the
+  [settings pages checklist](development/settings-pages.md#checklist-for-a-new-page)
+  says. For a combo box, spin box or list editor, extend the walk with a row
+  type that changes the value from the keyboard. Check a read-only settings
+  file as a normal user, and Orca, on Plasma. No workaround is needed:
+  settings that aren't walked are still covered by the dialog-wide tests for
+  search, defaults, validation, scope and impact.
+  - Comment:
+    [#879.7354606497](https://github.com/mikepadiernos/plasma-opus/issues/879#issuecomment-7354606497)
+- **Proposed improvements:**
+  - Add rows for combo boxes and spin boxes, changed with the arrow keys.
+  - Fail a dialog-wide test when a top-level page has no row.
+  - Walk a save failure with a read-only file when the tests don't run as
+    root.
+
+## Startup profiling coverage
+
+Plasma Opus records how long it takes to start, open Preferences and show
+each page when `OPUSFM_STARTUP_PROFILE` names a file, and
+`tools/benchmark/startup.py` runs and summarises repeated starts
+([#880](https://github.com/mikepadiernos/plasma-opus/issues/880),
+[#477](https://github.com/mikepadiernos/plasma-opus/issues/477)). The
+[baseline](development/performance.md#baseline) the M32.06 targets are set
+against was recorded in the headless dev container.
+
+- **No cold runs in the container:** Its `/proc/sys` is read-only, so the
+  page cache can't be dropped and the cold mode can't run there.
+- **Offscreen only:** The baseline has no compositor, GPU drivers, Wayland or
+  X11 connection, or Plasma theme, icons and services, so a real session's
+  times differ.
+- **Process age resolution:** The time before `main()` is read in clock
+  ticks, 10 ms on most kernels. Steps after it use a monotonic clock.
+- **Normal starts only:** A start as the D-Bus file manager service or in the
+  background writes nothing, and a start hidden in the tray writes only the
+  marks up to `window-constructed`. Second windows and restored workspaces
+  with many panes aren't profiled.
+
+- **Recommendation:** Use the container baseline to compare changes under
+  matching conditions, not as what users see. Before judging #478 and #479
+  against their targets, record first, warm and cold runs of a Release build
+  on a Plasma session and add them to the baseline with their machine and
+  label. No workaround is needed: the profile is off unless the variable is
+  set.
+  - Comment:
+    [#880.7355691265](https://github.com/mikepadiernos/plasma-opus/issues/880#issuecomment-7355691265)
+- **Proposed improvements:**
+  - Record cold runs on a real machine, on Wayland and on X11.
+  - Profile a start hidden in the tray until the window is shown, and a
+    restored workspace with several tabs per pane.
+  - Pass the benchmark script's launch time to the app, so the time before
+    `main()` is measured more finely than in clock ticks.
+
+## Preferences opening time
+
+Preferences opens faster: its regional format list no longer measures every
+locale's native name, the sidebar is laid out once, and the buttons are
+checked once when its editors reload rather than for each one
+([#881](https://github.com/mikepadiernos/plasma-opus/issues/881),
+[#479](https://github.com/mikepadiernos/plasma-opus/issues/479)). In the
+headless dev container it took a median of 207.6 ms, against 268.6 ms
+before these changes and a target of 177 ms.
+
+- **Every page is built when it opens:** The constructor still builds all 21
+  page groups and their tabs, about 151 ms of the total. No group dominates,
+  and the time and memory grow with each new page.
+- **Building pages lazily wasn't attempted:** The constructor connects pages
+  to each other, and reloading, the **Apply** and **Defaults** checks, the
+  settings search and the validation checks read controls on every page,
+  including pages not yet opened.
+- **Sidebar icons are looked up as the dialog is built:** Deferring the
+  symbolic page icons until they're drawn moved about as much time into the
+  first frame as it saved, so they're still looked up up front.
+
+- **Recommendation:** No workaround is needed; Preferences behaves the same
+  and only its opening time is affected. Measure it with
+  `tools/benchmark/startup.py --pages` under the
+  [baseline](development/performance.md#baseline)'s conditions, and record
+  runs on a Plasma session before judging it against the target.
+  - Comment:
+    [#881.7357574923](https://github.com/mikepadiernos/plasma-opus/issues/881#issuecomment-7357574923)
+- **Proposed improvements:**
+  - Build each page group when it's first shown. First move the cross-page
+    connections, the search index and the checks onto data that doesn't
+    need every group's widgets, so search, validation, **Apply**,
+    **Cancel**, **Defaults** and unsaved changes keep working for groups not
+    yet opened.
+  - Profile the remaining large groups, Applications, Remote and Cloud,
+    Yazi Mode and Tools, and the first frame, and reduce their layout and
+    icon work.
+  - Look up the sidebar's symbolic icons once per session rather than each
+    time Preferences opens.
+
+## Test relinking
+
+Every test executable links the internal static libraries, so changing one
+library source file relinks the application and every test that uses that
+library: 108 build steps for a file in `src/app/` and 279 for one in
+`src/core/`
+([#882](https://github.com/mikepadiernos/plasma-opus/issues/882),
+[#677](https://github.com/mikepadiernos/plasma-opus/issues/677)). In the
+headless dev container, a Debug build after touching
+`src/app/settingsdialog.cpp` took a median of 190 s, nearly all of it
+linking; see [build performance](development/build-performance.md).
+
+- **Only build time is affected:** Builds stay correct, and installed
+  builds are unchanged.
+- **The faster options are opt-in:** The mold linker, split debug
+  information and thin archives brought the same build to 52 s, but they're
+  off by default and the relinks remain the largest cost.
+
+- **Recommendation:** Configure development trees with
+  `-DCMAKE_LINKER_TYPE=MOLD -DOPUSFM_SPLIT_DEBUG_INFO=ON -DOPUSFM_THIN_ARCHIVES=ON`.
+  While iterating, build only the targets you're testing, such as
+  `cmake --build build --target opus-file-manager settingsdialogtest`, and
+  build everything before running the full suite.
+  - Comment:
+    [#882.7365882576](https://github.com/mikepadiernos/plasma-opus/issues/882#issuecomment-7365882576)
+- **Proposed improvements:**
+  - Build the internal libraries as shared libraries in development builds,
+    so a change relinks one library rather than every test, and keep static
+    libraries for installed builds.
+  - Merge small test executables that share fixtures, so fewer executables
+    link the libraries.
+
+## Imported settings and profiles
+
+Restoring a settings backup and importing workspace profiles accept data that
+someone else may have prepared
+([#883](https://github.com/mikepadiernos/plasma-opus/issues/883),
+[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)). A restore
+refuses backups that would bring back excluded settings, such as custom
+commands, however their group names are spelled; that lock settings with
+KConfig's `[$i]` marker or expand variables with `[$e]`; or that decompress to
+more than about 65 MiB. See the [security review](testing/security.md).
+
+- **Security-relevant settings restore like any other:** A backup can turn on
+  running executables when they're opened, give the MCP server write access
+  or turn off its audit log, allow embedded metadata writes, or set start
+  folders on a remote server. The [restore preview](#settings-restore-preview)
+  counts the entries that change in each group but doesn't single these out.
+- **Workspace profiles can name remote locations:** Activating an imported
+  workspace opens its tabs, including tabs on remote servers, without asking
+  first.
+- **Imported tag names can contain invisible characters:** A metadata import
+  can create tag names with control or bidirectional formatting characters,
+  which can make two tags look alike.
+
+- **Recommendation:** Restore backups and import workspace profiles only from
+  sources you trust, such as your own backups. After a restore, check in
+  Preferences what happens when an executable file is opened, the MCP
+  server's access and audit log, embedded metadata writing and the start
+  folders. Before activating an imported workspace, review its tabs in
+  **Manage Workspaces…**.
+  - Comment:
+    [#883.7367854343](https://github.com/mikepadiernos/plasma-opus/issues/883#issuecomment-7367854343)
+- **Proposed improvements:**
+  - List security-relevant settings that a backup changes separately in the
+    restore preview, with their old and new values.
+  - Ask before an imported workspace connects to a remote location for the
+    first time.
+  - Reject or show control and bidirectional characters in imported tag
+    names.
+
+## Terminal folder names
+
+Terminals can act on folder and file names rather than open them, so Plasma
+Opus refuses names that a terminal would change
+([#884](https://github.com/mikepadiernos/plasma-opus/issues/884),
+[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)):
+
+- **Yakuake:** Yakuake opens a folder by typing a `cd` command into its
+  shell. Quoting doesn't stop the terminal from acting on control characters,
+  so a folder whose path contains one, such as a line break or Ctrl+U, could
+  run a command. Yakuake refuses such folders, and the command is never typed
+  into a terminal other than the new session's.
+- **Konsole and the embedded terminal:** Konsole replaces `$NAME` in a
+  session's folder and a program's arguments with the environment variable's
+  value. A folder whose path contains `$` followed by the name of a variable
+  that is set, such as `$HOME`, would start the session somewhere else, so
+  separate and embedded terminals refuse it, and terminal editors and SSH
+  sessions refuse such arguments.
+- **Not checked:** **Run in Terminal** with KDE's default terminal isn't
+  checked for `$NAME`, and how Kwi handles these names wasn't verified.
+
+- **Recommendation:** Rename the folder, or open the terminal in its parent
+  folder and enter it with a quoted `cd`, such as `cd '$HOME'`. Only folders
+  whose path contains `$` before the name of a variable that is set, or a
+  control character for Yakuake, are refused.
+  - Comment:
+    [#884.7367855156](https://github.com/mikepadiernos/plasma-opus/issues/884#issuecomment-7367855156)
+- **Proposed improvements:**
+  - Start terminals in such folders through the process's working folder
+    rather than Konsole's folder setting, if Konsole and Kwi leave that
+    unchanged.
+  - Apply the same check to **Run in Terminal**.
+
 ## Build, installation and references
 
 For build requirements and installer behaviour, see
@@ -4842,6 +7386,9 @@ dependency and varies with the chosen output method.
 [issue-392]: https://github.com/mikepadiernos/plasma-opus/issues/392
 [issue-393]: https://github.com/mikepadiernos/plasma-opus/issues/393
 [issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
+[issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
+[issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
+[issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
 [issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
 [issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
 [issue-433]: https://github.com/mikepadiernos/plasma-opus/issues/433
@@ -4851,6 +7398,32 @@ dependency and varies with the chosen output method.
 [issue-441]: https://github.com/mikepadiernos/plasma-opus/issues/441
 [issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
 [issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
+[issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
+[issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
+[issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
+[issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
+[issue-467]: https://github.com/mikepadiernos/plasma-opus/issues/467
+[issue-469]: https://github.com/mikepadiernos/plasma-opus/issues/469
+[issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
+[issue-486]: https://github.com/mikepadiernos/plasma-opus/issues/486
+[issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
+[issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
+[issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
+[issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
+[issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
+[issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
+[issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
+[issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
+[issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
+[issue-226]: https://github.com/mikepadiernos/plasma-opus/issues/226
+[issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
+[issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
+[issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
+[issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
+[issue-541]: https://github.com/mikepadiernos/plasma-opus/issues/541
+[issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
+[issue-543]: https://github.com/mikepadiernos/plasma-opus/issues/543
+[issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
 [issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
 [issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
 [issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
@@ -4858,6 +7431,7 @@ dependency and varies with the chosen output method.
 [issue-566]: https://github.com/mikepadiernos/plasma-opus/issues/566
 [issue-577]: https://github.com/mikepadiernos/plasma-opus/issues/577
 [issue-578]: https://github.com/mikepadiernos/plasma-opus/issues/578
+[issue-583]: https://github.com/mikepadiernos/plasma-opus/issues/583
 [issue-609]: https://github.com/mikepadiernos/plasma-opus/issues/609
 [issue-647]: https://github.com/mikepadiernos/plasma-opus/issues/647
 [issue-648]: https://github.com/mikepadiernos/plasma-opus/issues/648
@@ -4911,12 +7485,92 @@ dependency and varies with the chosen output method.
 [issue-732]: https://github.com/mikepadiernos/plasma-opus/issues/732
 [issue-733]: https://github.com/mikepadiernos/plasma-opus/issues/733
 [issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
+[issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
+[issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
+[issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
+[issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
+[issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
+[issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
+[issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
+[issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
+[issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
+[issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747
 [issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
 [issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
+[issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
+[issue-764]: https://github.com/mikepadiernos/plasma-opus/issues/764
 [issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
+[issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
+[issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
+[issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
+[issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
+[issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
+[issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
+[issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
+[issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
+[issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
+[issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
+[issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
+[issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
+[issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
+[issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
+[issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
+[issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
+[issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
+[issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
+[issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
+[issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
+[issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
+[issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
+[issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
+[issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
+[issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
+[issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
+[issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
+[issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
+[issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
+[issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
+[issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
+[issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
+[issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
+[issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
+[issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
+[issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
+[issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
+[issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
+[issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
+[issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
+[issue-870]: https://github.com/mikepadiernos/plasma-opus/issues/870
+[issue-871]: https://github.com/mikepadiernos/plasma-opus/issues/871
+[issue-872]: https://github.com/mikepadiernos/plasma-opus/issues/872
+[issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
+[issue-873]: https://github.com/mikepadiernos/plasma-opus/issues/873
+[issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
+[issue-874]: https://github.com/mikepadiernos/plasma-opus/issues/874
+[issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
+[issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
+[issue-876]: https://github.com/mikepadiernos/plasma-opus/issues/876
+[issue-877]: https://github.com/mikepadiernos/plasma-opus/issues/877
+[issue-878]: https://github.com/mikepadiernos/plasma-opus/issues/878
+[issue-879]: https://github.com/mikepadiernos/plasma-opus/issues/879
+[issue-880]: https://github.com/mikepadiernos/plasma-opus/issues/880
+[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
+[issue-881]: https://github.com/mikepadiernos/plasma-opus/issues/881
+[issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
+[issue-882]: https://github.com/mikepadiernos/plasma-opus/issues/882
+[issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
+[issue-883]: https://github.com/mikepadiernos/plasma-opus/issues/883
+[issue-884]: https://github.com/mikepadiernos/plasma-opus/issues/884
+[issue-473]: https://github.com/mikepadiernos/plasma-opus/issues/473
+[issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
+[issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
+[issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
+[issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
+[issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
+[issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
 [comment-36]: https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
 [comment-255]: https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
 [comment-256]: https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119

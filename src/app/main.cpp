@@ -13,16 +13,21 @@
 #include "portalsetup.h"
 #include "settings.h"
 #include "settingsbackup.h"
+#include "settingsdialog.h"
 #include "startuppresentation.h"
+#include "startupprofile.h"
+#include "startupprofiler.h"
 #include "symbolicactionicons.h"
 #include "workspacestartup.h"
 
 #include <KAboutData>
+#include <KActionCollection>
 #include <KConfigGroup>
 #include <KCrash>
 #include <KDBusService>
 #include <KLocalizedString>
 #include <KSharedConfig>
+#include <KStandardAction>
 #include <KUiServerV2JobTracker>
 #include <KWindowSystem>
 
@@ -120,6 +125,8 @@ int runPortalSetup(bool install)
 
 int main(int argc, char **argv)
 {
+    // First, so the profile's first mark includes only loading the libraries.
+    StartupProfile::begin();
     // Portal setup runs without a window, so it also works without a display.
     for (int i = 1; i < argc; ++i) {
         const bool install = qstrcmp(argv[i], "--install-portal") == 0;
@@ -135,6 +142,13 @@ int main(int argc, char **argv)
         reverseRequested |= qstrcmp(argv[i], "-reverse") == 0;
     }
     QApplication app(argc, argv);
+    StartupProfile::mark(QStringLiteral("application"));
+    // Qt doesn't search the plugin folder of a prefix such as ~/.local, where
+    // the single compressed file KIO worker is installed. It's appended so a
+    // plugin next to the executable, as in a build tree, comes first.
+    if (const QString plugins = QStringLiteral(OPUSFM_PLUGIN_DIR); QDir(plugins).exists() && !QCoreApplication::libraryPaths().contains(plugins)) {
+        QCoreApplication::setLibraryPaths(QCoreApplication::libraryPaths() << plugins);
+    }
     app.installEventFilter(new SymbolicActionIcons(&app));
     // Plasma Opus-owned operations report to Plasma's job view directly. KIO's
     // dynamic tracker would fall back to a separate progress window outside
@@ -183,6 +197,7 @@ int main(int argc, char **argv)
                        backgroundMountOption});
     parser.process(app);
     aboutData.processCommandLine(&parser);
+    StartupProfile::mark(QStringLiteral("command-line"));
 
     KDBusService service(KDBusService::Unique);
     const QString dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -219,6 +234,7 @@ int main(int argc, char **argv)
         return 1;
     }
     applyLayoutDirection(reverseRequested, Settings::translationDirection());
+    StartupProfile::mark(QStringLiteral("settings-read"));
 
     QString workspaceWarning;
     {
@@ -245,7 +261,9 @@ int main(int argc, char **argv)
         }
     }
 
+    StartupProfile::mark(QStringLiteral("window-requested"));
     auto *window = new MainWindow;
+    StartupProfile::mark(QStringLiteral("window-constructed"));
     // When D-Bus activation starts Plasma Opus for a FileManager1 request,
     // the request decides what to open, so the window waits for it.
     const bool serviceMode = parser.isSet(fileManagerServiceOption);
@@ -276,11 +294,24 @@ int main(int argc, char **argv)
         // hidden until the tray icon or another launch shows it.
         window->desktopTray()->startInBackground();
     } else {
+        if (StartupProfile::enabled()) {
+            new StartupProfiler(
+                window,
+                [window]() -> QWidget * {
+                    if (QAction *preferences = window->actionCollection()->action(KStandardAction::name(KStandardAction::Preferences))) {
+                        preferences->trigger();
+                    }
+                    return window->findChild<SettingsDialog *>();
+                },
+                StartupProfiler::optionsFromEnvironment(),
+                window);
+        }
         const QStringList paths = parser.positionalArguments();
         window->openUrls(urlsFromArguments(paths, QDir::currentPath()));
         // Folders or a workspace asked for on the command line show the window.
         if (!window->desktopTray()->startHidden(!paths.isEmpty() || parser.isSet(workspaceOption))) {
             window->show();
+            StartupProfile::mark(QStringLiteral("window-shown"));
             StartupPresentation::presentIfEnabled(window);
         }
         showStartupMessage();

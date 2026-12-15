@@ -3,6 +3,7 @@
 #include "embeddedmetadatasettings.h"
 
 #include "embeddedmetadata.h"
+#include "listfilterfield.h"
 
 #include <KLocalizedString>
 
@@ -43,6 +44,8 @@ EmbeddedMetadataKeyList::EmbeddedMetadataKeyList(QWidget *parent)
     m_tree->setAccessibleName(i18nc("@info:accessible", "Embedded metadata properties to read"));
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
+    layout->addWidget(
+        new ListFilterField(m_tree, i18nc("@label accessible name", "Filter properties to read"), i18nc("@info:placeholder", "Filter properties…"), this));
     layout->addWidget(m_tree);
 
     const QStringList images = EmbeddedMetadata::imageKeys();
@@ -141,11 +144,17 @@ EmbeddedMetadataMappingTable::EmbeddedMetadataMappingTable(QWidget *parent)
     m_table->header()->setStretchLastSection(true);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
+    m_filter =
+        new ListFilterField(m_table, i18nc("@label accessible name", "Filter properties to import"), i18nc("@info:placeholder", "Filter properties…"), this);
+    layout->addWidget(m_filter);
     layout->addWidget(m_table);
 
-    for (const QString &key : EmbeddedMetadata::keys()) {
+    const QStringList keys = EmbeddedMetadata::keys();
+    m_visibleKeys = QSet<QString>(keys.cbegin(), keys.cend());
+    for (const QString &key : keys) {
         const QString name = EmbeddedMetadata::displayName(key);
         auto *row = new QTreeWidgetItem(m_table, {name});
+        row->setData(0, KeyRole, key);
         row->setToolTip(0, i18nc("@info:tooltip %1 is a property name such as photoFNumber", "Property name: %1", key));
         auto *combo = new QComboBox(m_table);
         combo->setObjectName(QStringLiteral("embeddedMetadataMapping_") + key);
@@ -168,6 +177,10 @@ EmbeddedMetadataMappingTable::EmbeddedMetadataMappingTable(QWidget *parent)
         });
     }
     m_table->setMinimumHeight(260);
+    // The rows of properties that aren't read are hidden through the filter, which owns whether rows are shown.
+    m_filter->setExcluded([this](const QModelIndex &index) {
+        return !m_visibleKeys.contains(index.data(KeyRole).toString());
+    });
 }
 
 QStringList EmbeddedMetadataMappingTable::mappings() const
@@ -194,16 +207,14 @@ void EmbeddedMetadataMappingTable::setFields(const QList<TagLibrary::Field> &fie
 
 void EmbeddedMetadataMappingTable::setVisibleKeys(const QStringList &keys)
 {
-    for (auto it = m_rows.cbegin(); it != m_rows.cend(); ++it) {
-        it.value()->setHidden(!keys.contains(it.key()));
-    }
+    m_visibleKeys = QSet<QString>(keys.cbegin(), keys.cend());
+    m_filter->refilter();
 }
 
 bool EmbeddedMetadataMappingTable::hasVisibleMappings() const
 {
     for (auto it = m_mappings.cbegin(); it != m_mappings.cend(); ++it) {
-        const QTreeWidgetItem *row = m_rows.value(it.key());
-        if (row && !row->isHidden()) {
+        if (m_rows.contains(it.key()) && m_visibleKeys.contains(it.key())) {
             return true;
         }
     }

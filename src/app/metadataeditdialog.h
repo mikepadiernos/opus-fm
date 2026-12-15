@@ -23,7 +23,9 @@ public:
     enum class Placement {
         Window,
         Below,
-        Right
+        Right,
+        // Appended so saved placements keep their values.
+        Left
     };
     explicit MetadataEditDialog(const QString &path, QWidget *parent = nullptr);
     ~MetadataEditDialog() override;

@@ -2,13 +2,16 @@
 
 #include "metadataeditdialog.h"
 
+#include "confirmprompt.h"
 #include "settings.h"
 
+#include <KGuiItem>
 #include <KLocalizedString>
 
 #include <QActionGroup>
 #include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -75,6 +78,7 @@ MetadataEditDialog::MetadataEditDialog(const QString &path, QWidget *parent)
     };
     addPlacement(QStringLiteral("metadataPlaceWindow"), i18nc("@action", "Separate Window"), Placement::Window);
     addPlacement(QStringLiteral("metadataPlaceBelow"), i18nc("@action", "Below Panes"), Placement::Below);
+    addPlacement(QStringLiteral("metadataPlaceLeft"), i18nc("@action", "Left of Panes"), Placement::Left);
     addPlacement(QStringLiteral("metadataPlaceRight"), i18nc("@action", "Right of Panes"), Placement::Right);
     placement->setMenu(menu);
     layout->addWidget(placement, 0, Qt::AlignRight);
@@ -216,12 +220,11 @@ void MetadataEditDialog::apply()
     if (m_busy || m_previewValues.isEmpty() || !m_apply->isEnabled()) {
         return;
     }
-    if (QMessageBox::question(this,
-                              i18nc("@title:window", "Apply Metadata Changes"),
-                              i18nc("@info", "Write the previewed metadata to this file? This cannot be undone."),
-                              QMessageBox::Yes | QMessageBox::No,
-                              QMessageBox::No)
-        != QMessageBox::Yes) {
+    if (!ConfirmPrompt::ask(this,
+                            QMessageBox::Question,
+                            i18nc("@title:window", "Apply Metadata Changes"),
+                            i18nc("@info", "Write the previewed metadata to “%1”? This cannot be undone.", QFileInfo(m_snapshot.path).fileName()),
+                            KGuiItem(i18nc("@action:button", "Write Metadata"), QStringLiteral("document-save")))) {
         return;
     }
     m_busy = true;

@@ -93,7 +93,9 @@ private Q_SLOTS:
             1024);
         QVERIFY(!canceled.error.isEmpty());
         QVERIFY(canceled.completed.isEmpty());
-        QVERIFY(timer.elapsed() < 1000);
+        // At 1024 bytes a second, the copy would take 16 s, so stopping in half
+        // that shows the wait was canceled without depending on the machine's speed.
+        QVERIFY2(timer.elapsed() < 16384 * 1000 / 1024 / 2, qPrintable(QStringLiteral("Canceled after %1 ms").arg(timer.elapsed())));
         QFile destination(root.filePath(QStringLiteral("right/a")));
         QVERIFY(destination.open(QIODevice::ReadOnly));
         QCOMPARE(destination.readAll(), QByteArray(16384, 'a'));

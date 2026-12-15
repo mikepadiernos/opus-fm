@@ -2,9 +2,12 @@
 
 #include "pathfilterpresetsdialog.h"
 
+#include "confirmprompt.h"
 #include "pathfiltereditor.h"
 
+#include <KGuiItem>
 #include <KLocalizedString>
+#include <KStandardGuiItem>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -122,9 +125,13 @@ bool PathFilterPresetsDialog::discardChanges()
 {
     const SavedPathFilters::Preset edited{m_name->text(), m_editor->filter()};
     const SavedPathFilters::Preset original = m_selectedIndex >= 0 ? m_presets.at(m_selectedIndex) : SavedPathFilters::Preset{};
-    return edited == original
-        || QMessageBox::question(this, i18nc("@title:window", "Discard Filter Changes"), i18nc("@info", "Discard unsaved changes to this filter?"))
-        == QMessageBox::Yes;
+    if (edited == original) {
+        return true;
+    }
+    const QString text = original.name.isEmpty()
+        ? i18nc("@info", "Discard this new filter? It has not been saved and cannot be recovered.")
+        : i18nc("@info", "Discard unsaved changes to the filter “%1”? The changes cannot be recovered.", original.name);
+    return ConfirmPrompt::ask(this, QMessageBox::Warning, i18nc("@title:window", "Discard Filter Changes"), text, KStandardGuiItem::discard());
 }
 
 void PathFilterPresetsDialog::reject()
@@ -195,7 +202,14 @@ void PathFilterPresetsDialog::remove()
         return;
     }
     const QString name = m_presets.at(index).name;
-    if (QMessageBox::question(this, i18nc("@title:window", "Delete Path Filter"), i18nc("@info", "Delete the saved filter “%1”?", name)) != QMessageBox::Yes) {
+    if (!ConfirmPrompt::ask(this,
+                            QMessageBox::Warning,
+                            i18nc("@title:window", "Delete Path Filter"),
+                            i18nc("@info",
+                                  "Delete the saved filter “%1”? It is removed from search and selection right away. No files are changed. This cannot "
+                                  "be undone.",
+                                  name),
+                            KStandardGuiItem::del())) {
         return;
     }
     QList<SavedPathFilters::Preset> updated;

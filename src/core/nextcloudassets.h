@@ -85,4 +85,6 @@ QSize previewRequestSize(const QSize &size);
 QUrl previewUrl(const NextcloudAccounts::Account &account, const QString &fileId, const QSize &size);
 /// The most bytes a server preview may have, the same as the panel's limit for images.
 constexpr qint64 PreviewByteLimit = 8 * 1024 * 1024;
+/// The most levels of elements below a property that parseMetadata() accepts; deeper responses are rejected.
+constexpr int MaxPropertyDepth = 64;
 }

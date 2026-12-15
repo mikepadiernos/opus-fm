@@ -107,6 +107,52 @@ private Q_SLOTS:
         QCOMPARE(initialFolder(request), QUrl::fromLocalFile(QStringLiteral("/srv")));
     }
 
+    void reducesTheSuggestedNameToABaseName()
+    {
+        const QUrl folder = QUrl::fromLocalFile(QStringLiteral("/data/docs"));
+        const auto suggested = [](const QString &name) {
+            return parseRequest(Mode::Save, QString(), {{QStringLiteral("current_name"), name}}).currentName;
+        };
+        QCOMPARE(suggested(QStringLiteral("../../.config/autostart/x.desktop")), QStringLiteral("x.desktop"));
+        QCOMPARE(suggested(QStringLiteral("/etc/profile.d/x.sh")), QStringLiteral("x.sh"));
+        QCOMPARE(suggested(QStringLiteral("~/.bashrc")), QStringLiteral(".bashrc"));
+        QCOMPARE(suggested(QStringLiteral("report.odt")), QStringLiteral("report.odt"));
+        QVERIFY(suggested(QStringLiteral("..")).isEmpty());
+        QVERIFY(suggested(QStringLiteral("a/..")).isEmpty());
+        QVERIFY(suggested(QStringLiteral(".")).isEmpty());
+        QVERIFY(suggested(QStringLiteral("folder/")).isEmpty());
+        QVERIFY(suggested(QStringLiteral("a") + QChar(u'\0') + QStringLiteral("b")).isEmpty());
+
+        // Accepting the suggestion unchanged saves into the folder shown.
+        Request request = parseRequest(Mode::Save,
+                                       QString(),
+                                       {{QStringLiteral("current_name"), QStringLiteral("../../.config/autostart/x.desktop")},
+                                        {QStringLiteral("current_folder"), QByteArray("/data/docs")}});
+        QCOMPARE(saveTarget(startFolder(request), initialName(request)), QUrl::fromLocalFile(QStringLiteral("/data/docs/x.desktop")));
+
+        // An unusable suggested name falls back to the saved file's name.
+        request = parseRequest(Mode::Save,
+                               QString(),
+                               {{QStringLiteral("current_name"), QStringLiteral("..")}, {QStringLiteral("current_file"), QByteArray("/data/old.odt")}});
+        QCOMPARE(initialName(request), QStringLiteral("old.odt"));
+        QCOMPARE(saveTarget(folder, initialName(request)), QUrl::fromLocalFile(QStringLiteral("/data/docs/old.odt")));
+    }
+
+    void acceptsOnlyAbsoluteSavedFiles()
+    {
+        const auto savedFile = [](const QByteArray &file) {
+            return parseRequest(Mode::Save, QString(), {{QStringLiteral("current_file"), file}}).currentFile;
+        };
+        QVERIFY(savedFile(QByteArray("../../.config/autostart/x.desktop")).isEmpty());
+        QVERIFY(savedFile(QByteArray("~/.bashrc")).isEmpty());
+        QCOMPARE(savedFile(QByteArray("/home/user/docs/../../other/old.odt")), QUrl::fromLocalFile(QStringLiteral("/home/other/old.odt")));
+
+        // The saved file's folder is the one shown, and its name the one suggested.
+        const Request request = parseRequest(Mode::Save, QString(), {{QStringLiteral("current_file"), QByteArray("/home/user/docs/../old.odt")}});
+        QCOMPARE(startFolder(request), QUrl::fromLocalFile(QStringLiteral("/home/user")));
+        QCOMPARE(initialName(request), QStringLiteral("old.odt"));
+    }
+
     void parsesSaveFilesNames()
     {
         const QByteArrayList files{QByteArray("one.txt\0", 8), QByteArray("../two.txt"), QByteArray()};

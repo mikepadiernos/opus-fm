@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.06 Performance and startup](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 **Goal:** measurably improve startup and settings responsiveness while
 preserving behaviour and avoiding unproven language rewrites.
@@ -16,7 +16,25 @@ preserving behaviour and avoiding unproven language rewrites.
 **6. Performance** → [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** in development. The [baseline](#baseline)
+> ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477)) is
+> recorded, and loading libmpv on first use
+> ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)) cut the
+> time to an interactive window by 46%. Targeted fixes
+> ([#479](https://github.com/mikepadiernos/plasma-opus/issues/479)) made
+> opening Preferences 30% faster than the baseline, short of its 40% target.
+> Opt-in [build options](../development/build-performance.md)
+> ([#677](https://github.com/mikepadiernos/plasma-opus/issues/677)) made a
+> Debug build after changing one source file about 72% faster in the dev
+> container. [Core benchmarks](../development/core-benchmarks.md)
+> ([#480](https://github.com/mikepadiernos/plasma-opus/issues/480)) found
+> ranking search results to be the only slow per-item path; it is now 6 to
+> 14 times faster in C++, and no hotspot showed enough benefit to integrate
+> Rust. Reproducible [checks](../development/performance.md#checks)
+> ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481)) profile a
+> start through every Preferences page under `ctest`, test a libmpv that
+> can't be used, and compare labelled runs, all without timing thresholds.
+> The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
@@ -25,6 +43,7 @@ preserving behaviour and avoiding unproven language rewrites.
 - [Problem](#problem)
 - [Proposal](#proposal)
 - [Execution order](#execution-order)
+- [Baseline](#baseline)
 - [Open questions](#open-questions)
 
 ## Problem
@@ -99,11 +118,41 @@ every change against the same baseline under matching conditions.
    pass/fail criteria independent of hardware-specific timing.
    ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481))
 
+## Baseline
+
+Plasma Opus records a startup profile when `OPUSFM_STARTUP_PROFILE` names a
+file: marks from the process start to an interactive window, listed panes,
+an open Preferences dialog and each of its pages, with resident memory at
+each. `tools/benchmark/startup.py` runs first, warm and cold starts, each
+with its own home folder and D-Bus session, and summarises them.
+[Startup and settings profiling](../development/performance.md) documents
+the marks, the script, the baseline and the targets.
+
+In the headless dev container, a warm Release start reached an interactive
+window in a median 414.5 ms and opening Preferences took 294.5 ms. Ranked by
+their share:
+
+- loading shared libraries before `main()` took 55% of the time to an
+  interactive window, and libmpv alone accounts for much of it;
+- `setupActions()` took 18%;
+- building every page in the dialog's constructor took 81% of opening
+  Preferences, led by Translation at 22%.
+
+The targets are a 20% lower `window-interactive` for
+[#478](https://github.com/mikepadiernos/plasma-opus/issues/478), and for
+[#479](https://github.com/mikepadiernos/plasma-opus/issues/479) a 40% faster
+Preferences with every page's first visit under 100 ms, without timing
+thresholds in the ordinary tests. Cold, compositor and Plasma runs aren't
+part of the baseline; see
+[startup profiling coverage](../CAVEATS.md#startup-profiling-coverage).
+
 ## Open questions
 
 - Which hardware, session sizes and environments are representative?
 - What improvement targets are justified by the measured baseline?
-- Which Rust candidates deliver enough benefit to justify their costs?
+- Which Rust candidates deliver enough benefit to justify their costs? None
+  so far; see the
+  [M32 hotspot evaluation](../development/rust-prototype.md#m32-hotspot-evaluation).
 
 ---
 

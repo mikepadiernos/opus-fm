@@ -3,14 +3,22 @@
 #pragma once
 
 #include "activityassociations.h"
+#include "helptopics.h"
+#include "settingsimpact.h"
+#include "settingspages.h"
+#include "settingspersistence.h"
+#include "settingsvalidation.h"
 #include "yazimode.h"
 
 #include <KConfigDialog>
 #include <KFilePlacesModel>
+#include <QHash>
 #include <QKeySequence>
 #include <QMap>
+#include <QPointer>
 
 #include <functional>
+#include <optional>
 
 class AccentColorChooser;
 class ActivityAssociationsEditor;
@@ -23,10 +31,14 @@ class EmbeddedMetadataMappingTable;
 class FieldTemplateEditor;
 class HiddenItemsList;
 class KKeySequenceWidget;
+class KMessageWidget;
 class KeymapImportDialog;
+class SettingsRestoreDialog;
+class SettingsSearchField;
 class KPageWidgetItem;
 class KWinIntegration;
 class PreviewSizeSpinBox;
+class QAction;
 class QCheckBox;
 class QComboBox;
 class QGroupBox;
@@ -34,6 +46,7 @@ class QLabel;
 class QListWidget;
 class QPushButton;
 class QTabWidget;
+class QToolButton;
 class QTreeWidget;
 class QVBoxLayout;
 class RemoteProfilesEditor;
@@ -97,6 +110,45 @@ public:
      * to apply the preset.
      */
     void setYaziKeyConfirmation(std::function<bool(const QString &, const QStringList &)> confirm);
+    /// How to close Preferences when it has changes that aren't saved.
+    enum class Dismissal {
+        /// Apply the pending changes, or save again after a failure, then close.
+        Save,
+        /// Close without applying or saving.
+        Close,
+        /// Keep Preferences open.
+        Stay,
+    };
+    /**
+     * Replaces the question asked when Cancel, Escape or the window's close
+     * button would close Preferences with changes that aren't applied, or
+     * applied settings that couldn't be saved, for tests. @p confirm
+     * receives the question and whether it is about a failed save.
+     */
+    void setDismissalConfirmation(std::function<Dismissal(const QString &, bool)> confirm);
+    /// Which settings Defaults shows the default values of.
+    enum class DefaultsScope {
+        /// Leave every setting as it is.
+        None,
+        /// Only the settings on the tab shown.
+        Tab,
+        /// The settings on every page.
+        AllPages,
+    };
+    /**
+     * Shows the default values of the settings in @p scope, as the Defaults
+     * button does once the choice is made. Nothing is saved until the
+     * settings are applied.
+     */
+    void restoreDefaults(DefaultsScope scope);
+    /**
+     * Replaces the question asked by the Defaults button, for tests.
+     * @p choose receives the question and the name of the tab shown, and
+     * returns which settings to restore.
+     */
+    void setDefaultsChoice(std::function<DefaultsScope(const QString &, const QString &)> choose);
+    /// Asks before closing with changes that aren't saved, and shows the stored settings again on closing.
+    void reject() override;
     /**
      * Sets every Yazi Mode setting in the dialog, that is every entry of the
      * YaziMode settings group, to its default, and has Apply or OK also make
@@ -132,6 +184,19 @@ public:
     /// Replaces showing the import preview, for tests; @p review returns whether to apply it.
     void setKeymapImportReview(std::function<bool(KeymapImportDialog &)> review);
     /**
+     * Previews restoring the settings backup at @p path against the saved
+     * settings and, once confirmed, stages it to apply when Plasma Opus starts
+     * again, then offers to quit. Restore Backup… calls this with the file
+     * chosen.
+     */
+    void previewSettingsRestore(const QString &path);
+    /**
+     * Replaces showing the restore preview and the question asked once the
+     * restore is staged, for tests. @p review returns whether to restore, and
+     * @p quit whether to quit Plasma Opus.
+     */
+    void setSettingsRestoreHooks(std::function<bool(SettingsRestoreDialog &)> review, std::function<bool()> quit);
+    /**
      * Replaces how KDE Plasma › File Manager checks for and restarts
      * xdg-desktop-portal, and the question asked before restarting it, for tests.
      * @p restart returns an error message, or an empty string on success.
@@ -150,9 +215,27 @@ public:
     QVariantMap appearanceValues() const;
     /// Shows Themes options in the dialog without applying them.
     void setAppearanceValues(const QVariantMap &values);
+    /// The help for the page and tab shown, which Help opens.
+    HelpTopics::Topic helpTopic() const;
+    /// The identifiers of the pages, in sidebar order; see HelpTopics::forSettingsPage().
+    QStringList pageIds() const;
+    /// Shows tab @p tab of the page identified by @p pageId.
+    void showPage(const QString &pageId, int tab);
+    /// The page and tab shown, by their stable keys.
+    SettingsPages::PageRef currentPageRef() const;
+    /// Every page and tab, in sidebar and tab order.
+    QList<SettingsPages::PageRef> pageRefs() const;
+    /// The page and tab titles of @p ref, as "Page › Tab"; empty when it isn't one.
+    QString pageRefTitle(const SettingsPages::PageRef &ref) const;
+    /// Shows the page and tab of @p ref, ending a search first; false when there is no such tab.
+    bool showPageRef(const SettingsPages::PageRef &ref);
+    /// Adds the page and tab shown to the favourite pages, or removes it when it is one.
+    void toggleFavoritePage();
 
 public Q_SLOTS:
-    /// Reloads workspace names and assignments after the catalog changes.
+    /// Opens the help for the page and tab shown, in the help viewer.
+    void showHelp() override;
+    /// Reloads workspace names and assignments after the catalog changes, and the settings the active workspace overrides.
     void reloadWorkspaces();
 
 Q_SIGNALS:
@@ -179,26 +262,64 @@ protected:
     void updateWidgetsDefault() override;
     bool hasChanged() override;
     bool isDefault() override;
+    /// Shows or hides the note that changes aren't applied as Apply is enabled or disabled.
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    /// Whether any page has edits that aren't applied, even ones that can't be applied yet.
+    bool changesPending();
+    /// Shows the note beside the buttons while changesPending() or a field has an error.
+    void updatePendingChanges();
+    /// Shows and focuses the first field with an error; false if there's none.
+    bool showInvalidInput();
+    /**
+     * Checks @p field whenever it or the dialog changes, and shows the problem
+     * beside it. An error disables Apply and OK; a disabled field isn't checked.
+     * @param message the label that shows the problem; one is added below the
+     *        field's form row when null
+     */
+    void addFieldCheck(QWidget *field, std::function<SettingsValidation::Problem()> check, QLabel *message = nullptr);
+    /// Registers the checks of the fields on the pages built in the constructor.
+    void addSettingsChecks();
+    /// Runs the field checks and updates their messages, Apply and OK.
+    void validateFields();
+    /// Shows the page and tabs that hold @p widget.
+    void revealWidget(QWidget *widget);
+
+private:
+    /// A tab of a sidebar page.
+    struct Tab {
+        QWidget *widget = nullptr;
+        QString title;
+        /// The tab's stable key within its page; see SettingsPages::PageRef.
+        QString key;
+    };
     /**
      * Adds a sidebar page whose features are tabs.
-     * @param tabs each tab's widget and title
+     * @param tabs each tab's widget, title and key
      * @param title the page title
      * @param iconName the page's theme icon, without the "-symbolic" suffix
      * @param tabsOut receives the page's tab widget when provided
      * @param footer a widget shown below the tabs, whichever tab is selected, or nullptr
      */
-    KPageWidgetItem *addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
-                                   const QString &title,
-                                   const QString &iconName,
-                                   QTabWidget **tabsOut = nullptr,
-                                   QWidget *footer = nullptr);
+    KPageWidgetItem *
+    addTabbedPage(const QList<Tab> &tabs, const QString &title, const QString &iconName, QTabWidget **tabsOut = nullptr, QWidget *footer = nullptr);
+
+    /**
+     * Lets the dialog shrink below its widest or tallest page, which then
+     * scrolls, while it still opens large enough to show the pages without
+     * scrolling when the screen allows.
+     */
+    void allowShrinking();
 
     /**
      * Applies the saved sidebar settings: titles beside small icons or below
      * large ones, the icon size, and symbolic page icons at 24 px and below.
      */
+    /// Updates the buttons for an editor's change, unless updateWidgets() is reloading the editors.
+    void editorChanged();
+    /// Reloads the editors that no KConfigDialogManager manages.
+    void reloadOwnWidgets();
     void applySidebarStyle();
     void applySidebarStyle(int size, bool below);
 
@@ -300,6 +421,12 @@ private:
     /// Shows the tab whose widget is named @p tabName and the sidebar page it is on.
     void showSettingsTab(const QString &tabName);
     /**
+     * Shows the next (@p step 1) or previous (-1) tab, continuing on the next
+     * or previous page and wrapping around. Focus moves to the tab bar unless
+     * it is in the sidebar.
+     */
+    void showAdjacentTab(int step);
+    /**
      * Shows @p values, by entry name, in the entries' widgets without saving
      * them. Entries without a widget are skipped.
      */
@@ -365,7 +492,7 @@ private:
      * and offered, each Activity's association, and Activity usage reports.
      */
     QWidget *createActivitiesIntegrationPage();
-    /// The KDE Plasma › KDE Connect tab: whether File › Send to Device… is offered and remembers the device used last.
+    /// The KDE Plasma › KDE Connect tab: whether File › Send and Share › Send to Device… is offered and remembers the device used last.
     QWidget *createKdeConnectIntegrationPage();
     /**
      * The KDE Plasma › KRunner tab: whether the KRunner plugin offers
@@ -472,8 +599,8 @@ private:
     QWidget *createRemoteDrivesIntegrationPage();
     /**
      * The Remote and Cloud › Sync tab: the cloud sync pairs, managed as in
-     * File › Cloud Sync…, and when they synchronize in the background, and
-     * the rsync backend of File › Compare and Synchronize Folders….
+     * Tools › Cloud Sync…, and when they synchronize in the background, and
+     * the rsync backend of Tools › Compare › Compare and Synchronize Folders….
      */
     QWidget *createSyncIntegrationPage();
     /**
@@ -484,13 +611,13 @@ private:
     QWidget *createNextcloudIntegrationPage();
     /**
      * The Remote and Cloud › Transfers and Cache tab: the limits of rclone
-     * mounts and rclone sync pairs, also set in File › Cloud Activity…, and
+     * mounts and rclone sync pairs, also set in Tools › Cloud Activity…, and
      * whether the tray menu offers Cloud Activity….
      */
     QWidget *createTransfersIntegrationPage();
     /**
-     * The Remote and Cloud › LAN Sharing tab: the choices that File › Share
-     * on Local Network… starts with.
+     * The Remote and Cloud › LAN Sharing tab: the choices that File › Send and
+     * Share › Share on Local Network… starts with.
      */
     QWidget *createLanSharingIntegrationPage();
     /**
@@ -528,6 +655,10 @@ private:
     qulonglong m_savedPreviewLimit = 0;
     /// Each sidebar page and its icon name, for switching to symbolic icons.
     QList<std::pair<KPageWidgetItem *, QString>> m_pageIcons;
+    /// Each page's tab widget, for the help of the tab shown.
+    QHash<KPageWidgetItem *, QTabWidget *> m_pageTabs;
+    /// The search field above the sidebar.
+    SettingsSearchField *m_search = nullptr;
     KPageWidgetItem *m_toolbarPage = nullptr;
     QTabWidget *m_toolbarTabs = nullptr;
     KPageWidgetItem *m_workspacePage = nullptr;
@@ -593,6 +724,8 @@ private:
     std::function<bool(const QString &)> m_confirmYaziReset;
     std::function<bool(const QString &)> m_confirmShortcutReset;
     std::function<bool(KeymapImportDialog &)> m_reviewKeymapImport;
+    std::function<bool(SettingsRestoreDialog &)> m_reviewSettingsRestore;
+    std::function<bool()> m_quitAfterSettingsRestore;
     /// What the last keymap import or export did, on the Keyboard › Shortcuts tab.
     QLabel *m_keymapStatus = nullptr;
     /// Lists the customized shortcuts and conflicts on the Keyboard › Shortcuts tab again.
@@ -613,13 +746,16 @@ private:
     QList<QKeySequence> m_refusedGlobalShortcut;
     /// Whether Yazi mode defaults were restored since the settings were last applied or reloaded.
     bool m_yaziResetPending = false;
-    /// A checkbox for a setting kept outside Settings, in config that KIO
-    /// shares with Dolphin.
+    bool m_updatingWidgets = false;
+    /// A checkbox for a setting kept outside Settings, such as in config that
+    /// KIO shares with Dolphin, or in Plasma Opus's own toolbar.
     struct SharedToggle {
         QCheckBox *check;
         std::function<bool()> read;
         std::function<void(bool)> write;
         bool defaultValue;
+        /// Where the setting is saved when other applications share it; none when only Plasma Opus uses it.
+        std::optional<SettingsImpact::Impact> shared;
     };
     /**
      * Creates a checkbox that the dialog loads, saves and resets through
@@ -629,8 +765,87 @@ private:
      * @param read returns the stored value
      * @param write stores a value
      * @param defaultValue the value Restore Defaults sets
+     * @param shared where @p write saves the setting when other applications
+     *        share it, which the checkbox's tooltip then explains; none when
+     *        only Plasma Opus uses it
      * @returns the checkbox, owned by the caller's layout
      */
-    QCheckBox *addSharedToggle(const QString &name, const QString &text, std::function<bool()> read, std::function<void(bool)> write, bool defaultValue);
+    QCheckBox *addSharedToggle(const QString &name,
+                               const QString &text,
+                               std::function<bool()> read,
+                               std::function<void(bool)> write,
+                               bool defaultValue,
+                               std::optional<SettingsImpact::Impact> shared);
     QList<SharedToggle> m_sharedToggles;
+
+    /// Runs once the slots of Apply or OK have saved, or after accept() alone.
+    void scheduleFinishApplying();
+    /**
+     * Saves the files the dialog writes and reports a file that couldn't be
+     * written, keeping the dialog open on OK. Loads settings that something
+     * else changed in the file meanwhile and that weren't edited here, and
+     * reports the edited ones, whose edits were kept.
+     */
+    void finishApplying();
+    /// Saves the files again after a failure and reports the result.
+    void retrySaving();
+    /// Whether Preferences may close now, asking when changes aren't saved; may apply them instead.
+    bool confirmDismissal();
+    std::function<Dismissal(const QString &, bool)> m_confirmDismissal;
+    /// Asks which settings Defaults restores, then restores them.
+    void chooseDefaults();
+    /// The tab shown, or the page when it has no tabs, and its name.
+    std::pair<QWidget *, QString> shownTab() const;
+    /// Shows the defaults of the settings that aren't bound to entries, inside @p scope or everywhere when it is null.
+    void restoreOwnDefaults(const QWidget *scope);
+    /// Whether Defaults would replace edits that aren't applied inside @p scope, or outside it when @p inside is false.
+    bool defaultsReplaceEdits(const QWidget *scope, bool inside) const;
+    std::function<DefaultsScope(const QString &, const QString &)> m_chooseDefaults;
+    /**
+     * Closes Preferences as Cancel does, asking about changes that aren't
+     * applied, then calls @p next once it has closed. Nothing is called when
+     * Preferences stays open.
+     */
+    void closeThen(std::function<void()> next);
+    /// Called once Preferences closes, for closeThen().
+    std::function<void()> m_afterClose;
+    /// The files that couldn't be written the last time settings were saved.
+    QStringList m_unsavedFiles;
+    /// The page managers whose widgets Cancel showed the stored settings in; reject() does it now.
+    QList<QPointer<KConfigDialogManager>> m_cancelManagers;
+    /// The configuration files the dialog writes.
+    QList<KSharedConfigPtr> savedConfigs() const;
+    /// The labels of @p names, the Settings items, for messages.
+    QStringList settingLabels(const QStringList &names) const;
+    /// Shows @p text in the save message as @p type, with Try Again when @p retry; an empty text hides it.
+    void showSaveMessage(const QString &text, int type, bool retry);
+    /// The stored settings when the dialog opened or last saved them, to find changes made elsewhere.
+    SettingsPersistence::Entries m_storedEntries;
+    /// The settings this process held before Apply or OK, to tell which ones the dialog changed.
+    SettingsPersistence::Entries m_heldBeforeApply;
+    /// The settings something else changed in the file, found when Apply or OK was pressed.
+    QStringList m_changedElsewhere;
+    bool m_applying = false;
+    bool m_closing = false;
+    bool m_finishScheduled = false;
+    KMessageWidget *m_saveMessage = nullptr;
+    QAction *m_retrySave = nullptr;
+    /// Beside the buttons while Apply is enabled or a field has an error.
+    QLabel *m_pendingChanges = nullptr;
+    /// Marks the page shown as a favourite and lists the favourites.
+    QToolButton *m_favoritePages = nullptr;
+    /// Adds the favourite pages to the button's menu, and the page shown's mark.
+    void fillFavoritePagesMenu();
+    /// Updates the button for whether the page shown is a favourite.
+    void updateFavoritePageButton();
+    /// Stores the titles of the favourite pages, so the main window can list them.
+    void storeFavoritePageTitles();
+    struct FieldCheck {
+        QPointer<QWidget> field;
+        QPointer<QLabel> message;
+        std::function<SettingsValidation::Problem()> check;
+        bool error = false;
+    };
+    QList<FieldCheck> m_fieldChecks;
+    bool m_validating = false;
 };

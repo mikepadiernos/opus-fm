@@ -4,6 +4,7 @@
 #include "documentformats.h"
 #include "settings.h"
 #include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KConfigGroup>
 #include <KIO/CommandLauncherJob>
@@ -53,9 +54,7 @@ FontPreview::FontPreview(QWidget *parent)
     m_name->setObjectName(QStringLiteral("fontPreviewName"));
     m_name->setWordWrap(true);
     m_name->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    QFont nameFont = m_name->font();
-    nameFont.setBold(true);
-    m_name->setFont(nameFont);
+    UiConventions::makeHeading(m_name);
     header->addWidget(m_name, 1);
     m_install = new QToolButton(this);
     m_install->setObjectName(QStringLiteral("fontPreviewInstall"));
@@ -216,8 +215,9 @@ void FontPreview::install()
     }
     auto *job = new KIO::CommandLauncherJob(installer, DocumentFormats::fontInstallArguments({m_source}), this);
     job->setDesktopName(QStringLiteral("org.kde.kfontinst"));
-    connect(job, &KJob::result, this, [this](KJob *finished) {
-        if (finished->error()) {
+    connect(job, &KJob::result, this, [this, source = m_source](KJob *finished) {
+        // Another font may be shown by the time the installer fails to start.
+        if (finished->error() && source == m_source) {
             m_status->setText(i18nc("@info %1 is the error", "Could not start the font installer: %1", finished->errorString()));
             m_status->show();
         }

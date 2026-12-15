@@ -405,6 +405,38 @@ private Q_SLOTS:
         QVERIFY(!found.contains(QStringLiteral("notes.md")));
         QVERIFY(!isError(call(mcp, QStringLiteral("read_text_file"), {{QStringLiteral("path"), path(QStringLiteral("docs/readme.md"))}})));
     }
+
+    void protectedFoldersAreRefusedThroughLinkedFolders()
+    {
+        McpServer::Options options;
+        options.access = McpServer::Access::Write;
+        options.folders = {m_root};
+        options.protectedFolders = {path(QStringLiteral("docs/nested"))};
+        McpServer mcp(options);
+        QVERIFY(QFile::link(path(QStringLiteral("docs")), path(QStringLiteral("docs-link"))));
+
+        const QJsonObject result = call(mcp,
+                                        QStringLiteral("search_files"),
+                                        {{QStringLiteral("folder"), path(QStringLiteral("docs-link"))}, {QStringLiteral("pattern"), QStringLiteral("*")}});
+        QVERIFY(!isError(result));
+        const QString found = QString::fromUtf8(QJsonDocument(structured(result)).toJson());
+        QVERIFY(found.contains(QStringLiteral("docs-link/readme.md")));
+        QVERIFY(!found.contains(QStringLiteral("notes.md")));
+
+        const auto refused = [&mcp](const QString &tool, const QJsonObject &arguments) {
+            const QJsonObject result = call(mcp, tool, arguments);
+            return isError(result) && text(result).contains(QStringLiteral("password-protected"));
+        };
+        QVERIFY(refused(QStringLiteral("list_folder"), {{QStringLiteral("path"), path(QStringLiteral("docs-link/nested"))}}));
+        QVERIFY(refused(QStringLiteral("read_text_file"), {{QStringLiteral("path"), path(QStringLiteral("docs-link/nested/notes.md"))}}));
+        QVERIFY(refused(QStringLiteral("file_info"), {{QStringLiteral("path"), path(QStringLiteral("docs-link/nested/notes.md"))}}));
+        QVERIFY(refused(QStringLiteral("search_files"),
+                        {{QStringLiteral("folder"), path(QStringLiteral("docs-link/nested"))}, {QStringLiteral("pattern"), QStringLiteral("*")}}));
+        QVERIFY(refused(QStringLiteral("write_text_file"),
+                        {{QStringLiteral("path"), path(QStringLiteral("docs-link/nested/new.md"))}, {QStringLiteral("content"), QStringLiteral("x")}}));
+        QVERIFY(refused(QStringLiteral("move_to_trash"), {{QStringLiteral("path"), path(QStringLiteral("docs-link/nested/notes.md"))}}));
+        QVERIFY(QFileInfo::exists(path(QStringLiteral("docs/nested/notes.md"))));
+    }
 };
 
 QTEST_GUILESS_MAIN(McpServerTest)

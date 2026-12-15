@@ -8,6 +8,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <kguiaddons_version.h>
 
 using namespace TestIconTheme;
 
@@ -42,11 +43,32 @@ private Q_SLOTS:
         QCOMPARE(colorAt(icon, 48), RegularColor);
     }
 
+    void preservesOverlaysAtAllSizes_data()
+    {
+        QTest::addColumn<bool>("bottomLeft");
+        QTest::newRow("bottom right") << false;
+#if KGUIADDONS_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+        QTest::newRow("bottom left") << true;
+#endif
+    }
+
     void preservesOverlaysAtAllSizes()
     {
+        QFETCH(bool, bottomLeft);
         const QStringList overlays{QStringLiteral("emblem")};
-        const QIcon original = KIconUtils::addOverlays(QIcon::fromTheme(QStringLiteral("foo")), overlays);
+        const auto decorate = [&overlays, bottomLeft](const QString &name) {
+#if KGUIADDONS_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            if (bottomLeft) {
+                return KIconUtils::addOverlays(QIcon::fromTheme(name), overlays, Qt::BottomLeftCorner);
+            }
+#else
+            Q_UNUSED(bottomLeft);
+#endif
+            return KIconUtils::addOverlays(QIcon::fromTheme(name), overlays);
+        };
+        const QIcon original = decorate(QStringLiteral("foo"));
         const QIcon icon = SymbolicIcon::wrap(original, QStringLiteral("foo"), overlays);
+        QCOMPARE(icon.pixmap(16).toImage(), decorate(QStringLiteral("foo-symbolic")).pixmap(16).toImage());
         QVERIFY(containsColor(icon, 16, SymbolicColor));
         QVERIFY(containsColor(icon, 16, EmblemColor));
         QVERIFY(containsColor(icon, 48, RegularColor));

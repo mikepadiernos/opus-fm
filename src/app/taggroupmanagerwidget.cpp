@@ -244,9 +244,14 @@ void TagGroupManagerWidget::confirmRemove()
     const QString id = group->id;
     const auto answer = KMessageBox::warningContinueCancel(
         this,
-        xi18nc("@info", "<para>Delete the group “%1”?</para><para>Its tags and their assignments are kept. No files are changed.</para>", group->name),
+        xi18nc("@info",
+               "<para>Delete the group “%1”?</para><para>Its tags and their assignments are kept. No files are changed. This cannot be undone.</para>",
+               group->name),
         i18nc("@title:window", "Delete Tag Group"),
-        KStandardGuiItem::del());
+        KStandardGuiItem::del(),
+        KStandardGuiItem::cancel(),
+        QString(),
+        KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer == KMessageBox::Continue) {
         removeGroup(id);
     }

@@ -2,9 +2,11 @@
 
 #include "pane.h"
 
+#include "actionhelp.h"
 #include "adminmode.h"
 #include "appearancestyle.h"
 #include "colorschemes.h"
+#include "customtoolbaritem.h"
 
 #include "filetypeplaces.h"
 #include "filterbar.h"
@@ -14,10 +16,14 @@
 #include "folderview.h"
 #include "settings.h"
 #include "shortcuthintpopup.h"
+#include "shortcuttooltip.h"
 #include "symbolicicon.h"
 #include "symlinks.h"
 #include "tabcolors.h"
 #include "tabmodel.h"
+#include "toolbaritems.h"
+#include "toolbaroverflow.h"
+#include "uiconventions.h"
 #include "vimnavigation.h"
 #include "windoweffects.h"
 #include "yazicolumns.h"
@@ -59,6 +65,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 static YaziMode::PreviewContent settingsPreviewContent()
 {
     return Settings::yaziPreviewContent() == Settings::EnumYaziPreviewContent::Information ? YaziMode::PreviewContent::Information
@@ -88,6 +96,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     , m_colors(colors)
     , m_view(new FolderView(this))
 {
+    updateAccessibleContext();
     m_dimEffect = new QGraphicsOpacityEffect(this);
     m_dimEffect->setObjectName(QStringLiteral("inactivePaneEffect"));
     m_dimEffect->setOpacity(0.65);
@@ -103,34 +112,53 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_tabBar->setContextMenuPolicy(Qt::CustomContextMenu);
     m_tabBar->installEventFilter(this);
 
-    auto *addTab = new QToolButton(m_tabStrip);
-    addTab->setAutoRaise(true);
-    addTab->setIcon(SymbolicIcon::fromTheme(QStringLiteral("tab-new")));
-    addTab->setToolTip(i18nc("@info:tooltip", "Open a new tab"));
-    connect(addTab, &QToolButton::clicked, this, &Pane::newTab);
+    m_newTabButton = new QToolButton(m_tabStrip);
+    m_newTabButton->setObjectName(QStringLiteral("paneNewTab"));
+    m_newTabButton->setAutoRaise(true);
+    m_newTabButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("tab-new")));
+    m_newTabButton->setToolTip(newTabToolTip());
+    m_newTabButton->setAccessibleName(newTabToolTip());
+    connect(m_newTabButton, &QToolButton::clicked, this, &Pane::newTab);
 
     m_stripLayout = new QHBoxLayout(m_tabStrip);
     m_stripLayout->setContentsMargins(0, 0, 0, 0);
     m_stripLayout->setSpacing(0);
     m_stripLayout->addWidget(m_tabBar, 1);
-    m_stripLayout->addWidget(addTab);
+    m_stripLayout->addWidget(m_newTabButton);
 
     m_toolBar = new QToolBar(this);
     m_toolBar->setObjectName(QStringLiteral("paneToolbar"));
+    // The buttons of both panes share labels, so their containers say which pane they belong to.
+    m_toolBar->setAccessibleName(i18nc("@info:accessible %1 is First Pane or Second Pane", "%1 toolbar", displayName()));
+    m_tabBar->setAccessibleName(i18nc("@info:accessible %1 is First Pane or Second Pane", "%1 tabs", displayName()));
     m_toolBar->setMovable(false);
     m_toolBar->setFloatable(false);
     m_toolBar->setIconSize(QSize(16, 16));
     m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    const auto addNavigationAction = [this](const QString &name, const QString &icon, const QString &text) {
+    ToolbarOverflow::describe(m_toolBar);
+    // Labels match the window actions these share; tooltips name the pane they affect.
+    const auto addNavigationAction = [this](const QString &name, const QString &icon, const QString &text, const QString &toolTip) {
         QAction *action = m_toolBar->addAction(SymbolicIcon::fromTheme(icon), text);
         action->setObjectName(name);
-        action->setToolTip(text);
+        setPaneToolTip(action, toolTip);
         return action;
     };
-    m_back = addNavigationAction(QStringLiteral("paneBack"), QStringLiteral("go-previous"), i18nc("@action", "Back"));
-    m_forward = addNavigationAction(QStringLiteral("paneForward"), QStringLiteral("go-next"), i18nc("@action", "Forward"));
-    m_up = addNavigationAction(QStringLiteral("paneUp"), QStringLiteral("go-up"), i18nc("@action", "Parent Folder"));
-    m_reload = addNavigationAction(QStringLiteral("paneReload"), QStringLiteral("view-refresh"), i18nc("@action", "Reload"));
+    m_back = addNavigationAction(QStringLiteral("paneBack"),
+                                 QStringLiteral("go-previous"),
+                                 i18nc("@action", "Back"),
+                                 i18nc("@info:tooltip", "Go back in this pane"));
+    m_forward = addNavigationAction(QStringLiteral("paneForward"),
+                                    QStringLiteral("go-next"),
+                                    i18nc("@action", "Forward"),
+                                    i18nc("@info:tooltip", "Go forward in this pane"));
+    m_up = addNavigationAction(QStringLiteral("paneUp"),
+                               QStringLiteral("go-up"),
+                               i18nc("@action", "Up"),
+                               i18nc("@info:tooltip", "Go to the parent folder in this pane"));
+    m_reload = addNavigationAction(QStringLiteral("paneReload"),
+                                   QStringLiteral("view-refresh"),
+                                   i18nc("@action", "Refresh"),
+                                   i18nc("@info:tooltip", "Refresh this pane"));
     connect(m_back, &QAction::triggered, this, &Pane::goBack);
     connect(m_forward, &QAction::triggered, this, &Pane::goForward);
     connect(m_up, &QAction::triggered, this, &Pane::goUp);
@@ -165,7 +193,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     viewButton->setObjectName(QStringLiteral("paneViewModeButton"));
     viewButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-list-details")));
     viewButton->setText(i18nc("@action", "View Mode"));
-    viewButton->setToolTip(viewButton->text());
+    viewButton->setToolTip(i18nc("@info:tooltip", "Choose how this pane shows its folder"));
     viewButton->setAutoRaise(true);
     viewButton->setMenu(viewMenu);
     viewButton->setPopupMode(QToolButton::InstantPopup);
@@ -174,16 +202,24 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     viewButtonAction->setText(viewButton->text());
     viewButtonAction->setIcon(viewButton->icon());
 
-    const auto addZoomAction = [this](const QString &name, const QString &icon, const QString &label, int steps) {
+    const auto addZoomAction = [this](const QString &name, const QString &icon, const QString &label, const QString &toolTip, int steps) {
         QAction *action = m_toolBar->addAction(SymbolicIcon::fromTheme(icon), label);
         action->setObjectName(name);
-        action->setToolTip(label);
+        setPaneToolTip(action, toolTip);
         connect(action, &QAction::triggered, this, [this, steps] {
             m_view->adjustIconSize(steps);
         });
     };
-    addZoomAction(QStringLiteral("paneZoomOut"), QStringLiteral("zoom-out"), i18nc("@action", "Zoom Out"), -1);
-    addZoomAction(QStringLiteral("paneZoomIn"), QStringLiteral("zoom-in"), i18nc("@action", "Zoom In"), 1);
+    addZoomAction(QStringLiteral("paneZoomOut"),
+                  QStringLiteral("zoom-out"),
+                  i18nc("@action", "Zoom Out"),
+                  i18nc("@info:tooltip", "Make items smaller in this pane"),
+                  -1);
+    addZoomAction(QStringLiteral("paneZoomIn"),
+                  QStringLiteral("zoom-in"),
+                  i18nc("@action", "Zoom In"),
+                  i18nc("@info:tooltip", "Make items larger in this pane"),
+                  1);
 
     QMenu *sortMenu = new QMenu(m_toolBar);
     auto *sortGroup = new QActionGroup(sortMenu);
@@ -211,11 +247,19 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(ascending, &QAction::triggered, this, [this](bool checked) {
         m_view->setSorting(m_view->sortColumn(), checked ? Qt::AscendingOrder : Qt::DescendingOrder);
     });
+    QAction *hiddenLast = sortMenu->addAction(i18nc("@action:inmenu", "Hidden Items Last"));
+    hiddenLast->setObjectName(QStringLiteral("paneSortHiddenLast"));
+    hiddenLast->setToolTip(i18nc("@info:tooltip", "List shown hidden files and folders after the visible ones"));
+    hiddenLast->setCheckable(true);
+    hiddenLast->setChecked(m_view->sortHiddenLast());
+    connect(hiddenLast, &QAction::triggered, this, [this](bool checked) {
+        m_view->setSortHiddenLast(checked);
+    });
     auto *sortButton = new QToolButton(m_toolBar);
     sortButton->setObjectName(QStringLiteral("paneSortingButton"));
     sortButton->setIcon(SymbolicIcon::fromTheme(QStringLiteral("view-sort-ascending")));
     sortButton->setText(i18nc("@action", "Sort"));
-    sortButton->setToolTip(sortButton->text());
+    sortButton->setToolTip(i18nc("@info:tooltip", "Choose how this pane sorts its items"));
     sortButton->setAutoRaise(true);
     sortButton->setMenu(sortMenu);
     sortButton->setPopupMode(QToolButton::InstantPopup);
@@ -224,8 +268,9 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     sortButtonAction->setText(sortButton->text());
     sortButtonAction->setIcon(sortButton->icon());
 
-    QAction *previews = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Show Previews"));
+    QAction *previews = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action", "Previews"));
     previews->setObjectName(QStringLiteral("panePreviews"));
+    setPaneToolTip(previews, i18nc("@info:tooltip", "Show previews in this pane"));
     previews->setCheckable(true);
     previews->setChecked(m_view->previewsEnabled());
     connect(previews, &QAction::toggled, m_view, &FolderView::setPreviewsEnabled);
@@ -233,6 +278,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *hiddenFiles = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-hidden")), i18nc("@action", "Show Hidden Files"));
     hiddenFiles->setObjectName(QStringLiteral("paneHiddenFiles"));
+    setPaneToolTip(hiddenFiles, i18nc("@info:tooltip", "Show hidden files in this pane"));
     hiddenFiles->setCheckable(true);
     hiddenFiles->setChecked(m_view->showHiddenFiles());
     connect(hiddenFiles, &QAction::toggled, m_view, &FolderView::setShowHiddenFiles);
@@ -240,15 +286,15 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *filter = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("view-filter")), i18nc("@action", "Filter"));
     filter->setObjectName(QStringLiteral("paneFilter"));
-    filter->setToolTip(i18nc("@action", "Filter This Pane"));
+    setPaneToolTip(filter, i18nc("@info:tooltip", "Filter this pane"));
     connect(filter, &QAction::triggered, this, &Pane::showFilterBar);
     QAction *search = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("edit-find")), i18nc("@action", "Search"));
     search->setObjectName(QStringLiteral("paneSearch"));
-    search->setToolTip(i18nc("@action", "Search This Pane"));
+    setPaneToolTip(search, i18nc("@info:tooltip", "Search this pane's folder"));
     connect(search, &QAction::triggered, this, &Pane::searchRequested);
     m_yaziToolbarAction = m_toolBar->addAction(yaziModeIcon(), i18nc("@action", "Yazi Mode"));
     m_yaziToolbarAction->setObjectName(QStringLiteral("paneYaziMode"));
-    m_yaziToolbarAction->setToolTip(i18nc("@info:tooltip", "Show this pane's folder in columns with its parent folder"));
+    setPaneToolTip(m_yaziToolbarAction, i18nc("@info:tooltip", "Show this pane's folder in columns with its parent folder"));
     m_yaziToolbarAction->setCheckable(true);
     m_yaziToolbarAction->setProperty(OptionalToolbarAction, true);
     connect(m_yaziToolbarAction, &QAction::triggered, this, &Pane::setYaziMode);
@@ -260,7 +306,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
 
     QAction *configure = m_toolBar->addAction(SymbolicIcon::fromTheme(QStringLiteral("configure")), i18nc("@action", "Customize Toolbar"));
     configure->setObjectName(QStringLiteral("paneCustomizeToolbar"));
-    configure->setToolTip(configure->text());
+    configure->setToolTip(i18nc("@info:tooltip", "Choose and order the buttons on this pane's toolbar"));
     connect(configure, &QAction::triggered, this, &Pane::configureToolbar);
     for (QAction *action : m_toolBar->actions()) {
         m_defaultToolbarActions.append({action, action->isVisible()});
@@ -275,7 +321,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_breadcrumbBar = new QWidget(this);
     m_breadcrumbBar->setObjectName(QStringLiteral("paneAbbreviatedBreadcrumbs"));
     m_breadcrumbLayout = new QHBoxLayout(m_breadcrumbBar);
-    m_breadcrumbLayout->setContentsMargins(2, 0, 2, 0);
+    m_breadcrumbLayout->setContentsMargins(UiConventions::TinySpacing, 0, UiConventions::TinySpacing, 0);
     m_breadcrumbLayout->setSpacing(0);
     m_locationStack->addWidget(m_breadcrumbBar);
     auto *locationMenu = new QMenu(this);
@@ -385,7 +431,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_vimModeBar = new QWidget(this);
     m_vimModeBar->setObjectName(QStringLiteral("vimModeBar"));
     auto *vimModeLayout = new QHBoxLayout(m_vimModeBar);
-    vimModeLayout->setContentsMargins(2, 1, 2, 1);
+    vimModeLayout->setContentsMargins(UiConventions::TinySpacing, 1, UiConventions::TinySpacing, 1);
     m_vimModeIndicator = new QLabel(m_vimModeBar);
     m_vimModeIndicator->setObjectName(QStringLiteral("vimModeIndicator"));
     m_vimModeIndicator->setAccessibleDescription(i18nc("@info:accessibility", "Where this pane's keys go while Vim-style navigation is on"));
@@ -394,7 +440,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_vimModeIndicator->setBackgroundRole(QPalette::Highlight);
     m_vimModeIndicator->setForegroundRole(QPalette::HighlightedText);
     m_vimModeIndicator->setAutoFillBackground(true);
-    m_vimModeIndicator->setContentsMargins(6, 0, 6, 0);
+    m_vimModeIndicator->setContentsMargins(UiConventions::MediumSpacing, 0, UiConventions::MediumSpacing, 0);
     vimModeLayout->addWidget(m_vimModeIndicator);
     vimModeLayout->addStretch();
     m_vimModeBar->hide();
@@ -575,6 +621,13 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(m_filterBar, &FilterBar::leaveRequested, this, [this] {
         m_view->currentView()->setFocus(Qt::ShortcutFocusReason);
     });
+    // Counting what the filter hides visits every item, so a listing that arrives in batches is counted once it settles.
+    m_filterSummaryUpdate = new QTimer(this);
+    m_filterSummaryUpdate->setSingleShot(true);
+    m_filterSummaryUpdate->setInterval(50);
+    connect(m_filterSummaryUpdate, &QTimer::timeout, this, &Pane::updateFilterSummary);
+    connect(m_view, &FolderView::itemCountChanged, m_filterSummaryUpdate, qOverload<>(&QTimer::start));
+    connect(m_filterBar, &FilterBar::filterChanged, m_filterSummaryUpdate, qOverload<>(&QTimer::start));
     connect(m_view, &FolderView::viewModeChanged, this, [viewGroup, this] {
         m_vimKeys->watch(m_view->currentView());
         for (QAction *action : viewGroup->actions()) {
@@ -582,14 +635,16 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         }
         Q_EMIT workspaceLayoutChanged();
     });
-    connect(m_view, &FolderView::sortingChanged, this, [ascending, sortGroup, this] {
+    connect(m_view, &FolderView::sortingChanged, this, [ascending, hiddenLast, sortGroup, this] {
         for (QAction *action : sortGroup->actions()) {
             action->setChecked(action->data().toInt() == m_view->sortColumn());
         }
         ascending->setChecked(m_view->sortOrder() == Qt::AscendingOrder);
+        hiddenLast->setChecked(m_view->sortHiddenLast());
     });
     connect(m_view, &FolderView::goUpRequested, this, &Pane::goUp);
     connect(m_view, &FolderView::listingFailed, this, &Pane::statusMessage);
+    connect(m_view, &FolderView::operationFailed, this, &Pane::statusMessage);
     connect(m_view, &FolderView::dropRefused, this, &Pane::statusMessage);
     connect(m_view, &FolderView::listingFailed, this, [this] {
         m_shownItem.clear();
@@ -610,6 +665,12 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
             restoreHistoryViewState();
         }
     });
+
+    // Help > What's This? explains each part; the help reaches the widgets inside them too.
+    m_view->setWhatsThis(ActionHelp::text(ActionHelp::Region::FolderList));
+    m_tabBar->setWhatsThis(ActionHelp::text(ActionHelp::Region::TabBar));
+    m_locationStack->setWhatsThis(ActionHelp::text(ActionHelp::Region::LocationBar));
+    m_filterBar->setWhatsThis(ActionHelp::text(ActionHelp::Region::FilterBar));
 
     syncTabBar();
     updateNavigationButtons();
@@ -723,7 +784,9 @@ QAction *Pane::toolbarActionForSharedAction(const QString &name) const
         {QStringLiteral("search_folder"), QStringLiteral("paneSearch")},
         {QStringLiteral("toggle_yazi_mode"), QStringLiteral("paneYaziMode")},
     };
-    return toolbarAction(sharedActions.value(name));
+    const QString paneName = sharedActions.value(name);
+    // Without a counterpart, an empty name would match the first unnamed action.
+    return paneName.isEmpty() ? nullptr : toolbarAction(paneName);
 }
 
 QString Pane::sharedActionName(QAction *action) const
@@ -741,6 +804,26 @@ QString Pane::sharedActionName(QAction *action) const
         {QStringLiteral("paneYaziMode"), QStringLiteral("toggle_yazi_mode")},
     };
     return action ? sharedActions.value(action->objectName()) : QString();
+}
+
+void Pane::setPaneToolTip(QAction *action, const QString &toolTip)
+{
+    m_paneToolTips.insert(action, toolTip);
+    action->setToolTip(toolTip);
+}
+
+void Pane::setShortcutHints(const QHash<QString, QKeySequence> &shortcuts)
+{
+    // The window's shortcuts act on the active pane, which a click on this toolbar makes this one.
+    for (auto it = m_paneToolTips.cbegin(); it != m_paneToolTips.cend(); ++it) {
+        it.key()->setToolTip(ShortcutToolTip::text(it.value(), shortcuts.value(sharedActionName(it.key()))));
+    }
+    m_newTabButton->setToolTip(ShortcutToolTip::text(newTabToolTip(), shortcuts.value(QStringLiteral("new_tab"))));
+}
+
+QString Pane::newTabToolTip()
+{
+    return i18nc("@info:tooltip", "Open a new tab");
 }
 
 void Pane::insertToolbarAction(QAction *action, const QPoint &position)
@@ -767,9 +850,45 @@ void Pane::insertToolbarAction(QAction *action, const QPoint &position)
     saveCurrentToolbarConfiguration();
 }
 
+void Pane::appendToolbarAction(QAction *action)
+{
+    if (!action || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
+        return;
+    }
+    m_toolBar->removeAction(action);
+    const QList<QAction *> actions = m_toolBar->actions();
+    const auto configure = std::find_if(actions.cbegin(), actions.cend(), [](QAction *candidate) {
+        return candidate->objectName() == QLatin1String("paneCustomizeToolbar");
+    });
+    m_toolBar->insertAction(configure == actions.cend() ? nullptr : *configure, action);
+    action->setVisible(true);
+    // Listing the action in the saved order also removes it from the hidden entries.
+    saveCurrentToolbarConfiguration();
+}
+
+void Pane::moveToolbarAction(QAction *action, QAction *before)
+{
+    if (!action || action == before || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
+        return;
+    }
+    if (!before || !m_toolBar->actions().contains(before)) {
+        appendToolbarAction(action);
+        return;
+    }
+    m_toolBar->removeAction(action);
+    m_toolBar->insertAction(before, action);
+    saveCurrentToolbarConfiguration();
+}
+
 void Pane::removeToolbarAction(QAction *action)
 {
     if (!action || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
+        return;
+    }
+    if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+        // A removed custom item is gone rather than hidden, so it isn't listed as a hidden built-in entry.
+        discardCustomToolbarItem(item);
+        saveCurrentToolbarConfiguration();
         return;
     }
     m_toolBar->removeAction(action);
@@ -782,6 +901,50 @@ void Pane::removeToolbarAction(QAction *action)
     saveCurrentToolbarConfiguration();
 }
 
+void Pane::returnToolbarAction(QAction *action)
+{
+    if (!action || m_toolBar->actions().contains(action) || toolbarAction(action->objectName()) != action) {
+        return;
+    }
+    appendToolbarAction(action);
+}
+
+CustomToolbarItem *Pane::addCustomToolbarItem(const QString &name)
+{
+    const KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
+    auto *item = new CustomToolbarItem(name, ToolbarItems::rememberedLabel(customization, name), this);
+    item->setProperty("toolbarTransferId", QStringLiteral("pane:%1:%2").arg(m_toolbarConfigId, name));
+    // The command runs in this pane's folder and selection, not the active pane's.
+    item->setPaneBound(true);
+    connect(item, &CustomToolbarItem::aboutToRun, this, &Pane::activated);
+    connect(item, &CustomToolbarItem::notRunnable, this, &Pane::statusMessage);
+    item->setSource(m_customItemResolver ? m_customItemResolver(name) : nullptr);
+    return item;
+}
+
+void Pane::setCustomItemResolver(const std::function<QAction *(const QString &)> &resolver)
+{
+    m_customItemResolver = resolver;
+    resolveCustomToolbarItems();
+}
+
+void Pane::resolveCustomToolbarItems()
+{
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            item->setSource(m_customItemResolver ? m_customItemResolver(item->objectName()) : nullptr);
+        }
+    }
+}
+
+void Pane::discardCustomToolbarItem(CustomToolbarItem *item)
+{
+    m_toolBar->removeAction(item);
+    // toolbarAction() also finds actions off the toolbar by name, so the discarded item must not answer to it.
+    item->setObjectName(QString());
+    item->deleteLater();
+}
+
 QUrl Pane::url() const
 {
     return m_tabs->currentUrl();
@@ -790,6 +953,19 @@ QUrl Pane::url() const
 bool Pane::isActive() const
 {
     return m_active;
+}
+
+QString Pane::displayName() const
+{
+    return m_toolbarConfigId == QLatin1String("Right") ? i18nc("@title", "Second Pane") : i18nc("@title", "First Pane");
+}
+
+void Pane::updateAccessibleContext()
+{
+    // Screen readers announce which pane the list belongs to and whether operations act on it.
+    m_view->setAccessibleContext(i18nc("@info:accessible %1 is First Pane or Second Pane", "Folder contents, %1", displayName()),
+                                 m_active ? i18nc("@info:accessible", "Active pane. Operations use the items selected here.")
+                                          : i18nc("@info:accessible", "Other pane. Copy to Other Pane and Move to Other Pane use this folder."));
 }
 
 void Pane::setActive(bool active)
@@ -801,6 +977,7 @@ void Pane::setActive(bool active)
     m_dimEffect->setEnabled(m_inactiveDimming && !active);
     m_navigator->setActive(active);
     updateBackgroundTint();
+    updateAccessibleContext();
     // Keep the focus in the parent or preview column when that activated the pane.
     QWidget *focus = QApplication::focusWidget();
     const bool focusInOtherColumn = focus && m_yaziColumns->isAncestorOf(focus) && focus != m_view && !m_view->isAncestorOf(focus);
@@ -1092,6 +1269,11 @@ void Pane::setFollowSymlinks(bool follow)
 void Pane::resetToolbarConfiguration()
 {
     KSharedConfig::openConfig()->group(QStringLiteral("PaneToolbars")).group(m_toolbarConfigId).deleteGroup();
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            discardCustomToolbarItem(item);
+        }
+    }
     m_toolBar->clear();
     for (const auto &[action, visible] : std::as_const(m_defaultToolbarActions)) {
         action->setVisible(visible);
@@ -1974,8 +2156,44 @@ bool Pane::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_navigationBar && event->type() == QEvent::Resize) {
         updateNavigationLayout();
+    } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonPress) {
+        auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        m_tabPressed = mouseEvent->button() == Qt::LeftButton && m_tabBar->tabAt(mouseEvent->position().toPoint()) >= 0;
+        m_tabDetaching = false;
+    } else if (watched == m_tabBar && event->type() == QEvent::MouseMove && m_tabPressed) {
+        auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (!(mouseEvent->buttons() & Qt::LeftButton)) {
+            m_tabPressed = false;
+        } else {
+            // A tab dragged clearly away from the bar, on any side, leaves it.
+            const int margin = qMax(24, qMin(m_tabBar->width(), m_tabBar->height()));
+            const bool outside = !m_tabBar->rect().adjusted(-margin, -margin, margin, margin).contains(mouseEvent->position().toPoint());
+            const bool detaching = outside && m_tabs->count() > 1;
+            if (detaching != m_tabDetaching) {
+                m_tabDetaching = detaching;
+                if (detaching) {
+                    m_tabBar->setCursor(Qt::DragMoveCursor);
+                } else {
+                    m_tabBar->unsetCursor();
+                }
+            }
+        }
     } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonRelease) {
         auto *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (mouseEvent->button() == Qt::LeftButton && m_tabPressed) {
+            m_tabPressed = false;
+            if (m_tabDetaching) {
+                m_tabDetaching = false;
+                m_tabBar->unsetCursor();
+                // The tab bar finishes its own drag first; the pressed tab is then the current one.
+                const QPoint globalPos = mouseEvent->globalPosition().toPoint();
+                QTimer::singleShot(0, this, [this, globalPos] {
+                    if (m_tabs->count() > 1) {
+                        Q_EMIT tabDetachRequested(m_tabs->currentIndex(), globalPos);
+                    }
+                });
+            }
+        }
         if (mouseEvent->button() == Qt::MiddleButton) {
             const int index = m_tabBar->tabAt(mouseEvent->position().toPoint());
             if (index >= 0) {
@@ -2019,7 +2237,7 @@ void Pane::configureToolbar()
         if (action->objectName() == QLatin1String("paneCustomizeToolbar")) {
             continue;
         }
-        auto *item = new QListWidgetItem(action->text(), list);
+        auto *item = new QListWidgetItem(action->icon(), action->text(), list);
         item->setData(Qt::UserRole, action->objectName());
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled);
         item->setCheckState(action->isVisible() ? Qt::Checked : Qt::Unchecked);
@@ -2057,8 +2275,20 @@ void Pane::restoreToolbarConfiguration()
     const QStringList visible = group.readEntry(QStringLiteral("Visible"), QStringList());
     const QStringList hidden = group.readEntry(QStringLiteral("Hidden"), QStringList());
     const bool hasVisibility = group.hasKey(QStringLiteral("Visible"));
+    QAction *configure = m_toolBar->actions().constLast();
+    // Custom items follow the saved order: unlisted ones go, and listed ones are
+    // kept even while their command is missing, so the toolbar doesn't lose them.
+    for (QAction *action : m_toolBar->actions()) {
+        if (auto *item = qobject_cast<CustomToolbarItem *>(action); item && !order.contains(item->objectName())) {
+            discardCustomToolbarItem(item);
+        }
+    }
+    for (const QString &name : order) {
+        if (ToolbarItems::isCustomItem(name) && !toolbarAction(name)) {
+            m_toolBar->insertAction(configure, addCustomToolbarItem(name));
+        }
+    }
     QHash<QString, QAction *> actions;
-    QAction *configure = m_toolBar->actions().last();
     for (QAction *action : m_toolBar->actions()) {
         if (action->objectName() != QLatin1String("paneCustomizeToolbar")) {
             const QString name = action->objectName();
@@ -2139,10 +2369,14 @@ void Pane::saveCurrentToolbarConfiguration()
 {
     QStringList order;
     QStringList visible;
+    KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
     for (QAction *action : m_toolBar->actions()) {
         const QString name = action->objectName();
         if (name.isEmpty() || name == QLatin1String("paneCustomizeToolbar")) {
             continue;
+        }
+        if (const auto *item = qobject_cast<CustomToolbarItem *>(action)) {
+            ToolbarItems::rememberLabel(customization, name, item->label());
         }
         order.append(name);
         if (action->isVisible()) {
@@ -2302,6 +2536,24 @@ void Pane::rebuildTabs(const PaneSession &state)
     }
 }
 
+void Pane::replaceTabsWith(const TabModel::DetachedTab &tab)
+{
+    if (m_tabs->insertDetachedTab(0, tab, true) < 0) {
+        return;
+    }
+    for (int i = m_tabs->count() - 1; i >= 0 && m_tabs->count() > 1; --i) {
+        if (i != m_tabs->currentIndex()) {
+            m_tabs->takeTab(i);
+        }
+    }
+}
+
+void Pane::copyListingOptions(const Pane &other)
+{
+    m_view->setShowHiddenFiles(other.m_view->showHiddenFiles());
+    m_view->setSortFoldersFirst(other.m_view->sortFoldersFirst());
+}
+
 void Pane::reloadFilterSettings()
 {
     if (m_defaultFilterScope != Settings::defaultFilterScope()) {
@@ -2373,7 +2625,10 @@ void Pane::updateTabText(int index)
     const QColor window = m_tabBar->palette().color(QPalette::Window);
     const AppearanceStyle::TabColorStrength strength = AppearanceStyle::configured().tabColorStrength;
     QColor textColor = tabColor;
-    if (tabColor.isValid() && strength != AppearanceStyle::TabColorStrength::Text) {
+    if (tabColor.isValid() && strength == AppearanceStyle::TabColorStrength::Text) {
+        // Coloured text keeps its hue but stays readable on the tab bar.
+        textColor = ColorSchemes::readable(tabColor, window, 4.5);
+    } else if (tabColor.isValid()) {
         // The style fills the tab with its colour, so the text only needs to stay readable on the fill.
         // The active tab's fill is the strongest, so text readable there is readable on every tab.
         const QColor fill = AppearanceStyle::tabColorFill(window, tabColor, strength, true);
@@ -2411,8 +2666,21 @@ void Pane::showTabContextMenu(int index, const QPoint &globalPos)
     QAction *renameAction = nullptr;
     QAction *pinAction = nullptr;
     QAction *lockAction = nullptr;
+    QAction *newWindowAction = nullptr;
     if (index >= 0) {
         duplicateAction = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-duplicate")), i18nc("@action:inmenu", "Duplicate Tab"));
+        newWindowAction = menu.addAction(QIcon::fromTheme(QStringLiteral("window-new")), i18nc("@action:inmenu", "Move Tab to New Window"));
+        newWindowAction->setObjectName(QStringLiteral("moveTabToNewWindow"));
+        newWindowAction->setEnabled(m_tabs->count() > 1);
+        // Queued, so the new window opens after the menu has closed.
+        connect(newWindowAction, &QAction::triggered, this, [this, index] {
+            QMetaObject::invokeMethod(
+                this,
+                [this, index] {
+                    Q_EMIT tabDetachRequested(index, QPoint());
+                },
+                Qt::QueuedConnection);
+        });
         renameAction = menu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), i18nc("@action:inmenu", "Rename Tab…"));
         pinAction = menu.addAction(QIcon::fromTheme(QStringLiteral("pin")),
                                    m_tabs->isPinned(index) ? i18nc("@action:inmenu", "Unpin Tab") : i18nc("@action:inmenu", "Pin Tab"));
@@ -2501,6 +2769,25 @@ void Pane::showTabContextMenu(int index, const QPoint &globalPos)
 void Pane::showFilterBar()
 {
     m_filterBar->open();
+}
+
+FilterSummary::Input Pane::filterSummary() const
+{
+    return m_filterSummary;
+}
+
+void Pane::updateFilterSummary()
+{
+    FilterSummary::Input input;
+    input.filter = m_view->nameFilter();
+    input.shown = m_view->itemCount();
+    input.unfiltered = input.filter.isEmpty() ? input.shown : m_view->unfilteredItemCount();
+    input.listed = m_view->listedItemCount();
+    input.hiddenFilesShown = m_view->showHiddenFiles();
+    input.flat = m_view->isFlat();
+    m_filterSummary = input;
+    m_filterBar->setSummary(input);
+    Q_EMIT filterSummaryChanged();
 }
 
 bool Pane::clearFilter()

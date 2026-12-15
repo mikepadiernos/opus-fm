@@ -290,11 +290,14 @@ void TagFieldManagerWidget::confirmRemove()
     const int usage = m_library.fieldUsage(id);
     const QString values = usage > 0 ? i18ncp("@info", "Its value on one item will be removed.", "Its values on %1 items will be removed.", usage)
                                      : i18nc("@info", "No items have a value for it.");
-    const auto answer =
-        KMessageBox::warningContinueCancel(this,
-                                           xi18nc("@info", "<para>Delete the field “%1”?</para><para>%2 No files are changed.</para>", field->name, values),
-                                           i18nc("@title:window", "Delete Field"),
-                                           KStandardGuiItem::del());
+    const auto answer = KMessageBox::warningContinueCancel(
+        this,
+        xi18nc("@info", "<para>Delete the field “%1”?</para><para>%2 No files are changed. This cannot be undone.</para>", field->name, values),
+        i18nc("@title:window", "Delete Field"),
+        KStandardGuiItem::del(),
+        KStandardGuiItem::cancel(),
+        QString(),
+        KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer == KMessageBox::Continue) {
         removeField(id);
     }

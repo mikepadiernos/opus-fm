@@ -8,10 +8,14 @@
 #include "filecolorrules.h"
 #include "foldersyncprofiles.h"
 #include "ignorelist.h"
+#include "motioneffects.h"
 #include "savedpathfilters.h"
 #include "settings.h"
+#include "settingsaccessibility.h"
+#include "settingseffect.h"
 #include "stylesheets.h"
 #include "taglibrary.h"
+#include "tooltipnote.h"
 #include "workspacestartup.h"
 #include "yazimode.h"
 
@@ -86,6 +90,70 @@ QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum)
     spin->setRange(minimum, maximum);
     spin->setSuffix(i18nc("@item:valuesuffix pixels", " px"));
     return spin;
+}
+
+namespace
+{
+/// Swaps a widget's tooltip and accessible description for the reason it's unavailable.
+class UnavailableReason : public QObject
+{
+public:
+    UnavailableReason(QWidget *widget, const QString &reason)
+        : QObject(widget)
+        , m_widget(widget)
+        , m_reason(reason)
+        , m_toolTip(TooltipNote::baseToolTip(widget))
+        , m_description(widget->accessibleDescription())
+    {
+        widget->installEventFilter(this);
+        update();
+    }
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (watched == m_widget && !m_updating) {
+            if (event->type() == QEvent::EnabledChange) {
+                update();
+            } else if (event->type() == QEvent::ToolTipChange) {
+                const QString tip = m_widget->toolTip();
+                // Notes added after the reason, such as TooltipNote's, aren't the widget's own tooltip.
+                if (!m_widget->isEnabled() && tip.startsWith(m_reason)) {
+                    return QObject::eventFilter(watched, event);
+                }
+                // The widget's own tooltip changed, for example to describe a new value. Notes follow it again when enabled.
+                m_toolTip = TooltipNote::baseToolTip(m_widget);
+                if (!m_widget->isEnabled()) {
+                    update();
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    void update()
+    {
+        m_updating = true;
+        const bool enabled = m_widget->isEnabled();
+        m_widget->setToolTip(enabled ? m_toolTip : m_reason);
+        SettingsAccessibility::setDescription(m_widget, enabled ? m_description : m_reason);
+        m_updating = false;
+    }
+
+    QWidget *m_widget;
+    QString m_reason;
+    QString m_toolTip;
+    QString m_description;
+    bool m_updating = false;
+};
+}
+
+void explainUnavailable(QWidget *dependent, const QString &reason)
+{
+    if (dependent) {
+        new UnavailableReason(dependent, reason);
+    }
 }
 }
 
@@ -183,6 +251,10 @@ RegionalLocaleCombo::RegionalLocaleCombo(QWidget *parent)
         const QString label = locale.nativeLanguageName();
         addItem(label.isEmpty() ? name : i18nc("@item:inlistbox locale and code", "%1 (%2)", label, name), name);
     }
+    // Sizing to every native locale name measures hundreds of strings, many
+    // through font fallback, and slowed opening Preferences by tens of ms.
+    setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    setMinimumContentsLength(24);
     connect(this, &QComboBox::currentIndexChanged, this, &RegionalLocaleCombo::localeNameChanged);
 }
 
@@ -652,7 +724,7 @@ void AccentColorChooser::refresh()
 TagColorChooser::TagColorChooser(QWidget *parent)
     : QWidget(parent)
     , m_enabled(new QCheckBox(i18nc("@option:check", "Give new tags a colour:"), this))
-    , m_button(new KColorButton(QColor(QStringLiteral("#3daee9")), this))
+    , m_button(new KColorButton(palette().color(QPalette::Highlight), this))
 {
     setProperty("kcfg_propertyNotify", QByteArray(SIGNAL(colorChanged())));
     m_enabled->setObjectName(QStringLiteral("defaultTagColorEnabled"));
@@ -763,6 +835,7 @@ ColorPaletteEditor::ColorPaletteEditor(QWidget *parent)
 
     auto *side = new QVBoxLayout;
     m_preview->setObjectName(QStringLiteral("colourPreview"));
+    m_preview->setAccessibleName(i18nc("@label", "Colour preview"));
     m_preview->setFrameShape(QFrame::StyledPanel);
     m_preview->setAutoFillBackground(true);
     auto *preview = new QVBoxLayout(m_preview);
@@ -776,10 +849,13 @@ ColorPaletteEditor::ColorPaletteEditor(QWidget *parent)
     preview->addWidget(list);
     auto *text = new QLineEdit(i18nc("@info colour preview", "Text field"), m_preview);
     text->setReadOnly(true);
+    // Samples only, so they are left out of the Tab order, as in the stylesheet preview.
+    text->setFocusPolicy(Qt::NoFocus);
     preview->addWidget(text);
     auto *placeholder = new QLineEdit(m_preview);
     placeholder->setPlaceholderText(i18nc("@info colour preview", "Placeholder text"));
     placeholder->setReadOnly(true);
+    placeholder->setFocusPolicy(Qt::NoFocus);
     preview->addWidget(placeholder);
     auto *link = new QLabel(QStringLiteral("<a href=\"#\">%1</a>").arg(i18nc("@info colour preview", "Link")), m_preview);
     link->setTextInteractionFlags(Qt::NoTextInteraction);
@@ -991,8 +1067,8 @@ RuleListEditor::RuleListEditor(Kind kind, QWidget *parent)
         connect(this, &RuleListEditor::rulesChanged, this, &RuleListEditor::updateContrast);
     }
     auto *buttons = new QHBoxLayout;
-    auto *add = new QPushButton(i18nc("@action:button", "Add..."), this);
-    auto *edit = new QPushButton(i18nc("@action:button", "Edit..."), this);
+    auto *add = new QPushButton(i18nc("@action:button", "Add…"), this);
+    auto *edit = new QPushButton(i18nc("@action:button", "Edit…"), this);
     auto *remove = new QPushButton(i18nc("@action:button", "Remove"), this);
     buttons->addWidget(add);
     buttons->addWidget(edit);
@@ -1123,7 +1199,7 @@ QIcon colorSwatch(const QColor &color)
     swatch.fill(Qt::transparent);
     QPainter painter(&swatch);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(QPen(QColor(127, 127, 127), 1));
+    painter.setPen(QPen(QApplication::palette().color(QPalette::Mid), 1));
     painter.setBrush(color);
     painter.drawEllipse(QRectF(1.5, 1.5, 13, 13));
     return QIcon(swatch);
@@ -1135,7 +1211,7 @@ FolderColorRuleDialog::FolderColorRuleDialog(QWidget *parent)
     , m_match(new QComboBox(this))
     , m_pattern(new QLineEdit(this))
     , m_browse(new QPushButton(QIcon::fromTheme(QStringLiteral("document-open-folder")), i18nc("@action:button", "Browse…"), this))
-    , m_color(new KColorButton(QColor(0x3d, 0xae, 0xe9), this))
+    , m_color(new KColorButton(palette().color(QPalette::Highlight), this))
     , m_subfolders(new QCheckBox(i18nc("@option:check", "Also colour subfolders"), this))
     , m_contrast(createContrastNotice(QStringLiteral("folderColourContrastNotice"), true, this))
 {
@@ -1631,6 +1707,10 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
     import->setObjectName(QStringLiteral("importThemeProfile"));
     m_export->setObjectName(QStringLiteral("exportThemeProfile"));
     m_remove->setObjectName(QStringLiteral("removeThemeProfile"));
+    // Saved profiles are kept apart from the settings, so Cancel doesn't undo saving, importing or removing one.
+    for (QPushButton *button : {save, import, m_remove}) {
+        SettingsEffect::mark(button, SettingsEffect::Kind::Immediate);
+    }
     for (QPushButton *button : {save, m_load, import, m_export, m_remove}) {
         buttons->addWidget(button);
     }
@@ -1686,7 +1766,8 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
             return;
         }
         QString fileName = selected->text();
-        fileName.replace(QRegularExpression(QStringLiteral(R"([/\\:*?"<>|]+)")), QStringLiteral("-"));
+        static const QRegularExpression unsafe(QStringLiteral(R"([/\\:*?"<>|]+)"));
+        fileName.replace(unsafe, QStringLiteral("-"));
         const QString defaultPath =
             QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(fileName + QStringLiteral(".opus-theme.json"));
         const QString path = QFileDialog::getSaveFileName(this,
@@ -1756,7 +1837,7 @@ void ThemeProfileManager::showMessage(int type, const QString &text)
 {
     m_message->setMessageType(static_cast<KMessageWidget::MessageType>(type));
     m_message->setText(text);
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
 }
 
 QString ThemeProfileManager::unavailableText(const QVariantMap &values) const
@@ -2074,10 +2155,24 @@ PreviewPluginList::PreviewPluginList(QWidget *parent)
 
 QStringList PreviewPluginList::plugins() const
 {
-    QStringList ids;
+    QStringList installed;
+    QStringList checked;
     for (int row = 0; row < count(); ++row) {
+        const QString id = item(row)->data(Qt::UserRole).toString();
+        installed.append(id);
         if (item(row)->checkState() == Qt::Checked) {
-            ids.append(item(row)->data(Qt::UserRole).toString());
+            checked.append(id);
+        }
+    }
+    QStringList ids;
+    for (const QString &id : m_stored) {
+        if (!installed.contains(id) || checked.contains(id)) {
+            ids.append(id);
+        }
+    }
+    for (const QString &id : std::as_const(checked)) {
+        if (!ids.contains(id)) {
+            ids.append(id);
         }
     }
     return ids;
@@ -2085,6 +2180,7 @@ QStringList PreviewPluginList::plugins() const
 
 void PreviewPluginList::setPlugins(const QStringList &plugins)
 {
+    m_stored = plugins;
     for (int row = 0; row < count(); ++row) {
         const bool enabled = plugins.contains(item(row)->data(Qt::UserRole).toString());
         item(row)->setCheckState(enabled ? Qt::Checked : Qt::Unchecked);

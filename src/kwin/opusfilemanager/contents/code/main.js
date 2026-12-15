@@ -9,7 +9,7 @@
 // because KWin scripts cannot export D-Bus methods themselves. All D-Bus
 // arguments are strings, since KWin passes JavaScript numbers as doubles.
 
-var scriptVersion = 1;
+var scriptVersion = 2;
 var interfaceVersion = 1;
 var service = "org.kde.opus-file-manager";
 var objectPath = "/KWin";
@@ -25,6 +25,13 @@ var state = {
 };
 // Windows whose signals are connected, by internal id.
 var watched = {};
+// The output name each watched window was last seen on, by internal id.
+var lastOutputs = {};
+// The placement last reported or restored for each window, by internal id.
+var saved = {};
+// For windows that KWin or a fitted restore moved away from their saved
+// output or geometry, the placement to keep reporting, by internal id.
+var kept = {};
 // The original flags of windows styled as the drop-down window, by internal id.
 var styled = {};
 var registeredEdge = -1;
@@ -92,6 +99,23 @@ function outputNamed(name) {
         }
     }
     return null;
+}
+
+function outputNameOf(window) {
+    return window.output ? window.output.name : "";
+}
+
+// Moves and, if needed, shrinks @p rect so it lies inside @p area.
+function fitted(rect, area) {
+    var width = Math.min(Math.round(rect.width), Math.round(area.width));
+    var height = Math.min(Math.round(rect.height), Math.round(area.height));
+    var x = Math.min(Math.max(Math.round(rect.x), Math.round(area.x)), Math.round(area.x + area.width) - width);
+    var y = Math.min(Math.max(Math.round(rect.y), Math.round(area.y)), Math.round(area.y + area.height) - height);
+    return {x: x, y: y, width: width, height: height};
+}
+
+function sameRect(a, b) {
+    return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 }
 
 function desktopWithId(id) {
@@ -163,13 +187,33 @@ function report(window) {
     if (!isMain(window) || dropDownEnabled() || window.minimized) {
         return;
     }
-    call("WindowChanged", JSON.stringify(placementOf(window)));
+    var id = idOf(window);
+    var placement = placementOf(window);
+    var displaced = kept[id];
+    if (displaced && displaced.geometry) {
+        placement.screen = displaced.screen;
+        placement.geometry = displaced.geometry;
+        placement.tile = displaced.tile;
+    }
+    saved[id] = placement;
+    call("WindowChanged", JSON.stringify(placement));
 }
 
 function restore(window, placement) {
     if (!window || !placement || dropDownEnabled()) {
         return;
     }
+    var id = idOf(window);
+    var requested = {
+        screen: placement.screen || "",
+        desktops: placement.desktops || [],
+        onAllDesktops: !!placement.onAllDesktops,
+        geometry: placement.geometry ? plainRect(placement.geometry) : null,
+        keepAbove: !!placement.keepAbove,
+        tile: placement.tile ? plainRect(placement.tile) : null
+    };
+    saved[id] = requested;
+    delete kept[id];
     var output = outputNamed(placement.screen);
     if (output && window.output !== output) {
         workspace.sendClientToScreen(window, output);
@@ -200,8 +244,19 @@ function restore(window, placement) {
         window.tile = null;
     }
     if (placement.geometry) {
-        window.frameGeometry = geometryFor(window, placement.geometry);
+        // The saved output may be gone or smaller than when the placement
+        // was saved, so keep the window inside the area it now occupies,
+        // but keep reporting the saved placement for when the output
+        // returns.
+        var target = output || window.output;
+        var area = target ? workspace.clientArea(KWin.MaximizeArea, target, workspace.currentDesktop) : null;
+        var geometry = area && area.width > 0 && area.height > 0 ? fitted(placement.geometry, area) : plainRect(placement.geometry);
+        if (!output || !sameRect(geometry, requested.geometry)) {
+            kept[id] = requested;
+        }
+        window.frameGeometry = geometryFor(window, geometry);
     }
+    lastOutputs[id] = outputNameOf(window);
 }
 
 function placeBeside(window, main) {
@@ -350,10 +405,34 @@ function watch(window) {
         return;
     }
     watched[id] = true;
+    lastOutputs[id] = outputNameOf(window);
     var changed = function () {
+        var previous = lastOutputs[id];
+        var current = outputNameOf(window);
+        lastOutputs[id] = current;
+        if (current && !outputNamed(current)) {
+            // The window's output is being removed; KWin moves it next.
+            return;
+        }
+        if (previous !== current) {
+            if (previous && !outputNamed(previous)) {
+                // KWin moved the window off a removed output. That was not
+                // the user's choice, so keep the saved placement.
+                if (!kept[id] && saved[id]) {
+                    kept[id] = saved[id];
+                }
+            } else if (kept[id] && kept[id].screen === current) {
+                delete kept[id];
+            }
+        }
         report(window);
     };
-    window.interactiveMoveResizeFinished.connect(changed);
+    var moved = function () {
+        lastOutputs[id] = outputNameOf(window);
+        delete kept[id];
+        report(window);
+    };
+    window.interactiveMoveResizeFinished.connect(moved);
     window.desktopsChanged.connect(changed);
     window.outputChanged.connect(changed);
     window.keepAboveChanged.connect(changed);
@@ -424,6 +503,9 @@ workspace.windowAdded.connect(function (window) {
 workspace.windowRemoved.connect(function (window) {
     var id = idOf(window);
     delete watched[id];
+    delete lastOutputs[id];
+    delete saved[id];
+    delete kept[id];
     delete styled[id];
 });
 

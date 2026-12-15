@@ -2,6 +2,7 @@
 
 #include "searchwidget.h"
 
+#include "filenamedisplay.h"
 #include "foldergates.h"
 #include "indexbackend.h"
 #include "indexedsearch.h"
@@ -267,6 +268,7 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     layout->addWidget(m_filterEditor);
     auto *savedRow = new QHBoxLayout;
     m_saved->setObjectName(QStringLiteral("searchSaved"));
+    m_saved->setAccessibleName(i18nc("@label:listbox", "Saved searches"));
     auto *saveSearch = new QPushButton(i18nc("@action:button", "Save Search…"), this);
     auto *loadSearch = new QPushButton(i18nc("@action:button", "Load"), this);
     auto *updateSearch = new QPushButton(i18nc("@action:button", "Update"), this);
@@ -456,9 +458,14 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     m_progress->hide();
     resultsLayout->addWidget(m_progress);
     m_results->setObjectName(QStringLiteral("searchResults"));
+    m_results->setAccessibleName(i18nc("@label:listbox", "Search results"));
     m_results->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_collection->setObjectName(QStringLiteral("searchCollection"));
+    m_collection->setAccessibleName(i18nc("@label:listbox", "Search collection"));
     m_collection->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    // Eliding in the middle keeps the end of a long name or path, and with it the extension, visible.
+    m_results->setTextElideMode(Qt::ElideMiddle);
+    m_collection->setTextElideMode(Qt::ElideMiddle);
     applyPresentation();
     connect(m_presentation, &QComboBox::currentIndexChanged, this, &SearchWidget::applyPresentation);
     m_resultTabs->setObjectName(QStringLiteral("searchResultTabs"));
@@ -789,6 +796,10 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     connect(m_field, &QComboBox::activated, this, describeQuery);
     connect(m_cancel, &QPushButton::clicked, this, &SearchWidget::cancel);
     connect(&m_watcher, &QFutureWatcher<LiveSearch::Result>::progressValueChanged, this, [this](int count) {
+        if (m_canceled && m_canceled->load()) {
+            // Keep the cancellation notice until the search stops.
+            return;
+        }
         m_status->setText(m_scope->currentIndex() != Indexed
                               ? i18np("Searching: %1 entry scanned.", "Searching: %1 entries scanned.", count)
                               : i18np("Searching: %1 indexed match retrieved.", "Searching: %1 indexed matches retrieved.", count));
@@ -875,6 +886,10 @@ bool SearchWidget::setFolder(const QUrl &folder)
 {
     if (m_watcher.isRunning()) {
         return false;
+    }
+    if (folder != m_folder && !m_lastWorkspaceOnly) {
+        // The live fallback offers to repeat the last search in the folder it ran for.
+        m_liveFallback->hide();
     }
     m_folder = folder;
     m_folderLabel->setText(folder.toDisplayString());
@@ -1207,15 +1222,16 @@ void SearchWidget::updateCollection(const QList<QUrl> &urls)
 void SearchWidget::setItemPath(QTreeWidgetItem *item, const QString &path) const
 {
     item->setData(0, PathRole, path);
+    const QFileInfo info(path);
+    const QString name = info.fileName();
     if (m_presentation->currentIndex() == int(SearchDefaults::Presentation::NamesAndFolders)) {
-        const QFileInfo info(path);
-        const QString name = info.fileName();
-        item->setText(0, name.isEmpty() ? path : name);
-        item->setText(1, name.isEmpty() ? QString() : info.path());
-        item->setToolTip(0, path);
+        item->setText(0, FileNameDisplay::visible(name.isEmpty() ? path : name));
+        item->setText(1, name.isEmpty() ? QString() : FileNameDisplay::visible(info.path()));
+        item->setToolTip(0, FileNameDisplay::pathToolTip(path));
     } else {
-        item->setText(0, path);
-        item->setToolTip(0, QString());
+        item->setText(0, FileNameDisplay::visible(path));
+        // The path is already shown in full; explain only a name that is hard to read.
+        item->setToolTip(0, FileNameDisplay::notes(name).isEmpty() ? QString() : FileNameDisplay::pathToolTip(path));
     }
 }
 

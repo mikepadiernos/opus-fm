@@ -2,6 +2,7 @@
 
 #include "mpvvideowidget.h"
 
+#include "mpvlibrary.h"
 #include "mpvplayer.h"
 
 #include <KLocalizedString>
@@ -54,7 +55,9 @@ bool MpvVideoWidget::openGlAvailable()
 void MpvVideoWidget::initializeGL()
 {
     releaseRenderContext();
-    if (!m_player || !m_player->handle()) {
+    // A player has a handle only once libmpv is loaded.
+    const MpvLibrary::Api *mpv = MpvLibrary::api();
+    if (!m_player || !m_player->handle() || !mpv) {
         return;
     }
     mpv_opengl_init_params gl{&procAddress, nullptr};
@@ -76,10 +79,10 @@ void MpvVideoWidget::initializeGL()
     }
 #endif
     params.append({MPV_RENDER_PARAM_INVALID, nullptr});
-    const int created = mpv_render_context_create(&m_render, m_player->handle(), params.data());
+    const int created = mpv->renderContextCreate(&m_render, m_player->handle(), params.data());
     if (created < 0) {
         m_render = nullptr;
-        const QString message = QString::fromUtf8(mpv_error_string(created));
+        const QString message = QString::fromUtf8(mpv->errorString(created));
         QMetaObject::invokeMethod(
             this,
             [this, message] {
@@ -88,7 +91,7 @@ void MpvVideoWidget::initializeGL()
             Qt::QueuedConnection);
         return;
     }
-    mpv_render_context_set_update_callback(
+    mpv->renderContextSetUpdateCallback(
         m_render,
         [](void *context) {
             auto *widget = static_cast<MpvVideoWidget *>(context);
@@ -124,13 +127,13 @@ void MpvVideoWidget::paintGL()
         {MPV_RENDER_PARAM_FLIP_Y, &flip},
         {MPV_RENDER_PARAM_INVALID, nullptr},
     };
-    mpv_render_context_render(m_render, params);
+    MpvLibrary::api()->renderContextRender(m_render, params);
 }
 
 void MpvVideoWidget::releaseRenderContext()
 {
     if (m_render) {
         // Returns only once mpv stops calling the update callback.
-        mpv_render_context_free(std::exchange(m_render, nullptr));
+        MpvLibrary::api()->renderContextFree(std::exchange(m_render, nullptr));
     }
 }

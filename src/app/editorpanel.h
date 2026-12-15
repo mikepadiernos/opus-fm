@@ -42,7 +42,9 @@ public:
         Below,
         Right,
         Maximized,
-        Window
+        Window,
+        // Appended so saved placements keep their values.
+        Left
     };
     /// The active workspace's vault.
     struct WorkspaceVault {

@@ -253,9 +253,12 @@ void TagManagerWidget::confirmRemove()
     }
     const auto answer = KMessageBox::warningContinueCancel(
         this,
-        xi18nc("@info", "<para>Delete the tag “%1”?</para><para>%2 No files are changed.</para>", m_library.displayName(id), details),
+        xi18nc("@info", "<para>Delete the tag “%1”?</para><para>%2 No files are changed. This cannot be undone.</para>", m_library.displayName(id), details),
         i18nc("@title:window", "Delete Tag"),
-        KStandardGuiItem::del());
+        KStandardGuiItem::del(),
+        KStandardGuiItem::cancel(),
+        QString(),
+        KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer == KMessageBox::Continue) {
         removeTag(id);
     }

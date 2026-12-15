@@ -2,6 +2,7 @@
 
 #include "contentchartdialog.h"
 #include "cushiontreemap.h"
+#include "deepfolderfixture.h"
 #include "settings.h"
 
 #include <QCheckBox>
@@ -81,6 +82,29 @@ private Q_SLOTS:
         QCOMPARE(child->findChild<QTreeWidget *>(QStringLiteral("contentChartEntries"))->topLevelItemCount(), 1);
         QCOMPARE(child->findChild<QLabel *>(QStringLiteral("contentChartFolder"))->text(),
                  QUrl::fromLocalFile(dir.filePath(QStringLiteral("folder"))).toDisplayString());
+    }
+
+    void marksFoldersWithUnreadableSubfolders()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("partial")));
+        QFile data(dir.filePath(QStringLiteral("partial/data")));
+        QVERIFY(data.open(QIODevice::WriteOnly));
+        QCOMPARE(data.write("1234"), 4);
+        data.close();
+        // Listing it fails even for root, as an unreadable folder does for other users.
+        const TooDeepFolder deep(dir.filePath(QStringLiteral("partial")));
+        QVERIFY(!deep.path().isEmpty());
+        ContentChartDialog chart(QUrl::fromLocalFile(dir.path()));
+        auto *status = chart.findChild<QLabel *>(QStringLiteral("contentChartStatus"));
+        auto *tree = chart.findChild<QTreeWidget *>(QStringLiteral("contentChartEntries"));
+        QTRY_VERIFY(!chart.findChild<QPushButton *>(QStringLiteral("contentChartCancel"))->isEnabled());
+        QCOMPARE(tree->topLevelItemCount(), 1);
+        QTreeWidgetItem *row = tree->topLevelItem(0);
+        QCOMPARE(row->text(1), QStringLiteral("≥ 4 B"));
+        QVERIFY2(row->toolTip(1).startsWith(QStringLiteral("At least this size: 1 folder could not be read")), qPrintable(row->toolTip(1)));
+        QCOMPARE(status->text(), QStringLiteral("Total: ≥ 4 B 1 folder could not be read and is not included."));
     }
 
     void handlesEmptyMissingAndCancellation()

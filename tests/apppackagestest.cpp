@@ -140,6 +140,46 @@ private Q_SLOTS:
                  (QStringList{QStringLiteral("info"), QStringLiteral("--system"), QStringLiteral("--show-permissions"), QStringLiteral("org.kde.kate")}));
     }
 
+    // A reference's Name names the app to run, update or uninstall; one that
+    // isn't an application ID could point elsewhere in the installation.
+    void ignoresReferencesWithoutAValidId_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::newRow("current folder") << QStringLiteral(".");
+        QTest::newRow("parent folder") << QStringLiteral("..");
+        QTest::newRow("runtime path") << QStringLiteral("../runtime/org.kde.Platform");
+        QTest::newRow("option") << QStringLiteral("--system");
+        QTest::newRow("two elements") << QStringLiteral("org.kate");
+        QTest::newRow("leading digit") << QStringLiteral("org.kde.1kate");
+        QTest::newRow("dash before last") << QStringLiteral("org.k-de.kate");
+        QTest::newRow("slash") << QStringLiteral("org.kde/kate");
+        QTest::newRow("too long") << QStringLiteral("org.kde.") + QString(250, u'k');
+    }
+
+    void ignoresReferencesWithoutAValidId()
+    {
+        QFETCH(QString, name);
+        QDir().mkpath(m_locations.systemFlatpak + QStringLiteral("/app/") + name);
+        QDir().mkpath(m_locations.systemFlatpak + QStringLiteral("/runtime/org.kde.Platform"));
+        const QString ref = path(QStringLiteral("crafted.flatpakref"));
+        writeFile(ref, "[Flatpak Ref]\nName=" + name.toUtf8() + "\nTitle=Kate\n");
+        const Package package = identify(ref, FlatpakRefType, m_locations);
+        QVERIFY(package.id.isEmpty());
+        QVERIFY(!package.installed);
+        QCOMPARE(actions(package), (QList<Action>{Action::Install, Action::OpenInDiscover}));
+        QVERIFY(command(package, Action::Uninstall).program.isEmpty());
+        QCOMPARE(command(package, Action::OpenInDiscover).arguments, (QStringList{QStringLiteral("--local-filename"), ref}));
+    }
+
+    void acceptsFlatpakIds()
+    {
+        const QString ref = path(QStringLiteral("dash.flatpakref"));
+        for (const QString &name : {QStringLiteral("org.kde.kate"), QStringLiteral("io.github.some_user.App-Name"), QStringLiteral("_x._y._z")}) {
+            writeFile(ref, "[Flatpak Ref]\nName=" + name.toUtf8() + "\n");
+            QCOMPARE(identify(ref, FlatpakRefType, m_locations).id, name);
+        }
+    }
+
     void readsRuntimeReferences()
     {
         const QString ref = path(QStringLiteral("platform.flatpakref"));

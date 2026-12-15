@@ -4,6 +4,7 @@
 
 #include "activityassociations.h"
 #include "ark.h"
+#include "documentviewers.h"
 #include "editorpanel.h"
 #include "editorproviders.h"
 #include "edittools.h"
@@ -14,6 +15,7 @@
 #include "previewpanel.h"
 #include "rclone.h"
 #include "remoteprofiles.h"
+#include "settingspages.h"
 #include "tagpanel.h"
 #include "workspacecatalog.h"
 #include "yazimode.h"
@@ -32,6 +34,7 @@
 
 class ActivityController;
 class CloudActivityDialog;
+class OperationsDialog;
 class KeyboardMapDialog;
 class CommandPaletteBar;
 class CloudSyncDialog;
@@ -62,10 +65,12 @@ class IndexBackend;
 class KWinIntegration;
 class CombinedPanel;
 class DesktopTray;
+class DockExtentKeeper;
 class FavoritesModel;
 class WorkspaceLocations;
 class QFileSystemWatcher;
 class FolderTree;
+class GalleryWindow;
 class InformationPanel;
 class KFileCopyToMenu;
 class KConfig;
@@ -102,6 +107,20 @@ class MainWindow : public KXmlGuiWindow
 public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
+
+    /**
+     * Moves the tab at @p index of @p pane into a new window, keeping its
+     * history, pin, lock and name, and closes it here. The pane's last tab
+     * stays. The new window shares this window's tray icon, cloud services
+     * and KWin integration and is not restored at the next start.
+     * @param globalPos where the new window should appear, or a null point
+     * @return the new window, or nullptr when the tab stays
+     */
+    MainWindow *moveTabToNewWindow(Pane *pane, int index, const QPoint &globalPos = QPoint());
+    /// The first window, which owns the tray icon, cloud services and KWin integration.
+    MainWindow *primaryWindow();
+    /// The windows opened for moved tabs that are still open.
+    QList<MainWindow *> secondaryWindows() const;
 
     /// Opens each URL in a new tab of the active pane; restores the
     /// session (or the home folder) when the list is empty.
@@ -312,6 +331,15 @@ public:
     void setIndexBackend(IndexBackend *backend);
     /// Opens the Indexing Status dialog for the active pane's folder.
     void showIndexStatus();
+    /// Replaces how document viewers are found, for tests.
+    void setDocumentViewerFinder(const DocumentViewers::Finder &finder);
+    /**
+     * Opens @p items, one or two documents, in a separate document viewer:
+     * one at @p page when it is positive, two side by side. Reports an
+     * unsupported location or format, a missing viewer or a launch failure
+     * in the status bar.
+     */
+    void openInDocumentViewer(const KFileItemList &items, int page = 0);
     /**
      * Opens a file-type place from Places, such as Ebooks under Search For.
      * Shows the category's Baloo search in @p pane when the index can answer
@@ -427,6 +455,8 @@ private:
     bool restoreWorkspaceLayout(const WorkspaceCatalog::Layout &layout, QString &error, bool &changed);
     void restoreWorkspacePanePlacement(WorkspaceCatalog::PanePlacement placement);
     void restoreWorkspaceEditor(const WorkspaceCatalog::Presentation &presentation);
+    /// Applies a workspace's detached pane geometry, fitted to the screens that are available now.
+    void restoreDetachedPaneGeometry(const QRect &requested);
     void setupActions();
     void setupPanes();
     void updateTerminalPlacement();
@@ -457,8 +487,20 @@ private:
     void focusPreviewPanel();
     /// Shows the embedded terminal and gives its session the keyboard focus, or gives the focus back to the active pane when the terminal has it.
     void focusTerminal();
+    /**
+     * Gives the keyboard focus back to the active pane's view whenever
+     * @p panel hides while it, or one of its children, has the focus, instead
+     * of leaving it on whichever control Qt picks next.
+     */
+    void returnFocusWhenHidden(QWidget *panel);
     void connectPane(Pane *pane);
     void updateActions();
+    /// The items the window's file actions act on: while a file context menu is open, the items it was
+    /// opened for, so a listing refresh or selection change cannot retarget it; otherwise the active
+    /// pane's selection.
+    KFileItemList actionItems() const;
+    /// Like actionItems(), but the active pane's folder when there are no items.
+    KFileItemList actionItemsOrRoot() const;
     /// Reads the server permissions of the folder shown in @p pane when it belongs to a Nextcloud account.
     void fetchNextcloudPermissions(Pane *pane);
     /// Stores the permissions of @p folder and applies them to the actions.
@@ -524,11 +566,17 @@ private:
     /// Where a menu that a Yazi mode key opens should appear: below @p pane's focused item.
     QPoint yaziMenuPosition(Pane *pane) const;
     void addTransferMenu(QMenu *menu, const KFileItemList &items, bool move);
+    /// Adds the label, file colour, rating, note and pin submenu for the selection.
+    void addMetadataMenu(QMenu *menu);
     void activateItem(const KFileItem &item);
     void activatePaneItem(Pane *pane, const KFileItem &item);
     void updatePreviewPanel();
     void updateInformationPanel();
     void openGallery();
+    void compareImages();
+    void compareDocuments();
+    /// The gallery for the active pane's selection, not yet shown, or nullptr.
+    GalleryWindow *createGallery();
     void openEditor();
     /**
      * Shows the editor panel where the user's opening preference places it,
@@ -599,7 +647,7 @@ private:
     void setMetadataPlacement(MetadataEditDialog *dialog, QDockWidget *dock, MetadataEditDialog::Placement placement);
     void setTagPanelPlacement(TagPanel::Placement placement);
     /// Stores the tag panel placement in the TagPanelPlacement setting.
-    void saveTagPanelPlacement(bool below);
+    void saveTagPanelPlacement(TagPanel::Placement placement);
     /// Applies Preferences › Tagging › Tags to the tag panel and open tag managers.
     void applyTagSettings();
     /// Shows the active pane's folder and selection in the tag panel while it is shown.
@@ -621,6 +669,7 @@ private:
     void showCustomCommandPreset(const QString &name);
     void refreshCustomCommandActions();
     void showTransferQueue();
+    void showOperations();
     void trash();
     void deletePermanently();
     void showProperties();
@@ -634,12 +683,23 @@ private:
     /// Shows Help › Command Palette…, or gives it the focus when it is open.
     void showCommandPalette();
     /**
+     * Shows Help › Plasma Opus Handbook at the topic for where the keyboard
+     * focus is: Yazi mode, the Tags panel, or the features overview.
+     */
+    void showContextHelp();
+    /// Makes the Handbook action open the help viewer, keeping its shortcuts.
+    void routeHandbookToHelpViewer();
+    /**
      * Shows Go › Keyboard Hints over the active pane and the places, or hides
      * them when they show. Refused while the keyboard focus is in a text
      * field, an inline rename editor or the terminal.
      */
     void showKeyboardHints();
     void showToolbarSettings();
+    /// Lists the favourite Preferences pages in @p menu, each opening Preferences at its page.
+    void fillFavoritePagesMenu(QMenu *menu);
+    /// Opens Preferences at the page and tab of @p ref.
+    void showSettingsPage(const SettingsPages::PageRef &ref);
     /// Applies the settings that only take effect in a new window.
     void applyViewDefaults();
     /// Stores whether the user left the Places panel shown.
@@ -647,6 +707,12 @@ private:
     void toggleViewMode();
     void setShowHiddenFiles(bool show);
     void setPreviewsEnabled(bool enabled);
+    /// Shows the active pane's previews and hidden files settings in the View menu.
+    void syncViewToggles();
+    /// Shows the window's shortcuts in the pane toolbar tooltips of the same commands.
+    void updatePaneShortcutHints();
+    /// Shows the shortcuts of the window actions that panel buttons such as Open gallery mirror in their tooltips; call once.
+    void showPanelShortcutHints();
     /// Reveals the active pane's folder in the trees and matches its hidden files setting.
     void syncFolderTrees();
     /// Shows the active pane's folder flat or not, and remembers the choice for that folder.
@@ -655,6 +721,8 @@ private:
     void showFolderTreeMenu(const QUrl &url, const QPoint &globalPos);
     /// Adds the selected folders, or the current folder, to Favorites.
     void addToFavorites();
+    /// Adds the selected folders, or the current folder, to Places.
+    void addToPlaces();
     /**
      * Extracts each selected archive into a new folder named after it in
      * the other pane's folder, never overwriting an existing one.
@@ -678,6 +746,12 @@ private:
      * @param target the folder to create; it must not exist
      */
     void extractArchive(const QUrl &archive, const QUrl &target);
+    /**
+     * Decompresses a single compressed file through the Plasma Opus KIO
+     * worker, renaming rather than replacing a file at @p target.
+     * @param source the file inside CompressedFile::browseUrl()
+     */
+    void extractCompressedFile(const QUrl &source, const QUrl &target);
     /// Opens the selected archive in Ark, which can add, rename and remove entries.
     void openInArk();
     /// Asks for an archive Ark can write and adds the selection to it.
@@ -702,6 +776,7 @@ private:
     std::unique_ptr<DiskImageBackend> m_diskImages;
     PackageTools *m_packageTools = nullptr;
     IndexBackend *m_indexBackend = nullptr;
+    DocumentViewers::Finder m_documentViewerFinder = DocumentViewers::findInPath;
 
     KFilePlacesModel *m_placesModel = nullptr;
     /// Set while syncFileTypePlaces() edits Places, so that its own changes aren't recorded one at a time.
@@ -711,6 +786,7 @@ private:
     QPointer<CloudSyncDialog> m_cloudSyncDialog;
     CloudActivity::Monitor *m_cloudActivity = nullptr;
     QPointer<CloudActivityDialog> m_cloudActivityDialog;
+    QPointer<OperationsDialog> m_operationsDialog;
     QPointer<KeyboardMapDialog> m_keyboardMap;
     QPointer<CommandPaletteBar> m_commandPalette;
     ActivityController *m_activityController = nullptr;
@@ -718,6 +794,13 @@ private:
     MountBackend *m_mountBackend = nullptr;
     KWinIntegration *m_kwin = nullptr;
     DropDownWindow *m_dropDown = nullptr;
+    /// Set in a window opened for a moved tab: the window whose services it shares.
+    QPointer<MainWindow> m_primary;
+    QList<QPointer<MainWindow>> m_secondaryWindows;
+    /// Creates a window for moved tabs that shares the services of @p primary.
+    MainWindow(QWidget *parent, MainWindow *primary);
+    /// Whether another Plasma Opus window is shown.
+    bool otherWindowVisible() const;
     /// The file system the Mount Points menu mounts and then opens.
     QString m_openAfterMount;
     RcloneMounts *m_rcloneMounts = nullptr;
@@ -816,6 +899,7 @@ private:
     QDockWidget *m_tagDock = nullptr;
     KFileCopyToMenu *m_copyToMenu = nullptr;
     KNewFileMenu *m_newFileMenu = nullptr;
+    DockExtentKeeper *m_dockExtents = nullptr;
     QSplitter *m_splitter = nullptr;
     QSplitter *m_workspaceSplitter = nullptr;
     /// Holds the workspace splitter and, when it is placed separately from the terminal, the search panel.
@@ -823,6 +907,9 @@ private:
     QTabWidget *m_paneTabs = nullptr;
     QWidget *m_rightPlaceholder = nullptr;
     QPointer<QMainWindow> m_rightWindow;
+    /// The detached pane geometry a workspace asked for, and what it was fitted to on the current screens.
+    QRect m_rightWindowRequestedGeometry;
+    QRect m_rightWindowAppliedGeometry;
     TerminalPanel *m_terminalPanel = nullptr;
     SearchPanel *m_searchPanel = nullptr;
     /// Opens search on two Shift taps, while enabled and available.
@@ -840,6 +927,8 @@ private:
     Pane *m_left = nullptr;
     Pane *m_right = nullptr;
     Pane *m_active = nullptr;
+    /// Set while a file context menu is open; see actionItems().
+    std::optional<KFileItemList> m_contextItems;
     PreviewPanel *m_previewPanel = nullptr;
     QDockWidget *m_previewDock = nullptr;
     QList<QPointer<QDockWidget>> m_metadataDocks;
@@ -882,6 +971,8 @@ private:
     bool m_reportToolbarSearch = false;
     /// The pane whose Yazi search keys opened the search panel; its Yazi status row follows the search.
     QPointer<Pane> m_yaziSearchPane;
+    /// The folder m_yaziSearchPane showed when its search was opened; navigating away unlinks the status row.
+    QUrl m_yaziSearchUrl;
     QAction *m_viewModeAction = nullptr;
     QAction *m_selectionModeAction = nullptr;
     QAction *m_selectionMarkersAction = nullptr;

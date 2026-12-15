@@ -3,10 +3,10 @@
 #include "tagpanel.h"
 
 #include "libraryregistry.h"
-#include "symbolicicon.h"
 #include "tagassignment.h"
 #include "tageditdialog.h"
 #include "taggingsettings.h"
+#include "uiconventions.h"
 
 #include <KLocalizedString>
 
@@ -78,19 +78,20 @@ TagPanel::TagPanel(QWidget *parent)
     m_title->setObjectName(QStringLiteral("tagPanelTitle"));
     m_title->setTextFormat(Qt::PlainText);
     m_title->setWordWrap(true);
+    UiConventions::makeHeading(m_title);
 
     m_options->setObjectName(QStringLiteral("tagPanelOptions"));
-    m_options->setIcon(SymbolicIcon::fromTheme(QStringLiteral("application-menu")));
-    m_options->setToolTip(i18nc("@info:tooltip", "Tag panel options"));
-    m_options->setAccessibleName(i18nc("@action", "Tag panel options"));
-    m_options->setPopupMode(QToolButton::InstantPopup);
+    UiConventions::setupPanelOptionsButton(m_options, i18nc("@info:tooltip", "Tag panel options"));
     auto *menu = new QMenu(m_options);
     auto *placements = new QActionGroup(menu);
-    m_placeRight = menu->addAction(i18nc("@action", "Right of Panes"));
-    m_placeRight->setObjectName(QStringLiteral("tagPanelPlaceRight"));
+    // In the same order as the other panels' placement menus.
     m_placeBelow = menu->addAction(i18nc("@action", "Below Panes"));
     m_placeBelow->setObjectName(QStringLiteral("tagPanelPlaceBelow"));
-    for (QAction *action : {m_placeRight, m_placeBelow}) {
+    m_placeLeft = menu->addAction(i18nc("@action", "Left of Panes"));
+    m_placeLeft->setObjectName(QStringLiteral("tagPanelPlaceLeft"));
+    m_placeRight = menu->addAction(i18nc("@action", "Right of Panes"));
+    m_placeRight->setObjectName(QStringLiteral("tagPanelPlaceRight"));
+    for (QAction *action : {m_placeBelow, m_placeLeft, m_placeRight}) {
         action->setCheckable(true);
         placements->addAction(action);
     }
@@ -103,6 +104,9 @@ TagPanel::TagPanel(QWidget *parent)
     });
     connect(m_placeBelow, &QAction::triggered, this, [this] {
         Q_EMIT placementRequested(Placement::Below);
+    });
+    connect(m_placeLeft, &QAction::triggered, this, [this] {
+        Q_EMIT placementRequested(Placement::Left);
     });
     connect(hide, &QAction::triggered, this, &TagPanel::closeRequested);
     m_options->setMenu(menu);
@@ -138,7 +142,7 @@ TagPanel::TagPanel(QWidget *parent)
     buttons->addStretch();
     buttons->addWidget(m_manage);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setContentsMargins(UiConventions::panelMargins());
     layout->addLayout(header);
     layout->addWidget(m_filter);
     layout->addWidget(m_list, 1);
@@ -362,7 +366,7 @@ void TagPanel::reload()
 
 void TagPanel::setPlacement(Placement placement)
 {
-    (placement == Placement::Below ? m_placeBelow : m_placeRight)->setChecked(true);
+    (placement == Placement::Below ? m_placeBelow : placement == Placement::Left ? m_placeLeft : m_placeRight)->setChecked(true);
 }
 
 void TagPanel::setTitleVisible(bool visible)

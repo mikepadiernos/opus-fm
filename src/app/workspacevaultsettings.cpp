@@ -3,6 +3,7 @@
 #include "workspacevaultsettings.h"
 
 #include "notevault.h"
+#include "settingseffect.h"
 #include "workspacelocations.h"
 
 #include <KConfig>
@@ -112,6 +113,7 @@ WorkspaceVaultSettings::WorkspaceVaultSettings(WorkspaceLocations *locations, QW
     layout->addWidget(note);
     auto *manage = new QPushButton(QIcon::fromTheme(QStringLiteral("view-grid")), i18nc("@action:button", "Manage Workspaces…"));
     manage->setObjectName(QStringLiteral("editorWorkspaceVaultManage"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     manage->setToolTip(i18nc("@info:tooltip", "Assign locations to workspaces, or use one as a workspace's editor vault"));
     auto *buttons = new QHBoxLayout;
     buttons->addWidget(manage);

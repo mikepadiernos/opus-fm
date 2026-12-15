@@ -7,8 +7,8 @@
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "settings.h"
-#include "symbolicicon.h"
 #include "tagassignment.h"
+#include "uiconventions.h"
 
 #include <KIO/Global>
 #include <KLocalizedString>
@@ -106,10 +106,7 @@ InformationPanel::InformationPanel(QWidget *parent)
 {
     setObjectName(QStringLiteral("informationPanelContents"));
     m_panelOptions->setObjectName(QStringLiteral("informationPanelOptions"));
-    m_panelOptions->setIcon(SymbolicIcon::fromTheme(QStringLiteral("application-menu")));
-    m_panelOptions->setToolTip(i18nc("@info:tooltip", "Information panel options"));
-    m_panelOptions->setAccessibleName(i18nc("@action", "Information panel options"));
-    m_panelOptions->setPopupMode(QToolButton::InstantPopup);
+    UiConventions::setupPanelOptionsButton(m_panelOptions, i18nc("@info:tooltip", "Information panel options"));
     auto *menu = new QMenu(m_panelOptions);
     auto *left = menu->addAction(i18nc("@action", "Move Information Panel Left"));
     left->setObjectName(QStringLiteral("informationPlaceLeft"));
@@ -129,7 +126,7 @@ InformationPanel::InformationPanel(QWidget *parent)
     m_layout->addRow(m_panelOptions);
     m_layout->setAlignment(m_panelOptions, Qt::AlignRight);
     m_layout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    m_layout->setContentsMargins(8, 8, 8, 8);
+    m_layout->setContentsMargins(UiConventions::panelMargins());
     rebuild();
 }
 
@@ -396,9 +393,7 @@ void InformationPanel::rebuild()
     m_layout->addRow(i18nc("@label:file information", "Encryption"), m_encryption);
     m_serverHeading = new QLabel(i18nc("@title:group file information", "Nextcloud server"), this);
     m_serverHeading->setObjectName(QStringLiteral("informationNextcloudHeading"));
-    QFont bold = m_serverHeading->font();
-    bold.setBold(true);
-    m_serverHeading->setFont(bold);
+    UiConventions::makeHeading(m_serverHeading);
     m_layout->addRow(m_serverHeading);
     const QList<QPair<QString, QString>> serverFields = {
         {QStringLiteral("status"), i18nc("@label:file information Nextcloud", "Status")},

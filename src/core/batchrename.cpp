@@ -329,6 +329,7 @@ BatchRename::Result BatchRename::apply(const Plan &plan, const std::function<boo
     for (const Row &row : plan.rows) {
         if (canceled && canceled()) {
             result.error = i18nc("@info", "Rename canceled; listed items were already renamed.");
+            result.canceled = true;
             return result;
         }
         if (row.source == row.destination) {
@@ -339,10 +340,12 @@ BatchRename::Result BatchRename::apply(const Plan &plan, const std::function<boo
         struct stat info;
         if (lstat(source.constData(), &info) != 0 || quint64(info.st_dev) != row.device || quint64(info.st_ino) != row.inode) {
             result.error = i18nc("@info", "The source changed since the preview: %1", row.source);
+            result.failed = row.source;
             return result;
         }
         if (::renameat2(AT_FDCWD, source.constData(), AT_FDCWD, destination.constData(), RENAME_NOREPLACE) != 0) {
             result.error = i18nc("@info", "Could not rename %1: %2", row.source, QString::fromLocal8Bit(std::strerror(errno)));
+            result.failed = row.source;
             return result;
         }
         result.renamed.append(row.destination);

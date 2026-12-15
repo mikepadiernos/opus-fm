@@ -64,15 +64,15 @@ The results are the same as outside the mode.
 
 ### At a glance
 
-| To                                          | Do this                                                                         |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| Turn the mode on or off for the active pane | **View › Yazi Mode**, or the **Yazi mode** button in the status bar             |
-| Move, open and go up                        | The arrow keys and <kbd>Return</kbd>; see [Keyboard](#keyboard)                 |
-| Use Vim-like letters and sequences          | **View › Vim-Style Keys in Yazi Mode**; see [Yazi-style keys](#yazi-style-keys) |
-| Show or hide a column                       | **View › Yazi Parent Column** or **View › Yazi Preview**                        |
-| Show file information instead of a preview  | **View › File Information in Yazi Preview**                                     |
-| Start a pane in Yazi mode                   | **Preferences › Yazi Mode › Activation**                                        |
-| Change the defaults                         | **Preferences › Yazi Mode**; see [Settings](#settings)                          |
+| To                                          | Do this                                                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Turn the mode on or off for the active pane | **View › Yazi Mode**, or the **Yazi mode** button in the status bar                                 |
+| Move, open and go up                        | The arrow keys and <kbd>Return</kbd>; see [Keyboard](#keyboard)                                     |
+| Use Vim-like letters and sequences          | **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode**; see [Yazi-style keys](#yazi-style-keys) |
+| Show or hide a column                       | **View › Yazi Mode Options › Yazi Parent Column** or **View › Yazi Mode Options › Yazi Preview**    |
+| Show file information instead of a preview  | **View › Yazi Mode Options › File Information in Yazi Preview**                                     |
+| Start a pane in Yazi mode                   | **Preferences › Yazi Mode › Activation**                                                            |
+| Change the defaults                         | **Preferences › Yazi Mode**; see [Settings](#settings)                                              |
 
 None of the Yazi mode actions has a default shortcut; give them one in
 **Settings › Configure Keyboard Shortcuts…**.
@@ -105,10 +105,11 @@ pane's view mode.
    <kbd>Return</kbd> opens the focused folder or file.
    <kbd>Ctrl</kbd>+<kbd>Space</kbd> selects or deselects the focused item. The
    preview follows the focus, and the window's usual shortcuts keep working.
-3. **Optionally, use the Yazi-style keys.** Check **View › Vim-Style Keys in
-   Yazi Mode** to add letters such as <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd>
-   <kbd>l</kbd>, sequences such as <kbd>g</kbd> <kbd>g</kbd> and counts such as
-   <kbd>5</kbd> <kbd>j</kbd>; see [Keyboard](#keyboard).
+3. **Optionally, use the Yazi-style keys.** Check **View › Yazi Mode Options ›
+   Vim-Style Keys in Yazi Mode** to add letters such as <kbd>h</kbd>
+   <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd>, sequences such as <kbd>g</kbd>
+   <kbd>g</kbd> and counts such as <kbd>5</kbd> <kbd>j</kbd>; see
+   [Keyboard](#keyboard).
 4. **Turn it off.** Choose **View › Yazi Mode** again, or press <kbd>q</kbd>
    with the Yazi-style keys. The pane returns exactly as it was.
 
@@ -194,10 +195,10 @@ information; see
 The current column is always shown. The parent and preview columns can be
 shown or hidden per pane:
 
-| Column  | Menu item (action)                                          | Yazi-style key            | Default                                                    |
-| ------- | ----------------------------------------------------------- | ------------------------- | ---------------------------------------------------------- |
-| Parent  | **View › Yazi Parent Column** (`toggle_yazi_parent_column`) |                           | **Show the parent column** (`YaziParentColumnVisible`), on |
-| Preview | **View › Yazi Preview** (`toggle_yazi_preview`)             | <kbd>z</kbd> <kbd>p</kbd> | **Show the preview column** (`YaziPreviewVisible`), on     |
+| Column  | Menu item (action)                                                              | Yazi-style key            | Default                                                    |
+| ------- | ------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------- |
+| Parent  | **View › Yazi Mode Options › Yazi Parent Column** (`toggle_yazi_parent_column`) |                           | **Show the parent column** (`YaziParentColumnVisible`), on |
+| Preview | **View › Yazi Mode Options › Yazi Preview** (`toggle_yazi_preview`)             | <kbd>z</kbd> <kbd>p</kbd> | **Show the preview column** (`YaziPreviewVisible`), on     |
 
 - The menu items apply to the active pane, are checked when that pane shows the
   column, and are enabled only while the active pane is in Yazi mode. They have
@@ -248,10 +249,10 @@ keyboard navigation.
 Yazi mode can be browsed from the keyboard alone, with one of two key presets.
 The preset applies to both panes whenever they are in Yazi mode.
 
-| Preset            | **Preferences › Yazi Mode › Keyboard** shows                   | **View › Vim-Style Keys in Yazi Mode** | Indicator      | `YaziKeyPreset` |
-| ----------------- | -------------------------------------------------------------- | -------------------------------------- | -------------- | --------------- |
-| Standard, default | **Standard keys**                                              | Unchecked                              | **Yazi**       | `Standard`      |
-| Yazi-style        | **Yazi-style keys (Vim-style movement and multi-key actions)** | Checked                                | **Yazi · Vim** | `Vim`           |
+| Preset            | **Preferences › Yazi Mode › Keyboard** shows                   | **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** | Indicator      | `YaziKeyPreset` |
+| ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------- | -------------- | --------------- |
+| Standard, default | **Standard keys**                                              | Unchecked                                                  | **Yazi**       | `Standard`      |
+| Yazi-style        | **Yazi-style keys (Vim-style movement and multi-key actions)** | Checked                                                    | **Yazi · Vim** | `Vim`           |
 
 - The **standard keys** use the arrow keys and the usual navigation keys.
 - The **Yazi-style keys** add Vim-like letters, multi-key sequences such as
@@ -264,11 +265,11 @@ Mode**, the **Yazi · Vim** indicator and the `Vim` configuration value name it
 after the Vim-style movement it adds. They are the same preset, and this guide
 calls it the Yazi-style keys.
 
-To switch presets, toggle **View › Vim-Style Keys in Yazi Mode** (action
-`toggle_yazi_vim_keys`, no default shortcut), which switches at once and saves
-the choice, or choose one on the **Keyboard** tab, which shows its keys and
-conflicts first; see [Keyboard settings](#keyboard-1). The keys of each preset
-are fixed and can't be changed one by one.
+To switch presets, toggle **View › Yazi Mode Options › Vim-Style Keys in Yazi
+Mode** (action `toggle_yazi_vim_keys`, no default shortcut), which switches at
+once and saves the choice, or choose one on the **Keyboard** tab, which shows
+its keys and conflicts first; see [Keyboard settings](#keyboard-1). The keys of
+each preset are fixed and can't be changed one by one.
 
 ### Standard keys
 
@@ -499,18 +500,18 @@ The multi-key sequences and counts are Yazi mode's own and are not listed in
 own are also actions, with no default shortcuts, so they can be bound there or
 added to a toolbar:
 
-| Action                            | Menu                                         |
-| --------------------------------- | -------------------------------------------- |
-| `toggle_yazi_mode`                | **View › Yazi Mode**                         |
-| `toggle_yazi_preview`             | **View › Yazi Preview**                      |
-| `toggle_yazi_preview_information` | **View › File Information in Yazi Preview**  |
-| `toggle_yazi_parent_column`       | **View › Yazi Parent Column**                |
-| `toggle_yazi_vim_keys`            | **View › Vim-Style Keys in Yazi Mode**       |
-| `yazi_focus_parent_column`        | **Go › Yazi Columns › Focus Parent Column**  |
-| `yazi_focus_current_column`       | **Go › Yazi Columns › Focus Current Column** |
-| `yazi_focus_preview`              | **Go › Yazi Columns › Focus Preview Column** |
-| `yazi_toggle_selection`           | **Edit › Toggle Selection of Focused Item**  |
-| `yazi_visual_selection`           | **Edit › Range Selection**                   |
+| Action                            | Menu                                                            |
+| --------------------------------- | --------------------------------------------------------------- |
+| `toggle_yazi_mode`                | **View › Yazi Mode**                                            |
+| `toggle_yazi_preview`             | **View › Yazi Mode Options › Yazi Preview**                     |
+| `toggle_yazi_preview_information` | **View › Yazi Mode Options › File Information in Yazi Preview** |
+| `toggle_yazi_parent_column`       | **View › Yazi Mode Options › Yazi Parent Column**               |
+| `toggle_yazi_vim_keys`            | **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode**      |
+| `yazi_focus_parent_column`        | **Go › Yazi Columns › Focus Parent Column**                     |
+| `yazi_focus_current_column`       | **Go › Yazi Columns › Focus Current Column**                    |
+| `yazi_focus_preview`              | **Go › Yazi Columns › Focus Preview Column**                    |
+| `yazi_toggle_selection`           | **Edit › Toggle Selection of Focused Item**                     |
+| `yazi_visual_selection`           | **Edit › Range Selection**                                      |
 
 - The column and selection actions, the preview toggles and the parent column
   toggle are enabled only while the active pane is in Yazi mode.
@@ -614,7 +615,7 @@ happens.
 
 Yazi mode doesn't run file operations of its own, so their progress and errors
 are reported where they always are: KIO's job progress and notifications,
-conflict and error dialogs, and **File › Transfer Queue…**.
+conflict and error dialogs, and **Tools › Transfer Queue…**.
 
 The status row also follows the transfer queue, which runs copies and moves to
 the other pane (<kbd>c</kbd>, <kbd>m</kbd>, <kbd>F5</kbd> and <kbd>F6</kbd>)
@@ -625,7 +626,7 @@ and other queued transfers, from any pane:
   · 42% · 2 waiting** or **1 transfer paused**. The percentage is the average
   of the running transfers.
 - Its tooltip lists each transfer and its progress.
-- Clicking it opens the transfer queue, as **File › Transfer Queue…** does.
+- Clicking it opens the transfer queue, as **Tools › Transfer Queue…** does.
 - When a transfer fails, the row says **Transfer failed** for eight seconds,
   with the reason in the tooltip. The error itself is reported as before.
   Failures from before the pane started following the queue aren't repeated.
@@ -695,7 +696,8 @@ shortcuts and menus; the Yazi-style keys add letters for them.
 - The status row shows the sort at its end, such as **Name ↑** for ascending
   or **Size ↓** for descending, with an accessible name such as "Sorted by
   Name, ascending". It follows sorting changed in any way.
-- The parent column keeps its own order: by name, folders first.
+- The parent column keeps its own order: by name, folders first. It doesn't
+  follow **Hidden Items Last**; the current column does.
 
 ### Tabs
 
@@ -726,11 +728,11 @@ shortcuts and menus; the Yazi-style keys add letters for them.
 The preview column shows either the focused item's **preview** or its **file
 information**. Which one is chosen per pane, with a default for all panes.
 
-| Switch                                                                          | Scope                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------ |
-| **View › File Information in Yazi Preview** (`toggle_yazi_preview_information`) | The active pane                            |
-| <kbd>i</kbd> with the Yazi-style keys                                           | The pane whose column has the focus        |
-| **Preferences › Yazi Mode › Preview › Show** (`YaziPreviewContent`)             | Default for panes that were never switched |
+| Switch                                                                                              | Scope                                      |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **View › Yazi Mode Options › File Information in Yazi Preview** (`toggle_yazi_preview_information`) | The active pane                            |
+| <kbd>i</kbd> with the Yazi-style keys                                                               | The pane whose column has the focus        |
+| **Preferences › Yazi Mode › Preview › Show** (`YaziPreviewContent`)                                 | Default for panes that were never switched |
 
 - The menu item is checked when the active pane shows file information and is
   enabled only while the active pane is in Yazi mode. It has no default
@@ -949,10 +951,10 @@ the keys.
 Whether switching to a workspace, or restoring its layout, applies that state
 is the workspace's **Yazi mode** behavior:
 
-- In the workspace manager, **View › Workspaces…**, the **Workspace
-  Behaviors** group has a **Yazi mode** check box, used when the workspace
-  applies **Selected** behaviors. **All** always applies it and **None** never
-  does. It is saved as the `yaziMode` boolean in the workspace's
+- In the workspace manager, **View › Workspaces › Manage Workspaces…**, the
+  **Workspace Behaviors** group has a **Yazi mode** check box, used when the
+  workspace applies **Selected** behaviors. **All** always applies it and
+  **None** never does. It is saved as the `yaziMode` boolean in the workspace's
   `behaviorSelection`.
 - When applied, each pane gets the saved mode, and the saved preview
   visibility and content, parent column and column ratios, as chosen in
@@ -973,7 +975,7 @@ is the workspace's **Yazi mode** behavior:
   Layouts** chooses. Their **Yazi mode** check box shows the **Window and
   panel layout** choice, and saving the workspace's behaviors with it
   unchanged keeps them that way; changing it stores the choice.
-- A [Plasma Activity association](integrations/kde-plasma.md#plasma-activities)
+- A [Plasma Activity association](../integrations/kde-plasma.md#plasma-activities)
   that applies **Selected** behaviors has its own **Yazi mode** check box in
   **Preferences › KDE Plasma › Activities**, used instead of the workspace's
   when the association is applied. Associations saved before it existed follow
@@ -996,18 +998,18 @@ group of the configuration; see
 
 Every Yazi mode choice, and where to change it:
 
-| Choice                     | Where                                                                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Yazi mode                  | **View › Yazi Mode**; the **Yazi mode** status bar button; the pane's **View Mode** menu; the pane toolbar's optional **Yazi Mode** button |
-| Mode when a window opens   | **Preferences › Yazi Mode › Activation**                                                                                                   |
-| Preview column             | **View › Yazi Preview**; <kbd>z</kbd> <kbd>p</kbd> with the Yazi-style keys; the default in **Preferences › Yazi Mode › Columns**          |
-| Parent column              | **View › Yazi Parent Column**; the default in **Preferences › Yazi Mode › Columns**                                                        |
-| Column widths              | Dragging the splitter handles between the columns; the default in **Preferences › Yazi Mode › Columns**                                    |
-| Key preset                 | **View › Vim-Style Keys in Yazi Mode**; **Preferences › Yazi Mode › Keyboard**                                                             |
-| Preview or information     | **View › File Information in Yazi Preview**; <kbd>i</kbd> with the Yazi-style keys; the default in **Preferences › Yazi Mode › Preview**   |
-| What workspaces restore    | **Preferences › Yazi Mode › Workspace Layouts**                                                                                            |
-| Workspace Yazi behavior    | **View › Workspaces… › Workspace Behaviors › Yazi mode**                                                                                   |
-| Default for new workspaces | **Preferences › Workspaces › Behaviors › Selected Behaviors › Yazi mode**; summarized in **Preferences › Yazi Mode › Workspace Layouts**   |
+| Choice                     | Where                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Yazi mode                  | **View › Yazi Mode**; the **Yazi mode** status bar button; the pane's **View Mode** menu; the pane toolbar's optional **Yazi Mode** button                   |
+| Mode when a window opens   | **Preferences › Yazi Mode › Activation**                                                                                                                     |
+| Preview column             | **View › Yazi Mode Options › Yazi Preview**; <kbd>z</kbd> <kbd>p</kbd> with the Yazi-style keys; the default in **Preferences › Yazi Mode › Columns**        |
+| Parent column              | **View › Yazi Mode Options › Yazi Parent Column**; the default in **Preferences › Yazi Mode › Columns**                                                      |
+| Column widths              | Dragging the splitter handles between the columns; the default in **Preferences › Yazi Mode › Columns**                                                      |
+| Key preset                 | **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode**; **Preferences › Yazi Mode › Keyboard**                                                           |
+| Preview or information     | **View › Yazi Mode Options › File Information in Yazi Preview**; <kbd>i</kbd> with the Yazi-style keys; the default in **Preferences › Yazi Mode › Preview** |
+| What workspaces restore    | **Preferences › Yazi Mode › Workspace Layouts**                                                                                                              |
+| Workspace Yazi behavior    | **View › Workspaces › Manage Workspaces… › Workspace Behaviors › Yazi mode**                                                                                 |
+| Default for new workspaces | **Preferences › Workspaces › Behaviors › Selected Behaviors › Yazi mode**; summarized in **Preferences › Yazi Mode › Workspace Layouts**                     |
 
 None of the View menu toggles has a default shortcut; all can be bound in
 **Settings › Configure Keyboard Shortcuts…** and added to the main toolbar.
@@ -1090,9 +1092,9 @@ column** spin boxes:
 When the settings are applied, open panes follow them:
 
 - A pane shows or hides its parent or preview column as chosen, unless that
-  column was toggled for the pane with **View › Yazi Parent Column** or
-  **View › Yazi Preview**, or the pane's choice came from its session or a
-  workspace.
+  column was toggled for the pane with **View › Yazi Mode Options › Yazi Parent
+  Column** or **View › Yazi Mode Options › Yazi Preview**, or the pane's choice
+  came from its session or a workspace.
 - A pane takes the new widths unless it has its own: after its columns were
   dragged, or when its widths came from its session or a workspace.
 - New windows start with the settings, except for what a pane restores from
@@ -1115,17 +1117,18 @@ what they would take over before they are applied.
 
 **Standard keys** is the `Standard` preset and **Yazi-style keys** the `Vim`
 preset; see [Keyboard](#keyboard) for their keys. The choice applies to both
-panes. **View › Vim-Style Keys in Yazi Mode** switches between the same two
-presets: it is checked exactly when the Yazi-style keys are applied, and
-switching it while the dialog is open shows the new preset in the tab unless
-another preset was already chosen there. The keys of a preset are fixed; there
-is no editor for single Yazi mode keys.
+panes. **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** switches
+between the same two presets: it is checked exactly when the Yazi-style keys are
+applied, and switching it while the dialog is open shows the new preset in the
+tab unless another preset was already chosen there. The keys of a preset are
+fixed; there is no editor for single Yazi mode keys.
 
 **Preset Keys** lists the chosen preset's keys, one row per command, such as
 **Down, j** for **Move down** or **dd** for **Move the items to the Trash**.
 For the Yazi-style keys, a note explains that a number typed first repeats a
 command, as in `5j`, and that digits 1 to 9 then begin a count instead of
-jumping to an item.
+jumping to an item. The field above the list filters it by key or command,
+and stays applied when you choose another preset.
 
 **Conflicts** lists, as the preset is chosen, what the preset would break while
 a Yazi mode column has the keyboard focus:
@@ -1169,8 +1172,9 @@ confirmation lists the conflicts first:
   Preferences open. Other changed settings are still applied.
 
 The confirmation is asked once per choice, so **OK** doesn't ask twice, and not
-at all for a preset without conflicts or when the preset doesn't change.
-**View › Vim-Style Keys in Yazi Mode** switches presets without asking.
+at all for a preset without conflicts or when the preset doesn't change. **View
+› Yazi Mode Options › Vim-Style Keys in Yazi Mode** switches presets without
+asking.
 
 A note at the bottom of the tab describes what stays usable from the keyboard:
 
@@ -1202,12 +1206,12 @@ file information** the `Information` value; see
 column is shown at all is **Show the preview column** on the
 [Columns](#columns) tab.
 
-When the settings are applied, open panes follow the choice, unless the pane
-was switched with **View › File Information in Yazi Preview** or <kbd>i</kbd>
-with the Yazi-style keys, or its choice came from its session or a workspace.
-Those switches change only the pane, never this default, and **View › File
-Information in Yazi Preview** stays checked exactly when the active pane shows
-file information.
+When the settings are applied, open panes follow the choice, unless the pane was
+switched with **View › Yazi Mode Options › File Information in Yazi Preview** or
+<kbd>i</kbd> with the Yazi-style keys, or its choice came from its session or a
+workspace. Those switches change only the pane, never this default, and **View ›
+Yazi Mode Options › File Information in Yazi Preview** stays checked exactly
+when the active pane shows file information.
 
 Yazi mode has no preview settings of its own. The **Preview Settings** group
 names the ones the preview column uses, and **Go to Interface › Previews**
@@ -1277,14 +1281,14 @@ The options are read each time a layout is applied; changing them doesn't
 change open panes. With the defaults, workspaces restore the saved Yazi state.
 
 The **New Workspaces** group summarizes the behavior that new workspaces start
-with, following **Preferences › Workspaces › Behaviors › New workspaces
-apply** and its **Selected Behaviors › Yazi mode** check box as they are
-edited in the dialog: whether new workspaces restore Yazi mode as the options
-above choose, or keep each pane's Yazi state. **Go to Workspaces › Behaviors**
-opens that tab. The check box (`WorkspaceDefaultYaziMode`) stays there, with
-the other behaviors that new workspaces start with, because it is used only
-when they apply **Selected** behaviors and a setting appears only once in the
-dialog. Existing workspaces keep their own choice, changed in **View ›
+with, following **Preferences › Workspaces › Behaviors › New workspaces apply**
+and its **Selected Behaviors › Yazi mode** check box as they are edited in the
+dialog: whether new workspaces restore Yazi mode as the options above choose, or
+keep each pane's Yazi state. **Go to Workspaces › Behaviors** opens that tab.
+The check box (`WorkspaceDefaultYaziMode`) stays there, with the other behaviors
+that new workspaces start with, because it is used only when they apply
+**Selected** behaviors and a setting appears only once in the dialog. Existing
+workspaces keep their own choice, changed in **View › Workspaces › Manage
 Workspaces… › Workspace Behaviors › Yazi mode**.
 
 ### Restore Yazi Mode Defaults
@@ -1335,19 +1339,19 @@ including the Yazi Mode tabs, but leaves the panes' own choices as they are.
 
 The defaults below are defined in `src/core/opusfilemanager.kcfg`.
 
-| Entry                         | Type    | Default    | Values                             | Set in                                                                                        |
-| ----------------------------- | ------- | ---------- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| `YaziPreviewVisible`          | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Columns**                                                         |
-| `YaziParentColumnVisible`     | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Columns**                                                         |
-| `YaziColumnRatios`            | IntList | `1,3,2`    | Parent, current and preview widths | **Preferences › Yazi Mode › Columns**; dragging a column's edge, half a second after it stops |
-| `YaziKeyPreset`               | Enum    | `Standard` | `Standard`, `Vim`                  | **Preferences › Yazi Mode › Keyboard**; **View › Vim-Style Keys in Yazi Mode**                |
-| `YaziPreviewContent`          | Enum    | `Preview`  | `Preview`, `Information`           | **Preferences › Yazi Mode › Preview**                                                         |
-| `YaziLeftPaneDefault`         | Bool    | `false`    |                                    | **Preferences › Yazi Mode › Activation**                                                      |
-| `YaziRightPaneDefault`        | Bool    | `false`    |                                    | **Preferences › Yazi Mode › Activation**                                                      |
-| `YaziLeftPaneRestore`         | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Activation**                                                      |
-| `YaziRightPaneRestore`        | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Activation**                                                      |
-| `YaziWorkspaceRestoreMode`    | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Workspace Layouts**                                               |
-| `YaziWorkspaceRestoreColumns` | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Workspace Layouts**                                               |
+| Entry                         | Type    | Default    | Values                             | Set in                                                                                             |
+| ----------------------------- | ------- | ---------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `YaziPreviewVisible`          | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Columns**                                                              |
+| `YaziParentColumnVisible`     | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Columns**                                                              |
+| `YaziColumnRatios`            | IntList | `1,3,2`    | Parent, current and preview widths | **Preferences › Yazi Mode › Columns**; dragging a column's edge, half a second after it stops      |
+| `YaziKeyPreset`               | Enum    | `Standard` | `Standard`, `Vim`                  | **Preferences › Yazi Mode › Keyboard**; **View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** |
+| `YaziPreviewContent`          | Enum    | `Preview`  | `Preview`, `Information`           | **Preferences › Yazi Mode › Preview**                                                              |
+| `YaziLeftPaneDefault`         | Bool    | `false`    |                                    | **Preferences › Yazi Mode › Activation**                                                           |
+| `YaziRightPaneDefault`        | Bool    | `false`    |                                    | **Preferences › Yazi Mode › Activation**                                                           |
+| `YaziLeftPaneRestore`         | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Activation**                                                           |
+| `YaziRightPaneRestore`        | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Activation**                                                           |
+| `YaziWorkspaceRestoreMode`    | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Workspace Layouts**                                                    |
+| `YaziWorkspaceRestoreColumns` | Bool    | `true`     |                                    | **Preferences › Yazi Mode › Workspace Layouts**                                                    |
 
 `Left` and `Right` are the first and second panes. When each entry takes
 effect is described in [Configuration defaults](#configuration-defaults).

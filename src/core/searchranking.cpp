@@ -5,10 +5,11 @@
 #include "searchquery.h"
 
 #include <QDir>
-#include <QFileInfo>
 #include <QRegularExpression>
+#include <QVarLengthArray>
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace
@@ -16,9 +17,9 @@ namespace
 // The optimal string alignment distance: edits, counting an adjacent transposition as one.
 int distance(const QString &a, const QString &b)
 {
-    QList<int> beforePrevious(b.size() + 1);
-    QList<int> previous(b.size() + 1);
-    QList<int> current(b.size() + 1);
+    QVarLengthArray<int, 64> beforePrevious(b.size() + 1);
+    QVarLengthArray<int, 64> previous(b.size() + 1);
+    QVarLengthArray<int, 64> current(b.size() + 1);
     for (qsizetype j = 0; j <= b.size(); ++j) {
         previous[j] = int(j);
     }
@@ -52,18 +53,47 @@ bool isWordStart(const QString &original, qsizetype index)
     const QChar at = original.at(index);
     return !before.isLetterOrNumber() || (before.isLower() && at.isUpper()) || (before.isLetter() != at.isLetter());
 }
-}
 
-int SearchRanking::score(const QString &name, const QString &term)
+// A name prepared once for scoring against any number of terms.
+struct Name {
+    explicit Name(const QString &name)
+        : original(name)
+        , folded(name.toCaseFolded())
+    {
+        // QFileInfo's completeBaseName() and baseName(), without its overhead.
+        const QString fileName = name.mid(name.lastIndexOf(u'/') + 1);
+        const qsizetype lastDot = fileName.lastIndexOf(u'.');
+        const qsizetype firstDot = fileName.indexOf(u'.');
+        base = (lastDot < 0 ? fileName : fileName.left(lastDot)).toCaseFolded();
+        shortBase = (firstDot < 0 ? fileName : fileName.left(firstDot)).toCaseFolded();
+    }
+
+    // The base name and its words, for matching near spellings; split once.
+    const QStringList &spellingWords()
+    {
+        if (!words) {
+            static const QRegularExpression separators(QStringLiteral("[^\\w]+|_"));
+            words = base.split(separators, Qt::SkipEmptyParts);
+            words->prepend(base);
+        }
+        return *words;
+    }
+
+    QString original;
+    QString folded;
+    QString base;
+    QString shortBase;
+    std::optional<QStringList> words;
+};
+
+// score() for a prepared name and a trimmed, case-folded term.
+int scoreFolded(Name &name, const QString &needle)
 {
-    const QString needle = term.trimmed().toCaseFolded();
-    if (needle.isEmpty() || name.isEmpty()) {
+    if (needle.isEmpty() || name.original.isEmpty()) {
         return 0;
     }
-    const QString folded = name.toCaseFolded();
-    const QFileInfo info(name);
-    const QString base = info.completeBaseName().toCaseFolded();
-    if (folded == needle || base == needle || info.baseName().toCaseFolded() == needle) {
+    const QString &folded = name.folded;
+    if (folded == needle || name.base == needle || name.shortBase == needle) {
         return 1000;
     }
     if (folded.startsWith(needle)) {
@@ -71,17 +101,15 @@ int SearchRanking::score(const QString &name, const QString &term)
     }
     int best = 0;
     for (qsizetype index = folded.indexOf(needle); index >= 0; index = folded.indexOf(needle, index + 1)) {
-        best = std::max(best, (isWordStart(name, index) ? 600 : 400) + coverage(folded, needle));
+        best = std::max(best, (isWordStart(name.original, index) ? 600 : 400) + coverage(folded, needle));
     }
     if (best > 0) {
         return best;
     }
     if (needle.size() >= 3) {
         const int allowed = std::max<int>(1, int(needle.size() / 4));
-        QStringList words = base.split(QRegularExpression(QStringLiteral("[^\\w]+|_")), Qt::SkipEmptyParts);
-        words.prepend(base);
         int closest = allowed + 1;
-        for (const QString &word : std::as_const(words)) {
+        for (const QString &word : name.spellingWords()) {
             if (std::abs(word.size() - needle.size()) <= allowed) {
                 closest = std::min(closest, distance(word, needle));
             }
@@ -99,6 +127,13 @@ int SearchRanking::score(const QString &name, const QString &term)
         ++position;
     }
     return 100 + coverage(folded, needle);
+}
+}
+
+int SearchRanking::score(const QString &name, const QString &term)
+{
+    Name prepared(name);
+    return scoreFolded(prepared, term.trimmed().toCaseFolded());
 }
 
 QStringList SearchRanking::terms(const QString &text, LiveSearch::Field field)
@@ -126,13 +161,19 @@ QStringList SearchRanking::rank(const QStringList &paths, const QStringList &ter
     if (terms.isEmpty()) {
         return paths;
     }
+    QStringList needles;
+    needles.reserve(terms.size());
+    for (const QString &term : terms) {
+        needles.append(term.trimmed().toCaseFolded());
+    }
     QList<std::pair<int, QString>> scored;
     scored.reserve(paths.size());
     for (const QString &path : paths) {
-        const QString name = QFileInfo(QDir::cleanPath(path)).fileName();
+        const QString cleaned = QDir::cleanPath(path);
+        Name name(cleaned.mid(cleaned.lastIndexOf(u'/') + 1));
         int best = 0;
-        for (const QString &term : terms) {
-            best = std::max(best, score(name, term));
+        for (const QString &needle : std::as_const(needles)) {
+            best = std::max(best, scoreFolded(name, needle));
         }
         scored.append({best, path});
     }

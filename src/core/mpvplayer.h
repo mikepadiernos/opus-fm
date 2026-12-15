@@ -8,6 +8,11 @@
 
 struct mpv_handle;
 
+namespace MpvLibrary
+{
+struct Api;
+}
+
 /**
  * Plays one local audio or video file through libmpv.
  *
@@ -51,6 +56,7 @@ private:
     void processEvents();
     void command(const QList<QByteArray> &arguments);
 
+    const MpvLibrary::Api *m_api = nullptr;
     mpv_handle *m_mpv = nullptr;
     QString m_error;
     QString m_path;

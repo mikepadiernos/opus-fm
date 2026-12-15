@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "cloudsyncrunner.h"
+#include "batchoutcome.h"
 
 #include "rclone.h"
 
@@ -167,7 +168,9 @@ QString CloudSync::summary(const Report &report)
     case Report::Outcome::Succeeded:
         return details.isEmpty() ? i18nc("@info:status", "Up to date") : i18nc("@info:status", "Synchronized: %1", details);
     case Report::Outcome::Partial:
-        return i18nc("@info:status", "Partly synchronized: %1", details);
+        // The message explains why the run stopped early, such as a lost connection.
+        return report.message.isEmpty() ? i18nc("@info:status", "Partly synchronized: %1", details)
+                                        : i18nc("@info:status %1 counts, %2 reason", "Partly synchronized: %1. %2", details, report.message);
     case Report::Outcome::NeedsReview:
         if (!report.message.isEmpty()) {
             return report.message;
@@ -178,7 +181,8 @@ QString CloudSync::summary(const Report &report)
     case Report::Outcome::Failed:
         return i18nc("@info:status", "Failed: %1", report.message);
     case Report::Outcome::Canceled:
-        return i18nc("@info:status", "Canceled");
+        return details.isEmpty() ? i18nc("@info:status", "Canceled before changing anything")
+                                 : i18nc("@info:status %1 counts, %2 explains kept changes", "Canceled after: %1. %2", details, BatchOutcome::keptAfterStop());
     }
     return {};
 }

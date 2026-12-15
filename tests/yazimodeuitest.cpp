@@ -607,9 +607,9 @@ private Q_SLOTS:
         QVERIFY(action);
         QVERIFY(action->isCheckable());
         QVERIFY(action->shortcuts().isEmpty());
-        auto *viewMenu = window.findChild<QMenu *>(QStringLiteral("view"));
-        QVERIFY(viewMenu);
-        QVERIFY(viewMenu->actions().contains(action));
+        auto *optionsMenu = window.findChild<QMenu *>(QStringLiteral("yazi_options"));
+        QVERIFY(optionsMenu);
+        QVERIFY(optionsMenu->actions().contains(action));
 
         Pane *first = window.activePane();
         Pane *second = window.inactivePane();
@@ -714,9 +714,9 @@ private Q_SLOTS:
         QVERIFY(action);
         QVERIFY(action->isCheckable());
         QVERIFY(action->shortcuts().isEmpty());
-        auto *viewMenu = window.findChild<QMenu *>(QStringLiteral("view"));
-        QVERIFY(viewMenu);
-        QVERIFY(viewMenu->actions().contains(action));
+        auto *optionsMenu = window.findChild<QMenu *>(QStringLiteral("yazi_options"));
+        QVERIFY(optionsMenu);
+        QVERIFY(optionsMenu->actions().contains(action));
 
         Pane *first = window.activePane();
         Pane *second = window.inactivePane();
@@ -1329,9 +1329,9 @@ private Q_SLOTS:
         QVERIFY(action);
         QVERIFY(action->isCheckable());
         QVERIFY(action->shortcuts().isEmpty());
-        auto *viewMenu = window.findChild<QMenu *>(QStringLiteral("view"));
-        QVERIFY(viewMenu);
-        QVERIFY(viewMenu->actions().contains(action));
+        auto *optionsMenu = window.findChild<QMenu *>(QStringLiteral("yazi_options"));
+        QVERIFY(optionsMenu);
+        QVERIFY(optionsMenu->actions().contains(action));
         QVERIFY(action->isEnabled());
         QVERIFY(!action->isChecked());
 
@@ -2638,9 +2638,9 @@ private Q_SLOTS:
         }
         QVERIFY(vimKeys->isCheckable());
         QVERIFY(!vimKeys->isChecked());
-        auto *viewMenu = window.findChild<QMenu *>(QStringLiteral("view"));
-        QVERIFY(viewMenu);
-        QVERIFY(viewMenu->actions().contains(vimKeys));
+        auto *optionsMenu = window.findChild<QMenu *>(QStringLiteral("yazi_options"));
+        QVERIFY(optionsMenu);
+        QVERIFY(optionsMenu->actions().contains(vimKeys));
         auto *columnsMenu = window.findChild<QMenu *>(QStringLiteral("yazi_columns"));
         QVERIFY(columnsMenu);
         QCOMPARE(columnsMenu->actions(), (QList<QAction *>{focusParent, focusCurrent, focusPreview}));
@@ -3382,6 +3382,19 @@ private Q_SLOTS:
         QTRY_VERIFY(columns->searchIndicator()->isHidden());
         QVERIFY(search->search(QStringLiteral("file")));
         QTRY_COMPARE(finished.count(), 3);
+        QVERIFY(columns->searchIndicator()->isHidden());
+
+        // Once the pane leaves the folder, the row stops following the search.
+        QVERIFY(focusItems());
+        pressOnFocus(Qt::Key_S);
+        QTRY_COMPARE(requested.count(), 3);
+        QVERIFY(search->search(QStringLiteral("file")));
+        QTRY_COMPARE(finished.count(), 4);
+        QVERIFY(columns->searchIndicator()->isVisible());
+        pane->setUrl(m_b);
+        QTRY_VERIFY(columns->searchIndicator()->isHidden());
+        QVERIFY(search->search(QStringLiteral("file")));
+        QTRY_COMPARE(finished.count(), 5);
         QVERIFY(columns->searchIndicator()->isHidden());
     }
 
