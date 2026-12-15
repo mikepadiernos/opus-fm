@@ -6426,7 +6426,7 @@ private Q_SLOTS:
         QCOMPARE(panes.size(), 2);
         QVERIFY(panes.at(0)->isVisible() && panes.at(1)->isVisible());
         QVERIFY(editor->document()->setText(QStringLiteral("after")));
-        auto *markdownButton = editor->findChild<QPushButton *>(QStringLiteral("editorMarkdownPreview"));
+        auto *markdownButton = editor->findChild<QAbstractButton *>(QStringLiteral("editorMarkdownPreview"));
         auto *markdownPreview = editor->findChild<QTextBrowser *>(QStringLiteral("editorRenderedMarkdown"));
         QVERIFY(markdownButton && markdownPreview);
         markdownButton->setChecked(true);
@@ -6569,7 +6569,7 @@ private Q_SLOTS:
         QVERIFY(editorTitle->text().contains(QLatin1Char('*')));
         QCOMPARE(editor->document()->text(), QStringLiteral("unsaved"));
         QVERIFY(!editor->findChild<QToolButton *>(QStringLiteral("editorPlacement"))->isHidden());
-        QVERIFY(!editor->findChild<QPushButton *>(QStringLiteral("editorHide"))->isHidden());
+        QVERIFY(!editor->findChild<QAbstractButton *>(QStringLiteral("editorHide"))->isHidden());
         QVERIFY(previewHeader->indexOf(previewTitle) < 0 && previewFooter->indexOf(previewTitle) >= 0);
         QVERIFY(previewTitle->text().contains(QStringLiteral("file.txt")));
         QVERIFY(!preview->findChild<QToolButton *>(QStringLiteral("previewPlacement"))->isHidden());
@@ -6632,7 +6632,7 @@ private Q_SLOTS:
         QCOMPARE(editor->document()->text(), QStringLiteral("unsaved"));
         placeBelow->trigger();
         QVERIFY(!documentStatus->isHidden());
-        editor->findChild<QPushButton *>(QStringLiteral("editorHide"))->click();
+        editor->findChild<QAbstractButton *>(QStringLiteral("editorHide"))->click();
         QVERIFY(editorDock->isHidden());
         openEditor->trigger();
         QVERIFY(editorDock->isVisible());

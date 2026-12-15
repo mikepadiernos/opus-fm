@@ -120,6 +120,8 @@ Q_SIGNALS:
     void vaultScanned();
 
 private:
+    /// Applies the saved icon/text presentation to the editor header buttons.
+    void applyHeaderSettings();
     void updateTitle();
     bool saveDraft();
     void showDrafts();
@@ -149,15 +151,15 @@ private:
     QHBoxLayout *m_documentStatusLayout = nullptr;
     bool m_panelTitleVisible = true;
     QTextBrowser *m_preview = nullptr;
-    QPushButton *m_previewToggle = nullptr;
+    QToolButton *m_previewToggle = nullptr;
     QComboBox *m_dialect = nullptr;
     QTextEdit *m_visual = nullptr;
     QStackedWidget *m_editorStack = nullptr;
-    QPushButton *m_openButton = nullptr;
+    QToolButton *m_openButton = nullptr;
     QWidget *m_placementButton = nullptr;
-    QPushButton *m_hideButton = nullptr;
-    QPushButton *m_sourceMode = nullptr;
-    QPushButton *m_visualMode = nullptr;
+    QToolButton *m_hideButton = nullptr;
+    QToolButton *m_sourceMode = nullptr;
+    QToolButton *m_visualMode = nullptr;
     QPushButton *m_visualEnable = nullptr;
     QPushButton *m_visualRetry = nullptr;
     QPushButton *m_visualDiscard = nullptr;
