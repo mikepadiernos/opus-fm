@@ -333,6 +333,8 @@ add_library(opusfm_core STATIC
     transferqueue.h
     traypolicy.cpp
     traypolicy.h
+    urlprivacy.cpp
+    urlprivacy.h
     vaultsettings.cpp
     vaultsettings.h
     viewsettings.cpp
