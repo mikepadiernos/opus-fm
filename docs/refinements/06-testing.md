@@ -30,6 +30,9 @@ confirmed defects.
 > [privacy and secret handling](../testing/privacy.md)
 > ([#474](https://github.com/mikepadiernos/plasma-opus/issues/474)) records
 > synthetic credential handling, backup filtering and remaining limits. The
+> [static analysis and dependency review](../testing/analysis.md)
+> ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475)) records
+> analyzer findings and unavailable tooling. The
 > [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.
