@@ -51,6 +51,9 @@ Synthetic KConfig tests reproduced credential-bearing tab URLs on disk
 ([#889](https://github.com/mikepadiernos/plasma-opus/issues/889)). The
 session and workspace catalog suites pass with filtering on save and
 cleanup of legacy tab URLs when they are loaded.
+On 2026-12-15, the session, settings backup, workspace catalog, folder
+gates, file encryption, rclone, remote profiles and remote mounts suites
+also passed in the isolated Fedora development container.
 
 On 2026-12-15, an isolated guest ran the rclone CLI against a disposable
 WebDAV fixture with an invalid synthetic password. The request failed with

@@ -2212,10 +2212,10 @@ real hardware. The results so far are in the
   [#471](https://github.com/mikepadiernos/plasma-opus/issues/471),
   [#472](https://github.com/mikepadiernos/plasma-opus/issues/472), and
   [#491](https://github.com/mikepadiernos/plasma-opus/issues/491).
-- **Blockers:** Full tests and the remaining desktop, accessibility and
-  remote-service walkthroughs have not been completed. The isolated guest
-  supplies a test session and disposable services, but does not replace
-  human accessibility checks or verification on real hardware.
+- **Blockers:** The full test suite has failures, and the remaining desktop,
+  accessibility and remote-service walkthroughs have not been completed. The
+  isolated guest supplies a test session and disposable services, but does
+  not replace human accessibility checks or verification on real hardware.
 - **Confirmed state:** The eight issues above and the milestone parent are
   open; their roadmap items remain unchecked. On 2026-12-14, board access
   was restored and the started features were reconciled: #473 and #679 are
@@ -2263,10 +2263,19 @@ real hardware. The results so far are in the
   instrumented build and probe scripts and their logs are under `~/qt-tsan/`.
   The Fedora development image also has five available security advisories;
   see the [dependency review](testing/analysis.md#dependency-review).
+  The full isolated guest suite passed 282 of 289 tests. A fresh-session
+  rerun reproduced six failures: the Places action is absent from the menu
+  bar, folder-size refresh and symbolic symlink icon tests fail, and the
+  large-text encryption settings layout fails at three scales. The encrypted
+  7z extraction test failed initially but passed on rerun; caveat
+  [#36](https://github.com/mikepadiernos/plasma-opus/issues/36) tracks
+  unreliable extraction. The full and rerun logs are in the guest
+  as `~/opus-m32-full-ctest-20261215.log` and
+  `~/opus-m32-retest-20261215.log`.
 - **Steps to resume:** Recheck the board and advance issues without moving
-  backward; set target dates as appropriate. Build and run the focused and
-  full tests in an isolated, supported environment, including separate
-  sanitizer runs.
+  backward; set target dates as appropriate. Investigate and resolve the
+  reproduced test failures, then rerun the full suite in an isolated,
+  supported environment, including separate sanitizer runs.
   Investigate the reproducible libdbus lock-order report and run the
   remaining project ThreadSanitizer suites with a compatible instrumented
   toolchain; do not suppress the finding without resolving it.
