@@ -176,10 +176,16 @@ public:
     using QProxyStyle::unpolish;
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override;
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget = nullptr) const override;
     int styleHint(StyleHint hint, const QStyleOption *option = nullptr, const QWidget *widget = nullptr, QStyleHintReturn *returnData = nullptr) const override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    /**
+     * Replaces the base style and repolishes widgets that use this style.
+     * @param baseStyle the style to install; ownership transfers to this style
+     */
+    void replaceBaseStyle(QStyle *baseStyle);
 
 private:
     /// Draws a divider line along the long axis of a rectangle, or nothing when dividers are hidden.
