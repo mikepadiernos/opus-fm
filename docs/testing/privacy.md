@@ -52,6 +52,14 @@ Synthetic KConfig tests reproduced credential-bearing tab URLs on disk
 session and workspace catalog suites pass with filtering on save and
 cleanup of legacy tab URLs when they are loaded.
 
+On 2026-12-15, an isolated guest ran the rclone CLI against a disposable
+WebDAV fixture with an invalid synthetic password. The request failed with
+HTTP 401; neither the plaintext nor obscured password appeared in the
+client output or fixture service journal. A second 401 with a synthetic
+password in the URL's user information also exposed no plaintext password
+in those outputs. These checks did not exercise the application, wallet
+integration or other authentication failures.
+
 ## Residual risks
 
 - Settings backups are not encrypted.

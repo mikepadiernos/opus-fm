@@ -88,7 +88,9 @@ available.
   the bus lock while constructing a connection, and the disconnect path
   takes the bus lock while holding the connection lock. This isolates the
   report but does not establish whether those paths can overlap on the same
-  connection. Qt DBus, Qt GUI, KDE and libdbus remained uninstrumented.
+  connection. The cached `dbus_bus_get()` path takes an atomic reference
+  under the bus lock rather than acquiring the connection lock. Qt DBus,
+  Qt GUI, KDE and libdbus remained uninstrumented.
   Investigate shared-connection reuse and upstream disposition without
   suppressing the finding, and run the remaining project suites before
   treating the checks as passed.
