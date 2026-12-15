@@ -88,6 +88,8 @@ QString describe(const QWidget *widget)
         text = label->text().left(30);
     } else if (const auto *button = qobject_cast<const QAbstractButton *>(widget)) {
         text = button->text().left(30);
+    } else if (const auto *group = qobject_cast<const QGroupBox *>(widget)) {
+        text = group->title().left(30);
     }
     return QString::fromLatin1(widget->metaObject()->className()) + u" \""_s + text + u"\" in "_s + where;
 }

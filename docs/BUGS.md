@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![No][no]   | ![Review][review]           |
 | [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![No][no]   | ![Review][review]           |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
@@ -95,6 +96,36 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Fedora validation regressions
+
+- **Issue:** [#890][issue-890] ![Review][review]
+- **Severity:** Medium (Places menu, symbolic icons and Preferences layout).
+- **Summary:** Fedora guest validation reports four distinct failures across six
+  CTest entries, and static analysis lacks its compilation database.
+- **Evidence:** `add_to_places` is absent from the menu bar; the periodic
+  folder-size test observes a changed size with its timer disabled; symbolic
+  symlink decorations keep their regular base icon; and the large-text
+  encryption settings group is too short at default, 1.5 and 2 scales.
+- **Steps to reproduce:** Run `mainwindowtest`, `filtertest`,
+  `symbolicappiconstest` and all three `settingslayout` CTest entries in the
+  Fedora development environment.
+- **Expected behaviour:** Places actions remain reachable, symbolic icons retain
+  their emblems, settings fit or scroll, and the periodic refresh test waits for
+  its initial calculation before changing files.
+- **Actual behaviour:** The reported assertions fail. Analysis also stops when
+  the build was configured without compilation database export.
+- **Resolution:** In review. The Go menu includes the Places action; symbolic
+  wrapping preserves bottom-left and bottom-right emblems; and content layout
+  requests reach the scroll area so wrapped status text receives enough height.
+  The folder-size fixture distinguishes directory metadata from calculated
+  totals, avoiding an early asynchronous match. All eight affected and adjacent
+  Fedora suites pass, including the three layout scales. The analysis guide
+  explicitly enables `CMAKE_EXPORT_COMPILE_COMMANDS`; the database is verified,
+  but a full analyzer run and full-suite rerun remain pending.
+  Fix: [#891](https://github.com/mikepadiernos/plasma-opus/pull/891).
+
+[issue-890]: https://github.com/mikepadiernos/plasma-opus/issues/890
 
 ### Session tab URLs can persist credentials
 

@@ -27,6 +27,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -303,9 +304,11 @@ private Q_SLOTS:
         QVERIFY(root.isValid());
         QVERIFY(QDir(root.path()).mkpath(QStringLiteral("selected/nested")));
         QVERIFY(QDir(root.path()).mkpath(QStringLiteral("other/nested")));
+        // The calculated total must differ from the directory's own metadata size.
+        const qint64 initialSize = QFileInfo(root.filePath(QStringLiteral("selected"))).size() == 12 ? 13 : 12;
         QFile file(root.filePath(QStringLiteral("selected/nested/file")));
         QVERIFY(file.open(QIODevice::WriteOnly));
-        QCOMPARE(file.write(QByteArray(12, 'a')), 12);
+        QCOMPARE(file.write(QByteArray(initialSize, 'a')), initialSize);
         file.close();
         const int originalInterval = Settings::folderSizeRefreshInterval();
         const auto restoreInterval = qScopeGuard([originalInterval] {
@@ -322,17 +325,17 @@ private Q_SLOTS:
         QAbstractItemModel *model = view.currentView()->model();
         QModelIndex selected = model->index(1, KDirModel::Size);
         QCOMPARE(model->index(1, 0).data().toString(), QStringLiteral("selected"));
-        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(12));
+        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(initialSize));
         const QString otherSize = model->index(0, KDirModel::Size).data().toString();
 
         QVERIFY(file.open(QIODevice::Append));
         QCOMPARE(file.write(QByteArray(20, 'b')), 20);
         file.close();
         QTest::qWait(1200);
-        QCOMPARE(selected.data().toString(), KIO::convertSize(12));
+        QCOMPARE(selected.data().toString(), KIO::convertSize(initialSize));
         Settings::setFolderSizeRefreshInterval(1);
         view.reloadListingSettings();
-        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(32));
+        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(initialSize + 20));
         QCOMPARE(model->index(0, KDirModel::Size).data().toString(), otherSize);
 
         Settings::setFolderSizeRefreshInterval(0);
@@ -341,7 +344,7 @@ private Q_SLOTS:
         QCOMPARE(file.write(QByteArray(10, 'c')), 10);
         file.close();
         QTest::qWait(1200);
-        QCOMPARE(selected.data().toString(), KIO::convertSize(32));
+        QCOMPARE(selected.data().toString(), KIO::convertSize(initialSize + 20));
     }
 
     void incompleteFolderSizeIsMarkedAndExplained()

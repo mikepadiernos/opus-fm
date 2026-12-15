@@ -6,7 +6,7 @@
 # Run it in the development container, which provides all three tools:
 #   tools/dev-container/run.sh tools/analysis/run.sh all build-container
 #
-# The build directory must be configured; CMake writes compile_commands.json.
+# Configure with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON to write the database.
 # Reports go to <build-dir>/analysis/. Only files under src/ are analyzed;
 # tests and generated code are skipped. A finding is a lead to review, not a
 # proven defect, and a clean run does not prove the code is secure or correct.
@@ -20,7 +20,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
 if [ ! -f "$build/compile_commands.json" ]; then
-    echo "error: $build/compile_commands.json not found; configure the build first." >&2
+    echo "error: $build/compile_commands.json not found; configure with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON first." >&2
     exit 1
 fi
 
