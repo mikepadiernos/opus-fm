@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <QRectF>
 #include <QStringList>
 #include <QStyledItemDelegate>
 
@@ -55,6 +56,8 @@ public:
     /// The text shown for one metadata key, or an empty string.
     static QString informationText(const QModelIndex &index, const QString &key);
     static QRect cardRect(const QRect &cell, int space);
+    /// The card corner radius, capped by the card size and derived from the effective appearance setting.
+    static qreal cardCornerRadius(const QRectF &card);
     static QRect markerRect(const QRect &card, Qt::LayoutDirection direction);
 
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;

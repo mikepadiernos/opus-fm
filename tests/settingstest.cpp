@@ -726,6 +726,7 @@ private Q_SLOTS:
         QVERIFY(style);
         QCOMPARE(style->radius(), 8);
         QCOMPARE(AppearanceStyle::cornerRadius(3), 8);
+        QCOMPARE(CardDelegate::cardCornerRadius(QRectF(0, 0, 100, 100)), 8.0);
         QCOMPARE(style->baseStyle(), original);
         Pane *pane = window.findChildren<Pane *>().constFirst();
         QCOMPARE(pane->view()->style(), style);
