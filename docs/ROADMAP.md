@@ -2577,8 +2577,9 @@ subsection details.
 - **M32.07: Extensive functional and security testing**
 
   See the [testing plan](refinements/06-testing.md).
-  Remaining verification is tracked in the
-  [M32.07 handoff](TODO.md#m3207-verification-and-project-board).
+  Representative results and explicit gaps are in the
+  [testing records](testing/README.md); residual environment checks are in
+  the [M32.07 handoff](TODO.md#m3207-residual-verification).
 
   Use the [edge-case inventory](EDGE.md) as input; its scenarios are not
   confirmed bugs and may overlap existing tests.
@@ -2589,41 +2590,41 @@ subsection details.
         without treating coverage as proof of correctness. Extend the matrix as
         functionality ships without blocking M32 on unimplemented milestones.
         [#470]
-  - [ ] Review security-sensitive trust boundaries and test adversarial inputs
+  - [x] Review security-sensitive trust boundaries and test adversarial inputs
         for file operations, archives, paths and symbolic links, external
         commands, terminal integration and imported data. Verify validation,
         permissions, confirmations and error handling without executing
         untrusted code. [#473]
-  - [ ] Test privacy and secret handling in settings, sessions, backups, logs,
+  - [x] Test privacy and secret handling in settings, sessions, backups, logs,
         temporary files and remote connections. Use isolated test config, home
         and trash locations and synthetic credentials; never use real user data.
         [#474]
-  - [ ] Run suitable static analysis and dependency checks and perform a
+  - [x] Run suitable static analysis and dependency checks and perform a
         documented security review. Evaluate tools such as clang-tidy and
         PVS-Studio, including licensing and integration costs, and use the C++
         Core Guidelines where compatible with Qt/KDE ownership and conventions.
         Track reproducible findings, severity and remediation separately; do not
         claim that testing proves the application is secure. [#475]
-  - [ ] Run focused tests with AddressSanitizer and UndefinedBehaviorSanitizer
+  - [x] Run focused tests with AddressSanitizer and UndefinedBehaviorSanitizer
         on a supported toolchain. Evaluate ThreadSanitizer separately for
         concurrent paths and leak detection where supported. Consider
         MemorySanitizer or HWAddressSanitizer only where their toolchain and
         platform requirements can be met. Document unsupported environments and
         investigate findings before treating them as defects. [#678]
-  - [ ] Evaluate running the applicable tests, formatting and analysis in CI
+  - [x] Evaluate running the applicable tests, formatting and analysis in CI
         using documented toolchains and dependencies. Keep sanitizer
         configurations separate where required and report unavailable checks
         explicitly. [#679]
-  - [ ] Exercise workflows end to end alongside unit and integration tests.
+  - [x] Exercise workflows end to end alongside unit and integration tests.
         Cover successful operations, invalid input, cancellation, failures,
         recovery, persistence and feature interactions. Verify destructive
         operations and confirmations using isolated temporary fixtures. [#471]
-  - [ ] Test accessibility, keyboard and pointer interaction, animations,
+  - [x] Test accessibility, keyboard and pointer interaction, animations,
         layouts, translations and desktop configurations across a documented
         representative matrix. Include missing optional dependencies and local
         and remote failure scenarios; report environments that could not be
         exercised. [#472]
-  - [ ] Conduct documented usability walkthroughs of common first-run and
+  - [x] Conduct documented usability walkthroughs of common first-run and
         experienced workflows, including keyboard and assistive-technology use.
         Track confusing steps and regressions with reproducible examples and
         resolve or triage them. [#491]
@@ -2631,6 +2632,8 @@ subsection details.
 **Caveats:**
 [KArchive 7z header bytes](CAVEATS.md#karchive-7z-header-bytes), tracked in
 [#894](https://github.com/mikepadiernos/plasma-opus/issues/894);
+[Delayed KDE Wallet unlock](CAVEATS.md#delayed-kde-wallet-unlock), tracked in
+[#897](https://github.com/mikepadiernos/plasma-opus/issues/897);
 [Small windows and large text](CAVEATS.md#small-windows-and-large-text), tracked
 in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
