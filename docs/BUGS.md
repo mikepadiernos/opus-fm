@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
 | [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
 | [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Merged][merged]           |
@@ -100,6 +101,28 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Local file KIO worker cannot be created
+
+- **Issue:** [#903][issue-903] ![Development][development]
+- **Severity:** High (local folder browsing).
+- **Summary:** The reported native installation cannot list files in either
+  pane because the local KIO worker is unavailable.
+- **Evidence:** The screenshots show `Unable to create KIO worker. Unknown
+  protocol 'file'.` for both folders.
+- **Steps to reproduce:** Start the installed application in the affected
+  desktop session and open a local folder.
+- **Expected behaviour:** Both panes list local files through KIO.
+- **Actual behaviour:** Both panes show an error instead of their contents.
+- **Resolution:** The original session failure remains unconfirmed after the
+  native reinstall. A real Wayland run of the installed application loaded
+  the system `kio_file.so` and added the fixture file to both directory
+  listers. Native Qt also discovers the desktop's installed Starkly widget
+  style. These checks do not establish the original failure's cause or verify
+  the original workspace. Do not apply a speculative global plugin-path
+  override; see the [remaining handoff](TODO.md#native-kio-worker-discovery-903).
+
+[issue-903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 
 ### Missing entry to add a folder to Places
 
