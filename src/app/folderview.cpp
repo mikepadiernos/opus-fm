@@ -58,6 +58,7 @@
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDate>
 #include <QDateTime>
 #include <QDragEnterEvent>
@@ -3085,6 +3086,17 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
     };
 
     switch (event->type()) {
+    case QEvent::ContextMenu: {
+        auto *context = static_cast<QContextMenuEvent *>(event);
+        if (context->reason() != QContextMenuEvent::Keyboard) {
+            break;
+        }
+        const QRect current = view->visualRect(view->currentIndex());
+        const QPoint anchor = current.isValid() ? current.center() : view->viewport()->rect().center();
+        Q_EMIT contextMenuRequested(view->viewport()->mapToGlobal(anchor), selectedItems());
+        context->accept();
+        return true;
+    }
     case QEvent::Resize:
         if (watched == m_cards && Settings::cardColumns() > 0) {
             updateCardLayout();
