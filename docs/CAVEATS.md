@@ -5432,6 +5432,26 @@ The behaviour these settings control is described under
     sign with, decrypt into a chosen folder, and follow Kleopatra's own file
     name settings.
 
+## Delayed KDE Wallet unlock
+
+On Fedora 44 with Plasma 6.8.4 and Frameworks 6.33.0, one synthetic
+Nextcloud verification run left **Check** reporting no saved sign-in after
+a delayed wallet unlock. Retrying did not recover it. The encrypted wallet
+contained the expected credential, and direct Secret Service and KWallet
+compatibility reads succeeded. Restarting the task user's `kiod6` with the
+wallet unlocked restored authenticated checks without another browser login.
+The exact timeout/handle interaction is unconfirmed; this is not an
+established application source defect or credential disclosure
+([#897](https://github.com/mikepadiernos/plasma-opus/issues/897)).
+
+**Recommendation:** Unlock the intended KDE Wallet before checking saved
+Nextcloud accounts. If delayed unlock leaves an account appearing signed
+out, save work and start a fresh Plasma session before checking again. Do
+not copy passwords into account settings or disable wallet encryption.
+See the [recommendation comment][comment-897-wallet].
+
+[comment-897-wallet]: https://github.com/mikepadiernos/plasma-opus/issues/897#issuecomment-7743384558
+
 ## Nextcloud integration
 
 The M29 Nextcloud integration has these limits
