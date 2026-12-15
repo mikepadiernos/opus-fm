@@ -66,6 +66,9 @@ cleanup of legacy tab URLs when they are loaded.
   not credentials.
 - Logging, temporary files, wallet integrations and remote connections still
   need isolated synthetic-secret checks.
+- Rclone failure details include its last nonempty standard-error line after
+  removing the timestamp and severity label; they are not secret-filtered.
+  Whether a realistic failure exposes a credential has not been established.
 
 ## Reproducing
 

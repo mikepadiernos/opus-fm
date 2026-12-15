@@ -30,8 +30,8 @@ git ls-files -z -- 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' |
 ```
 
 On 2026-12-14 this passed on the host with clang-format 23.1.7. The
-documented Fedora container uses 22.1, so that environment still needs a
-separate check.
+same non-rewriting check passed on 2026-12-15 in the isolated Fedora
+development image with clang-format 22.1.8.
 
 ## Recommended separation
 
@@ -53,12 +53,12 @@ separate check.
 The repository has no `.github/workflows/` directory or CI workflow. Adding
 one that only uses host packages would not reproduce the documented Fedora
 44 Qt/KDE toolchain. The container runner is the known reproducible
-environment, but its local run is currently blocked until the
-`plasma-impresario-dev` image or sibling checkout is available.
+environment. An isolated Fedora guest now has both the sibling checkout and
+the development image; the application and focused tests have run there.
 
 The evaluation therefore recommends CI implementation but does not claim that
-the current environment can execute or merge a workflow. Sanitize and
-analysis reports must remain explicit about unavailable runners.
+a CI workflow has run or been merged. Sanitizer and analysis reports must
+remain explicit about unavailable runners.
 
 The analysis runner currently ignores analyzer exit codes, and the coverage
 runner reports test failures without returning their status. Neither should
