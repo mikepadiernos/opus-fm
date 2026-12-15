@@ -220,6 +220,27 @@ tracked in its own issue:
     password handling; see [Ark integration](#ark-integration).
     - Comment: [#36.7021740511][comment-36]
 
+### KArchive 7z header bytes
+
+- **Issue:** [#894](https://github.com/mikepadiernos/plasma-opus/issues/894).
+- **Current behaviour:** KArchive `6.33.0-1.fc44` can reject valid encrypted 7z
+  archives with `Error while reading main streams information`. Its signed-byte
+  parser mistakes a `0xFF` coder-property byte for end of input. Randomly
+  generated encrypted fixtures can therefore fail intermittently; retrying the
+  same affected archive does not repair it.
+- **Development image:** The exact affected Fedora package is overlaid with the
+  matching upstream source release and the pinned
+  [upstream correction](https://invent.kde.org/frameworks/karchive/-/commit/381140f0a527d676d57b9fecef50bcfdc2c41b2c).
+  The image runs upstream's deterministic `0xFF` regression before installing
+  the library. This does not update a desktop's distribution library.
+- **Recommendation:** Use a KArchive build containing the correction. Until an
+  update is available, retain the original archive and defer built-in extraction
+  rather than retrying until it works or disabling safety checks.
+  [Ark integration](#ark-integration) describes an alternative and its
+  shared-system password-argument limitation.
+  - Comment:
+    [#894.7741065095](https://github.com/mikepadiernos/plasma-opus/issues/894#issuecomment-7741065095)
+
 ### Ark integration
 
 Plasma Opus hands archives to Ark, KDE's archiving tool, when it is installed
