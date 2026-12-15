@@ -2236,14 +2236,24 @@ real hardware. The results so far are in the
   protocol and the combined-panel suite failed. Existing privacy, analyzer
   and CI records do not substitute for the remaining checks. Focused
   ASan/UBSan suites passed after fixing a color contrast lifetime error; see
-  the [sanitizer run record](testing/sanitizers.md).
+  the [sanitizer run record](testing/sanitizers.md). With a short private
+  runtime path and isolated D-Bus service home, `undoredotest` passed 15
+  cases but skipped its cross-filesystem case; `operationsdialogtest` passed
+  all five cases. A preceding run with the long runtime path timed out and
+  could not launch some KIO workers. `filepublishtest` and
+  `operationjobtest` passed in the earlier isolated run.
+  [#889](https://github.com/mikepadiernos/plasma-opus/issues/889) tracks
+  credentials found in session tab URLs; the focused session and workspace
+  suites passed with the proposed filtering and legacy cleanup, including
+  ASan/UBSan with leak detection disabled.
 - **Steps to resume:** Recheck the board and advance issues without moving
   backward; set target dates as appropriate. Build and run the focused and
   full tests in an isolated, supported environment, including separate
   sanitizer runs.
   Investigate the ThreadSanitizer reports from the status-reader and
   application icon tests with an instrumented Qt toolchain.
-  Complete dependency-advisory and synthetic-secret checks, then record
+  Complete dependency-advisory and synthetic-secret checks, verify the
+  skipped cross-filesystem case in a suitable isolated environment, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed
   issues and update the roadmap before merging the finished milestone.
