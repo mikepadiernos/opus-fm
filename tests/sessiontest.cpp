@@ -6,6 +6,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <QFile>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -49,6 +50,92 @@ private Q_SLOTS:
         KConfig config(path, KConfig::SimpleConfig);
         const WindowSession loaded = Session::load(config.group(QStringLiteral("Session")));
         QCOMPARE(loaded, session);
+    }
+
+    void doesNotPersistCredentialsInTabUrls()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("staterc"));
+        KConfig config(path, KConfig::SimpleConfig);
+        KConfigGroup group = config.group(QStringLiteral("Session"));
+
+        WindowSession session;
+        session.left.tabs = {QUrl(QStringLiteral("sftp://sample-user:sample-password@example.invalid/folder?token=sample-token&view=grid#sample-fragment"))};
+        session.right.tabs = {QUrl(QStringLiteral("https://example.invalid/other?%41PI%5FKEY=sample-key&mode=details")),
+                              QUrl(QStringLiteral("https://example.invalid/ordinary?view=list"))};
+        Session::save(session, group);
+        QVERIFY(config.sync());
+
+        QFile stored(path);
+        QVERIFY(stored.open(QIODevice::ReadOnly));
+        const QByteArray contents = stored.readAll();
+        QVERIFY(!contents.contains("sample-user"));
+        QVERIFY(!contents.contains("sample-password"));
+        QVERIFY(!contents.contains("sample-token"));
+        QVERIFY(!contents.contains("sample-key"));
+        QVERIFY(!contents.contains("sample-fragment"));
+        const WindowSession restored = Session::load(group);
+        QCOMPARE(restored.left.tabs.first(), QUrl(QStringLiteral("sftp://example.invalid/folder?view=grid")));
+        QCOMPARE(restored.right.tabs.first(), QUrl(QStringLiteral("https://example.invalid/other?mode=details")));
+        QCOMPARE(restored.right.tabs.last(), QUrl(QStringLiteral("https://example.invalid/ordinary?view=list")));
+    }
+
+    void removesCredentialsFromLegacyTabUrls()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("staterc"));
+        KConfig config(path, KConfig::SimpleConfig);
+        KConfigGroup group = config.group(QStringLiteral("Session"));
+        group.group(QStringLiteral("LeftPane"))
+            .writeEntry("Tabs", QStringList{QStringLiteral("sftp://sample-user:sample-password@example.invalid/folder?token=sample-token&view=grid")});
+        group.group(QStringLiteral("RightPane"))
+            .writeEntry("Tabs", QStringList{QStringLiteral("https://example.invalid/other?%41PI%5FKEY=sample-key&mode=details")});
+        QVERIFY(config.sync());
+
+        const WindowSession restored = Session::load(group);
+        QCOMPARE(restored.left.tabs.first(), QUrl(QStringLiteral("sftp://example.invalid/folder?view=grid")));
+        QCOMPARE(restored.right.tabs.first(), QUrl(QStringLiteral("https://example.invalid/other?mode=details")));
+        QFile stored(path);
+        QVERIFY(stored.open(QIODevice::ReadOnly));
+        const QByteArray contents = stored.readAll();
+        QVERIFY(!contents.contains("sample-user"));
+        QVERIFY(!contents.contains("sample-password"));
+        QVERIFY(!contents.contains("sample-token"));
+        QVERIFY(!contents.contains("sample-key"));
+    }
+
+    void reportsReadOnlyLegacySession()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig config(dir.filePath(QStringLiteral("staterc")), KConfig::SimpleConfig);
+        config.group(QStringLiteral("Session"))
+            .group(QStringLiteral("LeftPane"))
+            .writeEntry("Tabs", QStringList{QStringLiteral("sftp://sample-user:sample-password@example.invalid/folder")});
+        QVERIFY(config.sync());
+
+        const KConfig &readOnlyConfig = config;
+        QTest::ignoreMessage(QtWarningMsg, "Could not remove credentials from saved session URLs.");
+        const WindowSession restored = Session::load(readOnlyConfig.group(QStringLiteral("Session")));
+        QCOMPARE(restored.left.tabs.first(), QUrl(QStringLiteral("sftp://example.invalid/folder")));
+    }
+
+    void reportsImmutableLegacySession()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("staterc"));
+        QFile stored(path);
+        QVERIFY(stored.open(QIODevice::WriteOnly));
+        QVERIFY(stored.write("[Session][LeftPane]\nTabs[$i]=sftp://sample-user:sample-password@example.invalid/folder\n") > 0);
+        stored.close();
+
+        KConfig config(path, KConfig::SimpleConfig);
+        QTest::ignoreMessage(QtWarningMsg, "Could not remove credentials from saved session URLs.");
+        const WindowSession restored = Session::load(config.group(QStringLiteral("Session")));
+        QCOMPARE(restored.left.tabs.first(), QUrl(QStringLiteral("sftp://example.invalid/folder")));
     }
 
     void loadMissingGroupIsEmpty()

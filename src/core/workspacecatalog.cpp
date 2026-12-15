@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "workspacecatalog.h"
+#include "urlprivacy.h"
 #include "yazimode.h"
 
 #include <KConfig>
@@ -12,10 +13,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLockFile>
-#include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
-#include <QUrlQuery>
 #include <QUuid>
 
 #include <algorithm>
@@ -111,23 +110,6 @@ bool readReferenceIds(const QJsonValue &value, QStringList &ids)
         ids.append(entry.toString());
     }
     return validReferenceIds(ids);
-}
-
-QUrl sanitizedWorkspaceUrl(const QUrl &url)
-{
-    QUrl sanitized = url.adjusted(QUrl::RemoveUserInfo | QUrl::RemoveFragment);
-    QUrlQuery query(sanitized);
-    static const QRegularExpression credentialParameter(QStringLiteral(R"((?:password|username|credential|secret|token|api[_-]?key|private[_-]?key))"),
-                                                        QRegularExpression::CaseInsensitiveOption);
-    const auto items = query.queryItems(QUrl::FullyDecoded);
-    for (const auto &[key, value] : items) {
-        Q_UNUSED(value)
-        if (credentialParameter.match(key).hasMatch()) {
-            query.removeAllQueryItems(key);
-        }
-    }
-    sanitized.setQuery(query);
-    return sanitized;
 }
 
 QJsonObject writeBehaviorSelection(const WorkspaceCatalog::BehaviorSelection &selection)
@@ -286,7 +268,7 @@ QJsonObject writePaneSession(const PaneSession &pane)
 {
     QJsonArray tabs;
     for (const QUrl &url : pane.tabs) {
-        tabs.append(sanitizedWorkspaceUrl(url).toString(QUrl::FullyEncoded));
+        tabs.append(UrlPrivacy::withoutCredentials(url).toString(QUrl::FullyEncoded));
     }
     QJsonArray lockedTabs;
     for (int index : pane.lockedTabs) {
@@ -340,7 +322,7 @@ bool readPaneSession(const QJsonValue &value, PaneSession &pane, bool *credentia
         if (!url.isValid() || url.isEmpty()) {
             return false;
         }
-        const QUrl sanitized = sanitizedWorkspaceUrl(url);
+        const QUrl sanitized = UrlPrivacy::withoutCredentials(url);
         if (credentialsScrubbed && sanitized != url) {
             *credentialsScrubbed = true;
         }

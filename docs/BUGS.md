@@ -15,10 +15,7 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 27 of 29 tracked bugs are merged into `main`. Two reports are open: #817
-> in Backlog and the test-reliability report #797 in Development.
-> Issue states and project statuses were last checked against GitHub on
-> 2026-12-02.
+> This log records tracked reports and their last verified project status.
 
 ## Contents
 
@@ -34,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![No][no]   | ![Review][review]           |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
@@ -97,6 +95,22 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Session tab URLs can persist credentials
+
+- **Issue:** [#889][issue-889] ![Review][review]
+- **Severity:** High (privacy, session state)
+- **Summary:** Session tab locations can include remote URL credentials.
+- **Evidence:** A synthetic URL with user information and a token query was
+  found in a temporary KConfig state file.
+- **Steps to reproduce:** Save a remote tab URL containing credentials in a
+  session and inspect the saved tab list.
+- **Expected behaviour:** Saved tab URLs do not contain user information,
+  fragments or credential-like query parameters.
+- **Actual behaviour:** Session serialization wrote the full URL.
+- **Resolution:** In review. The change filters saved URLs
+  and cleans legacy tab URLs when loaded; a failed cleanup logs a warning.
+  Filtering is heuristic and old state not loaded remains unchanged.
 
 ### Unreachable sync remote reported missing
 
@@ -847,6 +861,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
+[issue-889]: https://github.com/mikepadiernos/plasma-opus/issues/889
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

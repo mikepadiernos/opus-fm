@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "session.h"
+#include "urlprivacy.h"
 #include "yazimode.h"
 
 #include <KConfigGroup>
@@ -27,17 +28,35 @@ QStringList toStrings(const QList<QUrl> &urls)
     QStringList result;
     result.reserve(urls.size());
     for (const QUrl &url : urls) {
-        result.append(url.toString(QUrl::FullyEncoded));
+        result.append(UrlPrivacy::withoutCredentials(url).toString(QUrl::FullyEncoded));
     }
     return result;
 }
 
-QList<QUrl> fromStrings(const QStringList &strings)
+QList<QUrl> loadTabUrls(KConfigGroup group)
 {
+    const QStringList strings = group.readEntry(TabsKey, QStringList());
+    QStringList cleaned = strings;
     QList<QUrl> result;
     result.reserve(strings.size());
-    for (const QString &string : strings) {
-        result.append(QUrl(string, QUrl::StrictMode));
+    bool changed = false;
+    for (qsizetype i = 0; i < strings.size(); ++i) {
+        const QUrl original(strings.at(i), QUrl::StrictMode);
+        const QUrl sanitized = UrlPrivacy::withoutCredentials(original);
+        result.append(sanitized);
+        if (sanitized != original) {
+            cleaned[i] = sanitized.toString(QUrl::FullyEncoded);
+            changed = true;
+        }
+    }
+    if (changed) {
+        if (!group.isEntryImmutable(TabsKey)) {
+            group.writeEntry(TabsKey, cleaned);
+            if (group.sync()) {
+                return result;
+            }
+        }
+        qWarning("Could not remove credentials from saved session URLs.");
     }
     return result;
 }
@@ -60,10 +79,10 @@ void savePane(const PaneSession &pane, KConfigGroup group)
     YaziMode::writeSessionRatios(group, pane.yaziColumnRatios);
 }
 
-PaneSession loadPane(const KConfigGroup &group, int defaultViewMode)
+PaneSession loadPane(KConfigGroup group, int defaultViewMode)
 {
     PaneSession pane;
-    pane.tabs = fromStrings(group.readEntry(TabsKey, QStringList()));
+    pane.tabs = loadTabUrls(group);
     pane.currentTab = group.readEntry(CurrentTabKey, 0);
     pane.pinnedCount = group.readEntry(PinnedCountKey, 0);
     pane.lockedTabs = group.readEntry(LockedTabsKey, QList<int>());
@@ -148,7 +167,7 @@ void Session::save(const WindowSession &session, KConfigGroup &group)
     group.writeEntry(StackedKey, session.stacked);
 }
 
-WindowSession Session::load(const KConfigGroup &group, int defaultViewMode)
+WindowSession Session::load(KConfigGroup group, int defaultViewMode)
 {
     WindowSession session;
     session.left = loadPane(group.group(QLatin1String(LeftGroup)), defaultViewMode);

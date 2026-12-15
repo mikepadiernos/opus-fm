@@ -31,6 +31,7 @@ privacy and secret handling have been reviewed across all of issue #474.
 | Settings backup | Excludes custom commands, credentials and session or expanded-folder state; filters credential keys and value patterns | `settingsbackuptest` |
 | Settings restore | Restores settings without replacing the current excluded session or credential state | `settingsbackuptest` |
 | Workspace layouts | Removes URL user information and credential-like query parameters before saving workspace locations | `workspacecatalogtest` |
+| Session tabs | Removes URL user information, fragments and credential-like query parameters before saving or restoring tab locations | `sessiontest` |
 | Workspace IDs | Identifies locations from credential-free URLs and does not expose credentials in assignment IDs | `workspacecatalogtest` |
 | Password-gated folders | Stores a verifier rather than the entered password and treats stored passwords as invalid | `foldergatestest` |
 | Remote mounting | Keeps passwords out of command lines and locations where tests cover `rclone`, `rsync`, SSH and mount tools | Remote mount and sync test binaries |
@@ -46,11 +47,19 @@ credential removal from stored locations. On 2026-12-14, the settings
 backup, workspace catalog, folder gates, file encryption, rclone, remote
 profiles and remote mounts test suites passed in an isolated host test
 environment. These suites do not cover every setting or secret.
+Synthetic KConfig tests reproduced credential-bearing tab URLs on disk
+([#889](https://github.com/mikepadiernos/plasma-opus/issues/889)). The
+session and workspace catalog suites pass with filtering on save and
+cleanup of legacy tab URLs when they are loaded.
 
 ## Residual risks
 
 - Settings backups are not encrypted.
 - Value filtering cannot recognize every arbitrary private value.
+- Session URL filtering is based on query parameter names; private values
+  under other names may remain. User information is removed, so restoring a
+  remote tab may require signing in again. Older state is cleaned only when
+  loaded; a failed or read-only write leaves it on disk and logs a warning.
 - Session and credentials excluded from backup restore are never silently
   recovered.
 - Workspace profiles may contain ordinary paths or private names that are
@@ -65,7 +74,7 @@ Run the focused tests from a headless development container:
 ```bash
 tools/dev-container/run.sh ctest --test-dir build-container \
   --output-on-failure \
-  -R '(settingsbackup|workspacecatalog|foldergate|fileencryption|rclone|remote)'
+  -R '(sessiontest|settingsbackup|workspacecatalog|foldergate|fileencryption|rclone|remote)'
 ```
 
 The test names use synthetic credentials and isolated configuration.
