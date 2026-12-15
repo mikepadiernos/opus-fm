@@ -56,6 +56,11 @@ one that only uses host packages would not reproduce the documented Fedora
 environment. An isolated Fedora guest now has both the sibling checkout and
 the development image; the application and focused tests have run there.
 
+On 2026-12-15, a full isolated guest run passed 282 of 289 tests. Six
+failures reproduced in a fresh session; the encrypted 7z extraction test
+passed on rerun. The failures and guest log locations are recorded in the
+[M32.07 handoff](../TODO.md#m3207-verification-and-project-board).
+
 The evaluation therefore recommends CI implementation but does not claim that
 a CI workflow has run or been merged. Sanitizer and analysis reports must
 remain explicit about unavailable runners.
