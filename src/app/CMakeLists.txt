@@ -331,6 +331,8 @@ target_link_libraries(opusfm_app
         KF6::XmlGui
 )
 
+set_property(TARGET opusfm_app PROPERTY AUTOGEN_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/opusfm_app_autogen_mpv_${OPUSFM_HAVE_MPV}")
+
 if(OPUSFM_HAVE_MPV)
     target_sources(opusfm_app PRIVATE mpvvideowidget.cpp mpvvideowidget.h)
     target_link_libraries(opusfm_app PUBLIC Qt6::OpenGL Qt6::OpenGLWidgets)
