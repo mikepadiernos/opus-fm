@@ -10,6 +10,7 @@
 # Reports go to <build-dir>/analysis/. Only files under src/ are analyzed;
 # tests and generated code are skipped. A finding is a lead to review, not a
 # proven defect, and a clean run does not prove the code is secure or correct.
+# Failed analyzer invocations stop the runner; diagnostics remain in reports.
 # docs/acceptance/analysis.md explains the configuration and its limits.
 
 set -eu
@@ -39,7 +40,10 @@ run_clang_tidy() {
     run-clang-tidy -quiet -p "$build" -j "$jobs" \
         -extra-arg=-Wno-unknown-warning-option \
         -extra-arg=-Wno-ignored-optimization-argument \
-        "$root/src/" >"$out/clang-tidy.txt" 2>"$out/clang-tidy.log" || true
+        "$root/src/" >"$out/clang-tidy.txt" 2>"$out/clang-tidy.log" || {
+        echo "error: clang-tidy failed; inspect $out/clang-tidy.txt and $out/clang-tidy.log." >&2
+        return 1
+    }
     summarize "$out/clang-tidy.txt"
 }
 
@@ -53,7 +57,10 @@ run_clazy() {
         -ignore-dirs="$root/$build" \
         -extra-arg=-Wno-unknown-warning-option \
         -extra-arg=-Wno-ignored-optimization-argument \
-        >>"$out/clazy.txt" 2>&1 || true
+        >>"$out/clazy.txt" 2>&1 || {
+        echo "error: clazy failed; inspect $out/clazy.txt." >&2
+        return 1
+    }
     summarize "$out/clazy.txt"
 }
 
@@ -71,7 +78,10 @@ run_cppcheck() {
         --cppcheck-build-dir="$out/cppcheck-cache" \
         -j "$jobs" -q \
         --template='{file}:{line}:{column}: {severity}: {message} [{id}]' \
-        2>"$out/cppcheck.txt" >/dev/null || true
+        2>"$out/cppcheck.txt" >/dev/null || {
+        echo "error: cppcheck failed; inspect $out/cppcheck.txt." >&2
+        return 1
+    }
     summarize "$out/cppcheck.txt"
 }
 

@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![No][no]   | ![Review][review]           |
 | [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![No][no]   | ![Review][review]           |
 | [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![No][no]   | ![Review][review]           |
 | [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![No][no]   | ![Review][review]           |
@@ -98,6 +99,26 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Analysis runner hides analyzer failures
+
+- **Issue:** [#899][issue-899] ![Review][review]
+- **Severity:** Medium (developer verification).
+- **Summary:** Static analysis can report success after an analyzer crashes.
+- **Evidence:** Clazy aborted with an LLVM assertion after starting only 202
+  of 338 source files; the analysis driver nevertheless exited successfully.
+- **Steps to reproduce:** Run the driver with an analyzer that exits
+  unsuccessfully or aborts.
+- **Expected behaviour:** Failed invocations fail the driver and identify
+  the diagnostic report.
+- **Actual behaviour:** Unconditional success fallbacks hide each analyzer's
+  failure.
+- **Resolution:** In review. Invocation failures stop the driver with an
+  explicit error and report path. Disposable mock-tool tests reproduce the
+  defect and cover ordinary findings, failed invocations and a Clazy abort.
+  Analyzer findings remain nonfatal; engine limitations still need triage.
+
+[issue-899]: https://github.com/mikepadiernos/plasma-opus/issues/899
 
 ### Keyboard context menu clears selection
 
