@@ -57,8 +57,14 @@ available.
 - AddressSanitizer found stack-use-after-scope in the color contrast
   calculation and its test helper. The affected color scheme suite passed
   after retaining the luminance values instead of references to temporaries.
-- A trivial host ThreadSanitizer executable ran, but no Plasma Opus
-  concurrency test has been run under ThreadSanitizer.
+- A separate host ThreadSanitizer build ran `statusreadertest` on 2026-12-14.
+  All QtTest cases passed, but CTest failed because ThreadSanitizer reported
+  four data races and three thread leaks. The summaries point into the
+  uninstrumented system Qt Core and Qt Test libraries; application stack
+  frames also appear in thread creation and task execution. The mixed Qt
+  build and uninstrumented libraries prevent attributing or dismissing the
+  reports. Re-run with a consistent, instrumented Qt toolchain and
+  investigate the reports before treating this check as passed.
 - Sanitizer findings need a reproducible test and a rerun after the fix.
 - Leak detection and ThreadSanitizer support remain toolchain-dependent.
 

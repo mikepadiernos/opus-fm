@@ -2224,16 +2224,22 @@ real hardware. The results so far are in the
   `combinedpaneltest` and the focused privacy and remote-credential suites
   listed in [privacy and secret handling](testing/privacy.md#findings)
   passed with system Qt libraries and plugins, isolated test homes and a
-  private D-Bus session. Without those runtime overrides, KIO reported an
-  unknown `file` protocol and the combined-panel suite failed. Existing
-  privacy, analyzer and CI records do not substitute for the remaining
-  checks. Focused ASan/UBSan suites passed after fixing a color contrast
-  lifetime error; see the [sanitizer run record](testing/sanitizers.md).
+  private D-Bus session whose service home was also isolated. The focused
+  interaction, workflow accessibility and thumbnail cache widget suites
+  passed in the same setup; this is not a Plasma or assistive technology
+  check. Earlier runs isolated the tests but not the D-Bus service home, so
+  activated services could have accessed the host user's configuration.
+  Without the Qt runtime overrides, KIO reported an unknown `file`
+  protocol and the combined-panel suite failed. Existing privacy, analyzer
+  and CI records do not substitute for the remaining checks. Focused
+  ASan/UBSan suites passed after fixing a color contrast lifetime error; see
+  the [sanitizer run record](testing/sanitizers.md).
 - **Steps to resume:** Authorize `gh` for `read:project` and `project`, check
   each current board status and advance without moving backward; set start
   and target dates as appropriate. Build and run the focused and full tests in
-  an isolated, supported environment, including separate sanitizer runs and
-  ThreadSanitizer on a concurrent path.
+  an isolated, supported environment, including separate sanitizer runs.
+  Investigate the ThreadSanitizer reports from the status-reader test with a
+  consistent, instrumented Qt toolchain.
   Complete dependency-advisory and synthetic-secret checks, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed
