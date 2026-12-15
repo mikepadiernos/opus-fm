@@ -360,6 +360,8 @@ add_library(opusfm_core STATIC
 kconfig_add_kcfg_files(opusfm_core GENERATE_MOC settings.kcfgc)
 
 target_include_directories(opusfm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+# Optional QObject sources need separate metadata for each backend configuration.
+set_property(TARGET opusfm_core PROPERTY AUTOGEN_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}/opusfm_core_autogen_mpv_${OPUSFM_HAVE_MPV}")
 
 if(KF6Baloo_FOUND)
     target_compile_definitions(opusfm_core PUBLIC OPUSFM_HAVE_BALOO)
