@@ -22,10 +22,11 @@ KDE Wallet, KGlobalAccel or a Nextcloud server.
 Board statuses were last confirmed on 2026-11-30.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The
-handoffs are grouped by milestone:
+handoffs are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Native installation](#native-installation)                        | 1        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -37,6 +38,7 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
+| [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -117,6 +119,32 @@ with more than one issue label the first field **Milestone and issues**.
 > caveat the entry links to. Then remove the entry, its row in Contents and
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md`
 > and `philosophy/designs.md`.
+
+## Native installation
+
+### Native KIO worker discovery (#903)
+
+- **Issue:** [#903](https://github.com/mikepadiernos/plasma-opus/issues/903),
+  **Development**, confirmed on 2026-12-15.
+- **Blocker:** The screenshot's regular-session `Unknown protocol 'file'`
+  failure is not reproduced after the native reinstall.
+- **Confirmed state:** The installed application loads system Qt 6.12.1 and
+  KIO libraries. An actual Wayland run loaded the system file worker and both
+  directory listers added the synthetic fixture file. A separate native
+  check also discovers and selects the desktop's Starkly widget style.
+- **Report:** [Local file KIO worker cannot be created](BUGS.md#local-file-kio-worker-cannot-be-created).
+- **Steps to resume:** Quit all old Plasma Opus windows and start the installed
+  executable in the affected desktop session. Check an empty test folder
+  containing one known file in both panes, then the original workspace. If
+  the failure persists, capture only the Qt/KIO library and plugin paths,
+  versions and worker error for that test folder. Compare them with the
+  CMake-selected native Qt installation; do not publish unfiltered real-home
+  directory logs or change desktop-wide plugin paths. Close the report only
+  after the original session is verified or a reproduced cause is fixed.
+
+[#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
+[native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
+[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
 
 ## M27: Integrations
 
