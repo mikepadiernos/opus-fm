@@ -36,6 +36,9 @@ confirmed defects.
 > [sanitizer run record](../testing/sanitizers.md)
 > ([#678](https://github.com/mikepadiernos/plasma-opus/issues/678)) adds
 > opt-in ASan/UBSan and ThreadSanitizer builds. The
+> [CI evaluation](../testing/ci.md)
+> ([#679](https://github.com/mikepadiernos/plasma-opus/issues/679)) separates
+> ordinary, coverage, analysis and sanitizer jobs. The
 > [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.

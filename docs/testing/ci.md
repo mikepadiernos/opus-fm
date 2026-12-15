@@ -1,0 +1,59 @@
+# CI evaluation
+
+[![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
+[![Testing records](README.md)](README.md)
+[![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
+[![Issue #679](https://img.shields.io/badge/issue-%23679-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/679)
+
+This record evaluates the tests, formatting and static analysis that could
+run in CI and separates ordinary checks from sanitizer and Plasma-session
+checks.
+
+## Candidate jobs
+
+| Job | Command | Environment |
+| --- | --- | --- |
+| Configure and build | `cmake -S . -B build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON` and `cmake --build build-ci` | Headless Linux with Qt and KDE Frameworks |
+| QtTest suites | `QT_QPA_PLATFORM=offscreen ctest --test-dir build-ci --output-on-failure -j4` | Headless Linux |
+| C++ formatting | `cmake --build build-ci --target clang-format` | Check mode must be kept separate from rewriting |
+| Static analysis | `tools/analysis/run.sh all build-container` | Dev container with clang-tidy, Clazy and Cppcheck |
+| Coverage | `tools/testing/coverage.sh build-ci/coverage` | GCC or Clang with gcov/gcovr |
+| ASan/UBSan | `tools/testing/sanitizers.sh address build-asan -j4` | Separate Linux build and runner |
+| ThreadSanitizer | `tools/testing/sanitizers.sh thread build-tsan -j4` | Separate Linux build; concurrency only |
+
+## Recommended separation
+
+- Keep ordinary build and test jobs on every pull request.
+- Keep formatting as a non-rewriting check.
+- Keep sanitizer jobs separate and schedule or trigger them narrowly, because
+  AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer use
+  incompatible runtimes and slower builds.
+- Keep static analysis advisory on first, because findings are leads and do
+  not prove correctness or security.
+- Do not add a Plasma-session job until a reliable virtual or physical Plasma
+  runner is available.
+- Do not enable coverage or sanitizer options in release builds.
+
+## Current status
+
+The repository has no `.github/workflows/` directory or CI workflow. Adding
+one that only uses host packages would not reproduce the documented Fedora
+44 Qt/KDE toolchain. The container runner is the known reproducible
+environment, but its local run is currently blocked until the
+`plasma-impresario-dev` image or sibling checkout is available.
+
+The evaluation therefore recommends CI implementation but does not claim that
+the current environment can execute or merge a workflow. Sanitize and
+analysis reports must remain explicit about unavailable runners.
+
+## Residual risks
+
+- GitHub-hosted package versions may drift from the documented container.
+- KWin, Plasma, KGlobalAccel, portals and real remote services cannot be
+  exercised on a headless runner.
+- QtTest and headless timing can vary under concurrent load.
+- Static-analysis and sanitizer jobs need retained logs or artifacts.
+
+---
+
+[Testing records](README.md) · [M32.07 testing plan](../refinements/06-testing.md)
