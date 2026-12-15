@@ -59,6 +59,16 @@ include:
 - Generated, test and Rust code are not fully covered by the static-analysis
   run.
 
+On 2026-12-15, `dnf updateinfo list --security --available` in the isolated
+Fedora 44 development image listed five advisories affecting seven installed
+packages. The important advisory `FEDORA-2026-69eed7f7f3` offers
+`libzstd` and `zstd` 1.6.0 in place of 1.5.7 and cites CVE-2026-124851.
+The moderate advisories cover `curl`, `libcurl`, `rpm-sequoia`,
+`libmodulemd` and `tpm2-tss`. These updates were not applied to the image
+used for the existing build. Rebuild a separate image with the security
+updates, repeat the advisory query, and rerun affected checks before using
+it as a replacement. Fedora advisories do not cover every dependency.
+
 ## Security review
 
 The [trust-boundary review](security.md) covers crafted file names, archives,
@@ -84,7 +94,8 @@ tool configuration and findings, not passing security assertions.
 - Re-run static analysis after analyzer or Qt/KDE dependency upgrades.
 - Review deferred cleanups in `docs/acceptance/analysis.md`.
 - Confirm PVS-Studio eligibility and licensing before installing or running it.
-- Add dependency-advisory reporting separately from ordinary tests.
+- Address the available Fedora security updates and add repeatable
+  dependency-advisory reporting separately from ordinary tests.
 
 ---
 

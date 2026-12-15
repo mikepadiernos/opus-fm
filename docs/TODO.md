@@ -2261,6 +2261,8 @@ real hardware. The results so far are in the
   target failed on a libdbus lock-order report. A minimal D-Bus program
   reproduced the report without Qt or the application. In that guest, the
   instrumented build and probe scripts and their logs are under `~/qt-tsan/`.
+  The Fedora development image also has five available security advisories;
+  see the [dependency review](testing/analysis.md#dependency-review).
 - **Steps to resume:** Recheck the board and advance issues without moving
   backward; set target dates as appropriate. Build and run the focused and
   full tests in an isolated, supported environment, including separate
@@ -2268,10 +2270,11 @@ real hardware. The results so far are in the
   Investigate the reproducible libdbus lock-order report and run the
   remaining project ThreadSanitizer suites with a compatible instrumented
   toolchain; do not suppress the finding without resolving it.
-  Complete dependency-advisory and synthetic-secret checks, then record
-  functional, accessibility and usability results with explicit gaps. Move
-  issues to Review or Completed only after verification, close Completed
-  issues and update the roadmap before merging the finished milestone.
+  Update a separate development image and repeat the advisory and affected
+  checks. Complete synthetic-secret checks, then record functional,
+  accessibility and usability results with explicit gaps. Move issues to
+  Review or Completed only after verification, close Completed issues and
+  update the roadmap before merging the finished milestone.
 
 ### Combined integrations on Plasma (#808)
 
