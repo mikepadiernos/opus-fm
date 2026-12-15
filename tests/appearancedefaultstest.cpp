@@ -32,6 +32,7 @@ private Q_SLOTS:
     {
         const QStringList rules{QStringLiteral("name:*-archive=#da4453")};
         Settings::setColorScheme(QLatin1String(ColorSchemes::DarkPreset));
+        Settings::setWidgetStyle(QStringLiteral("Fusion"));
         Settings::setCornerRadius(Settings::EnumCornerRadius::Large);
         Settings::setSpacingScale(150);
         Settings::setPaneTintColor(QColor(200, 0, 0));
@@ -42,11 +43,12 @@ private Q_SLOTS:
         Settings::setDimInactivePane(true);
 
         const QStringList changed = AppearanceDefaults::reset(Settings::self());
-        QCOMPARE(changed.size(), 7);
+        QCOMPARE(changed.size(), 8);
         for (const QString &name : {QStringLiteral("ColorScheme"), QStringLiteral("CornerRadius"), QStringLiteral("FileListFont")}) {
             QVERIFY2(changed.contains(name), qPrintable(name));
         }
         QVERIFY(Settings::colorScheme().isEmpty());
+        QVERIFY(Settings::widgetStyle().isEmpty());
         QCOMPARE(int(Settings::cornerRadius()), int(Settings::EnumCornerRadius::FollowStyle));
         QCOMPARE(Settings::spacingScale(), 100);
         QCOMPARE(Settings::paneTintColor(), QColor(61, 174, 233));
@@ -60,6 +62,7 @@ private Q_SLOTS:
         Settings::self()->save();
         const KConfigGroup themes = KSharedConfig::openConfig()->group(QLatin1String(AppearanceDefaults::Group));
         QVERIFY(!themes.hasKey("CornerRadius"));
+        QVERIFY(!themes.hasKey("WidgetStyle"));
         QVERIFY(themes.hasKey("FolderColorRules"));
 
         QVERIFY(AppearanceDefaults::reset(Settings::self()).isEmpty());

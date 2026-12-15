@@ -55,6 +55,7 @@ private Q_SLOTS:
     void settingsWithoutASourceAreOmitted()
     {
         QVERIFY(SettingsScope::sourcesOf(Settings::self(), u"ConfirmClosingMultipleTabs"_s).isEmpty());
+        QVERIFY(SettingsScope::sourcesOf(Settings::self(), u"WidgetStyle"_s).isEmpty());
         QVERIFY(SettingsScope::sourcesOf(Settings::self(), u"NoSuchEntry"_s).isEmpty());
     }
 

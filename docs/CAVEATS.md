@@ -2791,9 +2791,17 @@ The M17 theme options have these limits
 The M18 theme settings have these limits
 ([#687](https://github.com/mikepadiernos/plasma-opus/issues/687)):
 
-- **Corner radius:** A corner radius other than **Follow widget style** rounds
-  item highlights, cards, text fields, tabs and tooltips. Buttons, combo boxes
-  and panel frames keep the widget style's corners.
+- **Widget style:** Plasma Opus follows Plasma's widget style unless an
+  app-local style is selected. An unavailable choice is kept, with a reported
+  fallback to Plasma's style. If that style cannot be restored either, the
+  current style stays active and an error is shown. This app-local choice is
+  not included in portable theme profiles or workspace appearance overrides.
+- **Corner radius:** A chosen radius applies to app-drawn item highlights,
+  cards, buttons, combo boxes, text fields, tabs, tooltips and framed panels
+  that use standard Qt style primitives. Focus and selection indicators remain
+  visible, and the radius does not reduce control hit areas.
+- **Lines:** **Hidden** removes decorative borders and separators, not
+  functional focus, selection or input indicators.
 - **Plasma accent:** Colours that follow the Plasma accent are updated live
   only when Plasma announces a change to `kdeglobals`. An accent change written
   without a change notification appears after the next settings change or
@@ -2812,12 +2820,16 @@ The M18 theme settings have these limits
   stylesheet. Only a theme profile attached to the workspace can supply one.
 - **Blur and translucency:** These are reported per workspace only when the
   workspace saves those options; otherwise the global values apply.
-- **Plasma session:** The theme settings have been tested only headlessly,
-  without a Plasma session.
+- **Plasma session:** Automated checks cover style switching on native Wayland
+  and settings layouts offscreen. Visual consistency, Plasma shell styling and
+  KWin decorations still require a manual Plasma check.
 
 - **Recommendation:**
-  - **Corner radius:** Choose the radius closest to the widget style's own
-    corners so that rounded and unrounded controls look consistent.
+  - **Widget style:** Use **Follow Plasma** to keep using the desktop's
+    application style. Use the System Settings links to change global Plasma
+    colours, style or window decorations.
+  - **Corner radius:** Use **Follow style** for native corner geometry, or
+    choose a radius that suits the selected widget style.
   - **Plasma accent:** If the accent changes without updating the window,
     apply settings again or restart Plasma Opus.
   - **Workspace preview:** Preview before applying other settings, then choose
@@ -2831,7 +2843,6 @@ The M18 theme settings have these limits
   - Comment:
     [#687.7149624993](https://github.com/mikepadiernos/plasma-opus/issues/687#issuecomment-7149624993)
 - **Proposed improvements:**
-  - Round buttons, combo boxes and panel frames with the chosen radius.
   - Preview in every window and keep the preview after applying settings.
   - Show every saved option in the workspace appearance editor.
   - Allow a per-workspace stylesheet.
