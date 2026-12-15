@@ -21,7 +21,9 @@
 #include <KToolBar>
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -29,6 +31,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -185,6 +188,57 @@ private Q_SLOTS:
         view->selectUrls({file(u"one.txt"_s)});
         QTRY_VERIFY(editWith->isEnabled());
         QVERIFY(editWith->toolTip() != ActionAvailability::selectItemsFirst());
+    }
+
+    void contextMenuSelection_data()
+    {
+        QTest::addColumn<FolderView::ViewMode>("mode");
+        QTest::addColumn<bool>("keyboard");
+        QTest::newRow("details-keyboard") << FolderView::ViewMode::Details << true;
+        QTest::newRow("icons-keyboard") << FolderView::ViewMode::Icons << true;
+        QTest::newRow("compact-keyboard") << FolderView::ViewMode::Compact << true;
+        QTest::newRow("cards-keyboard") << FolderView::ViewMode::Cards << true;
+        QTest::newRow("details-background") << FolderView::ViewMode::Details << false;
+        QTest::newRow("icons-background") << FolderView::ViewMode::Icons << false;
+        QTest::newRow("compact-background") << FolderView::ViewMode::Compact << false;
+        QTest::newRow("cards-background") << FolderView::ViewMode::Cards << false;
+    }
+
+    void contextMenuSelection()
+    {
+        QFETCH(FolderView::ViewMode, mode);
+        QFETCH(bool, keyboard);
+        FolderView folder;
+        folder.resize(1000, 800);
+        folder.setViewMode(mode);
+        folder.setUrl(QUrl::fromLocalFile(m_root.path()));
+        folder.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&folder));
+        QTRY_VERIFY(!folder.isLoading());
+        QTRY_COMPARE(folder.itemCount(), 3);
+        QAbstractItemView *view = folder.currentView();
+        view->setCurrentIndex(view->model()->index(0, 0));
+        folder.selectUrls({file(u"folder"_s), file(u"one.txt"_s)});
+        QTRY_COMPARE(folder.selectedItems().size(), 2);
+
+        const QPoint empty(view->viewport()->width() - 2, view->viewport()->height() - 2);
+        QVERIFY(!view->indexAt(empty).isValid());
+        QSignalSpy requested(&folder, &FolderView::contextMenuRequested);
+        QContextMenuEvent event(keyboard ? QContextMenuEvent::Keyboard : QContextMenuEvent::Mouse, empty, view->viewport()->mapToGlobal(empty));
+        QApplication::sendEvent(view->viewport(), &event);
+        QCOMPARE(requested.size(), 1);
+        const KFileItemList selected = qvariant_cast<KFileItemList>(requested.constFirst().at(1));
+        QCOMPARE(folder.selectedItems().size(), keyboard ? 2 : 0);
+        QCOMPARE(selected.size(), keyboard ? 2 : 0);
+        if (keyboard) {
+            QStringList names;
+            for (const KFileItem &selectedItem : selected) {
+                names.append(selectedItem.name());
+            }
+            names.sort();
+            QCOMPARE(names, QStringList({u"folder"_s, u"one.txt"_s}));
+            QVERIFY(view->visualRect(view->currentIndex()).contains(view->viewport()->mapFromGlobal(requested.constFirst().at(0).toPoint())));
+        }
     }
 
     void previewExplainsWhatItCanShow()
