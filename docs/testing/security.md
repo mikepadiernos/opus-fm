@@ -113,13 +113,22 @@ under [Boundaries](#boundaries):
 
 ## Not covered
 
+The 2026-12-15 closeout follow-up found no additional high-confidence
+exploitable application vulnerability. The integrated hostile-input suites
+passed as part of the 289-entry run. The separate
+[privacy observations](privacy.md) and
+[native walkthroughs](workflows.md) extend the earlier code-only review
+without removing the remaining risks above.
+
 - **Libraries:** libarchive, KArchive, KIO workers, thumbnailers, Baloo and
   Qt's image and XML readers weren't fuzzed; their own projects test them.
 - **Running untrusted code:** service menus, AppImages and executables are
   run only when the user chooses to, through KDE's own launchers; they
   weren't run here.
-- **Plasma, KWin and real servers:** remote locations, KDE Connect, Plasma
-  Vault and the portal were reviewed in code only; see
+- **Combined integrations and production servers:** the native walkthrough
+  covers selected Wayland file workflows and synthetic authentication,
+  not KDE Connect, Plasma Vault, portal handoffs or production remote
+  interoperability; see
   [Not exercised](../acceptance/integrations.md#not-exercised).
 
 [#883]: https://github.com/mikepadiernos/plasma-opus/issues/883
