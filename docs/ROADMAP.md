@@ -2577,7 +2577,7 @@ subsection details.
 - **M32.07: Extensive functional and security testing**
 
   See the [testing plan](refinements/06-testing.md).
-  Verification and project-board access are tracked in the
+  Remaining verification is tracked in the
   [M32.07 handoff](TODO.md#m3207-verification-and-project-board).
 
   Use the [edge-case inventory](EDGE.md) as input; its scenarios are not
