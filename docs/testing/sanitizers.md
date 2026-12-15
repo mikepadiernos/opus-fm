@@ -49,8 +49,9 @@ available.
 ## Residual limitations
 
 - No sanitizer result is passed as a machine-independent ordinary test.
-- The current host/dev-container environment could not run a sanitizer build
-  or report a finding set.
+- On 2026-12-14, a trivial host executable ran with ASan/UBSan and another
+  with ThreadSanitizer. These probes do not verify a Plasma Opus sanitizer
+  build or any project test; the documented dev-container image was absent.
 - Sanitizer findings need a reproducible test and a rerun after the fix.
 - Leak detection and ThreadSanitizer support remain toolchain-dependent.
 

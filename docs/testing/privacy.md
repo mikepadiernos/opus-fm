@@ -5,9 +5,9 @@
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
 [![Issue #474](https://img.shields.io/badge/issue-%23474-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/474)
 
-Plasma Opus keeps passwords, access tokens and remote URLs in several
-KDE and application-owned stores. This review records what the application
-keeps, what settings backups omit and what remains deliberately private.
+This preliminary inventory links existing tests for settings backups,
+workspace locations and remote credentials. It does not establish that
+privacy and secret handling have been reviewed across all of issue #474.
 
 > [!IMPORTANT]
 > Privacy filtering is heuristic for ordinary settings values and cannot
@@ -39,15 +39,11 @@ keeps, what settings backups omit and what remains deliberately private.
 
 ## Findings
 
-The review found the credential filtering expected by issue #474 already
-present. Settings backup tests confirm that access-token keys,
-user-information URLs and credential-like query values do not enter backups.
-Workspace catalog tests confirm that an existing catalogue entry gains no
-credentials and that credential-bearing URLs are normalized before storage.
-
-No additional implementation finding was reproduced in the isolated review.
-Heuristic filtering remains limited for private text stored under ordinary
-key names or in saved queries.
+The existing settings backup tests assert that access-token keys and
+user-information URLs are excluded, and that exported workspace profiles
+exclude the tested credential-bearing query. Workspace catalog tests cover
+credential removal from stored locations. These tests were not run as part
+of the initial inventory, and do not cover every setting or secret.
 
 ## Residual risks
 
@@ -57,16 +53,17 @@ key names or in saved queries.
   recovered.
 - Workspace profiles may contain ordinary paths or private names that are
   not credentials.
-- Real logs, wallet contents and remote servers were not exercised.
+- Logging, temporary files, wallet integrations and remote connections still
+  need isolated synthetic-secret checks.
 
 ## Reproducing
 
 Run the focused tests from a headless development container:
 
 ```bash
-tools/dev-container/run.sh ctest --test-dir build-container
---output-on-failure -R
-'(settingsbackup|workspacecatalog|foldergate|fileencryption|rclone|remote)'
+tools/dev-container/run.sh ctest --test-dir build-container \
+  --output-on-failure \
+  -R '(settingsbackup|workspacecatalog|foldergate|fileencryption|rclone|remote)'
 ```
 
 The test names use synthetic credentials and isolated configuration.

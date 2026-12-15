@@ -2201,6 +2201,36 @@ combinations and measurements that need a Plasma session, real servers and
 real hardware. The results so far are in the
 [acceptance records](acceptance/README.md).
 
+### M32.07 verification and project board
+
+- **Milestone and issues:** [M32](ROADMAP.md#m32-refinements),
+  [#473](https://github.com/mikepadiernos/plasma-opus/issues/473),
+  [#474](https://github.com/mikepadiernos/plasma-opus/issues/474),
+  [#475](https://github.com/mikepadiernos/plasma-opus/issues/475),
+  [#678](https://github.com/mikepadiernos/plasma-opus/issues/678),
+  [#679](https://github.com/mikepadiernos/plasma-opus/issues/679),
+  [#471](https://github.com/mikepadiernos/plasma-opus/issues/471),
+  [#472](https://github.com/mikepadiernos/plasma-opus/issues/472), and
+  [#491](https://github.com/mikepadiernos/plasma-opus/issues/491).
+- **Blockers:** On 2026-12-14, the authenticated GitHub token lacked
+  `read:project`, so the board statuses and dates could not be inspected or
+  updated. The documented dev-container image and its Plasma Impresario
+  checkout were absent. Real desktop, accessibility and remote-service checks
+  require a dedicated test session and disposable services.
+- **Confirmed state:** The eight issues above and the milestone parent are
+  open; their roadmap items remain unchecked. A separate host test build was
+  configured with system Qt and KDE packages, but configuration reported
+  conflicting system and Homebrew library search paths. Existing privacy,
+  analyzer and CI records do not substitute for the remaining checks.
+- **Steps to resume:** Authorize `gh` for `read:project` and `project`, check
+  each current board status and advance without moving backward; set start
+  and target dates as appropriate. Build and run the focused and full tests in
+  an isolated, supported environment, including separate sanitizer runs.
+  Complete dependency-advisory and synthetic-secret checks, then record
+  functional, accessibility and usability results with explicit gaps. Move
+  issues to Review or Completed only after verification, close Completed
+  issues and update the roadmap before merging the finished milestone.
+
 ### Combined integrations on Plasma (#808)
 
 - **Milestone and issue:** [M32](ROADMAP.md#m32-refinements), [#808]

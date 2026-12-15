@@ -15,7 +15,7 @@ checks.
 | --- | --- | --- |
 | Configure and build | `cmake -S . -B build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON` and `cmake --build build-ci` | Headless Linux with Qt and KDE Frameworks |
 | QtTest suites | `QT_QPA_PLATFORM=offscreen ctest --test-dir build-ci --output-on-failure -j4` | Headless Linux |
-| C++ formatting | `cmake --build build-ci --target clang-format` | Check mode must be kept separate from rewriting |
+| C++ formatting | Not yet specified | A non-rewriting check is needed; the CMake `clang-format` target rewrites files |
 | Static analysis | `tools/analysis/run.sh all build-container` | Dev container with clang-tidy, Clazy and Cppcheck |
 | Coverage | `tools/testing/coverage.sh build-ci/coverage` | GCC or Clang with gcov/gcovr |
 | ASan/UBSan | `tools/testing/sanitizers.sh address build-asan -j4` | Separate Linux build and runner |
@@ -26,8 +26,8 @@ checks.
 - Keep ordinary build and test jobs on every pull request.
 - Keep formatting as a non-rewriting check.
 - Keep sanitizer jobs separate and schedule or trigger them narrowly, because
-  AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer use
-  incompatible runtimes and slower builds.
+  ThreadSanitizer cannot be combined with AddressSanitizer and the builds
+  are slower.
 - Keep static analysis advisory on first, because findings are leads and do
   not prove correctness or security.
 - Do not add a Plasma-session job until a reliable virtual or physical Plasma
