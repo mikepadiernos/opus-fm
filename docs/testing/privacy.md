@@ -57,8 +57,10 @@ WebDAV fixture with an invalid synthetic password. The request failed with
 HTTP 401; neither the plaintext nor obscured password appeared in the
 client output or fixture service journal. A second 401 with a synthetic
 password in the URL's user information also exposed no plaintext password
-in those outputs. These checks did not exercise the application, wallet
-integration or other authentication failures.
+in those outputs. An invalid synthetic password against the disposable SFTP
+fixture similarly appeared in neither form in the client output or fixture
+journal. These checks did not exercise the application, wallet integration
+or other authentication failures.
 
 ## Residual risks
 
