@@ -74,6 +74,28 @@ Folders or URLs passed to the binary open as described in
 > If `build` was created before the project folder was renamed, use a fresh
 > build directory.
 
+### Native Qt discovery
+
+On Linux hosts with Homebrew on `PATH`, check that Qt and KDE Frameworks come
+from a compatible installation. Selecting a native `pkg-config` executable
+does not select CMake's Qt packages or clear cached Qt package locations.
+Homebrew Qt can miss the distribution's KIO worker and widget-style plugins.
+
+To select distribution Qt in an existing installer build tree without deleting
+it, use the distribution's `pkg-config` and clear the cached Qt component
+locations:
+
+```bash
+cmake -S . -B build-plasma -U 'Qt6*_DIR' \
+  -DQt6_DIR="$(/usr/bin/pkg-config --variable=libdir Qt6Core)/cmake/Qt6" \
+  -DPKG_CONFIG_EXECUTABLE=/usr/bin/pkg-config
+./install.sh -DPKG_CONFIG_EXECUTABLE=/usr/bin/pkg-config
+```
+
+The distribution's Qt development packages must be installed. The selected
+locations persist in that build tree; use the installer from the same
+up-to-date checkout on subsequent runs.
+
 ## Dev container
 
 On hosts without the Linux build dependencies, such as macOS, build and test in
