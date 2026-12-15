@@ -769,7 +769,8 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
         }
     }
     if (element == CE_ShapedFrame && m_options.radius != FollowStyle) {
-        if (const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option); frame && !isLineShape(frame->frameShape)) {
+        if (const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option);
+            frame && frame->frameShape != QFrame::NoFrame && !isLineShape(frame->frameShape)) {
             drawFrameOutline(option, painter, m_options.radius);
             return;
         }

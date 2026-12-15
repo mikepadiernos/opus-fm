@@ -65,6 +65,9 @@ public:
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override
     {
         if (element == CE_ShapedFrame) {
+            if (const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option); frame && frame->frameShape == QFrame::NoFrame) {
+                return;
+            }
             painter->setPen(QPen(Qt::red, 1));
             painter->setBrush(Qt::NoBrush);
             painter->drawPath(roundedPath(option->rect.adjusted(0.5, 0.5, -0.5, -0.5)));
@@ -264,6 +267,25 @@ private Q_SLOTS:
 
             QCOMPARE(image.pixelColor(radius + 1, 0), QColor(Qt::red));
         }
+    }
+
+    void customRadiusLeavesNoFrameUnpainted()
+    {
+        AppearanceStyle style(new RoundedStyle);
+        AppearanceStyle::Options options;
+        options.radius = 2;
+        style.setOptions(options);
+        QImage image(24, 24, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        QStyleOptionFrame option;
+        option.rect = image.rect();
+        option.frameShape = QFrame::NoFrame;
+
+        style.drawControl(QStyle::CE_ShapedFrame, &option, &painter);
+        painter.end();
+
+        QCOMPARE(qAlpha(image.pixel(12, 0)), 0);
     }
 
     void customRadiusReplacesNativeComboBoxGeometry()
