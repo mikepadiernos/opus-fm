@@ -266,7 +266,7 @@ bool AppearanceStyle::apply(const Options &options, const QString &widgetStyle, 
         return true;
     };
     const auto unavailable = [error, &followSystem, style, &options](const QString &name) {
-        const bool restored = followSystem();
+        const bool restored = style ? followSystem() : AppearanceStyle::apply(options, QString());
         if (style) {
             style->setOptions(options);
         }

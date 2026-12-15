@@ -224,6 +224,26 @@ private Q_SLOTS:
         QVERIFY(combo.currentText().contains(QStringLiteral("Unavailable")));
     }
 
+    void unavailableStyleAtStartupPreservesAppearanceOverrides()
+    {
+        const auto *previous = AppearanceStyle::installed();
+        const QString original = previous ? previous->baseStyle()->objectName() : QApplication::style()->objectName();
+        auto restore = qScopeGuard([original] {
+            QApplication::setStyle(QStyleFactory::create(original));
+            AppearanceStyle::apply({}, QString());
+        });
+        QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+        AppearanceStyle::Options options;
+        options.radius = 7;
+        options.dividers = AppearanceStyle::Dividers::Hidden;
+        QString error;
+
+        QVERIFY(!AppearanceStyle::apply(options, QStringLiteral("unavailable-startup-style"), &error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(AppearanceStyle::installed());
+        QCOMPARE(AppearanceStyle::installed()->options(), options);
+    }
+
     void customRadiusReplacesNativeButtonGeometry()
     {
         for (const int radius : {0, 2}) {
