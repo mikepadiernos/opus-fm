@@ -33,7 +33,8 @@ available through the system package database, CMake package lookups and
 the build container definition. No maintained software bill of materials
 was added to ordinary builds.
 
-The review found these limitations:
+The initial inventory did not run a dependency-advisory check. Its limitations
+include:
 
 - A license-compatible PVS-Studio package was not available, and no licence
   key was present.
