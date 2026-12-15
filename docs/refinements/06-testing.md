@@ -33,6 +33,9 @@ confirmed defects.
 > [static analysis and dependency review](../testing/analysis.md)
 > ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475)) records
 > analyzer findings and unavailable tooling. The
+> [sanitizer run record](../testing/sanitizers.md)
+> ([#678](https://github.com/mikepadiernos/plasma-opus/issues/678)) adds
+> opt-in ASan/UBSan and ThreadSanitizer builds. The
 > [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
 > issues and the project board track status.

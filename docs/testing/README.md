@@ -22,6 +22,7 @@ workflow, integration and analysis reviews these build on.
 | [Trust boundaries](security.md)          | [#473] | Hostile names, archives, commands, terminals and imported data; findings fixed and remaining risks |
 | [Privacy and secret handling](privacy.md) | [#474] | Synthetic credential handling, backups, workspace locations and remaining privacy limits |
 | [Static analysis and dependencies](analysis.md) | [#475] | clang-tidy, Clazy and Cppcheck results, dependency review and residual limits |
+| [Sanitizer runs](sanitizers.md) | [#678] | Opt-in ASan/UBSan and ThreadSanitizer builds and remaining environment limits |
 
 ## Running the tests
 
@@ -34,3 +35,4 @@ home folder, so no test reads or changes your files, trash or settings.
 [#473]: https://github.com/mikepadiernos/plasma-opus/issues/473
 [#474]: https://github.com/mikepadiernos/plasma-opus/issues/474
 [#475]: https://github.com/mikepadiernos/plasma-opus/issues/475
+[#678]: https://github.com/mikepadiernos/plasma-opus/issues/678
