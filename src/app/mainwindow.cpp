@@ -3194,6 +3194,41 @@ void MainWindow::addToFavorites()
     }
 }
 
+void MainWindow::addToPlaces()
+{
+    const KFileItemList selected = actionItems();
+    bool addedSelection = false;
+    const auto addPlace = [this](const QUrl &url, const QString &name) {
+        if (!url.isValid() || url.isEmpty()) {
+            return;
+        }
+        for (int row = 0; row < m_placesModel->rowCount(); ++row) {
+            const QModelIndex index = m_placesModel->index(row, 0);
+            if (m_placesModel->url(index) == url) {
+                return;
+            }
+        }
+        m_placesModel->addPlace(name, url);
+    };
+    for (const KFileItem &item : selected) {
+        if (item.isDir()) {
+            addPlace(item.targetUrl(), item.text());
+            addedSelection = true;
+        }
+    }
+    if (!addedSelection) {
+        const QUrl url = activePane()->url();
+        QString name = url.fileName();
+        if (name.isEmpty()) {
+            name = url.host();
+        }
+        if (name.isEmpty()) {
+            name = i18nc("@label", "Folder");
+        }
+        addPlace(url, name);
+    }
+}
+
 void MainWindow::setupStatusBar()
 {
     setStatusBar(new PaddedStatusBar(this));
@@ -4574,6 +4609,10 @@ void MainWindow::setupActions()
     addFavorite->setText(i18nc("@action", "Add to Favorites"));
     addFavorite->setIcon(QIcon::fromTheme(QStringLiteral("bookmark-new")));
     actions->setDefaultShortcut(addFavorite, Qt::CTRL | Qt::Key_D);
+
+    QAction *addPlace = actions->addAction(QStringLiteral("add_to_places"), this, &MainWindow::addToPlaces);
+    addPlace->setText(i18nc("@action", "Add to Places"));
+    addPlace->setIcon(QIcon::fromTheme(QStringLiteral("bookmark-new")));
 
     m_panelLayoutAction = new KSelectAction(QIcon::fromTheme(QStringLiteral("sidebar-show")), i18nc("@action", "Panels"), this);
     m_panelLayoutAction->setItems({i18nc("@item:inmenu panel layout", "Combined Panel"), i18nc("@item:inmenu panel layout", "Separate Places and Folders")});
@@ -6581,6 +6620,9 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
         });
         entries.insert(QStringLiteral("add_to_favorites"), [add] {
             add(QStringLiteral("add_to_favorites"));
+        });
+        entries.insert(QStringLiteral("add_to_places"), [add] {
+            add(QStringLiteral("add_to_places"));
         });
     }
     if (singleLocalFolder) {
