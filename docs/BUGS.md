@@ -31,11 +31,11 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Completed][completed]     |
-| [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Completed][completed]     |
-| [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Completed][completed]     |
-| [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Completed][completed]     |
-| [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Completed][completed]     |
+| [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Merged][merged]           |
+| [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Merged][merged]           |
+| [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Merged][merged]           |
 | [#885][issue-885] | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Development][development] |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
@@ -178,7 +178,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Analysis runner hides analyzer failures
 
-- **Issue:** [#899][issue-899] ![Completed][completed]
+- **Issue:** [#899][issue-899] ![Merged][merged]
 - **Severity:** Medium (developer verification).
 - **Summary:** Static analysis can report success after an analyzer crashes.
 - **Evidence:** Clazy aborted with an LLVM assertion after starting only 202
@@ -189,7 +189,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   the diagnostic report.
 - **Actual behaviour:** Unconditional success fallbacks hide each analyzer's
   failure.
-- **Resolution:** Completed. Invocation failures stop the driver with an
+- **Resolution:** Merged. Invocation failures stop the driver with an
   explicit error and report path. Disposable mock-tool tests reproduce the
   defect and cover ordinary findings, failed invocations and a Clazy abort.
   Analyzer findings remain nonfatal; engine limitations still need triage.
@@ -198,7 +198,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Keyboard context menu clears selection
 
-- **Issue:** [#893][issue-893] ![Completed][completed]
+- **Issue:** [#893][issue-893] ![Merged][merged]
 - **Severity:** Medium (keyboard navigation and selected-folder actions).
 - **Summary:** Shift+F10 can open the background menu instead of the selected
   folder's menu, hiding actions such as Add to Places.
@@ -207,7 +207,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** The context menu retains the selected entries.
 - **Actual behaviour:** A keyboard context event positioned over blank space
   clears the selection as though the user had clicked the background.
-- **Resolution:** Completed. Keyboard context events retain the selection and
+- **Resolution:** Merged. Keyboard context events retain the selection and
   anchor the menu to the current entry. Pointer background events still clear
   selection. Regression tests failed before the fix and pass for Details,
   Icons, Compact and Cards. Interaction, accessibility and settings suites
@@ -218,7 +218,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Development image rejects valid encrypted 7z archives
 
-- **Issue:** [#892][issue-892] ![Completed][completed]
+- **Issue:** [#892][issue-892] ![Merged][merged]
 - **Severity:** Medium (encrypted archive extraction and validation).
 - **Summary:** The Fedora development image intermittently rejects valid
   encrypted 7z archives.
@@ -231,7 +231,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** Valid encrypted fixtures extract consistently.
 - **Actual behaviour:** KArchive reads a signed `0xFF` coder-property byte as
   its end-of-buffer sentinel.
-- **Resolution:** Completed. The image backports the pinned upstream correction
+- **Resolution:** Merged. The image backports the pinned upstream correction
   without changing the application's archive assertions. Upstream's
   deterministic regression passes, as do 100 consecutive runs of the
   application's archive suite. Unpatched desktop libraries remain affected; see
@@ -241,7 +241,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Fedora validation regressions
 
-- **Issue:** [#890][issue-890] ![Completed][completed]
+- **Issue:** [#890][issue-890] ![Merged][merged]
 - **Severity:** Medium (Places menu, symbolic icons and Preferences layout).
 - **Summary:** Fedora guest validation reports four distinct failures across six
   CTest entries, and static analysis lacks its compilation database.
@@ -257,7 +257,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   its initial calculation before changing files.
 - **Actual behaviour:** The reported assertions fail. Analysis also stops when
   the build was configured without compilation database export.
-- **Resolution:** Completed. The Go menu includes the Places action; symbolic
+- **Resolution:** Merged. The Go menu includes the Places action; symbolic
   wrapping preserves bottom-left and bottom-right emblems; and content layout
   requests reach the scroll area so wrapped status text receives enough height.
   The folder-size fixture distinguishes directory metadata from calculated
@@ -272,7 +272,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Session tab URLs can persist credentials
 
-- **Issue:** [#889][issue-889] ![Completed][completed]
+- **Issue:** [#889][issue-889] ![Merged][merged]
 - **Severity:** High (privacy, session state)
 - **Summary:** Session tab locations can include remote URL credentials.
 - **Evidence:** A synthetic URL with user information and a token query was
@@ -282,7 +282,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** Saved tab URLs do not contain user information,
   fragments or credential-like query parameters.
 - **Actual behaviour:** Session serialization wrote the full URL.
-- **Resolution:** Completed. The change filters saved URLs
+- **Resolution:** Merged. The change filters saved URLs
   and cleans legacy tab URLs when loaded; a failed cleanup logs a warning.
   Filtering is heuristic and old state not loaded remains unchanged.
 
