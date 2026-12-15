@@ -2220,12 +2220,20 @@ real hardware. The results so far are in the
 - **Confirmed state:** The eight issues above and the milestone parent are
   open; their roadmap items remain unchecked. A separate host test build was
   configured with system Qt and KDE packages, but configuration reported
-  conflicting system and Homebrew library search paths. Existing privacy,
-  analyzer and CI records do not substitute for the remaining checks.
+  conflicting system and Homebrew library search paths. On 2026-12-14,
+  `combinedpaneltest` and the focused privacy and remote-credential suites
+  listed in [privacy and secret handling](testing/privacy.md#findings)
+  passed with system Qt libraries and plugins, isolated test homes and a
+  private D-Bus session. Without those runtime overrides, KIO reported an
+  unknown `file` protocol and the combined-panel suite failed. Existing
+  privacy, analyzer and CI records do not substitute for the remaining
+  checks. Focused ASan/UBSan suites passed after fixing a color contrast
+  lifetime error; see the [sanitizer run record](testing/sanitizers.md).
 - **Steps to resume:** Authorize `gh` for `read:project` and `project`, check
   each current board status and advance without moving backward; set start
   and target dates as appropriate. Build and run the focused and full tests in
-  an isolated, supported environment, including separate sanitizer runs.
+  an isolated, supported environment, including separate sanitizer runs and
+  ThreadSanitizer on a concurrent path.
   Complete dependency-advisory and synthetic-secret checks, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed

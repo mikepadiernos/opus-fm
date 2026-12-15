@@ -42,8 +42,10 @@ privacy and secret handling have been reviewed across all of issue #474.
 The existing settings backup tests assert that access-token keys and
 user-information URLs are excluded, and that exported workspace profiles
 exclude the tested credential-bearing query. Workspace catalog tests cover
-credential removal from stored locations. These tests were not run as part
-of the initial inventory, and do not cover every setting or secret.
+credential removal from stored locations. On 2026-12-14, the settings
+backup, workspace catalog, folder gates, file encryption, rclone, remote
+profiles and remote mounts test suites passed in an isolated host test
+environment. These suites do not cover every setting or secret.
 
 ## Residual risks
 

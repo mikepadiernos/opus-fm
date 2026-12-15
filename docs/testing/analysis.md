@@ -26,6 +26,11 @@ Clazy fixed 10 findings during M32. The remaining findings did not point to
 a defect reproduced by a test. The [security review](security.md) handled
 trust-boundary findings separately.
 
+On 2026-12-14, a host compiler warned about dangling references in the color
+contrast calculation and its test helper. AddressSanitizer reproduced both
+as stack-use-after-scope; the color scheme suite passed after the fix. See
+the [sanitizer run record](sanitizers.md#residual-limitations).
+
 ## Dependency review
 
 The container is based on Fedora 44 packages. A dependency inventory is
