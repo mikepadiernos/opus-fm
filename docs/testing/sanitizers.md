@@ -77,8 +77,21 @@ available.
   do not resolve the earlier reports. The Qt Core build used Fedora's
   signed private-ABI patch, matching private symbol versioning and disabled
   reduced relocations; Qt plugins came from the Fedora installation.
-  Re-run the project suites with a compatible instrumented toolchain and
-  investigate any reports before treating them as passed.
+- In the same guest, the original project ThreadSanitizer status-reader
+  target passed with instrumented Qt Core and Test. All ten icon-test cases
+  passed, but CTest failed on a repeated lock-order-inversion report in
+  `libdbus-1.so.3` from Fedora `dbus-libs-1.16.6-1.fc44`. A single-threaded
+  C probe using a shared D-Bus connection and `dbus_shutdown()` reproduced
+  the same report under a private D-Bus session without Qt or Plasma Opus.
+  The guest's `~/qt-tsan/` contains the probe source, test scripts and logs,
+  including both lock-acquisition stacks. The matching Fedora source takes
+  the bus lock while constructing a connection, and the disconnect path
+  takes the bus lock while holding the connection lock. This isolates the
+  report but does not establish whether those paths can overlap on the same
+  connection. Qt DBus, Qt GUI, KDE and libdbus remained uninstrumented.
+  Investigate shared-connection reuse and upstream disposition without
+  suppressing the finding, and run the remaining project suites before
+  treating the checks as passed.
 - Sanitizer findings need a reproducible test and a rerun after the fix.
 - Leak detection and ThreadSanitizer support remain toolchain-dependent.
 

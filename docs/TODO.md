@@ -2256,14 +2256,18 @@ real hardware. The results so far are in the
   synthetic tone, but host playback and the human walkthrough remain
   unverified. Focused standalone ThreadSanitizer probes passed with
   instrumented Qt Core and Qt Test; their scope and remaining limitations are
-  in the [sanitizer run record](testing/sanitizers.md). In that guest, the
+  in the [sanitizer run record](testing/sanitizers.md). The original
+  status-reader target passed with those libraries, but the original icon
+  target failed on a libdbus lock-order report. A minimal D-Bus program
+  reproduced the report without Qt or the application. In that guest, the
   instrumented build and probe scripts and their logs are under `~/qt-tsan/`.
 - **Steps to resume:** Recheck the board and advance issues without moving
   backward; set target dates as appropriate. Build and run the focused and
   full tests in an isolated, supported environment, including separate
   sanitizer runs.
-  Re-run the project ThreadSanitizer suites with a compatible instrumented
-  Qt toolchain and investigate any remaining reports.
+  Investigate the reproducible libdbus lock-order report and run the
+  remaining project ThreadSanitizer suites with a compatible instrumented
+  toolchain; do not suppress the finding without resolving it.
   Complete dependency-advisory and synthetic-secret checks, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed
