@@ -2272,10 +2272,17 @@ real hardware. The results so far are in the
   unreliable extraction. The full and rerun logs are in the guest
   as `~/opus-m32-full-ctest-20261215.log` and
   `~/opus-m32-retest-20261215.log`.
+  The fixes in [#890](https://github.com/mikepadiernos/plasma-opus/issues/890) are
+  in Review. All eight affected and adjacent Fedora suites pass, including the
+  three settings layout scales, along with their two test fixtures. The
+  folder-size failure was a fixture race: the directory's metadata size matched
+  the initial expected total before calculation completed. Compilation database
+  export is enabled and verified. The full 289-test suite and full analyzer
+  reruns remain pending.
 - **Steps to resume:** Recheck the board and advance issues without moving
-  backward; set target dates as appropriate. Investigate and resolve the
-  reproduced test failures, then rerun the full suite in an isolated,
-  supported environment, including separate sanitizer runs.
+  backward; set target dates as appropriate. Review the regression fixes,
+  then rerun the full suite and analyzers in an isolated, supported
+  environment, including separate sanitizer runs.
   Investigate the reproducible libdbus lock-order report and run the
   remaining project ThreadSanitizer suites with a compatible instrumented
   toolchain; do not suppress the finding without resolving it.

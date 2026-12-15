@@ -3,6 +3,7 @@
 #include "symbolicicon.h"
 
 #include <KIconUtils>
+#include <kguiaddons_version.h>
 
 #include <QIconEngine>
 #include <QPainter>
@@ -88,18 +89,26 @@ QIcon SymbolicIcon::wrap(const QIcon &icon, const QString &iconName, const QStri
     if (name.isEmpty() || name.endsWith(SymbolicSuffix) || !QIcon::hasThemeIcon(name + SymbolicSuffix)) {
         return icon;
     }
+    QIcon symbolic = QIcon::fromTheme(name + SymbolicSuffix);
+    if (!overlays.isEmpty()) {
+        symbolic = KIconUtils::addOverlays(symbolic, overlays);
+    }
     if (icon.name().isEmpty()) {
         if (overlays.isEmpty()) {
             return icon;
         }
         const QIcon themed = KIconUtils::addOverlays(QIcon::fromTheme(name), overlays);
         if (icon.pixmap(16).toImage() != themed.pixmap(16).toImage()) {
+#if KGUIADDONS_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+            const QIcon bottomLeft = KIconUtils::addOverlays(QIcon::fromTheme(name), overlays, Qt::BottomLeftCorner);
+            if (icon.pixmap(16).toImage() != bottomLeft.pixmap(16).toImage()) {
+                return icon;
+            }
+            symbolic = KIconUtils::addOverlays(QIcon::fromTheme(name + SymbolicSuffix), overlays, Qt::BottomLeftCorner);
+#else
             return icon;
+#endif
         }
-    }
-    QIcon symbolic = QIcon::fromTheme(name + SymbolicSuffix);
-    if (!overlays.isEmpty()) {
-        symbolic = KIconUtils::addOverlays(symbolic, overlays);
     }
     return QIcon(new SymbolicIconEngine(icon, symbolic));
 }
