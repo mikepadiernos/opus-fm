@@ -93,6 +93,15 @@ and ccache data persists between runs, up to `CCACHE_MAXSIZE` (20G unless
 set). The image includes the mold linker for
 [faster development builds](build-performance.md).
 
+The image applies available Fedora security updates. For
+`kf6-karchive-6.33.0-1.fc44`, it also builds the matching upstream release with
+the pinned `0xFF` header-byte correction and runs its regression test before
+installation. RPM still reports the distribution package version; this is an
+image-local source backport, not an updated Fedora RPM. Other package versions
+use the distribution library. See the
+[KArchive caveat](../CAVEATS.md#karchive-7z-header-bytes); rebuilding this image
+does not update the desktop's library.
+
 > [!IMPORTANT]
 > The container has no Plasma session. Verify visual, KWin and Plasma
 > integration behaviour on Plasma.
