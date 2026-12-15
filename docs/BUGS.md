@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![No][no]   | ![Review][review]           |
 | [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![No][no]   | ![Review][review]           |
 | [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![No][no]   | ![Review][review]           |
 | [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![No][no]   | ![Review][review]           |
@@ -97,6 +98,26 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Keyboard context menu clears selection
+
+- **Issue:** [#893][issue-893] ![Review][review]
+- **Severity:** Medium (keyboard navigation and selected-folder actions).
+- **Summary:** Shift+F10 can open the background menu instead of the selected
+  folder's menu, hiding actions such as Add to Places.
+- **Steps to reproduce:** Select a folder, leave blank space in the view and
+  press Shift+F10 with focus in the file list.
+- **Expected behaviour:** The context menu retains the selected entries.
+- **Actual behaviour:** A keyboard context event positioned over blank space
+  clears the selection as though the user had clicked the background.
+- **Resolution:** In review. Keyboard context events retain the selection and
+  anchor the menu to the current entry. Pointer background events still clear
+  selection. Regression tests failed before the fix and pass for Details,
+  Icons, Compact and Cards. Interaction, accessibility and settings suites
+  pass. Actual Shift+F10 on Plasma Wayland retains the selected fixture folder
+  and shows Add to Places.
+
+[issue-893]: https://github.com/mikepadiernos/plasma-opus/issues/893
 
 ### Development image rejects valid encrypted 7z archives
 
