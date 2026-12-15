@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![No][no]   | ![Review][review]           |
 | [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![No][no]   | ![Review][review]           |
 | [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![No][no]   | ![Review][review]           |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
@@ -96,6 +97,29 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Development image rejects valid encrypted 7z archives
+
+- **Issue:** [#892][issue-892] ![Review][review]
+- **Severity:** Medium (encrypted archive extraction and validation).
+- **Summary:** The Fedora development image intermittently rejects valid
+  encrypted 7z archives.
+- **Evidence:** The complete Fedora run passed 288 of 289 CTest entries.
+  `ArchivesTest::extractsPasswordProtectedSevenZip` failed with
+  `Error while reading main streams information`; repeated runs reproduced the
+  failure with `kf6-karchive-6.33.0-1.fc44`.
+- **Steps to reproduce:** Repeat `opusfm-archivestest` with
+  `ctest --repeat until-fail:30 --output-on-failure`.
+- **Expected behaviour:** Valid encrypted fixtures extract consistently.
+- **Actual behaviour:** KArchive reads a signed `0xFF` coder-property byte as
+  its end-of-buffer sentinel.
+- **Resolution:** In review. The image backports the pinned upstream correction
+  without changing the application's archive assertions. Upstream's
+  deterministic regression passes, as do 100 consecutive runs of the
+  application's archive suite. Unpatched desktop libraries remain affected; see
+  [the caveat](CAVEATS.md#karchive-7z-header-bytes).
+
+[issue-892]: https://github.com/mikepadiernos/plasma-opus/issues/892
 
 ### Fedora validation regressions
 
