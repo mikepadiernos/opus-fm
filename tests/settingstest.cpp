@@ -1604,6 +1604,10 @@ private Q_SLOTS:
         auto *opening = dialog.findChild<QComboBox *>(QStringLiteral("kcfg_EditorOpening"));
         auto *placement = dialog.findChild<QComboBox *>(QStringLiteral("kcfg_EditorEmbeddedPlacement"));
         QVERIFY(opening && placement);
+        auto *labels = dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_EditorShowButtonLabels"));
+        QVERIFY(labels);
+        QVERIFY(labels->isChecked());
+        labels->setChecked(false);
         QVERIFY(!placement->isEnabled());
         opening->setCurrentIndex(Settings::EnumEditorOpening::Embedded);
         QVERIFY(placement->isEnabled());
@@ -1621,6 +1625,9 @@ private Q_SLOTS:
         QCOMPARE(Settings::editorEmbeddedPlacement(), Settings::EnumEditorEmbeddedPlacement::Right);
         QCOMPARE(Settings::editorFontSize(), 17);
         QVERIFY(Settings::editorWordWrap());
+        QVERIFY(!Settings::editorShowButtonLabels());
+        KConfig persisted(Settings::self()->config()->name(), KConfig::SimpleConfig);
+        QVERIFY(!persisted.group(QStringLiteral("Editor")).readEntry("EditorShowButtonLabels", true));
         QCOMPARE(Settings::editorMarkdownMode(), Settings::EnumEditorMarkdownMode::Visual);
         QVERIFY(!Settings::editorDraftsEnabled());
         QCOMPARE(Settings::editorDraftIntervalMs(), 1200);

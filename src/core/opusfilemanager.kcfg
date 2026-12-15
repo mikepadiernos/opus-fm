@@ -1002,6 +1002,10 @@
     </entry>
     <entry name="EditorFontSize" type="Int"><default>12</default><min>6</min><max>72</max></entry>
     <entry name="EditorWordWrap" type="Bool"><default>false</default></entry>
+    <entry name="EditorShowButtonLabels" type="Bool">
+      <label>Show text beside icons on the built-in editor's header buttons</label>
+      <default>true</default>
+    </entry>
     <entry name="EditorMarkdownMode" type="Enum">
       <choices><choice name="Source"/><choice name="Visual"/></choices>
       <default>Source</default>
