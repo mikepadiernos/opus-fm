@@ -2201,96 +2201,39 @@ combinations and measurements that need a Plasma session, real servers and
 real hardware. The results so far are in the
 [acceptance records](acceptance/README.md).
 
-### M32.07 verification and project board
+### M32.07 residual verification
 
 - **Milestone and issues:** [M32](ROADMAP.md#m32-refinements),
-  [#473](https://github.com/mikepadiernos/plasma-opus/issues/473),
-  [#474](https://github.com/mikepadiernos/plasma-opus/issues/474),
-  [#475](https://github.com/mikepadiernos/plasma-opus/issues/475),
-  [#678](https://github.com/mikepadiernos/plasma-opus/issues/678),
-  [#679](https://github.com/mikepadiernos/plasma-opus/issues/679),
-  [#471](https://github.com/mikepadiernos/plasma-opus/issues/471),
-  [#472](https://github.com/mikepadiernos/plasma-opus/issues/472), and
-  [#491](https://github.com/mikepadiernos/plasma-opus/issues/491).
-- **Blockers:** The full test suite has failures, and the remaining desktop,
-  accessibility and remote-service walkthroughs have not been completed. The
-  isolated guest supplies a test session and disposable services, but does
-  not replace human accessibility checks or verification on real hardware.
-- **Confirmed state:** The eight issues above and the milestone parent are
-  open; their roadmap items remain unchecked. On 2026-12-14, board access
-  was restored and the started features were reconciled: #473 and #679 are
-  in Review, #491 is Defined, and the other five features and parent are in
-  Development. The five newly started features have a 2026-12-14 start date;
-  #679 has a 2026-12-14 target date. A separate host test build was
-  configured with system Qt and KDE packages, but
-  configuration reported conflicting system and Homebrew library search
-  paths. On 2026-12-14,
-  `combinedpaneltest` and the focused privacy and remote-credential suites
-  listed in [privacy and secret handling](testing/privacy.md#findings)
-  passed with system Qt libraries and plugins, isolated test homes and a
-  private D-Bus session whose service home was also isolated. The focused
-  interaction, workflow accessibility and thumbnail cache widget suites
-  passed in the same setup; this is not a Plasma or assistive technology
-  check. Earlier runs isolated the tests but not the D-Bus service home, so
-  activated services could have accessed the host user's configuration.
-  Without the Qt runtime overrides, KIO reported an unknown `file`
-  protocol and the combined-panel suite failed. Existing privacy, analyzer
-  and CI records do not substitute for the remaining checks. Focused
-  ASan/UBSan suites passed after fixing a color contrast lifetime error; see
-  the [sanitizer run record](testing/sanitizers.md). With a short private
-  runtime path and isolated D-Bus service home, `undoredotest` passed 15
-  cases but skipped its cross-filesystem case; `operationsdialogtest` passed
-  all five cases. A preceding run with the long runtime path timed out and
-  could not launch some KIO workers. `filepublishtest` and
-  `operationjobtest` passed in the earlier isolated run.
-  [#889](https://github.com/mikepadiernos/plasma-opus/issues/889) tracks
-  credentials found in session tab URLs; the focused session and workspace
-  suites passed with the proposed filtering and legacy cleanup, including
-  ASan/UBSan with leak detection disabled.
-  On 2026-12-15, a disposable Fedora guest was provisioned with Plasma,
-  Orca, synthetic SFTP and WebDAV fixtures, Nextcloud and its desktop client.
-  The documented development image and the application were built in the
-  guest, and the application started in Plasma. `undoredotest` passed all
-  16 cases there, including the cross-filesystem case. Plasma and Orca started
-  with accessibility enabled; guest audio capture was verified with a
-  synthetic tone, but host playback and the human walkthrough remain
-  unverified. Focused standalone ThreadSanitizer probes passed with
-  instrumented Qt Core and Qt Test; their scope and remaining limitations are
-  in the [sanitizer run record](testing/sanitizers.md). The original
-  status-reader target passed with those libraries, but the original icon
-  target failed on a libdbus lock-order report. A minimal D-Bus program
-  reproduced the report without Qt or the application. In that guest, the
-  instrumented build and probe scripts and their logs are under `~/qt-tsan/`.
-  The Fedora development image also has five available security advisories;
-  see the [dependency review](testing/analysis.md#dependency-review).
-  The full isolated guest suite passed 282 of 289 tests. A fresh-session
-  rerun reproduced six failures: the Places action is absent from the menu
-  bar, folder-size refresh and symbolic symlink icon tests fail, and the
-  large-text encryption settings layout fails at three scales. The encrypted
-  7z extraction test failed initially but passed on rerun; caveat
-  [#36](https://github.com/mikepadiernos/plasma-opus/issues/36) tracks
-  unreliable extraction. The full and rerun logs are in the guest
-  as `~/opus-m32-full-ctest-20261215.log` and
-  `~/opus-m32-retest-20261215.log`.
-  The fixes in [#890](https://github.com/mikepadiernos/plasma-opus/issues/890) are
-  in Review. All eight affected and adjacent Fedora suites pass, including the
-  three settings layout scales, along with their two test fixtures. The
-  folder-size failure was a fixture race: the directory's metadata size matched
-  the initial expected total before calculation completed. Compilation database
-  export is enabled and verified. The full 289-test suite and full analyzer
-  reruns remain pending.
-- **Steps to resume:** Recheck the board and advance issues without moving
-  backward; set target dates as appropriate. Review the regression fixes,
-  then rerun the full suite and analyzers in an isolated, supported
-  environment, including separate sanitizer runs.
-  Investigate the reproducible libdbus lock-order report and run the
-  remaining project ThreadSanitizer suites with a compatible instrumented
-  toolchain; do not suppress the finding without resolving it.
-  Update a separate development image and repeat the advisory and affected
-  checks. Complete synthetic-secret checks, then record functional,
-  accessibility and usability results with explicit gaps. Move issues to
-  Review or Completed only after verification, close Completed issues and
-  update the roadmap before merging the finished milestone.
+  [analysis #475](https://github.com/mikepadiernos/plasma-opus/issues/475),
+  [sanitizers #678](https://github.com/mikepadiernos/plasma-opus/issues/678),
+  [desktop matrix #472](https://github.com/mikepadiernos/plasma-opus/issues/472)
+  and [walkthroughs #491](https://github.com/mikepadiernos/plasma-opus/issues/491).
+- **Confirmed state on 2026-12-15:** The updated Fedora image built and passed
+  all 289 integrated CTest entries, plus 100 consecutive archive-suite runs.
+  The added analysis-runner regression passed separately through CTest.
+  Seven focused ASan/UBSan suites passed with leak detection enabled.
+  Actual Plasma Wayland first-run and experienced workflows, physical keys,
+  Orca event/speech-text generation, synthetic authentication and credential
+  persistence were observed. The final privacy scan found zero tested-secret
+  matches in 996 files, 69 argument lists and selected journals/debug output.
+  The updated image's advisory query reported no available security advisories.
+  Results and their scope are in the [testing records](testing/README.md).
+- **Remaining limits:** Clazy 1.17 with LLVM 22 asserts on
+  `src/core/foldercolors.cpp`; the other 337 translation units completed.
+  The original icon TSan target reports a libdbus lock-order issue also
+  reproduced by a minimal program without Qt or Plasma Opus. The status-reader
+  TSan target passes with instrumented Qt. Human listening/comprehension,
+  native pointer injection, translated/RTL visual layouts, animation quality,
+  real-hardware multi-monitor and multi-Activity combinations remain
+  unexercised. These are explicit residual checks, not passing results.
+- **Steps to resume:** Reproduce the Clazy assertion in a minimal dependency
+  fixture, try a compatible updated analyzer and rerun the unsupported file.
+  Keep failed analyzer invocations visible; do not suppress them or equate
+  diagnostics with defects. Investigate the standalone libdbus report with
+  a compatible instrumented stack before expanding TSan claims. Use disposable
+  sessions for the remaining human/platform matrix, and update
+  [analysis](testing/analysis.md), [sanitizers](testing/sanitizers.md) and
+  [walkthroughs](testing/workflows.md) with actual observations.
 
 ### Combined integrations on Plasma (#808)
 

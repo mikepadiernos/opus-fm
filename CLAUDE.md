@@ -168,6 +168,13 @@ backward.
 - For a fixed bug or caveat, likewise commit changes by scope, push its branch
   and merge it into `main`.
 
+## AI and agent attribution
+
+- Do not add AI/agent attribution or credit to Plasma Opus in code, user-facing
+  UI, documentation, release notes, commits, pull requests, or shipped artifacts.
+- Before deployment, remove any existing AI/agent attribution from shipped
+  output. Preserve legally required third-party copyright and license notices.
+
 ## Blocked and pending tasks
 
 - When a task cannot be performed, record it in `docs/TODO.md` with the
