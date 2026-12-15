@@ -176,6 +176,11 @@ QRect CardDelegate::cardRect(const QRect &cell, int space)
     return cell.adjusted(space, space, -space, -space);
 }
 
+qreal CardDelegate::cardCornerRadius(const QRectF &card)
+{
+    return qMin<qreal>(AppearanceStyle::cornerRadius(6), qMin(card.width(), card.height()) / 4.0);
+}
+
 QRect CardDelegate::markerRect(const QRect &card, Qt::LayoutDirection direction)
 {
     const int x = direction == Qt::RightToLeft ? card.right() - 4 - MarkerSize + 1 : card.left() + 4;
@@ -301,7 +306,7 @@ void CardDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, 
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
-    const qreal radius = qMin<qreal>(AppearanceStyle::cornerRadius(6), qMin(card.width(), card.height()) / 4.0);
+    const qreal radius = cardCornerRadius(QRectF(card));
     const QRectF shape = QRectF(card).adjusted(0.5, 0.5, -0.5, -0.5);
     QPainterPath path;
     path.addRoundedRect(shape, radius, radius);
