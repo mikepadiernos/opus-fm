@@ -2629,6 +2629,8 @@ subsection details.
         resolve or triage them. [#491]
 
 **Caveats:**
+[KArchive 7z header bytes](CAVEATS.md#karchive-7z-header-bytes), tracked in
+[#894](https://github.com/mikepadiernos/plasma-opus/issues/894);
 [Small windows and large text](CAVEATS.md#small-windows-and-large-text), tracked
 in [#824];
 [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
