@@ -31,6 +31,17 @@ contrast calculation and its test helper. AddressSanitizer reproduced both
 as stack-use-after-scope; the color scheme suite passed after the fix. See
 the [sanitizer run record](sanitizers.md#residual-limitations).
 
+## PVS-Studio evaluation
+
+The [Linux C++ analyzer](https://pvs-studio.com/en/pvs-studio-quickstart-cpplinux-macos/)
+can use CMake's `compile_commands.json`, but was not on the host's PATH and
+was not run. Its [open-source license](https://pvs-studio.com/en/order/open-source-license/)
+is renewable annually and has eligibility and attribution conditions,
+including a README notice and acknowledgments in commits and pull requests
+that fix its findings. It excludes commercial and organization-developed
+projects, mirrors and forks. Confirm eligibility and accept those terms
+before requesting a license or adding an opt-in CI job.
+
 ## Dependency review
 
 The container is based on Fedora 44 packages. A dependency inventory is
@@ -41,8 +52,7 @@ was added to ordinary builds.
 The initial inventory did not run a dependency-advisory check. Its limitations
 include:
 
-- A license-compatible PVS-Studio package was not available, and no licence
-  key was present.
+- PVS-Studio was not run.
 - Third-party package advisories are not queried by the build or test suite.
 - Qt, KDE Frameworks and system libraries remain outside this project's
   manual source review.
@@ -73,8 +83,7 @@ tool configuration and findings, not passing security assertions.
 
 - Re-run static analysis after analyzer or Qt/KDE dependency upgrades.
 - Review deferred cleanups in `docs/acceptance/analysis.md`.
-- Obtain PVS-Studio licensing only if a maintained open-source license and
-  host support are available.
+- Confirm PVS-Studio eligibility and licensing before installing or running it.
 - Add dependency-advisory reporting separately from ordinary tests.
 
 ---
