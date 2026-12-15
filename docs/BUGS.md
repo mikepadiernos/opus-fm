@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
 | [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
 | [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
@@ -198,6 +199,31 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### mpv-enabled installation fails to link
+
+- **Issue:** [#907][issue-907] ![Merged][merged]
+- **Severity:** High (incremental native installation).
+- **Summary:** Enabling embedded mpv playback in an existing build can leave
+  Qt metadata missing for `MpvPlayer` and `MpvVideoWidget`.
+- **Evidence:** The final link reports undefined vtables, `staticMetaObject`
+  and signal methods despite the installer reporting mpv playback enabled.
+- **Steps to reproduce:** Configure and generate metadata without mpv, then
+  enable it in the same build tree without modifying the source headers.
+- **Expected behaviour:** Qt regenerates metadata for the enabled classes and
+  the application links successfully.
+- **Actual behaviour:** CMake lists the optional headers, but Ninja reuses
+  autogen output from the disabled configuration.
+- **Resolution:** Merged in
+  [#908](https://github.com/mikepadiernos/plasma-opus/pull/908).
+  Enabled and disabled builds use separate autogen output directories. Four
+  disabled/enabled transitions pass, as do the installer, native playback and
+  missing-library checks. The reported checkout was updated, rebuilt and
+  installed successfully without deleting its build tree. Its separate
+  Homebrew Qt/system KDE mismatch was corrected by selecting native Qt; see
+  [native Qt discovery](development/README.md#native-qt-discovery).
+
+[issue-907]: https://github.com/mikepadiernos/plasma-opus/issues/907
 
 ### Analysis runner hides analyzer failures
 
