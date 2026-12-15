@@ -21,6 +21,7 @@
 #include <QStatusBar>
 #include <QStyleFactory>
 #include <QStyleOption>
+#include <QStyleOptionComboBox>
 #include <QTabBar>
 #include <QToolBar>
 #include <QWidget>
@@ -108,7 +109,19 @@ bool isLineShape(int shape)
     return shape == QFrame::HLine || shape == QFrame::VLine;
 }
 
-bool roundsPrimitive(QStyle::PrimitiveElement element)
+bool isButtonPanelPrimitive(QStyle::PrimitiveElement element)
+{
+    switch (element) {
+    case QStyle::PE_PanelButtonCommand:
+    case QStyle::PE_PanelButtonTool:
+    case QStyle::PE_PanelButtonBevel:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool isFramePrimitive(QStyle::PrimitiveElement element)
 {
     switch (element) {
     case QStyle::PE_Frame:
@@ -118,13 +131,48 @@ bool roundsPrimitive(QStyle::PrimitiveElement element)
     case QStyle::PE_FrameTabBarBase:
     case QStyle::PE_FrameTabWidget:
     case QStyle::PE_FrameWindow:
-    case QStyle::PE_PanelButtonCommand:
-    case QStyle::PE_PanelButtonTool:
-    case QStyle::PE_PanelButtonBevel:
         return true;
     default:
         return false;
     }
+}
+
+QColor buttonFill(const QStyleOption *option)
+{
+    const QPalette::ColorGroup group = colorGroup(option);
+    const QColor button = option->palette.color(group, QPalette::Button);
+    if (!(option->state & QStyle::State_Enabled)) {
+        return button;
+    }
+    if (option->state & (QStyle::State_Sunken | QStyle::State_On)) {
+        return mixed(button, option->palette.color(group, QPalette::Highlight), 0.16);
+    }
+    if (option->state & QStyle::State_MouseOver) {
+        return mixed(button, option->palette.color(group, QPalette::Highlight), 0.1);
+    }
+    return button;
+}
+
+void drawButtonPanel(const QStyleOption *option, QPainter *painter, int radius)
+{
+    const QPalette::ColorGroup group = colorGroup(option);
+    const QRectF rect = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+    const QPalette::ColorRole outline = option->state & QStyle::State_HasFocus ? QPalette::Highlight : QPalette::Mid;
+    fillPath(painter, roundedPath(rect, radius, true, true), buttonFill(option), option->palette.color(group, outline));
+}
+
+void drawFrameOutline(const QStyleOption *option, QPainter *painter, int radius)
+{
+    const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option);
+    const qreal width = frame ? std::max(frame->lineWidth, 1) : 1;
+    const QPalette::ColorGroup group = colorGroup(option);
+    const QRectF rect = QRectF(option->rect).adjusted(width / 2, width / 2, -width / 2, -width / 2);
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setPen(QPen(option->palette.color(group, QPalette::Mid), width));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(roundedPath(rect, radius, true, true));
+    painter->restore();
 }
 
 /// Whether @p widget is a window's status bar or a pane's status bar.
@@ -213,17 +261,21 @@ bool AppearanceStyle::apply(const Options &options, const QString &widgetStyle, 
         if (!base) {
             return false;
         }
-        style->setBaseStyle(base);
+        style->replaceBaseStyle(base);
         style->m_widgetStyle.clear();
         return true;
     };
     const auto unavailable = [error, &followSystem, style, &options](const QString &name) {
-        followSystem();
+        const bool restored = followSystem();
         if (style) {
             style->setOptions(options);
         }
         if (error) {
-            *error = i18nc("@info %1 is a Qt widget style", "The widget style %1 is unavailable; Plasma's style is used instead.", name);
+            *error = restored
+                ? i18nc("@info %1 is a Qt widget style", "The widget style %1 is unavailable; Plasma's style is used instead.", name)
+                : i18nc("@info %1 is a Qt widget style",
+                        "The widget style %1 is unavailable, and Plasma's original style could not be restored; the current style remains active.",
+                        name);
         }
         return false;
     };
@@ -252,7 +304,7 @@ bool AppearanceStyle::apply(const Options &options, const QString &widgetStyle, 
         if (!base) {
             return unavailable(widgetStyle.isEmpty() ? s_systemStyle : widgetStyle);
         }
-        style->setBaseStyle(base);
+        style->replaceBaseStyle(base);
         style->m_widgetStyle = selectedStyle;
     }
     style->setOptions(options);
@@ -385,6 +437,27 @@ int AppearanceStyle::radius() const
     return m_options.radius;
 }
 
+void AppearanceStyle::replaceBaseStyle(QStyle *baseStyle)
+{
+    const QWidgetList widgets = QApplication::allWidgets();
+    for (QWidget *widget : widgets) {
+        if (widget->style() == this) {
+            unpolish(widget);
+        }
+    }
+    setBaseStyle(baseStyle);
+    for (QWidget *widget : widgets) {
+        if (widget->style() != this) {
+            continue;
+        }
+        polish(widget);
+        QEvent event(QEvent::StyleChange);
+        QCoreApplication::sendEvent(widget, &event);
+        widget->updateGeometry();
+        widget->update();
+    }
+}
+
 void AppearanceStyle::polish(QWidget *widget)
 {
     QProxyStyle::polish(widget);
@@ -505,11 +578,12 @@ void AppearanceStyle::drawPrimitive(PrimitiveElement element, const QStyleOption
         return;
     }
     const int radius = m_options.radius;
-    if (roundsPrimitive(element)) {
-        painter->save();
-        painter->setClipPath(roundedPath(QRectF(option->rect), radius, true, true), Qt::IntersectClip);
-        QProxyStyle::drawPrimitive(element, option, painter, widget);
-        painter->restore();
+    if (isButtonPanelPrimitive(element)) {
+        drawButtonPanel(option, painter, radius);
+        return;
+    }
+    if (isFramePrimitive(element)) {
+        drawFrameOutline(option, painter, radius);
         return;
     }
     switch (element) {
@@ -696,10 +770,7 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
     }
     if (element == CE_ShapedFrame && m_options.radius != FollowStyle) {
         if (const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option); frame && !isLineShape(frame->frameShape)) {
-            painter->save();
-            painter->setClipPath(roundedPath(QRectF(frame->rect), m_options.radius, true, true), Qt::IntersectClip);
-            QProxyStyle::drawControl(element, option, painter, widget);
-            painter->restore();
+            drawFrameOutline(option, painter, m_options.radius);
             return;
         }
     }
@@ -724,6 +795,22 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
         }
     }
     QProxyStyle::drawControl(element, option, painter, widget);
+}
+
+void AppearanceStyle::drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const
+{
+    if (control == CC_ComboBox && m_options.radius != FollowStyle) {
+        if (const auto *combo = qstyleoption_cast<const QStyleOptionComboBox *>(option); combo && combo->frame) {
+            if (combo->subControls & SC_ComboBoxFrame) {
+                drawButtonPanel(combo, painter, m_options.radius);
+            }
+            QStyleOptionComboBox delegated(*combo);
+            delegated.subControls &= ~SC_ComboBoxFrame;
+            QProxyStyle::drawComplexControl(control, &delegated, painter, widget);
+            return;
+        }
+    }
+    QProxyStyle::drawComplexControl(control, option, painter, widget);
 }
 
 QColor AppearanceStyle::tabColorFill(const QColor &window, const QColor &color, TabColorStrength strength, bool selected)
