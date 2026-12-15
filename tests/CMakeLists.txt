@@ -7,6 +7,7 @@ ecm_add_test(applicationicontest.cpp applicationicontest.qrc
     GUI
 )
 add_test(NAME opusfm-installer COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/installtest.sh ${PROJECT_SOURCE_DIR}/install.sh)
+add_test(NAME opusfm-analysis-runner COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/analysisrunnertest.sh ${PROJECT_SOURCE_DIR}/tools/analysis/run.sh)
 
 set(opusfm_desktop_file ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.desktop)
 set(opusfm_metainfo_file ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.metainfo.xml)
