@@ -2212,15 +2212,17 @@ real hardware. The results so far are in the
   [#471](https://github.com/mikepadiernos/plasma-opus/issues/471),
   [#472](https://github.com/mikepadiernos/plasma-opus/issues/472), and
   [#491](https://github.com/mikepadiernos/plasma-opus/issues/491).
-- **Blockers:** On 2026-12-14, the authenticated GitHub token lacked
-  `read:project`, so the board statuses and dates could not be inspected or
-  updated. The documented dev-container image and its Plasma Impresario
+- **Blockers:** The documented dev-container image and its Plasma Impresario
   checkout were absent. Real desktop, accessibility and remote-service checks
   require a dedicated test session and disposable services.
 - **Confirmed state:** The eight issues above and the milestone parent are
-  open; their roadmap items remain unchecked. A separate host test build was
-  configured with system Qt and KDE packages, but configuration reported
-  conflicting system and Homebrew library search paths. On 2026-12-14,
+  open; their roadmap items remain unchecked. On 2026-12-14, board access
+  was restored and the started features were reconciled: #473 is in Review,
+  #491 is Defined, and the other six features and parent are in Development.
+  The five newly started features have a 2026-12-14 start date. A separate
+  host test build was configured with system Qt and KDE packages, but
+  configuration reported conflicting system and Homebrew library search
+  paths. On 2026-12-14,
   `combinedpaneltest` and the focused privacy and remote-credential suites
   listed in [privacy and secret handling](testing/privacy.md#findings)
   passed with system Qt libraries and plugins, isolated test homes and a
@@ -2234,10 +2236,10 @@ real hardware. The results so far are in the
   and CI records do not substitute for the remaining checks. Focused
   ASan/UBSan suites passed after fixing a color contrast lifetime error; see
   the [sanitizer run record](testing/sanitizers.md).
-- **Steps to resume:** Authorize `gh` for `read:project` and `project`, check
-  each current board status and advance without moving backward; set start
-  and target dates as appropriate. Build and run the focused and full tests in
-  an isolated, supported environment, including separate sanitizer runs.
+- **Steps to resume:** Recheck the board and advance issues without moving
+  backward; set target dates as appropriate. Build and run the focused and
+  full tests in an isolated, supported environment, including separate
+  sanitizer runs.
   Investigate the ThreadSanitizer reports from the status-reader and
   application icon tests with an instrumented Qt toolchain.
   Complete dependency-advisory and synthetic-secret checks, then record
