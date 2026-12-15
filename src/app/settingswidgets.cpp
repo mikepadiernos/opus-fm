@@ -2,6 +2,7 @@
 
 #include "settingswidgets.h"
 
+#include "appearancestyle.h"
 #include "appfonts.h"
 #include "colorschemes.h"
 #include "customstylesheet.h"
@@ -604,6 +605,45 @@ void ColorSchemeCombo::setScheme(const QString &scheme)
     }
     if (previous != this->scheme()) {
         Q_EMIT schemeChanged();
+    }
+}
+
+WidgetStyleCombo::WidgetStyleCombo(QWidget *parent)
+    : QComboBox(parent)
+{
+    setProperty("kcfg_propertyNotify", QByteArray(SIGNAL(widgetStyleChanged())));
+    setWidgetStyle({});
+    connect(this, &QComboBox::currentIndexChanged, this, &WidgetStyleCombo::widgetStyleChanged);
+}
+
+QString WidgetStyleCombo::widgetStyle() const
+{
+    return currentData().toString();
+}
+
+void WidgetStyleCombo::setWidgetStyle(const QString &widgetStyle)
+{
+    const QString previous = this->widgetStyle();
+    {
+        const QSignalBlocker blocker(this);
+        clear();
+        addItem(i18nc("@item:inlistbox widget style", "Follow Plasma/system"), QString());
+        QString selected = widgetStyle;
+        for (const QString &style : AppearanceStyle::availableWidgetStyles()) {
+            addItem(style, style);
+            if (style.compare(widgetStyle, Qt::CaseInsensitive) == 0) {
+                selected = style;
+            }
+        }
+        int index = findData(selected);
+        if (index < 0) {
+            addItem(i18nc("@item:inlistbox widget style no longer installed", "Unavailable widget style (%1)", widgetStyle), widgetStyle);
+            index = count() - 1;
+        }
+        setCurrentIndex(index);
+    }
+    if (previous != this->widgetStyle()) {
+        Q_EMIT widgetStyleChanged();
     }
 }
 

@@ -250,6 +250,24 @@ Q_SIGNALS:
     void schemeChanged();
 };
 
+/**
+ * Chooses the app-local Qt widget style, keeping a selected but unavailable
+ * style visible so it can be restored when its plugin is installed again.
+ */
+class WidgetStyleCombo : public QComboBox
+{
+    Q_OBJECT
+    Q_PROPERTY(QString widgetStyle READ widgetStyle WRITE setWidgetStyle NOTIFY widgetStyleChanged USER true)
+
+public:
+    explicit WidgetStyleCombo(QWidget *parent = nullptr);
+    QString widgetStyle() const;
+    void setWidgetStyle(const QString &widgetStyle);
+
+Q_SIGNALS:
+    void widgetStyleChanged();
+};
+
 class KColorButton;
 class KMessageWidget;
 class QCheckBox;

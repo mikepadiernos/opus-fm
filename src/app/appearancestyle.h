@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QProxyStyle>
+#include <QStringList>
 
 class QStyleOptionTab;
 class QStyleOptionViewItem;
@@ -112,10 +113,19 @@ public:
     /// The application's AppearanceStyle, or nullptr when it is not installed.
     static AppearanceStyle *installed();
     /**
-     * Applies style options, wrapping the application style when an option
-     * differs from the widget style's own appearance.
+     * Applies app-local style options and an optional installed Qt style.
+     * Empty @p widgetStyle follows the system style captured from the active
+     * application style.
+     * @param options the app-local style options
+     * @param widgetStyle an installed Qt style key, or empty to follow Plasma
+     * @param error receives a reason when the style can't be applied
+     * @returns whether the requested style was applied
      */
-    static void apply(const Options &options);
+    static bool apply(const Options &options, const QString &widgetStyle = {}, QString *error = nullptr);
+    /// Lists the installed Qt widget-style keys in display order.
+    static QStringList availableWidgetStyles();
+    /// Whether @p widgetStyle names an installed Qt widget style.
+    static bool widgetStyleAvailable(const QString &widgetStyle);
     /// The options configured in Settings.
     static Options configured();
     /**
@@ -166,10 +176,16 @@ public:
     using QProxyStyle::unpolish;
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override;
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &contentsSize, const QWidget *widget = nullptr) const override;
     int styleHint(StyleHint hint, const QStyleOption *option = nullptr, const QWidget *widget = nullptr, QStyleHintReturn *returnData = nullptr) const override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    /**
+     * Replaces the base style and repolishes widgets that use this style.
+     * @param baseStyle the style to install; ownership transfers to this style
+     */
+    void replaceBaseStyle(QStyle *baseStyle);
 
 private:
     /// Draws a divider line along the long axis of a rectangle, or nothing when dividers are hidden.
@@ -192,4 +208,6 @@ private:
     int scaledSpacing(int value) const;
 
     Options m_options;
+    QString m_widgetStyle;
+    static QString s_systemStyle;
 };

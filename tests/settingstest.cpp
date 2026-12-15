@@ -463,6 +463,62 @@ private Q_SLOTS:
         QVERIFY(combo->currentText().contains(QLatin1String("MissingTestScheme")));
     }
 
+    void applicationWidgetStyleIsLocalAndFallsBackSafely()
+    {
+        const QString originalName = QApplication::style()->name();
+        auto restore = qScopeGuard([originalName] {
+            Settings::self()->setDefaults();
+            Settings::self()->save();
+            if (AppearanceStyle::installed()) {
+                QApplication::setStyle(QStyleFactory::create(originalName));
+            }
+            ColorSchemes::apply(QString());
+        });
+        MainWindow window;
+        QStyle *original = QApplication::style();
+        Settings::setCornerRadius(Settings::EnumCornerRadius::Large);
+        Settings::setDividers(Settings::EnumDividers::Hidden);
+        window.applySettings();
+        AppearanceStyle *style = AppearanceStyle::installed();
+        QVERIFY(style);
+        QCOMPARE(style->baseStyle(), original);
+
+        Settings::setColorScheme(QLatin1String(ColorSchemes::DarkPreset));
+        window.applySettings();
+        const QColor darkWindow = QApplication::palette().color(QPalette::Active, QPalette::Window);
+        QCOMPARE(darkWindow, ColorSchemes::palette(QLatin1String(ColorSchemes::DarkPreset)).color(QPalette::Active, QPalette::Window));
+
+        SettingsDialog dialog(placesOf(window), &window);
+        connect(&dialog, &KConfigDialog::settingsChanged, &window, &MainWindow::applySettings);
+        auto *combo = dialog.findChild<WidgetStyleCombo *>(QStringLiteral("kcfg_WidgetStyle"));
+        QVERIFY(combo);
+        QCOMPARE(combo->widgetStyle(), QString());
+        QVERIFY(combo->findData(QStringLiteral("Fusion")) >= 0);
+        for (const QString &name : {QStringLiteral("configurePlasmaColorScheme"),
+                                    QStringLiteral("configurePlasmaWidgetStyle"),
+                                    QStringLiteral("configurePlasmaStyle"),
+                                    QStringLiteral("configureWindowDecorations")}) {
+            QVERIFY(dialog.findChild<QPushButton *>(name));
+        }
+
+        combo->setWidgetStyle(QStringLiteral("Fusion"));
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QCOMPARE(Settings::widgetStyle(), QStringLiteral("Fusion"));
+        QCOMPARE(style->baseStyle()->objectName().toLower(), QStringLiteral("fusion"));
+        QCOMPARE(QApplication::palette().color(QPalette::Active, QPalette::Window), darkWindow);
+
+        Settings::setWidgetStyle(QStringLiteral("UnavailableStyleGH904"));
+        window.applySettings();
+        QVERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("UnavailableStyleGH904")));
+        QCOMPARE(style->baseStyle()->objectName().toLower(), originalName.toLower());
+        SettingsDialog unavailableDialog(placesOf(window), &window);
+        auto *unavailableCombo = unavailableDialog.findChild<WidgetStyleCombo *>(QStringLiteral("kcfg_WidgetStyle"));
+        auto *notice = unavailableDialog.findChild<QLabel *>(QStringLiteral("widgetStyleUnavailable"));
+        QVERIFY(unavailableCombo && notice);
+        QCOMPARE(unavailableCombo->widgetStyle(), QStringLiteral("UnavailableStyleGH904"));
+        QVERIFY(!notice->isHidden());
+    }
+
     void customColoursPreviewValidateAndRevert()
     {
         auto restore = qScopeGuard([] {
@@ -847,9 +903,9 @@ private Q_SLOTS:
         QCOMPARE(style->options().dividers, AppearanceStyle::Dividers::Hidden);
         QCOMPARE(style->radius(), int(AppearanceStyle::FollowStyle));
 
-        // Frames in the main window disappear; dialog frames stay.
+        // Decorative frames disappear in both the main window and dialogs.
         QCOMPARE(frame->frameWidth(), 0);
-        QCOMPARE(dialogFrame->frameWidth(), styleFrameWidth);
+        QCOMPARE(dialogFrame->frameWidth(), 0);
 
         // Hidden splitter handles keep their resize area and hover state.
         auto *splitter = window.findChild<QSplitter *>(QStringLiteral("paneSplitter"));
@@ -1476,6 +1532,7 @@ private Q_SLOTS:
         QCOMPARE(tabOf(QStringLiteral("StatusBarIndicatorOrder")), QStringLiteral("Status and Location Bars"));
         QCOMPARE(tabTitleOf(dialog.findChild<QWidget *>(QStringLiteral("configureMainToolbarEntries"))), QStringLiteral("Toolbars"));
         QCOMPARE(tabOf(QStringLiteral("ColorScheme")), QStringLiteral("Colour Scheme"));
+        QCOMPARE(tabOf(QStringLiteral("WidgetStyle")), QStringLiteral("Widget Style"));
         QCOMPARE(tabOf(QStringLiteral("AccentColor")), QStringLiteral("Colour Scheme"));
         QCOMPARE(tabOf(QStringLiteral("PaneTint")), QStringLiteral("Colour Scheme"));
         QCOMPARE(tabOf(QStringLiteral("BackgroundBlur")), QStringLiteral("Effects"));

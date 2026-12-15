@@ -1494,6 +1494,10 @@
     </entry>
   </group>
   <group name="Themes">
+    <entry name="WidgetStyle" type="String">
+      <label>App-local widget style: empty follows the Plasma widget style, otherwise an installed Qt widget style</label>
+      <default></default>
+    </entry>
     <entry name="ColorScheme" type="String">
       <label>App-local colour scheme: empty follows Plasma, otherwise a bundled preset or an installed colour scheme</label>
       <default></default>
