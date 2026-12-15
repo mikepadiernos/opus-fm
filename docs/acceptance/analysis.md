@@ -28,19 +28,23 @@ fix what is worth fixing and report every analyzer limitation
 
 ## Running the analyzers
 
-The dev container provides all three analyzers. Configure the build first,
-because the script reads `compile_commands.json`:
+The dev container provides all three analyzers. Configure the build with
+compilation database export enabled, because the script reads
+`compile_commands.json`. The configure command also enables export for an
+existing build:
 
 ```bash
+tools/dev-container/run.sh cmake -S . -B build-container -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 tools/dev-container/run.sh tools/analysis/run.sh all build-container
 tools/dev-container/run.sh tools/analysis/run.sh clazy build-container   # one analyzer
 ```
 
-`tools/analysis/run.sh [clang-tidy|clazy|cppcheck|all] [build-dir]` builds
-the target first so generated headers exist, analyzes the files under `src/`
-only, writes one report per analyzer to `<build-dir>/analysis/` and prints
-the number of findings per check. It always exits successfully: findings are
-for review and do not gate the build.
+`tools/analysis/run.sh [clang-tidy|clazy|cppcheck|all] [build-dir]` builds the
+target first so generated headers exist, analyzes the files under `src/` only,
+writes one report per analyzer to `<build-dir>/analysis/` and prints the number
+of findings per check. Analyzer findings are for review and do not gate the
+build. Missing prerequisites, such as the compilation database, still cause an
+error.
 
 | Analyzer   | Version in the dev container | Report                    |
 | ---------- | ---------------------------- | ------------------------- |

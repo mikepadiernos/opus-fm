@@ -2,6 +2,7 @@
 
 #include "adaptivescrollarea.h"
 
+#include <QCoreApplication>
 #include <QEvent>
 #include <QScrollBar>
 
@@ -39,6 +40,7 @@ bool AdaptiveScrollArea::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == widget() && event->type() == QEvent::LayoutRequest) {
         followHeightForWidth();
+        QCoreApplication::postEvent(this, new QEvent(QEvent::LayoutRequest));
     }
     return QScrollArea::eventFilter(watched, event);
 }
