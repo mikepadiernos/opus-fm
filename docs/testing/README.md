@@ -20,6 +20,7 @@ workflow, integration and analysis reviews these build on.
 | ---------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
 | [Feature and test coverage](coverage.md) | [#470] | The inventory of features and entry points, line coverage by area, and gaps                        |
 | [Trust boundaries](security.md)          | [#473] | Hostile names, archives, commands, terminals and imported data; findings fixed and remaining risks |
+| [Privacy and secret handling](privacy.md) | [#474] | Synthetic credential handling, backups, workspace locations and remaining privacy limits |
 
 ## Running the tests
 
@@ -30,3 +31,4 @@ home folder, so no test reads or changes your files, trash or settings.
 
 [#470]: https://github.com/mikepadiernos/plasma-opus/issues/470
 [#473]: https://github.com/mikepadiernos/plasma-opus/issues/473
+[#474]: https://github.com/mikepadiernos/plasma-opus/issues/474
