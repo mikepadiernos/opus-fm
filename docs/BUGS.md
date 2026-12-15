@@ -15,10 +15,10 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 27 of 28 tracked bugs are merged into `main`. One test-reliability report
-> is open: #797 in Development.
+> 27 of 29 tracked bugs are merged into `main`. Two reports are open:
+> #797 in Development and #885 in Untriaged.
 > Issue states and project statuses were last checked against GitHub on
-> 2026-12-02.
+> 2026-12-14.
 
 ## Contents
 
@@ -34,6 +34,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#885][issue-885] | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Untriaged][untriaged]     |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
@@ -96,6 +97,21 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Missing entry to add a folder to Places
+
+- **Issue:** [#885][issue-885] ![Untriaged][untriaged]
+- **Severity:** Medium ([Places] context menu)
+- **Summary:** The folder context menu has no entry for adding the selected
+  folder to Places.
+- **Evidence:** The context menu for the `Library` folder includes
+  `Add to Favorites` but omits an `Add to Places` or equivalent entry.
+- **Steps to reproduce:** Open Plasma Opus, browse to a folder in a pane,
+  right-click the folder and inspect the context menu.
+- **Expected behaviour:** The context menu provides an entry that adds the
+  selected folder to Places.
+- **Actual behaviour:** No entry for adding the folder to Places appears.
+- **Resolution:** Not fixed.
 
 ### Combined panel tree test timeout
 
@@ -820,6 +836,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
+[issue-885]: https://github.com/mikepadiernos/plasma-opus/issues/885
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

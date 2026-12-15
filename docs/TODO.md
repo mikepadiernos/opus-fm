@@ -16,6 +16,16 @@ Wallet, KGlobalAccel or a Nextcloud server.
 > status before acting, and never move an item backward. A handoff is not a
 > completion marker.
 
+## Blocked GitHub Projects access
+
+- **Issue:** [#885]
+- **Blocker:** The local `gh` token lacks the `read:project` scope required
+  to add the issue to project 3 or update its project status.
+- **Confirmed state:** Issue #885 is open and labeled `bug`. The report is
+  documented in `BUGS.md` as Untriaged.
+- **Steps to resume:** Run `gh auth refresh -s read:project`, add the issue
+  to project 3 and set its status in the project workflow.
+
 ## Contents
 
 Board statuses were last confirmed on 2026-11-27.
@@ -2257,3 +2267,4 @@ Orca on Plasma. The limitations are recorded under
 [#750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [#761]: https://github.com/mikepadiernos/plasma-opus/issues/761
 [#762]: https://github.com/mikepadiernos/plasma-opus/issues/762
+[#885]: https://github.com/mikepadiernos/plasma-opus/issues/885
