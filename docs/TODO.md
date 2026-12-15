@@ -2217,10 +2217,11 @@ real hardware. The results so far are in the
   require a dedicated test session and disposable services.
 - **Confirmed state:** The eight issues above and the milestone parent are
   open; their roadmap items remain unchecked. On 2026-12-14, board access
-  was restored and the started features were reconciled: #473 is in Review,
-  #491 is Defined, and the other six features and parent are in Development.
-  The five newly started features have a 2026-12-14 start date. A separate
-  host test build was configured with system Qt and KDE packages, but
+  was restored and the started features were reconciled: #473 and #679 are
+  in Review, #491 is Defined, and the other five features and parent are in
+  Development. The five newly started features have a 2026-12-14 start date;
+  #679 has a 2026-12-14 target date. A separate host test build was
+  configured with system Qt and KDE packages, but
   configuration reported conflicting system and Homebrew library search
   paths. On 2026-12-14,
   `combinedpaneltest` and the focused privacy and remote-credential suites
