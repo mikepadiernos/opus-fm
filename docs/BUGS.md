@@ -123,6 +123,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   Fedora suites pass, including the three layout scales. The analysis guide
   explicitly enables `CMAKE_EXPORT_COMPILE_COMMANDS`; the database is verified,
   but a full analyzer run and full-suite rerun remain pending.
+  Fix: [#891](https://github.com/mikepadiernos/plasma-opus/pull/891).
 
 [issue-890]: https://github.com/mikepadiernos/plasma-opus/issues/890
 
