@@ -66,8 +66,19 @@ available.
   The application icon suite also passed its QtTest cases but failed under
   ThreadSanitizer with 12 reports, including the same Qt Test race and
   QThread leak summaries. The uninstrumented libraries prevent attributing
-  or dismissing the reports. Re-run with an instrumented Qt toolchain and
-  investigate the reports before treating either check as passed.
+  or dismissing the reports.
+- On 2026-12-15, standalone probes compiled the existing status-reader and
+  application icon test sources with GCC ThreadSanitizer in an isolated
+  Fedora 44 guest. Both passed without ThreadSanitizer reports using
+  instrumented Qt 6.11.3 Core and Test libraries. The status-reader probe
+  compiled its implementation directly rather than linking the full project
+  core library. Qt GUI and KDE libraries remained uninstrumented, and the
+  probes did not run the project's original CMake targets; these results
+  do not resolve the earlier reports. The Qt Core build used Fedora's
+  signed private-ABI patch, matching private symbol versioning and disabled
+  reduced relocations; Qt plugins came from the Fedora installation.
+  Re-run the project suites with a compatible instrumented toolchain and
+  investigate any reports before treating them as passed.
 - Sanitizer findings need a reproducible test and a rerun after the fix.
 - Leak detection and ThreadSanitizer support remain toolchain-dependent.
 
