@@ -1076,7 +1076,11 @@ void MainWindow::changeEvent(QEvent *event)
 
 void MainWindow::applyAppearanceStyle()
 {
-    AppearanceStyle::apply(AppearanceStyle::configured());
+    QString error;
+    if (!AppearanceStyle::apply(AppearanceStyle::configured(), Settings::widgetStyle(), &error)) {
+        statusBar()->showMessage(error);
+    }
+    applyColorScheme();
     setDockOptions(dockOptions().setFlag(QMainWindow::AnimatedDocks, MotionEffects::duration(this, Motion::Kind::Movement) > 0));
     // Tree lines are drawn by the views themselves.
     for (QTreeView *tree : findChildren<QTreeView *>()) {

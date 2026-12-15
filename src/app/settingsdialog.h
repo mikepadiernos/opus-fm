@@ -359,6 +359,8 @@ private:
     QWidget *createStatusBarPage();
     QWidget *createInformationPanelPage();
     QWidget *createColorSchemePage();
+    /// Builds the app-local widget style chooser and native appearance handoffs.
+    QWidget *createWidgetStylePage();
     QWidget *createCustomColorsPage();
     QWidget *createEffectsPage();
     QWidget *createLinesPage();

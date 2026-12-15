@@ -46,6 +46,9 @@ private Q_SLOTS:
     void entriesLeaveOutRulesAndTheHighContrastSafeguard()
     {
         const QStringList entries = ThemeProfiles::entries(Settings::self());
+        Settings::setWidgetStyle(QStringLiteral("Starkly"));
+        QVERIFY(!entries.contains(QStringLiteral("WidgetStyle")));
+        QVERIFY(!ThemeProfiles::capture(Settings::self()).contains(QStringLiteral("WidgetStyle")));
         QVERIFY(entries.contains(QStringLiteral("ColorScheme")));
         QVERIFY(entries.contains(QStringLiteral("TabShape")));
         QVERIFY(!entries.contains(QStringLiteral("FolderColorRules")));

@@ -245,7 +245,7 @@ QString newId()
 
 QList<KConfigSkeletonItem *> ThemeProfiles::items(const KCoreConfigSkeleton *settings)
 {
-    static const QStringList excluded{QStringLiteral("FolderColorRules"), QStringLiteral("SuspendEffectsInHighContrast")};
+    static const QStringList excluded{QStringLiteral("FolderColorRules"), QStringLiteral("SuspendEffectsInHighContrast"), QStringLiteral("WidgetStyle")};
     QList<KConfigSkeletonItem *> result;
     const KConfigSkeletonItem::List all = settings->items();
     for (KConfigSkeletonItem *item : all) {
