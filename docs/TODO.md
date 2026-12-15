@@ -2238,8 +2238,8 @@ real hardware. The results so far are in the
   each current board status and advance without moving backward; set start
   and target dates as appropriate. Build and run the focused and full tests in
   an isolated, supported environment, including separate sanitizer runs.
-  Investigate the ThreadSanitizer reports from the status-reader test with a
-  consistent, instrumented Qt toolchain.
+  Investigate the ThreadSanitizer reports from the status-reader and
+  application icon tests with an instrumented Qt toolchain.
   Complete dependency-advisory and synthetic-secret checks, then record
   functional, accessibility and usability results with explicit gaps. Move
   issues to Review or Completed only after verification, close Completed

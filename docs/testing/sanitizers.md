@@ -61,10 +61,13 @@ available.
   All QtTest cases passed, but CTest failed because ThreadSanitizer reported
   four data races and three thread leaks. The summaries point into the
   uninstrumented system Qt Core and Qt Test libraries; application stack
-  frames also appear in thread creation and task execution. The mixed Qt
-  build and uninstrumented libraries prevent attributing or dismissing the
-  reports. Re-run with a consistent, instrumented Qt toolchain and
-  investigate the reports before treating this check as passed.
+  frames also appear in thread creation and task execution. A second build
+  using system Qt headers and libraries produced the same seven summaries.
+  The application icon suite also passed its QtTest cases but failed under
+  ThreadSanitizer with 12 reports, including the same Qt Test race and
+  QThread leak summaries. The uninstrumented libraries prevent attributing
+  or dismissing the reports. Re-run with an instrumented Qt toolchain and
+  investigate the reports before treating either check as passed.
 - Sanitizer findings need a reproducible test and a rerun after the fix.
 - Leak detection and ThreadSanitizer support remain toolchain-dependent.
 
