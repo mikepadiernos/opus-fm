@@ -202,22 +202,62 @@ DBusVaultClient::DBusVaultClient(QObject *parent)
     bus.connect(service, path, interface, QStringLiteral("vaultChanged"), this, SLOT(onVaultChanged(QDBusMessage)));
 }
 
+namespace
+{
+QDBusMessage availableDevicesCall()
+{
+    return QDBusMessage::createMethodCall(PlasmaVaults::Service, PlasmaVaults::Path, PlasmaVaults::Interface, QStringLiteral("availableDevices"));
+}
+
+QString unavailableText()
+{
+    return i18nc("@info:status", "Plasma Vault is not available. Install Plasma Vault and make sure its background service is enabled.");
+}
+
+void sortByName(QList<PlasmaVaults::Vault> &vaults)
+{
+    std::sort(vaults.begin(), vaults.end(), [](const PlasmaVaults::Vault &a, const PlasmaVaults::Vault &b) {
+        return a.displayName().localeAwareCompare(b.displayName()) < 0;
+    });
+}
+}
+
+void VaultClient::fetchVaults(QObject *context, VaultsCallback callback)
+{
+    Q_UNUSED(context)
+    QString error;
+    const QList<PlasmaVaults::Vault> result = vaults(&error);
+    callback(result, error);
+}
+
 QList<PlasmaVaults::Vault> DBusVaultClient::vaults(QString *error) const
 {
-    QDBusMessage message =
-        QDBusMessage::createMethodCall(PlasmaVaults::Service, PlasmaVaults::Path, PlasmaVaults::Interface, QStringLiteral("availableDevices"));
-    const QDBusReply<QList<PlasmaVaults::Vault>> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, Timeout);
+    const QDBusReply<QList<PlasmaVaults::Vault>> reply = QDBusConnection::sessionBus().call(availableDevicesCall(), QDBus::Block, Timeout);
     if (!reply.isValid()) {
         if (error) {
-            *error = i18nc("@info:status", "Plasma Vault is not available. Install Plasma Vault and make sure its background service is enabled.");
+            *error = unavailableText();
         }
         return {};
     }
     QList<PlasmaVaults::Vault> result = reply.value();
-    std::sort(result.begin(), result.end(), [](const PlasmaVaults::Vault &a, const PlasmaVaults::Vault &b) {
-        return a.displayName().localeAwareCompare(b.displayName()) < 0;
-    });
+    sortByName(result);
     return result;
+}
+
+void DBusVaultClient::fetchVaults(QObject *context, VaultsCallback callback)
+{
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(availableDevicesCall(), Timeout), context ? context : this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [watcher, callback = std::move(callback)] {
+        watcher->deleteLater();
+        const QDBusPendingReply<QList<PlasmaVaults::Vault>> reply = *watcher;
+        if (reply.isError()) {
+            callback({}, unavailableText());
+            return;
+        }
+        QList<PlasmaVaults::Vault> result = reply.value();
+        sortByName(result);
+        callback(result, {});
+    });
 }
 
 void DBusVaultClient::request(Request request, const QString &device)

@@ -12,10 +12,10 @@
 How to build, test and contribute to Plasma Opus: build and test commands, the
 headless dev container, optional mise tasks, formatting, code conventions and
 the project workflow from issue to merge. To install Plasma Opus for everyday
-use, see [Install](../README.md#install) in the project README.
+use, see [Install](../../README.md#install) in the project README.
 
 > [!NOTE]
-> The [project instructions](../CLAUDE.md) are the authoritative rules; this
+> The [project instructions](../../CLAUDE.md) are the authoritative rules; this
 > guide summarizes them. If the two disagree, follow the project instructions
 > and update this guide.
 
@@ -49,7 +49,7 @@ it does not install them. `./install.sh --check` configures a release build
 without compiling and reports the toolchain and the optional features it will
 include; when configuring fails, it names the packages to install. For
 runtime dependencies such as Konsole and ExifTool, see
-[Optional integrations](../README.md#optional-integrations).
+[Optional integrations](../../README.md#optional-integrations).
 
 ## Build and test
 
@@ -61,12 +61,14 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
 Folders or URLs passed to the binary open as described in
-[Arguments](../README.md#arguments).
+[Arguments](../../README.md#arguments).
 
-| CMake option                 | Effect                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `-DBUILD_TESTING=ON`         | Builds the QtTest suites in `tests/` for `ctest`                                                              |
-| `-DOPUSFM_RUST_PROTOTYPE=ON` | Builds and tests the Rust query-parser prototype; off by default. See the [Rust prototype](rust-prototype.md) |
+| CMake option                                                | Effect                                                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `-DBUILD_TESTING=ON`                                        | Builds the QtTest suites in `tests/` for `ctest`                                                                          |
+| `-DOPUSFM_RUST_PROTOTYPE=ON`                                | Builds and tests the Rust query-parser prototype; off by default. See the [Rust prototype](rust-prototype.md)             |
+| `-DOPUSFM_SPLIT_DEBUG_INFO=ON`, `-DOPUSFM_THIN_ARCHIVES=ON` | Faster development builds, with `-DCMAKE_LINKER_TYPE=MOLD`; off by default. See [build performance](build-performance.md) |
+| `-DOPUSFM_COVERAGE=ON`                                      | Line coverage with gcov, for test builds only; off by default. See [feature and test coverage](../testing/coverage.md)    |
 
 > [!TIP]
 > If `build` was created before the project folder was renamed, use a fresh
@@ -87,7 +89,18 @@ tools/dev-container/run.sh ctest --test-dir build-container --output-on-failure 
 
 Run `tools/dev-container/run.sh` without a command for an interactive shell,
 or with `--rebuild` to rebuild the image. The repository is mounted at `/src`,
-and ccache data persists between runs.
+and ccache data persists between runs, up to `CCACHE_MAXSIZE` (20G unless
+set). The image includes the mold linker for
+[faster development builds](build-performance.md).
+
+The image applies available Fedora security updates. For
+`kf6-karchive-6.33.0-1.fc44`, it also builds the matching upstream release with
+the pinned `0xFF` header-byte correction and runs its regression test before
+installation. RPM still reports the distribution package version; this is an
+image-local source backport, not an updated Fedora RPM. Other package versions
+use the distribution library. See the
+[KArchive caveat](../CAVEATS.md#karchive-7z-header-bytes); rebuilding this image
+does not update the desktop's library.
 
 > [!IMPORTANT]
 > The container has no Plasma session. Verify visual, KWin and Plasma
@@ -133,6 +146,10 @@ packages:
 | libarchive                             | Any                    | 3.8.7         |
 | gettext                                | Any                    | 0.26          |
 | clang-format                           | Any                    | 22.1          |
+| clang-tidy (optional)                  | Any                    | 22.1.8        |
+| Clazy (optional)                       | Any                    | 1.17          |
+| Cppcheck (optional)                    | Any                    | 2.22.0        |
+| mold (optional)                        | Any                    | 2.40.4        |
 
 > [!TIP]
 > clang-format versions can format the same code differently. Use
@@ -142,19 +159,27 @@ packages:
 
 ## Formatting and checks
 
-| Area        | How                                                                                                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C++         | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook |
-| Markdown    | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                 |
-| Translation | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../po/README.md)                                                                            |
-| Screenshots | Keep the capture conditions and file names in the [screenshot notes](../screenshots/README.md)                                                                                  |
+| Area            | How                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                                                                                                                                                                                                                                |
+| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks                                                                                                                                                                                                                                                                                                                                                                |
+| Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container` with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Reports go to `build-container/analysis/`; see [static analysis](../acceptance/analysis.md) for the configuration and its limits                                                                                                                                                                  |
+| Coverage        | Run `tools/dev-container/run.sh tools/testing/coverage.sh build-container/coverage` for line coverage, and `tools/testing/coverage-areas.py` to group it by feature area; see [feature and test coverage](../testing/coverage.md)                                                                                                                                                                                                                           |
+| Performance     | Profile startup, opening Preferences and page switches with `tools/benchmark/startup.py`; see [startup and settings profiling](performance.md) for the marks, the baseline and the targets, and [checks](performance.md#checks) for `--check` and `--compare`. Time builds with `tools/benchmark/build.py`; see [build performance](build-performance.md). Time per-item core code with the `corebenchmark` test; see [core benchmarks](core-benchmarks.md) |
+| Translation     | Extract messages with `scripts/extract-messages.sh`; see the [translation guide](../../po/README.md)                                                                                                                                                                                                                                                                                                                                                        |
+| Screenshots     | Keep the capture conditions and file names in the [screenshot notes](../screenshots/README.md)                                                                                                                                                                                                                                                                                                                                                              |
 
 ## Code conventions
 
 - **Layout:** put non-widget logic in `src/core/` and cover it with QtTest in
-  `tests/`; put widgets in `src/app/`.
+  `tests/`; put widgets in `src/app/`. KIO workers live in `src/kio/`; the
+  build places them in `build/bin/kf6/kio`, where the application and tests
+  find them without installing.
 - **Toolkit:** build the interface with Qt Widgets; see
   [Qt Widgets and Qt Quick](qt-quick.md) for when Qt Quick may be embedded.
+- **Settings pages:** build Preferences pages from the shared helpers and
+  follow the conventions in [Settings pages](settings-pages.md); dialog-wide
+  tests enforce most of them.
 - **KDE first:** prefer KDE Frameworks facilities to custom implementations,
   including KIO jobs, KXmlGui actions, `KFileItemActions` and
   `KFilePlacesView`.
@@ -162,6 +187,12 @@ packages:
 - **Icons:** use Plasma's active icon theme through `QIcon::fromTheme()`. At 24
   logical pixels or smaller, prefer `-symbolic` variants through
   `SymbolicIcon::fromTheme()` or `SymbolicIcon::wrap()`.
+- **Visual conventions:** take margins and spacing from the `UiConventions`
+  units in `src/app/uiconventions.h`, mark headings with
+  `UiConventions::makeHeading()` and set up panel header option and hide
+  buttons with its helpers. Take colours from the palette or the user, and
+  write ellipses as `…`. `UiConventionsTest` checks the sources for literal
+  spacing, literal colours and `...`.
 - **Settings:** store settings in KConfig and session state through
   `KSharedConfig::openStateConfig()`.
 - **Complexity:** keep files and classes focused by feature domain. When a file
@@ -234,8 +265,8 @@ flowchart TD
 
 ## Bugs, caveats and pending work
 
-| Kind         | Issue title and label        | Record in                | Notes                                                                                     |
-| ------------ | ---------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| Kind         | Issue title and label        | Record in                   | Notes                                                                                     |
+| ------------ | ---------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
 | Bug          | `[bug] …`, label `bug`       | [Reported bugs](../BUGS.md) | Link the report and issue both ways; update the status when it changes                    |
 | Caveat       | `[caveat] …`, label `caveat` | [Caveats](../CAVEATS.md)    | Describe the limitation and a recommendation; post the recommendation as an issue comment |
 | Blocked task | Existing issue or milestone  | [Pending tasks](../TODO.md) | Record the blocker, confirmed state and steps to resume; link it from the roadmap         |
@@ -254,4 +285,4 @@ Published releases are listed on the
 ---
 
 [Documentation index](../README.md) · [Project README](../README.md) ·
-[Project instructions](../CLAUDE.md)
+[Project instructions](../../CLAUDE.md)

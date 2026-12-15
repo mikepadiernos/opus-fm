@@ -3,13 +3,16 @@
 #include "settingsdialog.h"
 
 #include "commandpalette.h"
+#include "confirmprompt.h"
 #include "desktoptray.h"
 #include "doubleshift.h"
 #include "keybindings.h"
 #include "keymapfile.h"
 #include "keymapimportdialog.h"
+#include "listfilterfield.h"
 #include "navigationshortcuts.h"
 #include "settings.h"
+#include "settingseffect.h"
 #include "settingswidgets.h"
 #include "vimnavigation.h"
 #include "windowshortcuts.h"
@@ -40,6 +43,7 @@
 #include <QLocale>
 #include <QPointer>
 #include <QPushButton>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTimer>
@@ -82,10 +86,49 @@ QLabel *notice(const QString &name, const QString &text = {})
     return label;
 }
 
+/// Explains on the buttons that act outside Apply, OK and Cancel what they do, by object name.
+void explainEffect(QPushButton *button)
+{
+    using SettingsEffect::Kind;
+    // Each triggers the window's Configure Keyboard Shortcuts action.
+    static const QSet<QString> shortcutsWindow{
+        QStringLiteral("keyboardConfigureShortcuts"),
+        QStringLiteral("keyboardNavigationConfigure"),
+        QStringLiteral("keyboardVimConfigure"),
+        QStringLiteral("keyboardHintsConfigure"),
+        QStringLiteral("keyboardLabelHintsConfigure"),
+        QStringLiteral("keyboardCommandPaletteConfigure"),
+    };
+    // The keyboard map and the keymap file are made from the saved settings.
+    static const QSet<QString> savedOnly{
+        QStringLiteral("keyboardShowMap"),
+        QStringLiteral("keyboardNavigationMap"),
+        QStringLiteral("keyboardVimMap"),
+        QStringLiteral("keyboardHintsMap"),
+        QStringLiteral("keyboardExportShortcuts"),
+    };
+    const QString name = button->objectName();
+    if (shortcutsWindow.contains(name)) {
+        SettingsEffect::mark(button, Kind::External, SettingsEffect::shortcutsWindow());
+    } else if (savedOnly.contains(name)) {
+        SettingsEffect::mark(button, Kind::SavedOnly);
+    } else if (name == QLatin1String("keyboardResetShortcuts") || name == QLatin1String("keyboardCommandPaletteClearHistory")) {
+        SettingsEffect::mark(button, Kind::Immediate);
+    } else if (name == QLatin1String("keyboardImportShortcuts")) {
+        SettingsEffect::mark(button,
+                             Kind::Immediate,
+                             {},
+                             i18nc("@info:tooltip",
+                                   "The shortcuts take effect as soon as the import is accepted, and Cancel doesn't undo them; the keyboard "
+                                   "settings it changes wait for Apply or OK."));
+    }
+}
+
 QPushButton *iconButton(const QString &name, const QString &text, const QString &iconName)
 {
     auto *button = new QPushButton(QIcon::fromTheme(iconName), text);
     button->setObjectName(name);
+    explainEffect(button);
     return button;
 }
 
@@ -142,6 +185,10 @@ QWidget *SettingsDialog::createKeyboardShortcutsPage()
     customized->setRootIsDecorated(false);
     customized->setUniformRowHeights(true);
     customized->setMinimumHeight(customized->fontMetrics().height() * 8);
+    customizedLayout->addWidget(new ListFilterField(customized,
+                                                    i18nc("@label accessible name", "Filter customized shortcuts"),
+                                                    i18nc("@info:placeholder", "Filter by action or key…"),
+                                                    customizedGroup));
     customizedLayout->addWidget(customized);
     layout->addWidget(customizedGroup);
 
@@ -219,8 +266,8 @@ QWidget *SettingsDialog::createKeyboardShortcutsPage()
         if (path.isEmpty()) {
             return;
         }
-        if (QFileInfo(path).suffix().isEmpty()) {
-            path += QLatin1String(".json");
+        if (QFileInfo(path).suffix().isEmpty() && !ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".json"))) {
+            return;
         }
         exportShortcuts(path);
     });
@@ -426,6 +473,10 @@ QWidget *SettingsDialog::createKeyboardNavigationPage()
         {i18nc("@title:column", "Action"), i18nc("@title:column", "Shortcuts"), i18nc("@title:column", "Extra Key"), i18nc("@title:column", "Status")});
     tree->setUniformRowHeights(true);
     tree->setMinimumHeight(tree->fontMetrics().height() * 12);
+    layout->addWidget(new ListFilterField(tree,
+                                          i18nc("@label accessible name", "Filter navigation shortcuts"),
+                                          i18nc("@info:placeholder", "Filter by action or key…"),
+                                          page));
     layout->addWidget(tree, 1);
 
     layout->addWidget(notice(QStringLiteral("keyboardNavigationTerminalNotice"),
@@ -697,6 +748,7 @@ QWidget *SettingsDialog::createKeyboardHintsPage()
                                    "a sequence waits for its next key instead; Escape cancels it. The timeout applies to the "
                                    "Vim-style and Yazi mode keys and to window shortcuts of several key combinations; with "
                                    "Never, a sequence waits until Escape, a key that doesn't continue it, or the focus moves.")));
+    SettingsWidgets::explainUnavailable(delay, i18nc("@info:tooltip", "Available when Show shortcut hints while a key sequence waits is on"));
     const auto update = [enabled, delay, tooLate, timeout] {
         delay->setEnabled(enabled->isChecked());
         tooLate->setVisible(enabled->isChecked() && timeout->value() > 0 && delay->value() >= timeout->value());

@@ -24,6 +24,13 @@ enum class TestResult {
 QUrl browseUrl(const QUrl &file, const QString &mimeType);
 
 /**
+ * Whether @p file is a local single compressed file, such as dump.sql.gz,
+ * that no archive worker handles. browseUrl() lists it as a folder holding one
+ * file, and it extracts to that one file rather than to a folder.
+ */
+bool isSingleCompressed(const QUrl &file, const QString &mimeType);
+
+/**
  * The archive's file name without its archive extension, used to name the
  * folder it is extracted to.
  * @param fileName such as photos.tar.gz
@@ -38,7 +45,10 @@ QString baseName(const QString &fileName);
  */
 TestResult testIntegrity(const QString &fileName, const QString &password, QString *error = nullptr);
 
-/// Extracts an encrypted local archive into a new local directory. Existing
-/// destinations, unsafe paths and archive links are rejected.
+/**
+ * Extracts an encrypted local archive into a new local directory. Existing
+ * destinations, unsafe paths and archive links are rejected; when extraction
+ * fails, the directory it created is removed.
+ */
 QString extractProtected(const QString &fileName, const QString &destination, const QString &password);
 }

@@ -15,10 +15,7 @@ tracking rules.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
 > [!NOTE]
-> 27 of 28 tracked bugs are merged into `main`. One test-reliability report
-> is open: #797 in Development.
-> Issue states and project statuses were last checked against GitHub on
-> 2026-12-02.
+> This log records tracked reports and their last verified project status.
 
 ## Contents
 
@@ -34,9 +31,16 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Completed][completed]     |
+| [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Completed][completed]     |
+| [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Completed][completed]     |
+| [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Completed][completed]     |
+| [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Completed][completed]     |
+| [#885][issue-885] | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Development][development] |
 | [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
+| [#817][issue-817] | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
 | [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
 | [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
@@ -97,6 +101,50 @@ have more detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Missing entry to add a folder to Places
+
+- **Issue:** [#885][issue-885] ![Development][development]
+- **Severity:** Medium (Places context menu).
+- **Summary:** The reported folder context menu has no entry for adding the
+  selected folder to Places.
+- **Evidence:** The user's `Library` folder menu includes Add to Favorites
+  but omits Add to Places or an equivalent entry.
+- **Steps to reproduce:** Browse to a folder, right-click it and inspect
+  its context menu.
+- **Expected behaviour:** An entry adds the selected folder to Places.
+- **Actual behaviour:** The reported menu omits that entry.
+- **Resolution:** The original pointer-specific report remains open.
+  The separately reproduced keyboard selection regression is fixed in #893;
+  its actual Wayland menu exposes Add to Places. That does not independently
+  verify the pointer scenario or bookmark persistence from this report.
+
+[issue-885]: https://github.com/mikepadiernos/plasma-opus/issues/885
+
+### Unreachable sync remote reported missing
+
+- **Issue:** [#817][issue-817] ![Backlog][backlog]
+- **Severity:** Medium (cloud sync, WebDAV remotes)
+- **Summary:** A sync pair whose WebDAV server refuses connections is treated
+  as if its remote folder were missing, instead of ending with the Offline
+  outcome.
+- **Evidence:** Found during the [M32.01 integration
+  validation](acceptance/integrations.md). In the dev container, KIO's WebDAV
+  worker reports a refused connection as `ERR_DOES_NOT_EXIST`, not
+  `ERR_CANNOT_CONNECT`.
+- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL
+  on a host and port that refuse connections.
+- **Expected behaviour:** The run ends Offline, changes nothing and is retried
+  later.
+- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST`
+  before it classifies errors. The first run plans to create the remote
+  folder; later runs fail with "The remote folder ... is missing", which
+  advises removing the pair.
+- **Resolution:** Not fixed.
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline` reproduces the first-run
+  case as an expected failure. Proposed: check that the server answers before
+  treating `ERR_DOES_NOT_EXIST` as a missing remote, verified against real
+  Nextcloud and plain WebDAV servers.
+
 ### Combined panel tree test timeout
 
 - **Issue:** [#797][issue-797] ![Development][development]
@@ -127,6 +175,116 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Analysis runner hides analyzer failures
+
+- **Issue:** [#899][issue-899] ![Completed][completed]
+- **Severity:** Medium (developer verification).
+- **Summary:** Static analysis can report success after an analyzer crashes.
+- **Evidence:** Clazy aborted with an LLVM assertion after starting only 202
+  of 338 source files; the analysis driver nevertheless exited successfully.
+- **Steps to reproduce:** Run the driver with an analyzer that exits
+  unsuccessfully or aborts.
+- **Expected behaviour:** Failed invocations fail the driver and identify
+  the diagnostic report.
+- **Actual behaviour:** Unconditional success fallbacks hide each analyzer's
+  failure.
+- **Resolution:** Completed. Invocation failures stop the driver with an
+  explicit error and report path. Disposable mock-tool tests reproduce the
+  defect and cover ordinary findings, failed invocations and a Clazy abort.
+  Analyzer findings remain nonfatal; engine limitations still need triage.
+
+[issue-899]: https://github.com/mikepadiernos/plasma-opus/issues/899
+
+### Keyboard context menu clears selection
+
+- **Issue:** [#893][issue-893] ![Completed][completed]
+- **Severity:** Medium (keyboard navigation and selected-folder actions).
+- **Summary:** Shift+F10 can open the background menu instead of the selected
+  folder's menu, hiding actions such as Add to Places.
+- **Steps to reproduce:** Select a folder, leave blank space in the view and
+  press Shift+F10 with focus in the file list.
+- **Expected behaviour:** The context menu retains the selected entries.
+- **Actual behaviour:** A keyboard context event positioned over blank space
+  clears the selection as though the user had clicked the background.
+- **Resolution:** Completed. Keyboard context events retain the selection and
+  anchor the menu to the current entry. Pointer background events still clear
+  selection. Regression tests failed before the fix and pass for Details,
+  Icons, Compact and Cards. Interaction, accessibility and settings suites
+  pass. Actual Shift+F10 on Plasma Wayland retains the selected fixture folder
+  and shows Add to Places.
+
+[issue-893]: https://github.com/mikepadiernos/plasma-opus/issues/893
+
+### Development image rejects valid encrypted 7z archives
+
+- **Issue:** [#892][issue-892] ![Completed][completed]
+- **Severity:** Medium (encrypted archive extraction and validation).
+- **Summary:** The Fedora development image intermittently rejects valid
+  encrypted 7z archives.
+- **Evidence:** The complete Fedora run passed 288 of 289 CTest entries.
+  `ArchivesTest::extractsPasswordProtectedSevenZip` failed with
+  `Error while reading main streams information`; repeated runs reproduced the
+  failure with `kf6-karchive-6.33.0-1.fc44`.
+- **Steps to reproduce:** Repeat `opusfm-archivestest` with
+  `ctest --repeat until-fail:30 --output-on-failure`.
+- **Expected behaviour:** Valid encrypted fixtures extract consistently.
+- **Actual behaviour:** KArchive reads a signed `0xFF` coder-property byte as
+  its end-of-buffer sentinel.
+- **Resolution:** Completed. The image backports the pinned upstream correction
+  without changing the application's archive assertions. Upstream's
+  deterministic regression passes, as do 100 consecutive runs of the
+  application's archive suite. Unpatched desktop libraries remain affected; see
+  [the caveat](CAVEATS.md#karchive-7z-header-bytes).
+
+[issue-892]: https://github.com/mikepadiernos/plasma-opus/issues/892
+
+### Fedora validation regressions
+
+- **Issue:** [#890][issue-890] ![Completed][completed]
+- **Severity:** Medium (Places menu, symbolic icons and Preferences layout).
+- **Summary:** Fedora guest validation reports four distinct failures across six
+  CTest entries, and static analysis lacks its compilation database.
+- **Evidence:** `add_to_places` is absent from the menu bar; the periodic
+  folder-size test observes a changed size with its timer disabled; symbolic
+  symlink decorations keep their regular base icon; and the large-text
+  encryption settings group is too short at default, 1.5 and 2 scales.
+- **Steps to reproduce:** Run `mainwindowtest`, `filtertest`,
+  `symbolicappiconstest` and all three `settingslayout` CTest entries in the
+  Fedora development environment.
+- **Expected behaviour:** Places actions remain reachable, symbolic icons retain
+  their emblems, settings fit or scroll, and the periodic refresh test waits for
+  its initial calculation before changing files.
+- **Actual behaviour:** The reported assertions fail. Analysis also stops when
+  the build was configured without compilation database export.
+- **Resolution:** Completed. The Go menu includes the Places action; symbolic
+  wrapping preserves bottom-left and bottom-right emblems; and content layout
+  requests reach the scroll area so wrapped status text receives enough height.
+  The folder-size fixture distinguishes directory metadata from calculated
+  totals, avoiding an early asynchronous match. All eight affected and adjacent
+  Fedora suites pass, including the three layout scales. The analysis guide
+  explicitly enables `CMAKE_EXPORT_COMPILE_COMMANDS`; the database is verified,
+  and the integrated 289-entry rerun passes. The
+  [analysis record](testing/analysis.md) documents the remaining engine limit.
+  Fix: [#891](https://github.com/mikepadiernos/plasma-opus/pull/891).
+
+[issue-890]: https://github.com/mikepadiernos/plasma-opus/issues/890
+
+### Session tab URLs can persist credentials
+
+- **Issue:** [#889][issue-889] ![Completed][completed]
+- **Severity:** High (privacy, session state)
+- **Summary:** Session tab locations can include remote URL credentials.
+- **Evidence:** A synthetic URL with user information and a token query was
+  found in a temporary KConfig state file.
+- **Steps to reproduce:** Save a remote tab URL containing credentials in a
+  session and inspect the saved tab list.
+- **Expected behaviour:** Saved tab URLs do not contain user information,
+  fragments or credential-like query parameters.
+- **Actual behaviour:** Session serialization wrote the full URL.
+- **Resolution:** Completed. The change filters saved URLs
+  and cleans legacy tab URLs when loaded; a failed cleanup logs a warning.
+  Filtering is heuristic and old state not loaded remains unchanged.
 
 ### Lower pane shows folders but no files
 
@@ -817,9 +975,11 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
 [issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
 [issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
+[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
 [issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
+[issue-889]: https://github.com/mikepadiernos/plasma-opus/issues/889
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404

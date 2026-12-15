@@ -8,6 +8,8 @@
 #include <QObject>
 #include <QUrl>
 
+#include <optional>
+
 /**
  * The tabs of one pane: each tab is a navigation history whose current
  * entry is the folder shown. The model always keeps at least one tab.
@@ -23,6 +25,14 @@ class TabModel : public QObject
     Q_OBJECT
 
 public:
+    /// A tab taken out of a model, for example to move it into another window.
+    struct DetachedTab {
+        NavigationHistory history;
+        bool pinned = false;
+        bool locked = false;
+        QString name;
+    };
+
     explicit TabModel(QObject *parent = nullptr);
 
     int count() const;
@@ -41,6 +51,16 @@ public:
     bool closeTab(int index);
     /// Restores the most recently closed tab, or returns -1.
     int reopenClosedTab();
+    /**
+     * Removes a tab, including a pinned or locked one, without adding it to
+     * the closed tabs. Refuses the last tab.
+     */
+    std::optional<DetachedTab> takeTab(int index);
+    /**
+     * Inserts a detached tab at @p index and returns its index. Pinned tabs
+     * go to the end of the pinned ones; unpinned ones are kept after them.
+     */
+    int insertDetachedTab(int index, const DetachedTab &tab, bool activate = true);
     /// Moves a tab; refuses moves across the pinned boundary.
     bool moveTab(int from, int to);
     /// Exchanges the current tabs, including history, names and pin/lock state.

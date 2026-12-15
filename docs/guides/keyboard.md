@@ -69,6 +69,7 @@ Every keyboard feature, and where to find it:
 | **View › Vim-Style Navigation**              | Turns the Vim-style keys in file views on or off                           |
 | **Preferences › Keyboard › Hints**           | Shortcut hints, their delay and how long a key sequence waits              |
 | **Help › Shortcut Hints**                    | The keys that work where the keyboard focus is, over the active pane       |
+| **Help › What's This?**                      | Click a menu action or a part of a pane to see what it does and its key    |
 | **Go › Keyboard Hints**                      | Labels items, location segments, tabs and places with keys to type         |
 | **Preferences › Keyboard › Keyboard Hints**  | The keys labels are made of, and whether a file label selects or opens     |
 | **Preferences › Yazi Mode › Keyboard**       | The Yazi mode key presets and the window shortcuts each one takes          |
@@ -127,15 +128,14 @@ Dolphin and Kate:
   already has, and offers to take it from that action.
 - **Defaults.** It restores one action's default shortcuts, or every action's.
 
-The dialog lists every window action, including those on no menu or
-toolbar, and their shortcuts work anywhere in the window. It lists each saved
-command as **Saved Command:** and its name, so a command saved in **File ›
-Scripts and Custom Commands…** or **Preferences › Tools › Automation** can
-have its own shortcut. The shortcut opens the command with its preview, as
-its toolbar button does, and never runs it straight away. The window where a
-command is saved or deleted lists the change at once; deleting a command
-removes its shortcut, and saving it under another name makes a new command
-without one.
+The dialog lists every window action, including those on no menu or toolbar, and
+their shortcuts work anywhere in the window. It lists each saved command as
+**Saved Command:** and its name, so a command saved in **Tools › Scripts and
+Custom Commands…** or **Preferences › Tools › Automation** can have its own
+shortcut. The shortcut opens the command with its preview, as its toolbar button
+does, and never runs it straight away. The window where a command is saved or
+deleted lists the change at once; deleting a command removes its shortcut, and
+saving it under another name makes a new command without one.
 
 Shortcuts take effect as soon as the dialog saves them, in every open Plasma
 Opus window, and are kept in Plasma Opus's configuration file (see
@@ -289,10 +289,10 @@ ranger and Yazi do. It is off by default. **View › Vim-Style Navigation**
 the setting at once and says so in the status bar.
 
 The keys work in every view mode, but only while a pane's file view has the
-keyboard focus. A pane in [Yazi mode](yazi-mode.md#keyboard) uses its Yazi
-mode key preset instead, the standard or the Yazi-style keys, and gets the
-Vim-style navigation keys back when it leaves Yazi mode. The two settings are
-independent: **View › Vim-Style Keys in Yazi Mode** chooses the Yazi mode
+keyboard focus. A pane in [Yazi mode](yazi-mode.md#keyboard) uses its Yazi mode
+key preset instead, the standard or the Yazi-style keys, and gets the Vim-style
+navigation keys back when it leaves Yazi mode. The two settings are independent:
+**View › Yazi Mode Options › Vim-Style Keys in Yazi Mode** chooses the Yazi mode
 preset, and **View › Vim-Style Navigation** the keys outside Yazi mode.
 
 | Keys                                                 | Command                                          |
@@ -529,7 +529,7 @@ For every action and key, including those of other places, use the
 **Go › Keyboard Hints**, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> by
 default, puts a short label of one or more letters on everything in the
 active pane that you could click to move around, as the link hints of
-[Lektra](philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
+[Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
 and of keyboard-driven web browsers do. Type a label's letters to go there
 without the mouse. It labels:
 
@@ -630,9 +630,9 @@ any key.
 | Filter            | **Filter…**                 | Edit | <kbd>Ctrl</kbd>+<kbd>F</kbd>                    |                                                |
 | Filter            | **Clear Filter**            | Edit | None                                            |                                                |
 | Preview Panel     | **Preview Panel**           | View | <kbd>F3</kbd>                                   |                                                |
-| Preview Panel     | **Focus Preview Panel**     | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
-| Embedded Terminal | **Show Embedded Terminal**  | View | None                                            |                                                |
-| Embedded Terminal | **Focus Embedded Terminal** | View | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
+| Preview Panel     | **Focus Preview Panel**     | Go   | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd> |
+| Embedded Terminal | **Embedded Terminal**       | View | None                                            |                                                |
+| Embedded Terminal | **Focus Embedded Terminal** | Go   | None                                            | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F4</kbd> |
 
 The defaults are those of a new configuration; <kbd>Tab</kbd> switches panes
 only while **Preferences › Interface › Folders and Tabs** says so.
@@ -647,6 +647,9 @@ only while **Preferences › Interface › Folders and Tabs** says so.
   item of the folder, and in the details view those of expanded folders.
 - **Clear Filter** shows every item of the active pane again and closes its
   filter bar; the status bar says when the pane has no filter to clear.
+  While a filter has text, the filter bar and the status bar count the items
+  it shows, for example _2 of 3 items shown_. See
+  [filter visibility](../CAVEATS.md#filter-visibility) for the limits.
 - **Focus Preview Panel** shows the preview panel and moves the keyboard
   focus into it, so the arrow keys and <kbd>Page Up</kbd> and
   <kbd>Page Down</kbd> scroll a preview. **Focus Embedded Terminal** shows
@@ -654,6 +657,14 @@ only while **Preferences › Interface › Folders and Tabs** says so.
   focus into it. Pressed again while the panel has the focus, either goes
   back to the active pane. The Yazi mode preview column has its own action,
   **Focus Preview Column**.
+- Closing a panel that has the keyboard focus, such as the Places, Tags,
+  preview, search or terminal panel, with its action or its close button,
+  moves the focus to the active pane's file view rather than to the next
+  control in the window.
+- Icon-only buttons that do what an action does, such as the new tab button
+  beside the tabs and the preview panel's **Open gallery** button, name that
+  action's current shortcut in their tooltip, as toolbar buttons do. See
+  [icon-only controls](../CAVEATS.md#icon-only-controls) for the limits.
 
 The tab lists each action under its area with its current shortcuts, its
 extra key and the key's status:
@@ -692,6 +703,12 @@ leaves it, still reach the window.
 KDE's editor and the keyboard map. The tab updates when shortcuts are saved
 and when the setting is applied.
 
+The field above the list filters it by area, action, shortcut, extra key or
+status: every word must appear in a row, ignoring case and accents.
+<kbd>Down</kbd> or <kbd>Return</kbd> moves to the first match and
+<kbd>Esc</kbd> clears the filter; see
+[list filters](../refinements/04-settings.md#list-filters).
+
 ## The Shortcuts tab
 
 **Preferences › Keyboard › Shortcuts** has these parts:
@@ -701,7 +718,9 @@ and when the setting is applied.
   (**Applies in**, see [Where shortcuts apply](#where-shortcuts-apply)).
   When <kbd>Tab</kbd>
   doesn't switch panes (**Preferences › Interface › Folders and Tabs**),
-  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change.
+  **Switch Pane** without <kbd>Tab</kbd> isn't counted as a change. The field
+  above the list filters it by action, shortcut, default key or where it
+  applies.
 - **Conflicts** lists shortcuts that get in each other's way:
   - two actions with the same shortcut: Qt runs neither of them;
   - a shortcut that begins a longer key sequence, such as
@@ -909,11 +928,16 @@ The image gallery's keys are fixed and apply only in its window:
 | <kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> | Zoom in, out or to fit   |
 | <kbd>Space</kbd>                         | Start or stop slideshow  |
 | <kbd>I</kbd>                             | Show or hide information |
+| <kbd>C</kbd>                             | Compare images           |
 | <kbd>R</kbd>                             | Rotate right             |
 | <kbd>F</kbd>                             | Full screen              |
 | <kbd>Ctrl</kbd>+<kbd>C</kbd>             | Copy image               |
 
 In right-to-left languages, <kbd>Left</kbd> and <kbd>Right</kbd> swap.
+While comparing images, <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd>
+and <kbd>End</kbd> step the side last used, and <kbd>Ctrl</kbd>+<kbd>C</kbd>
+copies its image. Zooming, fitting and <kbd>R</kbd> act on that side, and on
+both when **Link Views** is on.
 
 ## Configuration reference
 
@@ -1155,7 +1179,7 @@ version.
 describes, so another KDE application could use the same format with its own
 name and actions. Plasma Opus refuses a keymap for another application, and
 doesn't yet share keymaps with Plasma Impresario; see
-[Share Vim mode and shortcuts](integrations/plasma-impresario.md#share-vim-mode-and-shortcuts).
+[Share Vim mode and shortcuts](../integrations/plasma-impresario.md#share-vim-mode-and-shortcuts).
 
 ### Related entries
 
@@ -1245,6 +1269,12 @@ The **Set in** column names pages of Preferences.
   shortcut and is in the Go menu and the command palette, so it can be
   reached without the mouse, and <kbd>Escape</kbd> always closes it and
   returns the focus.
+- In Preferences, <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
+  <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>, KDE's keys for the next and previous
+  tab, move through the tabs of every page and on to the next or previous
+  page. Every control has an accessible name, and an input error is read with
+  its field and announced when it appears; see
+  [keyboard and screen readers](../refinements/04-settings.md#keyboard-and-screen-readers).
 
 ## Known limitations
 

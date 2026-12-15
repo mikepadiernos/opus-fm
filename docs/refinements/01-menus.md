@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Completed](https://img.shields.io/badge/Completed-2ea44f?style=flat-square)
 
 **Goal:** make actions easy to find and accurately scoped without replacing
 KDE integration or user-customized menus and toolbars.
@@ -16,13 +16,29 @@ KDE integration or user-customized menus and toolbars.
 [7. Testing](06-testing.md)
 
 > [!NOTE]
-> **Status:** proposal for review, not implemented. The
+> **Status:** completed. Action-state synchronization
+> ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
+> reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)),
+> toolbar discovery
+> ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460)) and
+> context-menu customization
+> ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673)) are
+> implemented; see [Implemented menu layout](#implemented-menu-layout),
+> [Toolbar and pane actions](#toolbar-and-pane-actions) and
+> [Context-menu customization](#context-menu-customization). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
-> issues and the project board track status.
+> issues and the project board track status. The [Proposal](#proposal) is kept
+> as the original design.
 
 ## Contents
 
 - [Problem](#problem)
+- [Implemented menu layout](#implemented-menu-layout)
+  - [Inventory](#inventory)
+  - [Main menus](#main-menus-as-implemented)
+  - [Selected-item context menu](#selected-item-context-menu)
+- [Toolbar and pane actions](#toolbar-and-pane-actions)
+- [Context-menu customization](#context-menu-customization)
 - [Proposal](#proposal)
   - [Proposed menu layout](#proposed-menu-layout)
   - [Behaviour and boundaries](#behaviour-and-boundaries)
@@ -31,10 +47,11 @@ KDE integration or user-customized menus and toolbars.
 
 ## Problem
 
-The menu bar has **File**, **Edit**, **View**, **Go**, **Tags** and
-**Settings** menus, plus KDE's **Help** menu, defined in
+Before M32.02, the menu bar had **File**, **Edit**, **View**, **Go**, **Tags**
+and **Settings** menus, plus KDE's **Help** menu, defined in
 `src/app/opus-file-managerui.rc`; the file also adds the keyboard map and
-shortcut hints toggle to **Help**. Counting the actions listed there:
+shortcut hints toggle to **Help**. Counting the actions listed there at the
+time:
 
 | Menu     | Actions | Contents                                                                                                                                                                                                                                       |
 | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,12 +73,217 @@ M32.02 asks to:
   narrow windows;
 - let users reorder, hide and restore Plasma Opus actions in context menus.
 
+## Implemented menu layout
+
+[#458](https://github.com/mikepadiernos/plasma-opus/issues/458) reorganized the
+menus in `src/app/opus-file-managerui.rc` (version 82) without renaming any
+action. Shortcuts and main toolbar customization are stored outside the menu
+layout, so they are kept; because the version increased, KXmlGui replaces a
+saved copy of the older menu layout with the new one.
+
+### Inventory
+
+Walking the menu bar of a running window
+(`MainWindowTest::menuBarGroupsEveryAction`) shows that every action in the
+action collection is reachable from a menu, except these:
+
+- `activate_tab_1` to `activate_tab_9`: shortcut-only tab switching.
+- `hamburger_menu`, `search_toolbar` and `reset_toolbar_customization`: toolbar
+  and toolbar-context actions.
+- `toggle_window_visibility`: the system tray action.
+- `manage_remote_connections`, `manage_online_accounts` and
+  `manage_nextcloud_accounts`: entries of the lazily populated **Go** submenus.
+
+The test also fixes the menu order and limits each menu to 36 top-level
+entries, so a new action has to be placed in a group rather than appended to a
+long flat list. Top-level entries, counting each submenu once:
+
+| Menu         | Top level | Actions | Submenus                                                                              |
+| ------------ | --------- | ------- | ------------------------------------------------------------------------------------- |
+| **File**     | 19        | 34      | Archive, Disk Images and Packages, Send and Share, Password Protection, Export        |
+| **Edit**     | 14        | 14      | None                                                                                  |
+| **View**     | 31        | 57      | Folder Format, Folder Sizes, Pane Arrangement, Tab Bar, Yazi Mode Options, Workspaces |
+| **Go**       | 28        | 30      | Yazi Columns, plus the lazily populated location submenus                             |
+| **Tags**     | 11        | 11      | None                                                                                  |
+| **Tools**    | 21        | 26      | Compare, Checksums                                                                    |
+| **Settings** | 3         | 3       | KDE adds its own configuration actions                                                |
+| **Help**     | 2         | 2       | KDE adds its own help and About actions                                               |
+
+Label changes: **Show Places Panel**, **Show Search Panel** and **Show Embedded
+Terminal** became **Places Panel**, **Search Panel** and **Embedded Terminal**,
+matching the other panel toggles, and the workspace dialog action became
+**Manage Workspaces…** inside **View › Workspaces**. Submenus no longer carry
+icons of their own.
+
+### Main menus as implemented
+
+```text
+Main menus
+├── File
+│   ├── Create New, New Folder
+│   ├── Copy or Move to Other Pane, Rename, Batch Rename,
+│   │   Create Symbolic Link, Move to Trash, Delete Permanently
+│   ├── Archive
+│   │   ├── Compress, Add to Archive
+│   │   └── Extract to Other Pane, Extract Protected Archive,
+│   │       Test Archive Integrity, Open in Ark
+│   ├── Disk Images and Packages
+│   ├── Send and Share
+│   │   └── Send to Device, Send by Email, Share on Local Network
+│   ├── Password Protection
+│   ├── Encryption, Act as Administrator
+│   ├── Export
+│   │   └── Export Listing, as CSV, as PDF
+│   ├── Edit Metadata, Properties
+│   └── Quit
+├── Edit
+│   ├── Undo
+│   ├── Cut, Copy, Paste, Copy Path
+│   ├── Selection actions and Selection Mode
+│   ├── Yazi mode selection
+│   └── Filter Bar, Clear Filter
+├── View
+│   ├── View modes and file display toggles
+│   ├── Folder Format
+│   ├── Folder Sizes
+│   ├── Pane layout, swap, link and dimming
+│   ├── Pane Arrangement
+│   ├── Tab Bar
+│   ├── Panel layout and panel toggles, including Tag Panel
+│   ├── Yazi Mode, Yazi Mode Options, Vim-style navigation
+│   ├── Workspaces
+│   │   └── Workspace selector, Restore Layout, Manage Workspaces,
+│   │       Activity associations
+│   ├── Show or Hide Drop-Down Window
+│   └── Open Gallery, Reload
+├── Go
+│   ├── History, Up, Home, Jump Back, Popular Folders
+│   ├── Mount Points, remote, cloud, Online Accounts, Nextcloud,
+│   │   Plasma Vaults and Network locations
+│   ├── Edit Location, Add to Favorites
+│   ├── Pane and panel focus, Keyboard Hints, Yazi Columns
+│   └── Tabs
+├── Tags
+├── Tools
+│   ├── Search Folder, Indexing Status
+│   ├── Find Duplicates, Content Chart, Calculate Occupied Space,
+│   │   Compare, Checksums, Split File, Combine Files
+│   ├── Terminal, Atuin history and Custom Commands
+│   ├── Editors and office applications
+│   └── Mount Manager, Cloud Sync, Cloud Activity, Transfer Queue,
+│       Operations
+├── Settings
+└── Help
+```
+
+### Selected-item context menu
+
+The file-listing menu for selected items keeps the KDE-provided open, Open With
+and clipboard sections, then separates the Plasma Opus actions into groups.
+Actions appear only when they apply to the selection, as before:
+
+1. Folder tools: terminal, Content Chart, favorites, Folder Look and Calculate
+   Occupied Space.
+2. Archives, disk images and application packages.
+3. Tags, metadata and Nextcloud actions for remote items.
+4. Password protection, encryption and Send by Email.
+5. Copy Path, KDE service actions and Properties.
+
+`MainWindowTest::itemContextMenuSeparatesGroups` checks the grouping. This is
+the default order; [Context-menu customization](#context-menu-customization)
+lets users change it.
+
+## Toolbar and pane actions
+
+[#460](https://github.com/mikepadiernos/plasma-opus/issues/460) started from a
+review of the main and pane toolbars at window widths from 1,100 down to 300
+pixels:
+
+- **Overflow already worked.** Both toolbars are `QToolBar`s, which move the
+  buttons that do not fit into an overflow button, and a pane narrower than its
+  toolbar plus 180 pixels already moves its location bar below the toolbar. The
+  overflow button had no tooltip or accessible name, so a screen reader
+  announced an unnamed button. `ToolbarOverflow::describe()` now names it **More
+  Toolbar Actions** on the main toolbar and on each pane toolbar.
+- **The affected pane was not always clear.** Pane toolbar buttons act on their
+  own pane, even when it is inactive, while main toolbar and menu actions act on
+  the active pane; their tooltips repeated their labels. Pane toolbar tooltips
+  now say "this pane", and main toolbar and **View** and **Go** actions say "the
+  active pane".
+- **Shortcuts were hidden on pane toolbars.** KXmlGui adds an action's shortcut
+  to its toolbar tooltip, but pane toolbar actions have no shortcuts of their
+  own. Their tooltips now show the matching window shortcut, such as "Go back in
+  this pane (Alt+Left)", and follow shortcut changes once they are saved.
+- **Names differed.** Pane toolbar **Parent Folder**, **Reload** and **Show
+  Previews** are now **Up**, **Refresh** and **Previews**, as in the menus.
+  Saved pane toolbars keep working because they store action names, not labels.
+  The pane toolbar's **Customize Toolbar** dialog shows each entry's icon.
+- **View menu toggles were out of step.** **View › Previews** turned previews on
+  or off in both panes but showed neither pane's state, and **View › Show Hidden
+  Files** did not follow the pane toolbar's button. Both now apply to and show
+  the active pane, as **Show Hidden Files** already applied.
+
+`MainWindowTest` covers these in `paneToolbarsNameTheirPaneAndShortcuts`,
+`narrowWindowsOverflowToolbarActions` and `viewTogglesFollowTheActivePane`.
+Toolbar placement, per-region toolbars and reset are part of the [layouts
+plan](02-layouts.md).
+
+## Context-menu customization
+
+[#673](https://github.com/mikepadiernos/plasma-opus/issues/673) extends the M02
+action choices on **Preferences › Context Menu › Actions**. The list of entries
+is now in menu order:
+
+- **Show or hide:** check an entry to show it. Hidden entries are stored in
+  `HiddenContextActions`, as before, so existing choices are kept.
+- **Reorder:** drag an entry, or select it and use **Move Up** or **Move
+  Down**. The order is stored in `ContextMenuOrder`; an empty value is the
+  default order, so later releases can change the default for users who have
+  not customized it.
+- **Reset:** restores the default order and shows every entry. **Defaults** in
+  the dialog also resets them, together with the rest of the page.
+
+One order serves both file-listing menus. Each menu shows the entries that
+apply to it, such as **Create New** and **Reload** on empty space or **Cut** and
+**Rename** for selected items, in the saved order. Entries keep their group, and
+a separator is shown wherever consecutive entries belong to different groups,
+so moving **Properties** to the top gives it a separator of its own. The other
+options on the page, such as **Delete Permanently** or the **Copy To** and
+**Move To** menus, still decide whether an entry has anything to show.
+
+Boundaries:
+
+- **KDE service menus move as one block.** The **KDE Service Menus and
+  Plugins** entry can be moved but not hidden here. Its contents keep the order
+  KDE gives them, and the **Service Menus** tab keeps choosing which of them
+  Plasma Opus shows, separately from Dolphin's settings.
+- **Entries are groups of related actions** where those actions always appear
+  together: **Open Terminal Here** with **Open Terminal With**, the archive
+  actions, and the password-protection actions, for example. Each KDE-provided
+  section, such as **Open With** or the **Metadata** submenu, stays intact.
+- **Edit is now its own entry.** **Edit** and **Edit With** were shown or
+  hidden with **Open With**; they now have an entry of their own, so a saved
+  choice to hide **Open With** no longer hides them.
+- **The locked-folder menu is fixed.** A password-gated folder that is locked
+  shows only its unlock and password actions, plus **Rename** and
+  **Properties** when they are shown, in a fixed order.
+- **Other context menus are unchanged.** Tab, header, panel, toolbar, terminal
+  and editor menus are not customized here.
+
+`ContextMenuLayout` in `src/core/` owns the entry ids, their groups and the
+handling of saved orders: unknown or repeated ids are dropped, and an entry
+added by a later release appears next to its default neighbour. It is covered
+by `ContextMenuLayoutTest`. `SettingsTest::contextMenuOrderAndVisibilityApply`
+checks both menus, and `SettingsTest::contextMenuEditorReordersAndResets`
+checks the editor, Reset and **Defaults**.
+
 ## Proposal
 
 ### Proposed menu layout
 
 > [!NOTE]
-> This editable design is not the current menu order. Branches labelled
+> This is the original proposal, not the current menu order; see
+> [Implemented menu layout](#implemented-menu-layout). Branches labelled
 > _group_ organize actions visually and do not necessarily require nested
 > submenus. Names and order can change; offer only actions supported by the
 > current location, selection and provider. Future features are not required.
@@ -156,12 +378,15 @@ Main menus
 │   ├── Find Duplicates
 │   ├── Content Chart
 │   ├── Compare Files
+│   ├── Compare Images
+│   ├── Compare Documents
 │   ├── Compare Pane Folders
 │   ├── Compare Folders with Filters
 │   ├── Checksums
 │   ├── Split or Combine Files
 │   ├── Export Listing
 │   ├── Transfer Queue
+│   ├── Operations
 │   ├── Open Terminal
 │   ├── Open Terminal With
 │   ├── Search Command History with Atuin
@@ -361,17 +586,24 @@ Text editor content
 
 ## Open questions
 
+The menu reorganization answered the placement questions:
+
+- **Tags** stays a top-level menu after **Go**, and **Tag Panel** is also listed
+  with the other panels in **View**.
+- Workspace actions are grouped in **View › Workspaces**; Yazi mode stays in
+  **View** with its options in **View › Yazi Mode Options**, and its column
+  focus actions in **Go › Yazi Columns**.
+- The M27 integrations are split by what they act on: selection-based actions
+  stay in **File** submenus (**Archive**, **Disk Images and Packages**, **Send
+  and Share**, **Password Protection**), while Mount Manager, cloud sync and
+  activity, and the transfer queue moved to **Tools**.
+
+These remain open:
+
 - Which current actions are hard to find or named inconsistently?
 - Which menu changes should be defaults for new users only, rather than
   modifications to saved layouts?
 - Which KDE-provided menus must remain untouched?
-- Where should the **Tags** menu, workspace and Yazi mode actions, and the
-  search and tag panel toggles go? The proposed tree was drafted before they
-  merged.
-- Where should the M27 integration actions now in **File** go, such as
-  **Mount Manager**, cloud sync and activity, encryption, network sharing,
-  KDE Connect, email, administrator mode, password-gated folders, disk
-  images and app packages? The proposed tree predates them too.
 
 ---
 

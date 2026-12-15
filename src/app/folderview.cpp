@@ -6,25 +6,32 @@
 
 #include "appearancestyle.h"
 #include "carddelegate.h"
+#include "colorschemes.h"
 #include "density.h"
 #include "detailsview.h"
 #include "filecolorrules.h"
 #include "filelistminimap.h"
+#include "filenamedisplay.h"
 #include "fileoperations.h"
 #include "flatview.h"
 #include "foldercolors.h"
 #include "foldergates.h"
 #include "foldermetadata.h"
+#include "foldersizes.h"
 #include "hiddenfolders.h"
 #include "ignorelist.h"
 #include "labelcolor.h"
+#include "listingstate.h"
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "mailhandoff.h"
+#include "mounttable.h"
+#include "removalselection.h"
 #include "searchquery.h"
 #include "settings.h"
 #include "symbolicicon.h"
 #include "tagsearch.h"
+#include "uiconventions.h"
 #include "viewsettings.h"
 
 #include <KCategorizedSortFilterProxyModel>
@@ -44,12 +51,14 @@
 #include <KIO/Job>
 #include <KIO/StatJob>
 #include <KIconUtils>
+#include <KJob>
 #include <KJobWidgets>
 #include <KLocalizedString>
 #include <KSharedConfig>
 
 #include <QActionGroup>
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDate>
 #include <QDateTime>
 #include <QDragEnterEvent>
@@ -63,6 +72,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QListView>
 #include <QLocale>
 #include <QMenu>
@@ -84,6 +94,21 @@
 
 namespace
 {
+/// Adds why the view is empty, if it is, to the pane's accessible description.
+/// @p state is a title, then optional lines of explanation.
+QString describedState(const QString &description, const QString &state)
+{
+    if (state.isEmpty()) {
+        return description;
+    }
+    QStringList lines = state.split(QLatin1Char('\n'));
+    if (!lines.first().endsWith(QChar(0x2026))) {
+        lines.first() += QLatin1Char('.');
+    }
+    const QString spoken = lines.join(QLatin1Char(' '));
+    return description.isEmpty() ? spoken : description + QLatin1Char(' ') + spoken;
+}
+
 const QList<QPair<int, QString>> OptionalColumns{
     {KDirModel::Type, QStringLiteral("type")},
     {KDirModel::Size, QStringLiteral("size")},
@@ -231,11 +256,12 @@ public:
     {
         const QList<QUrl> urls = m_folderSizes.keys();
         m_folderSizes.clear();
+        m_unreadableInFolders.clear();
         for (const QUrl &url : urls) {
             const QModelIndex source = static_cast<KDirModel *>(sourceModel())->indexForUrl(url);
             const QModelIndex index = mapFromSource(source).siblingAtColumn(KDirModel::Size);
             if (index.isValid()) {
-                Q_EMIT dataChanged(index, index, {Qt::DisplayRole});
+                Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::ToolTipRole});
             }
         }
         if (sortColumn() == KDirModel::Size && !urls.isEmpty()) {
@@ -248,13 +274,18 @@ public:
         return m_folderSizes.keys();
     }
 
-    void setFolderSize(const QUrl &url, quint64 size)
+    void setFolderSize(const QUrl &url, quint64 size, const QList<FolderSizes::Unreadable> &unreadable = {})
     {
         m_folderSizes.insert(url, size);
+        if (unreadable.isEmpty()) {
+            m_unreadableInFolders.remove(url);
+        } else {
+            m_unreadableInFolders.insert(url, unreadable);
+        }
         const QModelIndex source = static_cast<KDirModel *>(sourceModel())->indexForUrl(url);
         const QModelIndex index = mapFromSource(source).siblingAtColumn(KDirModel::Size);
         if (index.isValid()) {
-            Q_EMIT dataChanged(index, index, {Qt::DisplayRole});
+            Q_EMIT dataChanged(index, index, {Qt::DisplayRole, Qt::ToolTipRole});
             if (sortColumn() == KDirModel::Size) {
                 invalidate();
             }
@@ -294,6 +325,20 @@ public:
     bool ratingColumn() const
     {
         return m_ratingColumn;
+    }
+
+    bool hiddenLast() const
+    {
+        return m_hiddenLast;
+    }
+
+    void setHiddenLast(bool hiddenLast)
+    {
+        if (hiddenLast == m_hiddenLast) {
+            return;
+        }
+        m_hiddenLast = hiddenLast;
+        invalidate();
     }
 
     void setRatingColumn(bool enabled)
@@ -382,13 +427,33 @@ public:
 
     QVariant data(const QModelIndex &index, int role) const override
     {
+        if (role == Qt::DisplayRole && index.column() == KDirModel::Name) {
+            // Direction, control and invisible characters are shown as marks, so a name can't pass for another one.
+            return FileNameDisplay::visible(KDirSortFilterProxyModel::data(index, role).toString());
+        }
         if (role == Qt::DisplayRole && index.column() == KDirModel::Size) {
             const KFileItem item = itemAt(index);
             const auto found = m_folderSizes.constFind(item.url());
             if (item.isDir() && found != m_folderSizes.cend()) {
-                return m_settings.sizeFormat == QLatin1String("bytes")
+                const QString size = m_settings.sizeFormat == QLatin1String("bytes")
                     ? QString(LocalizedNumbers::shape(QLocale().toString(found.value())) + i18nc("@unit byte in file size", " B"))
                     : LocalizedNumbers::shape(KIO::convertSize(found.value()));
+                // A total that left out folders it couldn't read is only a lower bound.
+                return FolderSizes::displayText(size, m_unreadableInFolders.contains(item.url()));
+            }
+        }
+        if (role == Qt::ToolTipRole && index.column() == KDirModel::Size) {
+            const KFileItem item = itemAt(index);
+            if (const auto unreadable = m_unreadableInFolders.constFind(item.url()); item.isDir() && unreadable != m_unreadableInFolders.cend()) {
+                return FolderSizes::toolTip(item.url(), unreadable.value());
+            }
+        }
+        if (role == Qt::DisplayRole && index.column() == KDirModel::Size) {
+            // A worker leaves out the size it can't know without reading the
+            // file, such as a decompressed file; KFileItem would report 0.
+            const KFileItem item = itemAt(index);
+            if (!item.isNull() && !item.isDir() && item.entry().count() > 0 && !item.entry().contains(KIO::UDSEntry::UDS_SIZE)) {
+                return i18nc("@item:intable file size", "Unknown");
             }
         }
         if (role == Qt::DisplayRole && index.column() == KDirModel::Size && m_settings.sizeFormat == QLatin1String("bytes")) {
@@ -448,24 +513,33 @@ public:
             const QString color = metadata.value(QStringLiteral("colors")).toObject().value(name).toString();
             const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
             if (role == Qt::ForegroundRole && index.column() == KDirModel::Name) {
+                // User-chosen colours keep their hue but stay readable as text
+                // on the current colour scheme's view background.
+                const QColor base = QApplication::palette().color(QPalette::Base);
                 if (Settings::showFileColors() && !color.isEmpty()) {
-                    return QColor(color);
+                    return ColorSchemes::readable(QColor(color), base, 4.5);
                 }
                 const QColor extensionColor = m_fileColors.colorForFileName(name);
                 if (extensionColor.isValid()) {
-                    return extensionColor;
+                    return ColorSchemes::readable(extensionColor, base, 4.5);
                 }
                 const QColor labelColor = LabelColors::rgb(LabelColors::fromKey(label));
                 if (Settings::showFileLabels() && labelColor.isValid()) {
-                    return labelColor;
+                    return ColorSchemes::readable(labelColor, base, 4.5);
                 }
-                if (const QColor folderColor = FolderColors::nameColor(item, QApplication::palette().color(QPalette::Base)); folderColor.isValid()) {
+                if (const QColor folderColor = FolderColors::nameColor(item, base); folderColor.isValid()) {
                     return folderColor;
                 }
             }
             if (role == Qt::ToolTipRole) {
                 QStringList details;
-                const QString defaultTip = KDirSortFilterProxyModel::data(index, role).toString();
+                QString defaultTip = KDirSortFilterProxyModel::data(index, role).toString();
+                if (defaultTip == item.text()) {
+                    // KDirModel's tooltip is the name; a name that is hard to read is explained instead.
+                    if (const QString nameTip = FileNameDisplay::toolTip(defaultTip); !nameTip.isEmpty()) {
+                        defaultTip = nameTip;
+                    }
+                }
                 if (!defaultTip.isEmpty()) {
                     details.append(defaultTip);
                 }
@@ -535,6 +609,29 @@ protected:
 
     bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override
     {
+        return acceptsRow(sourceRow, sourceParent, m_filter);
+    }
+
+public:
+    /// The top-level rows the other filters leave, as if the name filter were empty.
+    int rowCountWithoutNameFilter() const
+    {
+        if (m_filter.isEmpty()) {
+            return rowCount();
+        }
+        const int rows = sourceModel() ? sourceModel()->rowCount() : 0;
+        int count = 0;
+        for (int row = 0; row < rows; ++row) {
+            if (acceptsRow(row, QModelIndex(), NameFilter())) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+protected:
+    bool acceptsRow(int sourceRow, const QModelIndex &sourceParent, const NameFilter &filter) const
+    {
         if (!KDirSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent)) {
             return false;
         }
@@ -556,7 +653,7 @@ protected:
         const QJsonObject metadata = metadataForItem(item);
         const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
         const int rating = metadata.value(QStringLiteral("ratings")).toObject().value(name).toInt();
-        return !m_ignoreList.ignores(name) && m_filter.matches(name, item.isDir(), label, rating);
+        return !m_ignoreList.ignores(name) && filter.matches(name, item.isDir(), label, rating);
     }
 
     bool subSortLessThan(const QModelIndex &left, const QModelIndex &right) const override
@@ -579,10 +676,18 @@ protected:
                 return sortOrder() == Qt::DescendingOrder ? byGroup > 0 : byGroup < 0;
             }
         }
-        // After the group key, since a categorized view needs each group's
-        // rows together, so pinned items go first within their group.
+        // Pins and hidden items sort after the group key, since a categorized
+        // view needs each group's rows together (#845), and hidden items sort
+        // before the size key, so folders first applies within each part (#739).
         if (Settings::pinnedItemsFirst() && leftPinned != rightPinned) {
             return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
+        }
+        if (m_hiddenLast) {
+            const bool leftHidden = isHiddenItem(itemAt(left));
+            const bool rightHidden = isHiddenItem(itemAt(right));
+            if (leftHidden != rightHidden) {
+                return sortOrder() == Qt::DescendingOrder ? leftHidden : rightHidden;
+            }
         }
         if (m_ratingColumn && sortColumn() == KDirModel::Group) {
             const int leftRating = metadataForItem(itemAt(left)).value(QStringLiteral("ratings")).toObject().value(itemAt(left).name()).toInt();
@@ -622,6 +727,12 @@ protected:
     }
 
 private:
+    /// A dot file or folder, or a folder hidden by its own metadata flag.
+    static bool isHiddenItem(const KFileItem &item)
+    {
+        return item.isHidden() || HiddenFolders::instance()->hidesItem(item, false);
+    }
+
     bool isRelativePath(int column) const
     {
         return m_flatBase.isValid() && column == KDirModel::Type;
@@ -690,9 +801,11 @@ private:
     mutable QHash<QString, QJsonObject> m_metadataCache;
     mutable QHash<QString, QStringList> m_tagsCache;
     QHash<QUrl, quint64> m_folderSizes;
+    QHash<QUrl, QList<FolderSizes::Unreadable>> m_unreadableInFolders;
     QString m_groupBy = QStringLiteral("none");
     bool m_ratingColumn = false;
     bool m_pinnedItemsFirst = Settings::pinnedItemsFirst();
+    bool m_hiddenLast = false;
 };
 
 namespace
@@ -809,6 +922,7 @@ FolderView::FolderView(QWidget *parent)
     , m_lister(new KDirLister(this))
     , m_model(new KDirModel(this))
     , m_proxy(new NameFilterProxyModel(this))
+    , m_loadingMessageDelay(new QTimer(this))
     , m_sizeRefreshTimer(new QTimer(this))
     , m_stack(new QStackedWidget(this))
     , m_details(new DetailsView(this))
@@ -861,7 +975,7 @@ FolderView::FolderView(QWidget *parent)
     m_details->setRootIsDecorated(true);
     m_details->setItemsExpandable(true);
     m_details->setExpandsOnDoubleClick(false);
-    m_details->setUniformRowHeights(false);
+    m_details->setUniformRowHeights(true);
     m_details->setSortingEnabled(true);
     m_details->sortByColumn(KDirModel::Name, Qt::AscendingOrder);
     m_details->setAllColumnsShowFocus(true);
@@ -886,7 +1000,7 @@ FolderView::FolderView(QWidget *parent)
     m_icons->setWordWrap(true);
     m_icons->setIconSize(QSize(64, 64));
     m_icons->setGridSize(QSize(112, 112));
-    m_icons->setSpacing(4);
+    m_icons->setSpacing(UiConventions::SmallSpacing);
     setupView(m_icons);
 
     m_compact->setModel(m_proxy);
@@ -998,6 +1112,8 @@ FolderView::FolderView(QWidget *parent)
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = true;
             m_rootItemsPending = true;
+            m_listingError.clear();
+            m_loadingMessageDelay->start();
         }
         Q_EMIT loadingChanged(true);
     });
@@ -1034,10 +1150,17 @@ FolderView::FolderView(QWidget *parent)
     connect(m_lister, &KDirLister::redirection, this, [this](const QUrl &, const QUrl &newUrl) {
         if (!m_flat) {
             m_folder = newUrl;
+            updateRemoteFolder();
         }
         Q_EMIT redirected(newUrl);
     });
     connect(m_lister, &KDirLister::jobError, this, [this](KIO::Job *job) {
+        // Errors listing an expanded subfolder leave the shown folder's items in place.
+        const auto *simple = qobject_cast<KIO::SimpleJob *>(job);
+        const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
+        if (!simple || simple->url().adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            m_listingError = job->errorString();
+        }
         m_loading = false;
         Q_EMIT loadingChanged(false);
         Q_EMIT listingFailed(job->errorString());
@@ -1059,11 +1182,44 @@ FolderView::FolderView(QWidget *parent)
     connect(m_lister, &KDirLister::itemsDeleted, this, [this](const KFileItemList &items) {
         scheduleFolderSizeRefresh();
         relistIfFolderStillExists(items);
+        if (!m_pendingRemoval) {
+            return;
+        }
+        bool expected = false;
+        for (const KFileItem &item : items) {
+            expected |= m_pendingRemoval->remaining.remove(item.url().adjusted(QUrl::StripTrailingSlash));
+        }
+        if (expected) {
+            m_pendingRemoval->removedAny = true;
+            // The model may remove the rows after this slot; select once it has.
+            const quint64 generation = m_pendingRemovalGeneration;
+            QTimer::singleShot(0, this, [this, generation] {
+                if (generation == m_pendingRemovalGeneration) {
+                    applyRemovalSelection();
+                }
+            });
+        }
+    });
+    m_pendingRemovalExpiry = new QTimer(this);
+    m_pendingRemovalExpiry->setSingleShot(true);
+    // KIO reports removed items shortly after the job ends; later removals are someone else's.
+    m_pendingRemovalExpiry->setInterval(5000);
+    connect(m_pendingRemovalExpiry, &QTimer::timeout, this, [this] {
+        m_pendingRemoval.reset();
     });
     connect(m_lister, &KDirLister::refreshItems, this, [this] {
         scheduleFolderSizeRefresh();
     });
     connect(m_lister, &KDirLister::clear, this, &FolderView::itemCountChanged);
+
+    m_loadingMessageDelay->setSingleShot(true);
+    m_loadingMessageDelay->setInterval(300);
+    connect(m_loadingMessageDelay, &QTimer::timeout, this, &FolderView::updateListingState);
+    connect(this, &FolderView::itemCountChanged, this, &FolderView::updateListingState);
+    connect(this, &FolderView::loadingChanged, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::rowsInserted, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::rowsRemoved, this, &FolderView::updateListingState);
+    connect(m_proxy, &QAbstractItemModel::modelReset, this, &FolderView::updateListingState);
 
     connect(m_details->selectionModel(), &QItemSelectionModel::selectionChanged, this, &FolderView::selectionChanged);
     connect(m_details->selectionModel(), &QItemSelectionModel::selectionChanged, this, &FolderView::selectedItemsChanged);
@@ -1121,10 +1277,14 @@ FolderView::~FolderView()
     cancelFolderSizeJobs();
     // ~KCoreDirLister emits clear() while ~QWidget deletes children, after this type is gone.
     m_lister->disconnect(this);
+    m_proxy->disconnect(this);
 }
 
 void FolderView::setupView(QAbstractItemView *view)
 {
+    view->setAccessibleName(i18nc("@info:accessible", "Folder contents"));
+    // Eliding in the middle keeps the end of a long name, and with it the extension, visible.
+    view->setTextElideMode(Qt::ElideMiddle);
     if (view == m_details) {
         view->setItemDelegate(new GroupHeaderDelegate(m_proxy, this, view));
     } else if (view == m_icons) {
@@ -1153,7 +1313,19 @@ void FolderView::setupView(QAbstractItemView *view)
     view->viewport()->installEventFilter(this);
     view->installEventFilter(this);
 
-    connect(view, &QAbstractItemView::activated, this, &FolderView::onActivated);
+    auto *state = new QLabel(view->viewport());
+    state->setObjectName(QStringLiteral("listingState"));
+    state->setAlignment(Qt::AlignCenter);
+    state->setWordWrap(true);
+    state->setTextFormat(Qt::RichText);
+    state->setForegroundRole(QPalette::PlaceholderText);
+    state->setMargin(UiConventions::SectionSpacing);
+    // Clicks, drops and context menus reach the empty view below.
+    state->setAttribute(Qt::WA_TransparentForMouseEvents);
+    state->hide();
+    m_stateLabels.insert(view->viewport(), state);
+
+    connect(view, &QAbstractItemView::activated, this, &FolderView::onViewActivated);
     connect(view, &QAbstractItemView::customContextMenuRequested, this, &FolderView::onContextMenu);
 }
 
@@ -1174,6 +1346,7 @@ void FolderView::setUrl(const QUrl &url)
     }
     cancelFolderSizeJobs();
     m_folder = url;
+    updateRemoteFolder();
     if (m_flat) {
         m_proxy->setFlatBase(url);
     }
@@ -1185,10 +1358,13 @@ void FolderView::setUrl(const QUrl &url)
 
 void FolderView::openListing()
 {
+    m_pendingRemoval.reset();
+    m_pendingRemovalExpiry->stop();
     // A locked password-gated folder is not listed at all, so nothing inside
     // it is read, counted or previewed until it is unlocked.
     m_gateBlocked = FolderGates::instance()->isLocked(m_folder);
     m_proxy->setGateBlocked(m_gateBlocked);
+    m_listingError.clear();
     applyPreviewPlugins();
     if (m_gateBlocked) {
         m_lister->stop();
@@ -1196,6 +1372,7 @@ void FolderView::openListing()
         return;
     }
     m_lister->openUrl(m_flat ? FlatView::listingUrl(m_folder) : m_folder);
+    updateListingState();
 }
 
 void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
@@ -1204,8 +1381,9 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
     const bool folderDeleted = std::any_of(deletedItems.cbegin(), deletedItems.cend(), [&listing](const KFileItem &item) {
         return item.url().adjusted(QUrl::StripTrailingSlash) == listing;
     });
-    // KIO reports the folder deleted more than once for one change.
-    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder) {
+    // KIO reports the folder deleted more than once for one change. A check of
+    // a folder the view has since left doesn't hold back one for the new folder.
+    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder == m_folder) {
         return;
     }
     // KIO forgets a folder when an update of its parent misses it, even if the
@@ -1213,9 +1391,11 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
     // keeping the folder empty, and list it again when it is still there.
     const QUrl folder = m_folder;
     KIO::StatJob *job = KIO::stat(folder, KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
-    m_checkingDeletedFolder = true;
+    m_checkingDeletedFolder = folder;
     connect(job, &KJob::result, this, [this, job, folder] {
-        m_checkingDeletedFolder = false;
+        if (m_checkingDeletedFolder == folder) {
+            m_checkingDeletedFolder.clear();
+        }
         if (job->error() || !job->statResult().isDir() || m_folder != folder) {
             return;
         }
@@ -1419,7 +1599,18 @@ void FolderView::setRemotePreviewsEnabled(bool enabled)
 
 bool FolderView::previewsShown() const
 {
-    return m_previewsEnabled && (m_folder.isLocalFile() || m_remotePreviewsEnabled);
+    return m_previewsEnabled && (!m_remoteFolder || m_remotePreviewsEnabled);
+}
+
+bool FolderView::isRemoteFolder() const
+{
+    return m_remoteFolder;
+}
+
+void FolderView::updateRemoteFolder()
+{
+    // Network and FUSE mounts without a disk, such as sshfs or rclone, read slowly like remote URLs (#748).
+    m_remoteFolder = !m_folder.isLocalFile() || MountTable::isRemotePath(MountTable::currentMounts(), m_folder.toLocalFile());
 }
 
 void FolderView::setPreviewPlugins(const QStringList &plugins)
@@ -1527,6 +1718,33 @@ bool FolderView::sortFoldersFirst() const
     return m_proxy->sortFoldersFirst();
 }
 
+void FolderView::setSortHiddenLast(bool hiddenLast)
+{
+    if (hiddenLast == m_proxy->hiddenLast()) {
+        return;
+    }
+    m_proxy->setHiddenLast(hiddenLast);
+    // Kept for this listing even where no format is saved, such as a remote
+    // folder or a flat view, so applying Preferences doesn't undo it.
+    m_formatHiddenLast = hiddenLast;
+    saveFolderFormat();
+    Q_EMIT sortingChanged();
+}
+
+bool FolderView::sortHiddenLast() const
+{
+    return m_proxy->hiddenLast();
+}
+
+void FolderView::reloadSortHiddenLast()
+{
+    const bool hiddenLast = m_formatHiddenLast.value_or(Settings::hiddenLast());
+    if (hiddenLast != m_proxy->hiddenLast()) {
+        m_proxy->setHiddenLast(hiddenLast);
+        Q_EMIT sortingChanged();
+    }
+}
+
 void FolderView::setShowToolTips(bool show)
 {
     auto *detailsDelegate = static_cast<GroupHeaderDelegate *>(m_details->itemDelegate());
@@ -1610,7 +1828,9 @@ ListingExport::Table FolderView::listingForExport(const QList<int> &selectedColu
         QStringList row;
         row.reserve(columns.size());
         for (int column : columns) {
-            row.append(index.siblingAtColumn(column).data(Qt::DisplayRole).toString());
+            // Exports keep the actual name, without the marks the view shows for hard-to-read characters.
+            const int role = column == KDirModel::Name ? Qt::EditRole : Qt::DisplayRole;
+            row.append(index.siblingAtColumn(column).data(role).toString());
         }
         table.rows.append(row);
         index = m_viewMode == ViewMode::Details ? m_details->indexBelow(index) : index.siblingAtRow(index.row() + 1);
@@ -1652,6 +1872,16 @@ KFileItem FolderView::currentItem() const
 int FolderView::itemCount() const
 {
     return m_proxy->rowCount();
+}
+
+int FolderView::unfilteredItemCount() const
+{
+    return m_proxy->rowCountWithoutNameFilter();
+}
+
+int FolderView::listedItemCount() const
+{
+    return m_gateBlocked ? 0 : m_model->rowCount();
 }
 
 void FolderView::selectAll()
@@ -1792,6 +2022,78 @@ void FolderView::invertSelection()
     view->selectionModel()->select(items, QItemSelectionModel::Toggle | QItemSelectionModel::Rows);
 }
 
+void FolderView::followRemoval(const QList<QUrl> &urls, KJob *job)
+{
+    ++m_pendingRemovalGeneration;
+    m_pendingRemoval.reset();
+    m_pendingRemovalExpiry->stop();
+    if (!job) {
+        return;
+    }
+    PendingRemoval pending;
+    QList<QUrl> listed;
+    for (const QUrl &url : urls) {
+        if (m_proxy->mapFromSource(m_model->indexForUrl(url)).isValid()) {
+            listed.append(url);
+            pending.urls.insert(url.adjusted(QUrl::StripTrailingSlash));
+        }
+    }
+    if (listed.isEmpty()) {
+        return;
+    }
+    QList<QUrl> order;
+    for (const KFileItem &item : itemsInViewOrder()) {
+        order.append(item.url());
+    }
+    pending.successors = RemovalSelection::successors(order, listed);
+    pending.remaining = pending.urls;
+    m_pendingRemoval = std::move(pending);
+
+    const quint64 generation = m_pendingRemovalGeneration;
+    connect(job, &KJob::finished, this, [this, generation](KJob *finished) {
+        if (generation != m_pendingRemovalGeneration || !m_pendingRemoval) {
+            return;
+        }
+        if (finished->error() && !m_pendingRemoval->removedAny) {
+            // Cancelled at KIO's confirmation, or nothing could be removed.
+            m_pendingRemoval.reset();
+            return;
+        }
+        m_pendingRemovalExpiry->start();
+    });
+}
+
+void FolderView::applyRemovalSelection()
+{
+    if (!m_pendingRemoval) {
+        return;
+    }
+    PendingRemoval &pending = *m_pendingRemoval;
+    // A selection changed since the job started is the user's own; leave it.
+    for (const KFileItem &item : selectedItems()) {
+        const QUrl url = item.url().adjusted(QUrl::StripTrailingSlash);
+        if (!pending.urls.contains(url) && url != pending.selected) {
+            m_pendingRemoval.reset();
+            return;
+        }
+    }
+    for (const QUrl &candidate : std::as_const(pending.successors)) {
+        if (!m_proxy->mapFromSource(m_model->indexForUrl(candidate)).isValid()) {
+            continue;
+        }
+        const QUrl url = candidate.adjusted(QUrl::StripTrailingSlash);
+        if (url != pending.selected) {
+            pending.selected = url;
+            selectUrls({candidate});
+        }
+        break;
+    }
+    if (pending.remaining.isEmpty()) {
+        m_pendingRemoval.reset();
+        m_pendingRemovalExpiry->stop();
+    }
+}
+
 void FolderView::selectUrls(const QList<QUrl> &urls)
 {
     QItemSelectionModel *selection = currentView()->selectionModel();
@@ -1878,6 +2180,62 @@ NameFilter FolderView::nameFilter() const
     return m_proxy->nameFilter();
 }
 
+void FolderView::setAccessibleContext(const QString &name, const QString &description)
+{
+    for (QAbstractItemView *view : {static_cast<QAbstractItemView *>(m_details),
+                                    static_cast<QAbstractItemView *>(m_icons),
+                                    static_cast<QAbstractItemView *>(m_compact),
+                                    static_cast<QAbstractItemView *>(m_cards)}) {
+        if (view) {
+            view->setAccessibleName(name);
+            view->setAccessibleDescription(describedState(description, m_listingStateText));
+        }
+    }
+    m_accessibleDescription = description;
+}
+
+QString FolderView::listingStateText() const
+{
+    return m_listingStateText;
+}
+
+void FolderView::updateListingState()
+{
+    ListingState::Input input;
+    input.loading = m_loading && !m_loadingMessageDelay->isActive();
+    input.error = m_listingError;
+    input.locked = m_gateBlocked;
+    input.flat = m_flat;
+    input.listed = m_gateBlocked ? 0 : m_model->rowCount();
+    input.shown = m_proxy->rowCount();
+    input.filter = m_proxy->nameFilter().text();
+    input.hiddenFilesShown = m_lister->showHiddenFiles();
+    const ListingState::Message message = ListingState::describe(input);
+    const QString text = message.hint.isEmpty() ? message.title : message.title + QLatin1Char('\n') + message.hint;
+    if (text == m_listingStateText) {
+        return;
+    }
+    m_listingStateText = text;
+    QString html;
+    if (!message.isEmpty()) {
+        html = QStringLiteral("<p><big>%1</big></p>").arg(message.title.toHtmlEscaped());
+        if (!message.hint.isEmpty()) {
+            html += QStringLiteral("<p>%1</p>").arg(message.hint.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>")));
+        }
+    }
+    for (auto it = m_stateLabels.cbegin(); it != m_stateLabels.cend(); ++it) {
+        it.value()->setText(html);
+        it.value()->setGeometry(it.key()->rect());
+        it.value()->setVisible(!message.isEmpty());
+    }
+    for (QAbstractItemView *view : {static_cast<QAbstractItemView *>(m_details),
+                                    static_cast<QAbstractItemView *>(m_icons),
+                                    static_cast<QAbstractItemView *>(m_compact),
+                                    static_cast<QAbstractItemView *>(m_cards)}) {
+        view->setAccessibleDescription(describedState(m_accessibleDescription, text));
+    }
+}
+
 void FolderView::setNameFilter(const NameFilter &filter)
 {
     if (filter == m_proxy->nameFilter()) {
@@ -1933,10 +2291,10 @@ void FolderView::reloadMetadata()
     m_compact->viewport()->update();
     m_cards->viewport()->update();
     if (!m_formatLocked && m_formatRuleSource.isEmpty()) {
-        m_proxy->setGroupBy(settings.groupBy);
+        applyGroupBy(settings.groupBy);
     }
     if (!error.isEmpty()) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
     }
 }
 
@@ -1974,7 +2332,7 @@ void FolderView::clearLocalFolderFormat()
     }
     QString error;
     if (!FolderMetadata::clearFormat(m_folder.toLocalFile(), &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2023,7 +2381,7 @@ void FolderView::setFormatIncludesDescendants(bool include)
     format.includeDescendants = include;
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2037,7 +2395,7 @@ bool FolderView::automaticFolderSizes() const
     if (m_ruleHasFolderSizePolicy) {
         return m_ruleCalculatesFolderSizes;
     }
-    return m_folder.isLocalFile() ? Settings::automaticLocalFolderSizes() : Settings::automaticRemoteFolderSizes();
+    return m_remoteFolder ? Settings::automaticRemoteFolderSizes() : Settings::automaticLocalFolderSizes();
 }
 
 void FolderView::setAutomaticFolderSizes(bool enabled)
@@ -2054,7 +2412,7 @@ void FolderView::setAutomaticFolderSizes(bool enabled)
     format.hasFolderSizePolicy = true;
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2073,7 +2431,7 @@ void FolderView::clearFolderSizePolicy()
     }
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     loadFolderFormat();
@@ -2110,14 +2468,16 @@ void FolderView::startFolderSizeJobs()
     while (m_sizeJobs.size() < 4 && !m_sizeQueue.isEmpty()) {
         const KFileItem item = m_sizeQueue.takeFirst();
         KIO::DirectorySizeJob *job = KIO::directorySize(KFileItemList{item});
+        FolderSizes::Tracker::watch(job);
         m_sizeJobs.insert(job);
         connect(job, &KJob::result, this, [this, job, url = item.url()] {
             m_sizeJobs.remove(job);
             m_sizePending.remove(url);
             if (job->error()) {
-                Q_EMIT listingFailed(i18nc("@info:status folder size", "Could not calculate size of %1: %2", url.toDisplayString(), job->errorString()));
+                Q_EMIT operationFailed(i18nc("@info:status folder size", "Could not calculate size of %1: %2", url.toDisplayString(), job->errorString()));
             } else {
-                m_proxy->setFolderSize(url, job->totalSize());
+                const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
+                m_proxy->setFolderSize(url, job->totalSize(), tracker ? tracker->unreadable() : QList<FolderSizes::Unreadable>());
             }
             startFolderSizeJobs();
         });
@@ -2187,8 +2547,17 @@ QString FolderView::groupBy() const
 
 void FolderView::setGroupBy(const QString &group)
 {
-    m_proxy->setGroupBy(group);
+    applyGroupBy(group);
     saveFolderFormat();
+}
+
+void FolderView::applyGroupBy(const QString &group)
+{
+    m_proxy->setGroupBy(group);
+    // Group headers make rows taller, so only grouped lists need per-row heights.
+    // Per-row heights make QTreeView ask the delegate for every row on each
+    // layout query, which turns listing large folders quadratic.
+    m_details->setUniformRowHeights(group == QLatin1String("none"));
 }
 
 void FolderView::reloadSettings()
@@ -2323,7 +2692,7 @@ void FolderView::loadFolderFormat()
     m_ruleCalculatesFolderSizes = foundRule && format.calculateFolderSizes;
     m_ruleHasFolderSizePolicy = foundRule && format.hasFolderSizePolicy;
     if (!ruleError.isEmpty()) {
-        Q_EMIT listingFailed(ruleError);
+        Q_EMIT operationFailed(ruleError);
     }
     if (m_formatLocked) {
         format = lockedFormat;
@@ -2333,7 +2702,7 @@ void FolderView::loadFolderFormat()
                         : format.view == QLatin1String("compact") ? ViewMode::Compact
                         : format.view == QLatin1String("cards")   ? ViewMode::Cards
                                                                   : ViewMode::Details);
-        m_proxy->setGroupBy(format.group);
+        applyGroupBy(format.group);
         m_proxy->setRatingColumn(format.columns.contains(QStringLiteral("rating")));
         for (const auto &[column, key] : OptionalColumns) {
             const bool visible = column == KDirModel::Group
@@ -2358,7 +2727,7 @@ void FolderView::loadFolderFormat()
         for (int column = 0; column < header->count(); ++column) {
             header->moveSection(header->visualIndex(column), column);
         }
-        m_proxy->setGroupBy(settings.groupBy);
+        applyGroupBy(settings.groupBy);
         m_proxy->setRatingColumn(Settings::showRatingColumn());
         setColumnVisible(KDirModel::Size, Settings::showSizeColumn());
         setColumnVisible(KDirModel::ModifiedTime, Settings::showModifiedColumn());
@@ -2371,6 +2740,11 @@ void FolderView::loadFolderFormat()
         setShowHiddenFiles(Settings::showHiddenFiles());
     }
     m_proxy->setSortFoldersFirst(Settings::foldersFirst());
+    m_formatHiddenLast.reset();
+    if ((m_formatLocked || foundRule) && format.hasHiddenLast) {
+        m_formatHiddenLast = format.hiddenLast;
+    }
+    reloadSortHiddenLast();
     setIconSizes(Settings::detailsIconSize(), Settings::iconsIconSize());
     const auto itemSpace = [&defaults](const QString &densityKey, const QString &customKey) {
         const QString density = defaults.readEntry(densityKey, QStringLiteral("Normal"));
@@ -2406,10 +2780,11 @@ void FolderView::saveFolderFormat()
     }
     QString error;
     if (!FolderMetadata::setFormat(m_folder.toLocalFile(), format, &error)) {
-        Q_EMIT listingFailed(error);
+        Q_EMIT operationFailed(error);
         return;
     }
     m_formatRuleSource = m_folder.toLocalFile();
+    m_formatHiddenLast = format.hiddenLast;
     reloadMetadata();
 }
 
@@ -2448,6 +2823,8 @@ FolderMetadata::Format FolderView::currentFormat() const
     }
     format.sortKey = sortKeyForColumn(m_details->header()->sortIndicatorSection(), m_proxy->ratingColumn());
     format.sortAscending = m_details->header()->sortIndicatorOrder() == Qt::AscendingOrder;
+    format.hiddenLast = m_proxy->hiddenLast();
+    format.hasHiddenLast = true;
     format.group = m_proxy->groupBy();
     return format;
 }
@@ -2553,7 +2930,7 @@ void FolderView::showColumnMenu(const QPoint &pos)
         action->setChecked(m_proxy->groupBy() == key);
         groupActions->addAction(action);
         connect(action, &QAction::triggered, this, [this, key] {
-            m_proxy->setGroupBy(key);
+            applyGroupBy(key);
             saveFolderFormat();
         });
     }
@@ -2589,6 +2966,21 @@ void FolderView::onActivated(const QModelIndex &index)
     if (!item.isNull()) {
         Q_EMIT itemActivated(item);
     }
+}
+
+void FolderView::onViewActivated(const QModelIndex &index)
+{
+    // Alt with the open gesture asks for Properties, as Alt+Return does.
+    constexpr Qt::KeyboardModifiers others = Qt::ControlModifier | Qt::ShiftModifier | Qt::MetaModifier;
+    const Qt::KeyboardModifiers modifiers = QApplication::keyboardModifiers();
+    if ((modifiers & Qt::AltModifier) && !(modifiers & others)) {
+        const KFileItem item = m_model->itemForIndex(m_proxy->mapToSource(index));
+        if (!item.isNull()) {
+            Q_EMIT propertiesRequested(item);
+        }
+        return;
+    }
+    onActivated(index);
 }
 
 void FolderView::onContextMenu(const QPoint &pos)
@@ -2673,6 +3065,11 @@ bool FolderView::handleDrop(QAbstractItemView *view, QEvent *event)
 
 bool FolderView::eventFilter(QObject *watched, QEvent *event)
 {
+    if (event->type() == QEvent::Resize && watched->isWidgetType()) {
+        if (QLabel *state = m_stateLabels.value(static_cast<QWidget *>(watched))) {
+            state->setGeometry(static_cast<QWidget *>(watched)->rect());
+        }
+    }
     auto *view = qobject_cast<QAbstractItemView *>(watched);
     if (!view) {
         view = qobject_cast<QAbstractItemView *>(watched->parent());
@@ -2689,6 +3086,17 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
     };
 
     switch (event->type()) {
+    case QEvent::ContextMenu: {
+        auto *context = static_cast<QContextMenuEvent *>(event);
+        if (context->reason() != QContextMenuEvent::Keyboard) {
+            break;
+        }
+        const QRect current = view->visualRect(view->currentIndex());
+        const QPoint anchor = current.isValid() ? current.center() : view->viewport()->rect().center();
+        Q_EMIT contextMenuRequested(view->viewport()->mapToGlobal(anchor), selectedItems());
+        context->accept();
+        return true;
+    }
     case QEvent::Resize:
         if (watched == m_cards && Settings::cardColumns() > 0) {
             updateCardLayout();

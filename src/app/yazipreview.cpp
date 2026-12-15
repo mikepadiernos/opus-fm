@@ -5,6 +5,7 @@
 #include "folderview.h"
 #include "informationpanel.h"
 #include "previewpanel.h"
+#include "uiconventions.h"
 
 #include <KLocalizedString>
 
@@ -61,9 +62,7 @@ YaziPreview::YaziPreview(QWidget *parent)
     m_informationTitle->setObjectName(QStringLiteral("yaziInformationTitle"));
     m_informationTitle->setTextFormat(Qt::PlainText);
     m_informationTitle->setWordWrap(true);
-    QFont titleFont = m_informationTitle->font();
-    titleFont.setBold(true);
-    m_informationTitle->setFont(titleFont);
+    UiConventions::makeHeading(m_informationTitle);
     m_information = new InformationPanel(contents);
     m_information->setFields(informationFields());
     m_information->setEmptyFieldsHidden(true);
@@ -81,7 +80,7 @@ YaziPreview::YaziPreview(QWidget *parent)
     m_pages->addWidget(m_informationPage);
 
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(2, 2, 2, 2);
+    layout->setContentsMargins(UiConventions::compactMargins());
     layout->setSpacing(0);
     layout->addWidget(m_busy);
     layout->addWidget(m_pages, 1);

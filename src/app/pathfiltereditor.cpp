@@ -42,6 +42,8 @@ PathFilterEditor::PathFilterEditor(const QString &objectPrefix, QWidget *parent,
         auto *row = new QHBoxLayout;
         auto *presets = new QComboBox(this);
         presets->setObjectName(objectPrefix + QStringLiteral("FilterPresets"));
+        // The form label belongs to the row layout, so it is not the combo box's buddy.
+        presets->setAccessibleName(i18nc("@label:listbox", "Saved path filter"));
         auto *load = new QPushButton(i18nc("@action:button", "Load"), this);
         load->setObjectName(objectPrefix + QStringLiteral("LoadFilterPreset"));
         auto *refresh = new QPushButton(i18nc("@action:button", "Refresh"), this);

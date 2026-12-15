@@ -242,6 +242,52 @@ private Q_SLOTS:
         QVERIFY(isBusyError(QStringLiteral("fusermount3: failed to unmount /x: Device or resource busy")));
         QVERIFY(!isBusyError(QStringLiteral("umount: /mnt/backup: must be superuser to unmount.")));
     }
+
+    void classifiesRemoteMounts()
+    {
+        const QList<Mounted> mounts = parseMountInfo(MountInfo + R"(40 22 8:33 / /mnt/windows rw - fuseblk /dev/sdc1 rw,user_id=0
+41 22 0:46 / /home/user/server rw - fuse.sshfs user@server:/srv rw
+42 22 0:47 / /mnt/ntfs rw - fuse /dev/sdd1 rw
+43 22 0:48 / /mnt/share rw - cifs //nas/share rw
+)");
+        const auto remote = [&mounts](const QString &path) {
+            return isRemotePath(mounts, path);
+        };
+        // Network file systems and FUSE mounts without a device are remote.
+        QVERIFY(remote(QStringLiteral("/mnt/nas/photos")));
+        QVERIFY(remote(QStringLiteral("/home/user/cloud")));
+        QVERIFY(remote(QStringLiteral("/home/user/cloud/a/b")));
+        QVERIFY(remote(QStringLiteral("/home/user/server/x")));
+        QVERIFY(remote(QStringLiteral("/home/user/vault/notes")));
+        QVERIFY(remote(QStringLiteral("/mnt/share")));
+        // FUSE file systems on a disk, local file systems and system mounts are local.
+        QVERIFY(!remote(QStringLiteral("/mnt/windows/Users")));
+        QVERIFY(!remote(QStringLiteral("/mnt/ntfs")));
+        QVERIFY(!remote(QStringLiteral("/run/media/user/My Stick/a")));
+        QVERIFY(!remote(QStringLiteral("/home/user")));
+        QVERIFY(!remote(QStringLiteral("/run/user/1000/doc/1234/file.txt")));
+        QVERIFY(!remote(QStringLiteral("/tmp")));
+        // A folder whose name only starts like a mount point isn't on it.
+        QVERIFY(!remote(QStringLiteral("/home/user/cloudy")));
+        QVERIFY(remote(QStringLiteral("/home/user/cloud/../cloud/x")));
+        QVERIFY(!isRemotePath({}, QStringLiteral("/anything")));
+
+        const Mounted *mount = mountOf(mounts, QStringLiteral("/home/user/cloud/a"));
+        QVERIFY(mount);
+        QCOMPARE(mount->type, QStringLiteral("fuse.rclone"));
+        QCOMPARE(mountOf(mounts, QStringLiteral("/etc"))->mountPoint, QStringLiteral("/"));
+    }
+
+    void readsTheMountsSetForTests()
+    {
+        setMountInfoForTesting(QByteArray("22 1 0:41 / /srv/cloud rw - fuse.rclone remote: rw\n"));
+        const QList<Mounted> mounts = currentMounts();
+        QCOMPARE(mounts.size(), 1);
+        QVERIFY(isRemotePath(mounts, QStringLiteral("/srv/cloud/x")));
+        setMountInfoForTesting(std::nullopt);
+        // The real table always has the root file system.
+        QVERIFY(mountOf(currentMounts(), QStringLiteral("/")));
+    }
 };
 
 QTEST_GUILESS_MAIN(MountTableTest)

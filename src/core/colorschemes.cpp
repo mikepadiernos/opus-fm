@@ -397,7 +397,7 @@ double ColorSchemes::contrastRatio(const QColor &first, const QColor &second)
         const QColor rgb = color.toRgb();
         return 0.2126 * channel(rgb.redF()) + 0.7152 * channel(rgb.greenF()) + 0.0722 * channel(rgb.blueF());
     };
-    const auto [darker, lighter] = std::minmax(luminance(first), luminance(second));
+    const auto [darker, lighter] = std::minmax({luminance(first), luminance(second)});
     return (lighter + 0.05) / (darker + 0.05);
 }
 

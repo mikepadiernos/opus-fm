@@ -6,10 +6,11 @@
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified in the
-headless development container, and how to resume it. Every issue listed here
-is already **Merged** into `main`. What remains is verification on a Plasma 6
-session with the real services each feature talks to, such as KWin, KDE
-Wallet, KGlobalAccel or a Nextcloud server.
+headless development container, and how to resume it. Every M27 to M31 issue
+listed here is already **Merged** into `main`; the M32 review items are
+**Completed** and wait for M32 to be merged. What remains is verification on a
+Plasma 6 session with the real services each feature talks to, such as KWin,
+KDE Wallet, KGlobalAccel or a Nextcloud server.
 
 > [!IMPORTANT]
 > The project board is authoritative. Confirm the current issue and project
@@ -18,18 +19,19 @@ Wallet, KGlobalAccel or a Nextcloud server.
 
 ## Contents
 
-Board statuses were last confirmed on 2026-11-27.
+Board statuses were last confirmed on 2026-11-30.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The
 handoffs are grouped by milestone:
 
-| Group                                                              | Handoffs | What resuming needs                                                                                                                | Caveats                                                   |
-| ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video | [Desktop integration](CAVEATS.md#desktop-integration)     |
-| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                       | [Integration settings](CAVEATS.md#integration-settings)   |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                             | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                      | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                       | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
+| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
+| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| [M32: Refinements](#m32-refinements)                               | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
 
 Every handoff, in the order it appears:
 
@@ -94,6 +96,8 @@ Every handoff, in the order it appears:
 | [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]         | ![Merged][merged]                   |
 | [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]         | ![Merged][merged]                   |
 | [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]         | ![Merged][merged]                   |
+| [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]         | ![Completed][completed]             |
+| [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]         | ![Completed][completed]             |
 
 ## How to use these handoffs
 
@@ -284,7 +288,7 @@ entries' implementation blockers are resolved, and only verification remains.
 
 **Steps to resume:**
 
-1. On a Plasma 6 session, open **File › Mount Manager…** with a USB drive, an
+1. On a Plasma 6 session, open **Tools › Mount Manager…** with a USB drive, an
    optical disc, a network or FUSE mount and an fstab entry marked `user`.
 2. Mount, unmount and eject each one, cancel and deny an authorization
    prompt, and unmount a drive with a file open in another application.
@@ -417,19 +421,19 @@ entries' implementation blockers are resolved, and only verification remains.
 - **Blocker:** The development container has no mail client, no Plasma
   Impresario and no XDG Email portal, so real composers and the sandboxed
   path cannot be tried there.
-- **Confirmed state:** **File › Send by Email…** and its dialog are
-  implemented and pass their tests in the container. A fake `mailto:`
-  handler records the `mailto:` URL it receives, remote files are copied
-  from a `tar:` archive through KIO, and a fake handler with Plasma
-  Impresario's desktop ID checks the warning. The portal call is covered
-  only by a unit test of its options.
+- **Confirmed state:** **File › Send and Share › Send by Email…** and its dialog
+  are implemented and pass their tests in the container. A fake `mailto:`
+  handler records the `mailto:` URL it receives, remote files are copied from a
+  `tar:` archive through KIO, and a fake handler with Plasma Impresario's
+  desktop ID checks the warning. The portal call is covered only by a unit test
+  of its options.
 - **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration).
 
 **Steps to resume:**
 
-1. On a Plasma 6 session, set KMail as the email client under **System
-   Settings › Default Applications**. Select two local files and a folder,
-   choose **File › Send by Email…**, and check the folder is listed as
+1. On a Plasma 6 session, set KMail as the email client under **System Settings
+   › Default Applications**. Select two local files and a folder, choose **File
+   › Send and Share › Send by Email…**, and check the folder is listed as
    skipped and KMail's composer opens with both files attached. Close the
    composer without sending.
 2. Repeat with Thunderbird as the email client, then with a file on an
@@ -455,9 +459,9 @@ entries' implementation blockers are resolved, and only verification remains.
 
 **Steps to resume:**
 
-1. On a Plasma 6 session with Plasma Impresario as the email client, select
-   a local file and a file on an SFTP or SMB location and choose **File ›
-   Send by Email…**.
+1. On a Plasma 6 session with Plasma Impresario as the email client, select a
+   local file and a file on an SFTP or SMB location and choose **File › Send and
+   Share › Send by Email…**.
 2. Tick the consent box, wait for the copy, then drag both items from the
    list into Plasma Impresario's composer and check both are attached.
    Close the dialog and check the copy is still attached when the message
@@ -743,10 +747,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 
 **Steps to resume:**
 
-1. On a Plasma 6 session with at least two Activities, open **View ›
-   Activity Associations** and check that **Preferences › KDE Plasma ›
-   Activities** opens with every Activity listed and the current one
-   selected.
+1. On a Plasma 6 session with at least two Activities, open **View › Workspaces
+   › Activity Associations…** and check that **Preferences › KDE Plasma ›
+   Activities** opens with every Activity listed and the current one selected.
 2. Check **Associate workspaces and default folders with Plasma
    Activities**, choose a workspace, **Selected** behaviours and folders for
    another Activity, and apply. Switch to that Activity and check that the
@@ -763,14 +766,13 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 - **Blocker:** The development container has no KDE Connect and no System
   Settings, so **Configure KDE Connect…** cannot open KDE Connect's settings
   there.
-- **Confirmed state:** `SettingsDialog::createKdeConnectIntegrationPage()`
-  in `src/app/integrationsettingspages.cpp` opens the `kcm_kdeconnect`
-  module through `kcmshell6` or System Settings, looking for it among both
-  the QML and the QWidgets System Settings modules. Turning **File › Send to
-  Device…** off and forgetting the remembered device pass
+- **Confirmed state:** `SettingsDialog::createKdeConnectIntegrationPage()` in
+  `src/app/integrationsettingspages.cpp` opens the `kcm_kdeconnect` module
+  through `kcmshell6` or System Settings, looking for it among both the QML and
+  the QWidgets System Settings modules. Turning **File › Send and Share › Send
+  to Device…** off and forgetting the remembered device pass
   `kdeconnectsharetest`, `kdeconnectsharedialogtest` and
-  `integrationsettingstest` in the container with a replaced KDE Connect
-  client.
+  `integrationsettingstest` in the container with a replaced KDE Connect client.
 - **Caveat:** [Integration settings](CAVEATS.md#integration-settings).
 
 **Steps to resume:**
@@ -779,10 +781,10 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
    KDE Plasma › KDE Connect**, choose **Configure KDE Connect…** and check
    that KDE Connect's settings open rather than the tab reporting them as
    not installed.
-2. With two paired devices that can receive files, send a file to the
-   second one, clear **Choose the device the files were last sent to
-   again**, apply, and check that **File › Send to Device…** chooses the
-   first device.
+2. With two paired devices that can receive files, send a file to the second
+   one, clear **Choose the device the files were last sent to again**, apply,
+   and check that **File › Send and Share › Send to Device…** chooses the first
+   device.
 
 ### KRunner settings on Plasma (#394)
 
@@ -1001,8 +1003,8 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 2. Choose **Configure Default Applications…** and check that Plasma's Default
    Applications settings open.
 3. Clear **Offer Send by Email for selected files**, apply, and check that
-   **File › Send by Email…** and the file context menu no longer offer it.
-   Check it again, apply, and check that both offer it.
+   **File › Send and Share › Send by Email…** and the file context menu no
+   longer offer it. Check it again, apply, and check that both offer it.
 
 ### Remote connection settings on Plasma (#297)
 
@@ -1130,7 +1132,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
   arguments.
 - **Confirmed state:** `SettingsDialog::createSyncIntegrationPage()` in
   `src/app/integrationsettingspages.cpp` embeds `CloudSyncPairsWidget` from
-  `src/app/cloudsyncdialog.cpp`, the pair list of **File › Cloud Sync…**, and
+  `src/app/cloudsyncdialog.cpp`, the pair list of **Tools › Cloud Sync…**, and
   stores the `CloudSync` group's `CloudSyncAtLogin`, `CloudSyncPauseOnMetered`
   and `CloudSyncCheckInterval`. `MainWindow::applySettings()` writes or removes
   `autostart/org.kde.opusfilemanager-cloud-sync.desktop`, which starts
@@ -1145,7 +1147,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, add a pair under **Preferences › Remote and Cloud › Sync**, check
-   that it appears in **File › Cloud Sync…** at once, and that cancelling
+   that it appears in **Tools › Cloud Sync…** at once, and that cancelling
    Preferences keeps it.
 2. Check **Start Plasma Opus in the system tray at login to synchronize pairs
    in the background**, apply, and check that **Open Autostart Settings…**
@@ -1183,9 +1185,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, with rsync and ksshaskpass installed and an SSH host that has
-   rsync, save a profile with filters in **File › Compare and Synchronize
-   Folders…** and choose it under **Preferences › Remote and Cloud › Sync ›
-   rsync Backend**.
+   rsync, save a profile with filters in **Tools › Compare › Compare and
+   Synchronize Folders…** and choose it under **Preferences › Remote and Cloud ›
+   Sync › rsync Backend**.
 2. Show the host in one pane through `sftp:/`, open the dialog, and check
    that it starts with rsync, loads the profile and uses **Only replace older
    files**. Compare, and check that no **Delete** action is offered.
@@ -1227,7 +1229,7 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
    uses the same bandwidth limit and parallel transfers.
 4. Turn off **Offer Cloud Activity… in the system tray menu** and check
    that the tray menu hides **Cloud Activity…**, then turn it on again.
-5. Change the limits in **File › Cloud Activity…** and check that
+5. Change the limits in **Tools › Cloud Activity…** and check that
    Preferences shows them when it opens again.
 
 ### LAN sharing settings on Plasma (#664)
@@ -1253,9 +1255,9 @@ Vault** group of **Applications › Editor** ([#566]) is covered with
 **Steps to resume:**
 
 1. On Plasma, with a VPN or virtual-machine interface up, clear it under
-   **Preferences › Remote and Cloud › LAN Sharing** and check that **File ›
-   Share on Local Network…** starts with only the other private addresses
-   checked.
+   **Preferences › Remote and Cloud › LAN Sharing** and check that **File › Send
+   and Share › Share on Local Network…** starts with only the other private
+   addresses checked.
 2. Set a fixed port, open it with `sudo firewall-cmd --add-port=PORT/tcp` or
    `sudo ufw allow PORT/tcp`, and connect from a phone over HTTPS, comparing
    the certificate's fingerprint with the window's.
@@ -1849,7 +1851,7 @@ Orca on Plasma. The limitations are recorded under
 **Steps to resume:**
 
 1. On Plasma 6 with Plasma Opus installed by `./install.sh`, save a command
-   in **File › Scripts and Custom Commands…**, give **Saved Command:** and its
+   in **Tools › Scripts and Custom Commands…**, give **Saved Command:** and its
    name a shortcut and an alternate in **Configure Keyboard Shortcuts…**, and
    check that both open its preview without running it while it is on no
    toolbar.
@@ -2192,7 +2194,123 @@ Orca on Plasma. The limitations are recorded under
    press the shortcut and check that typing is never taken. With Orca,
    check that the number of labels and each label's name are read.
 
+## M32: Refinements
+
+The M32.01 review ran in the headless container. These steps repeat the
+combinations and measurements that need a Plasma session, real servers and
+real hardware. The results so far are in the
+[acceptance records](acceptance/README.md).
+
+### M32.07 residual verification
+
+- **Milestone and issues:** [M32](ROADMAP.md#m32-refinements),
+  [analysis #475](https://github.com/mikepadiernos/plasma-opus/issues/475),
+  [sanitizers #678](https://github.com/mikepadiernos/plasma-opus/issues/678),
+  [desktop matrix #472](https://github.com/mikepadiernos/plasma-opus/issues/472)
+  and [walkthroughs #491](https://github.com/mikepadiernos/plasma-opus/issues/491).
+- **Confirmed state on 2026-12-15:** The updated Fedora image built and passed
+  all 289 integrated CTest entries, plus 100 consecutive archive-suite runs.
+  The added analysis-runner regression passed separately through CTest.
+  Seven focused ASan/UBSan suites passed with leak detection enabled.
+  Actual Plasma Wayland first-run and experienced workflows, physical keys,
+  Orca event/speech-text generation, synthetic authentication and credential
+  persistence were observed. The final privacy scan found zero tested-secret
+  matches in 996 files, 69 argument lists and selected journals/debug output.
+  The updated image's advisory query reported no available security advisories.
+  Results and their scope are in the [testing records](testing/README.md).
+- **Remaining limits:** Clazy 1.17 with LLVM 22 asserts on
+  `src/core/foldercolors.cpp`; the other 337 translation units completed.
+  The original icon TSan target reports a libdbus lock-order issue also
+  reproduced by a minimal program without Qt or Plasma Opus. The status-reader
+  TSan target passes with instrumented Qt. Human listening/comprehension,
+  native pointer injection, translated/RTL visual layouts, animation quality,
+  real-hardware multi-monitor and multi-Activity combinations remain
+  unexercised. These are explicit residual checks, not passing results.
+- **Steps to resume:** Reproduce the Clazy assertion in a minimal dependency
+  fixture, try a compatible updated analyzer and rerun the unsupported file.
+  Keep failed analyzer invocations visible; do not suppress them or equate
+  diagnostics with defects. Investigate the standalone libdbus report with
+  a compatible instrumented stack before expanding TSan claims. Use disposable
+  sessions for the remaining human/platform matrix, and update
+  [analysis](testing/analysis.md), [sanitizers](testing/sanitizers.md) and
+  [walkthroughs](testing/workflows.md) with actual observations.
+
+### Combined integrations on Plasma (#808)
+
+- **Milestone and issue:** [M32](ROADMAP.md#m32-refinements), [#808]
+  (Completed).
+- **Blocker:** The development container has no Plasma session, KWin,
+  xdg-desktop-portal, KIO FUSE, remote server, Nextcloud server or desktop
+  client, and no Plasma Impresario install. Combined scenarios C15 to C25 in
+  the [integration validation](acceptance/integrations.md#combined-scenarios)
+  are only partly exercised or not exercised at all, and no other handoff
+  covers Plasma Impresario on its own.
+- **Confirmed state:** each integration is tested on its own in the
+  container, where the full suite passes 213 of 213 tests. The chooser
+  reports a location that cannot be listed
+  (`chooserdialogtest::reportsALocationThatCannotBeListed`), and
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline` records bug [#817] as
+  an expected failure.
+- **Caveat:** [Desktop integration](CAVEATS.md#desktop-integration) and
+  [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+
+**Steps to resume:**
+
+1. On Plasma 6 with Plasma Opus installed by `./install.sh`, stop the
+   Activities and KGlobalAccel services and check that the tray, global
+   shortcut, KRunner and Activity features report their absence without
+   errors (C15).
+2. With the system file chooser enabled, open a file dialog from another
+   application on an unmounted network location and on a remote location;
+   check that the chooser shows "This location could not be listed." and
+   refuses a remote selection with a clear message (C19, C20).
+3. Against a disposable SFTP or WebDAV server, open a remote folder in one
+   pane and a sync pair's local folder in the other, copy and move between
+   them, and check the job notifications (C17, C18). Restore a workspace
+   whose remote tab uses a scheme with no installed worker (C21).
+4. Mount a remote drive through KIO FUSE and open it from KRunner and the
+   chooser (C22). Stop a disposable Nextcloud server while a sync pair to it
+   runs and record the outcome against [#817] (C16).
+5. Run the Nextcloud desktop client on the same account as a Plasma Opus
+   Nextcloud location and check that neither reports the other's changes as
+   conflicts (C25).
+6. With Plasma Impresario installed, reveal an attachment through
+   `FileManager1` and check the shared Activity context (C23, C24). Then
+   uninstall Plasma Impresario and check that **Send by Email** falls back
+   or explains that no mail client is available.
+
+### Workloads on real hardware (#807)
+
+- **Milestone and issue:** [M32](ROADMAP.md#m32-refinements), [#807]
+  (Completed).
+- **Blocker:** The measurements in
+  [realistic workloads](acceptance/workloads.md) ran in a Colima VM with an
+  offscreen platform, a Debug build, no Baloo daemon and local sockets
+  instead of servers. Cold start, GPU rendering, high DPI, Baloo indexed
+  search, slow disks and real network latency are not measured.
+- **Confirmed state:** `tests/workloadbenchmark.cpp` runs as
+  `opusfm-workloadbenchmark` and skips unless `OPUSFM_WORKLOADS=1` is set.
+  Uniform row heights cut the first listing of 20,000 files from 38 to 69 s
+  to about 1.1 s; switching that folder to the Compact view still takes
+  about 1.4 s ([#821]).
+- **Caveat:** [Yazi mode](CAVEATS.md#yazi-mode).
+
+**Steps to resume:**
+
+1. Build a Release configuration on a Plasma 6 machine and run the
+   benchmark:
+
+   ```bash
+   OPUSFM_WORKLOADS=1 OPUSFM_WORKLOADS_OUT=results.md build/bin/workloadbenchmark
+   ```
+
+2. Compare `results.md` with the container results and record the machine,
+   disk, display scale and build type in the workloads record.
+3. Repeat the listing workloads on a slow USB disk and a network share, and
+   an indexed search with Baloo enabled.
+
 [merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
 [#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
 [#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
 [#228]: https://github.com/mikepadiernos/plasma-opus/issues/228
@@ -2257,3 +2375,7 @@ Orca on Plasma. The limitations are recorded under
 [#750]: https://github.com/mikepadiernos/plasma-opus/issues/750
 [#761]: https://github.com/mikepadiernos/plasma-opus/issues/761
 [#762]: https://github.com/mikepadiernos/plasma-opus/issues/762
+[#807]: https://github.com/mikepadiernos/plasma-opus/issues/807
+[#808]: https://github.com/mikepadiernos/plasma-opus/issues/808
+[#817]: https://github.com/mikepadiernos/plasma-opus/issues/817
+[#821]: https://github.com/mikepadiernos/plasma-opus/issues/821

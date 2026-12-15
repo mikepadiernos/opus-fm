@@ -6,18 +6,22 @@
 #include <KArchiveDirectory>
 #include <KArchiveEntry>
 #include <KArchiveFile>
+#include <KCompressionDevice>
 #include <KConfig>
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
 #include <KTar>
 
+#include <QBuffer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMap>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 
@@ -31,6 +35,8 @@ constexpr auto ManifestContents = "opus-settings-backup\n1\n";
 constexpr auto PendingRestoreFile = "pending-settings-restore.tar.gz";
 constexpr qint64 MaxConfigSize = 32 * 1024 * 1024;
 constexpr qint64 MaxArchiveSize = 64 * 1024 * 1024;
+// Both configuration files at their limit, with room for the tar headers and padding.
+constexpr qint64 MaxUncompressedSize = 2 * MaxConfigSize + 1024 * 1024;
 
 struct BackupContents {
     QByteArray settings;
@@ -112,6 +118,27 @@ QString copySanitizedConfig(const QString &sourcePath, const QString &destinatio
     return {};
 }
 
+/// The file of @p config; KConfig::name() is relative to the config's location for KSharedConfig::openConfig().
+QString configPath(const KSharedConfig::Ptr &config)
+{
+    QString path = config ? config->name() : QString();
+    if (!path.isEmpty() && QDir::isRelativePath(path)) {
+        path = QDir(QStandardPaths::writableLocation(config->locationType())).filePath(path);
+    }
+    return path;
+}
+
+QStringList excludedGroups(bool stateConfig)
+{
+    return stateConfig ? QStringList{QStringLiteral("Session"), QStringLiteral("Flat")}
+                       : QStringList{QStringLiteral("CustomCommands"), QStringLiteral("Credentials")};
+}
+
+bool isExpandedLocationKey(const QString &key)
+{
+    return key == QLatin1String("FoldersExpanded") || key == QLatin1String("CombinedExpanded");
+}
+
 int groupCount(const QByteArray &contents)
 {
     const QList<QByteArray> lines = contents.split('\n');
@@ -141,6 +168,78 @@ bool hasExcludedSettings(const QByteArray &contents, bool stateConfig)
     return false;
 }
 
+/// Whether a group header or key carries KConfig options such as [$i] (immutable) or [$e] (expanded), which KConfig would honour in the user's own file.
+bool hasConfigOptions(const QByteArray &contents)
+{
+    const QList<QByteArray> lines = contents.split('\n');
+    return std::any_of(lines.cbegin(), lines.cend(), [](const QByteArray &line) {
+        const QByteArray trimmed = line.trimmed();
+        // KConfig reads options before decoding escapes, so the raw text shows every option.
+        const QByteArray names = trimmed.startsWith('[') ? trimmed : trimmed.left(trimmed.indexOf('='));
+        return names.contains("[$");
+    });
+}
+
+bool hasExcludedEntries(const KConfigGroup &group, const QString &path, bool stateConfig)
+{
+    if (group.isImmutable()) {
+        return true;
+    }
+    const QMap<QString, QString> entries = group.entryMap();
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+        if (isCredentialKey(it.key()) || hasCredential(it.value()) || group.isEntryImmutable(it.key())
+            || (stateConfig && path == QLatin1String("Panels") && isExpandedLocationKey(it.key()))) {
+            return true;
+        }
+    }
+    const QStringList names = group.groupList();
+    return std::any_of(names.cbegin(), names.cend(), [&group, &path, stateConfig](const QString &name) {
+        return hasExcludedEntries(group.group(name), path.isEmpty() ? name : path + QLatin1Char('/') + name, stateConfig);
+    });
+}
+
+/// Checks the groups and entries as KConfig reads them, after it trims lines and decodes escapes the text filters don't see.
+bool hasExcludedConfig(const QString &path, bool stateConfig)
+{
+    const KConfig config(path, KConfig::SimpleConfig);
+    if (config.isImmutable() || hasExcludedEntries(config.group(QString()), {}, stateConfig)) {
+        return true;
+    }
+    const QStringList excluded = excludedGroups(stateConfig);
+    const QStringList names = config.groupList();
+    return std::any_of(names.cbegin(), names.cend(), [&config, &excluded, stateConfig](const QString &name) {
+        return excluded.contains(name, Qt::CaseInsensitive) || hasExcludedEntries(config.group(name), name, stateConfig);
+    });
+}
+
+QString writeAtomically(const QString &path, const QByteArray &contents);
+
+/// Decompresses the gzip file at @p archivePath into @p tar, stopping once it exceeds MaxUncompressedSize.
+bool decompressArchive(const QString &archivePath, QByteArray *tar, QString *error)
+{
+    KCompressionDevice device(archivePath, KCompressionDevice::GZip);
+    if (!device.open(QIODevice::ReadOnly)) {
+        *error = device.errorString();
+        return false;
+    }
+    QByteArray chunk(64 * 1024, Qt::Uninitialized);
+    while (true) {
+        const qint64 count = device.read(chunk.data(), chunk.size());
+        if (count < 0) {
+            *error = i18nc("@info", "The selected file is not a supported Plasma Opus settings backup.");
+            return false;
+        }
+        if (count == 0) {
+            return true;
+        }
+        if (tar->size() + count > MaxUncompressedSize) {
+            *error = i18nc("@info", "The backup is too large when decompressed.");
+            return false;
+        }
+        tar->append(chunk.constData(), count);
+    }
+}
+
 bool readArchive(const QString &archivePath, BackupContents *contents, QString *error)
 {
     const QFileInfo archiveInfo(archivePath);
@@ -149,7 +248,13 @@ bool readArchive(const QString &archivePath, BackupContents *contents, QString *
         return false;
     }
 
-    KTar archive(archivePath, QStringLiteral("application/gzip"));
+    // Decompressed here with a limit, as KTar would decompress a whole gzip file to a temporary file.
+    QByteArray tar;
+    if (!decompressArchive(archivePath, &tar, error)) {
+        return false;
+    }
+    QBuffer tarDevice(&tar);
+    KTar archive(&tarDevice);
     if (!archive.open(QIODevice::ReadOnly)) {
         *error = archive.errorString();
         return false;
@@ -188,7 +293,26 @@ bool readArchive(const QString &archivePath, BackupContents *contents, QString *
         }
         return false;
     }
-    if (hasExcludedSettings(contents->settings, false) || hasExcludedSettings(contents->layout, true)) {
+    if (hasConfigOptions(contents->settings) || hasConfigOptions(contents->layout)) {
+        *error = i18nc("@info", "The backup contains locked settings or settings that expand environment variables, which must not be imported.");
+        return false;
+    }
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        *error = i18nc("@info", "Could not create temporary files to check the backup.");
+        return false;
+    }
+    const QString settingsPath = temporary.filePath(QString::fromLatin1(SettingsEntry));
+    const QString layoutPath = temporary.filePath(QString::fromLatin1(LayoutEntry));
+    *error = writeAtomically(settingsPath, contents->settings);
+    if (error->isEmpty()) {
+        *error = writeAtomically(layoutPath, contents->layout);
+    }
+    if (!error->isEmpty()) {
+        return false;
+    }
+    if (hasExcludedSettings(contents->settings, false) || hasExcludedSettings(contents->layout, true) || hasExcludedConfig(settingsPath, false)
+        || hasExcludedConfig(layoutPath, true)) {
         *error = i18nc("@info", "The backup contains credentials or configuration that must not be imported.");
         return false;
     }
@@ -380,11 +504,10 @@ mergeCurrentExcludedSettings(const QString &currentPath, const QByteArray &backu
     }
     KConfig current(currentPath, KConfig::SimpleConfig);
     KConfig restored(temporaryPath, KConfig::SimpleConfig);
-    const QStringList excludedGroups = stateConfig ? QStringList{QStringLiteral("Session"), QStringLiteral("Flat")}
-                                                   : QStringList{QStringLiteral("CustomCommands"), QStringLiteral("Credentials")};
-    for (const QString &name : excludedGroups) {
+    // Excluded groups never come from a backup, even when the current settings don't have them.
+    for (const QString &name : excludedGroups(stateConfig)) {
+        restored.deleteGroup(name);
         if (current.hasGroup(name)) {
-            restored.deleteGroup(name);
             KConfigGroup restoredGroup = restored.group(name);
             current.group(name).copyTo(&restoredGroup);
         }
@@ -396,12 +519,14 @@ mergeCurrentExcludedSettings(const QString &currentPath, const QByteArray &backu
         KConfigGroup restoredGroup = restored.group(name);
         preserveCredentialEntries(current.group(name), restoredGroup);
     }
-    if (stateConfig && current.hasGroup(QStringLiteral("Panels"))) {
+    if (stateConfig) {
         const KConfigGroup currentPanels = current.group(QStringLiteral("Panels"));
         KConfigGroup restoredPanels = restored.group(QStringLiteral("Panels"));
         for (const QString &key : {QStringLiteral("FoldersExpanded"), QStringLiteral("CombinedExpanded")}) {
             if (currentPanels.hasKey(key)) {
                 restoredPanels.writeEntry(key, currentPanels.readEntry(key, QString()));
+            } else if (restoredPanels.hasKey(key)) {
+                restoredPanels.deleteEntry(key);
             }
         }
     }
@@ -422,10 +547,79 @@ mergeCurrentExcludedSettings(const QString &currentPath, const QByteArray &backu
     return merged;
 }
 
+/// Adds the entries of @p group and its subgroups to @p entries, by subgroup path and key.
+void collectEntries(const KConfigGroup &group, const QString &path, QMap<QString, QString> *entries)
+{
+    const QMap<QString, QString> own = group.entryMap();
+    for (auto it = own.cbegin(); it != own.cend(); ++it) {
+        entries->insert(path + QLatin1Char('\n') + it.key(), it.value());
+    }
+    for (const QString &name : group.groupList()) {
+        collectEntries(group.group(name), path + QLatin1Char('/') + name, entries);
+    }
+}
+
+/// The entries of every top-level group of the configuration file at @p path, by group name.
+QMap<QString, QMap<QString, QString>> topLevelEntries(const QString &path)
+{
+    QMap<QString, QMap<QString, QString>> groups;
+    const KConfig config(path, KConfig::SimpleConfig);
+    QMap<QString, QString> root;
+    const QMap<QString, QString> rootEntries = config.group(QString()).entryMap();
+    for (auto it = rootEntries.cbegin(); it != rootEntries.cend(); ++it) {
+        root.insert(QLatin1Char('\n') + it.key(), it.value());
+    }
+    if (!root.isEmpty()) {
+        groups.insert(QString(), root);
+    }
+    for (const QString &name : config.groupList()) {
+        QMap<QString, QString> entries;
+        collectEntries(config.group(name), QString(), &entries);
+        if (!entries.isEmpty()) {
+            groups.insert(name, entries);
+        }
+    }
+    return groups;
+}
+
+/// Appends to @p changes how the file at @p currentPath differs from the restored file at @p restoredPath.
+void appendChanges(const QString &currentPath, const QString &restoredPath, bool layout, QList<SettingsBackup::Change> *changes)
+{
+    using Change = SettingsBackup::Change;
+    const auto current = topLevelEntries(currentPath);
+    const auto restored = topLevelEntries(restoredPath);
+    QStringList names = current.keys() + restored.keys();
+    names.removeDuplicates();
+    names.sort(Qt::CaseInsensitive);
+    for (const QString &name : std::as_const(names)) {
+        const auto now = current.constFind(name);
+        const auto then = restored.constFind(name);
+        if (now == current.cend()) {
+            changes->append({layout, name, Change::Kind::Added, int(then->size())});
+            continue;
+        }
+        if (then == restored.cend()) {
+            changes->append({layout, name, Change::Kind::Removed, int(now->size())});
+            continue;
+        }
+        int differing = 0;
+        for (auto it = now->cbegin(); it != now->cend(); ++it) {
+            const auto other = then->constFind(it.key());
+            differing += other == then->cend() || other.value() != it.value();
+        }
+        for (auto it = then->cbegin(); it != then->cend(); ++it) {
+            differing += !now->contains(it.key());
+        }
+        if (differing > 0) {
+            changes->append({layout, name, Change::Kind::Changed, differing});
+        }
+    }
+}
+
 QString
 createArchive(const QString &archivePath, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig, const QStringList *workspaceIds = nullptr)
 {
-    if (!appConfig || !stateConfig || appConfig->name().isEmpty() || stateConfig->name().isEmpty()) {
+    if (!appConfig || !stateConfig || configPath(appConfig).isEmpty() || configPath(stateConfig).isEmpty()) {
         return i18nc("@info", "The application settings are unavailable.");
     }
     if (!appConfig->sync() || !stateConfig->sync()) {
@@ -437,9 +631,9 @@ createArchive(const QString &archivePath, const KSharedConfig::Ptr &appConfig, c
     }
     const QString settingsPath = temporary.filePath(QString::fromLatin1(SettingsEntry));
     const QString layoutPath = temporary.filePath(QString::fromLatin1(LayoutEntry));
-    QString error = copySanitizedConfig(appConfig->name(), settingsPath, false, workspaceIds != nullptr);
+    QString error = copySanitizedConfig(configPath(appConfig), settingsPath, false, workspaceIds != nullptr);
     if (error.isEmpty()) {
-        error = copySanitizedConfig(stateConfig->name(), layoutPath, true, false);
+        error = copySanitizedConfig(configPath(stateConfig), layoutPath, true, false);
     }
     if (error.isEmpty() && workspaceIds) {
         error = filterWorkspaceCatalog(settingsPath, *workspaceIds);
@@ -495,7 +689,7 @@ QString SettingsBackup::createWorkspaceProfiles(const QString &archivePath,
     return createArchive(archivePath, appConfig, stateConfig, &workspaceIds);
 }
 
-QString SettingsBackup::inspect(const QString &archivePath, Preview *preview)
+QString SettingsBackup::inspect(const QString &archivePath, Preview *preview, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig)
 {
     if (!preview) {
         return i18nc("@info", "A backup preview is required.");
@@ -509,10 +703,55 @@ QString SettingsBackup::inspect(const QString &archivePath, Preview *preview)
         i18nc("@item:inlistbox", "Plasma Opus settings: %1 groups, %2 KiB", groupCount(contents.settings), (contents.settings.size() + 1023) / 1024),
         i18nc("@item:inlistbox", "Window and panel layouts: %1 groups, %2 KiB", groupCount(contents.layout), (contents.layout.size() + 1023) / 1024),
     };
-    preview->excluded = {i18nc("@item:inlistbox", "Current tabs and folder locations"),
-                         i18nc("@item:inlistbox", "Credential values and saved custom commands"),
-                         i18nc("@item:inlistbox", "Shared KDE and KIO settings")};
+    preview->kept = keptData();
+    preview->shared = sharedData();
+    preview->changes.clear();
+    preview->compared = false;
+    if (!appConfig || !stateConfig) {
+        return {};
+    }
+    const QString appPath = configPath(appConfig);
+    const QString statePath = configPath(stateConfig);
+    if (appPath.isEmpty() || statePath.isEmpty() || appPath == statePath) {
+        return i18nc("@info", "The application settings are unavailable.");
+    }
+    if (!appConfig->sync() || !stateConfig->sync()) {
+        return i18nc("@info", "Could not save the current settings to compare them with the backup.");
+    }
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return i18nc("@info", "Could not create temporary files to compare the backup.");
+    }
+    // The same merge as applyPendingRestore(), so excluded and credential entries count as kept.
+    const QString settingsPath = temporary.filePath(QStringLiteral("settings.ini"));
+    const QString layoutPath = temporary.filePath(QStringLiteral("layout.ini"));
+    mergeCurrentExcludedSettings(appPath, contents.settings, settingsPath, false, &error);
+    if (error.isEmpty()) {
+        mergeCurrentExcludedSettings(statePath, contents.layout, layoutPath, true, &error);
+    }
+    if (!error.isEmpty()) {
+        return error;
+    }
+    appendChanges(appPath, settingsPath, false, &preview->changes);
+    appendChanges(statePath, layoutPath, true, &preview->changes);
+    preview->compared = true;
     return {};
+}
+
+QStringList SettingsBackup::keptData()
+{
+    return {i18nc("@item:inlistbox", "Current tabs, folder locations and expanded folders"),
+            i18nc("@item:inlistbox", "Saved custom commands"),
+            i18nc("@item:inlistbox", "Credentials and entries that look like them, such as passwords, tokens and addresses with a user name")};
+}
+
+QStringList SettingsBackup::sharedData()
+{
+    return {i18nc("@item:inlistbox", "KIO settings shared with other KDE applications, such as confirmations and the preview size limit"),
+            i18nc("@item:inlistbox", "The places list and which of its sections are shown, shared with Dolphin"),
+            i18nc("@item:inlistbox", "Which KDE service menu actions the context menu shows, shared with Dolphin"),
+            i18nc("@item:inlistbox", "Global shortcuts, which KDE's shortcut service keeps"),
+            i18nc("@item:inlistbox", "Passwords that KDE Wallet keeps")};
 }
 
 QString SettingsBackup::inspectWorkspaceProfiles(const QString &archivePath, const KSharedConfig::Ptr &appConfig, WorkspaceProfilesPreview *preview)
@@ -656,7 +895,9 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
     if (!QFileInfo::exists(pendingPath)) {
         return {};
     }
-    if (!appConfig || !stateConfig || appConfig->name().isEmpty() || stateConfig->name().isEmpty() || appConfig->name() == stateConfig->name()) {
+    const QString appPath = configPath(appConfig);
+    const QString statePath = configPath(stateConfig);
+    if (appPath.isEmpty() || statePath.isEmpty() || appPath == statePath) {
         return i18nc("@info", "The application settings could not be opened for restore.");
     }
 
@@ -673,7 +914,7 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
     QByteArray oldStateConfig;
     bool hadAppConfig = false;
     bool hadStateConfig = false;
-    if (!readFile(appConfig->name(), &oldAppConfig, &hadAppConfig, &error) || !readFile(stateConfig->name(), &oldStateConfig, &hadStateConfig, &error)) {
+    if (!readFile(appPath, &oldAppConfig, &hadAppConfig, &error) || !readFile(statePath, &oldStateConfig, &hadStateConfig, &error)) {
         return error;
     }
     QTemporaryDir temporary;
@@ -681,28 +922,27 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
         return i18nc("@info", "Could not create temporary files for the restore.");
     }
     const QByteArray restoredSettings =
-        mergeCurrentExcludedSettings(appConfig->name(), contents.settings, temporary.filePath(QStringLiteral("settings.ini")), false, &error);
+        mergeCurrentExcludedSettings(appPath, contents.settings, temporary.filePath(QStringLiteral("settings.ini")), false, &error);
     if (!error.isEmpty()) {
         return error;
     }
-    const QByteArray restoredLayout =
-        mergeCurrentExcludedSettings(stateConfig->name(), contents.layout, temporary.filePath(QStringLiteral("layout.ini")), true, &error);
+    const QByteArray restoredLayout = mergeCurrentExcludedSettings(statePath, contents.layout, temporary.filePath(QStringLiteral("layout.ini")), true, &error);
     if (!error.isEmpty()) {
         return error;
     }
-    error = writeAtomically(appConfig->name(), restoredSettings);
+    error = writeAtomically(appPath, restoredSettings);
     if (!error.isEmpty()) {
         return error;
     }
-    error = writeAtomically(stateConfig->name(), restoredLayout);
+    error = writeAtomically(statePath, restoredLayout);
     if (!error.isEmpty()) {
         if (hadAppConfig) {
-            const QString rollbackError = writeAtomically(appConfig->name(), oldAppConfig);
+            const QString rollbackError = writeAtomically(appPath, oldAppConfig);
             if (!rollbackError.isEmpty()) {
                 return i18nc("@info", "%1 The application settings could not be rolled back: %2", error, rollbackError);
             }
         } else {
-            if (!QFile::remove(appConfig->name())) {
+            if (!QFile::remove(appPath)) {
                 return i18nc("@info", "%1 The partially restored application settings could not be removed.", error);
             }
         }

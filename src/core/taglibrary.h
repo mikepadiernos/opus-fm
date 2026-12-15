@@ -12,6 +12,9 @@
 #include <QStringList>
 
 #include <functional>
+#include <optional>
+
+class QFile;
 
 /**
  * Tag libraries: opt-in metadata for the files below an existing local
@@ -56,6 +59,15 @@ bool isPrivate(const QString &root);
  * @returns an error message, or an empty string on success or when the document is already there
  */
 QString moveDocument(const QString &root, Storage target);
+
+/// The largest library document or library export that is read, in bytes.
+constexpr qint64 MaxDocumentSize = 64 * 1024 * 1024;
+
+/**
+ * Reads a library document or export from the open @p file.
+ * @returns its contents, or nullopt, setting @p error, when it is larger than MaxDocumentSize or can't be read
+ */
+std::optional<QByteArray> readDocument(QFile &file, QString *error = nullptr);
 
 /// Whether @p color is a valid tag or group colour: #rrggbb, or empty for none.
 bool isValidColor(const QString &color);

@@ -2,8 +2,10 @@
 
 #include "transferqueuedialog.h"
 
+#include "confirmprompt.h"
 #include "transferqueue.h"
 
+#include <KGuiItem>
 #include <KIO/Global>
 #include <KLocalizedString>
 
@@ -103,13 +105,16 @@ TransferQueueDialog::TransferQueueDialog(TransferQueue *queue, QWidget *parent)
     });
     connect(m_cancel, &QPushButton::clicked, this, [this] {
         auto *entry = selected();
+        // Stopping a KIO job doesn't roll back the items it already finished.
         if (!entry
-            || QMessageBox::question(this,
-                                     i18nc("@title:window", "Cancel Transfer"),
-                                     i18nc("@info", "Cancel this transfer? A partially transferred item may remain."),
-                                     QMessageBox::Yes | QMessageBox::No,
-                                     QMessageBox::No)
-                != QMessageBox::Yes) {
+            || !ConfirmPrompt::ask(this,
+                                   QMessageBox::Warning,
+                                   i18nc("@title:window", "Stop Transfer"),
+                                   i18nc("@info %1 describes the transfer",
+                                         "Stop “%1”? Items it already copied or moved stay at the destination, and moved items aren't "
+                                         "returned. A partially transferred item may remain.",
+                                         entry->description()),
+                                   KGuiItem(i18nc("@action:button", "Stop Transfer"), QStringLiteral("process-stop")))) {
             return;
         }
         if (!entry->kill(KJob::EmitResult)) {

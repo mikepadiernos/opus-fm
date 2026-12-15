@@ -34,11 +34,14 @@ QString suffix(Format format);
  * @param archivePath the archive to create; an existing file is replaced
  * @param format the archive format
  * @param sources local paths of the files and folders to add
- * @returns an empty string on success, otherwise KArchive's error text
+ * @returns an empty string on success, otherwise KArchive's error text. A
+ *          failed write removes the incomplete archive unless the file
+ *          existed before.
  */
 QString write(const QString &archivePath, Format format, const QStringList &sources);
 
 /// Creates an AES-encrypted ZIP without exposing the password in process arguments.
+/// Refuses an existing file, and removes the incomplete archive when writing fails.
 QString writeEncryptedZip(const QString &archivePath, Format format, const QStringList &sources, const QString &password);
 
 /// The result of splitting an archive into volumes.

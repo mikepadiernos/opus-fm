@@ -256,6 +256,17 @@ private Q_SLOTS:
                  (ChoiceValues{{QStringLiteral("encoding"), QStringLiteral("utf8")}, {QStringLiteral("bom"), QStringLiteral("false")}}));
     }
 
+    void reportsALocationThatCannotBeListed()
+    {
+        ChooserDialog dialog(request(Mode::Open));
+        waitForItems(dialog, 4);
+        QVERIFY(dialog.errorText().isEmpty());
+        dialog.setFolder(url(QStringLiteral("missing")));
+        QTRY_VERIFY(!dialog.errorText().isEmpty());
+        dialog.setFolder(url(QStringLiteral("sub")));
+        QTRY_VERIFY(dialog.errorText().isEmpty());
+    }
+
     void startsInTheLastFolderWhenNoneIsSuggested()
     {
         Request open;

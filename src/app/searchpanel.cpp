@@ -2,7 +2,7 @@
 
 #include "searchpanel.h"
 
-#include "symbolicicon.h"
+#include "uiconventions.h"
 
 #include <KLocalizedString>
 
@@ -22,14 +22,13 @@ SearchPanel::SearchPanel(SearchWidget::WorkspaceScopeProvider workspaceScope, QW
     auto *header = new QWidget(this);
     header->setObjectName(QStringLiteral("searchPanelHeader"));
     auto *headerLayout = new QHBoxLayout(header);
-    headerLayout->setContentsMargins(8, 0, 8, 0);
+    headerLayout->setContentsMargins(UiConventions::headerMargins());
     m_title->setObjectName(QStringLiteral("searchPanelTitle"));
+    UiConventions::makeHeading(m_title);
     headerLayout->addWidget(m_title, 1);
     auto *close = new QToolButton(header);
     close->setObjectName(QStringLiteral("searchPanelClose"));
-    close->setIcon(SymbolicIcon::fromTheme(QStringLiteral("window-close")));
-    close->setToolTip(i18nc("@info:tooltip", "Hide search panel"));
-    close->setAccessibleName(i18nc("@action", "Hide search panel"));
+    UiConventions::setupPanelCloseButton(close, i18nc("@info:tooltip", "Hide search panel"));
     connect(close, &QToolButton::clicked, this, &SearchPanel::closeRequested);
     headerLayout->addWidget(close);
     layout->addWidget(header);

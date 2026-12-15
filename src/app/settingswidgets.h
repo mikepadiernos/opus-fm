@@ -29,6 +29,13 @@ QComboBox *comboBox(const QString &entry, const QStringList &choices);
 QCheckBox *checkBox(const QString &entry, const QString &text);
 QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum);
 
+/**
+ * Explains why @p dependent is unavailable while it's disabled, in its tooltip
+ * and accessible description, such as "Available when Density is Custom". Its
+ * own tooltip and description are shown again while it's enabled.
+ */
+void explainUnavailable(QWidget *dependent, const QString &reason);
+
 /// Binds @p editor to @p entry through its @p property.
 template<typename Editor>
 Editor *bound(Editor *editor, const QString &entry, const char *property)
@@ -698,16 +705,23 @@ class PreviewPluginList : public QListWidget
 public:
     explicit PreviewPluginList(QWidget *parent = nullptr);
 
-    /// Ids of the checked plugins, in list order.
+    /**
+     * Ids of the checked plugins. The list last given to setPlugins() keeps
+     * its order and its ids that are not installed, so an unedited list
+     * reads back unchanged; newly checked plugins follow in list order.
+     */
     QStringList plugins() const;
     /**
      * Checks exactly the given plugins.
-     * @param plugins plugin ids; ids that are not installed are ignored
+     * @param plugins plugin ids; ids that are not installed are kept but not shown
      */
     void setPlugins(const QStringList &plugins);
 
 Q_SIGNALS:
     void pluginsChanged();
+
+private:
+    QStringList m_stored;
 };
 
 /**

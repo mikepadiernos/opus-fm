@@ -2,6 +2,7 @@
 
 #include "cloudsyncrunner.h"
 
+#include <KProtocolInfo>
 #include <KSharedConfig>
 
 #include <QDateTime>
@@ -9,6 +10,7 @@
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTcpServer>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -148,6 +150,23 @@ private Q_SLOTS:
         report = sync();
         QCOMPARE(report.outcome, Report::Outcome::Succeeded);
         QCOMPARE(summary(report), QStringLiteral("Up to date"));
+    }
+
+    void summarizesPartialAndCanceledRuns()
+    {
+        Report report;
+        report.outcome = Report::Outcome::Canceled;
+        QCOMPARE(summary(report), QStringLiteral("Canceled before changing anything"));
+        report.uploaded = 2;
+        const QString canceled = summary(report);
+        QVERIFY2(canceled.startsWith(QStringLiteral("Canceled after: 2 uploaded.")), qPrintable(canceled));
+        QVERIFY(canceled.contains(QStringLiteral("doesn't undo")));
+
+        report.outcome = Report::Outcome::Partial;
+        report.errors.append({QStringLiteral("a.txt"), QStringLiteral("Offline"), ErrorKind::Offline});
+        QCOMPARE(summary(report), QStringLiteral("Partly synchronized: 2 uploaded, 1 error"));
+        report.message = QStringLiteral("The connection was lost.");
+        QCOMPARE(summary(report), QStringLiteral("Partly synchronized: 2 uploaded, 1 error. The connection was lost."));
     }
 
     void twoWayChanges()
@@ -334,6 +353,28 @@ private Q_SLOTS:
         report = sync();
         QCOMPARE(report.outcome, Report::Outcome::Failed);
         QVERIFY(QDir(m_remote).isEmpty());
+    }
+
+    void unreachableRemoteEndsOffline()
+    {
+        if (!KProtocolInfo::isKnownProtocol(QStringLiteral("webdav"))) {
+            QSKIP("The WebDAV worker is not installed");
+        }
+        // A port that was free a moment ago refuses connections.
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        const quint16 port = server.serverPort();
+        server.close();
+        m_pair.remote = QUrl(QStringLiteral("webdav://127.0.0.1:%1/remote").arg(port));
+        QVERIFY(writeFile(local(QStringLiteral("a.txt")), "one", 10));
+
+        const Report report = sync(Runner::Run::Preview);
+        QCOMPARE(readFile(local(QStringLiteral("a.txt"))), QByteArray("one"));
+        // The WebDAV worker reports a refused connection as ERR_DOES_NOT_EXIST,
+        // which the runner takes for a missing remote folder.
+        QEXPECT_FAIL("", "#817: an unreachable WebDAV remote is reported missing", Abort);
+        QCOMPARE(report.outcome, Report::Outcome::Offline);
+        QVERIFY(!report.message.isEmpty());
     }
 
     void largeDeletionNeedsReview()

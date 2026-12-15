@@ -2,6 +2,7 @@
 
 #include "lansharedialog.h"
 
+#include "motioneffects.h"
 #include "symbolicicon.h"
 
 #include <KFormat>
@@ -225,13 +226,13 @@ LanShareDialog::LanShareDialog(const QStringList &paths, QWidget *parent)
     connect(m_server, &LanShareServer::uploaded, this, [this](const QString &path) {
         m_message->setMessageType(KMessageWidget::Positive);
         m_message->setText(i18nc("@info %1 is a file name", "Received “%1”.", QFileInfo(path).fileName()));
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
     });
     connect(m_server, &LanShareServer::stopped, this, [this](const QString &reason) {
         if (!reason.isEmpty()) {
             m_message->setMessageType(KMessageWidget::Information);
             m_message->setText(reason);
-            m_message->animatedShow();
+            MotionEffects::showMessage(m_message);
         } else {
             m_message->hide();
         }
@@ -291,7 +292,7 @@ void LanShareDialog::setAddresses(const QList<LanShare::InterfaceAddress> &addre
         m_message->setText(i18nc("@info",
                                  "Preferences › Remote and Cloud › LAN Sharing leaves out the network interfaces that are connected. "
                                  "Check an address to share on it anyway."));
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
     }
     updateState();
 }
@@ -330,7 +331,7 @@ QString LanShareDialog::startSharing()
         const QString error = i18nc("@info", "Choose a folder for uploads.");
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(error);
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
         return error;
     }
     if (shareOptions.tls) {
@@ -342,7 +343,7 @@ QString LanShareDialog::startSharing()
     if (!error.isEmpty()) {
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(error);
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
         updateState();
         return error;
     }
@@ -357,7 +358,7 @@ QString LanShareDialog::startSharing()
                                  "Anyone with a link can open the shared items. The connection isn't encrypted, so others on the network "
                                  "can see the link and what is transferred."));
     }
-    m_message->animatedShow();
+    MotionEffects::showMessage(m_message);
     updateState();
     return {};
 }

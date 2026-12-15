@@ -2,17 +2,24 @@
 
 #pragma once
 
+#include "filtersummary.h"
 #include "navigationhistory.h"
 #include "session.h"
+#include "tabmodel.h"
 #include "vimnavigation.h"
 #include "yazimode.h"
 
 #include <QColor>
+#include <QHash>
+#include <QKeySequence>
 #include <QPair>
 #include <QStringList>
 #include <QUrl>
 #include <QWidget>
 
+#include <functional>
+
+class CustomToolbarItem;
 class FilterBar;
 class FolderView;
 class KFilePlacesModel;
@@ -80,9 +87,34 @@ public:
     QAction *toolbarAction(const QString &name) const;
     QAction *toolbarActionForSharedAction(const QString &name) const;
     QString sharedActionName(QAction *action) const;
+    /// Adds the window's shortcut for each shared action, and new_tab's to the new tab button, to the tooltip of this pane's equivalent, keyed by window action
+    /// name.
+    void setShortcutHints(const QHash<QString, QKeySequence> &shortcuts);
     void insertToolbarAction(QAction *action, const QPoint &position = QPoint());
+    /// Places @p action at the end of this pane's toolbar, before its Customize Toolbar button.
+    void appendToolbarAction(QAction *action);
+    /// Moves @p action, already on this pane's toolbar, before @p before, or to the end when it is null.
+    void moveToolbarAction(QAction *action, QAction *before);
     void removeToolbarAction(QAction *action);
+    /**
+     * Puts back one of this pane's actions, such as one that was on the main
+     * toolbar, at the end of this pane's toolbar.
+     */
+    void returnToolbarAction(QAction *action);
+    /**
+     * Creates a custom item, such as a saved command, for this pane's toolbar
+     * without placing it; insertToolbarAction() places it. The item runs the
+     * window action that the resolver returns for @p name, or stays
+     * unavailable until resolveCustomToolbarItems() finds one.
+     */
+    CustomToolbarItem *addCustomToolbarItem(const QString &name);
+    /// Sets how custom items find their window actions, and resolves them.
+    void setCustomItemResolver(const std::function<QAction *(const QString &)> &resolver);
+    /// Reconnects custom items to their window actions after saved commands change.
+    void resolveCustomToolbarItems();
     void resetToolbarConfiguration();
+    /// Applies the saved toolbar configuration, if any, to the toolbar.
+    void restoreToolbarConfiguration();
     QStringList toolbarActions() const;
     QStringList visibleToolbarActions() const;
     QStringList hiddenToolbarActions() const;
@@ -91,6 +123,8 @@ public:
 
     bool isActive() const;
     void setActive(bool active);
+    /// "First Pane" or "Second Pane", matching the names in menus and Preferences.
+    QString displayName() const;
     void setInactiveDimming(bool enabled, int opacityPercent = 65);
     /**
      * Tints the folder view's background, keeping view text readable.
@@ -138,6 +172,16 @@ public:
      * @param state the snapshot to restore
      */
     void replaceState(const PaneSession &state);
+    /**
+     * Replaces every tab with @p tab, keeping its history, pin, lock and
+     * name. The replaced tabs are not added to the closed tabs.
+     */
+    void replaceTabsWith(const TabModel::DetachedTab &tab);
+    /**
+     * Copies the hidden files and folders-first options of @p other. Unlike
+     * sorting and the view mode, they are not saved in folder formats.
+     */
+    void copyListingOptions(const Pane &other);
 
     /**
      * Shows or hides the row with the history buttons and the location bar.
@@ -313,13 +357,27 @@ public Q_SLOTS:
     void editUrl();
     /// Shows the filter bar and focuses it.
     void showFilterBar();
+    /**
+     * What the name filter shows and hides, as the filter bar describes it.
+     * It is counted shortly after the items or the filter change; see
+     * filterSummaryChanged().
+     */
+    FilterSummary::Input filterSummary() const;
     /// Clears the filter and closes the filter bar; false when there was neither.
     bool clearFilter();
 
 Q_SIGNALS:
     void activated();
+    /// filterSummary() was counted again.
+    void filterSummaryChanged();
     void urlChanged(const QUrl &url);
     void tabCountChanged(int count);
+    /**
+     * The tab at @p index was dragged out of the tab bar, or Move Tab to New
+     * Window was chosen, to open it in a new window.
+     * @param globalPos where the tab was dropped, in global coordinates
+     */
+    void tabDetachRequested(int index, const QPoint &globalPos);
     void workspaceLayoutChanged();
     void statusMessage(const QString &message);
     void searchRequested();
@@ -353,6 +411,7 @@ protected:
 
 private:
     void updateBackgroundTint();
+    void updateAccessibleContext();
     /// Applies a saved preview choice (1, 0 or -1 for the setting) without marking the workspace changed.
     void restoreYaziPreview(int choice);
     void applyYaziPreview(bool visible);
@@ -392,15 +451,19 @@ private:
     void updateTabStripVisibility();
     void updateNavigationLayout();
     void configureToolbar();
-    void restoreToolbarConfiguration();
+    void setPaneToolTip(QAction *action, const QString &toolTip);
+    void updateFilterSummary();
+    static QString newTabToolTip();
     void saveToolbarConfiguration(const QStringList &order, const QStringList &visible);
     void saveCurrentToolbarConfiguration();
+    void discardCustomToolbarItem(CustomToolbarItem *item);
     void updateTabText(int index);
     void updateNavigationButtons();
     void showTabContextMenu(int index, const QPoint &globalPos);
     static QString tabTitle(const QUrl &url);
 
     TabModel *m_tabs = nullptr;
+    std::function<QAction *(const QString &)> m_customItemResolver;
     QTabBar *m_tabBar = nullptr;
     QWidget *m_tabStrip = nullptr;
     QAction *m_back = nullptr;
@@ -409,6 +472,8 @@ private:
     QAction *m_reload = nullptr;
     QToolBar *m_toolBar = nullptr;
     QList<QPair<QAction *, bool>> m_defaultToolbarActions;
+    QHash<QAction *, QString> m_paneToolTips;
+    QToolButton *m_newTabButton = nullptr;
     QString m_toolbarConfigId;
     QWidget *m_navigationBar = nullptr;
     /// Warns while the current tab lists an admin: folder.
@@ -440,6 +505,8 @@ private:
     QAction *m_yaziMenuAction = nullptr;
     QAction *m_yaziToolbarAction = nullptr;
     FilterBar *m_filterBar = nullptr;
+    QTimer *m_filterSummaryUpdate = nullptr;
+    FilterSummary::Input m_filterSummary;
     YaziKeys *m_vimKeys = nullptr;
     QWidget *m_vimModeBar = nullptr;
     QLabel *m_vimModeIndicator = nullptr;
@@ -466,6 +533,10 @@ private:
     int m_defaultFilterScope = 0;
     bool m_updatingTabBar = false;
     int m_lastTabCount = -1;
+    /// A left-button press on a tab that may become a drag out of the tab bar.
+    bool m_tabPressed = false;
+    /// The pointer left the tab bar while dragging a tab.
+    bool m_tabDetaching = false;
     NavigationHistory::ViewState m_pendingViewState;
     QUrl m_revealFolder;
     QList<QUrl> m_revealItems;

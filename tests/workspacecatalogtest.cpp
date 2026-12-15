@@ -589,6 +589,18 @@ private Q_SLOTS:
         invalid.presentation->panePlacement = static_cast<PanePlacement>(99);
         QVERIFY(!setLayout(catalog, catalog.workspaces.first().id, invalid, error));
         QVERIFY(!error.isEmpty());
+        invalid = layout;
+        invalid.presentation->previewPlacement = static_cast<PreviewPlacement>(int(PreviewPlacement::Left) + 1);
+        QVERIFY(!setLayout(catalog, catalog.workspaces.first().id, invalid, error));
+
+        // The left column placements added for the five-region layout (#583) persist.
+        layout.presentation->previewPlacement = PreviewPlacement::Left;
+        layout.presentation->editorPlacement = EditorPlacement::Left;
+        QVERIFY(setLayout(catalog, catalog.workspaces.first().id, layout, error));
+        QVERIFY(save(group, catalog, error));
+        QVERIFY2(load(group, restored, error), qPrintable(error));
+        QCOMPARE(restored.workspaces.first().layout->presentation->previewPlacement, PreviewPlacement::Left);
+        QCOMPARE(restored.workspaces.first().layout->presentation->editorPlacement, EditorPlacement::Left);
     }
 
     void loadsLegacyCatalogWithoutLayout()

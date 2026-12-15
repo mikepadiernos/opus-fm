@@ -28,6 +28,7 @@
 #include <QMenu>
 #include <QMetaEnum>
 #include <QMouseEvent>
+#include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -67,16 +68,13 @@ SectionTitle sectionTitle(const QString &source)
     return result;
 }
 
-void setSectionTitle(QToolButton *header, const QString &title)
-{
-    header->setText(title);
-    header->setAccessibleName(sectionTitle(title).text);
-}
-
 class SectionHeader : public QToolButton
 {
 public:
     using QToolButton::QToolButton;
+
+    /// The section's list, named after the header for screen readers.
+    QPointer<QAbstractItemView> view;
 
 protected:
     void paintEvent(QPaintEvent *) override
@@ -152,6 +150,15 @@ protected:
     }
 };
 
+void setSectionTitle(QToolButton *header, const QString &title)
+{
+    header->setText(title);
+    header->setAccessibleName(sectionTitle(title).text);
+    if (auto *section = dynamic_cast<SectionHeader *>(header); section && section->view) {
+        section->view->setAccessibleName(header->accessibleName());
+    }
+}
+
 void setSectionExpanded(QToolButton *header, QWidget *content, bool expanded)
 {
     header->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
@@ -163,6 +170,7 @@ void setSectionExpanded(QToolButton *header, QWidget *content, bool expanded)
 QToolButton *sectionHeader(const QString &title, QWidget *content)
 {
     auto *header = new SectionHeader;
+    header->view = qobject_cast<QAbstractItemView *>(content);
     setSectionTitle(header, title);
     header->setAutoRaise(true);
     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);

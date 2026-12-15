@@ -2,9 +2,13 @@
 
 #include "batchrenamedialog.h"
 
+#include "batchoutcome.h"
+#include "confirmprompt.h"
+#include "filenamedisplay.h"
 #include "imagedetails.h"
 #include "librarymovetracker.h"
 
+#include <KGuiItem>
 #include <KLocalizedString>
 
 #include <QComboBox>
@@ -314,6 +318,8 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
     m_results->setObjectName(QStringLiteral("batchRenameResults"));
     m_results->setVisible(!manageOnly);
     m_results->setRootIsDecorated(false);
+    // Eliding in the middle keeps the file name and extension at the end of a long path visible.
+    m_results->setTextElideMode(Qt::ElideMiddle);
     m_results->setColumnCount(3);
     m_results->setHeaderLabels({i18nc("@title:column", "Current path"), i18nc("@title:column", "New path"), i18nc("@title:column", "Problem")});
     for (int i = 0; i < 3; ++i) {
@@ -355,7 +361,10 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
         m_plan = m_previewWatcher.result();
         m_results->clear();
         for (const BatchRename::Row &row : std::as_const(m_plan.rows)) {
-            new QTreeWidgetItem(m_results, {row.source, row.destination, row.error});
+            auto *item = new QTreeWidgetItem(m_results, {FileNameDisplay::visible(row.source), FileNameDisplay::visible(row.destination), row.error});
+            // The full path, with marks for hard-to-read characters, stays readable however narrow the column is.
+            item->setToolTip(0, FileNameDisplay::pathToolTip(row.source));
+            item->setToolTip(1, FileNameDisplay::pathToolTip(row.destination));
         }
         m_options->setEnabled(true);
         m_preview->setEnabled(true);
@@ -367,7 +376,7 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
     connect(&m_applyWatcher, &QFutureWatcher<BatchRename::Result>::finished, this, [this] {
         const auto result = m_applyWatcher.result();
         if (m_applyJob) {
-            if (m_canceled && m_canceled->load() && result.error.isEmpty()) {
+            if (result.canceled || (m_canceled && m_canceled->load() && result.error.isEmpty())) {
                 m_applyJob->cancel();
             } else if (!result.error.isEmpty()) {
                 m_applyJob->finish(i18np("Renaming stopped after one item. Details are shown in Plasma Opus.",
@@ -384,17 +393,34 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
             }
         }
         LibraryMoveTracker::instance()->apply(moves);
+        int changing = 0;
         for (int i = 0; i < m_plan.rows.size(); ++i) {
             const auto &row = m_plan.rows.at(i);
-            const QString state = result.renamed.contains(row.destination) ? i18nc("@info:status", "Renamed")
-                : row.source == row.destination                            ? i18nc("@info:status", "Unchanged")
-                                                                           : i18nc("@info:status", "Not renamed");
-            m_results->topLevelItem(i)->setText(2, state);
+            changing += row.source != row.destination;
+            QTreeWidgetItem *item = m_results->topLevelItem(i);
+            if (result.renamed.contains(row.destination)) {
+                item->setText(2, i18nc("@info:status", "Renamed"));
+            } else if (row.source == row.destination) {
+                item->setText(2, i18nc("@info:status", "Unchanged"));
+            } else if (!result.failed.isEmpty() && row.source == result.failed) {
+                item->setText(2, i18nc("@info:status %1 is the error", "Failed: %1", result.error));
+                item->setToolTip(2, result.error);
+            } else {
+                // Renaming stops at the first problem, so later rows were never tried.
+                item->setText(2, i18nc("@info:status", "Not attempted"));
+            }
         }
-        m_status->setText(
-            result.error.isEmpty()
-                ? i18np("Renamed %1 item.", "Renamed %1 items.", result.renamed.size())
-                : i18nc("@info", "%1 Completed renames: %2. Close and review the filesystem before trying again.", result.error, result.renamed.size()));
+        if (result.error.isEmpty()) {
+            m_status->setText(i18np("Renamed %1 item.", "Renamed %1 items.", result.renamed.size()));
+        } else if (result.canceled) {
+            m_status->setText(BatchOutcome::stoppedAfter(result.renamed.size(), changing));
+        } else {
+            m_status->setText(i18nc("@info %1 is the error, %2 renamed items, %3 items to rename",
+                                    "%1 Renamed %2 of %3 items; the rest were not attempted. Close and review the filesystem before trying again.",
+                                    result.error,
+                                    result.renamed.size(),
+                                    changing));
+        }
     });
     if (!manageOnly && presetError.isEmpty()) {
         const QString name = m_config->group(QStringLiteral("BatchRenamePresets")).readEntry("DefaultPreset", QString());
@@ -492,15 +518,23 @@ void BatchRenameDialog::apply()
     if (!m_plan.valid() || m_previewWatcher.isRunning() || m_applyWatcher.isRunning()) {
         return;
     }
-    if (QMessageBox::question(
+    int count = 0;
+    for (const auto &row : std::as_const(m_plan.rows)) {
+        if (row.source != row.destination) {
+            ++count;
+        }
+    }
+    if (!ConfirmPrompt::ask(
             this,
+            QMessageBox::Question,
             i18nc("@title:window", "Confirm Batch Rename"),
-            i18nc("@info",
-                  "Rename the previewed items? Completed renames cannot be undone by this tool. "
-                  "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items."),
-            QMessageBox::Yes | QMessageBox::No,
-            QMessageBox::No)
-        != QMessageBox::Yes) {
+            i18ncp("@info",
+                   "Rename %1 previewed item? Completed renames cannot be undone by this tool. "
+                   "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items.",
+                   "Rename %1 previewed items? Completed renames cannot be undone by this tool. "
+                   "Folder labels, colors, ratings, notes and pins remain attached to the old names; tags in libraries follow the renamed items.",
+                   count),
+            KGuiItem(i18nc("@action:button", "Rename"), QStringLiteral("edit-rename")))) {
         return;
     }
     const auto plan = m_plan;

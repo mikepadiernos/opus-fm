@@ -58,6 +58,19 @@ QUrl localFolderUrl(const QVariant &value)
     const QString path = decodePath(value.toByteArray());
     return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
 }
+
+/**
+ * The name the application suggests, without folders: the name field accepts
+ * paths, so a suggestion such as ../x must not lead outside the folder shown.
+ */
+QString suggestedName(const QString &name)
+{
+    const QString base = name.section(QLatin1Char('/'), -1);
+    if (base.contains(QChar(u'\0')) || base == QLatin1String(".") || base == QLatin1String("..")) {
+        return {};
+    }
+    return base;
+}
 }
 
 namespace FileChooser
@@ -109,10 +122,10 @@ Request parseRequest(Mode mode, const QString &title, const QVariantMap &options
     request.choices = demarshal<ChoiceList>(options.value(QStringLiteral("choices")));
     request.currentFolder = localFolderUrl(options.value(QStringLiteral("current_folder")));
     if (mode == Mode::Save) {
-        request.currentName = options.value(QStringLiteral("current_name")).toString();
+        request.currentName = suggestedName(options.value(QStringLiteral("current_name")).toString());
         const QString file = decodePath(options.value(QStringLiteral("current_file")).toByteArray());
-        if (!file.isEmpty()) {
-            request.currentFile = QUrl::fromLocalFile(file);
+        if (QDir::isAbsolutePath(file)) {
+            request.currentFile = QUrl::fromLocalFile(QDir::cleanPath(file));
         }
     }
     if (mode == Mode::SaveFiles) {

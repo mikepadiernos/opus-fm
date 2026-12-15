@@ -77,6 +77,9 @@ private Q_SLOTS:
         QTimer::singleShot(0, [] {
             auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             QVERIFY(box);
+            QVERIFY(box->text().contains(QStringLiteral("“example”")));
+            QVERIFY(box->text().contains(QStringLiteral("stay at the destination")));
+            QCOMPARE(box->defaultButton(), box->button(QMessageBox::No));
             box->button(QMessageBox::Yes)->click();
         });
         cancel->click();

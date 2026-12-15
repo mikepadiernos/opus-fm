@@ -6,7 +6,10 @@
 # not provide a Plasma session, so KWin effects, Plasma theming and other
 # visual behavior still need verification on Plasma.
 #
-# Build and use it through tools/dev-container/run.sh.
+# Build and use it through tools/dev-container/run.sh. The base image provides
+# clang-tidy; this adds Clazy and Cppcheck for tools/analysis/run.sh, and the
+# mold linker for faster development builds (see
+# docs/development/build-performance.md).
 
 ARG BASE_IMAGE=plasma-impresario-dev
 FROM ${BASE_IMAGE}
@@ -18,11 +21,13 @@ ARG CONTAINERFILE_SUM=unknown
 LABEL io.github.mikepadiernos.plasma-opus.base-image-id=${BASE_IMAGE_ID}
 LABEL io.github.mikepadiernos.plasma-opus.containerfile-sum=${CONTAINERFILE_SUM}
 
-RUN dnf -y install --setopt=install_weak_deps=False \
+RUN dnf -y upgrade --security \
+    && dnf -y install --setopt=install_weak_deps=False \
         gettext \
         appstream \
         desktop-file-utils \
         libarchive-devel \
+        libzstd-devel \
         qt6-qtbase-private-devel \
         qt6-qtmultimedia-devel \
         mpv-devel \
@@ -76,7 +81,32 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         rustfmt \
         clippy \
         corrosion \
+        clazy \
+        cppcheck \
+        mold \
     && dnf clean all
+
+# Fedora's 6.33.0-1 build mistakes a valid 0xFF header byte for end of input.
+RUN if [ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' kf6-karchive)" = 6.33.0-1.fc44 ]; then \
+        git init /tmp/opus-karchive \
+        && git -C /tmp/opus-karchive fetch --depth=2 \
+            https://invent.kde.org/frameworks/karchive.git \
+            8250e3267d3379386f62e94467bb87b3d4f4d0a5 \
+            381140f0a527d676d57b9fecef50bcfdc2c41b2c \
+        && git -C /tmp/opus-karchive checkout --detach \
+            8250e3267d3379386f62e94467bb87b3d4f4d0a5 \
+        && git -C /tmp/opus-karchive cherry-pick --no-commit \
+            381140f0a527d676d57b9fecef50bcfdc2c41b2c \
+        && cmake -S /tmp/opus-karchive -B /tmp/opus-karchive-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DKDE_INSTALL_LIBDIR=lib64 -DBUILD_TESTING=ON \
+            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/tmp/opus-karchive-build/bin \
+        && cmake --build /tmp/opus-karchive-build --parallel 1 \
+        && QT_QPA_PLATFORM=offscreen /tmp/opus-karchive-build/bin/karchivetest \
+            test7ZipCoderProperty0xFF \
+        && cmake --install /tmp/opus-karchive-build \
+        && rm -rf /tmp/opus-karchive /tmp/opus-karchive-build; \
+    fi
 
 # Gettext ignores LANGUAGE under the C locale, which the translation tests
 # need.

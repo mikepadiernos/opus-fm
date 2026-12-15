@@ -2,7 +2,8 @@
 
 #include "shortcuthintpopup.h"
 
-#include "appearancestyle.h"
+#include "motioneffects.h"
+#include "uiconventions.h"
 #include "yazicolumns.h"
 
 #include <KLocalizedString>
@@ -40,9 +41,7 @@ ShortcutHintPopup::ShortcutHintPopup(QWidget *parent)
     setAccessibleName(i18nc("@info:accessibility", "Shortcut hints"));
     auto *layout = new QVBoxLayout(this);
     m_title->setObjectName(QStringLiteral("shortcutHintTitle"));
-    QFont titleFont = m_title->font();
-    titleFont.setBold(true);
-    m_title->setFont(titleFont);
+    UiConventions::makeHeading(m_title);
     layout->addWidget(m_title);
     m_gridLayout->setContentsMargins(0, 0, 0, 0);
     m_gridLayout->setVerticalSpacing(0);
@@ -290,7 +289,7 @@ void ShortcutHintPopup::place(bool slide)
     const QPoint target(area.left() + Margin, area.top() + area.height() - Margin - height);
     resize(width, height);
     raise();
-    const int duration = AppearanceStyle::panelAnimationsEnabled(this) ? style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this) : 0;
+    const int duration = MotionEffects::duration(this, Motion::Kind::Movement);
     if (slide && duration > 0) {
         m_slide->stop();
         m_slide->setDuration(duration);

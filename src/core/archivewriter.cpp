@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -62,6 +63,11 @@ QString writeWithLibarchive(const QString &archivePath, const QStringList &sourc
     if (!output.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
         return output.errorString();
     }
+    // NewOnly means this call created the file, so an incomplete archive can be removed.
+    auto discard = qScopeGuard([&output, &archivePath] {
+        output.close();
+        QFile::remove(archivePath);
+    });
     using ArchivePtr = std::unique_ptr<archive, decltype(&archive_write_free)>;
     using EntryPtr = std::unique_ptr<archive_entry, decltype(&archive_entry_free)>;
     ArchivePtr writer(archive_write_new(), archive_write_free);
@@ -143,6 +149,7 @@ QString writeWithLibarchive(const QString &archivePath, const QStringList &sourc
     if (archive_write_close(writer.get()) != ARCHIVE_OK) {
         return errorText();
     }
+    discard.dismiss();
     return {};
 }
 }
@@ -194,6 +201,13 @@ QString ArchiveWriter::write(const QString &archivePath, Format format, const QS
             return archive_write_set_format_7zip(writer) == ARCHIVE_OK;
         });
     }
+    // Remove an incomplete archive, but never a file that was there before.
+    const bool existed = QFileInfo::exists(archivePath);
+    auto discard = qScopeGuard([existed, &archivePath] {
+        if (!existed) {
+            QFile::remove(archivePath);
+        }
+    });
     const std::unique_ptr<KArchive> archive = createArchive(archivePath, format);
     if (!archive->open(QIODevice::WriteOnly)) {
         return archive->errorString();
@@ -210,6 +224,7 @@ QString ArchiveWriter::write(const QString &archivePath, Format format, const QS
     if (!archive->close()) {
         return archive->errorString();
     }
+    discard.dismiss();
     return {};
 }
 

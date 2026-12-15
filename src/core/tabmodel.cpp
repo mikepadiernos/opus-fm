@@ -113,6 +113,56 @@ int TabModel::reopenClosedTab()
     return index;
 }
 
+std::optional<TabModel::DetachedTab> TabModel::takeTab(int index)
+{
+    if (!isValidIndex(index) || m_tabs.size() <= 1) {
+        return std::nullopt;
+    }
+    if (index == m_current) {
+        Q_EMIT currentAboutToChange();
+    }
+    const bool pinned = isPinned(index);
+    Tab tab = m_tabs.takeAt(index);
+    if (pinned) {
+        --m_pinnedCount;
+    }
+    Q_EMIT tabRemoved(index);
+
+    if (index < m_current) {
+        --m_current;
+        Q_EMIT currentIndexChanged(m_current);
+    } else if (index == m_current) {
+        m_current = qMin(index, m_tabs.size() - 1);
+        Q_EMIT currentIndexChanged(m_current);
+        Q_EMIT currentUrlChanged(currentUrl());
+    }
+    return DetachedTab{tab.history, pinned, tab.locked, tab.name};
+}
+
+int TabModel::insertDetachedTab(int index, const DetachedTab &detached, bool activate)
+{
+    if (detached.history.current().isEmpty()) {
+        return -1;
+    }
+    if (detached.pinned) {
+        index = m_pinnedCount;
+    } else if (index < m_pinnedCount || index > m_tabs.size()) {
+        index = index < m_pinnedCount ? m_pinnedCount : m_tabs.size();
+    }
+    m_tabs.insert(index, Tab{detached.history, detached.locked, detached.name.trimmed()});
+    if (detached.pinned) {
+        ++m_pinnedCount;
+    }
+    if (m_current >= index) {
+        ++m_current;
+    }
+    Q_EMIT tabInserted(index);
+    if (activate || m_current < 0) {
+        setCurrentIndex(index);
+    }
+    return index;
+}
+
 bool TabModel::moveTab(int from, int to)
 {
     if (!isValidIndex(from) || !isValidIndex(to) || from == to || isPinned(from) != isPinned(to)) {

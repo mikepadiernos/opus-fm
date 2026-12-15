@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "activitycontroller.h"
+#include "motioneffects.h"
 #include "settings.h"
 #include "symbolicicon.h"
 
@@ -206,7 +207,7 @@ void ActivityController::offerCurrent()
     }
     m_message->addAction(m_dismiss);
     if (m_message->isHideAnimationRunning() || m_message->isHidden()) {
-        m_message->animatedShow();
+        MotionEffects::showMessage(m_message);
     }
 }
 
@@ -244,6 +245,6 @@ void ActivityController::hideOffer()
     m_message->removeAction(m_apply);
     m_message->removeAction(m_dismiss);
     if (!m_message->isHidden() && !m_message->isHideAnimationRunning()) {
-        m_message->animatedHide();
+        MotionEffects::hideMessage(m_message);
     }
 }

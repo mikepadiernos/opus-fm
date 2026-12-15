@@ -32,6 +32,7 @@
 #include "mailmessage.h"
 #include "mcpsettings.h"
 #include "mediabackend.h"
+#include "motioneffects.h"
 #include "nextcloudaccount.h"
 #include "nextcloudaccountsdialog.h"
 #include "nextclouddesktop.h"
@@ -48,7 +49,10 @@
 #include "rsyncsync.h"
 #include "runnermatches.h"
 #include "settings.h"
+#include "settingseffect.h"
+#include "settingsscopenotes.h"
 #include "settingswidgets.h"
+#include "statusreader.h"
 #include "symbolicicon.h"
 #include "terminalproviders.h"
 #include "traypolicy.h"
@@ -99,6 +103,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QStandardPaths>
@@ -111,10 +116,26 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <tuple>
 
 namespace
 {
+/**
+ * The window that owns the process-wide services, such as the tray icon and
+ * cloud sync. A window opened for a moved tab names the first window.
+ */
+QObject *serviceOwner(QWidget *parent)
+{
+    if (!parent) {
+        return nullptr;
+    }
+    if (QObject *owner = parent->property("opusServiceOwner").value<QObject *>()) {
+        return owner;
+    }
+    return parent;
+}
+
 /// A group of integration controls that reads their status again whenever it is shown.
 class StatusGroup : public QGroupBox
 {
@@ -142,6 +163,9 @@ protected:
     }
 };
 
+/// How long a typed path must stay unchanged before it is checked, in milliseconds.
+constexpr int PathCheckDelay = 250;
+
 QLabel *statusLabel(const QString &name)
 {
     auto *label = new QLabel;
@@ -151,10 +175,63 @@ QLabel *statusLabel(const QString &name)
     return label;
 }
 
+/// Explains on the buttons that act outside Apply, OK and Cancel what they do, by object name.
+void explainEffect(QPushButton *button)
+{
+    using SettingsEffect::Kind;
+    static const QSet<QString> immediate{
+        QStringLiteral("setDefaultFileManager"),
+        QStringLiteral("installFileManagerActivation"),
+        QStringLiteral("removeFileManagerActivation"),
+        QStringLiteral("installFileChooserPortal"),
+        QStringLiteral("restoreFileChooserPortal"),
+        QStringLiteral("forgetFileChooserFolders"),
+        QStringLiteral("kwinInstall"),
+        QStringLiteral("kwinEnable"),
+        QStringLiteral("kwinDisable"),
+        QStringLiteral("kwinRemove"),
+        QStringLiteral("folderGatesProtect"),
+        QStringLiteral("folderGatesUnlock"),
+        QStringLiteral("folderGatesLock"),
+        QStringLiteral("folderGatesLockAll"),
+        QStringLiteral("folderGatesChangePassword"),
+        QStringLiteral("folderGatesRemove"),
+    };
+    // Each opens a System Settings module with openSettingsModule().
+    static const QSet<QString> systemSettings{
+        QStringLiteral("openDefaultApplications"),
+        QStringLiteral("openNotificationSettings"),
+        QStringLiteral("openShortcutSettings"),
+        QStringLiteral("openActivitySettings"),
+        QStringLiteral("openKdeConnectSettings"),
+        QStringLiteral("openPlasmaSearchSettings"),
+        QStringLiteral("openOnlineAccountsSettings"),
+        QStringLiteral("openKWinScriptsSettings"),
+        QStringLiteral("openKWinRulesSettings"),
+        QStringLiteral("openBalooSettings"),
+        QStringLiteral("openFileAssociationsSettings"),
+        QStringLiteral("openEbookFileAssociationsSettings"),
+        QStringLiteral("openDefaultApplicationsSettings"),
+        QStringLiteral("openAutostartSettings"),
+        QStringLiteral("openCloudSyncAutostartSettings"),
+    };
+    const QString name = button->objectName();
+    if (immediate.contains(name)) {
+        SettingsEffect::mark(button, Kind::Immediate);
+    } else if (systemSettings.contains(name)) {
+        SettingsEffect::mark(button, Kind::External, SettingsEffect::systemSettings());
+    } else if (name == QLatin1String("openWalletManager")) {
+        SettingsEffect::mark(button, Kind::External, i18nc("@info:tooltip the KDE application", "KDE Wallet Manager"));
+    } else if (name == QLatin1String("manageNextcloudAccounts")) {
+        SettingsEffect::mark(button, Kind::Manager);
+    }
+}
+
 QPushButton *actionButton(const QString &name, const QString &text)
 {
     auto *button = new QPushButton(text);
     button->setObjectName(name);
+    explainEffect(button);
     return button;
 }
 
@@ -182,7 +259,7 @@ void report(KMessageWidget *message, KMessageWidget::MessageType type, const QSt
 {
     message->setMessageType(type);
     message->setText(text);
-    message->animatedShow();
+    MotionEffects::showMessage(message);
 }
 
 /// Opens the System Settings module @p module, reporting on @p message when it cannot.
@@ -266,6 +343,7 @@ KConfigGroup portalBackup()
 using SettingsWidgets::bound;
 using SettingsWidgets::checkBox;
 using SettingsWidgets::comboBox;
+using SettingsWidgets::explainUnavailable;
 
 QWidget *SettingsDialog::createFileManagerIntegrationPage()
 {
@@ -595,7 +673,8 @@ QWidget *SettingsDialog::createNotificationsIntegrationPage()
 
 DesktopTray *SettingsDialog::desktopTray() const
 {
-    return parentWidget() ? parentWidget()->findChild<DesktopTray *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<DesktopTray *>() : nullptr;
 }
 
 QWidget *SettingsDialog::createShortcutsIntegrationPage()
@@ -614,6 +693,7 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
     m_globalShortcutKey = new KKeySequenceWidget;
     m_globalShortcutKey->setObjectName(QStringLiteral("globalShortcutKey"));
     m_globalShortcutKey->setCheckForConflictsAgainst(KKeySequenceWidget::GlobalShortcuts | KKeySequenceWidget::StandardShortcuts);
+    SettingsScopeNotes::noteImpact(m_globalShortcutKey, SettingsImpact::Impact::GlobalShortcuts);
     form->addRow(i18nc("@label", "Key combination:"), m_globalShortcutKey);
     groupLayout->addLayout(form);
     auto *status = statusLabel(QStringLiteral("globalShortcutStatus"));
@@ -638,7 +718,7 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
     };
     connect(enabled, &QCheckBox::toggled, page, updateKey);
     updateKey();
-    connect(m_globalShortcutKey, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::updateButtons);
+    connect(m_globalShortcutKey, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::editorChanged);
 
     m_refreshGlobalShortcut = [this, status] {
         const DesktopTray *tray = desktopTray();
@@ -690,7 +770,8 @@ QWidget *SettingsDialog::createShortcutsIntegrationPage()
 
 ActivityController *SettingsDialog::activityController() const
 {
-    return parentWidget() ? parentWidget()->findChild<ActivityController *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<ActivityController *>() : nullptr;
 }
 
 QWidget *SettingsDialog::createActivitiesIntegrationPage()
@@ -714,8 +795,8 @@ QWidget *SettingsDialog::createActivitiesIntegrationPage()
     associationsLayout->addWidget(m_activityAssociations);
     auto *note = new QLabel(i18nc("@info",
                                   "Each Activity can name a workspace, the workspace behaviors to use when switching to it and a default "
-                                  "folder for each pane. Associations are only offered, never applied without asking; View › Apply "
-                                  "Activity Association applies the current one at any time. Plasma Opus never creates, removes or switches "
+                                  "folder for each pane. Associations are only offered, never applied without asking; View › Workspaces › "
+                                  "Apply Activity Association applies the current one at any time. Plasma Opus never creates, removes or switches "
                                   "Activities, nor changes their settings."));
     note->setWordWrap(true);
     associationsLayout->addWidget(note);
@@ -741,13 +822,14 @@ QWidget *SettingsDialog::createActivitiesIntegrationPage()
     usageLayout->addWidget(usageNote);
     layout->addWidget(usage);
 
+    explainUnavailable(offer, i18nc("@info:tooltip", "Available when Associate workspaces and default folders with Plasma Activities is on"));
     const auto update = [this, enabled, offer] {
         offer->setEnabled(enabled->isChecked());
         m_activityAssociations->setEditable(enabled->isChecked());
     };
     connect(enabled, &QCheckBox::toggled, page, update);
     update();
-    connect(m_activityAssociations, &ActivityAssociationsEditor::changed, this, &SettingsDialog::updateButtons);
+    connect(m_activityAssociations, &ActivityAssociationsEditor::changed, this, &SettingsDialog::editorChanged);
     connect(configure, &QPushButton::clicked, page, [message] {
         openSettingsModule(QStringLiteral("kcm_activities"), i18nc("@info", "Plasma's Activities settings are not installed."), message);
     });
@@ -763,7 +845,8 @@ QWidget *SettingsDialog::createKdeConnectIntegrationPage()
     auto *sharing = new QGroupBox(i18nc("@title:group", "Sharing"));
     sharing->setObjectName(QStringLiteral("kdeConnectSharingGroup"));
     auto *sharingLayout = new QVBoxLayout(sharing);
-    auto *enabled = checkBox(QStringLiteral("KdeConnectSharing"), i18nc("@option:check", "Offer File › Send to Device… to send files with KDE Connect"));
+    auto *enabled =
+        checkBox(QStringLiteral("KdeConnectSharing"), i18nc("@option:check", "Offer File › Send and Share › Send to Device… to send files with KDE Connect"));
     auto *remember = checkBox(QStringLiteral("KdeConnectRememberDevice"), i18nc("@option:check", "Choose the device the files were last sent to again"));
     sharingLayout->addWidget(enabled);
     sharingLayout->addWidget(remember);
@@ -792,6 +875,7 @@ QWidget *SettingsDialog::createKdeConnectIntegrationPage()
     layout->addWidget(devices);
     layout->addStretch();
 
+    explainUnavailable(remember, i18nc("@info:tooltip", "Available when Offer Send to Device is on"));
     connect(enabled, &QCheckBox::toggled, remember, &QWidget::setEnabled);
     remember->setEnabled(enabled->isChecked());
     connect(configure, &QPushButton::clicked, page, [message] {
@@ -845,6 +929,10 @@ QWidget *SettingsDialog::createKRunnerIntegrationPage()
     searchLayout->addWidget(message);
     layout->addWidget(search);
 
+    explainUnavailable(workspaces, i18nc("@info:tooltip", "Available when Offer saved workspaces and Favorites in KRunner and Plasma Search is on"));
+    explainUnavailable(favorites, i18nc("@info:tooltip", "Available when Offer saved workspaces and Favorites in KRunner and Plasma Search is on"));
+    explainUnavailable(m_runnerWorkspaces, i18nc("@info:tooltip", "Available when Offer these saved workspaces is on"));
+    explainUnavailable(m_runnerFavorites, i18nc("@info:tooltip", "Available when Offer these Favorites is on"));
     const auto update = [this, enabled, workspaces, favorites] {
         workspaces->setEnabled(enabled->isChecked());
         favorites->setEnabled(enabled->isChecked());
@@ -996,6 +1084,8 @@ QWidget *SettingsDialog::createOnlineAccountsIntegrationPage()
         }
         status->setText(text);
     };
+    explainUnavailable(accounts, i18nc("@info:tooltip", "Available when Show the folders of KDE Online Accounts is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Show the folders of KDE Online Accounts is on"));
     const auto update = [enabled, accounts, listLabel, refresh] {
         listLabel->setEnabled(enabled->isChecked());
         accounts->setEnabled(enabled->isChecked());
@@ -1073,12 +1163,13 @@ QWidget *SettingsDialog::createMountManagerIntegrationPage()
             }
             bar->insertAction(before, menuAction);
         },
-        true);
+        true,
+        std::nullopt);
     toolbar->setEnabled(!menuAction.isNull());
     toolbar->setToolTip(i18nc("@info:tooltip", "Adds or removes the Mount Points entry, like the main toolbar editor on the Toolbars page"));
     displayLayout->addWidget(toolbar);
     auto *note = new QLabel(i18nc("@info",
-                                  "File › Mount Manager… can still show every device while it is open. "
+                                  "Tools › Mount Manager… can still show every device while it is open. "
                                   "The root folder and system file systems are never unmounted from Plasma Opus."));
     note->setWordWrap(true);
     displayLayout->addWidget(note);
@@ -1089,7 +1180,8 @@ QWidget *SettingsDialog::createMountManagerIntegrationPage()
 
 KWinIntegration *SettingsDialog::kwinIntegration() const
 {
-    return parentWidget() ? parentWidget()->findChild<KWinIntegration *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    return owner ? owner->findChild<KWinIntegration *>() : nullptr;
 }
 
 void SettingsDialog::setKWinRemovalConfirmation(std::function<bool()> confirm)
@@ -1161,7 +1253,8 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     windowsLayout->addWidget(m_desktopWorkspaces);
     auto *windowsNote = new QLabel(i18nc("@info",
                                          "These take effect while the script is running. A workspace restores the window as it was last "
-                                         "placed while that workspace was in use. Plasma Opus never changes KWin's settings; window rules for "
+                                         "placed while that workspace was in use. Apart from turning its own script on or off, Plasma Opus never changes "
+                                         "KWin's settings; window rules for "
                                          "Plasma Opus and other applications are set in KWin's settings."));
     windowsNote->setWordWrap(true);
     windowsLayout->addWidget(windowsNote);
@@ -1219,7 +1312,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     reloadDesktops();
     connect(follow, &QCheckBox::toggled, m_desktopWorkspaces, &QWidget::setEnabled);
     m_desktopWorkspaces->setEnabled(follow->isChecked());
-    connect(m_desktopWorkspaces, &DesktopWorkspacesEditor::changed, this, &SettingsDialog::updateButtons);
+    connect(m_desktopWorkspaces, &DesktopWorkspacesEditor::changed, this, &SettingsDialog::editorChanged);
 
     // The message to show once an install, update or removal succeeds.
     auto succeeded = std::make_shared<QString>();
@@ -1241,7 +1334,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         if (!kwin) {
             return;
         }
-        message->animatedHide();
+        MotionEffects::hideMessage(message);
         *succeeded = kwin->state().installedVersion >= 0 ? i18nc("@info", "The KWin script is updated, enabled and reloaded.")
                                                          : i18nc("@info", "The KWin script is installed and enabled.");
         install->setEnabled(false);
@@ -1250,13 +1343,13 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
     });
     connect(enable, &QPushButton::clicked, page, [kwin, message] {
         if (kwin) {
-            message->animatedHide();
+            MotionEffects::hideMessage(message);
             kwin->setEnabled(true);
         }
     });
     connect(disable, &QPushButton::clicked, page, [kwin, message] {
         if (kwin) {
-            message->animatedHide();
+            MotionEffects::hideMessage(message);
             kwin->setEnabled(false);
         }
     });
@@ -1264,7 +1357,7 @@ QWidget *SettingsDialog::createKWinIntegrationPage()
         if (!kwin || !m_confirmKWinRemoval()) {
             return;
         }
-        message->animatedHide();
+        MotionEffects::hideMessage(message);
         *succeeded = i18nc("@info", "The KWin script is removed. Other KWin scripts and settings are not changed.");
         install->setEnabled(false);
         remove->setEnabled(false);
@@ -1327,6 +1420,7 @@ QGroupBox *SettingsDialog::createDropDownGroup()
     m_dropDownShortcut = new KKeySequenceWidget;
     m_dropDownShortcut->setObjectName(QStringLiteral("dropDownShortcut"));
     m_dropDownShortcut->setCheckForConflictsAgainst(KKeySequenceWidget::GlobalShortcuts | KKeySequenceWidget::StandardShortcuts);
+    SettingsScopeNotes::noteImpact(m_dropDownShortcut, SettingsImpact::Impact::GlobalShortcuts);
     form->addRow(i18nc("@label", "Global shortcut:"), m_dropDownShortcut);
     form->addRow(i18nc("@label", "Triggers:"),
                  checkBox(QStringLiteral("DropDownScreenEdge"), i18nc("@option:check", "Show or hide when the pointer pushes against the screen edge")));
@@ -1385,6 +1479,12 @@ QGroupBox *SettingsDialog::createDropDownGroup()
         }
         return widgets;
     }();
+    for (QWidget *widget : controls) {
+        // The shortcut's own status explains when it can't be changed from this dialog.
+        if (widget->objectName().startsWith(QLatin1String("kcfg_"))) {
+            explainUnavailable(widget, i18nc("@info:tooltip", "Available when Slide the window in from a screen edge is on"));
+        }
+    }
     m_refreshDropDownShortcut = [this, enabled, controls, status] {
         for (QWidget *widget : controls) {
             widget->setEnabled(enabled->isChecked());
@@ -1421,7 +1521,7 @@ QGroupBox *SettingsDialog::createDropDownGroup()
         m_refreshDropDownShortcut();
     });
     m_refreshDropDownShortcut();
-    connect(m_dropDownShortcut, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::updateButtons);
+    connect(m_dropDownShortcut, &KKeySequenceWidget::keySequenceChanged, this, &SettingsDialog::editorChanged);
     return group;
 }
 
@@ -1467,18 +1567,25 @@ QGroupBox *SettingsDialog::createBalooSearchGroup()
     layout->addLayout(buttonRow({configure, defaults}));
     layout->addWidget(message);
 
-    group->refresh = [status] {
+    group->refresh = [status, reader = new StatusReader(group)] {
         const IndexStatus::Config config = IndexStatus::Config::read();
         if (!config.available) {
+            reader->cancel();
             status->setText(i18nc("@info", "Indexed search is unavailable because Plasma Opus was built without Baloo, so these options have no effect."));
             return;
         }
         if (!config.enabled) {
+            reader->cancel();
             status->setText(i18nc("@info", "File indexing is turned off in KDE File Search settings, so indexed searches find nothing."));
             return;
         }
-        const SystemIndexBackend backend;
-        status->setText(i18nc("@info %1 is the indexer's state", "File indexing is on. Indexer: %1.", IndexStatus::serviceText(config, backend.service())));
+        // An unresponsive indexer can take seconds to answer, so ask it off the GUI thread (#399).
+        if (status->text().isEmpty()) {
+            status->setText(i18nc("@info", "File indexing is on. Checking the indexer…"));
+        }
+        reader->read(&SystemIndexBackend::readService, [status, config](const IndexStatus::Service &service) {
+            status->setText(i18nc("@info %1 is the indexer's state", "File indexing is on. Indexer: %1.", IndexStatus::serviceText(config, service)));
+        });
     };
     connect(configure, &QPushButton::clicked, group, [message] {
         openSettingsModule(QStringLiteral("kcm_baloofile"), i18nc("@info", "KDE File Search settings are not installed."), message);
@@ -1667,6 +1774,7 @@ QGroupBox *SettingsDialog::createAtuinHistoryGroup(QComboBox *embedded)
     note->setWordWrap(true);
     layout->addWidget(note);
 
+    explainUnavailable(session, i18nc("@info:tooltip", "Available when Offer Search Command History with Atuin is on"));
     const auto refresh = [enabled, session, status, embedded] {
         session->setEnabled(enabled->isChecked());
         if (!enabled->isChecked()) {
@@ -1838,23 +1946,42 @@ QGroupBox *SettingsDialog::createEditorMarkdownGroup()
     builtIn->setToolTip(i18nc("@info:tooltip", "Show Editor › Editor, with the default Markdown mode and the draft settings"));
     layout->addLayout(buttonRow({builtIn}));
 
-    // Reports whether the vault folder can be read.
-    const auto refresh = [vault, status] {
+    // Reports whether the vault folder can be read. A folder on a slow or unreachable drive can take
+    // long to answer, so it is checked off the GUI thread once typing pauses (#399).
+    auto *reader = new StatusReader(group);
+    reader->setDelay(PathCheckDelay);
+    auto checked = std::make_shared<QString>();
+    const auto refresh = [vault, status, reader, checked] {
         const QUrl url = vault->url();
         if (url.isEmpty()) {
+            reader->cancel();
+            checked->clear();
             status->setText(i18nc("@info", "No vault folder is chosen, so wiki links, backlinks and tags are off. A workspace can still use its own vault."));
             return;
         }
         if (!url.isLocalFile()) {
+            reader->cancel();
+            checked->clear();
             status->setText(i18nc("@info", "The vault folder must be a local folder."));
             return;
         }
         const QString root = QDir::cleanPath(url.toLocalFile());
-        if (const QString reason = VaultSettings::unavailableReason(root); !reason.isEmpty()) {
-            status->setText(reason + QLatin1Char(' ') + i18nc("@info", "The editor reports this and reads the folder again when it can."));
-            return;
+        // Checking the same folder again, as showing the group does, keeps its last result meanwhile.
+        if (root != *checked) {
+            status->setText(i18nc("@info %1 is a folder path", "Checking the vault folder %1…", root));
         }
-        status->setText(i18nc("@info %1 is a folder path", "Wiki links, backlinks and tags use the Markdown notes in %1.", root));
+        reader->read(
+            [root] {
+                return VaultSettings::unavailableReason(root);
+            },
+            [status, root, checked](const QString &reason) {
+                *checked = root;
+                if (!reason.isEmpty()) {
+                    status->setText(reason + QLatin1Char(' ') + i18nc("@info", "The editor reports this and reads the folder again when it can."));
+                    return;
+                }
+                status->setText(i18nc("@info %1 is a folder path", "Wiki links, backlinks and tags use the Markdown notes in %1.", root));
+            });
     };
     group->refresh = refresh;
     connect(vault, &KUrlRequester::textChanged, group, refresh);
@@ -1872,7 +1999,7 @@ QGroupBox *SettingsDialog::createEditorWorkspaceVaultGroup()
         locations = new WorkspaceLocations(favorites, m_places, this);
     }
     m_workspaceVaultSettings = new WorkspaceVaultSettings(locations);
-    connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::changed, this, &SettingsDialog::updateButtons);
+    connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::changed, this, &SettingsDialog::editorChanged);
     connect(m_workspaceVaultSettings, &WorkspaceVaultSettings::manageWorkspacesRequested, this, &SettingsDialog::manageWorkspacesRequested);
     return m_workspaceVaultSettings;
 }
@@ -1896,6 +2023,8 @@ QGroupBox *SettingsDialog::createEditorPreviewGroup()
                                   "is chosen above. Turning it off leaves a file already being edited open until it is closed."));
     note->setWordWrap(true);
     layout->addWidget(note);
+    explainUnavailable(doubleClick, i18nc("@info:tooltip", "Available when Offer Edit in text previews is on"));
+    explainUnavailable(returnAfterSave, i18nc("@info:tooltip", "Available when Offer Edit in text previews is on"));
     const auto update = [offer, doubleClick, returnAfterSave] {
         doubleClick->setEnabled(offer->isChecked());
         returnAfterSave->setEnabled(offer->isChecked());
@@ -2239,6 +2368,7 @@ QGroupBox *SettingsDialog::createFontPreviewGroup()
     auto *status = statusLabel(QStringLiteral("fontPreviewStatus"));
     layout->addWidget(status);
 
+    explainUnavailable(sample, i18nc("@info:tooltip", "Available when Preview fonts in the preview panel is on"));
     const auto refresh = [enabled, sample, status] {
         sample->setEnabled(enabled->isChecked());
         if (!enabled->isChecked()) {
@@ -2358,6 +2488,8 @@ QGroupBox *SettingsDialog::createAppImageIntegrationGroup(QCheckBox *appImages)
     auto *status = statusLabel(QStringLiteral("appImageIntegrationStatus"));
     layout->addWidget(status);
 
+    explainUnavailable(integration, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+    explainUnavailable(details, i18nc("@info:tooltip", "Available when Offer to add AppImages to the application menu is on"));
     const auto refresh = [appImages, integration, details, status] {
         integration->setEnabled(appImages->isChecked());
         details->setEnabled(appImages->isChecked() && integration->isChecked());
@@ -2740,6 +2872,9 @@ QWidget *SettingsDialog::createRcloneIntegrationPage()
         status->setText(listed.isEmpty() ? i18nc("@info", "rclone has no remotes. Run rclone config in a terminal to add one.")
                                          : i18ncp("@info", "rclone has one remote.", "rclone has %1 remotes.", listed.size()));
     });
+    explainUnavailable(remotes, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
+    explainUnavailable(mode, i18nc("@info:tooltip", "Available when Offer the remotes configured in rclone is on"));
     const auto update = [enabled, remotes, listLabel, refresh, mode] {
         listLabel->setEnabled(enabled->isChecked());
         remotes->setEnabled(enabled->isChecked());
@@ -2979,13 +3114,14 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     auto *page = new QWidget;
     page->setObjectName(QStringLiteral("syncIntegrationPage"));
     auto *layout = new QVBoxLayout(page);
-    CloudSync::Scheduler *scheduler = parentWidget() ? parentWidget()->findChild<CloudSync::Scheduler *>() : nullptr;
+    QObject *owner = serviceOwner(parentWidget());
+    CloudSync::Scheduler *scheduler = owner ? owner->findChild<CloudSync::Scheduler *>() : nullptr;
 
     auto *pairsGroup = new StatusGroup(i18nc("@title:group", "Cloud Sync Pairs"));
     pairsGroup->setObjectName(QStringLiteral("cloudSyncPairsGroup"));
     auto *pairsLayout = new QVBoxLayout(pairsGroup);
     if (scheduler) {
-        RcloneMounts *rclone = parentWidget()->findChild<RcloneMounts *>();
+        RcloneMounts *rclone = owner->findChild<RcloneMounts *>();
         if (!rclone) {
             // Lists the remotes offered by Add… and Edit… without mounting anything.
             rclone = new RcloneMounts(page);
@@ -2998,7 +3134,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     }
     auto *pairsNote = new QLabel(i18nc("@info",
                                        "Each pair has its own mode, filters, deletion handling and conflict choice; choose Edit… to change them. "
-                                       "Changes to pairs take effect immediately, even if Preferences is cancelled, as in File › Cloud Sync…. "
+                                       "Changes to pairs take effect immediately, even if Preferences is cancelled, as in Tools › Cloud Sync…. "
                                        "Passwords are never saved with a pair."));
     pairsNote->setWordWrap(true);
     pairsLayout->addWidget(pairsNote);
@@ -3037,7 +3173,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     auto *rsyncLayout = new QVBoxLayout(rsyncGroup);
     auto *rsyncEnabled = checkBox(QStringLiteral("RsyncEnabled"), i18nc("@option:check", "Offer rsync for folder synchronization and SSH folders"));
     rsyncEnabled->setToolTip(i18nc("@info:tooltip",
-                                   "Offers rsync under Synchronize with in File › Compare and Synchronize Folders…. Folders on SSH hosts "
+                                   "Offers rsync under Synchronize with in Tools › Compare › Compare and Synchronize Folders…. Folders on SSH hosts "
                                    "can be compared only with rsync."));
     rsyncLayout->addWidget(rsyncEnabled);
     auto *rsyncSettings = new QWidget;
@@ -3067,7 +3203,7 @@ QWidget *SettingsDialog::createSyncIntegrationPage()
     rsyncLayout->addWidget(rsyncStatus);
     auto *rsyncNote = new QLabel(i18nc("@info",
                                        "rsync always checks the plan with a dry run and asks for confirmation before it changes files. Save "
-                                       "comparison profiles in File › Compare and Synchronize Folders…; the copy speed limit in Tools › "
+                                       "comparison profiles in Tools › Compare › Compare and Synchronize Folders…; the copy speed limit in Tools › "
                                        "Folder Sync also applies to rsync. Cloud sync pairs don't use rsync."));
     rsyncNote->setObjectName(QStringLiteral("rsyncBackendNote"));
     rsyncNote->setWordWrap(true);
@@ -3333,9 +3469,11 @@ QWidget *SettingsDialog::createNextcloudIntegrationPage()
                 ? i18nc("@info", "Folder views show thumbnails of Nextcloud files, as Show previews in remote folders is checked in Interface › Previews.")
                 : i18nc("@info", "Folder views show no thumbnails of Nextcloud files, as Show previews in remote folders is cleared in Interface › Previews."));
     };
+    explainUnavailable(maxAge, i18nc("@info:tooltip", "Available when Show the server's metadata of Nextcloud files is on"));
     const auto refreshMetadata = [serverMetadata, maxAge] {
         maxAge->setEnabled(serverMetadata->isChecked());
     };
+    explainUnavailable(linkExpiry, i18nc("@info:tooltip", "Available when Offer Nextcloud shares is on"));
     const auto refreshSharing = [this, shares, linkExpiry, sharingStatus] {
         linkExpiry->setEnabled(shares->isChecked());
         const auto *email = findChild<QCheckBox *>(QStringLiteral("kcfg_SendByEmail"));
@@ -3347,6 +3485,7 @@ QWidget *SettingsDialog::createNextcloudIntegrationPage()
             sharingStatus->setText(i18nc("@info", "Links can't be sent by email, as Send by Email is turned off in Applications › Mail."));
         }
     };
+    explainUnavailable(desktopStatus, i18nc("@info:tooltip", "Available when Offer the folders the Nextcloud desktop client synchronizes is on"));
     const auto refreshDesktop = [desktopMenu, desktopStatus, clientStatus] {
         desktopStatus->setEnabled(desktopMenu->isChecked());
         const NextcloudDesktop::Configuration configuration = NextcloudDesktop::readConfiguration(NextcloudDesktop::defaultConfigurationPath());
@@ -3510,7 +3649,8 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
 
     // Created once rclone remotes are first used.
     const auto mounts = [this]() -> RcloneMounts * {
-        return parentWidget() ? parentWidget()->findChild<RcloneMounts *>() : nullptr;
+        QObject *owner = serviceOwner(parentWidget());
+        return owner ? owner->findChild<RcloneMounts *>() : nullptr;
     };
     const auto refreshTransfers = [this, transfersStatus, mounts] {
         QStringList lines;
@@ -3531,52 +3671,69 @@ QWidget *SettingsDialog::createTransfersIntegrationPage()
         lines.append(i18nc("@info", "Remotes use changes when they are next mounted or served, and rclone sync pairs at their next run."));
         transfersStatus->setText(lines.join(QLatin1Char('\n')));
     };
-    const auto refreshCache = [cacheSize, cacheAge, cacheStatus] {
+    // Scanning for pending uploads reads every cached file's metadata, so it runs off the GUI thread and
+    // only when the group is shown; changing the widgets only rewrites the text (#399).
+    auto pending = std::make_shared<std::optional<QStringList>>();
+    explainUnavailable(cacheAge, i18nc("@info:tooltip", "Available when Offline cache size isn't Files being written only"));
+    const auto showCache = [cacheSize, cacheAge, cacheStatus, pending] {
         // Only full caching keeps files that aren't being written.
         cacheAge->setEnabled(cacheSize->value() > 0);
         QStringList lines;
         lines.append(cacheSize->value() > 0
                          ? i18nc("@info", "Opened files stay available offline until the cache is full or they expire.")
                          : i18nc("@info", "Files you open are downloaded each time; only files being written are cached until they upload."));
-        const QString cacheDir = CloudActivity::rcloneCacheDir();
-        if (const QStringList pending = CloudActivity::remotesWithPendingUploads(cacheDir); !pending.isEmpty()) {
+        if (!pending->has_value()) {
+            lines.append(i18nc("@info", "Checking for files waiting to upload…"));
+        } else if (const QStringList &remotes = **pending; !remotes.isEmpty()) {
             lines.append(i18ncp("@info %2 is a list of rclone remotes",
                                 "Files written to %2 are waiting to upload.",
                                 "Files written to %1 remotes are waiting to upload: %2.",
-                                pending.size(),
-                                QLocale().createSeparatedList(pending)));
+                                remotes.size(),
+                                QLocale().createSeparatedList(remotes)));
         }
-        lines.append(i18nc("@info %1 is a folder", "The cache is kept in %1.", QDir::toNativeSeparators(cacheDir)));
+        lines.append(i18nc("@info %1 is a folder", "The cache is kept in %1.", QDir::toNativeSeparators(CloudActivity::rcloneCacheDir())));
         cacheStatus->setText(lines.join(QLatin1Char('\n')));
+    };
+    const auto refreshCache = [showCache, pending, reader = new StatusReader(cacheGroup)] {
+        showCache();
+        const QString cacheDir = CloudActivity::rcloneCacheDir();
+        reader->read(
+            [cacheDir] {
+                return CloudActivity::remotesWithPendingUploads(cacheDir);
+            },
+            [showCache, pending](const QStringList &remotes) {
+                *pending = remotes;
+                showCache();
+            });
     };
     const auto refreshPanel = [this, inTray, panelStatus] {
         const auto *trayIcon = findChild<QCheckBox *>(QStringLiteral("kcfg_ShowTrayIcon"));
         if (trayIcon && !trayIcon->isChecked()) {
             panelStatus->setText(i18nc("@info",
                                        "The system tray icon is turned off in KDE Plasma › System Tray, so the tray menu appears only while "
-                                       "pairs synchronize in the background. File › Cloud Activity… is always available."));
+                                       "pairs synchronize in the background. Tools › Cloud Activity… is always available."));
         } else if (inTray->isChecked()) {
-            panelStatus->setText(i18nc("@info", "The tray menu offers Cloud Activity…, as does File › Cloud Activity…."));
+            panelStatus->setText(i18nc("@info", "The tray menu offers Cloud Activity…, as does Tools › Cloud Activity…."));
         } else {
-            panelStatus->setText(i18nc("@info", "Cloud Activity… is offered only in the File menu."));
+            panelStatus->setText(i18nc("@info", "Cloud Activity… is offered only in the Tools menu."));
         }
     };
     transfersGroup->refresh = refreshTransfers;
     cacheGroup->refresh = refreshCache;
     panelGroup->refresh = refreshPanel;
-    connect(cacheSize, &QSpinBox::valueChanged, page, refreshCache);
+    connect(cacheSize, &QSpinBox::valueChanged, page, showCache);
     connect(inTray, &QCheckBox::toggled, page, refreshPanel);
     // Defaults and Reset change the widgets without user input, and other tabs change the tray icon and rclone.
-    connect(this, &KConfigDialog::widgetModified, page, [refreshTransfers, refreshCache, refreshPanel] {
+    connect(this, &KConfigDialog::widgetModified, page, [refreshTransfers, showCache, refreshPanel] {
         refreshTransfers();
-        refreshCache();
+        showCache();
         refreshPanel();
     });
     connect(this, &KConfigDialog::settingsChanged, page, [page, refreshTransfers] {
         QTimer::singleShot(0, page, refreshTransfers);
     });
     refreshTransfers();
-    refreshCache();
+    showCache();
     refreshPanel();
     return page;
 }
@@ -3653,7 +3810,7 @@ QWidget *SettingsDialog::createLanSharingIntegrationPage()
     layout->addWidget(uploadsGroup);
 
     auto *note = new QLabel(i18nc("@info",
-                                  "File › Share on Local Network… starts with these choices, and each share can change them before it starts. "
+                                  "File › Send and Share › Share on Local Network… starts with these choices, and each share can change them before it starts. "
                                   "Shares that are running keep their choices. Plasma Opus never opens firewall ports."));
     note->setObjectName(QStringLiteral("lanShareDefaultsNote"));
     note->setWordWrap(true);
@@ -3705,23 +3862,40 @@ QWidget *SettingsDialog::createLanSharingIntegrationPage()
         lines.append(i18nc("@info", "Public addresses, which the internet may reach, always start unchecked."));
         interfacesStatus->setText(lines.join(QLatin1Char('\n')));
     };
-    const auto refreshUploads = [uploads, folder, uploadsStatus] {
+    // The folder may be on a slow or unreachable drive, so it is checked off the GUI thread once typing pauses (#399).
+    auto *uploadsReader = new StatusReader(uploadsGroup);
+    uploadsReader->setDelay(PathCheckDelay);
+    auto checkedUploads = std::make_shared<QString>();
+    explainUnavailable(folder, i18nc("@info:tooltip", "Available when Allow uploads is on"));
+    const auto refreshUploads = [uploads, folder, uploadsStatus, uploadsReader, checkedUploads] {
         folder->setEnabled(uploads->isChecked());
         if (!uploads->isChecked()) {
+            uploadsReader->cancel();
+            checkedUploads->clear();
             uploadsStatus->setText(i18nc("@info", "Shares start read-only; each share can still allow uploads."));
             return;
         }
         const QUrl url = folder->url();
         const QString path = url.isLocalFile() && !url.toLocalFile().isEmpty() ? url.toLocalFile() : LanShare::defaultUploadFolder();
-        const QFileInfo info(path);
-        if (!info.isDir() || !info.isWritable()) {
-            uploadsStatus->setText(
-                i18nc("@info %1 is a folder", "%1 can't receive uploads; choose a folder you can write to.", QDir::toNativeSeparators(path)));
-            return;
+        if (path != *checkedUploads) {
+            uploadsStatus->setText(i18nc("@info %1 is a folder", "Checking %1…", QDir::toNativeSeparators(path)));
         }
-        uploadsStatus->setText(i18nc("@info %1 is a folder",
-                                     "Anyone with a link can upload to %1 and browse it, so choose a folder without private files.",
-                                     QDir::toNativeSeparators(path)));
+        uploadsReader->read(
+            [path] {
+                const QFileInfo info(path);
+                return info.isDir() && info.isWritable();
+            },
+            [uploadsStatus, path, checkedUploads](bool writable) {
+                *checkedUploads = path;
+                if (!writable) {
+                    uploadsStatus->setText(
+                        i18nc("@info %1 is a folder", "%1 can't receive uploads; choose a folder you can write to.", QDir::toNativeSeparators(path)));
+                    return;
+                }
+                uploadsStatus->setText(i18nc("@info %1 is a folder",
+                                             "Anyone with a link can upload to %1 and browse it, so choose a folder without private files.",
+                                             QDir::toNativeSeparators(path)));
+            });
     };
     // Rebuilding the list while one of its items reports a change would delete that item, so only
     // showing the page and creating it list the interfaces again.
@@ -4136,18 +4310,10 @@ QGroupBox *SettingsDialog::createPlasmaVaultGroup()
     if (!client) {
         client = new DBusVaultClient(group);
     }
-    // Plasma Vault is asked for its vaults only while the list is shown, as the menu does when it opens.
-    const auto reload = [enabled, vaults, status, client] {
-        if (!enabled->isChecked()) {
-            status->setText(
-                i18nc("@info", "Go › Plasma Vaults is hidden, together with any shortcut, and Plasma Opus does not ask Plasma Vault for its vaults."));
-            return;
-        }
-        if (!client) {
-            return;
-        }
-        QString error;
-        const QList<PlasmaVaults::Vault> listed = client->vaults(&error);
+    // Plasma Vault is asked for its vaults only while the list is shown, as the menu does when it opens,
+    // and without waiting for it, so an unresponsive Plasma Vault doesn't block the dialog (#399).
+    auto generation = std::make_shared<quint64>(0);
+    const auto showVaults = [vaults, status](const QList<PlasmaVaults::Vault> &listed, const QString &error) {
         if (!error.isEmpty()) {
             status->setText(error);
             return;
@@ -4175,6 +4341,29 @@ QGroupBox *SettingsDialog::createPlasmaVaultGroup()
         const QString opened = open == 0 ? i18nc("@info", "None is open.") : i18ncp("@info", "One is open.", "%1 are open.", open);
         status->setText(i18nc("@info %1 is the number of vaults, %2 the number that are open", "%1 %2", count, opened));
     };
+    const auto reload = [group, enabled, status, client, generation, showVaults] {
+        // A reply to an earlier request, or one arriving after the menu is turned off, is dropped.
+        const quint64 request = ++*generation;
+        if (!enabled->isChecked()) {
+            status->setText(
+                i18nc("@info", "Go › Plasma Vaults is hidden, together with any shortcut, and Plasma Opus does not ask Plasma Vault for its vaults."));
+            return;
+        }
+        if (!client) {
+            return;
+        }
+        if (status->text().isEmpty()) {
+            status->setText(i18nc("@info", "Asking Plasma Vault for its vaults…"));
+        }
+        client->fetchVaults(group, [generation, request, showVaults](const QList<PlasmaVaults::Vault> &listed, const QString &error) {
+            if (request == *generation) {
+                showVaults(listed, error);
+            }
+        });
+    };
+    explainUnavailable(vaults, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
+    explainUnavailable(showState, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
+    explainUnavailable(refresh, i18nc("@info:tooltip", "Available when Offer Plasma Vault's encrypted vaults is on"));
     const auto update = [enabled, vaults, listLabel, showState, refresh] {
         listLabel->setEnabled(enabled->isChecked());
         vaults->setEnabled(enabled->isChecked());
@@ -4241,6 +4430,9 @@ QGroupBox *SettingsDialog::createFileEncryptionGroup()
     note->setWordWrap(true);
     layout->addWidget(note);
 
+    explainUnavailable(armor, i18nc("@info:tooltip", "Available when Offer GnuPG's encrypt, decrypt, sign and verify actions is on"));
+    explainUnavailable(suffix, i18nc("@info:tooltip", "Available when Offer GnuPG's encrypt, decrypt, sign and verify actions is on"));
+    explainUnavailable(decrypted, i18nc("@info:tooltip", "Available when GnuPG's or AES Crypt's actions are offered"));
     const auto update = [gnupg, aesCrypt, armor, suffix, decrypted, status] {
         armor->setEnabled(gnupg->isChecked());
         suffix->setEnabled(gnupg->isChecked());

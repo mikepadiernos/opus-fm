@@ -2,7 +2,9 @@
 
 #include "carddelegate.h"
 #include "colorschemes.h"
+#include "deepfolderfixture.h"
 #include "filterbar.h"
+#include "filtersummary.h"
 #include "foldercolors.h"
 #include "foldermetadata.h"
 #include "folderview.h"
@@ -25,7 +27,9 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QHeaderView>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QMenu>
@@ -300,9 +304,11 @@ private Q_SLOTS:
         QVERIFY(root.isValid());
         QVERIFY(QDir(root.path()).mkpath(QStringLiteral("selected/nested")));
         QVERIFY(QDir(root.path()).mkpath(QStringLiteral("other/nested")));
+        // The calculated total must differ from the directory's own metadata size.
+        const qint64 initialSize = QFileInfo(root.filePath(QStringLiteral("selected"))).size() == 12 ? 13 : 12;
         QFile file(root.filePath(QStringLiteral("selected/nested/file")));
         QVERIFY(file.open(QIODevice::WriteOnly));
-        QCOMPARE(file.write(QByteArray(12, 'a')), 12);
+        QCOMPARE(file.write(QByteArray(initialSize, 'a')), initialSize);
         file.close();
         const int originalInterval = Settings::folderSizeRefreshInterval();
         const auto restoreInterval = qScopeGuard([originalInterval] {
@@ -319,17 +325,17 @@ private Q_SLOTS:
         QAbstractItemModel *model = view.currentView()->model();
         QModelIndex selected = model->index(1, KDirModel::Size);
         QCOMPARE(model->index(1, 0).data().toString(), QStringLiteral("selected"));
-        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(12));
+        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(initialSize));
         const QString otherSize = model->index(0, KDirModel::Size).data().toString();
 
         QVERIFY(file.open(QIODevice::Append));
         QCOMPARE(file.write(QByteArray(20, 'b')), 20);
         file.close();
         QTest::qWait(1200);
-        QCOMPARE(selected.data().toString(), KIO::convertSize(12));
+        QCOMPARE(selected.data().toString(), KIO::convertSize(initialSize));
         Settings::setFolderSizeRefreshInterval(1);
         view.reloadListingSettings();
-        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(32));
+        QTRY_COMPARE(selected.data().toString(), KIO::convertSize(initialSize + 20));
         QCOMPARE(model->index(0, KDirModel::Size).data().toString(), otherSize);
 
         Settings::setFolderSizeRefreshInterval(0);
@@ -338,7 +344,43 @@ private Q_SLOTS:
         QCOMPARE(file.write(QByteArray(10, 'c')), 10);
         file.close();
         QTest::qWait(1200);
-        QCOMPARE(selected.data().toString(), KIO::convertSize(32));
+        QCOMPARE(selected.data().toString(), KIO::convertSize(initialSize + 20));
+    }
+
+    void incompleteFolderSizeIsMarkedAndExplained()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("complete")));
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("partial")));
+        QFile complete(root.filePath(QStringLiteral("complete/file")));
+        QVERIFY(complete.open(QIODevice::WriteOnly));
+        QCOMPARE(complete.write(QByteArray(12, 'a')), 12);
+        complete.close();
+        QFile visible(root.filePath(QStringLiteral("partial/visible")));
+        QVERIFY(visible.open(QIODevice::WriteOnly));
+        QCOMPARE(visible.write(QByteArray(40, 'b')), 40);
+        visible.close();
+        // Listing it fails even for root, as an unreadable folder does for other users.
+        const TooDeepFolder deep(root.filePath(QStringLiteral("partial")));
+        QVERIFY(!deep.path().isEmpty());
+
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.setShowHiddenFiles(false);
+        QTRY_COMPARE(view.itemCount(), 2);
+        view.setGroupBy(QStringLiteral("none"));
+        view.setSorting(KDirModel::Name, Qt::AscendingOrder);
+        view.calculateFolderSizes();
+        QAbstractItemModel *model = view.currentView()->model();
+        QCOMPARE(model->index(0, 0).data().toString(), QStringLiteral("complete"));
+        QCOMPARE(model->index(1, 0).data().toString(), QStringLiteral("partial"));
+        QTRY_COMPARE(model->index(0, KDirModel::Size).data().toString(), KIO::convertSize(12));
+        QTRY_COMPARE(model->index(1, KDirModel::Size).data().toString(), QStringLiteral("≥ %1").arg(KIO::convertSize(40)));
+        QVERIFY(!model->index(0, KDirModel::Size).data(Qt::ToolTipRole).toString().contains(QStringLiteral("At least")));
+        const QString toolTip = model->index(1, KDirModel::Size).data(Qt::ToolTipRole).toString();
+        QVERIFY2(toolTip.startsWith(QStringLiteral("At least this size: 1 folder could not be read")), qPrintable(toolTip));
+        QVERIFY2(toolTip.contains(QStringLiteral("• dddd")), qPrintable(toolTip));
     }
 
     void viewFilterStaysSetInAnotherFolder()
@@ -484,6 +526,98 @@ private Q_SLOTS:
         QCOMPARE(bar.filter().scope(), NameFilter::Scope::FilesAndFolders);
     }
 
+    void filterBarShowsItsScopeAndCounts()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 3);
+        auto *bar = pane->findChild<FilterBar *>();
+        auto *text = bar->findChild<QLineEdit *>(QStringLiteral("filterText"));
+        auto *counts = bar->findChild<QLabel *>(QStringLiteral("filterCounts"));
+        auto *scope = bar->findChild<QToolButton *>(QStringLiteral("filterScope"));
+        auto *close = bar->findChild<QToolButton *>(QStringLiteral("filterClose"));
+        auto *items = window.findChild<QLabel *>(QStringLiteral("itemsLabel"));
+        QVERIFY(text && counts && scope && close && items);
+        QCOMPARE(text->placeholderText(), QStringLiteral("Filter this folder by name…"));
+        QVERIFY(text->toolTip().contains(QStringLiteral("Search")));
+        QCOMPARE(close->accessibleName(), QStringLiteral("Clear name filter"));
+
+        // The scope shows on the button, without opening its menu.
+        QCOMPARE(scope->text(), QStringLiteral("Files"));
+        QCOMPARE(scope->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        QCOMPARE(scope->accessibleName(), QStringLiteral("Filter applies to Files"));
+
+        window.actionCollection()->action(QStringLiteral("show_filter_bar"))->trigger();
+        QVERIFY(counts->isHidden());
+        QTest::keyClicks(text, QStringLiteral("*.jpg"));
+        QTRY_COMPARE(counts->text(), QStringLiteral("2 of 3"));
+        QVERIFY(counts->isVisible());
+        QVERIFY(counts->toolTip().contains(QStringLiteral("2 of 3 items in this folder match “*.jpg”.")));
+        QVERIFY(counts->toolTip().contains(QStringLiteral("folders stay shown")));
+        QCOMPARE(text->accessibleDescription(), counts->toolTip());
+        QTRY_COMPARE(items->text(), QStringLiteral("2 of 3 items shown"));
+
+        scope->menu()->actions().at(2)->trigger();
+        QCOMPARE(scope->text(), QStringLiteral("Files and Folders"));
+        QTRY_COMPARE(counts->text(), QStringLiteral("1 of 3"));
+        QTRY_COMPARE(items->text(), QStringLiteral("1 of 3 items shown"));
+
+        // A selection still shows its own count.
+        pane->view()->selectAll();
+        QTRY_VERIFY(items->text().startsWith(QStringLiteral("1 of 1 selected")));
+        pane->view()->currentView()->clearSelection();
+        QTRY_COMPARE(items->text(), QStringLiteral("1 of 3 items shown"));
+
+        close->click();
+        QTRY_VERIFY(counts->isHidden());
+        QTRY_COMPARE(items->text(), QStringLiteral("3 items"));
+    }
+
+    void filterCountsNameWhatOtherFiltersHide()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        for (const QString &name : {QStringLiteral("a.jpg"), QStringLiteral("b.txt"), QStringLiteral("Desktop.ini")}) {
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(root.path())});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        pane->findChild<FilterBar *>()->setFilter(NameFilter(QStringLiteral("*.jpg")));
+        QTRY_COMPARE(pane->filterSummary().shown, 1);
+        const FilterSummary::Input summary = pane->filterSummary();
+        QCOMPARE(summary.unfiltered, 2);
+        QCOMPARE(summary.listed, 3);
+        QVERIFY(FilterSummary::description(summary).contains(QStringLiteral("hide 1 more item")));
+    }
+
+    void restoredFilterShowsTheFilterBar()
+    {
+        KFilePlacesModel places;
+        TabColors colors(KSharedConfig::openConfig()->group(QStringLiteral("FilterTestTabColors")));
+        PaneSession state;
+        state.tabs = {m_a};
+        state.filterText = QStringLiteral("*.jpg");
+        Pane pane(&places, &colors);
+        pane.restoreState(state);
+        auto *bar = pane.findChild<FilterBar *>();
+        QVERIFY(!bar->isHidden());
+        QCOMPARE(bar->filter().text(), QStringLiteral("*.jpg"));
+        QTRY_COMPARE(bar->findChild<QLabel *>(QStringLiteral("filterCounts"))->text(), QStringLiteral("2 of 3"));
+
+        state.filterText.clear();
+        Pane empty(&places, &colors);
+        empty.restoreState(state);
+        QVERIFY(empty.findChild<FilterBar *>()->isHidden());
+    }
+
     void filterPreferencesApplyToPanes()
     {
         const auto restore = qScopeGuard([] {
@@ -626,7 +760,8 @@ private Q_SLOTS:
         QVERIFY(model->index(0, 0).data(Qt::ToolTipRole).toString().contains(QStringLiteral("Pinned")));
         Settings::setShowFileColors(false);
         view.reloadListingSettings();
-        QCOMPARE(model->index(0, 0).data(Qt::ForegroundRole).value<QColor>(), LabelColors::rgb(LabelColor::Blue));
+        QCOMPARE(model->index(0, 0).data(Qt::ForegroundRole).value<QColor>(),
+                 ColorSchemes::readable(LabelColors::rgb(LabelColor::Blue), QApplication::palette().color(QPalette::Base), 4.5));
         Settings::setShowFileLabels(false);
         Settings::setShowFileRatings(false);
         Settings::setShowFilePins(false);
@@ -1002,6 +1137,22 @@ private Q_SLOTS:
         QTRY_COMPARE(view.itemCount(), 3);
         QCOMPARE(view.viewMode(), FolderView::ViewMode::Icons);
         QCOMPARE(view.groupBy(), QStringLiteral("type"));
+    }
+
+    void onlyGroupedDetailsUseVariableRowHeights()
+    {
+        // Variable row heights make large ungrouped listings quadratic (#807).
+        FolderView view;
+        view.setUrl(m_a);
+        QTRY_COMPARE(view.itemCount(), 3);
+        auto *details = view.findChild<QTreeView *>();
+        QVERIFY(details);
+        view.setGroupBy(QStringLiteral("none"));
+        QVERIFY(details->uniformRowHeights());
+        view.setGroupBy(QStringLiteral("type"));
+        QVERIFY(!details->uniformRowHeights());
+        view.setGroupBy(QStringLiteral("none"));
+        QVERIFY(details->uniformRowHeights());
     }
 
     void ratingColumnShowsMetadataAndKeepsSelectionUrls()

@@ -3,16 +3,21 @@
 #include "settingsdialog.h"
 
 #include "activityassociationseditor.h"
+#include "adaptivescrollarea.h"
 #include "appearancedefaults.h"
 #include "ark.h"
 #include "batchrenamedialog.h"
 #include "colorschemes.h"
+#include "confirmprompt.h"
+#include "contextmenueditor.h"
 #include "customcommanddialog.h"
 #include "density.h"
 #include "desktoptray.h"
 #include "doubleshift.h"
+#include "effectiveappearance.h"
 #include "embeddedmetadatasettings.h"
 #include "folderpreview.h"
+#include "helpviewer.h"
 #include "indexbackend.h"
 #include "interfacelanguage.h"
 #include "keybindings.h"
@@ -20,6 +25,7 @@
 #include "libraryarchive.h"
 #include "libraryconfirmations.h"
 #include "libraryregistry.h"
+#include "listfilterfield.h"
 #include "localizednumbers.h"
 #include "pane.h"
 #include "pathfilterpresetsdialog.h"
@@ -27,13 +33,23 @@
 #include "searchstoredialog.h"
 #include "servicemenus.h"
 #include "settings.h"
+#include "settingsaccessibility.h"
 #include "settingsbackup.h"
+#include "settingsdefaults.h"
+#include "settingseffect.h"
+#include "settingsrestoredialog.h"
+#include "settingsscopenotes.h"
+#include "settingssearchfield.h"
 #include "settingswidgets.h"
+#include "shortcuttooltip.h"
 #include "startuppresentation.h"
+#include "startupprofile.h"
+#include "symbolicicon.h"
 #include "tagfieldmanagerwidget.h"
 #include "taggingsettings.h"
 #include "taglibrary.h"
 #include "themeprofiles.h"
+#include "thumbnailcachewidget.h"
 #include "windoweffects.h"
 #include "workspacecatalog.h"
 #include "workspacevaultsettings.h"
@@ -41,6 +57,8 @@
 
 #include <KActionCollection>
 #include <KColorButton>
+#include <KColorScheme>
+#include <KConfigDialogManager>
 #include <KConfigGroup>
 #include <KEditListWidget>
 #include <KKeySequenceWidget>
@@ -55,6 +73,7 @@
 #include <KSharedConfig>
 #include <KStandardAction>
 #include <KStandardGuiItem>
+#include <KStandardShortcut>
 #include <KTextEditor/Editor>
 #include <KToolBar>
 #include <KUrlRequester>
@@ -64,6 +83,7 @@
 
 #include <QAbstractItemView>
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -71,6 +91,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -78,25 +99,32 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMessageBox>
 #include <QMetaEnum>
 #include <QMetaProperty>
 #include <QPointer>
 #include <QProcess>
 #include <QPushButton>
+#include <QScopedValueRollback>
+#include <QScreen>
 #include <QScrollArea>
+#include <QShortcut>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStandardPaths>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 #include <algorithm>
 #include <functional>
 #include <limits>
+#include <utility>
 
 namespace
 {
@@ -106,6 +134,7 @@ constexpr int SymbolicIconMaxSize = 24;
 using SettingsWidgets::bound;
 using SettingsWidgets::checkBox;
 using SettingsWidgets::comboBox;
+using SettingsWidgets::explainUnavailable;
 using SettingsWidgets::pixelSpinBox;
 
 /// Adds a density choice and its custom space, enabled only for Custom.
@@ -121,9 +150,22 @@ void addDensityRows(QFormLayout *form, const QString &densityEntry, const QStrin
         space->setEnabled(density->currentIndex() == static_cast<int>(Density::Items::Custom));
     };
     QObject::connect(density, &QComboBox::currentIndexChanged, space, updateCustom);
+    explainUnavailable(space, i18nc("@info:tooltip", "Available when Density is Custom"));
     updateCustom();
     form->addRow(i18nc("@label:listbox", "Density:"), density);
     form->addRow(i18nc("@label:spinbox", "Space above and below items:"), space);
+}
+
+/// Explains which folders the remote-folder settings treat as remote (#748), as MountTable::isRemote() decides.
+QLabel *remoteFoldersNote(const QString &name)
+{
+    auto *note = new QLabel(i18nc("@info",
+                                  "Remote folders are network locations, such as sftp:/ and smb:/, and local folders on a network file "
+                                  "system, such as NFS or CIFS, or on a FUSE mount without a disk, such as sshfs, rclone or gocryptfs. "
+                                  "FUSE file systems on a disk, such as NTFS-3G, are local."));
+    note->setObjectName(name);
+    note->setWordWrap(true);
+    return note;
 }
 
 KConfigGroup kioConfirmations()
@@ -239,6 +281,9 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     : KConfigDialog(parent, QLatin1String(Name), Settings::self())
     , m_places(places)
 {
+    StartupProfile::mark(QStringLiteral("settings/begin"));
+    // Before any page is added, so applySidebarStyle() needn't rebuild the page view.
+    setFaceType(Settings::sidebarTitlePosition() == Settings::EnumSidebarTitlePosition::Below ? KPageDialog::List : KPageDialog::FlatList);
     m_confirm = [this](const QString &question) {
         return QMessageBox::question(this, i18nc("@title:window", "Reset Appearance"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             == QMessageBox::Yes;
@@ -270,97 +315,108 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
         return KMessageBox::warningContinueCancel(this,
                                                   question,
                                                   i18nc("@title:window", "Reset Keyboard Shortcuts"),
-                                                  KGuiItem(i18nc("@action:button", "Reset Shortcuts"), QStringLiteral("edit-reset")))
+                                                  KGuiItem(i18nc("@action:button", "Reset Shortcuts"), QStringLiteral("edit-reset")),
+                                                  KStandardGuiItem::cancel(),
+                                                  QString(),
+                                                  KMessageBox::Notify | KMessageBox::Dangerous)
             == KMessageBox::Continue;
     };
-    addTabbedPage({{createSettingsDialogPage(), i18nc("@title:tab", "Settings Dialog")}}, i18nc("@title:group", "General"), QStringLiteral("configure"));
-    addTabbedPage({{createLanguagePage(), i18nc("@title:tab", "Language and Layout")}, {createDateLanguagePage(), i18nc("@title:tab", "Dates")}},
+    addTabbedPage({{createSettingsDialogPage(), i18nc("@title:tab", "Settings Dialog"), QStringLiteral("settings-dialog")}},
+                  i18nc("@title:group", "General"),
+                  QStringLiteral("configure"));
+    addTabbedPage({{createLanguagePage(), i18nc("@title:tab", "Language and Layout"), QStringLiteral("language-and-layout")},
+                   {createDateLanguagePage(), i18nc("@title:tab", "Dates"), QStringLiteral("dates")}},
                   i18nc("@title:group", "Translation"),
                   QStringLiteral("preferences-desktop-locale"));
-    addTabbedPage({{createSettingsBackupPage(), i18nc("@title:tab", "Backup and Restore")}}, i18nc("@title:group", "Backup"), QStringLiteral("document-save"));
-    m_toolbarPage = addTabbedPage({{createToolbarEntriesPage(), i18nc("@title:tab", "Toolbars")},
-                                   {createFoldersAndTabsPage(), i18nc("@title:tab", "Folders and Tabs")},
-                                   {createPreviewsPage(), i18nc("@title:tab", "Previews")},
-                                   {createConfirmationsPage(), i18nc("@title:tab", "Confirmations")},
-                                   {createPlacesPage(), i18nc("@title:tab", "Panels")},
-                                   {createPanelAppearancePage(), i18nc("@title:tab", "Panel Appearance")},
-                                   {createTabAppearancePage(), i18nc("@title:tab", "Tab Appearance")},
-                                   {createStatusBarPage(), i18nc("@title:tab", "Status and Location Bars")},
-                                   {createInformationPanelPage(), i18nc("@title:tab", "Information Panel")}},
+    addTabbedPage({{createSettingsBackupPage(), i18nc("@title:tab", "Backup and Restore"), QStringLiteral("backup-and-restore")}},
+                  i18nc("@title:group", "Backup"),
+                  QStringLiteral("document-save"));
+    m_toolbarPage = addTabbedPage({{createToolbarEntriesPage(), i18nc("@title:tab", "Toolbars"), QStringLiteral("toolbars")},
+                                   {createFoldersAndTabsPage(), i18nc("@title:tab", "Folders and Tabs"), QStringLiteral("folders-and-tabs")},
+                                   {createPreviewsPage(), i18nc("@title:tab", "Previews"), QStringLiteral("previews")},
+                                   {createConfirmationsPage(), i18nc("@title:tab", "Confirmations"), QStringLiteral("confirmations")},
+                                   {createPlacesPage(), i18nc("@title:tab", "Panels"), QStringLiteral("panels")},
+                                   {createPanelAppearancePage(), i18nc("@title:tab", "Panel Appearance"), QStringLiteral("panel-appearance")},
+                                   {createTabAppearancePage(), i18nc("@title:tab", "Tab Appearance"), QStringLiteral("tab-appearance")},
+                                   {createStatusBarPage(), i18nc("@title:tab", "Status and Location Bars"), QStringLiteral("status-and-location-bars")},
+                                   {createInformationPanelPage(), i18nc("@title:tab", "Information Panel"), QStringLiteral("information-panel")}},
                                   i18nc("@title:group", "Interface"),
                                   QStringLiteral("window"),
                                   &m_toolbarTabs);
-    addTabbedPage({{createColorSchemePage(), i18nc("@title:tab", "Colour Scheme")},
-                   {createCustomColorsPage(), i18nc("@title:tab", "Custom Colours")},
-                   {createEffectsPage(), i18nc("@title:tab", "Effects")},
-                   {createLinesPage(), i18nc("@title:tab", "Lines")},
-                   {createHighlightsPage(), i18nc("@title:tab", "Highlights")},
-                   {createFolderColorsPage(), i18nc("@title:tab", "Folder Colours")},
-                   {createFontsPage(), i18nc("@title:tab", "Fonts")},
-                   {createSpacingPage(), i18nc("@title:tab", "Spacing")},
-                   {createBarStylePage(), i18nc("@title:tab", "Tabs and Status Bars")},
-                   {createMotionPage(), i18nc("@title:tab", "Motion and Accessibility")},
-                   {createStyleSheetPage(), i18nc("@title:tab", "Stylesheet")},
-                   {createThemeProfilesPage(), i18nc("@title:tab", "Profiles")}},
+    addTabbedPage({{createColorSchemePage(), i18nc("@title:tab", "Colour Scheme"), QStringLiteral("colour-scheme")},
+                   {createCustomColorsPage(), i18nc("@title:tab", "Custom Colours"), QStringLiteral("custom-colours")},
+                   {createEffectsPage(), i18nc("@title:tab", "Effects"), QStringLiteral("effects")},
+                   {createLinesPage(), i18nc("@title:tab", "Lines"), QStringLiteral("lines")},
+                   {createHighlightsPage(), i18nc("@title:tab", "Highlights"), QStringLiteral("highlights")},
+                   {createFolderColorsPage(), i18nc("@title:tab", "Folder Colours"), QStringLiteral("folder-colours")},
+                   {createFontsPage(), i18nc("@title:tab", "Fonts"), QStringLiteral("fonts")},
+                   {createSpacingPage(), i18nc("@title:tab", "Spacing"), QStringLiteral("spacing")},
+                   {createBarStylePage(), i18nc("@title:tab", "Tabs and Status Bars"), QStringLiteral("tabs-and-status-bars")},
+                   {createMotionPage(), i18nc("@title:tab", "Motion and Accessibility"), QStringLiteral("motion-and-accessibility")},
+                   {createStyleSheetPage(), i18nc("@title:tab", "Stylesheet"), QStringLiteral("stylesheet")},
+                   {createThemeProfilesPage(), i18nc("@title:tab", "Profiles"), QStringLiteral("profiles")}},
                   i18nc("@title:group", "Themes"),
                   QStringLiteral("preferences-desktop-theme"));
-    addTabbedPage({{createBrandingPresentationPage(), i18nc("@title:tab", "Presentation")}},
+    addTabbedPage({{createBrandingPresentationPage(), i18nc("@title:tab", "Presentation"), QStringLiteral("presentation")}},
                   i18nc("@title:group", "Branding"),
                   QStringLiteral("org.kde.opusfilemanager"));
-    addTabbedPage({{createViewGeneralPage(), i18nc("@title:tab", "General")},
-                   {createDetailsPage(), i18nc("@title:tab", "Details")},
-                   {createIconsPage(), i18nc("@title:tab", "Icons")},
-                   {createCompactPage(), i18nc("@title:tab", "Compact")},
-                   {createCardsPage(), i18nc("@title:tab", "Cards")},
-                   {createSelectionPage(), i18nc("@title:tab", "Selection")},
-                   {createFiltersPage(), i18nc("@title:tab", "Filters")},
-                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats")}},
+    addTabbedPage({{createViewGeneralPage(), i18nc("@title:tab", "General"), QStringLiteral("general")},
+                   {createDetailsPage(), i18nc("@title:tab", "Details"), QStringLiteral("details")},
+                   {createIconsPage(), i18nc("@title:tab", "Icons"), QStringLiteral("icons")},
+                   {createCompactPage(), i18nc("@title:tab", "Compact"), QStringLiteral("compact")},
+                   {createCardsPage(), i18nc("@title:tab", "Cards"), QStringLiteral("cards")},
+                   {createSelectionPage(), i18nc("@title:tab", "Selection"), QStringLiteral("selection")},
+                   {createFiltersPage(), i18nc("@title:tab", "Filters"), QStringLiteral("filters")},
+                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats"), QStringLiteral("folder-formats")}},
                   i18nc("@title:group", "View"),
                   QStringLiteral("view-list-icons"));
-    addTabbedPage({{createYaziActivationPage(), i18nc("@title:tab", "Activation")},
-                   {createYaziColumnsPage(), i18nc("@title:tab", "Columns")},
-                   {createYaziKeyboardPage(), i18nc("@title:tab", "Keyboard")},
-                   {createYaziPreviewPage(), i18nc("@title:tab", "Preview")},
-                   {createYaziWorkspaceLayoutsPage(), i18nc("@title:tab", "Workspace Layouts")}},
+    addTabbedPage({{createYaziActivationPage(), i18nc("@title:tab", "Activation"), QStringLiteral("activation")},
+                   {createYaziColumnsPage(), i18nc("@title:tab", "Columns"), QStringLiteral("columns")},
+                   {createYaziKeyboardPage(), i18nc("@title:tab", "Keyboard"), QStringLiteral("keyboard")},
+                   {createYaziPreviewPage(), i18nc("@title:tab", "Preview"), QStringLiteral("preview")},
+                   {createYaziWorkspaceLayoutsPage(), i18nc("@title:tab", "Workspace Layouts"), QStringLiteral("workspace-layouts")}},
                   i18nc("@title:group", "Yazi Mode"),
                   QStringLiteral("view-file-columns"),
                   nullptr,
                   createYaziResetRow());
-    addTabbedPage({{createKeyboardShortcutsPage(), i18nc("@title:tab", "Shortcuts")},
-                   {createKeyboardNavigationPage(), i18nc("@title:tab", "Navigation")},
-                   {createKeyboardVimPage(), i18nc("@title:tab", "Vim Mode")},
-                   {createKeyboardHintsPage(), i18nc("@title:tab", "Hints")},
-                   {createKeyboardCommandPalettePage(), i18nc("@title:tab", "Command Palette")},
-                   {createKeyboardLabelHintsPage(), i18nc("@title:tab", "Keyboard Hints")}},
+    addTabbedPage({{createKeyboardShortcutsPage(), i18nc("@title:tab", "Shortcuts"), QStringLiteral("shortcuts")},
+                   {createKeyboardNavigationPage(), i18nc("@title:tab", "Navigation"), QStringLiteral("navigation")},
+                   {createKeyboardVimPage(), i18nc("@title:tab", "Vim Mode"), QStringLiteral("vim-mode")},
+                   {createKeyboardHintsPage(), i18nc("@title:tab", "Hints"), QStringLiteral("hints")},
+                   {createKeyboardCommandPalettePage(), i18nc("@title:tab", "Command Palette"), QStringLiteral("command-palette")},
+                   {createKeyboardLabelHintsPage(), i18nc("@title:tab", "Keyboard Hints"), QStringLiteral("keyboard-hints")}},
                   i18nc("@title:group", "Keyboard"),
                   QStringLiteral("input-keyboard"));
-    addTabbedPage({{createContextMenuActionsPage(), i18nc("@title:tab", "Actions")}, {createServiceMenusPage(), i18nc("@title:tab", "Service Menus")}},
+    addTabbedPage({{createContextMenuActionsPage(), i18nc("@title:tab", "Actions"), QStringLiteral("actions")},
+                   {createServiceMenusPage(), i18nc("@title:tab", "Service Menus"), QStringLiteral("service-menus")}},
                   i18nc("@title:group", "Context Menu"),
                   QStringLiteral("application-menu"));
-    addTabbedPage({{createArchivesPage(), i18nc("@title:tab", "Defaults")}}, i18nc("@title:group", "Archives"), QStringLiteral("package-x-generic"));
-    addTabbedPage({{createFileRulesPage(), i18nc("@title:tab", "Rules")},
-                   {createFileMetadataPage(), i18nc("@title:tab", "Metadata")},
-                   {createSelectionFiltersPage(), i18nc("@title:tab", "Selection Filters")}},
+    addTabbedPage({{createArchivesPage(), i18nc("@title:tab", "Defaults"), QStringLiteral("defaults")}},
+                  i18nc("@title:group", "Archives"),
+                  QStringLiteral("package-x-generic"));
+    addTabbedPage({{createFileRulesPage(), i18nc("@title:tab", "Rules"), QStringLiteral("rules")},
+                   {createFileMetadataPage(), i18nc("@title:tab", "Metadata"), QStringLiteral("metadata")},
+                   {createSelectionFiltersPage(), i18nc("@title:tab", "Selection Filters"), QStringLiteral("selection-filters")}},
                   i18nc("@title:group", "Files"),
                   QStringLiteral("folder"));
-    addTabbedPage({{createTaggingPrivacyPage(), i18nc("@title:tab", "Privacy")},
-                   {createTaggingLibrariesPage(), i18nc("@title:tab", "Libraries")},
-                   {createTaggingTagsPage(), i18nc("@title:tab", "Tags")},
-                   {createTaggingSearchPage(), i18nc("@title:tab", "Search")},
-                   {createTaggingFieldsPage(), i18nc("@title:tab", "Fields")},
-                   {createTaggingEmbeddedMetadataPage(), i18nc("@title:tab", "Embedded Metadata")}},
+    addTabbedPage({{createTaggingPrivacyPage(), i18nc("@title:tab", "Privacy"), QStringLiteral("privacy")},
+                   {createTaggingLibrariesPage(), i18nc("@title:tab", "Libraries"), QStringLiteral("libraries")},
+                   {createTaggingTagsPage(), i18nc("@title:tab", "Tags"), QStringLiteral("tags")},
+                   {createTaggingSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                   {createTaggingFieldsPage(), i18nc("@title:tab", "Fields"), QStringLiteral("fields")},
+                   {createTaggingEmbeddedMetadataPage(), i18nc("@title:tab", "Embedded Metadata"), QStringLiteral("embedded-metadata")}},
                   i18nc("@title:group", "Tagging"),
                   QStringLiteral("tag"));
-    m_workspacePage = addTabbedPage({{createWorkspaceManagementPage(), i18nc("@title:tab", "Management")},
-                                     {createWorkspaceStartupPage(), i18nc("@title:tab", "Startup")},
-                                     {createWorkspaceSearchPage(), i18nc("@title:tab", "Search")},
-                                     {createWorkspaceLayoutsPage(), i18nc("@title:tab", "Layouts")},
-                                     {createWorkspaceSnapshotsPage(), i18nc("@title:tab", "Snapshots")},
-                                     {createWorkspaceRecoveryPage(), i18nc("@title:tab", "Recovery")},
-                                     {createWorkspaceIndicatorsPage(), i18nc("@title:tab", "Indicators")},
-                                     {createWorkspaceLocationBarsPage(), i18nc("@title:tab", "Location Bars")},
-                                     {createWorkspaceBehaviorsPage(), i18nc("@title:tab", "Behaviors")},
-                                     {createWorkspacePortabilityPage(), i18nc("@title:tab", "Portability")}},
+    m_workspacePage = addTabbedPage({{createWorkspaceManagementPage(), i18nc("@title:tab", "Management"), QStringLiteral("management")},
+                                     {createWorkspaceStartupPage(), i18nc("@title:tab", "Startup"), QStringLiteral("startup")},
+                                     {createWorkspaceSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                                     {createWorkspaceLayoutsPage(), i18nc("@title:tab", "Layouts"), QStringLiteral("layouts")},
+                                     {createWorkspaceSnapshotsPage(), i18nc("@title:tab", "Snapshots"), QStringLiteral("snapshots")},
+                                     {createWorkspaceRecoveryPage(), i18nc("@title:tab", "Recovery"), QStringLiteral("recovery")},
+                                     {createWorkspaceIndicatorsPage(), i18nc("@title:tab", "Indicators"), QStringLiteral("indicators")},
+                                     {createWorkspaceLocationBarsPage(), i18nc("@title:tab", "Location Bars"), QStringLiteral("location-bars")},
+                                     {createWorkspaceBehaviorsPage(), i18nc("@title:tab", "Behaviors"), QStringLiteral("behaviors")},
+                                     {createWorkspacePortabilityPage(), i18nc("@title:tab", "Portability"), QStringLiteral("portability")}},
                                     i18nc("@title:group", "Workspaces"),
                                     QStringLiteral("view-grid"),
                                     &m_workspaceTabs);
@@ -372,74 +428,83 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
             &SettingsDialog::updateYaziWorkspaceDefault);
     connect(findChild<QCheckBox *>(QStringLiteral("kcfg_WorkspaceDefaultYaziMode")), &QCheckBox::toggled, this, &SettingsDialog::updateYaziWorkspaceDefault);
     updateYaziWorkspaceDefault();
-    addTabbedPage({{createOpeningPage(), i18nc("@title:tab", "Opening")},
-                   {createGalleryInformationPage(), i18nc("@title:tab", "Information")},
-                   {createGalleryDisplayPage(), i18nc("@title:tab", "Display")},
-                   {createSlideshowPage(), i18nc("@title:tab", "Slideshow")},
-                   {createImageConversionPage(), i18nc("@title:tab", "Image Conversion")}},
+    addTabbedPage({{createOpeningPage(), i18nc("@title:tab", "Opening"), QStringLiteral("opening")},
+                   {createGalleryInformationPage(), i18nc("@title:tab", "Information"), QStringLiteral("information")},
+                   {createGalleryDisplayPage(), i18nc("@title:tab", "Display"), QStringLiteral("display")},
+                   {createSlideshowPage(), i18nc("@title:tab", "Slideshow"), QStringLiteral("slideshow")},
+                   {createImageConversionPage(), i18nc("@title:tab", "Image Conversion"), QStringLiteral("image-conversion")}},
                   i18nc("@title:group", "Gallery"),
                   QStringLiteral("view-preview"));
-    m_editorPage = addTabbedPage({{createEditorPage(), i18nc("@title:tab", "Editor")}, {createTextEditorPage(), i18nc("@title:tab", "KTextEditor")}},
+    m_editorPage = addTabbedPage({{createEditorPage(), i18nc("@title:tab", "Editor"), QStringLiteral("editor")},
+                                  {createTextEditorPage(), i18nc("@title:tab", "KTextEditor"), QStringLiteral("ktexteditor")}},
                                  i18nc("@title:group", "Editor"),
                                  QStringLiteral("view-pim-notes"),
                                  &m_editorTabs);
-    m_toolsPage = addTabbedPage({{createTerminalPage(), i18nc("@title:tab", "Embedded Terminal")},
-                                 {createSearchPage(), i18nc("@title:tab", "Search")},
-                                 {createDuplicateFinderPage(), i18nc("@title:tab", "Duplicate Finder")},
-                                 {createContentChartPage(), i18nc("@title:tab", "Content Chart")},
-                                 {createLinkedPanesPage(), i18nc("@title:tab", "Linked Panes")},
-                                 {createFileDiffPage(), i18nc("@title:tab", "File Diff")},
-                                 {createPaneComparisonPage(), i18nc("@title:tab", "Pane Comparison")},
-                                 {createFolderSyncPage(), i18nc("@title:tab", "Folder Sync")},
-                                 {createBatchRenamePage(), i18nc("@title:tab", "Batch Rename")},
-                                 {createListingExportPage(), i18nc("@title:tab", "Listing Export")},
-                                 {createAutomationPage(), i18nc("@title:tab", "Automation")},
-                                 {createAssociationsPage(), i18nc("@title:tab", "Applications")},
-                                 {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue")},
-                                 {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools")},
-                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor")}},
+    m_toolsPage = addTabbedPage({{createTerminalPage(), i18nc("@title:tab", "Embedded Terminal"), QStringLiteral("embedded-terminal")},
+                                 {createSearchPage(), i18nc("@title:tab", "Search"), QStringLiteral("search")},
+                                 {createDuplicateFinderPage(), i18nc("@title:tab", "Duplicate Finder"), QStringLiteral("duplicate-finder")},
+                                 {createContentChartPage(), i18nc("@title:tab", "Content Chart"), QStringLiteral("content-chart")},
+                                 {createLinkedPanesPage(), i18nc("@title:tab", "Linked Panes"), QStringLiteral("linked-panes")},
+                                 {createFileDiffPage(), i18nc("@title:tab", "File Diff"), QStringLiteral("file-diff")},
+                                 {createPaneComparisonPage(), i18nc("@title:tab", "Pane Comparison"), QStringLiteral("pane-comparison")},
+                                 {createFolderSyncPage(), i18nc("@title:tab", "Folder Sync"), QStringLiteral("folder-sync")},
+                                 {createBatchRenamePage(), i18nc("@title:tab", "Batch Rename"), QStringLiteral("batch-rename")},
+                                 {createListingExportPage(), i18nc("@title:tab", "Listing Export"), QStringLiteral("listing-export")},
+                                 {createAutomationPage(), i18nc("@title:tab", "Automation"), QStringLiteral("automation")},
+                                 {createAssociationsPage(), i18nc("@title:tab", "Applications"), QStringLiteral("applications")},
+                                 {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue"), QStringLiteral("transfer-queue")},
+                                 {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools"), QStringLiteral("file-tools")},
+                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")}},
                                 i18nc("@title:group", "Tools"),
                                 QStringLiteral("utilities-terminal"),
                                 &m_toolsTabs);
-    m_plasmaPage = addTabbedPage({{createFileManagerIntegrationPage(), i18nc("@title:tab", "File Manager")},
-                                  {createNotificationsIntegrationPage(), i18nc("@title:tab", "Notifications")},
-                                  {createSystemTrayPage(), i18nc("@title:tab", "System Tray")},
-                                  {createShortcutsIntegrationPage(), i18nc("@title:tab", "Shortcuts")},
-                                  {createActivitiesIntegrationPage(), i18nc("@title:tab", "Activities")},
-                                  {createKdeConnectIntegrationPage(), i18nc("@title:tab", "KDE Connect")},
-                                  {createKRunnerIntegrationPage(), i18nc("@title:tab", "KRunner")},
-                                  {createOnlineAccountsIntegrationPage(), i18nc("@title:tab", "Online Accounts")},
-                                  {createMountManagerIntegrationPage(), i18nc("@title:tab", "Mount Manager")},
-                                  {createKWinIntegrationPage(), i18nc("@title:tab", "KWin")},
-                                  {createBalooIntegrationPage(), i18nc("@title:tab", "Baloo")}},
+    m_plasmaPage = addTabbedPage({{createFileManagerIntegrationPage(), i18nc("@title:tab", "File Manager"), QStringLiteral("file-manager")},
+                                  {createNotificationsIntegrationPage(), i18nc("@title:tab", "Notifications"), QStringLiteral("notifications")},
+                                  {createSystemTrayPage(), i18nc("@title:tab", "System Tray"), QStringLiteral("system-tray")},
+                                  {createShortcutsIntegrationPage(), i18nc("@title:tab", "Shortcuts"), QStringLiteral("shortcuts")},
+                                  {createActivitiesIntegrationPage(), i18nc("@title:tab", "Activities"), QStringLiteral("activities")},
+                                  {createKdeConnectIntegrationPage(), i18nc("@title:tab", "KDE Connect"), QStringLiteral("kde-connect")},
+                                  {createKRunnerIntegrationPage(), i18nc("@title:tab", "KRunner"), QStringLiteral("krunner")},
+                                  {createOnlineAccountsIntegrationPage(), i18nc("@title:tab", "Online Accounts"), QStringLiteral("online-accounts")},
+                                  {createMountManagerIntegrationPage(), i18nc("@title:tab", "Mount Manager"), QStringLiteral("mount-manager")},
+                                  {createKWinIntegrationPage(), i18nc("@title:tab", "KWin"), QStringLiteral("kwin")},
+                                  {createBalooIntegrationPage(), i18nc("@title:tab", "Baloo"), QStringLiteral("baloo")}},
                                  i18nc("@title:group", "KDE Plasma"),
                                  QStringLiteral("plasma"),
                                  &m_plasmaTabs);
-    addTabbedPage({{createTerminalIntegrationPage(), i18nc("@title:tab", "Terminal")},
-                   {createEditorIntegrationPage(), i18nc("@title:tab", "Editor")},
-                   {createOfficeIntegrationPage(), i18nc("@title:tab", "Office")},
-                   {createMediaIntegrationPage(), i18nc("@title:tab", "Media")},
-                   {createEbookFontIntegrationPage(), i18nc("@title:tab", "Ebooks and Fonts")},
-                   {createPackagesIntegrationPage(), i18nc("@title:tab", "Packages")},
-                   {createMailIntegrationPage(), i18nc("@title:tab", "Mail")}},
+    addTabbedPage({{createTerminalIntegrationPage(), i18nc("@title:tab", "Terminal"), QStringLiteral("terminal")},
+                   {createEditorIntegrationPage(), i18nc("@title:tab", "Editor"), QStringLiteral("editor")},
+                   {createOfficeIntegrationPage(), i18nc("@title:tab", "Office"), QStringLiteral("office")},
+                   {createMediaIntegrationPage(), i18nc("@title:tab", "Media"), QStringLiteral("media")},
+                   {createEbookFontIntegrationPage(), i18nc("@title:tab", "Ebooks and Fonts"), QStringLiteral("ebooks-and-fonts")},
+                   {createPackagesIntegrationPage(), i18nc("@title:tab", "Packages"), QStringLiteral("packages")},
+                   {createMailIntegrationPage(), i18nc("@title:tab", "Mail"), QStringLiteral("mail")}},
                   i18nc("@title:group", "Applications"),
                   QStringLiteral("applications-other"));
-    addTabbedPage({{createRemoteConnectionsIntegrationPage(), i18nc("@title:tab", "Connections")},
-                   {createRcloneIntegrationPage(), i18nc("@title:tab", "rclone")},
-                   {createRemoteDrivesIntegrationPage(), i18nc("@title:tab", "Remote Drives")},
-                   {createSyncIntegrationPage(), i18nc("@title:tab", "Sync")},
-                   {createNextcloudIntegrationPage(), i18nc("@title:tab", "Nextcloud")},
-                   {createTransfersIntegrationPage(), i18nc("@title:tab", "Transfers and Cache")},
-                   {createLanSharingIntegrationPage(), i18nc("@title:tab", "LAN Sharing")}},
+    addTabbedPage({{createRemoteConnectionsIntegrationPage(), i18nc("@title:tab", "Connections"), QStringLiteral("connections")},
+                   {createRcloneIntegrationPage(), i18nc("@title:tab", "rclone"), QStringLiteral("rclone")},
+                   {createRemoteDrivesIntegrationPage(), i18nc("@title:tab", "Remote Drives"), QStringLiteral("remote-drives")},
+                   {createSyncIntegrationPage(), i18nc("@title:tab", "Sync"), QStringLiteral("sync")},
+                   {createNextcloudIntegrationPage(), i18nc("@title:tab", "Nextcloud"), QStringLiteral("nextcloud")},
+                   {createTransfersIntegrationPage(), i18nc("@title:tab", "Transfers and Cache"), QStringLiteral("transfers-and-cache")},
+                   {createLanSharingIntegrationPage(), i18nc("@title:tab", "LAN Sharing"), QStringLiteral("lan-sharing")}},
                   i18nc("@title:group", "Remote and Cloud"),
                   QStringLiteral("folder-cloud"));
-    addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP")},
-                   {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders")},
-                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption")}},
+    addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP"), QStringLiteral("mcp")},
+                   {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders"), QStringLiteral("password-gated-folders")},
+                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
-    // The Activities, KRunner and KWin tabs offer the workspaces too.
+    SettingsScopeNotes::explainHelp(this, Settings::self());
+    SettingsScopeNotes::explain(this, Settings::self());
+    SettingsScopeNotes::explainImpact(this, Settings::self());
+    StartupProfile::mark(QStringLiteral("settings/notes"));
+    // The Activities, KRunner and KWin tabs offer the workspaces too, and the active one can override settings.
     reloadWorkspaces();
+    if (QPushButton *help = buttonBox()->button(QDialogButtonBox::Help)) {
+        help->setToolTip(i18nc("@info:tooltip", "Open the help for the page and tab shown"));
+        HelpViewer::useHelpShortcut(help);
+    }
     applySidebarStyle();
     connect(this, &KConfigDialog::settingsChanged, this, [this] {
         applySidebarStyle();
@@ -455,35 +520,197 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     connect(position, &QComboBox::currentIndexChanged, this, preview);
     auto *numerals = findChild<QLineEdit *>(QStringLiteral("kcfg_CustomNumerals"));
     auto *style = findChild<QComboBox *>(QStringLiteral("kcfg_NumeralStyle"));
-    auto *numeralError = findChild<QLabel *>(QStringLiteral("numeralValidationError"));
-    const auto validateNumerals = [this, numerals, style, numeralError] {
-        const bool custom = style->currentIndex() == Settings::EnumNumeralStyle::CustomDigits;
-        const bool valid = !custom || LocalizedNumbers::validCustomNumerals(numerals->text());
-        numerals->setEnabled(custom);
-        numeralError->setVisible(!valid);
-        button(QDialogButtonBox::Ok)->setEnabled(valid);
-        if (!valid) {
-            button(QDialogButtonBox::Apply)->setEnabled(false);
+    const auto updateNumerals = [numerals, style] {
+        numerals->setEnabled(style->currentIndex() == Settings::EnumNumeralStyle::CustomDigits);
+    };
+    connect(style, &QComboBox::currentIndexChanged, this, updateNumerals);
+    updateNumerals();
+    explainUnavailable(numerals, i18nc("@info:tooltip", "Available when Digit shapes is Custom"));
+    addFieldCheck(
+        numerals,
+        [numerals] {
+            return LocalizedNumbers::validCustomNumerals(numerals->text())
+                ? SettingsValidation::Problem{}
+                : SettingsValidation::error(i18nc("@info", "Enter ten distinct printable symbols, in order from zero to nine."));
+        },
+        findChild<QLabel *>(QStringLiteral("numeralValidationError")));
+    addSettingsChecks();
+    allowShrinking();
+    StartupProfile::mark(QStringLiteral("settings/checks"));
+    m_saveMessage = new KMessageWidget(this);
+    m_saveMessage->setObjectName(QStringLiteral("settingsSaveMessage"));
+    m_saveMessage->setWordWrap(true);
+    m_saveMessage->setCloseButtonVisible(true);
+    m_saveMessage->hide();
+    m_retrySave = new QAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Try Again"), m_saveMessage);
+    m_retrySave->setObjectName(QStringLiteral("settingsSaveRetry"));
+    connect(m_retrySave, &QAction::triggered, this, &SettingsDialog::retrySaving);
+    // KPageDialog lays out its pages above its buttons.
+    if (auto *box = qobject_cast<QBoxLayout *>(layout())) {
+        box->insertWidget(box->indexOf(buttonBox()), m_saveMessage);
+        // Shown beside the buttons, so pending changes are visible on every page.
+        m_pendingChanges = new QLabel(i18nc("@info:status", "Changes not applied"), this);
+        m_pendingChanges->setObjectName(QStringLiteral("settingsPendingChanges"));
+        m_pendingChanges->setToolTip(
+            i18nc("@info:tooltip", "Apply or OK applies and saves the changes on every page. Cancel asks whether to apply or discard them."));
+        m_pendingChanges->hide();
+        const int index = box->indexOf(buttonBox());
+        box->removeWidget(buttonBox());
+        auto *row = new QHBoxLayout;
+        m_favoritePages = new QToolButton(this);
+        m_favoritePages->setObjectName(QStringLiteral("favoritePagesButton"));
+        m_favoritePages->setText(i18nc("@action:button", "Favorite Pages"));
+        m_favoritePages->setAccessibleName(i18nc("@label accessible name", "Favorite pages"));
+        m_favoritePages->setCheckable(true);
+        m_favoritePages->setAutoRaise(true);
+        m_favoritePages->setPopupMode(QToolButton::MenuButtonPopup);
+        auto *favoritesMenu = new QMenu(m_favoritePages);
+        favoritesMenu->setObjectName(QStringLiteral("favoritePagesMenu"));
+        m_favoritePages->setMenu(favoritesMenu);
+        // The button itself marks or unmarks the page shown; its menu lists the favourites.
+        connect(m_favoritePages, &QToolButton::clicked, this, &SettingsDialog::toggleFavoritePage);
+        connect(favoritesMenu, &QMenu::aboutToShow, this, &SettingsDialog::fillFavoritePagesMenu);
+        row->addWidget(m_favoritePages);
+        row->addWidget(m_pendingChanges);
+        row->addWidget(buttonBox(), 1);
+        box->insertLayout(index, row);
+        if (QPushButton *apply = button(QDialogButtonBox::Apply)) {
+            apply->installEventFilter(this);
+        }
+        connect(m_pendingChanges, &QLabel::linkActivated, this, &SettingsDialog::showInvalidInput);
+    }
+    // Input that can't be applied disables Apply and OK, but the changes are still pending.
+    connect(this, &KConfigDialog::widgetModified, this, &SettingsDialog::validateFields);
+    validateFields();
+    // The buttons act on every page, not only the one shown.
+    const auto explain = [this](QDialogButtonBox::StandardButton which, const QString &text) {
+        if (QPushButton *pushButton = button(which)) {
+            pushButton->setToolTip(text);
+            pushButton->setWhatsThis(text);
         }
     };
-    connect(this, &KConfigDialog::widgetModified, this, validateNumerals);
-    connect(numerals, &QLineEdit::textChanged, this, validateNumerals);
-    connect(style, &QComboBox::currentIndexChanged, this, validateNumerals);
-    validateNumerals();
+    explain(QDialogButtonBox::Ok, i18nc("@info:tooltip", "Apply and save the changes on every page, then close Preferences"));
+    explain(QDialogButtonBox::Apply, i18nc("@info:tooltip", "Apply and save the changes on every page, and keep Preferences open"));
+    explain(QDialogButtonBox::Cancel,
+            i18nc("@info:tooltip",
+                  "Close Preferences without applying the changes, after asking while there are changes. Actions that take effect "
+                  "immediately, such as adding a library, stay."));
+    explain(QDialogButtonBox::RestoreDefaults,
+            i18nc("@info:tooltip",
+                  "Show the default settings of the tab shown or of every page, as you choose. Nothing changes until Apply or OK is "
+                  "pressed."));
+    m_storedEntries = SettingsPersistence::stored(*Settings::self());
+    m_confirmDismissal = [this](const QString &question, bool failedSave) {
+        const KGuiItem stay(i18nc("@action:button", "Keep Editing"), QStringLiteral("document-edit"));
+        const int answer = failedSave ? KMessageBox::warningTwoActionsCancel(this,
+                                                                             question,
+                                                                             i18nc("@title:window", "Preferences Not Saved"),
+                                                                             KGuiItem(i18nc("@action:button", "Try Again"), QStringLiteral("view-refresh")),
+                                                                             KGuiItem(i18nc("@action:button", "Close Anyway"), QStringLiteral("dialog-close")),
+                                                                             stay)
+                                      : KMessageBox::warningTwoActionsCancel(this,
+                                                                             question,
+                                                                             i18nc("@title:window", "Changes Not Applied"),
+                                                                             KStandardGuiItem::apply(),
+                                                                             KStandardGuiItem::discard(),
+                                                                             stay);
+        return answer == KMessageBox::PrimaryAction ? Dismissal::Save : answer == KMessageBox::SecondaryAction ? Dismissal::Close : Dismissal::Stay;
+    };
+    // reject() shows the stored settings again once Preferences is sure to close, not when Cancel is pressed.
+    if (QPushButton *cancel = buttonBox()->button(QDialogButtonBox::Cancel)) {
+        disconnect(cancel, &QAbstractButton::clicked, this, nullptr);
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            if (disconnect(cancel, &QAbstractButton::clicked, manager, nullptr)) {
+                m_cancelManagers.append(manager);
+            }
+        }
+    }
+    m_chooseDefaults = [this](const QString &question, const QString &tab) {
+        const int answer = KMessageBox::questionTwoActionsCancel(this,
+                                                                 question,
+                                                                 i18nc("@title:window", "Restore Defaults"),
+                                                                 KGuiItem(i18nc("@action:button %1 is a page and tab", "Only %1", tab)),
+                                                                 KGuiItem(i18nc("@action:button", "All Pages")));
+        return answer == KMessageBox::PrimaryAction  ? DefaultsScope::Tab
+            : answer == KMessageBox::SecondaryAction ? DefaultsScope::AllPages
+                                                     : DefaultsScope::None;
+    };
+    // closeThen() continues once Preferences has closed.
+    connect(this, &QDialog::finished, this, [this] {
+        KConfigGroup pages = SettingsPages::stateGroup();
+        SettingsPages::setLastPage(pages, currentPageRef());
+        pages.sync();
+        if (const auto next = std::exchange(m_afterClose, nullptr)) {
+            next();
+        }
+    });
+    // Defaults asks whether to restore the tab shown or every page, instead of restoring every page at once.
+    if (QPushButton *defaults = buttonBox()->button(QDialogButtonBox::RestoreDefaults)) {
+        disconnect(defaults, &QAbstractButton::clicked, this, nullptr);
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            disconnect(defaults, &QAbstractButton::clicked, manager, nullptr);
+        }
+        connect(defaults, &QAbstractButton::clicked, this, &SettingsDialog::chooseDefaults);
+    }
+    // KDE's standard keys for the next and previous tab, and Ctrl+Page Down and Up, move through the tabs of every page.
+    const auto tabShortcut = [this](KStandardShortcut::StandardShortcut which, const QKeySequence &fixed, int step) {
+        QList<QKeySequence> keys = KStandardShortcut::shortcut(which);
+        if (!keys.contains(fixed)) {
+            keys.append(fixed);
+        }
+        for (const QKeySequence &key : std::as_const(keys)) {
+            auto *shortcut = new QShortcut(key, this);
+            connect(shortcut, &QShortcut::activated, this, [this, step] {
+                showAdjacentTab(step);
+            });
+        }
+    };
+    tabShortcut(KStandardShortcut::TabNext, QKeySequence(Qt::CTRL | Qt::Key_PageDown), 1);
+    tabShortcut(KStandardShortcut::TabPrev, QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1);
+    SettingsAccessibility::nameControls(this);
+    QList<SettingsSearchField::Page> searchPages;
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        searchPages.append({item, m_pageTabs.value(item)});
+    }
+    StartupProfile::mark(QStringLiteral("settings/accessibility"));
+    m_search = new SettingsSearchField(pageWidget(), searchPages, this);
+    StartupProfile::mark(QStringLiteral("settings/search"));
+    const QList<QKeySequence> findKeys = KStandardShortcut::find();
+    for (const QKeySequence &key : findKeys) {
+        connect(new QShortcut(key, this), &QShortcut::activated, m_search, &SettingsSearchField::focusField);
+    }
+    // KDE's standard Add Bookmark keys, Ctrl+B by default, mark the page shown as a favourite.
+    const QList<QKeySequence> bookmarkKeys = KStandardShortcut::addBookmark();
+    for (const QKeySequence &key : bookmarkKeys) {
+        connect(new QShortcut(key, this), &QShortcut::activated, this, &SettingsDialog::toggleFavoritePage);
+    }
+    connect(this, &KPageDialog::currentPageChanged, this, &SettingsDialog::updateFavoritePageButton);
+    for (QTabWidget *tabs : std::as_const(m_pageTabs)) {
+        connect(tabs, &QTabWidget::currentChanged, this, &SettingsDialog::updateFavoritePageButton);
+    }
+    // Preferences opens where it was last closed; the main window may show another page next.
+    if (const auto last = SettingsPages::lastPage(SettingsPages::stateGroup())) {
+        showPageRef(*last);
+    }
+    storeFavoritePageTitles();
+    updateFavoritePageButton();
+    StartupProfile::mark(QStringLiteral("settings/end"));
 }
 
-KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, QString>> &tabs,
-                                               const QString &title,
-                                               const QString &iconName,
-                                               QTabWidget **tabsOut,
-                                               QWidget *footer)
+KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<Tab> &tabs, const QString &title, const QString &iconName, QTabWidget **tabsOut, QWidget *footer)
 {
     auto *tabWidget = new QTabWidget;
+    // Some styles prefer no scroll buttons, which would hold the dialog at
+    // the width of every tab in a long translation.
+    tabWidget->setUsesScrollButtons(true);
     if (tabsOut) {
         *tabsOut = tabWidget;
     }
-    for (const auto &[tab, tabTitle] : tabs) {
-        tabWidget->addTab(tab, tabTitle);
+    for (const Tab &tab : tabs) {
+        tab.widget->setProperty("settingsTabKey", tab.key);
+        tabWidget->addTab(tab.widget, tab.title);
     }
     QWidget *pageWidget = tabWidget;
     if (footer) {
@@ -493,9 +720,287 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<std::pair<QWidget *, 
         layout->addWidget(tabWidget, 1);
         layout->addWidget(footer);
     }
-    auto *page = addPage(pageWidget, title);
+    auto *page = addPage(new AdaptiveScrollArea(pageWidget), title);
     m_pageIcons.append({page, iconName});
+    m_pageTabs.insert(page, tabWidget);
+    // The group's tabs are made just before this, so the mark follows them.
+    StartupProfile::mark(QStringLiteral("settings/page:") + iconName);
     return page;
+}
+
+HelpTopics::Topic SettingsDialog::helpTopic() const
+{
+    const KPageWidgetItem *current = currentPage();
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (item == current) {
+            const QTabWidget *tabs = m_pageTabs.value(item);
+            return HelpTopics::forSettingsPage(iconName, tabs ? tabs->currentIndex() : -1);
+        }
+    }
+    return HelpTopics::forSettingsPage(QString(), -1);
+}
+
+QStringList SettingsDialog::pageIds() const
+{
+    QStringList ids;
+    for (const auto &[item, iconName] : m_pageIcons) {
+        ids.append(iconName);
+    }
+    return ids;
+}
+
+void SettingsDialog::showPage(const QString &pageId, int tab)
+{
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (iconName == pageId) {
+            setCurrentPage(item);
+            if (QTabWidget *tabs = m_pageTabs.value(item)) {
+                tabs->setCurrentIndex(tab);
+            }
+            return;
+        }
+    }
+}
+
+SettingsPages::PageRef SettingsDialog::currentPageRef() const
+{
+    const KPageWidgetItem *current = currentPage();
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (item == current) {
+            const QTabWidget *tabs = m_pageTabs.value(item);
+            const QWidget *tab = tabs ? tabs->currentWidget() : nullptr;
+            return {iconName, tab ? tab->property("settingsTabKey").toString() : QString()};
+        }
+    }
+    return {};
+}
+
+QList<SettingsPages::PageRef> SettingsDialog::pageRefs() const
+{
+    QList<SettingsPages::PageRef> refs;
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (const QTabWidget *tabs = m_pageTabs.value(item)) {
+            for (int index = 0; index < tabs->count(); ++index) {
+                refs.append({iconName, tabs->widget(index)->property("settingsTabKey").toString()});
+            }
+        }
+    }
+    return refs;
+}
+
+namespace
+{
+/// The index of the tab of @p tabs whose key is @p key, or -1.
+int tabIndex(const QTabWidget *tabs, const QString &key)
+{
+    for (int index = 0; tabs && index < tabs->count(); ++index) {
+        if (tabs->widget(index)->property("settingsTabKey").toString() == key) {
+            return index;
+        }
+    }
+    return -1;
+}
+}
+
+QString SettingsDialog::pageRefTitle(const SettingsPages::PageRef &ref) const
+{
+    for (const auto &[item, iconName] : m_pageIcons) {
+        if (iconName != ref.page) {
+            continue;
+        }
+        const QTabWidget *tabs = m_pageTabs.value(item);
+        const int index = tabIndex(tabs, ref.tab);
+        if (index < 0) {
+            return QString();
+        }
+        return i18nc("@item %1 is a Preferences page, %2 one of its tabs",
+                     "%1 › %2",
+                     KLocalizedString::removeAcceleratorMarker(item->name()),
+                     KLocalizedString::removeAcceleratorMarker(tabs->tabText(index)));
+    }
+    return QString();
+}
+
+bool SettingsDialog::showPageRef(const SettingsPages::PageRef &ref)
+{
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (iconName != ref.page) {
+            continue;
+        }
+        QTabWidget *tabs = m_pageTabs.value(item);
+        const int index = tabIndex(tabs, ref.tab);
+        if (index < 0 || !item->isEnabled() || !tabs->isTabEnabled(index) || !tabs->isTabVisible(index)) {
+            return false;
+        }
+        // A search hides the pages and tabs without matches; the page asked for is shown whatever was searched for.
+        if (m_search && m_search->lineEdit()) {
+            m_search->lineEdit()->clear();
+        }
+        setCurrentPage(item);
+        tabs->setCurrentIndex(index);
+        return true;
+    }
+    return false;
+}
+
+void SettingsDialog::toggleFavoritePage()
+{
+    const SettingsPages::PageRef current = currentPageRef();
+    if (!current.isValid()) {
+        return;
+    }
+    KConfigGroup group = SettingsPages::stateGroup();
+    SettingsPages::setFavorites(group, SettingsPages::toggled(SettingsPages::favorites(group), current));
+    storeFavoritePageTitles();
+    updateFavoritePageButton();
+}
+
+void SettingsDialog::storeFavoritePageTitles()
+{
+    // Only the favourites Preferences has a tab for keep a title, so the main window offers no others.
+    KConfigGroup group = SettingsPages::stateGroup();
+    QHash<QString, QString> titles;
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(group);
+    for (const SettingsPages::PageRef &ref : favorites) {
+        if (const QString title = pageRefTitle(ref); !title.isEmpty()) {
+            titles.insert(ref.toString(), title);
+        }
+    }
+    SettingsPages::setTitles(group, titles);
+    group.sync();
+}
+
+void SettingsDialog::updateFavoritePageButton()
+{
+    if (!m_favoritePages) {
+        return;
+    }
+    const SettingsPages::PageRef current = currentPageRef();
+    const bool favorite = SettingsPages::favorites(SettingsPages::stateGroup()).contains(current);
+    m_favoritePages->setChecked(favorite);
+    m_favoritePages->setIcon(SymbolicIcon::fromTheme(favorite ? QStringLiteral("starred") : QStringLiteral("non-starred")));
+    const QString text = favorite ? i18nc("@info:tooltip %1 is a page and tab", "Remove %1 from the favorite pages", pageRefTitle(current))
+                                  : i18nc("@info:tooltip %1 is a page and tab", "Add %1 to the favorite pages", pageRefTitle(current));
+    m_favoritePages->setToolTip(ShortcutToolTip::text(text, KStandardShortcut::addBookmark()));
+    m_favoritePages->setAccessibleDescription(text);
+}
+
+void SettingsDialog::fillFavoritePagesMenu()
+{
+    QMenu *menu = m_favoritePages->menu();
+    menu->clear();
+    const SettingsPages::PageRef current = currentPageRef();
+    const QList<SettingsPages::PageRef> favorites = SettingsPages::favorites(SettingsPages::stateGroup());
+    QAction *toggle =
+        menu->addAction(favorites.contains(current) ? i18nc("@action:inmenu", "Remove Page from Favorites") : i18nc("@action:inmenu", "Add Page to Favorites"),
+                        this,
+                        &SettingsDialog::toggleFavoritePage);
+    toggle->setObjectName(QStringLiteral("toggleFavoritePage"));
+    toggle->setShortcut(KStandardShortcut::addBookmark().value(0));
+    // Shown for reference; the dialog's own shortcut acts on it.
+    toggle->setShortcutContext(Qt::WidgetShortcut);
+    toggle->setEnabled(current.isValid());
+    menu->addSection(i18nc("@title:menu", "Favorite Pages"));
+    const QList<SettingsPages::PageRef> shown = SettingsPages::available(favorites, pageRefs());
+    for (const SettingsPages::PageRef &ref : shown) {
+        QAction *open = menu->addAction(pageRefTitle(ref), this, [this, ref] {
+            showPageRef(ref);
+        });
+        open->setObjectName(QStringLiteral("favoritePage:") + ref.toString());
+        open->setCheckable(true);
+        open->setChecked(ref == current);
+    }
+    if (shown.isEmpty()) {
+        menu->addAction(i18nc("@item:inmenu", "No favorite pages"))->setEnabled(false);
+    }
+}
+
+void SettingsDialog::showAdjacentTab(int step)
+{
+    // Every enabled tab of every page, in sidebar order.
+    QList<std::pair<KPageWidgetItem *, int>> stops;
+    int current = -1;
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        if (!item->isEnabled()) {
+            continue;
+        }
+        QTabWidget *tabs = m_pageTabs.value(item);
+        const int count = tabs ? tabs->count() : 1;
+        for (int index = 0; index < count; ++index) {
+            if (tabs && (!tabs->isTabEnabled(index) || !tabs->isTabVisible(index))) {
+                continue;
+            }
+            if (item == currentPage() && (!tabs || index == tabs->currentIndex())) {
+                current = int(stops.size());
+            }
+            stops.append({item, index});
+        }
+    }
+    if (stops.isEmpty()) {
+        return;
+    }
+    const auto next = stops.at(((std::max(current, 0) + step) % stops.size() + stops.size()) % stops.size());
+    QWidget *focus = QApplication::focusWidget();
+    const bool inSidebar = focus && qobject_cast<QAbstractItemView *>(focus) && focus->parentWidget() == pageWidget();
+    setCurrentPage(next.first);
+    QTabWidget *tabs = m_pageTabs.value(next.first);
+    if (tabs) {
+        tabs->setCurrentIndex(next.second);
+    }
+    // Focus follows to the tab, so a screen reader reads its name, unless it was in the sidebar.
+    if (!inSidebar && tabs && tabs->tabBar()->isVisible()) {
+        tabs->tabBar()->setFocus(Qt::TabFocusReason);
+    }
+}
+
+void SettingsDialog::showHelp()
+{
+    HelpViewer::open(this, helpTopic());
+}
+
+void SettingsDialog::allowShrinking()
+{
+    // The natural size fits every page without scrolling; open at it when the
+    // screen allows.
+    const QSize natural = minimumSizeHint();
+    // A wrapped KMessageWidget keeps its text at the height its label prefers,
+    // which cuts off the last lines in a column narrower than that; let the
+    // label take the height its text needs at the width it is given.
+    const auto messages = findChildren<KMessageWidget *>();
+    for (KMessageWidget *message : messages) {
+        if (!message->wordWrap()) {
+            continue;
+        }
+        const auto labels = message->findChildren<QLabel *>(QString(), Qt::FindDirectChildrenOnly);
+        for (QLabel *label : labels) {
+            if (label->wordWrap() && label->sizePolicy().verticalPolicy() == QSizePolicy::Fixed) {
+                QSizePolicy policy = label->sizePolicy();
+                policy.setVerticalPolicy(QSizePolicy::Preferred);
+                label->setSizePolicy(policy);
+            }
+        }
+    }
+    for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
+        // KConfigDialog wraps each page in a scroll area of its own, which
+        // keeps a small minimum size of its own and scrolls only vertically, so
+        // the dialog could shrink below the AdaptiveScrollArea's floor and
+        // scroll the page inside a scrolled page. The page takes its place.
+        QWidget *frame = item->widget();
+        auto *wrapper = frame->findChild<QScrollArea *>(QString(), Qt::FindDirectChildrenOnly);
+        if (wrapper && qobject_cast<AdaptiveScrollArea *>(wrapper->widget()) && frame->layout()) {
+            QWidget *page = wrapper->takeWidget();
+            delete frame->layout()->replaceWidget(wrapper, page);
+            delete wrapper;
+        }
+    }
+    // KPageView recomputes the page stack's minimum, which only grows, from
+    // the pages when the model's layout changes.
+    QAbstractItemModel *model = pageWidget()->model();
+    Q_EMIT model->layoutAboutToBeChanged();
+    Q_EMIT model->layoutChanged();
+    if (const QScreen *display = screen()) {
+        resize(natural.boundedTo(display->availableGeometry().size()).expandedTo(minimumSizeHint()));
+    }
 }
 
 void SettingsDialog::showToolbarPage()
@@ -543,7 +1048,10 @@ void SettingsDialog::applySidebarStyle()
 
 void SettingsDialog::applySidebarStyle(int size, bool below)
 {
-    setFaceType(below ? KPageDialog::List : KPageDialog::FlatList);
+    // Changing the face type rebuilds the page view, so only a change does it.
+    if (const FaceType face = below ? KPageDialog::List : KPageDialog::FlatList; int(pageWidget()->faceType()) != int(face)) {
+        setFaceType(face);
+    }
 
     for (const auto &[item, iconName] : std::as_const(m_pageIcons)) {
         item->setIcon(size <= SymbolicIconMaxSize ? QIcon::fromTheme(iconName + QStringLiteral("-symbolic"), QIcon::fromTheme(iconName))
@@ -552,6 +1060,11 @@ void SettingsDialog::applySidebarStyle(int size, bool below)
     const auto views = pageWidget()->findChildren<QAbstractItemView *>(Qt::FindDirectChildrenOnly);
     for (QAbstractItemView *view : views) {
         view->setIconSize(QSize(size, size));
+        // The face type replaces the view.
+        view->setAccessibleName(i18nc("@label accessible name", "Preferences pages"));
+    }
+    if (m_search) {
+        m_search->refresh();
     }
 }
 
@@ -603,6 +1116,9 @@ QWidget *SettingsDialog::createSystemTrayPage()
         startHidden->setEnabled(show->isChecked());
     };
     connect(show, &QCheckBox::toggled, page, update);
+    explainUnavailable(minimize, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
+    explainUnavailable(close, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
+    explainUnavailable(startHidden, i18nc("@info:tooltip", "Available when Show an icon in the system tray is on"));
     update();
     return page;
 }
@@ -653,6 +1169,7 @@ QWidget *SettingsDialog::createLanguagePage()
     layout->addWidget(notice);
     auto *plasmaSettings = new QPushButton(i18nc("@action:button", "Open Plasma Language Settings"), page);
     plasmaSettings->setObjectName(QStringLiteral("openPlasmaLanguageSettings"));
+    SettingsEffect::mark(plasmaSettings, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     plasmaSettings->setToolTip(i18nc("@info:tooltip", "Plasma's Region & Language settings apply to all applications"));
     layout->addWidget(plasmaSettings, 0, Qt::AlignLeading);
     auto *plasmaStatus = new QLabel(page);
@@ -745,25 +1262,33 @@ QWidget *SettingsDialog::createToolbarEntriesPage()
                 button->setEnabled(target && target->isEnabled());
             });
             connect(button, &QPushButton::clicked, this, [this, target, parent] {
-                accept();
-                if (!target || !parent) {
-                    return;
-                }
-                QTimer::singleShot(0, parent, [target] {
-                    if (target && (!target->isCheckable() || !target->isChecked())) {
-                        target->trigger();
+                closeThen([target, parent] {
+                    if (!target || !parent) {
+                        return;
                     }
+                    QTimer::singleShot(0, parent, [target] {
+                        if (target && (!target->isCheckable() || !target->isChecked())) {
+                            target->trigger();
+                        }
+                    });
                 });
             });
         }
         layout->addWidget(button);
+        return button;
     };
 
     auto *mainWindow = qobject_cast<KXmlGuiWindow *>(window);
     QAction *mainToolbar = mainWindow ? mainWindow->actionCollection()->action(QStringLiteral("customize_main_toolbar")) : nullptr;
-    addEditorButton(QStringLiteral("configureMainToolbarEntries"), i18nc("@action:button", "Main Toolbar and Hamburger Menu…"), mainToolbar);
+    SettingsEffect::mark(
+        addEditorButton(QStringLiteral("configureMainToolbarEntries"), i18nc("@action:button", "Main Toolbar and Hamburger Menu…"), mainToolbar),
+        SettingsEffect::Kind::AfterClose);
     QAction *resetToolbars = mainWindow ? mainWindow->actionCollection()->action(QStringLiteral("reset_toolbar_customization")) : nullptr;
-    addEditorButton(QStringLiteral("resetToolbarCustomization"), i18nc("@action:button", "Restore Default Toolbars…"), resetToolbars);
+    SettingsEffect::mark(
+        addEditorButton(QStringLiteral("resetToolbarCustomization"), i18nc("@action:button", "Restore Default Toolbars…"), resetToolbars),
+        SettingsEffect::Kind::AfterClose,
+        {},
+        i18nc("@info:tooltip", "Closes Preferences first, asking about changes that aren't applied, then asks before restoring the toolbars."));
     QList<Pane *> panes = window ? window->findChildren<Pane *>() : QList<Pane *>{};
     std::sort(panes.begin(), panes.end(), [](const Pane *left, const Pane *right) {
         return left->toolbarConfigId() < right->toolbarConfigId();
@@ -773,7 +1298,9 @@ QWidget *SettingsDialog::createToolbarEntriesPage()
         const QString label = first ? i18nc("@action:button", "First Pane Toolbar…") : i18nc("@action:button", "Second Pane Toolbar…");
         const QList<QAction *> toolbarActions = pane->toolBar()->actions();
         QAction *configure = toolbarActions.isEmpty() ? nullptr : toolbarActions.last();
-        addEditorButton(first ? QStringLiteral("configureFirstPaneToolbarEntries") : QStringLiteral("configureSecondPaneToolbarEntries"), label, configure);
+        SettingsEffect::mark(
+            addEditorButton(first ? QStringLiteral("configureFirstPaneToolbarEntries") : QStringLiteral("configureSecondPaneToolbarEntries"), label, configure),
+            SettingsEffect::Kind::AfterClose);
     }
     layout->addStretch();
     return page;
@@ -783,26 +1310,54 @@ QWidget *SettingsDialog::createSettingsBackupPage()
 {
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
-    auto *description =
-        new QLabel(i18nc("@info",
-                         "Back up Plasma Opus settings and window and panel layouts. Current tabs and folder locations, credentials, saved custom "
-                         "commands and shared KDE/KIO settings are excluded."),
-                   page);
-    description->setWordWrap(true);
-    layout->addWidget(description);
+    const auto notice = [page, layout](const QString &name, const QString &text) {
+        auto *label = new QLabel(text, page);
+        label->setObjectName(name);
+        label->setWordWrap(true);
+        label->setTextFormat(Qt::PlainText);
+        layout->addWidget(label);
+        return label;
+    };
+    const auto bulleted = [](const QString &heading, const QStringList &items) {
+        QStringList lines{heading};
+        for (const QString &item : items) {
+            lines.append(i18nc("@item bulleted list item", "• %1", item));
+        }
+        return lines.join(QLatin1Char('\n'));
+    };
+    notice(QStringLiteral("settingsBackupDescription"),
+           i18nc("@info",
+                 "A backup holds the Plasma Opus settings, including keyboard shortcuts, toolbars, workspaces, saved searches and presets, "
+                 "and the window and panel layouts."));
 
     auto *create = new QPushButton(i18nc("@action:button", "Create Backup…"), page);
     create->setObjectName(QStringLiteral("createSettingsBackup"));
+    SettingsEffect::mark(create, SettingsEffect::Kind::SavedOnly);
     connect(create, &QPushButton::clicked, this, &SettingsDialog::createSettingsBackup);
     layout->addWidget(create);
 
     auto *restore = new QPushButton(i18nc("@action:button", "Restore Backup…"), page);
     restore->setObjectName(QStringLiteral("restoreSettingsBackup"));
+    restore->setToolTip(i18nc("@info:tooltip", "Choose a backup and see what it replaces before restoring it"));
+    SettingsEffect::mark(restore,
+                         SettingsEffect::Kind::Immediate,
+                         {},
+                         i18nc("@info:tooltip",
+                               "Lists what the backup replaces in the saved settings before asking. Once you confirm, the restore waits "
+                               "until Plasma Opus starts again, and Cancel in Preferences doesn't undo it."));
     connect(restore, &QPushButton::clicked, this, &SettingsDialog::restoreSettingsBackup);
     layout->addWidget(restore);
-    auto *workspaces = new QLabel(i18nc("@info", "Export or import individual workspace profiles under Workspaces, Portability."), page);
-    workspaces->setWordWrap(true);
-    layout->addWidget(workspaces);
+
+    notice(QStringLiteral("settingsBackupKept"),
+           bulleted(i18nc("@info", "Left out of a backup, and kept as they are when restoring:"), SettingsBackup::keptData()));
+    notice(QStringLiteral("settingsBackupShared"),
+           bulleted(i18nc("@info", "Shared with KDE or other applications, so neither backed up nor restored:"), SettingsBackup::sharedData()));
+    notice(QStringLiteral("settingsBackupResetNotice"),
+           i18nc("@info",
+                 "Defaults shows the default settings of a tab or of every page until you apply them; saved lists such as workspaces, "
+                 "searches and commands stay as they are. Restore Default Toolbars… on Interface › Toolbars and Reset All Shortcuts… on "
+                 "Keyboard › Shortcuts reset the toolbars and shortcuts."));
+    notice(QStringLiteral("settingsBackupWorkspacesNotice"), i18nc("@info", "Export or import individual workspace profiles under Workspaces, Portability."));
     layout->addStretch();
     return page;
 }
@@ -827,6 +1382,7 @@ QWidget *SettingsDialog::createWorkspacePortabilityPage()
 
     auto *importWorkspaces = new QPushButton(i18nc("@action:button", "Import Workspace Profiles…"), page);
     importWorkspaces->setObjectName(QStringLiteral("importWorkspaceProfiles"));
+    SettingsEffect::mark(importWorkspaces, SettingsEffect::Kind::Immediate);
     connect(importWorkspaces, &QPushButton::clicked, this, &SettingsDialog::importWorkspaceProfiles);
     layout->addWidget(importWorkspaces);
     layout->addStretch();
@@ -860,6 +1416,7 @@ QWidget *SettingsDialog::createWorkspaceManagementPage()
     layout->addWidget(m_workspaceSummary);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Workspaces…"), page);
     manage->setObjectName(QStringLiteral("manageWorkspaces"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     connect(manage, &QPushButton::clicked, this, &SettingsDialog::manageWorkspacesRequested);
     layout->addWidget(manage, 0, Qt::AlignLeft);
     return page;
@@ -990,10 +1547,11 @@ QWidget *SettingsDialog::createWorkspaceIndicatorsPage()
     layout->addWidget(checkBox(QStringLiteral("ShowWorkspaceUnsavedIndicator"),
                                i18nc("@option:check", "Mark the active workspace with * when the window differs from its saved layout")));
     layout->addWidget(checkBox(QStringLiteral("ConfirmWorkspaceLayoutRestore"), i18nc("@option:check", "Ask before returning to the saved workspace layout")));
-    auto *notice = new QLabel(i18nc("@info",
-                                    "The selector shows the active workspace. View, Workspaces… always stays available, so workspaces can be "
-                                    "managed and switched wherever the selector is placed."),
-                              page);
+    auto *notice =
+        new QLabel(i18nc("@info",
+                         "The selector shows the active workspace. View › Workspaces › Manage Workspaces… always stays available, so workspaces can be "
+                         "managed and switched wherever the selector is placed."),
+                   page);
     notice->setWordWrap(true);
     layout->addWidget(notice);
     layout->addStretch();
@@ -1051,6 +1609,7 @@ QWidget *SettingsDialog::createWorkspaceBehaviorsPage()
         selected->setEnabled(mode->currentIndex() == Settings::EnumWorkspaceDefaultBehaviorMode::Selected);
     };
     connect(mode, &QComboBox::currentIndexChanged, selected, updateSelected);
+    explainUnavailable(selected, i18nc("@info:tooltip", "Available when New workspaces apply is Selected"));
     updateSelected();
     auto *notice = new QLabel(i18nc("@info",
                                     "New workspaces start with these behaviors. Duplicated workspaces keep the behaviors of the workspace they "
@@ -1080,11 +1639,13 @@ void SettingsDialog::reloadWorkspaces()
     QString error;
     if (!WorkspaceCatalog::load(config.group(QStringLiteral("Workspaces")), catalog, error)) {
         m_workspaceSummary->addItem(error);
+        SettingsScopeNotes::showActive(this, EffectiveAppearance::layer(), QString());
         return;
     }
     if (catalog.workspaces.isEmpty()) {
         m_workspaceSummary->addItem(i18nc("@item:inlistbox", "No workspaces"));
     }
+    QString activeName;
     QList<std::pair<QString, QString>> names;
     QMap<QString, int> assigned;
     for (const QString &workspaceId : std::as_const(catalog.locationAssignments)) {
@@ -1099,12 +1660,14 @@ void SettingsDialog::reloadWorkspaces()
                               workspace.shortLabel);
         if (workspace.id == catalog.activeId) {
             text = i18nc("@item:inlistbox active workspace", "%1 — active", text);
+            activeName = workspace.name;
         }
         auto *item = new QListWidgetItem(text, m_workspaceSummary);
         item->setData(Qt::UserRole, workspace.id);
         names.append({workspace.id, i18nc("@item:inlistbox workspace name and short label", "%1 (%2)", workspace.name, workspace.shortLabel)});
     }
     m_startupWorkspace->setWorkspaces(names);
+    SettingsScopeNotes::showActive(this, EffectiveAppearance::layer(), activeName);
     if (m_activityAssociations) {
         m_activityAssociations->setCatalog(catalog);
     }
@@ -1129,8 +1692,8 @@ void SettingsDialog::createSettingsBackup()
     if (path.isEmpty()) {
         return;
     }
-    if (!path.endsWith(QLatin1String(".tar.gz"), Qt::CaseInsensitive)) {
-        path.append(QStringLiteral(".tar.gz"));
+    if (!ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".tar.gz"))) {
+        return;
     }
     const QString error = SettingsBackup::create(path, KSharedConfig::openConfig(), KSharedConfig::openStateConfig());
     if (!error.isEmpty()) {
@@ -1151,21 +1714,27 @@ void SettingsDialog::restoreSettingsBackup()
     if (path.isEmpty()) {
         return;
     }
+    previewSettingsRestore(path);
+}
+
+void SettingsDialog::setSettingsRestoreHooks(std::function<bool(SettingsRestoreDialog &)> review, std::function<bool()> quit)
+{
+    m_reviewSettingsRestore = std::move(review);
+    m_quitAfterSettingsRestore = std::move(quit);
+}
+
+void SettingsDialog::previewSettingsRestore(const QString &path)
+{
     SettingsBackup::Preview preview;
-    const QString inspectionError = SettingsBackup::inspect(path, &preview);
+    const QString inspectionError = SettingsBackup::inspect(path, &preview, KSharedConfig::openConfig(), KSharedConfig::openStateConfig());
     if (!inspectionError.isEmpty()) {
         QMessageBox::critical(this, i18nc("@title:window", "Invalid Settings Backup"), inspectionError);
         return;
     }
 
-    const QString summary =
-        i18nc("@info",
-              "This backup contains:\n%1\n\nIt excludes:\n%2\n\nRestoring replaces Plasma Opus settings and window and panel layouts on the next launch. "
-              "The current configuration will remain untouched until you restart Plasma Opus. Continue?",
-              preview.included.join(QLatin1Char('\n')),
-              preview.excluded.join(QLatin1Char('\n')));
-    if (QMessageBox::question(this, i18nc("@title:window", "Preview Settings Backup"), summary, QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
-        != QMessageBox::Yes) {
+    SettingsRestoreDialog review(QFileInfo(path).fileName(), preview, changesPending(), this);
+    const bool confirmed = m_reviewSettingsRestore ? m_reviewSettingsRestore(review) : review.exec() == QDialog::Accepted;
+    if (!confirmed) {
         return;
     }
     const QString error = SettingsBackup::stageRestore(path, QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
@@ -1174,14 +1743,20 @@ void SettingsDialog::restoreSettingsBackup()
         return;
     }
 
-    QMessageBox prompt(this);
-    prompt.setIcon(QMessageBox::Information);
-    prompt.setWindowTitle(i18nc("@title:window", "Restore Staged"));
-    prompt.setText(i18nc("@info", "The backup will be applied when Plasma Opus starts again."));
-    auto *quit = prompt.addButton(i18nc("@action:button", "Quit and Apply on Next Launch"), QMessageBox::AcceptRole);
-    prompt.addButton(i18nc("@action:button", "Later"), QMessageBox::RejectRole);
-    prompt.exec();
-    if (prompt.clickedButton() == quit) {
+    bool quit = false;
+    if (m_quitAfterSettingsRestore) {
+        quit = m_quitAfterSettingsRestore();
+    } else {
+        QMessageBox prompt(this);
+        prompt.setIcon(QMessageBox::Information);
+        prompt.setWindowTitle(i18nc("@title:window", "Restore Staged"));
+        prompt.setText(i18nc("@info", "The backup will be applied when Plasma Opus starts again."));
+        auto *quitButton = prompt.addButton(i18nc("@action:button", "Quit and Apply on Next Launch"), QMessageBox::AcceptRole);
+        prompt.addButton(i18nc("@action:button", "Later"), QMessageBox::RejectRole);
+        prompt.exec();
+        quit = prompt.clickedButton() == quitButton;
+    }
+    if (quit) {
         QCoreApplication::quit();
     }
 }
@@ -1231,8 +1806,8 @@ void SettingsDialog::exportWorkspaceProfiles()
     if (path.isEmpty()) {
         return;
     }
-    if (!path.endsWith(QLatin1String(".tar.gz"), Qt::CaseInsensitive)) {
-        path.append(QStringLiteral(".tar.gz"));
+    if (!ConfirmPrompt::completeSavePath(this, path, QStringLiteral(".tar.gz"))) {
+        return;
     }
     error = SettingsBackup::createWorkspaceProfiles(path, config, KSharedConfig::openStateConfig(), ids);
     if (!error.isEmpty()) {
@@ -1406,6 +1981,7 @@ QWidget *SettingsDialog::createSearchPage()
     historyRow->addStretch(1);
     auto *clearHistory = new QPushButton(i18nc("@action:button", "Clear Search History"), page);
     clearHistory->setObjectName(QStringLiteral("clearSearchHistory"));
+    SettingsEffect::mark(clearHistory, SettingsEffect::Kind::Immediate);
     clearHistory->setToolTip(i18nc("@info:tooltip", "Forget recent search queries now, in every Plasma Opus window"));
     historyRow->addWidget(clearHistory);
     panel->addRow(historyRow);
@@ -1454,7 +2030,8 @@ QWidget *SettingsDialog::createSearchPage()
             }
             bar->insertAction(before, fieldAction);
         },
-        false);
+        false,
+        std::nullopt);
     showField->setEnabled(!fieldAction.isNull());
     showField->setToolTip(i18nc("@info:tooltip", "Adds or removes the Search Field entry, like the main toolbar editor on the Toolbars page"));
     toolbar->addRow(i18nc("@title:group", "Toolbar search field:"), showField);
@@ -1486,6 +2063,7 @@ QWidget *SettingsDialog::createSearchPage()
     layout->addWidget(doubleShiftStatus);
     auto *manageFilters = new QPushButton(i18nc("@action:button", "Manage Shared Path Filters…"), page);
     manageFilters->setObjectName(QStringLiteral("managePathFilters"));
+    SettingsEffect::mark(manageFilters, SettingsEffect::Kind::Manager);
     layout->addWidget(manageFilters);
     connect(manageFilters, &QPushButton::clicked, this, [this, defaultFilter] {
         PathFilterPresetsDialog dialog(this);
@@ -1494,6 +2072,7 @@ QWidget *SettingsDialog::createSearchPage()
     });
     auto *manageSearches = new QPushButton(i18nc("@action:button", "Manage Saved Searches and Collections…"), page);
     manageSearches->setObjectName(QStringLiteral("manageSavedSearches"));
+    SettingsEffect::mark(manageSearches, SettingsEffect::Kind::Manager);
     layout->addWidget(manageSearches);
     connect(manageSearches, &QPushButton::clicked, this, [this] {
         SearchStoreDialog dialog(this, {}, m_places);
@@ -1506,6 +2085,7 @@ QWidget *SettingsDialog::createSearchPage()
     layout->addWidget(description);
     auto *open = new QPushButton(i18nc("@action:button", "Open KDE File Search Settings"), page);
     open->setObjectName(QStringLiteral("openFileSearchSettings"));
+    SettingsEffect::mark(open, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     layout->addWidget(open);
     auto *status = new QLabel(page);
     status->setObjectName(QStringLiteral("fileSearchSettingsStatus"));
@@ -1601,7 +2181,7 @@ QWidget *SettingsDialog::createFileToolDefaultsPage()
     form->addRow(i18nc("@label:textbox", "Symbolic link name suffix:"), suffix);
     auto *manifest = new QLineEdit(page);
     manifest->setObjectName(QStringLiteral("kcfg_ChecksumFileName"));
-    form->addRow(i18nc("@label:textbox", "Checksum filename:"), manifest);
+    form->addRow(i18nc("@label:textbox", "Checksum file name:"), manifest);
     auto *partSize = new QSpinBox(page);
     partSize->setObjectName(QStringLiteral("kcfg_SplitPartSizeMiB"));
     partSize->setRange(1, std::numeric_limits<int>::max());
@@ -1615,10 +2195,12 @@ QWidget *SettingsDialog::createMetadataEditorPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     auto *placement = new QFormLayout;
-    placement->addRow(
-        i18nc("@label:listbox", "Open metadata editor in:"),
-        comboBox(QStringLiteral("MetadataPlacement"),
-                 {i18nc("@item:inlistbox", "Separate window"), i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")}));
+    placement->addRow(i18nc("@label:listbox", "Open metadata editor in:"),
+                      comboBox(QStringLiteral("MetadataPlacement"),
+                               {i18nc("@item:inlistbox", "Separate window"),
+                                i18nc("@item:inlistbox", "Below panes"),
+                                i18nc("@item:inlistbox", "Right of panes"),
+                                i18nc("@item:inlistbox", "Left of panes")}));
     layout->addLayout(placement);
     layout->addWidget(new QLabel(i18nc("@label", "Initially displayed audio fields:"), page));
     layout->addWidget(checkBox(QStringLiteral("MetadataAudioTitle"), i18nc("@option:check", "Title")));
@@ -1671,6 +2253,7 @@ QWidget *SettingsDialog::createBatchRenamePage()
     layout->addWidget(notice);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Rename Presets…"), page);
     manage->setObjectName(QStringLiteral("manageBatchRenamePresets"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     layout->addWidget(manage);
     connect(manage, &QPushButton::clicked, this, [this] {
         BatchRenameDialog dialog({}, this, {}, true);
@@ -1700,6 +2283,7 @@ QWidget *SettingsDialog::createListingExportPage()
     columnLayout->addWidget(checkBox(QStringLiteral("ListingExportGroup"), i18nc("@option:check", "Group or rating, as shown in the listing")));
     columns->setEnabled(custom->isChecked());
     connect(custom, &QCheckBox::toggled, columns, &QWidget::setEnabled);
+    explainUnavailable(columns, i18nc("@info:tooltip", "Available when Use export-specific columns is on"));
     form->addRow(columns);
     auto *notice = new QLabel(i18nc("@info", "Without export-specific columns, the current listing columns are exported."), page);
     notice->setWordWrap(true);
@@ -1721,6 +2305,7 @@ QWidget *SettingsDialog::createAutomationPage()
     layout->addWidget(notice);
     auto *manage = new QPushButton(i18nc("@action:button", "Manage Commands…"), page);
     manage->setObjectName(QStringLiteral("manageCommands"));
+    SettingsEffect::mark(manage, SettingsEffect::Kind::Manager);
     layout->addWidget(manage);
     connect(manage, &QPushButton::clicked, this, [this] {
         CustomCommandDialog dialog({}, {}, this, {}, true);
@@ -1736,13 +2321,14 @@ QWidget *SettingsDialog::createAssociationsPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     auto *notice = new QLabel(i18nc("@info",
-                                    "KDE File Associations manages filename patterns and default applications for the desktop. "
+                                    "KDE File Associations manages file name patterns and default applications for the desktop. "
                                     "Changes affect other applications and are not reverted when Preferences is canceled."),
                               page);
     notice->setWordWrap(true);
     layout->addWidget(notice);
     auto *open = new QPushButton(i18nc("@action:button", "Open KDE File Associations…"), page);
     open->setObjectName(QStringLiteral("openFileAssociations"));
+    SettingsEffect::mark(open, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     layout->addWidget(open);
     auto *status = new QLabel(page);
     status->setObjectName(QStringLiteral("fileAssociationsStatus"));
@@ -1778,6 +2364,7 @@ QWidget *SettingsDialog::createTransferQueuePage()
     concurrency->setRange(1, 16);
     concurrency->setEnabled(queue->isChecked());
     connect(queue, &QCheckBox::toggled, concurrency, &QWidget::setEnabled);
+    explainUnavailable(concurrency, i18nc("@info:tooltip", "Available when Limit concurrent copy and move transfers is on"));
     form->addRow(i18nc("@label:spinbox", "Maximum concurrent transfers:"), concurrency);
     form->addRow(i18nc("@label:listbox", "Existing destination:"),
                  comboBox(QStringLiteral("TransferConflictPolicy"),
@@ -1806,7 +2393,8 @@ QWidget *SettingsDialog::createEditorPage()
                               i18nc("@item:inlistbox", "Maximized window"),
                               i18nc("@item:inlistbox", "Separate window")});
     auto *placement =
-        comboBox(QStringLiteral("EditorEmbeddedPlacement"), {i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")});
+        comboBox(QStringLiteral("EditorEmbeddedPlacement"),
+                 {i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes"), i18nc("@item:inlistbox", "Left of panes")});
     connect(opening, &QComboBox::currentIndexChanged, placement, [placement](int index) {
         placement->setEnabled(index == Settings::EnumEditorOpening::Embedded);
     });
@@ -1848,6 +2436,7 @@ QWidget *SettingsDialog::createEditorPage()
     form->addRow(i18nc("@label:spinbox", "PDF right margin:"), margin(QStringLiteral("EditorPdfMarginRight")));
     form->addRow(i18nc("@label:spinbox", "PDF bottom margin:"), margin(QStringLiteral("EditorPdfMarginBottom")));
     placement->setEnabled(opening->currentIndex() == Settings::EnumEditorOpening::Embedded);
+    explainUnavailable(placement, i18nc("@info:tooltip", "Available when Open editor in is Separate embedded area"));
     return page;
 }
 
@@ -1863,6 +2452,7 @@ QWidget *SettingsDialog::createTextEditorPage()
     layout->addWidget(description);
     auto *configure = new QPushButton(i18nc("@action:button", "Configure KTextEditor…"), page);
     configure->setObjectName(QStringLiteral("configureTextEditor"));
+    SettingsEffect::mark(configure, SettingsEffect::Kind::External, i18nc("@info:tooltip", "KTextEditor's settings window"));
     connect(configure, &QPushButton::clicked, this, [this] {
         KTextEditor::Editor::instance()->configDialog(this);
     });
@@ -1969,6 +2559,8 @@ QWidget *SettingsDialog::createFoldersAndTabsPage()
         right->setEnabled(fixed);
     };
     connect(mode, &QComboBox::currentIndexChanged, page, updateFixed);
+    explainUnavailable(left, i18nc("@info:tooltip", "Available when On startup is Open fixed folders"));
+    explainUnavailable(right, i18nc("@info:tooltip", "Available when On startup is Open fixed folders"));
     updateFixed();
 
     form->addRow(i18nc("@label:listbox", "On startup:"), mode);
@@ -1989,6 +2581,7 @@ QWidget *SettingsDialog::createFoldersAndTabsPage()
     inactiveOpacity->setSuffix(i18nc("@item:valuesuffix percent", "%"));
     connect(dimInactive, &QCheckBox::toggled, inactiveOpacity, &QWidget::setEnabled);
     inactiveOpacity->setEnabled(dimInactive->isChecked());
+    explainUnavailable(inactiveOpacity, i18nc("@info:tooltip", "Available when Dim the inactive pane is on"));
     form->addRow(QString(), dimInactive);
     form->addRow(i18nc("@label:spinbox", "Inactive pane opacity:"), inactiveOpacity);
     form->addRow(i18nc("@label:listbox", "Default second-pane destination:"),
@@ -2036,6 +2629,8 @@ QWidget *SettingsDialog::createColorSchemePage()
         tintStrength->setEnabled(tint->currentIndex() > 0);
     };
     connect(tint, &QComboBox::currentIndexChanged, page, updateTint);
+    explainUnavailable(tintColor, i18nc("@info:tooltip", "Available when Tint pane background isn't No tint"));
+    explainUnavailable(tintStrength, i18nc("@info:tooltip", "Available when Tint pane background isn't No tint"));
     updateTint();
     form->addRow(i18nc("@label:listbox", "Tint pane background:"), tint);
     form->addRow(i18nc("@label", "Tint colour:"), tintColor);
@@ -2140,6 +2735,7 @@ QWidget *SettingsDialog::createEffectsPage()
         customCorners->setEnabled(corners->currentIndex() == Settings::EnumCornerRadius::Custom);
     };
     connect(corners, &QComboBox::currentIndexChanged, page, updateCorners);
+    explainUnavailable(customCorners, i18nc("@info:tooltip", "Available when Corner radius is Custom"));
     updateCorners();
     auto *cornerRow = new QHBoxLayout;
     cornerRow->addWidget(corners);
@@ -2192,6 +2788,7 @@ QWidget *SettingsDialog::createLinesPage()
         reveal->setEnabled(dividers->currentIndex() == Settings::EnumDividers::Hidden);
     };
     connect(dividers, &QComboBox::currentIndexChanged, page, updateReveal);
+    explainUnavailable(reveal, i18nc("@info:tooltip", "Available when Dividers is Hidden"));
     updateReveal();
     auto *treeLines = comboBox(QStringLiteral("TreeLines"),
                                {i18nc("@item:inlistbox tree lines", "Follow widget style"),
@@ -2230,6 +2827,9 @@ QWidget *SettingsDialog::createLinesPage()
     connect(lineColors, &QComboBox::currentIndexChanged, page, updateLineColors);
     connect(lineColor, &KColorButton::changed, page, updateLineColors);
     connect(m_colorScheme, &ColorSchemeCombo::schemeChanged, page, updateLineColors);
+    explainUnavailable(lineColors, i18nc("@info:tooltip", "Available when Tree lines is Solid or Dotted"));
+    explainUnavailable(lineColor, i18nc("@info:tooltip", "Available when Tree line colours is Single colour, with solid or dotted tree lines"));
+    explainUnavailable(linePalette, i18nc("@info:tooltip", "Available when Tree line colours is By nesting depth, with solid or dotted tree lines"));
     updateLineColors();
     layout->addLayout(form);
     auto *explanation = new QLabel(i18nc("@info",
@@ -2378,6 +2978,7 @@ QWidget *SettingsDialog::createBarStylePage()
                               || (corners && corners->currentIndex() != Settings::EnumCornerRadius::FollowStyle));
     };
     connect(shape, &QComboBox::currentIndexChanged, page, updateIndicator);
+    explainUnavailable(indicator, i18nc("@info:tooltip", "Available when Tab shape or Corner radius doesn't follow the widget style"));
     if (corners) {
         connect(corners, &QComboBox::currentIndexChanged, page, updateIndicator);
     }
@@ -2448,6 +3049,7 @@ QWidget *SettingsDialog::createBrandingPresentationPage()
         preview->setAccessibleName(i18nc("@info accessible name", "Presentation preview: %1", variant->currentText()));
     };
     connect(enabled, &QCheckBox::toggled, page, update);
+    explainUnavailable(variant, i18nc("@info:tooltip", "Available when Show a brief presentation of the logo and version at startup is on"));
     connect(variant, &QComboBox::currentIndexChanged, page, update);
     preview->refresh = update;
     update();
@@ -2644,10 +3246,12 @@ QWidget *SettingsDialog::createViewGeneralPage()
     form->addRow(QString(), checkBox(QStringLiteral("SortDescending"), i18nc("@option:check", "Descending")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowHiddenFiles"), i18nc("@option:check", "Show hidden files in new windows")));
     form->addRow(i18nc("@title:group", "Sorting:"), checkBox(QStringLiteral("FoldersFirst"), i18nc("@option:check", "Folders before files")));
+    form->addRow(QString(), checkBox(QStringLiteral("HiddenLast"), i18nc("@option:check", "Hidden files and folders after visible ones")));
     auto *showMinimap = checkBox(QStringLiteral("ShowFileListMinimap"), i18nc("@option:check", "Show a minimap in each pane"));
     auto *minimapWidth = pixelSpinBox(QStringLiteral("FileListMinimapWidth"), 8, 64);
     connect(showMinimap, &QCheckBox::toggled, minimapWidth, &QWidget::setEnabled);
     minimapWidth->setEnabled(showMinimap->isChecked());
+    explainUnavailable(minimapWidth, i18nc("@info:tooltip", "Available when Show a minimap in each pane is on"));
     form->addRow(i18nc("@title:group", "File list:"), showMinimap);
     form->addRow(i18nc("@label:spinbox", "Minimap width:"), minimapWidth);
     form->addRow(i18nc("@title:group", "Tooltips:"), checkBox(QStringLiteral("ShowToolTips"), i18nc("@option:check", "Show the full name of shortened items")));
@@ -2764,7 +3368,8 @@ QWidget *SettingsDialog::createFolderFormatsPage()
     auto *form = new QFormLayout(page);
     form->addRow({}, checkBox(QStringLiteral("AutomaticLocalFolderSizes"), i18nc("@option:check", "Automatically calculate local folder sizes")));
     form->addRow({}, checkBox(QStringLiteral("AutomaticRemoteFolderSizes"), i18nc("@option:check", "Automatically calculate remote folder sizes")));
-    auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in the View menu."), page);
+    form->addRow({}, remoteFoldersNote(QStringLiteral("remoteFolderSizesNote")));
+    auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in View › Folder Format."), page);
     description->setWordWrap(true);
     form->addRow(description);
     return page;
@@ -2814,10 +3419,11 @@ QWidget *SettingsDialog::createYaziColumnsPage()
     auto *shownLayout = new QVBoxLayout(shown);
     shownLayout->addWidget(checkBox(QStringLiteral("YaziParentColumnVisible"), i18nc("@option:check", "Show the parent column")));
     shownLayout->addWidget(checkBox(QStringLiteral("YaziPreviewVisible"), i18nc("@option:check", "Show the preview column")));
-    shownLayout->addWidget(notice(QStringLiteral("yaziShownColumnsNotice"),
-                                  i18nc("@info",
-                                        "The current folder's column is always shown. A pane whose parent or preview column was shown or hidden "
-                                        "with View › Yazi Parent Column or View › Yazi Preview keeps its own choice.")));
+    shownLayout->addWidget(
+        notice(QStringLiteral("yaziShownColumnsNotice"),
+               i18nc("@info",
+                     "The current folder's column is always shown. A pane whose parent or preview column was shown or hidden "
+                     "with View › Yazi Mode Options › Yazi Parent Column or View › Yazi Mode Options › Yazi Preview keeps its own choice.")));
     layout->addWidget(shown);
 
     auto *widths = new QGroupBox(i18nc("@title:group", "Column Widths"), page);
@@ -2878,8 +3484,8 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
     presetLayout->addWidget(m_yaziKeyPreset);
     presetLayout->addWidget(notice(QStringLiteral("yaziKeyPresetNotice"),
                                    i18nc("@info",
-                                         "The preset applies to both panes whenever they are in Yazi mode. View › Vim-Style Keys in "
-                                         "Yazi Mode switches between the presets too. The keys of a preset are fixed and can't be "
+                                         "The preset applies to both panes whenever they are in Yazi mode. View › Yazi Mode Options › Vim-Style Keys "
+                                         "in Yazi Mode switches between the presets too. The keys of a preset are fixed and can't be "
                                          "changed one by one.")));
     layout->addWidget(preset);
 
@@ -2892,6 +3498,10 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
     m_yaziKeyBindings->setRootIsDecorated(false);
     m_yaziKeyBindings->setUniformRowHeights(true);
     m_yaziKeyBindings->setMinimumHeight(m_yaziKeyBindings->fontMetrics().height() * 12);
+    keysLayout->addWidget(new ListFilterField(m_yaziKeyBindings,
+                                              i18nc("@label accessible name", "Filter preset keys"),
+                                              i18nc("@info:placeholder", "Filter by key or command…"),
+                                              keys));
     keysLayout->addWidget(m_yaziKeyBindings);
     m_yaziKeyCounts = notice(QStringLiteral("yaziKeyCountsNotice"),
                              i18nc("@info",
@@ -2917,6 +3527,7 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
                                             "isn't in Yazi mode. To use it in Yazi mode too, give the action another shortcut.")));
     auto *configureShortcuts = new QPushButton(i18nc("@action:button", "Configure Keyboard Shortcuts…"), conflicts);
     configureShortcuts->setObjectName(QStringLiteral("yaziConfigureShortcuts"));
+    SettingsEffect::mark(configureShortcuts, SettingsEffect::Kind::External, SettingsEffect::shortcutsWindow());
     auto *mainWindow = qobject_cast<KXmlGuiWindow *>(parentWidget());
     const QPointer<QAction> shortcutsAction =
         mainWindow ? mainWindow->actionCollection()->action(KStandardAction::name(KStandardAction::KeyBindings)) : nullptr;
@@ -2950,7 +3561,7 @@ QWidget *SettingsDialog::createYaziKeyboardPage()
         m_confirmedYaziKeyPreset = -1;
         updateYaziKeyPreview();
     });
-    // View › Vim-Style Keys in Yazi Mode saves the preset while the dialog may be open; show it unless the preset was changed here.
+    // View › Yazi Mode Options › Vim-Style Keys in Yazi Mode saves the preset while the dialog may be open; show it unless the preset was changed here.
     m_savedYaziKeyPreset = Settings::yaziKeyPreset();
     connect(Settings::self(), &Settings::configChanged, m_yaziKeyPreset, [this] {
         const int saved = Settings::yaziKeyPreset();
@@ -3122,7 +3733,7 @@ QWidget *SettingsDialog::createYaziPreviewPage()
     contentLayout->addLayout(contentForm);
     contentLayout->addWidget(notice(QStringLiteral("yaziPreviewContentNotice"),
                                     i18nc("@info",
-                                          "A pane switched with View › File Information in Yazi Preview, or with i with the "
+                                          "A pane switched with View › Yazi Mode Options › File Information in Yazi Preview, or with i with the "
                                           "Yazi-style keys, keeps its own choice; other open panes follow this one when it is "
                                           "applied. Whether the preview column is shown is set on the Columns tab.")));
     layout->addWidget(content);
@@ -3200,7 +3811,7 @@ QWidget *SettingsDialog::createYaziWorkspaceLayoutsPage()
                                      i18nc("@info",
                                            "Whether new workspaces include the Yazi mode behavior is chosen with the other behaviors "
                                            "they start with, under Workspaces › Behaviors. Existing workspaces keep their own "
-                                           "choice; change it in View › Workspaces…, under Workspace Behaviors.")));
+                                           "choice; change it in View › Workspaces › Manage Workspaces…, under Workspace Behaviors.")));
     auto *showBehaviors = new QPushButton(i18nc("@action:button", "Go to Workspaces › Behaviors"), defaults);
     showBehaviors->setObjectName(QStringLiteral("yaziShowWorkspaceBehaviors"));
     connect(showBehaviors, &QPushButton::clicked, this, [this] {
@@ -3290,7 +3901,581 @@ void SettingsDialog::accept()
 {
     // Declining keeps Preferences open, showing the preset that stays applied.
     if (confirmYaziKeyPreset()) {
+        // OK's slots save the settings after this, so the dialog closes once they are saved.
+        m_closing = true;
+        scheduleFinishApplying();
+    }
+}
+
+void SettingsDialog::scheduleFinishApplying()
+{
+    if (m_finishScheduled) {
+        return;
+    }
+    m_finishScheduled = true;
+    QMetaObject::invokeMethod(this, &SettingsDialog::finishApplying, Qt::QueuedConnection);
+}
+
+QList<KSharedConfigPtr> SettingsDialog::savedConfigs() const
+{
+    QList<KSharedConfigPtr> configs{Settings::self()->sharedConfig()};
+    for (const KSharedConfigPtr &config : {KSharedConfig::openConfig(), KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)}) {
+        if (!configs.contains(config)) {
+            configs.append(config);
+        }
+    }
+    return configs;
+}
+
+QStringList SettingsDialog::settingLabels(const QStringList &names) const
+{
+    QStringList labels;
+    for (const QString &name : names) {
+        const KConfigSkeletonItem *item = Settings::self()->findItem(name);
+        QString label = item ? item->label() : QString();
+        if (label.isEmpty()) {
+            label = name;
+        }
+        if (label.endsWith(QLatin1Char(':'))) {
+            label.chop(1);
+        }
+        labels.append(label);
+    }
+    return labels;
+}
+
+void SettingsDialog::showSaveMessage(const QString &text, int type, bool retry)
+{
+    if (text.isEmpty()) {
+        m_saveMessage->hide();
+        return;
+    }
+    m_saveMessage->setMessageType(static_cast<KMessageWidget::MessageType>(type));
+    m_saveMessage->setText(text);
+    if (retry) {
+        m_saveMessage->addAction(m_retrySave);
+    } else {
+        m_saveMessage->removeAction(m_retrySave);
+    }
+    m_saveMessage->show();
+    SettingsAccessibility::announce(m_saveMessage, text, type == KMessageWidget::Error || type == KMessageWidget::Warning);
+}
+
+void SettingsDialog::finishApplying()
+{
+    m_finishScheduled = false;
+    const bool closing = std::exchange(m_closing, false);
+    QStringList kept;
+    QStringList loaded;
+    QStringList failed;
+    if (std::exchange(m_applying, false)) {
+        failed = SettingsPersistence::sync(savedConfigs());
+        const SettingsPersistence::Entries held = SettingsPersistence::held(*Settings::self());
+        for (const QString &name : std::as_const(m_changedElsewhere)) {
+            (held.value(name) != m_heldBeforeApply.value(name) ? kept : loaded).append(name);
+        }
+        m_changedElsewhere.clear();
+        m_heldBeforeApply.clear();
+        if (failed.isEmpty()) {
+            if (!loaded.isEmpty()) {
+                // Everything is saved, so reading the file again loses nothing and brings in the other changes.
+                Settings::self()->config()->reparseConfiguration();
+                Settings::self()->load();
+                const auto managers = findChildren<KConfigDialogManager *>();
+                for (KConfigDialogManager *manager : managers) {
+                    manager->updateWidgets();
+                }
+                settingsChangedSlot();
+            }
+            m_storedEntries = SettingsPersistence::stored(*Settings::self());
+        }
+    }
+    if (!failed.isEmpty()) {
+        m_unsavedFiles = failed;
+        showSaveMessage(xi18nc("@info",
+                               "Your preferences couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits. Check "
+                               "that the folder can be written to and has free space, then try again.",
+                               failed.join(i18nc("@info list separator", ", "))),
+                        KMessageWidget::Error,
+                        true);
+        m_afterClose = nullptr;
+        return;
+    }
+    m_unsavedFiles.clear();
+    QStringList report;
+    if (!kept.isEmpty()) {
+        report.append(i18nc("@info",
+                            "While Preferences was open, these were also changed outside Plasma Opus, and your changes replaced theirs: %1.",
+                            settingLabels(kept).join(i18nc("@info list separator", ", "))));
+    }
+    if (!loaded.isEmpty()) {
+        report.append(i18nc("@info",
+                            "These were changed outside Plasma Opus while Preferences was open, and their new values are now shown: %1.",
+                            settingLabels(loaded).join(i18nc("@info list separator", ", "))));
+    }
+    if (report.isEmpty()) {
+        if (m_saveMessage->messageType() == KMessageWidget::Error) {
+            m_saveMessage->hide();
+        }
+    } else {
+        showSaveMessage(report.join(QLatin1Char(' ')), kept.isEmpty() ? KMessageWidget::Information : KMessageWidget::Warning, false);
+    }
+    // Preferences stays open to show which edits replaced changes made elsewhere.
+    if (closing && kept.isEmpty()) {
         KConfigDialog::accept();
+    } else {
+        m_afterClose = nullptr;
+    }
+}
+
+void SettingsDialog::retrySaving()
+{
+    if (const QStringList failed = SettingsPersistence::sync(savedConfigs()); !failed.isEmpty()) {
+        m_unsavedFiles = failed;
+        showSaveMessage(xi18nc("@info",
+                               "Your preferences still couldn't be saved to <filename>%1</filename>. They stay in effect until Plasma Opus quits.",
+                               failed.join(i18nc("@info list separator", ", "))),
+                        KMessageWidget::Error,
+                        true);
+        return;
+    }
+    m_unsavedFiles.clear();
+    m_storedEntries = SettingsPersistence::stored(*Settings::self());
+    showSaveMessage(i18nc("@info", "Your preferences are saved."), KMessageWidget::Positive, false);
+}
+
+void SettingsDialog::setDismissalConfirmation(std::function<Dismissal(const QString &, bool)> confirm)
+{
+    m_confirmDismissal = std::move(confirm);
+}
+
+void SettingsDialog::setDefaultsChoice(std::function<DefaultsScope(const QString &, const QString &)> choose)
+{
+    m_chooseDefaults = std::move(choose);
+}
+
+std::pair<QWidget *, QString> SettingsDialog::shownTab() const
+{
+    KPageWidgetItem *page = currentPage();
+    if (!page) {
+        return {nullptr, QString()};
+    }
+    if (QTabWidget *tabs = m_pageTabs.value(page); tabs && tabs->currentWidget()) {
+        // The tab of a page with several tabs is named with its page, as in Translation › Dates.
+        const QString tab = KLocalizedString::removeAcceleratorMarker(tabs->tabText(tabs->currentIndex()));
+        return {tabs->currentWidget(), tabs->count() > 1 ? i18nc("@item page and tab", "%1 › %2", page->name(), tab) : page->name()};
+    }
+    return {page->widget(), page->name()};
+}
+
+void SettingsDialog::chooseDefaults()
+{
+    const auto [tab, name] = shownTab();
+    if (!tab) {
+        restoreDefaults(DefaultsScope::AllPages);
+        return;
+    }
+    QString question = i18nc("@info %1 is a page and tab, such as Translation › Dates",
+                             "Show the default settings of %1 only, or of every page? Nothing is saved until you press Apply or OK.",
+                             name);
+    if (defaultsReplaceEdits(tab, true)) {
+        question += QLatin1Char(' ') + i18nc("@info", "Changes you haven't applied on %1 are replaced either way.", name);
+    }
+    if (defaultsReplaceEdits(tab, false)) {
+        question += QLatin1Char(' ') + i18nc("@info", "All Pages also replaces the changes you haven't applied on other pages.");
+    }
+    // Only settings that other applications read; toolbar toggles and Plasma Opus's own shortcuts aren't shared.
+    const QHash<QString, SettingsImpact::Impact> impacts = SettingsImpact::impacts(Settings::self());
+    const auto shares = [this, &impacts](const QWidget *scope, bool inside) {
+        const auto shared = [scope, inside](const QWidget *widget, SettingsImpact::Impact impact) {
+            return widget && SettingsImpact::sharedWithOtherApplications(impact) && scope->isAncestorOf(widget) == inside;
+        };
+        if (std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [&shared](const SharedToggle &toggle) {
+                return toggle.shared && shared(toggle.check, *toggle.shared);
+            })) {
+            return true;
+        }
+        for (auto it = impacts.cbegin(); it != impacts.cend(); ++it) {
+            if (shared(findChild<QWidget *>(QStringLiteral("kcfg_") + it.key()), it.value())) {
+                return true;
+            }
+        }
+        return false;
+    };
+    if (shares(tab, true)) {
+        question += QLatin1Char(' ')
+            + i18nc("@info", "Some settings on %1 are shared with other KDE applications, so their defaults apply there too once saved.", name);
+    } else if (shares(tab, false)) {
+        question += QLatin1Char(' ')
+            + i18nc("@info",
+                    "All Pages also restores settings shared with other KDE applications, such as confirmations and Places sections, "
+                    "for them too once saved.");
+    }
+    question += QLatin1Char(' ') + i18nc("@info", "Saved lists such as workspaces, searches and commands stay as they are.");
+    restoreDefaults(m_chooseDefaults ? m_chooseDefaults(question, name) : DefaultsScope::None);
+}
+
+void SettingsDialog::restoreDefaults(DefaultsScope scope)
+{
+    if (scope == DefaultsScope::None) {
+        return;
+    }
+    if (scope == DefaultsScope::AllPages) {
+        // As KConfigDialog does: the dialog's own settings, then every manager's.
+        updateWidgetsDefault();
+        const auto managers = findChildren<KConfigDialogManager *>();
+        for (KConfigDialogManager *manager : managers) {
+            manager->updateWidgetsDefault();
+        }
+    } else if (QWidget *tab = shownTab().first) {
+        const SettingsWidgetValues values(Settings::self());
+        const auto widgets = values.bound(tab);
+        for (QWidget *widget : widgets) {
+            values.showDefault(widget);
+        }
+        restoreOwnDefaults(tab);
+    }
+    updateButtons();
+}
+
+bool SettingsDialog::defaultsReplaceEdits(const QWidget *scope, bool inside) const
+{
+    const auto within = [scope, inside](const QWidget *widget) {
+        return widget && (scope->isAncestorOf(widget) == inside);
+    };
+    const SettingsWidgetValues values(Settings::self());
+    const auto widgets = values.bound(this);
+    if (std::any_of(widgets.cbegin(), widgets.cend(), [&](QWidget *widget) {
+            return within(widget) && values.isEdited(widget);
+        })) {
+        return true;
+    }
+    // The settings restoreOwnDefaults() shows the defaults of.
+    const DesktopTray *tray = desktopTray();
+    return (within(m_selectionFilters) && m_selectionFilters->rules() != m_savedSelectionFilters)
+        || (tray && within(m_globalShortcutKey) && m_globalShortcutKey->keySequence() != tray->globalShortcut())
+        || (m_writeDropDownShortcut && within(m_dropDownShortcut) && m_dropDownShortcut->keySequence() != m_savedDropDownShortcut)
+        || std::any_of(m_sharedToggles.cbegin(), m_sharedToggles.cend(), [&](const SharedToggle &toggle) {
+               return within(toggle.check) && toggle.check->isChecked() != toggle.read();
+           });
+}
+
+bool SettingsDialog::confirmDismissal()
+{
+    if (!isVisible()) {
+        return true;
+    }
+    if (!m_unsavedFiles.isEmpty()) {
+        const QString question = xi18nc("@info",
+                                        "Your preferences couldn't be saved to <filename>%1</filename>, so changes applied since they were last "
+                                        "saved are lost when Plasma Opus quits. Try saving them again before closing?",
+                                        m_unsavedFiles.join(i18nc("@info list separator", ", ")));
+        switch (m_confirmDismissal(question, true)) {
+        case Dismissal::Save:
+            retrySaving();
+            if (!m_unsavedFiles.isEmpty()) {
+                return false;
+            }
+            // Saved; edits made since still need their own answer.
+            break;
+        case Dismissal::Close:
+            return true;
+        case Dismissal::Stay:
+            return false;
+        }
+    }
+    const QPushButton *apply = buttonBox()->button(QDialogButtonBox::Apply);
+    if (!apply || !changesPending()) {
+        return true;
+    }
+    const QString question = i18nc("@info",
+                                   "Preferences has changes that aren't applied. Apply them before closing, or discard them? Changes that take "
+                                   "effect immediately, such as adding a library, stay either way.");
+    switch (m_confirmDismissal(question, false)) {
+    case Dismissal::Save:
+        // As OK does, so a failure to save keeps Preferences open. Input that can't be
+        // applied disables OK, so show it instead.
+        if (!showInvalidInput()) {
+            buttonBox()->button(QDialogButtonBox::Ok)->click();
+        }
+        return false;
+    case Dismissal::Close:
+        return true;
+    case Dismissal::Stay:
+        return false;
+    }
+    return false;
+}
+
+bool SettingsDialog::changesPending()
+{
+    const QPushButton *apply = button(QDialogButtonBox::Apply);
+    if (apply && apply->isEnabled()) {
+        return true;
+    }
+    // Input that can't be applied disables Apply and OK. Comparing the widgets with the
+    // stored settings is only reliable then: a setting changed outside Preferences,
+    // such as Lock Toolbars, would otherwise count as pending.
+    const QPushButton *ok = button(QDialogButtonBox::Ok);
+    if (!ok || ok->isEnabled()) {
+        return false;
+    }
+    const auto managers = findChildren<KConfigDialogManager *>();
+    return hasChanged() || std::any_of(managers.cbegin(), managers.cend(), [](KConfigDialogManager *manager) {
+               return manager->hasChanged();
+           });
+}
+
+void SettingsDialog::updatePendingChanges()
+{
+    if (!m_pendingChanges) {
+        return;
+    }
+    const bool invalid = std::any_of(m_fieldChecks.cbegin(), m_fieldChecks.cend(), [](const FieldCheck &check) {
+        return check.error;
+    });
+    if (invalid) {
+        m_pendingChanges->setText(i18nc("@info:status", "A setting needs correcting. <a href=\"#invalid\">Show</a>"));
+        m_pendingChanges->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+    } else {
+        m_pendingChanges->setText(i18nc("@info:status", "Changes not applied"));
+        m_pendingChanges->setTextInteractionFlags(Qt::NoTextInteraction);
+    }
+    m_pendingChanges->setVisible(invalid || changesPending());
+}
+
+bool SettingsDialog::showInvalidInput()
+{
+    for (const FieldCheck &check : std::as_const(m_fieldChecks)) {
+        if (check.error && check.field) {
+            revealWidget(check.field);
+            check.field->setFocus(Qt::OtherFocusReason);
+            return true;
+        }
+    }
+    return false;
+}
+
+void SettingsDialog::revealWidget(QWidget *widget)
+{
+    for (const auto &[page, iconName] : std::as_const(m_pageIcons)) {
+        if (page->widget()->isAncestorOf(widget)) {
+            setCurrentPage(page);
+            break;
+        }
+    }
+    // Select the tab holding the widget in each enclosing tab widget.
+    for (QWidget *child = widget; child->parentWidget(); child = child->parentWidget()) {
+        for (QWidget *parent = child->parentWidget(); parent; parent = parent->parentWidget()) {
+            if (auto *tabs = qobject_cast<QTabWidget *>(parent)) {
+                if (tabs->indexOf(child) >= 0) {
+                    tabs->setCurrentWidget(child);
+                }
+                break;
+            }
+        }
+    }
+}
+
+namespace
+{
+/// The index of the item holding @p target directly in @p layout, or -1.
+int directIndex(QLayout *layout, const QObject *target)
+{
+    for (int i = 0; i < layout->count(); ++i) {
+        QLayoutItem *item = layout->itemAt(i);
+        if (item->widget() == target || item->layout() == target) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/// Adds @p message below the form row or vertical layout item that holds
+/// @p field, climbing out of horizontal rows such as a field and its button.
+void placeBelow(QWidget *field, QLabel *message)
+{
+    QObject *target = field;
+    for (QWidget *container = field->parentWidget(); container; target = container, container = container->parentWidget()) {
+        QList<QLayout *> layouts = container->findChildren<QLayout *>();
+        if (container->layout()) {
+            layouts.prepend(container->layout());
+        }
+        QLayout *layout = nullptr;
+        int index = -1;
+        for (QLayout *candidate : std::as_const(layouts)) {
+            index = directIndex(candidate, target);
+            if (index >= 0) {
+                layout = candidate;
+                break;
+            }
+        }
+        while (layout) {
+            if (auto *form = qobject_cast<QFormLayout *>(layout)) {
+                int row = -1;
+                QFormLayout::ItemRole role;
+                form->getItemPosition(index, &row, &role);
+                form->insertRow(row + 1, QString(), message);
+                return;
+            }
+            auto *box = qobject_cast<QBoxLayout *>(layout);
+            if (box && (box->direction() == QBoxLayout::TopToBottom || box->direction() == QBoxLayout::BottomToTop)) {
+                box->insertWidget(index + 1, message);
+                return;
+            }
+            auto *parent = qobject_cast<QLayout *>(layout->parent());
+            index = parent ? directIndex(parent, layout) : -1;
+            layout = index >= 0 ? parent : nullptr;
+        }
+    }
+}
+}
+
+void SettingsDialog::addFieldCheck(QWidget *field, std::function<SettingsValidation::Problem()> check, QLabel *message)
+{
+    if (!field) {
+        return;
+    }
+    if (!message) {
+        message = new QLabel(field->parentWidget());
+        message->setObjectName(field->objectName() + QStringLiteral("Problem"));
+        message->setWordWrap(true);
+        message->setTextFormat(Qt::PlainText);
+        message->hide();
+        placeBelow(field, message);
+    }
+    if (auto *edit = qobject_cast<QLineEdit *>(field)) {
+        connect(edit, &QLineEdit::textChanged, this, &SettingsDialog::validateFields);
+    } else if (auto *requester = qobject_cast<KUrlRequester *>(field)) {
+        connect(requester, &KUrlRequester::textChanged, this, &SettingsDialog::validateFields);
+    }
+    // A field that becomes unavailable isn't checked.
+    field->installEventFilter(this);
+    m_fieldChecks.append({field, message, std::move(check)});
+}
+
+void SettingsDialog::addSettingsChecks()
+{
+    const auto text = [this](const QString &entry, SettingsValidation::Problem (*check)(const QString &)) {
+        if (auto *edit = findChild<QLineEdit *>(QStringLiteral("kcfg_") + entry)) {
+            addFieldCheck(edit, [edit, check] {
+                return check(edit->text());
+            });
+        }
+    };
+    text(QStringLiteral("CustomDateFormat"), SettingsValidation::dateFormat);
+    text(QStringLiteral("CustomTimeFormat"), SettingsValidation::timeFormat);
+    text(QStringLiteral("SymlinkSuffix"), SettingsValidation::fileNameSuffix);
+    text(QStringLiteral("ChecksumFileName"), SettingsValidation::fileName);
+    if (auto *destination = findChild<QLineEdit *>(QStringLiteral("kcfg_GalleryBatchDestination"))) {
+        addFieldCheck(destination, [destination] {
+            return SettingsValidation::folderPath(destination->text().trimmed(), {.emptyAllowed = true});
+        });
+    }
+    const auto folder = [this](const QString &entry, SettingsValidation::FolderRules rules) {
+        auto *requester = findChild<KUrlRequester *>(QStringLiteral("kcfg_") + entry);
+        if (!requester) {
+            return;
+        }
+        addFieldCheck(requester, [requester, rules] {
+            const QString typed = requester->text().trimmed();
+            // KUrlRequester resolves ~ and addresses; a relative path would be resolved
+            // against an unpredictable folder, so it's reported instead.
+            if (!typed.isEmpty() && !typed.startsWith(QLatin1Char('/')) && !typed.startsWith(QLatin1Char('~')) && !typed.contains(QLatin1Char(':'))) {
+                return SettingsValidation::folderPath(typed, rules);
+            }
+            return SettingsValidation::folder(typed.isEmpty() ? QUrl() : requester->url(), rules);
+        });
+    };
+    folder(QStringLiteral("HomeUrl"), {});
+    folder(QStringLiteral("LeftStartUrl"), {});
+    folder(QStringLiteral("RightStartUrl"), {});
+    folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+}
+
+void SettingsDialog::validateFields()
+{
+    if (m_validating) {
+        return;
+    }
+    m_validating = true;
+    bool invalid = false;
+    for (FieldCheck &check : m_fieldChecks) {
+        if (!check.field || !check.message) {
+            continue;
+        }
+        const SettingsValidation::Problem problem = check.field->isEnabled() ? check.check() : SettingsValidation::Problem{};
+        check.error = problem.isError();
+        invalid = invalid || check.error;
+        const bool newMessage = problem && problem.message != check.message->text();
+        check.message->setText(problem.message);
+        check.message->setVisible(bool(problem));
+        QPalette palette = check.message->palette();
+        if (problem) {
+            KColorScheme::adjustForeground(palette,
+                                           problem.isError() ? KColorScheme::NegativeText : KColorScheme::NeutralText,
+                                           check.message->foregroundRole(),
+                                           KColorScheme::Window);
+        }
+        check.message->setPalette(problem ? palette : QPalette());
+        if (check.field->isEnabled()) {
+            // Read with the field, and when it first appears, since the message below it isn't focused.
+            SettingsAccessibility::setDescription(check.field, problem.message);
+            if (newMessage) {
+                SettingsAccessibility::announce(check.field, problem.message);
+            }
+        }
+    }
+    if (QPushButton *ok = button(QDialogButtonBox::Ok)) {
+        ok->setEnabled(!invalid);
+    }
+    if (QPushButton *apply = button(QDialogButtonBox::Apply); apply && invalid) {
+        apply->setEnabled(false);
+    }
+    m_validating = false;
+    updatePendingChanges();
+}
+
+bool SettingsDialog::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::EnabledChange) {
+        if (m_pendingChanges && watched == button(QDialogButtonBox::Apply)) {
+            updatePendingChanges();
+        }
+        if (auto *widget = qobject_cast<QWidget *>(watched)) {
+            if (std::any_of(m_fieldChecks.cbegin(), m_fieldChecks.cend(), [widget](const FieldCheck &check) {
+                    return check.field == widget;
+                })) {
+                // Queued, so an unavailable field's own description is shown first.
+                QMetaObject::invokeMethod(this, &SettingsDialog::validateFields, Qt::QueuedConnection);
+            }
+        }
+    }
+    return KConfigDialog::eventFilter(watched, event);
+}
+
+void SettingsDialog::reject()
+{
+    // Cancel, Escape and the window's close button all come here.
+    if (!confirmDismissal()) {
+        return;
+    }
+    for (const QPointer<KConfigDialogManager> &manager : std::as_const(m_cancelManagers)) {
+        if (manager) {
+            manager->updateWidgets();
+        }
+    }
+    updateWidgets();
+    KConfigDialog::reject();
+}
+
+void SettingsDialog::closeThen(std::function<void()> next)
+{
+    m_afterClose = std::move(next);
+    reject();
+    // Keep Editing keeps Preferences open; Apply leaves it closing once the changes are saved.
+    if (isVisible() && !m_closing) {
+        m_afterClose = nullptr;
     }
 }
 
@@ -3301,9 +4486,13 @@ QWidget *SettingsDialog::createPreviewsPage()
     auto *form = new QFormLayout(page);
     form->addRow(i18nc("@label:listbox", "Preview panel placement:"),
                  comboBox(QStringLiteral("PreviewPlacement"),
-                          {i18nc("@item:inlistbox", "Pane"), i18nc("@item:inlistbox", "Below panes"), i18nc("@item:inlistbox", "Right of panes")}));
+                          {i18nc("@item:inlistbox", "Pane"),
+                           i18nc("@item:inlistbox", "Below panes"),
+                           i18nc("@item:inlistbox", "Right of panes"),
+                           i18nc("@item:inlistbox", "Left of panes")}));
     form->addRow(QString(), checkBox(QStringLiteral("ShowPreviews"), i18nc("@option:check", "Show previews in new windows")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowRemotePreviews"), i18nc("@option:check", "Show previews in remote folders")));
+    form->addRow(QString(), remoteFoldersNote(QStringLiteral("remotePreviewsNote")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewMediaAutoplay"), i18nc("@option:check", "Automatically play audio and video previews")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewFormatted"), i18nc("@option:check", "Show formatted HTML and Markdown by default")));
     form->addRow(QString(), checkBox(QStringLiteral("PreviewLineNumbers"), i18nc("@option:check", "Show line numbers in text previews")));
@@ -3316,6 +4505,10 @@ QWidget *SettingsDialog::createPreviewsPage()
     textLimit->setRange(1, 16384);
     textLimit->setSuffix(i18nc("@item:valuesuffix kibibytes", " KiB"));
     form->addRow(i18nc("@label:spinbox", "Maximum text in preview panel:"), textLimit);
+    // The shared thumbnail cache isn't a setting: clearing it happens at once and Cancel doesn't undo it (#749).
+    auto *thumbnailCache = new ThumbnailCacheWidget(page);
+    thumbnailCache->setObjectName(QStringLiteral("thumbnailCache"));
+    form->addRow(i18nc("@label", "Thumbnail cache:"), thumbnailCache);
     return page;
 }
 
@@ -3346,7 +4539,8 @@ QWidget *SettingsDialog::createPlacesPage()
             [this, type](bool shown) {
                 m_places->setGroupHidden(type, !shown);
             },
-            true);
+            true,
+            SettingsImpact::Impact::Places);
         form->addRow(label, check);
         label.clear();
     }
@@ -3385,17 +4579,19 @@ QWidget *SettingsDialog::createPanelAppearancePage()
             configure->setEnabled(target && target->isEnabled());
         });
         connect(configure, &QPushButton::clicked, this, [this, target, parent] {
-            accept();
-            if (!target || !parent) {
-                return;
-            }
-            QTimer::singleShot(0, parent, [target] {
-                if (target) {
-                    target->trigger();
+            closeThen([target, parent] {
+                if (!target || !parent) {
+                    return;
                 }
+                QTimer::singleShot(0, parent, [target] {
+                    if (target) {
+                        target->trigger();
+                    }
+                });
             });
         });
     }
+    SettingsEffect::mark(configure, SettingsEffect::Kind::AfterClose);
     form->addRow(i18nc("@title:group", "Section order and titles:"), configure);
     return page;
 }
@@ -3445,6 +4641,7 @@ QWidget *SettingsDialog::createArchivesPage()
     volumeSize->setToolTip(i18nc("@info:tooltip", "The volume size Compress offers, which you can change for each archive"));
     volumeSize->setEnabled(Settings::archiveSplitByDefault());
     connect(split, &QCheckBox::toggled, volumeSize, &QWidget::setEnabled);
+    explainUnavailable(volumeSize, i18nc("@info:tooltip", "Available when Split into volumes is on"));
     auto *splitRow = new QHBoxLayout;
     splitRow->addWidget(split);
     splitRow->addWidget(volumeSize, 1);
@@ -3561,12 +4758,15 @@ QWidget *SettingsDialog::createTaggingLibrariesPage()
     auto *buttons = new QHBoxLayout;
     auto *add = new QPushButton(QIcon::fromTheme(QStringLiteral("list-add")), i18nc("@action:button", "Add Library…"), libraries);
     add->setObjectName(QStringLiteral("taggingAddLibrary"));
+    SettingsEffect::mark(add, SettingsEffect::Kind::Immediate);
     add->setToolTip(i18nc("@info:tooltip", "Index a local folder as a tag library without moving or changing its files"));
     m_removeLibrary = new QPushButton(QIcon::fromTheme(QStringLiteral("list-remove")), i18nc("@action:button", "Remove…"), libraries);
     m_removeLibrary->setObjectName(QStringLiteral("taggingRemoveLibrary"));
+    SettingsEffect::mark(m_removeLibrary, SettingsEffect::Kind::Immediate);
     m_removeLibrary->setToolTip(i18nc("@info:tooltip", "Stop using the selected folder as a library; its metadata is kept and no files are deleted"));
     m_moveLibraryDocument = new QPushButton(libraries);
     m_moveLibraryDocument->setObjectName(QStringLiteral("taggingMoveLibraryMetadata"));
+    SettingsEffect::mark(m_moveLibraryDocument, SettingsEffect::Kind::Immediate);
     buttons->addWidget(add);
     buttons->addWidget(m_removeLibrary);
     buttons->addWidget(m_moveLibraryDocument);
@@ -3640,6 +4840,7 @@ QWidget *SettingsDialog::createTaggingLibrariesPage()
         interval->setEnabled(when->currentIndex() != Settings::EnumAutomaticLibraryRefresh::Never);
     };
     connect(when, &QComboBox::currentIndexChanged, interval, updateInterval);
+    explainUnavailable(interval, i18nc("@info:tooltip", "Available when Refresh libraries automatically isn't Never"));
     updateInterval();
     layout->addWidget(automatic);
     layout->addStretch();
@@ -3662,9 +4863,10 @@ QWidget *SettingsDialog::createTaggingTagsPage()
 
     auto *panel = new QGroupBox(i18nc("@title:group", "Tag Panel"), page);
     auto *panelForm = new QFormLayout(panel);
-    QComboBox *placement =
-        comboBox(QStringLiteral("TagPanelPlacement"),
-                 {i18nc("@item:inlistbox tag panel placement", "On the right"), i18nc("@item:inlistbox tag panel placement", "Below the panes")});
+    QComboBox *placement = comboBox(QStringLiteral("TagPanelPlacement"),
+                                    {i18nc("@item:inlistbox tag panel placement", "On the right"),
+                                     i18nc("@item:inlistbox tag panel placement", "Below the panes"),
+                                     i18nc("@item:inlistbox tag panel placement", "On the left")});
     placement->setToolTip(i18nc("@info:tooltip", "The tag panel's own placement menu and dragging the panel also change this"));
     panelForm->addRow(i18nc("@label:listbox", "Show the tag panel:"), placement);
     layout->addWidget(panel);
@@ -3690,6 +4892,7 @@ QWidget *SettingsDialog::createTaggingTagsPage()
     informationLayout->addWidget(showInherited);
     connect(showTags, &QCheckBox::toggled, showInherited, &QWidget::setEnabled);
     showInherited->setEnabled(showTags->isChecked());
+    explainUnavailable(showInherited, i18nc("@info:tooltip", "Available when Show the tags of the selected item is on"));
     layout->addWidget(information);
 
     auto *searching = new QGroupBox(i18nc("@title:group", "Searching"), page);
@@ -3879,6 +5082,7 @@ QWidget *SettingsDialog::createTaggingEmbeddedMetadataPage()
     layout->addWidget(import);
     layout->addStretch();
 
+    explainUnavailable(onRefresh, i18nc("@info:tooltip", "Available when at least one property is imported"));
     const auto update = [keys, mappings = m_metadataMappings, onRefresh, refreshHint] {
         mappings->setVisibleKeys(keys->enabledKeys());
         const bool mapped = mappings->hasVisibleMappings();
@@ -4110,6 +5314,7 @@ QWidget *SettingsDialog::createStatusBarPage()
         spacing->setEnabled(density->currentIndex() == Settings::EnumBarDensity::Custom);
     });
     spacing->setEnabled(density->currentIndex() == Settings::EnumBarDensity::Custom);
+    explainUnavailable(spacing, i18nc("@info:tooltip", "Available when Bar density is Custom"));
     form->addRow(i18nc("@label:listbox", "Bar density:"), density);
     form->addRow(i18nc("@label:spinbox", "Custom bar spacing:"), spacing);
     return page;
@@ -4140,31 +5345,16 @@ QWidget *SettingsDialog::createContextMenuActionsPage()
     form->addRow(QString(), checkBox(QStringLiteral("ShowDelete"), i18nc("@option:check", "Delete Permanently")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowOpenTerminal"), i18nc("@option:check", "Open Terminal Here")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowCopyPath"), i18nc("@option:check", "Copy Path")));
-    auto *list = new HiddenItemsList;
-    const QList<std::pair<QString, QString>> entries{
-        {QStringLiteral("open"), i18nc("@item:inlistbox", "Open")},
-        {QStringLiteral("open_in_tab"), i18nc("@item:inlistbox", "Open in New Tab")},
-        {QStringLiteral("open_in_other_pane"), i18nc("@item:inlistbox", "Open in Other Pane")},
-        {QStringLiteral("open_with"), i18nc("@item:inlistbox", "Open With")},
-        {QStringLiteral("new_menu"), i18nc("@item:inlistbox", "Create New")},
-        {QStringLiteral("new_tab"), i18nc("@item:inlistbox", "New Tab")},
-        {QStringLiteral("cut"), i18nc("@item:inlistbox", "Cut")},
-        {QStringLiteral("copy"), i18nc("@item:inlistbox", "Copy")},
-        {QStringLiteral("paste"), i18nc("@item:inlistbox", "Paste")},
-        {QStringLiteral("copy_to"), i18nc("@item:inlistbox", "Plasma Opus Copy to Other Pane / Copy To")},
-        {QStringLiteral("move_to"), i18nc("@item:inlistbox", "Plasma Opus Move to Other Pane / Move To")},
-        {QStringLiteral("rename"), i18nc("@item:inlistbox", "Rename")},
-        {QStringLiteral("trash"), i18nc("@item:inlistbox", "Move to Trash")},
-        {QStringLiteral("delete"), i18nc("@item:inlistbox", "Delete Permanently")},
-        {QStringLiteral("refresh"), i18nc("@item:inlistbox", "Reload")},
-        {QStringLiteral("terminal"), i18nc("@item:inlistbox", "Open Terminal Here")},
-        {QStringLiteral("copy_path"), i18nc("@item:inlistbox", "Copy Path")},
-        {QStringLiteral("properties"), i18nc("@item:inlistbox", "Properties")},
-    };
-    for (const auto &[id, label] : entries) {
-        list->addItem(id, label);
-    }
-    form->addRow(i18nc("@label", "Show these actions:"), bound(list, QStringLiteral("HiddenContextActions"), "hiddenItems"));
+    auto *editor = new ContextMenuEditor;
+    editor->setObjectName(QStringLiteral("contextMenuEditor"));
+    bound(editor->list(), QStringLiteral("HiddenContextActions"), "hiddenItems");
+    bound(editor->orderField(), QStringLiteral("ContextMenuOrder"), "order");
+    auto *hint = new QLabel(i18nc("@info",
+                                  "Check the entries to show and drag them, or use Move Up and Move Down, to change their order. Each menu "
+                                  "shows the entries that apply to it, separated by group. The options above still apply."));
+    hint->setWordWrap(true);
+    form->addRow(i18nc("@label", "Entries, in menu order:"), editor);
+    form->addRow(QString(), hint);
     return page;
 }
 
@@ -4180,6 +5370,7 @@ QWidget *SettingsDialog::createServiceMenusPage()
     auto *downloadRow = new QHBoxLayout;
     auto *download = new KNSWidgets::Button(i18nc("@action:button", "Download New Services…"), QLatin1String(ServiceMenus::DownloadConfig), list);
     download->setObjectName(QStringLiteral("serviceMenuDownload"));
+    SettingsEffect::mark(download, SettingsEffect::Kind::Manager);
     downloadRow->addWidget(download);
     downloadRow->addStretch();
     column->addLayout(downloadRow);
@@ -4267,7 +5458,8 @@ void SettingsDialog::refreshServiceMenus()
                     config.group(QLatin1String(ServiceMenus::ShowGroup)).writeEntry(key, shown);
                     config.sync();
                 },
-                shownByDefault);
+                shownByDefault,
+                SettingsImpact::Impact::ServiceMenus);
             check->setIcon(QIcon::fromTheme(entry.iconName));
             const QSignalBlocker blocker(check);
             check->setChecked(read());
@@ -4329,7 +5521,8 @@ QWidget *SettingsDialog::createConfirmationsPage()
                 group.writeEntry(key, confirm);
                 group.sync();
             },
-            defaultValue);
+            defaultValue,
+            SettingsImpact::Impact::KioSettings);
     };
     form->addRow(i18nc("@title:group", "Ask for confirmation (shared with Dolphin):"),
                  kioConfirmation(QStringLiteral("kioConfirmTrash"), i18nc("@option:check", "When moving to the trash"), "ConfirmTrash", false));
@@ -4349,18 +5542,30 @@ QWidget *SettingsDialog::createConfirmationsPage()
     return page;
 }
 
-QCheckBox *
-SettingsDialog::addSharedToggle(const QString &name, const QString &text, std::function<bool()> read, std::function<void(bool)> write, bool defaultValue)
+QCheckBox *SettingsDialog::addSharedToggle(const QString &name,
+                                           const QString &text,
+                                           std::function<bool()> read,
+                                           std::function<void(bool)> write,
+                                           bool defaultValue,
+                                           std::optional<SettingsImpact::Impact> shared)
 {
     auto *check = new QCheckBox(text);
     check->setObjectName(name);
-    connect(check, &QCheckBox::toggled, this, &SettingsDialog::updateButtons);
-    m_sharedToggles.append({check, std::move(read), std::move(write), defaultValue});
+    if (shared) {
+        SettingsScopeNotes::noteImpact(check, *shared);
+    }
+    connect(check, &QCheckBox::toggled, this, &SettingsDialog::editorChanged);
+    m_sharedToggles.append({check, std::move(read), std::move(write), defaultValue, shared});
     return check;
 }
 
 void SettingsDialog::updateSettings()
 {
+    // Before KConfigDialog saves the pages, which happens after this.
+    m_applying = true;
+    m_heldBeforeApply = SettingsPersistence::held(*Settings::self());
+    m_changedElsewhere = SettingsPersistence::changedElsewhere(m_storedEntries, SettingsPersistence::stored(*Settings::self()), m_heldBeforeApply);
+    scheduleFinishApplying();
     confirmYaziKeyPreset();
     if (m_yaziResetPending) {
         m_yaziResetPending = false;
@@ -4453,6 +5658,23 @@ void SettingsDialog::updateSettings()
 
 void SettingsDialog::updateWidgets()
 {
+    {
+        // Each editor reports its change, and every report would check every page's settings.
+        const QScopedValueRollback updating(m_updatingWidgets, true);
+        reloadOwnWidgets();
+    }
+    updateButtons();
+}
+
+void SettingsDialog::editorChanged()
+{
+    if (!m_updatingWidgets) {
+        updateButtons();
+    }
+}
+
+void SettingsDialog::reloadOwnWidgets()
+{
     const QSignalBlocker blocker(m_selectionFilters);
     m_selectionFilters->setRules(selectionFilters().readEntry("Patterns", QStringList()));
     m_savedSelectionFilters = m_selectionFilters->rules();
@@ -4488,14 +5710,26 @@ void SettingsDialog::updateWidgets()
 
 void SettingsDialog::updateWidgetsDefault()
 {
-    m_selectionFilters->setRules({});
-    for (const SharedToggle &toggle : std::as_const(m_sharedToggles)) {
-        toggle.check->setChecked(toggle.defaultValue);
+    restoreOwnDefaults(nullptr);
+}
+
+void SettingsDialog::restoreOwnDefaults(const QWidget *scope)
+{
+    const auto within = [scope](const QWidget *widget) {
+        return widget && (!scope || scope->isAncestorOf(widget));
+    };
+    if (within(m_selectionFilters)) {
+        m_selectionFilters->setRules({});
     }
-    if (desktopTray()) {
+    for (const SharedToggle &toggle : std::as_const(m_sharedToggles)) {
+        if (within(toggle.check)) {
+            toggle.check->setChecked(toggle.defaultValue);
+        }
+    }
+    if (desktopTray() && within(m_globalShortcutKey)) {
         m_globalShortcutKey->setKeySequence(DesktopTray::defaultGlobalShortcut());
     }
-    if (m_writeDropDownShortcut) {
+    if (m_writeDropDownShortcut && within(m_dropDownShortcut)) {
         // The drop-down window has no shortcut until the user chooses one.
         m_dropDownShortcut->clearKeySequence();
     }

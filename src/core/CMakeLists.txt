@@ -1,4 +1,6 @@
 add_library(opusfm_core STATIC
+    actionhelp.cpp
+    actionhelp.h
     activityassociations.cpp
     activityassociations.h
     activityusage.cpp
@@ -21,6 +23,8 @@ add_library(opusfm_core STATIC
     atuin.h
     archivewriter.cpp
     archivewriter.h
+    batchoutcome.cpp
+    batchoutcome.h
     batchrename.cpp
     batchrename.h
     batchrenamepresets.cpp
@@ -39,6 +43,10 @@ add_library(opusfm_core STATIC
     colorschemes.h
     commandpalette.cpp
     commandpalette.h
+    compressedfile.cpp
+    compressedfile.h
+    contextmenulayout.cpp
+    contextmenulayout.h
     customcommands.cpp
     customcommands.h
     defaultfilemanager.cpp
@@ -57,14 +65,20 @@ add_library(opusfm_core STATIC
     filepublish.h
     filesplitter.cpp
     filesplitter.h
+    filenamedisplay.cpp
+    filenamedisplay.h
     filetypeplaces.cpp
     filetypeplaces.h
+    filtersummary.cpp
+    filtersummary.h
     favoritesmodel.cpp
     favoritesmodel.h
     flatview.cpp
     flatview.h
     foldermetadata.cpp
     foldermetadata.h
+    foldersizes.cpp
+    foldersizes.h
     foldercomparison.cpp
     foldercomparison.h
     foldercolors.cpp
@@ -77,14 +91,22 @@ add_library(opusfm_core STATIC
     foldersync.h
     foldersyncprofiles.cpp
     foldersyncprofiles.h
+    helptopics.cpp
+    helptopics.h
     hiddenfolders.cpp
     hiddenfolders.h
     ignorelist.cpp
     ignorelist.h
     labelcolor.cpp
     labelcolor.h
+    layoutregions.cpp
+    layoutregions.h
     linkednavigation.cpp
     linkednavigation.h
+    listfilter.cpp
+    listfilter.h
+    listingstate.cpp
+    listingstate.h
     localizeddates.cpp
     localizeddates.h
     localizednumbers.cpp
@@ -117,6 +139,8 @@ add_library(opusfm_core STATIC
     kwinscript.h
     mediabackend.cpp
     mediabackend.h
+    motion.cpp
+    motion.h
     mounttable.cpp
     mounttable.h
     librarymoves.cpp
@@ -147,6 +171,8 @@ add_library(opusfm_core STATIC
     draftstore.h
     documentformats.cpp
     documentformats.h
+    documentviewers.cpp
+    documentviewers.h
     duplicatefinder.cpp
     duplicatefinder.h
     editorproviders.cpp
@@ -157,8 +183,12 @@ add_library(opusfm_core STATIC
     effectiveappearance.h
     executables.cpp
     executables.h
+    extractionspace.cpp
+    extractionspace.h
     embeddedmetadata.cpp
     embeddedmetadata.h
+    imagecomparison.cpp
+    imagecomparison.h
     imagedetails.cpp
     imagedetails.h
     imageconversion.cpp
@@ -168,6 +198,8 @@ add_library(opusfm_core STATIC
     navigationhistory.cpp
     navigationshortcuts.cpp
     navigationshortcuts.h
+    newfolderdrop.cpp
+    newfolderdrop.h
     nextcloudaccount.cpp
     nextcloudaccount.h
     nextcloudassets.cpp
@@ -190,8 +222,12 @@ add_library(opusfm_core STATIC
     officeapps.h
     onlineaccounts.cpp
     onlineaccounts.h
+    operationhistory.cpp
+    operationhistory.h
     operationjob.cpp
     operationjob.h
+    panelextent.cpp
+    panelextent.h
     pathfilter.cpp
     pathfilter.h
     navigationhistory.h
@@ -207,6 +243,8 @@ add_library(opusfm_core STATIC
     remotemounts.h
     remoteprofiles.cpp
     remoteprofiles.h
+    removalselection.cpp
+    removalselection.h
     rsyncsync.cpp
     rsyncsync.h
     runnermatches.cpp
@@ -231,6 +269,20 @@ add_library(opusfm_core STATIC
     session.cpp
     settingsbackup.cpp
     settingsbackup.h
+    settingspersistence.cpp
+    settingspersistence.h
+    settingssearch.cpp
+    settingssearch.h
+    settingsimpact.cpp
+    settingsimpact.h
+    settingshelp.cpp
+    settingshelp.h
+    settingspages.cpp
+    settingspages.h
+    settingsscope.cpp
+    settingsscope.h
+    settingsvalidation.cpp
+    settingsvalidation.h
     servicemenus.cpp
     servicemenus.h
     sharedsearch.cpp
@@ -239,11 +291,17 @@ add_library(opusfm_core STATIC
     shortcuthints.h
     shortcutstorage.cpp
     shortcutstorage.h
+    shortcuttooltip.cpp
+    shortcuttooltip.h
     session.h
     tabcolors.cpp
     tabcolors.h
     startup.cpp
     startup.h
+    startupprofile.cpp
+    startupprofile.h
+    statusreader.cpp
+    statusreader.h
     stylesheets.cpp
     stylesheets.h
     symlinks.cpp
@@ -259,14 +317,24 @@ add_library(opusfm_core STATIC
     tagsearch.cpp
     terminalproviders.cpp
     tagsearch.h
+    textmatch.cpp
+    textmatch.h
+    thumbnailcache.cpp
+    thumbnailcache.h
     themeprofiles.cpp
     themeprofiles.h
+    toolbaritems.cpp
+    toolbaritems.h
+    toolbarreference.cpp
+    toolbarreference.h
     treemap.cpp
     treemap.h
     transferqueue.cpp
     transferqueue.h
     traypolicy.cpp
     traypolicy.h
+    urlprivacy.cpp
+    urlprivacy.h
     vaultsettings.cpp
     vaultsettings.h
     viewsettings.cpp
@@ -275,6 +343,8 @@ add_library(opusfm_core STATIC
     vimnavigation.h
     wikilinks.cpp
     wikilinks.h
+    windowfit.cpp
+    windowfit.h
     workspacecatalog.cpp
     workspacecatalog.h
     workspaceappearance.cpp
@@ -297,9 +367,12 @@ if(KF6Baloo_FOUND)
 endif()
 
 if(OPUSFM_HAVE_MPV)
-    target_sources(opusfm_core PRIVATE mpvplayer.cpp mpvplayer.h)
+    target_sources(opusfm_core PRIVATE mpvlibrary.cpp mpvlibrary.h mpvplayer.cpp mpvplayer.h)
     target_compile_definitions(opusfm_core PUBLIC OPUSFM_HAVE_MPV)
-    target_link_libraries(opusfm_core PUBLIC PkgConfig::MPV)
+    # Only libmpv's headers: MpvLibrary loads the library when playback first
+    # needs it, so it and its dependencies aren't loaded at startup (#478).
+    target_include_directories(opusfm_core PUBLIC $<TARGET_PROPERTY:PkgConfig::MPV,INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_options(opusfm_core PUBLIC $<TARGET_PROPERTY:PkgConfig::MPV,INTERFACE_COMPILE_OPTIONS>)
 endif()
 
 if(AccountsQt6_FOUND)
@@ -310,6 +383,7 @@ endif()
 
 target_link_libraries(opusfm_core
     PUBLIC
+        Qt6::Concurrent
         Qt6::Core
         Qt6::DBus
         Qt6::Gui
@@ -325,6 +399,7 @@ target_link_libraries(opusfm_core
         KF6::GuiAddons
         KF6::KIOGui
         LibArchive::LibArchive
+        ZLIB::ZLIB
 )
 
 # KDE's shortcut editor saves shortcuts in XML ui.rc files, which shortcutstorage reads.

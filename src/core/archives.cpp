@@ -2,11 +2,14 @@
 
 #include "archives.h"
 
+#include "compressedfile.h"
+
 #include <K7Zip>
 #include <KArchiveDirectory>
 #include <KArchiveEntry>
 #include <KArchiveFile>
 #include <KLocalizedString>
+#include <KProtocolInfo>
 #include <KProtocolManager>
 #include <KTar>
 #include <KZip>
@@ -130,7 +133,7 @@ bool readArchiveDirectory(const KArchiveDirectory *directory, QString *error)
     return true;
 }
 
-QString extractSevenZip(const QString &fileName, const QString &destination, const QString &password)
+QString extractSevenZip(const QString &fileName, const QString &destination, const QString &password, bool *created)
 {
     K7Zip source(fileName);
     source.setPassword(password);
@@ -146,6 +149,7 @@ QString extractSevenZip(const QString &fileName, const QString &destination, con
     if (!QDir().mkdir(destination)) {
         return i18nc("@info:status archive extraction", "Could not create destination folder: %1", destination);
     }
+    *created = true;
     archive_write_disk_set_options(disk.get(), ARCHIVE_EXTRACT_SECURE_NODOTDOT | ARCHIVE_EXTRACT_SECURE_SYMLINKS | ARCHIVE_EXTRACT_NO_OVERWRITE);
     const auto diskError = [&disk] {
         const char *text = archive_error_string(disk.get());
@@ -236,12 +240,21 @@ QUrl Archives::browseUrl(const QUrl &file, const QString &mimeType)
     }
     const QString protocol = KProtocolManager::protocolForArchiveMimetype(mimeType);
     if (protocol.isEmpty()) {
+        if (isSingleCompressed(file, mimeType)) {
+            return CompressedFile::browseUrl(file.toLocalFile());
+        }
         return {};
     }
     QUrl url;
     url.setScheme(protocol);
     url.setPath(file.toLocalFile() + u'/');
     return url;
+}
+
+bool Archives::isSingleCompressed(const QUrl &file, const QString &mimeType)
+{
+    return file.isLocalFile() && CompressedFile::isSingleCompressed(mimeType) && KProtocolManager::protocolForArchiveMimetype(mimeType).isEmpty()
+        && KProtocolInfo::isKnownProtocol(CompressedFile::scheme());
 }
 
 QString Archives::baseName(const QString &fileName)
@@ -260,6 +273,10 @@ Archives::TestResult Archives::testIntegrity(const QString &fileName, const QStr
         return TestResult::Failed;
     }
     const QString suffix = QFileInfo(fileName).suffix().toLower();
+    if (const QString mime = QMimeDatabase().mimeTypeForFile(fileName).name(); CompressedFile::isSingleCompressed(mime)) {
+        *resultError = CompressedFile::verify(fileName, mime);
+        return resultError->isEmpty() ? TestResult::Passed : TestResult::Failed;
+    }
     if (suffix == QLatin1String("zip")) {
         return testZipIntegrity(fileName, password, resultError);
     }
@@ -348,17 +365,10 @@ Archives::TestResult Archives::testIntegrity(const QString &fileName, const QStr
     return TestResult::Passed;
 }
 
-QString Archives::extractProtected(const QString &fileName, const QString &destination, const QString &password)
+namespace
 {
-    if (password.isEmpty() || !QDir::isAbsolutePath(destination)) {
-        return i18nc("@info:status archive extraction", "A password and an absolute destination are required.");
-    }
-    if (password.contains(QChar::Null)) {
-        return i18nc("@info:status archive extraction", "The password cannot contain a NUL character.");
-    }
-    if (QFileInfo(fileName).suffix().compare(QLatin1String("7z"), Qt::CaseInsensitive) == 0) {
-        return extractSevenZip(fileName, destination, password);
-    }
+QString extractWithLibarchive(const QString &fileName, const QString &destination, const QString &password, bool *created)
+{
     using ReadPtr = std::unique_ptr<archive, decltype(&archive_read_free)>;
     using DiskPtr = std::unique_ptr<archive, decltype(&archive_write_free)>;
     ReadPtr reader(archive_read_new(), archive_read_free);
@@ -380,6 +390,7 @@ QString Archives::extractProtected(const QString &fileName, const QString &desti
     if (!QDir().mkdir(destination)) {
         return i18nc("@info:status archive extraction", "Could not create destination folder: %1", destination);
     }
+    *created = true;
     archive_write_disk_set_options(disk.get(), ARCHIVE_EXTRACT_SECURE_NODOTDOT | ARCHIVE_EXTRACT_SECURE_SYMLINKS | ARCHIVE_EXTRACT_NO_OVERWRITE);
     archive_entry *entry = nullptr;
     int status;
@@ -421,4 +432,25 @@ QString Archives::extractProtected(const QString &fileName, const QString &desti
         return errorText(disk.get());
     }
     return {};
+}
+}
+
+QString Archives::extractProtected(const QString &fileName, const QString &destination, const QString &password)
+{
+    if (password.isEmpty() || !QDir::isAbsolutePath(destination)) {
+        return i18nc("@info:status archive extraction", "A password and an absolute destination are required.");
+    }
+    if (password.contains(QChar::Null)) {
+        return i18nc("@info:status archive extraction", "The password cannot contain a NUL character.");
+    }
+    bool created = false;
+    const QString error = QFileInfo(fileName).suffix().compare(QLatin1String("7z"), Qt::CaseInsensitive) == 0
+        ? extractSevenZip(fileName, destination, password, &created)
+        : extractWithLibarchive(fileName, destination, password, &created);
+    // A wrong password or an unsafe entry can stop extraction part way, leaving
+    // undecrypted or incomplete files; only a folder this call created is removed.
+    if (!error.isEmpty() && created && !QDir(destination).removeRecursively()) {
+        return i18nc("@info:status archive extraction %1 is the reason, %2 a folder", "%1. A partial folder remains at %2.", error, destination);
+    }
+    return error;
 }

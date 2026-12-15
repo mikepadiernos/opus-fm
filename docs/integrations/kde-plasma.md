@@ -286,10 +286,10 @@ association uses the workspace's own behaviours, or all, selected or none of
 them, independently of other Activities. When the current Activity changes, a
 message above the panes offers to switch to its workspace and open its folders
 in new tabs; nothing is applied until **Apply** is chosen, and the switch asks
-first as any workspace switch does. **View › Apply Activity Association**
-applies it at any other time. Associations are kept when their Activity is
-removed, their workspace is deleted or a folder is missing, and the missing
-parts are reported instead of applied.
+first as any workspace switch does. **View › Workspaces › Apply Activity
+Association** applies it at any other time. Associations are kept when their
+Activity is removed, their workspace is deleted or a folder is missing, and the
+missing parts are reported instead of applied.
 
 Plasma Opus only reads Activities: it never creates, removes or switches them,
 and leaves recent-file history to KDE. It reports visited folders and opened
@@ -299,28 +299,28 @@ the trash and administrator locations are never reported, nor are passwords in
 remote addresses.
 
 **Settings:** **Preferences › KDE Plasma › Activities**, which **View ›
-Activity Associations…** also opens, edits the associations once **Associate
-workspaces and default folders with Plasma Activities** is checked, and
-chooses whether to offer an Activity's association when the current Activity
+Workspaces › Activity Associations…** also opens, edits the associations once
+**Associate workspaces and default folders with Plasma Activities** is checked,
+and chooses whether to offer an Activity's association when the current Activity
 changes. Changes are saved with the other settings, and **Restore Defaults**
-turns associations off without clearing them. **Configure Plasma
-Activities…** opens Plasma's Activities settings to create, rename or remove
-Activities. Clear **Report visited folders and opened files to Plasma
-Activities** to stop reporting recent files.
+turns associations off without clearing them. **Configure Plasma Activities…**
+opens Plasma's Activities settings to create, rename or remove Activities. Clear
+**Report visited folders and opened files to Plasma Activities** to stop
+reporting recent files.
 
 #### KDE Connect
 
 ![Merged][merged] · [M27][m27] [#389][issue-389] · [M28][m28] [#393][issue-393]
 
-**File › Send to Device…** sends the selected local files to a paired device
-through KDE Connect's share plugin. The dialog lists the files it will send
-and the items it cannot, such as folders, remote locations and missing items,
-and each paired device with why it cannot receive files when it is offline or
-has file sharing turned off. Nothing is sent until **Send** is pressed, and the
-last device used is chosen again. When KDE Connect is not running or no device
-is paired, the dialog says so. KDE Connect's own notifications show each
-transfer's progress and result. Plasma Opus never pairs devices or changes KDE
-Connect settings.
+**File › Send and Share › Send to Device…** sends the selected local files to a
+paired device through KDE Connect's share plugin. The dialog lists the files it
+will send and the items it cannot, such as folders, remote locations and missing
+items, and each paired device with why it cannot receive files when it is
+offline or has file sharing turned off. Nothing is sent until **Send** is
+pressed, and the last device used is chosen again. When KDE Connect is not
+running or no device is paired, the dialog says so. KDE Connect's own
+notifications show each transfer's progress and result. Plasma Opus never pairs
+devices or changes KDE Connect settings.
 
 **Settings:** under **Preferences › KDE Plasma › KDE Connect**, turn the
 action off, or stop choosing the last device used again. **Configure KDE
@@ -402,7 +402,7 @@ folder of that application's last accepted choice, kept in session state;
 
 ![Merged][merged] · [M27][m27] [#703][issue-703] · [M28][m28] [#705][issue-705]
 
-**File › Mount Manager…** lists mounted and fstab-defined file systems with
+**Tools › Mount Manager…** lists mounted and fstab-defined file systems with
 their name, state, device, type, mount point, size, free space and a usage
 bar. Network and FUSE mounts, such as remote drives, are included. Activating
 an entry opens it in the active pane, mounting it first when needed. Mount,
@@ -476,14 +476,14 @@ From [M27.02][m27], with settings from [M28][m28].
 
 ![Merged][merged] · [M27][m27] [#280][issue-280]
 
-When [Ark](https://apps.kde.org/ark/) is installed, **File › Open in Ark**
-opens a local archive in Ark's window to add, rename or remove entries.
+When [Ark](https://apps.kde.org/ark/) is installed, **File › Archive › Open in
+Ark** opens a local archive in Ark's window to add, rename or remove entries.
 **Extract to Other Pane** hands local formats that no KIO archive worker
 browses, such as RAR, to Ark in batch mode, extracting into a new, uniquely
 named folder so nothing is overwritten. Plasma Opus reads which formats Ark can
-open and create from Ark's installed backend plugins and the programs they
-need, such as `unrar` or `7z`, and reports a missing Ark. Ark's own **Extract**
-and **Compress** service menus appear in the context menu as usual.
+open and create from Ark's installed backend plugins and the programs they need,
+such as `unrar` or `7z`, and reports a missing Ark. Ark's own **Extract** and
+**Compress** service menus appear in the context menu as usual.
 
 **See also:** [Ark integration](../CAVEATS.md#ark-integration).
 
@@ -491,12 +491,12 @@ and **Compress** service menus appear in the context menu as usual.
 
 ![Merged][merged] · [M27][m27] [#647][issue-647] · [M28][m28] [#665][issue-665]
 
-The built-in **Compress** dialog also writes 7z archives without a password
-and can split any archive into numbered volumes, such as `photos.7z.001`.
-**More Options in Ark…** opens Ark's Compress dialog instead, for encrypted 7z
-with encrypted file names, compression levels and multi-volume archives where
-Ark's backends support them. **File › Add to Archive…** adds the selection to
-an existing archive Ark can write, after a confirmation, and refuses formats
+The built-in **Compress** dialog also writes 7z archives without a password and
+can split any archive into numbered volumes, such as `photos.7z.001`. **More
+Options in Ark…** opens Ark's Compress dialog instead, for encrypted 7z with
+encrypted file names, compression levels and multi-volume archives where Ark's
+backends support them. **File › Archive › Add to Archive…** adds the selection
+to an existing archive Ark can write, after a confirmation, and refuses formats
 the installed backends can only extract, such as RAR without `rar`.
 
 **Settings:** set the default format, whether to split into volumes and their
@@ -510,14 +510,14 @@ Defaults**, which also reports whether Ark can write encrypted 7z archives.
 
 ![Merged][merged] · [M27][m27] [#648][issue-648]
 
-**File › Mount Disk Image** and **Unmount Disk Image** mount and unmount the
-selected ISO or raw disk image through the Mount ISO action from Dolphin's
-plugins, which asks UDisks2 to attach a loop device and mount it, rather than
-custom mount code. The context menu offers whichever applies, in place of the
-plugin's own entries. Mounted images appear in Places through Solid. The
-status bar reports the mount point, or what is left attached or mounted when
-authorization is refused, and a dialog explains when the plugin is not
-installed.
+**File › Disk Images and Packages › Mount Disk Image** and **Unmount Disk
+Image** mount and unmount the selected ISO or raw disk image through the Mount
+ISO action from Dolphin's plugins, which asks UDisks2 to attach a loop device
+and mount it, rather than custom mount code. The context menu offers whichever
+applies, in place of the plugin's own entries. Mounted images appear in Places
+through Solid. The status bar reports the mount point, or what is left attached
+or mounted when authorization is refused, and a dialog explains when the plugin
+is not installed.
 
 **See also:** [Disk images](../CAVEATS.md#desktop-integration).
 
@@ -525,12 +525,13 @@ installed.
 
 ![Merged][merged] · [M27][m27] [#281][issue-281] · [M28][m28] [#296][issue-296]
 
-**File › Application Package…**, also in the context menu, identifies a
-selected AppImage, Flatpak bundle, `.flatpakref` or `.flatpakrepo` file, snap
-file, or a folder inside an installed Flatpak application or snap. It shows
-the package's name, ID, branch, source and installed state, and the output of
-`flatpak info`, including sandbox permissions, or `snap info` and
-`snap connections`. It offers the actions that apply:
+**File › Disk Images and Packages › Application Package…**, also in the context
+menu, identifies a selected AppImage, Flatpak bundle, `.flatpakref` or
+`.flatpakrepo` file, snap file, or a folder inside an installed Flatpak
+application or snap. It shows the package's name, ID, branch, source and
+installed state, and the output of `flatpak info`, including sandbox
+permissions, or `snap info` and `snap connections`. It offers the actions that
+apply:
 
 - run an AppImage, after asking to mark it executable, or an installed
   application;
@@ -563,7 +564,7 @@ From [M27.03][m27], with settings from [M28][m28].
 
 ![Merged][merged] · [M27][m27] [#441][issue-441]
 
-**File › Indexing Status…**, also offered by the search panel's **Indexing
+**Tools › Indexing Status…**, also offered by the search panel's **Indexing
 Status…** button in the **Indexed locations (Baloo)** scope, shows the file
 indexer's state and progress, whether indexing is on and covers contents and
 metadata, the indexed and excluded folders and the exclusion patterns from KDE
@@ -671,7 +672,7 @@ From [M27.04][m27], with settings from [M28][m28].
 
 ![Merged][merged] · [M27][m27] [#289][issue-289] · [M28][m28] [#295][issue-295]
 
-**File › Open Terminal With** and the folder context menus open the active
+**Tools › Open Terminal With** and the folder context menus open the active
 local folder in KDE's **Default Terminal**,
 [Konsole](https://apps.kde.org/konsole/),
 [Yakuake](https://apps.kde.org/yakuake/) or Kwi. Konsole and Kwi start with
@@ -695,7 +696,7 @@ aren't installed.
 
 ![Merged][merged] · [M27][m27] [#364][issue-364] · [M28][m28] [#367][issue-367]
 
-**File › Search Command History with Atuin**, also in the terminal panel's
+**Tools › Search Command History with Atuin**, also in the terminal panel's
 menu, shows the embedded terminal and types
 [Atuin](https://docs.atuin.sh/)'s interactive search into the current session.
 Atuin shows the chosen command in the terminal instead of running it. Plasma
@@ -718,7 +719,7 @@ From [M27.05][m27], with settings from [M28][m28].
 
 ![Merged][merged] · [M27][m27] [#319][issue-319] · [M28][m28] [#320][issue-320]
 
-**File › Edit With**, also in the context menu of selected files, opens them
+**Tools › Edit With**, also in the context menu of selected files, opens them
 in [KWrite](https://apps.kde.org/kwrite/) or [Kate](https://apps.kde.org/kate/)
 as separate applications, or in Neovim, Rune, micro or nano in a new embedded
 terminal tab. Editors that aren't installed are disabled with a tooltip saying
@@ -739,7 +740,7 @@ Applications › Editor**.
 
 The preview panel shows OpenDocument and Microsoft Office documents,
 spreadsheets and presentations read-only through an installed viewer component
-for the format, such as Calligra's. **File › Open in Office Application**, also
+for the format, such as Calligra's. **Tools › Open in Office Application**, also
 in the context menu when every selected file is an office document, opens them
 in [LibreOffice](https://www.libreoffice.org/),
 [Calligra](https://calligra.org/) or
@@ -763,7 +764,7 @@ that isn't installed is reported rather than replaced.
 ![Merged][merged] · [M27][m27] [#675][issue-675] · [M28][m28]
 [#320][issue-320], [#676][issue-676]
 
-**File › Edit**, <kbd>F4</kbd>, also in the context menu of a single editable
+**Tools › Edit**, <kbd>F4</kbd>, also in the context menu of a single editable
 file, opens the selected file in a suitable tool:
 
 | Kind of file | Tools, in order of preference                                                                                  |
@@ -860,6 +861,11 @@ Video needs OpenGL; when mpv is missing or can't draw, Qt Multimedia plays the
 file and a notice says why. The embedded player ignores your `mpv.conf` and
 scripts. **Open with mpv** in the context menu still opens local audio and
 video in the mpv application.
+
+libmpv is loaded the first time mpv plays something, not at startup, so it
+doesn't slow down starting Plasma Opus. If it was built with libmpv but the
+libmpv runtime has since been removed, the notice reports that it couldn't be
+loaded and Qt Multimedia plays the file.
 
 **Settings:** **Audio and video playback** under **Preferences › Applications
 › Media** chooses the backend and reports when this build has no mpv support
@@ -1014,11 +1020,11 @@ mounts, busy folders and failed unmounts are reported.
 
 ![Merged][merged] · [M27][m27] [#653][issue-653] · [M28][m28] [#664][issue-664]
 
-**File › Share on Local Network…** shares the selected local items, or the
-current folder when nothing is selected, with browsers and WebDAV clients on
-the local network until the dialog closes, Plasma Opus quits or a time limit,
-30 minutes by default, runs out. Each link contains a random token, and shared
-items are read-only.
+**File › Send and Share › Share on Local Network…** shares the selected local
+items, or the current folder when nothing is selected, with browsers and WebDAV
+clients on the local network until the dialog closes, Plasma Opus quits or a
+time limit, 30 minutes by default, runs out. Each link contains a random token,
+and shared items are read-only.
 
 - **Choices:** the dialog offers the computer's network addresses, checking
   only private ones, a port, HTTPS with a certificate made for the share, and
@@ -1078,7 +1084,7 @@ KDE's settings ([#371][issue-371]).
 
 ![Merged][merged] · [M27][m27] [#363][issue-363] · [M28][m28] [#366][issue-366]
 
-**File › Compare and Synchronize Folders…** offers **rsync** under
+**Tools › Compare › Compare and Synchronize Folders…** offers **rsync** under
 **Synchronize with** when [rsync](https://rsync.samba.org/) is installed, and
 also opens when one pane shows a folder on an SSH host through `sftp:/` or
 `fish:/`; rsync then compares the folders too, with the same filters, profiles
@@ -1110,7 +1116,7 @@ dry run and confirmation stay required either way.
 
 ![Merged][merged] · [M27][m27] [#718][issue-718] · [M28][m28] [#720][issue-720]
 
-**File › Cloud Sync…** keeps chosen local folders in two-way sync with KIO
+**Tools › Cloud Sync…** keeps chosen local folders in two-way sync with KIO
 locations, such as Nextcloud, WebDAV, SFTP, SMB or S3 folders and KDE Online
 Accounts storage, or with rclone remotes.
 
@@ -1149,7 +1155,7 @@ don't report changes.
 
 ![Merged][merged] · [M27][m27] [#719][issue-719] · [M28][m28] [#721][issue-721]
 
-**File › Cloud Activity…** and the tray menu's **Cloud Activity…** open one
+**Tools › Cloud Activity…** and the tray menu's **Cloud Activity…** open one
 window for cloud sync pairs and rclone mounts. It lists each connection with
 its state, free space and pending uploads, and each transfer with its speed and
 remaining time, above a speed graph and a list of errors. **Pause All** pauses

@@ -1,10 +1,14 @@
 add_library(opusfm_app STATIC
+    actionavailability.cpp
+    actionavailability.h
     activityassociationseditor.cpp
     activityassociationseditor.h
     activitycontroller.cpp
     activitycontroller.h
     activityreporting.cpp
     activityreporting.h
+    adaptivescrollarea.cpp
+    adaptivescrollarea.h
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp
@@ -27,16 +31,22 @@ add_library(opusfm_app STATIC
     commandpalettebar.h
     compressdialog.cpp
     compressdialog.h
+    confirmprompt.cpp
+    confirmprompt.h
     contentheight.cpp
     contentheight.h
     contentchartdialog.cpp
     contentchartdialog.h
+    contextmenueditor.cpp
+    contextmenueditor.h
     cushiontreemap.cpp
     cushiontreemap.h
     customcommanddialog.cpp
     customcommanddialog.h
     customstylesheet.cpp
     customstylesheet.h
+    customtoolbaritem.cpp
+    customtoolbaritem.h
     densitydelegate.cpp
     densitydelegate.h
     desktoptray.cpp
@@ -77,15 +87,23 @@ add_library(opusfm_app STATIC
     kdeconnectsharedialog.h
     lansharedialog.cpp
     lansharedialog.h
+    listfilterfield.cpp
+    listfilterfield.h
+    dockextentkeeper.cpp
+    dockextentkeeper.h
     dropdownwindow.cpp
     dropdownwindow.h
     diskimagebackend.cpp
     diskimagebackend.h
+    extractionspacecheck.cpp
+    extractionspacecheck.h
     kwinintegration.cpp
     kwinintegration.h
     kwinscript.qrc
     mountbackend.cpp
     mountbackend.h
+    motioneffects.cpp
+    motioneffects.h
     mountmanagerdialog.cpp
     mountmanagerdialog.h
     filterbar.cpp
@@ -108,8 +126,12 @@ add_library(opusfm_app STATIC
     foldersyncdialog.h
     gallerywindow.cpp
     gallerywindow.h
+    helpviewer.cpp
+    helpviewer.h
     imagebackground.cpp
     imagebackground.h
+    imagecomparisonview.cpp
+    imagecomparisonview.h
     informationpanel.cpp
     informationpanel.h
     integrationsettingspages.cpp
@@ -136,6 +158,7 @@ add_library(opusfm_app STATIC
     libraryreviewdialog.h
     mainwindow.cpp
     mainwindow.h
+    mainwindowtabs.cpp
     metadataeditdialog.cpp
     metadataeditdialog.h
     mediaview.cpp
@@ -154,6 +177,8 @@ add_library(opusfm_app STATIC
     nextcloudtagsdialog.h
     onlineaccountsmenu.cpp
     onlineaccountsmenu.h
+    operationsdialog.cpp
+    operationsdialog.h
     packagetools.cpp
     packagetools.h
     pane.cpp
@@ -170,6 +195,8 @@ add_library(opusfm_app STATIC
     remoteprofileseditor.h
     previewpanel.cpp
     previewpanel.h
+    rebalancingsplitter.cpp
+    rebalancingsplitter.h
     searchpanel.cpp
     searchpanel.h
     searchstoredialog.cpp
@@ -182,16 +209,33 @@ add_library(opusfm_app STATIC
     sendbyemaildialog.h
     settingsdialog.cpp
     settingsdialog.h
+    settingsdefaults.cpp
+    settingsdefaults.h
+    settingseffect.cpp
+    settingsaccessibility.cpp
+    settingseffect.h
+    settingsrestoredialog.cpp
+    settingsrestoredialog.h
+    settingssearchfield.cpp
+    settingssearchfield.h
+    settingsscopenotes.cpp
+    settingsscopenotes.h
     settingswidgets.cpp
     settingswidgets.h
     shortcutguard.cpp
     shortcutguard.h
+    thumbnailcachewidget.cpp
+    thumbnailcachewidget.h
+    tooltipnote.cpp
+    tooltipnote.h
     shortcuthintpopup.cpp
     shortcuthintpopup.h
     shortcutreference.cpp
     shortcutreference.h
     startuppresentation.cpp
     startuppresentation.h
+    startupprofiler.cpp
+    startupprofiler.h
     symbolicactionicons.cpp
     symbolicactionicons.h
     symlinkdialog.cpp
@@ -218,10 +262,16 @@ add_library(opusfm_app STATIC
     terminalpanel.h
     toolbarcustomizer.cpp
     toolbarcustomizer.h
+    toolbaritemseditor.cpp
+    toolbaritemseditor.h
+    toolbaroverflow.cpp
+    toolbaroverflow.h
     transferqueuedialog.cpp
     transferqueuedialog.h
     treelines.cpp
     treelines.h
+    uiconventions.cpp
+    uiconventions.h
     windoweffects.cpp
     windoweffects.h
     windowsequencehints.cpp
@@ -292,6 +342,7 @@ if(KF6Prison_FOUND)
 endif()
 
 add_executable(opus-file-manager main.cpp applicationicon.qrc)
+target_compile_definitions(opus-file-manager PRIVATE OPUSFM_PLUGIN_DIR="${KDE_INSTALL_FULL_PLUGINDIR}")
 
 target_link_libraries(opus-file-manager
     PRIVATE
@@ -352,3 +403,13 @@ foreach(icon_size 16x16 22x22 32x32)
     install(FILES icons/${icon_size}/org.kde.opusfilemanager.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/${icon_size}/apps)
 endforeach()
 install(FILES icons/symbolic/org.kde.opusfilemanager-symbolic.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/symbolic/apps)
+# The user documentation, with its folders kept so its links resolve; the help
+# viewer opens it at the topic for where help was asked. Keep the list in step
+# with HelpTopics::installedDocuments().
+set(opusfm_help_dir ${KDE_INSTALL_DATADIR}/opus-file-manager/help)
+install(FILES ${PROJECT_SOURCE_DIR}/README.md DESTINATION ${opusfm_help_dir})
+install(FILES ${PROJECT_SOURCE_DIR}/docs/CAVEATS.md DESTINATION ${opusfm_help_dir}/docs)
+install(FILES ${PROJECT_SOURCE_DIR}/docs/guides/keyboard.md ${PROJECT_SOURCE_DIR}/docs/guides/tagging.md ${PROJECT_SOURCE_DIR}/docs/guides/yazi-mode.md
+        DESTINATION ${opusfm_help_dir}/docs/guides)
+install(FILES ${PROJECT_SOURCE_DIR}/docs/integrations/kde-plasma.md ${PROJECT_SOURCE_DIR}/docs/integrations/nextcloud.md
+        DESTINATION ${opusfm_help_dir}/docs/integrations)

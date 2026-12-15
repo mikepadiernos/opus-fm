@@ -594,6 +594,15 @@ private Q_SLOTS:
         QVERIFY(panel->findChild<QLabel *>(QStringLiteral("terminalPanelStatus"))->text().contains(QStringLiteral("not an existing local folder")));
         panel->follow(QUrl::fromLocalFile(first.filePath(QStringLiteral("missing"))));
         QCOMPARE(tabs->count(), 3);
+        // Konsole would start in the variable's value rather than this folder.
+        qputenv("OPUSFM_TERMINAL_TEST", third.path().toLocal8Bit());
+        const auto unset = qScopeGuard([] {
+            qunsetenv("OPUSFM_TERMINAL_TEST");
+        });
+        QVERIFY(QDir(first.path()).mkdir(QStringLiteral("$OPUSFM_TERMINAL_TEST")));
+        panel->follow(QUrl::fromLocalFile(first.filePath(QStringLiteral("$OPUSFM_TERMINAL_TEST"))));
+        QCOMPARE(tabs->count(), 3);
+        QVERIFY(panel->findChild<QLabel *>(QStringLiteral("terminalPanelStatus"))->text().contains(QStringLiteral("environment variable")));
 
         terminal->sendInput(QStringLiteral("cd '%1'\n").arg(third.path()));
         QTRY_COMPARE(terminal->currentWorkingDirectory(), third.path());

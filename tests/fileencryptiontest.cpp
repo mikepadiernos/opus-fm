@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimeZone>
+#include <QTimer>
 
 using namespace FileEncryption;
 
@@ -79,6 +80,7 @@ private Q_SLOTS:
     void keepsNothingAfterFailure();
     void passesAesPasswordsThroughKeyFile();
     void removesFailedAesOutput();
+    void marksTheFileInterruptedByCanceling();
 
 private:
     bool gpg(const QStringList &arguments, QByteArray *output = nullptr);
@@ -648,6 +650,33 @@ void FileEncryptionTest::removesFailedAesOutput()
     QCOMPARE(decrypted.outcomes.first().message, QStringLiteral("Error: Message has been altered or password is incorrect"));
     QCOMPARE(readFile(existing), QByteArray("original"));
     QCOMPARE(QDir(dir.path()).entryList(QDir::Files), (QStringList{QStringLiteral("photo.jpg"), QStringLiteral("photo.jpg.aes")}));
+}
+
+void FileEncryptionTest::marksTheFileInterruptedByCanceling()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString bin = dir.filePath(QStringLiteral("bin"));
+    QVERIFY(QDir().mkpath(bin));
+    const QString script = bin + QStringLiteral("/aescrypt");
+    QVERIFY(writeFile(script, "#!/bin/sh\nprintf partial > \"$5\"\nexec sleep 30\n"));
+    QVERIFY(QFile::setPermissions(script, QFile::permissions(script) | QFileDevice::ExeOwner));
+    const QString first = dir.filePath(QStringLiteral("a.txt.aes"));
+    const QString second = dir.filePath(QStringLiteral("b.txt.aes"));
+    QVERIFY(writeFile(first, QByteArray("AES\x02\x00", 5)));
+    QVERIFY(writeFile(second, QByteArray("AES\x02\x00", 5)));
+    qputenv("PATH", QByteArray(bin.toLocal8Bit() + ':' + m_oldPath));
+    FileEncryptionRunner runner;
+    connect(&runner, &FileEncryptionRunner::fileStarted, &runner, [&runner] {
+        QTimer::singleShot(200, &runner, &FileEncryptionRunner::cancel);
+    });
+    const Run decrypted = run(runner, Operation::AesDecrypt, {first, second}, {}, QStringLiteral("secret"));
+    qputenv("PATH", m_oldPath);
+    QVERIFY(decrypted.canceled);
+    QCOMPARE(decrypted.outcomes.size(), 1);
+    QVERIFY(!decrypted.outcomes.first().success);
+    QVERIFY(decrypted.outcomes.first().canceled);
+    QVERIFY(!QFile::exists(dir.filePath(QStringLiteral("a.txt"))));
 }
 
 QTEST_GUILESS_MAIN(FileEncryptionTest)

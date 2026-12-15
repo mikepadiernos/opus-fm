@@ -6,6 +6,7 @@
 #include "symbolicicon.h"
 
 #include <KLocalizedString>
+#include <KMessageBox>
 
 #include <QComboBox>
 #include <QDir>
@@ -255,7 +256,22 @@ void RemoteProfilesEditor::removeProfile()
     if (row < 0 || row >= m_profiles.size()) {
         return;
     }
-    const QString id = m_profiles.at(row).id;
+    const Profile selected = m_profiles.at(row);
+    if (KMessageBox::warningContinueCancel(this,
+                                           xi18nc("@info %1 is a connection name, %2 its address",
+                                                  "<para>Remove the connection “%1” (%2)?</para><para>It is removed from Remote Connections right away. "
+                                                  "Files on the server are not affected. This cannot be undone.</para>",
+                                                  selected.name,
+                                                  RemoteProfiles::url(selected).toDisplayString()),
+                                           i18nc("@title:window", "Remove Remote Connection"),
+                                           KStandardGuiItem::remove(),
+                                           KStandardGuiItem::cancel(),
+                                           QString(),
+                                           KMessageBox::Notify | KMessageBox::Dangerous)
+        != KMessageBox::Continue) {
+        return;
+    }
+    const QString id = selected.id;
     QList<Profile> profiles = RemoteProfiles::load(m_group);
     const auto removed = std::find_if(profiles.begin(), profiles.end(), [&id](const Profile &profile) {
         return profile.id == id;

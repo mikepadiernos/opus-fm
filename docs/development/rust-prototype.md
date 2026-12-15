@@ -5,6 +5,7 @@
 [![Native tagging](https://img.shields.io/badge/guide-native%20tagging-3daee9?style=flat-square)](../guides/tagging.md)
 [![Issue #242](https://img.shields.io/badge/issue-%23242-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/242)
 [![Issue #250](https://img.shields.io/badge/issue-%23250-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/250)
+[![Issue #480](https://img.shields.io/badge/issue-%23480-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/480)
 ![Milestone M21](https://img.shields.io/badge/milestone-M21-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
@@ -13,6 +14,8 @@ advanced search query parser ([#242]) behind a narrow C ABI. This document
 records what was built, what the boundary tests found, and the criteria
 later milestones use to decide on Rust. M23 ([#250]) applied those criteria
 to native tagging; see [M23 tagging evaluation](#m23-tagging-evaluation).
+M32 ([#480]) applied them to the profiled core hotspots; see
+[M32 hotspot evaluation](#m32-hotspot-evaluation).
 
 > [!NOTE]
 > The prototype is off by default and only built for tests. The C++ parser in
@@ -26,6 +29,7 @@ to native tagging; see [M23 tagging evaluation](#m23-tagging-evaluation).
 - [Costs](#costs)
 - [Recommendation](#recommendation)
 - [M23 tagging evaluation](#m23-tagging-evaluation)
+- [M32 hotspot evaluation](#m32-hotspot-evaluation)
 
 ## What was built
 
@@ -181,6 +185,35 @@ large libraries, with hundreds of thousands of entries, is CPU-bound. Because
 the [library format](../guides/tagging.md#library-format) is open and documented, a
 later implementation in any language can read and write it.
 
+## M32 hotspot evaluation
+
+M32 ([#480]) looked for profiled, self-contained core hotspots where Rust
+could show a measurable benefit. The decision is to keep every hotspot in
+C++ and integrate no Rust; the prototype stays a test-only reference.
+
+- **Startup and Preferences:** The
+  [startup profile](performance.md#findings) is dominated by loading shared
+  libraries, creating actions and building widgets, all Qt and KDE work that
+  Rust can't take over.
+- **Per-item core code:** The [core benchmarks](core-benchmarks.md) time
+  ranking, query parsing, name filters and text folding over 5000 items.
+  Only ranking search results was slow, at 22–72 ms on the GUI thread, and
+  most of that was repeated work: folding, `QFileInfo` and a regular
+  expression built for every name and term. Removing it in C++ brought
+  ranking to 3.6–5.2 ms with identical scores, so a Rust version could save
+  at most about 5 ms, less than one frame, while needing its own case
+  folding and word boundaries to match Qt's.
+- **Query parsing:** The Rust parser is 25 times faster than C++, 1.4 µs
+  against 35 µs, but a query is parsed once per search, so the difference
+  isn't noticeable. Adopting it would still need the MIME check, localized
+  errors and the dual maintenance described above.
+
+No candidate is CPU-bound enough that its language matters, and each
+depends on Qt for text handling. Revisit this decision when a benchmark shows
+a self-contained path that stays slow after its C++ is optimized, such as
+parsing large untrusted files.
+
 [#242]: https://github.com/mikepadiernos/plasma-opus/issues/242
 [#250]: https://github.com/mikepadiernos/plasma-opus/issues/250
+[#480]: https://github.com/mikepadiernos/plasma-opus/issues/480
 [Corrosion]: https://github.com/corrosion-rs/corrosion

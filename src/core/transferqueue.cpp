@@ -46,6 +46,11 @@ QString QueuedTransfer::failure() const
     return m_failure;
 }
 
+TransferQueue *QueuedTransfer::queue() const
+{
+    return m_queue;
+}
+
 void QueuedTransfer::start()
 {
     m_queue->schedule();
@@ -133,6 +138,7 @@ void QueuedTransfer::begin()
         emitResult();
         m_queue->schedule();
     });
+    Q_EMIT jobStarted(m_job);
     Q_EMIT m_queue->changed();
 }
 

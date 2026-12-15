@@ -32,6 +32,8 @@ public:
     enum class Placement {
         Right,
         Below,
+        // Appended so saved placements keep their values.
+        Left,
     };
 
     explicit TagPanel(QWidget *parent = nullptr);
@@ -89,6 +91,7 @@ private:
     QToolButton *m_options;
     QAction *m_placeRight;
     QAction *m_placeBelow;
+    QAction *m_placeLeft;
     QLineEdit *m_filter;
     QTreeWidget *m_list;
     QPushButton *m_create;

@@ -148,7 +148,9 @@ private Q_SLOTS:
         auto *stop = dialog.findChild<QPushButton *>(QStringLiteral("commandStop"));
         QTRY_VERIFY(stop->isEnabled());
         stop->click();
-        QTRY_VERIFY(dialog.findChild<QLabel *>(QStringLiteral("commandStatus"))->text().contains(QStringLiteral("crashed or was stopped")));
+        QTRY_VERIFY(dialog.findChild<QLabel *>(QStringLiteral("commandStatus"))
+                        ->text()
+                        .startsWith(QStringLiteral("The command was stopped. Changes made before stopping were kept")));
         QVERIFY(!stop->isEnabled());
     }
 

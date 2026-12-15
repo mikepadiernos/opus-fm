@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "colorschemes.h"
 #include "folderview.h"
 #include "labelcolor.h"
 #include "mainwindow.h"
@@ -140,15 +141,17 @@ private Q_SLOTS:
         const int active = window.activePane()->tabs()->urls().indexOf(m_a);
         const int inactive = window.inactivePane()->tabs()->urls().indexOf(m_a);
         window.tabColors()->setColor(m_a, LabelColor::Green);
-        QCOMPARE(tabBarOf(window.activePane())->tabTextColor(active), LabelColors::rgb(LabelColor::Green));
-        QCOMPARE(tabBarOf(window.inactivePane())->tabTextColor(inactive), LabelColors::rgb(LabelColor::Green));
+        // Coloured tab text keeps its hue but stays readable on the tab bar.
+        const QColor green = ColorSchemes::readable(LabelColors::rgb(LabelColor::Green), tabBarOf(window.activePane())->palette().color(QPalette::Window), 4.5);
+        QCOMPARE(tabBarOf(window.activePane())->tabTextColor(active), green);
+        QCOMPARE(tabBarOf(window.inactivePane())->tabTextColor(inactive), green);
         Settings::setShowTabColors(false);
         window.applySettings();
         QVERIFY(!tabBarOf(window.activePane())->tabTextColor(active).isValid());
         QCOMPARE(window.tabColors()->colorFor(m_a), LabelColor::Green);
         Settings::setShowTabColors(true);
         window.applySettings();
-        QCOMPARE(tabBarOf(window.activePane())->tabTextColor(active), LabelColors::rgb(LabelColor::Green));
+        QCOMPARE(tabBarOf(window.activePane())->tabTextColor(active), green);
         window.tabColors()->setColor(m_a, LabelColor::None);
         QVERIFY(!tabBarOf(window.activePane())->tabTextColor(active).isValid());
     }

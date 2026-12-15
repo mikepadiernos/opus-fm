@@ -2,10 +2,14 @@
 
 #include "foldersyncdialog.h"
 
+#include "adaptivescrollarea.h"
+#include "batchoutcome.h"
 #include "remotemounts.h"
 #include "settings.h"
 
+#include <KGuiItem>
 #include <KLocalizedString>
+#include <KStandardGuiItem>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -184,14 +188,22 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
     profileRow->addWidget(load);
     profileRow->addWidget(remove);
     form->addRow(i18nc("@label", "Profiles:"), profileRow);
-    layout->addWidget(m_options);
+    auto *setup = new QWidget(this);
+    auto *setupLayout = new QVBoxLayout(setup);
+    setupLayout->setContentsMargins(0, 0, 0, 0);
+    setupLayout->addWidget(m_options);
     auto *help = new QLabel(i18nc("@info",
                                   "Patterns are case-sensitive and match relative paths. Excluded folders are not traversed. "
                                   "Symbolic links are never followed; without content comparison, matching size and time do not prove equal contents. "
                                   "Every item starts as Skip. Plan copies in either direction or select individual actions, including missing parent folders."),
-                            this);
+                            setup);
     help->setWordWrap(true);
-    layout->addWidget(help);
+    setupLayout->addWidget(help);
+    // The setup scrolls in a short window, so the results keep their room.
+    auto *setupScroll = new AdaptiveScrollArea(setup, this);
+    setupScroll->setObjectName(QStringLiteral("folderSyncSetup"));
+    setupScroll->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    layout->addWidget(setupScroll);
     m_status->setObjectName(QStringLiteral("folderSyncStatus"));
     m_status->setTextFormat(Qt::PlainText);
     m_status->setWordWrap(true);
@@ -300,7 +312,7 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
     }
     connect(m_backend, &QComboBox::currentIndexChanged, this, [this] {
         // Each backend starts from its own default copy policy.
-        m_copyPolicy->setCurrentIndex(int(usesRsync() ? Settings::rsyncCopyPolicy() : Settings::folderSyncCopyPolicy()));
+        m_copyPolicy->setCurrentIndex(usesRsync() ? int(Settings::rsyncCopyPolicy()) : int(Settings::folderSyncCopyPolicy()));
         if (m_comparison && usesRsync() && !Settings::rsyncAllowDeletions()) {
             bool skipped = false;
             for (qsizetype i = 0; i < m_actions.size(); ++i) {
@@ -343,7 +355,7 @@ FolderSyncDialog::FolderSyncDialog(const QUrl &left, const QUrl &right, QWidget 
             m_status->setText(error);
             return;
         }
-        profiles.append({name, options()});
+        profiles.append({name, options(), QString()});
         if (!FolderSyncProfiles::save(group, profiles, &error)) {
             m_status->setText(error);
             return;
@@ -758,14 +770,19 @@ void FolderSyncDialog::synchronize()
         + QStringLiteral("\n") + i18np("One deletion", "%1 deletions", deletions);
     QMessageBox confirm(QMessageBox::Warning,
                         i18nc("@title:window", "Confirm Synchronization"),
-                        i18nc("@info",
-                              "Run the following plan?\n%1\n\n"
+                        i18nc("@info %1 and %2 are folders, %3 is a list of counts",
+                              "Synchronize %1 and %2 with the following plan?\n%3\n\n"
                               "Deletions are permanent and these operations cannot be undone. "
                               "Do not change either folder while synchronization runs. Review the planned actions in the details.",
+                              m_leftUrl.toDisplayString(QUrl::PreferLocalFile),
+                              m_rightUrl.toDisplayString(QUrl::PreferLocalFile),
                               counts),
                         QMessageBox::Yes | QMessageBox::No,
                         this);
     confirm.setTextFormat(Qt::PlainText);
+    KGuiItem::assign(qobject_cast<QPushButton *>(confirm.button(QMessageBox::Yes)),
+                     KGuiItem(i18nc("@action:button", "Synchronize"), QStringLiteral("folder-sync")));
+    KGuiItem::assign(qobject_cast<QPushButton *>(confirm.button(QMessageBox::No)), KStandardGuiItem::cancel());
     confirm.setDefaultButton(QMessageBox::No);
     confirm.setDetailedText(details.join(QLatin1Char('\n')));
     if (confirm.exec() != QMessageBox::Yes) {
@@ -846,14 +863,19 @@ void FolderSyncDialog::checkWithRsync(const RsyncSync::Transfer &transfer, const
         }
         QMessageBox confirm(QMessageBox::Warning,
                             i18nc("@title:window", "Confirm Synchronization"),
-                            i18nc("@info",
-                                  "Run the following plan with rsync?\n%1\n\n"
+                            i18nc("@info %1 and %2 are folders, %3 is a list of counts",
+                                  "Synchronize %1 and %2 with rsync using the following plan?\n%3\n\n"
                                   "Deletions are permanent and these operations cannot be undone. "
                                   "Do not change either folder while synchronization runs. Review the planned actions in the details.",
+                                  m_leftUrl.toDisplayString(QUrl::PreferLocalFile),
+                                  m_rightUrl.toDisplayString(QUrl::PreferLocalFile),
                                   counts.join(QLatin1Char('\n'))),
                             QMessageBox::Yes | QMessageBox::No,
                             this);
         confirm.setTextFormat(Qt::PlainText);
+        KGuiItem::assign(qobject_cast<QPushButton *>(confirm.button(QMessageBox::Yes)),
+                         KGuiItem(i18nc("@action:button", "Synchronize"), QStringLiteral("folder-sync")));
+        KGuiItem::assign(qobject_cast<QPushButton *>(confirm.button(QMessageBox::No)), KStandardGuiItem::cancel());
         confirm.setDefaultButton(QMessageBox::No);
         confirm.setDetailedText(detailed.join(QLatin1Char('\n')));
         if (confirm.exec() != QMessageBox::Yes) {
@@ -898,7 +920,14 @@ void FolderSyncDialog::synchronizeWithRsync(const RsyncSync::Transfer &transfer)
         m_rsync.clear();
         const QStringList lines = process->allLines();
         const RsyncSync::Summary summary = RsyncSync::summarize(transfer, lines);
-        const QString error = process->succeeded() ? QString() : process->errorText();
+        QString error = process->succeeded() ? QString() : process->errorText();
+        if (process->wasCanceled()) {
+            // The status line shows only the first line of the error, so the note joins it there.
+            const QString first = error.section(QLatin1Char('\n'), 0, 0);
+            const QString rest = error.section(QLatin1Char('\n'), 1);
+            error = (first.isEmpty() ? BatchOutcome::keptAfterStop() : first + QLatin1Char(' ') + BatchOutcome::keptAfterStop())
+                + (rest.isEmpty() ? QString() : QLatin1Char('\n') + rest);
+        }
         if (m_syncJob) {
             if (process->wasCanceled()) {
                 m_syncJob->cancel();

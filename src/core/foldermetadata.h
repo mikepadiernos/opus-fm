@@ -16,6 +16,10 @@ struct Format {
     bool includeDescendants = false;
     bool calculateFolderSizes = false;
     bool hasFolderSizePolicy = false;
+    /// Lists hidden items after visible ones (#739); a Plasma Opus key.
+    bool hiddenLast = false;
+    /// Whether the format sets hiddenLast; without it the global setting applies.
+    bool hasHiddenLast = false;
 };
 
 /// Reads validated metadata from a folder's .mfm.json. Values that fail

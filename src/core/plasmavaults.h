@@ -9,6 +9,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+
 class QDBusMessage;
 class QDBusPendingCallWatcher;
 
@@ -105,6 +107,13 @@ public:
 
     /// The vaults Plasma Vault knows, or none with @p error set when it is unavailable.
     virtual QList<PlasmaVaults::Vault> vaults(QString *error) const = 0;
+    using VaultsCallback = std::function<void(const QList<PlasmaVaults::Vault> &vaults, const QString &error)>;
+    /**
+     * Reads the vaults as vaults() does, without waiting for Plasma Vault, and
+     * passes them to @p callback unless @p context is destroyed first. The
+     * default implementation calls vaults() and @p callback at once.
+     */
+    virtual void fetchVaults(QObject *context, VaultsCallback callback);
     /**
      * Asks Plasma Vault to open, close or configure the vault at @p device, or
      * to create a new vault, with Plasma Vault's own dialogs. Failures are
@@ -130,6 +139,7 @@ public:
     explicit DBusVaultClient(QObject *parent = nullptr);
 
     QList<PlasmaVaults::Vault> vaults(QString *error) const override;
+    void fetchVaults(QObject *context, VaultsCallback callback) override;
     void request(Request request, const QString &device = {}) override;
 
 private Q_SLOTS:

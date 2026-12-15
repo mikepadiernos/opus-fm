@@ -9,6 +9,7 @@
 
 #include <KFileItem>
 
+#include <QHash>
 #include <QSet>
 #include <QUrl>
 #include <QWidget>
@@ -17,6 +18,7 @@
 
 class CardDelegate;
 class KDirLister;
+class KJob;
 class KDirModel;
 class KDirSortFilterProxyModel;
 class KFilePreviewGenerator;
@@ -25,6 +27,7 @@ class DetailsView;
 class FileListMinimap;
 class NameFilterProxyModel;
 class QHeaderView;
+class QLabel;
 class QAbstractItemView;
 class QListView;
 class QStackedWidget;
@@ -94,6 +97,9 @@ public:
     void setPreviewsEnabled(bool enabled);
     void setRemotePreviewsEnabled(bool enabled);
     bool previewsShown() const;
+    /// Whether the folder is remote for previews and automatic folder sizes: a
+    /// non-local URL, or a local folder on a mount that MountTable::isRemote().
+    bool isRemoteFolder() const;
     void setPreviewPlugins(const QStringList &plugins);
     QStringList previewPlugins() const;
     void setIconSizes(int details, int icons);
@@ -109,6 +115,15 @@ public:
     Qt::SortOrder sortOrder() const;
     void setSortFoldersFirst(bool foldersFirst);
     bool sortFoldersFirst() const;
+    /**
+     * Lists shown hidden items, dot files and folders flagged hidden, after
+     * visible ones, with folders first within each part, and remembers it in
+     * the folder format like the sort key (#739).
+     */
+    void setSortHiddenLast(bool hiddenLast);
+    bool sortHiddenLast() const;
+    /// Applies the HiddenLast setting unless the folder format sets it.
+    void reloadSortHiddenLast();
     void setShowToolTips(bool show);
     bool showToolTips() const;
 
@@ -123,6 +138,10 @@ public:
     KFileItemList selectedItemsOrRoot() const;
     KFileItem currentItem() const;
     int itemCount() const;
+    /// The items the view would show without its name filter; itemCount() while it has none.
+    int unfilteredItemCount() const;
+    /// The items KIO listed for the shown folder, before the view's own filters.
+    int listedItemCount() const;
 
     void selectAll();
     int applySelectionPattern(const QString &pattern, bool select);
@@ -143,10 +162,22 @@ public:
     /// Selects the items, including those in expanded folders, that aren't selected and deselects the others.
     void invertSelection();
     void selectUrls(const QList<QUrl> &urls);
+    /**
+     * Selects the next remaining item once @p urls leave the listing because of
+     * @p job, or the previous one when none follows, so keyboard work can
+     * continue (#738). Items removed by anything else leave the selection alone,
+     * and so does a job that fails before any of them leave, a selection changed
+     * meanwhile or listing another folder.
+     */
+    void followRemoval(const QList<QUrl> &urls, KJob *job);
     bool expandForHistorySelection(const QList<QUrl> &urls);
     void cancelHistoryExpansion();
 
     QAbstractItemView *currentView() const;
+    /// Names the item views for assistive technology, for example with the pane they belong to.
+    void setAccessibleContext(const QString &name, const QString &description);
+    /// Why the view shows no items, such as loading, an error or a filter; empty while items are shown.
+    QString listingStateText() const;
 
     NameFilter nameFilter() const;
     /**
@@ -202,13 +233,19 @@ Q_SIGNALS:
     void loadingChanged(bool loading);
     void listingReady();
     void historyExpansionFinished();
+    /// Emitted only when the folder itself cannot be listed.
     void listingFailed(const QString &message);
+    /// Emitted when a secondary task fails without affecting the listing, such as
+    /// reading folder metadata, saving a folder format or calculating a folder size.
+    void operationFailed(const QString &message);
     /// Emitted when a drop is refused, with an explanation for the status bar.
     void dropRefused(const QString &message);
     void previewsEnabledChanged(bool enabled);
     void hiddenFilesChanged(bool enabled);
     void sortingChanged();
     void itemActivated(const KFileItem &item);
+    /// The open gesture was used on @p item with Alt held.
+    void propertiesRequested(const KFileItem &item);
     /// The selection or the focused item changed.
     void selectionChanged();
     /// The selected items changed, or the focused item moved while nothing is selected.
@@ -241,12 +278,17 @@ private:
     /// Lists the folder again if it shows an item more than once.
     void relistIfItemsDuplicated();
     void onActivated(const QModelIndex &index);
+    /// A view's own activation: Alt asks for Properties instead of opening.
+    void onViewActivated(const QModelIndex &index);
     void onContextMenu(const QPoint &pos);
     void showColumnMenu(const QPoint &pos);
+    /// Groups the list and keeps the details view's row-height mode in step.
+    void applyGroupBy(const QString &group);
     void loadFolderFormat();
     void saveFolderFormat();
     FolderMetadata::Format currentFormat() const;
     void updatePreviews();
+    void updateRemoteFolder();
     void applyPreviewPlugins();
     bool handleDrop(QAbstractItemView *view, QEvent *event);
     void finishHistoryExpansionWhenIdle();
@@ -260,6 +302,10 @@ private:
     void applyCardPreferences();
     void updateCardLayout();
     KFileItem itemAt(QAbstractItemView *view, const QPoint &viewportPos) const;
+    /// Updates the selection for items removed by a job passed to followRemoval().
+    void applyRemovalSelection();
+    /// Shows why the view is empty over each view's items, and in its accessible description.
+    void updateListingState();
 
     KDirLister *m_lister = nullptr;
     KDirModel *m_model = nullptr;
@@ -268,6 +314,13 @@ private:
     QUrl m_folder;
     bool m_flat = false;
     bool m_loading = false;
+    /// Why the shown folder could not be listed; cleared when it is listed again.
+    QString m_listingError;
+    /// Delays the loading message so quick listings don't flash it.
+    QTimer *m_loadingMessageDelay = nullptr;
+    QString m_listingStateText;
+    QString m_accessibleDescription;
+    QHash<QWidget *, QLabel *> m_stateLabels;
     /// The listing has started but has not yet delivered the folder's items.
     bool m_rootItemsPending = false;
     bool m_informationHoverEnabled = false;
@@ -304,12 +357,27 @@ private:
     /// The preview plugins set by the settings, before folder thumbnails are removed near locked folders.
     std::optional<QStringList> m_previewPlugins;
     bool m_gateBlocked = false;
-    /// A check started by relistIfFolderStillExists() is running.
-    bool m_checkingDeletedFolder = false;
+    /// The folder whose check, started by relistIfFolderStillExists(), is running.
+    QUrl m_checkingDeletedFolder;
+    /// Whether hidden items sort last by the folder format or a choice for this listing; unset follows the setting.
+    std::optional<bool> m_formatHiddenLast;
+    /// Items a job passed to followRemoval() is removing, and what to select instead.
+    struct PendingRemoval {
+        QSet<QUrl> urls;
+        QSet<QUrl> remaining;
+        QList<QUrl> successors;
+        QUrl selected;
+        bool removedAny = false;
+    };
+    std::optional<PendingRemoval> m_pendingRemoval;
+    quint64 m_pendingRemovalGeneration = 0;
+    QTimer *m_pendingRemovalExpiry = nullptr;
     KFileItemDelegate *m_iconDelegate = nullptr;
     ViewMode m_viewMode = ViewMode::Details;
     int m_detailsIconSize = 0;
     int m_iconsIconSize = 0;
     bool m_previewsEnabled = true;
     bool m_remotePreviewsEnabled = false;
+    /// The folder's isRemoteFolder(), found when the folder changes.
+    bool m_remoteFolder = false;
 };

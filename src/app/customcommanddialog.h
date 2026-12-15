@@ -60,6 +60,8 @@ private:
     QProcess m_process;
     qsizetype m_outputBytes = 0;
     bool m_outputTruncated = false;
+    /// The user asked to stop the command, so its exit isn't a crash.
+    bool m_stopRequested = false;
     QStringDecoder m_decoder{QStringDecoder::Utf8};
     QString m_processError;
 };

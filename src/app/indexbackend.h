@@ -59,6 +59,8 @@ public:
 
     /// Starts KDE File Search settings; @returns false with @p error when they are missing or fail to start.
     static bool launchSettings(QString *error);
+    /// Reads the indexer's state over the session bus, as service() does; safe to call from any thread.
+    static IndexStatus::Service readService();
 
 private Q_SLOTS:
     void notifyStateChanged(int state);

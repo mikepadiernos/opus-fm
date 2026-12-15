@@ -3,6 +3,7 @@
 #include "mounttable.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
@@ -262,5 +263,65 @@ bool isBusyError(const QString &message)
 {
     return message.contains(QLatin1String("target is busy"), Qt::CaseInsensitive) || message.contains(QLatin1String("device is busy"), Qt::CaseInsensitive)
         || message.contains(QLatin1String("resource busy"), Qt::CaseInsensitive);
+}
+
+bool isRemote(const Mounted &mount)
+{
+    // System mounts, such as the document portal, pass on local files.
+    if (isSystemMount(mount.type, mount.mountPoint)) {
+        return false;
+    }
+    switch (kindOf(mount.type)) {
+    case Kind::Network:
+        return true;
+    case Kind::Fuse:
+        // A FUSE file system reading a disk, such as NTFS-3G, names its device;
+        // the others, such as gocryptfs or a remote drive, name a folder or a server.
+        return !mount.source.startsWith(QLatin1String("/dev/"));
+    case Kind::Local:
+        break;
+    }
+    return false;
+}
+
+const Mounted *mountOf(const QList<Mounted> &mounts, const QString &path)
+{
+    const QString clean = QDir::cleanPath(path);
+    const Mounted *best = nullptr;
+    for (const Mounted &mount : mounts) {
+        const QString point = QDir::cleanPath(mount.mountPoint);
+        const bool contains = point == QLatin1String("/") || clean == point || clean.startsWith(point + QLatin1Char('/'));
+        if (contains && (!best || point.size() > QDir::cleanPath(best->mountPoint).size())) {
+            best = &mount;
+        }
+    }
+    return best;
+}
+
+bool isRemotePath(const QList<Mounted> &mounts, const QString &path)
+{
+    const Mounted *mount = mountOf(mounts, path);
+    return mount && isRemote(*mount);
+}
+
+static std::optional<QByteArray> &mountInfoForTesting()
+{
+    static std::optional<QByteArray> content;
+    return content;
+}
+
+QList<Mounted> currentMounts()
+{
+    if (const std::optional<QByteArray> &content = mountInfoForTesting()) {
+        return parseMountInfo(*content);
+    }
+    // The kernel lists the mounts without asking their file systems, so this doesn't wait on a remote drive.
+    QFile file(QStringLiteral("/proc/self/mountinfo"));
+    return file.open(QIODevice::ReadOnly) ? parseMountInfo(file.readAll()) : QList<Mounted>();
+}
+
+void setMountInfoForTesting(std::optional<QByteArray> content)
+{
+    mountInfoForTesting() = std::move(content);
 }
 }

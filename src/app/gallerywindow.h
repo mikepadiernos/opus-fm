@@ -20,6 +20,7 @@ class QAction;
 class QGraphicsPixmapItem;
 class QGraphicsScene;
 class GalleryView;
+class ImageComparisonView;
 class QCloseEvent;
 class QLabel;
 class QListWidget;
@@ -38,6 +39,14 @@ public:
     explicit GalleryWindow(const QList<QUrl> &urls, const QSet<QUrl> &videos, int initialIndex, QWidget *parent = nullptr);
     ~GalleryWindow() override;
     void applyPresentationSettings();
+
+    /**
+     * Shows two images side by side: the two marked images, or the current
+     * image and the next one. Returns false, leaving a single image shown,
+     * when the gallery has fewer than two images or a change is refused.
+     */
+    bool startComparison();
+    bool isComparing() const;
 
     /**
      * The gallery's own keys, which apply only in its window. They are fixed;
@@ -62,6 +71,9 @@ private:
         Delete
     };
     QList<QUrl> markedImages() const;
+    QList<QUrl> comparableImages() const;
+    void setComparing(bool comparing);
+    void markCurrent(int index);
     void operateOnMarked(MarkedOperation operation);
     void refreshAfterOperation(const QList<QUrl> &sources);
     void showIndex(int index);
@@ -108,6 +120,7 @@ private:
     bool m_editing = false;
     bool m_initialActualZoom = false;
     bool m_operationRunning = false;
+    bool m_comparing = false;
     bool m_detailsLoading = false;
     bool m_detailsPending = false;
     quint64 m_detailsGeneration = 0;
@@ -135,6 +148,10 @@ private:
     QPushButton *m_save = nullptr;
     QToolButton *m_editsButton = nullptr;
     QToolButton *m_markedButton = nullptr;
+    QPushButton *m_compare = nullptr;
+    QPushButton *m_information = nullptr;
+    QWidget *m_editsBar = nullptr;
+    ImageComparisonView *m_comparison = nullptr;
     QAction *m_cropAction = nullptr;
     QTimer *m_timer = nullptr;
 };

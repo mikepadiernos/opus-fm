@@ -2,6 +2,8 @@
 
 #include "keymapimportdialog.h"
 
+#include "helpviewer.h"
+
 #include <KLocalizedString>
 
 #include <QCheckBox>
@@ -117,6 +119,7 @@ KeymapImportDialog::KeymapImportDialog(const QString &fileName,
     m_apply->setObjectName(QStringLiteral("keymapImportApply"));
     connect(m_apply, &QPushButton::clicked, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    HelpViewer::addHelpButton(buttons, HelpTopics::forContext(HelpTopics::Context::KeymapImport));
     layout->addWidget(buttons);
 
     connect(m_resetUnlisted, &QCheckBox::toggled, this, &KeymapImportDialog::refresh);

@@ -2,7 +2,9 @@
 
 #include "keyboardmapdialog.h"
 
+#include "confirmprompt.h"
 #include "doubleshift.h"
+#include "helpviewer.h"
 #include "settings.h"
 #include "vimnavigation.h"
 #include "windowshortcuts.h"
@@ -51,7 +53,7 @@ KeyboardMapDialog::KeyboardMapDialog(KXmlGuiWindow *window, QWidget *parent)
     m_keys = new KKeySequenceWidget(this);
     m_keys->setObjectName(QStringLiteral("keyboardMapKeys"));
     m_keys->setCheckForConflictsAgainst(KKeySequenceWidget::None);
-    m_keys->setModifierlessAllowed(true);
+    m_keys->setPatterns(KKeySequenceRecorder::Key | KKeySequenceRecorder::ModifierAndKey);
     m_keys->setMultiKeyShortcutsAllowed(true);
     m_keys->setClearButtonShown(true);
     m_keys->setToolTip(i18nc("@info:tooltip", "Click, then press a key combination to list the actions it runs and the key sequences it begins"));
@@ -87,6 +89,7 @@ KeyboardMapDialog::KeyboardMapDialog(KXmlGuiWindow *window, QWidget *parent)
     m_configure->setIcon(QIcon::fromTheme(QStringLiteral("configure-shortcuts")));
     const QPointer<QAction> shortcutsAction = window ? window->actionCollection()->action(KStandardAction::name(KStandardAction::KeyBindings)) : nullptr;
     m_configure->setEnabled(!shortcutsAction.isNull());
+    HelpViewer::addHelpButton(buttons, HelpTopics::forContext(HelpTopics::Context::KeyboardMap));
     layout->addWidget(buttons);
 
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -254,9 +257,8 @@ void KeyboardMapDialog::exportReference()
         return;
     }
     const QString suffix = filter == pdfFilter ? QStringLiteral(".pdf") : QStringLiteral(".html");
-    if (!path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive) && !path.endsWith(QLatin1String(".html"), Qt::CaseInsensitive)
-        && !path.endsWith(QLatin1String(".htm"), Qt::CaseInsensitive)) {
-        path += suffix;
+    if (!ConfirmPrompt::completeSavePath(this, path, suffix, {QStringLiteral(".pdf"), QStringLiteral(".html"), QStringLiteral(".htm")})) {
+        return;
     }
     const QString error = exportTo(path);
     if (!error.isEmpty()) {

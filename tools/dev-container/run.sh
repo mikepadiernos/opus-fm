@@ -4,7 +4,9 @@
 # Usage: tools/dev-container/run.sh [--rebuild] [command [args...]]
 #
 # Without a command, this opens an interactive shell. The repository is mounted
-# at /src, and ccache data persists in a named Docker volume.
+# at /src, and ccache data persists in a named Docker volume, limited to
+# CCACHE_MAXSIZE (default: 20G); several Debug trees overflow ccache's 5 GiB
+# default.
 #
 # The image extends plasma-impresario-dev. When that image is missing, this
 # builds it with Plasma Impresario's tools/dev-container/run.sh, found through
@@ -76,5 +78,6 @@ exec docker run --rm "$tty_flags" \
     --shm-size=1g \
     -v "$root:/src" \
     -v "$ccache_volume:/ccache" \
+    -e "CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-20G}" \
     ${hooks_mount:+"$hooks_mount"} \
     "$image" "$@"
