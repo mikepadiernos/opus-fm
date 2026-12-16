@@ -19,6 +19,7 @@
 #include <KUrlNavigator>
 #include <KWindowStateSaver>
 
+#include <QAction>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -109,6 +110,14 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     splitter->setObjectName(QStringLiteral("fileChooserSplitter"));
     splitter->addWidget(m_places);
     auto *browser = new ChooserBrowser(m_navigator, request.mode == Mode::Open && request.multiple, this);
+    for (QAction *mode : browser->viewActions()) {
+        auto *button = new QToolButton(this);
+        button->setObjectName(mode->objectName() + QStringLiteral("Button"));
+        button->setAutoRaise(true);
+        button->setDefaultAction(mode);
+        button->setAccessibleName(mode->text());
+        locationRow->addWidget(button);
+    }
     m_view = browser->view();
     m_view->setObjectName(QStringLiteral("fileChooserView"));
     splitter->addWidget(browser);
