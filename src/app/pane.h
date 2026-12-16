@@ -13,6 +13,7 @@
 #include <QHash>
 #include <QKeySequence>
 #include <QPair>
+#include <QPointer>
 #include <QStringList>
 #include <QUrl>
 #include <QWidget>
@@ -450,6 +451,10 @@ private:
     void updateGateBar(const QUrl &url);
     void updateTabStripVisibility();
     void updateNavigationLayout();
+    /// Returns toolbar actions in their saved order, before narrow-pane prioritization.
+    QList<QAction *> orderedToolbarActions() const;
+    /// Restores the location field's position before changing toolbar contents.
+    void restoreNavigationOrder();
     void configureToolbar();
     void setPaneToolTip(QAction *action, const QString &toolTip);
     void updateFilterSummary();
@@ -480,6 +485,8 @@ private:
     KMessageWidget *m_adminBar = nullptr;
     KMessageWidget *m_gateBar = nullptr;
     QBoxLayout *m_navigationLayout = nullptr;
+    QPointer<QAction> m_locationNextAction;
+    bool m_locationPrioritized = false;
     QWidget *m_statusBarWidget = nullptr;
     KUrlNavigator *m_navigator = nullptr;
     QStackedWidget *m_locationStack = nullptr;

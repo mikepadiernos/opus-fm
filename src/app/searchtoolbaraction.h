@@ -27,6 +27,8 @@ public:
     void setSavedSearchProvider(SavedSearchProvider provider);
     /// Sets the source of the recent queries each field suggests, reread when a field gains focus.
     void setHistoryProvider(HistoryProvider provider);
+    /// Creates an independent toolbar action that forwards searches to this action.
+    SearchToolbarAction *createCopy(QObject *parent);
 
 Q_SIGNALS:
     /// Emitted when Return is pressed in a field; @p text may be empty.
