@@ -14,10 +14,9 @@ prioritizes the gaps and routes each one to an M32 subsection or an existing
 issue. It covers [#809][issue-809] of the
 [review and acceptance plan](../refinements/00-review-and-acceptance.md).
 
-> [!NOTE]
-> **Status:** draft for review. Findings reflect the `feature/M32-refinements`
-> checkout on 2026-11-30. They are review findings, not acceptance results;
-> [#810][issue-810] records those.
+> [!NOTE] **Status:** draft for review. Findings reflect the
+> `feature/M32-refinements` checkout on 2026-11-30. They are review findings,
+> not acceptance results; [#810][issue-810] records those.
 
 ## Contents
 
@@ -37,11 +36,11 @@ issue. It covers [#809][issue-809] of the
 
 ## Method
 
-**Parity is not a goal.** Plasma Opus complements Dolphin rather than
-replacing or masking it, and adapts its inspirations to KDE facilities; see
-the [scope](../philosophy/scope.md). This review therefore compares by
-principle, not by feature checklist. A missing feature counts as a gap only
-when its absence weakens a principle that Plasma Opus already holds.
+**Parity is not a goal.** Plasma Opus complements Dolphin rather than replacing
+or masking it, and adapts its inspirations to KDE facilities; see the
+[scope](../philosophy/scope.md). This review therefore compares by principle,
+not by feature checklist. A missing feature counts as a gap only when its
+absence weakens a principle that Plasma Opus already holds.
 
 **Sources:**
 
@@ -51,14 +50,14 @@ when its absence weakens a principle that Plasma Opus already holds.
   [interface design](../philosophy/designs.md).
 - [Parity notes](../parity/ui.md) describe a reviewed Max checkout. They are
   upstream references, not current Plasma Opus behaviour.
-- Current behaviour comes from `src/`, `src/core/opusfilemanager.kcfg`,
-  `tests/` and the checked items and Plasma-native decisions in the
+- Current behaviour comes from `src/`, `src/core/opusfilemanager.kcfg`, `tests/`
+  and the checked items and Plasma-native decisions in the
   [roadmap](../ROADMAP.md).
 
 **Verified** means that the action label, default shortcut, setting key and
-default, or code path was confirmed in the source file named in the table.
-Test coverage is claimed only where a named test exists. No behaviour was
-exercised in a Plasma session; several cited features still have
+default, or code path was confirmed in the source file named in the table. Test
+coverage is claimed only where a named test exists. No behaviour was exercised
+in a Plasma session; several cited features still have
 [pending Plasma checks](../TODO.md). Statements about upstream applications go
 no further than the inspirations guide and parity notes, and other claims are
 marked as inferences.
@@ -79,14 +78,14 @@ measurements.
 
 ## Principles
 
-Each table lists facets of one principle. The **Plasma Opus today** column
-names the action, setting or file that was verified. A dash means that no gap
-was found.
+Each table lists facets of one principle. The **Plasma Opus today** column names
+the action, setting or file that was verified. A dash means that no gap was
+found.
 
 ### Discoverability
 
-Users can find what Plasma Opus can do from where they are, without
-mandatory onboarding.
+Users can find what Plasma Opus can do from where they are, without mandatory
+onboarding.
 
 | Facet                       | Inspirations (how)                                                          | Plasma Opus today (verified)                                                                                                                                                                     | Gap                                                                                                          | KDE-consistent adaptation                                                                                                                                                                                                    |
 | --------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,8 +125,8 @@ always knows which is which.
 
 ### Operation feedback
 
-Long or batch operations report what is running, what finished and what
-failed, without duplicating Plasma's job notifications.
+Long or batch operations report what is running, what finished and what failed,
+without duplicating Plasma's job notifications.
 
 | Facet                 | Inspirations (how)                                                   | Plasma Opus today (verified)                                                                                                                                                                                      | Gap                                                                                        | KDE-consistent adaptation                                                                                                    |
 | --------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -138,8 +137,8 @@ failed, without duplicating Plasma's job notifications.
 
 ### Transparency of remote and cloud state
 
-Users can tell whether content is local, mounted, synchronized or pending,
-and settings for remote locations apply wherever content is remote.
+Users can tell whether content is local, mounted, synchronized or pending, and
+settings for remote locations apply wherever content is remote.
 
 | Facet                     | Inspirations (how)                                                           | Plasma Opus today (verified)                                                                                                                                                                                                                                               | Gap                                                                                                                                                                                                       | KDE-consistent adaptation                                                                        |
 | ------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -151,8 +150,8 @@ and settings for remote locations apply wherever content is remote.
 
 ### Safety of destructive operations
 
-Destructive operations are clearly separated, confirmed according to KDE
-policy, previewed where they affect many items, and undoable where KIO allows.
+Destructive operations are clearly separated, confirmed according to KDE policy,
+previewed where they affect many items, and undoable where KIO allows.
 
 | Facet                        | Inspirations (how)                                           | Plasma Opus today (verified)                                                                                                                                                                                                                                                            | Gap                                                                                                                  | KDE-consistent adaptation                                                                       |
 | ---------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -165,8 +164,8 @@ policy, previewed where they affect many items, and undoable where KIO allows.
 
 ### Customization without clutter
 
-Power users can reshape the interface, while defaults stay calm and every
-change can be found and reverted.
+Power users can reshape the interface, while defaults stay calm and every change
+can be found and reverted.
 
 | Facet                | Inspirations (how)                                            | Plasma Opus today (verified)                                                                                                                                                                                                                                           | Gap                                                                                                    | KDE-consistent adaptation                                                                                                                                                       |
 | -------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -190,8 +189,8 @@ alongside Dolphin.
 
 ### Content at a glance
 
-Users can judge a file's content without opening another application, and
-know when what they see is incomplete.
+Users can judge a file's content without opening another application, and know
+when what they see is incomplete.
 
 | Facet                   | Inspirations (how)                                         | Plasma Opus today (verified)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Gap                                                                                                                                                                                                                                                                                        | KDE-consistent adaptation                                            |
 | ----------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
@@ -203,8 +202,8 @@ know when what they see is incomplete.
 
 ## Prioritized gaps
 
-Rows are ordered by priority, then by frequency of the affected workflow.
-Effort uses the scale in [Method](#method).
+Rows are ordered by priority, then by frequency of the affected workflow. Effort
+uses the scale in [Method](#method).
 
 | ID  | Gap                                                                                                   | Principle            | Priority | Rationale                                                                                               | Effort | Routing                                                                                                  |
 | --- | ----------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
@@ -234,8 +233,7 @@ Effort uses the scale in [Method](#method).
 | G24 | No per-item Nextcloud sync emblems in listings                                                        | Remote transparency  | —        | Needs overlay-plugin support, a new feature                                                             | M      | Out of M32 scope: follow-up to M29 [#592][issue-592]; needs a new issue                                  |
 | G25 | No copy actions for path components                                                                   | Keyboard reach       | —        | Proposed in the interface design but not on the roadmap                                                 | S      | Out of M32 scope: no issue                                                                               |
 
-> [!NOTE]
-> Workload measurements for the remote and preview gaps belong to
+> [!NOTE] Workload measurements for the remote and preview gaps belong to
 > [#807][issue-807], and Plasma-session validation of integrations to
 > [#808][issue-808]. This document only prioritizes the gaps.
 

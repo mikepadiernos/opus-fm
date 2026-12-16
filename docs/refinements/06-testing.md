@@ -6,7 +6,7 @@
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 [![Edge cases](https://img.shields.io/badge/edge-cases-3daee9?style=flat-square)](../EDGE.md)
 ![M32.07 Functional and security testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)
-![Completed](https://img.shields.io/badge/Completed-238636?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
 
 **Goal:** exercise every implemented functionality and its security-sensitive
 boundaries, record evidence and gaps, and avoid treating test candidates as
@@ -17,8 +17,8 @@ confirmed defects.
 [4. Interaction](03-interaction.md) → [5. Settings](04-settings.md) →
 [6. Performance](05-performance.md) → **7. Testing**
 
-> [!NOTE] **Status:** completed within the recorded representative scope on
-> 2026-12-15. All eight remaining acceptance issues are closed as completed. The
+> [!NOTE] **Status:** merged after the recorded representative verification on
+> 2026-12-15. All eight remaining acceptance issues are merged into `main`. The
 > [native and first-run walkthroughs](../testing/workflows.md) record physical
 > keyboard and Orca observations, findings and unexercised environments. The
 > [feature and test coverage](../testing/coverage.md) inventory

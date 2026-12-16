@@ -12,17 +12,16 @@ How Plasma Opus plans to hand files to and from
 [Plasma Impresario](https://github.com/mikepadiernos/plasma-impresario), the KDE
 IMAP mail client formerly named Plasma Mail, and other mail clients.
 
-**Integration plans:** [KDE Plasma](kde-plasma.md) · [Nextcloud](nextcloud.md)
-· **Plasma Impresario**
+**Integration plans:** [KDE Plasma](kde-plasma.md) · [Nextcloud](nextcloud.md) ·
+**Plasma Impresario**
 
-> [!NOTE]
-> **Implemented:** **File › Send and Share › Send by Email…**
+> [!NOTE] **Implemented:** **File › Send and Share › Send by Email…**
 > ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656)), under
 > [Compose with selected files](#compose-with-selected-files); Plasma
-> Impresario's composer still opens without the files. Plasma Opus drags
-> already provide file URLs. **Planned:** the other workflows under
-> [Planned features](#planned-features), in M27.09 Plasma Impresario and
-> mail. They are not commitments by Plasma Impresario. Everything under
+> Impresario's composer still opens without the files. Plasma Opus drags already
+> provide file URLs. **Planned:** the other workflows under
+> [Planned features](#planned-features), in M27.09 Plasma Impresario and mail.
+> They are not commitments by Plasma Impresario. Everything under
 > [Considered features](#considered-features), including theme, Vim mode and
 > shortcut sharing, is outside the roadmap.
 
@@ -37,13 +36,13 @@ IMAP mail client formerly named Plasma Mail, and other mail clients.
 
 ## Goals
 
-Let users move between selecting files and writing mail without copying paths
-by hand. Plasma Impresario's
+Let users move between selecting files and writing mail without copying paths by
+hand. Plasma Impresario's
 [roadmap](https://github.com/mikepadiernos/plasma-impresario/blob/main/docs/ROADMAP.md)
 and
 [Plasma Opus integration notes](https://github.com/mikepadiernos/plasma-impresario/blob/main/docs/integrations/plasma-opus.md)
-do not yet define a file-handoff API. Prefer standard desktop interfaces so
-each workflow also works with other mail clients; use an application-specific
+do not yet define a file-handoff API. Prefer standard desktop interfaces so each
+workflow also works with other mail clients; use an application-specific
 interface only after both projects define and implement it.
 
 ## Boundaries
@@ -67,9 +66,8 @@ action.
 
 ### Compose with selected files
 
-> [!TIP]
-> **Implemented** as **File › Send and Share › Send by Email…**, also in the
-> context menu. **Preferences › Applications › Mail** shows the default mail
+> [!TIP] **Implemented** as **File › Send and Share › Send by Email…**, also in
+> the context menu. **Preferences › Applications › Mail** shows the default mail
 > client, opens Plasma's Default Applications settings to change it, and turns
 > the action on or off
 > ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666)). Its
@@ -88,8 +86,8 @@ action.
   Impresario.
 - `KEMailClientLauncherJob` passes attachments to most clients as `attach`
   parameters in a `mailto:` URL. Plasma Impresario currently ignores them, so
-  its composer opens without the files; the gap and proposed acceptance
-  criteria are
+  its composer opens without the files; the gap and proposed acceptance criteria
+  are
   [recorded on Plasma Impresario #263](https://github.com/mikepadiernos/plasma-impresario/issues/263#issuecomment-7148664548).
   Until it supports them, explain that the files were not attached instead of
   reporting success; do not fall back to its internal D-Bus interface.
@@ -104,26 +102,24 @@ action.
 
 ### Drag and drop into a draft
 
-> [!TIP]
-> **Implemented:** files can be dragged from the **Send by Email** list into
-> any composer, including remote files once their private local copies are
+> [!TIP] **Implemented:** files can be dragged from the **Send by Email** list
+> into any composer, including remote files once their private local copies are
 > ready, unless **Preferences › Applications › Mail** is set to skip remote
-> files ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667)).
-> Its limits are recorded under
+> files ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667)). Its
+> limits are recorded under
 > [Desktop integration](../CAVEATS.md#desktop-integration) and
 > [Integration settings](../CAVEATS.md#integration-settings).
 
 - Plasma Opus drags already provide file URLs. Plasma Impresario attaches
-  dropped local files, so local drags need verification rather than new
-  Plasma Opus code.
+  dropped local files, so local drags need verification rather than new Plasma
+  Opus code.
 - For remote items, offer the same private local copy as above instead of
   dragging a URL the composer will ignore. Do not silently download, attach or
   send files, and do not expose credentials embedded in remote URLs.
 
 ### Save received attachments into a pane
 
-> [!TIP]
-> **Implemented:** a dropped Plasma Impresario attachment reference is
+> [!TIP] **Implemented:** a dropped Plasma Impresario attachment reference is
 > refused with a status-bar explanation, and dropped file content with a
 > suggested filename is saved through KIO.
 
@@ -131,16 +127,16 @@ action.
   delivers only its private IMAP reference. KIO's drop handling would offer to
   save that reference as a file, so recognize the private format and explain
   that the attachment must be saved from Plasma Impresario instead.
-- Accept a real attachment drop once Plasma Impresario provides file content,
-  a suggested filename or a completed local file URL. Use the existing KIO drop
+- Accept a real attachment drop once Plasma Impresario provides file content, a
+  suggested filename or a completed local file URL. Use the existing KIO drop
   and conflict handling; never contact the mail server from Plasma Opus.
 
 ### Reveal saved attachments
 
-- Let Plasma Impresario own attachment selection, saving and confirmation.
-  After an explicit save, it may ask the file manager to reveal the saved
-  location through `org.freedesktop.FileManager1`, which Plasma Opus provides
-  while it is the default folder handler
+- Let Plasma Impresario own attachment selection, saving and confirmation. After
+  an explicit save, it may ask the file manager to reveal the saved location
+  through `org.freedesktop.FileManager1`, which Plasma Opus provides while it is
+  the default folder handler
   ([#279](https://github.com/mikepadiernos/plasma-opus/issues/279)).
 - Preserve the selected destination, file identity and conflict handling; show
   errors for unavailable or removed files. Do not access message stores,
@@ -148,25 +144,23 @@ action.
 
 ### Preview and open mail files
 
-> [!TIP]
-> **Implemented:** local `.eml` files show their headers, plain-text body and
-> attachments in the preview panel; **Extract All**, **Extract Selected** and
-> **Open** act on the attachments only when asked. Clear **Preview mail files
-> (.eml) in the preview panel** under **Preferences › Applications › Mail** to
-> show them as plain text instead
-> ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668)). Its
-> limits are recorded under
-> [Desktop integration](../CAVEATS.md#desktop-integration) and
-> [Integration settings](../CAVEATS.md#integration-settings).
+> [!TIP] **Implemented:** local `.eml` files show their headers, plain-text body
+> and attachments in the preview panel; **Extract All**, **Extract Selected**
+> and **Open** act on the attachments only when asked. Clear **Preview mail
+> files (.eml) in the preview panel** under **Preferences › Applications ›
+> Mail** to show them as plain text instead
+> ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668)). Its limits
+> are recorded under [Desktop integration](../CAVEATS.md#desktop-integration)
+> and [Integration settings](../CAVEATS.md#integration-settings).
 
 - Preview local `.eml` (`message/rfc822`) files in the preview panel as plain
-  text: show headers, the plain-text body or a sanitized text rendering, and
-  the attachment list. Never load remote content, run scripts or decrypt
-  messages. Treat names and content as untrusted.
-- Offer explicit actions to extract a listed attachment with the normal
-  conflict handling and to open the file in its registered application.
-  Plasma Impresario does not currently open mail files, so do not assume it
-  is the handler or silently import messages.
+  text: show headers, the plain-text body or a sanitized text rendering, and the
+  attachment list. Never load remote content, run scripts or decrypt messages.
+  Treat names and content as untrusted.
+- Offer explicit actions to extract a listed attachment with the normal conflict
+  handling and to open the file in its registered application. Plasma Impresario
+  does not currently open mail files, so do not assume it is the handler or
+  silently import messages.
 
 ### Share links in a draft
 
@@ -179,17 +173,16 @@ action.
 
 ### Workspaces and Plasma Activities
 
-> [!TIP]
-> **Implemented:** Plasma Opus follows Activity changes with its own
+> [!TIP] **Implemented:** Plasma Opus follows Activity changes with its own
 > associations and reports visited folders and opened files to the current
-> Activity through Plasma Activities, which Plasma Impresario can read the
-> same way. It uses no private interface and none of Plasma Impresario's data.
+> Activity through Plasma Activities, which Plasma Impresario can read the same
+> way. It uses no private interface and none of Plasma Impresario's data.
 
 - Plasma Impresario plans to associate mail accounts with workspaces and their
   Plasma Activities. Use the Activity as the only shared context: each
-  application follows Activity changes with its own associations. Do not read
-  or write the other application's workspace or account configuration, and
-  keep unassociated workspaces and accounts unaffected.
+  application follows Activity changes with its own associations. Do not read or
+  write the other application's workspace or account configuration, and keep
+  unassociated workspaces and accounts unaffected.
 
 ## Current Plasma Impresario interfaces
 
@@ -227,11 +220,11 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
 
 ### Calendar
 
-- **Plasma Opus:** Show files from a folder, search or library on a day, week
-  or month calendar by a chosen date: modification time, embedded capture date
-  from M23's metadata reading, an M23 library date field or a date in the
-  folder or file name. Reuse the M13 and M14 calendar, Jalali and date-format
-  settings, and identify files without the chosen date.
+- **Plasma Opus:** Show files from a folder, search or library on a day, week or
+  month calendar by a chosen date: modification time, embedded capture date from
+  M23's metadata reading, an M23 library date field or a date in the folder or
+  file name. Reuse the M13 and M14 calendar, Jalali and date-format settings,
+  and identify files without the chosen date.
 - **With Plasma Impresario:** Saved attachments appear by their save or embedded
   date. Offer **Send by Email** for files selected from a day or range. Plasma
   Impresario's planned mail-to-calendar workflow owns events; Plasma Opus could
@@ -246,12 +239,12 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
 - **Plasma Opus:** Show geotagged photos and videos on a map using GPS metadata
   read through KFileMetaData and M23's embedded-metadata reading. Use an opt-in,
   configurable tile server or offline tiles; explain that online tiles disclose
-  the viewed area to the server. Identify files without location data and
-  never infer locations.
+  the viewed area to the server. Identify files without location data and never
+  infer locations.
 - **With Plasma Impresario:** Send selected files from a map area by email.
-  Before handing off images with GPS data, warn that the location will be
-  shared and offer to send copies with location metadata removed, without
-  changing the originals.
+  Before handing off images with GPS data, warn that the location will be shared
+  and offer to send copies with location metadata removed, without changing the
+  originals.
 - **Boundaries:** Keep location data local. Do not geocode addresses, upload
   coordinates or write location metadata without explicit action.
 
@@ -281,12 +274,11 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
   ordinary files that other editors can open. Folder notes from M03 remain
   separate short metadata.
 - **With Plasma Impresario:** Its planned capture action could create a note in
-  the vault, or append to the current journal note, from selected message
-  text. Plasma Opus should accept this only through standard handoffs or a
-  defined interface that shows the destination and content before saving. A
-  captured note could include a message link as described for kanban cards.
-  Preserve existing drafts and unsaved edits, and never overwrite a note
-  silently.
+  the vault, or append to the current journal note, from selected message text.
+  Plasma Opus should accept this only through standard handoffs or a defined
+  interface that shows the destination and content before saving. A captured
+  note could include a message link as described for kanban cards. Preserve
+  existing drafts and unsaved edits, and never overwrite a note silently.
 - **Boundaries:** Plasma Opus never reads Plasma Impresario's mail store, and
   copying message content into a note is always an explicit user choice.
 
@@ -294,10 +286,10 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
 
 - Carry theme settings over in both directions. Plasma Opus already saves,
   imports and exports versioned [theme profiles](../ROADMAP.md#m17-themes) as
-  JSON documents (`"format": "plasma-opus-theme"`, version 1). It could import
-  a profile exported by Plasma Impresario, once or by following later changes,
-  and export its own for Plasma Impresario to import. Plasma Impresario tracks
-  its side in
+  JSON documents (`"format": "plasma-opus-theme"`, version 1). It could import a
+  profile exported by Plasma Impresario, once or by following later changes, and
+  export its own for Plasma Impresario to import. Plasma Impresario tracks its
+  side in
   [plasma-impresario#268](https://github.com/mikepadiernos/plasma-impresario/issues/268).
   The shared contract draft is in
   [Plasma design system](plasma-design-system.md).
@@ -305,8 +297,8 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
   system, a light or dark preset or an installed KDE colour scheme), named
   palette roles and an optional Qt Style Sheet. Map roles that only one
   application uses to the nearest shared role or leave them at their defaults.
-- Keep applying a shared theme opt-in, previewable and reversible, and offer
-  the choice in [theme settings](../ROADMAP.md#m18-theme-settings). Validate
+- Keep applying a shared theme opt-in, previewable and reversible, and offer the
+  choice in [theme settings](../ROADMAP.md#m18-theme-settings). Validate
   imported profiles, ignore unknown roles, keep text, selection and focus
   indicators readable, never execute code from theme files and block external
   resources in stylesheets. Fall back to the active Plasma colour scheme when a
@@ -317,34 +309,34 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
 ### Share Vim mode and shortcuts
 
 - Carry Vim mode and shared shortcut settings over in both directions, so
-  keyboard navigation behaves the same in both applications. Plasma Opus
-  already offers Vim-style movement in [Yazi mode](../ROADMAP.md#m25-yazi-mode)
-  and, in [M31](../ROADMAP.md#m31-keyboard-shortcut-settings), optional
-  [Vim-style navigation](../guides/keyboard.md#vim-style-navigation) and which-key
-  style [shortcut hints](../guides/keyboard.md#shortcut-hints); its shortcut import
-  and export uses a versioned, documented
-  [keymap file](../guides/keyboard.md#keymap-files). Plasma
-  Impresario plans the same optional Vim mode
+  keyboard navigation behaves the same in both applications. Plasma Opus already
+  offers Vim-style movement in [Yazi mode](../ROADMAP.md#m25-yazi-mode) and, in
+  [M31](../ROADMAP.md#m31-keyboard-shortcut-settings), optional
+  [Vim-style navigation](../guides/keyboard.md#vim-style-navigation) and
+  which-key style [shortcut hints](../guides/keyboard.md#shortcut-hints); its
+  shortcut import and export uses a versioned, documented
+  [keymap file](../guides/keyboard.md#keymap-files). Plasma Impresario plans the
+  same optional Vim mode
   ([plasma-impresario#437](https://github.com/mikepadiernos/plasma-impresario/issues/437))
   and tracks syncing in
   [plasma-impresario#438](https://github.com/mikepadiernos/plasma-impresario/issues/438).
 - Agree on a versioned keymap profile covering Vim mode enablement, the hint
   panel's enablement and delay, the leader key and bindings for shared actions
-  such as movement, search, selection, panes and tabs. File-only actions stay
-  in Plasma Opus and mail-only actions in Plasma Impresario.
+  such as movement, search, selection, panes and tabs. File-only actions stay in
+  Plasma Opus and mail-only actions in Plasma Impresario.
 - Import the Plasma Impresario profile once or follow later changes, and export
   ours for Plasma Impresario to import. Keep syncing opt-in, with a conflict
   preview and a way to revert, and offer the choice in M31 shortcut settings.
   Validate imported profiles, ignore unknown actions, never execute commands
-  from imported files and never intercept typing in text fields or the
-  embedded terminal. Keep the local settings without Plasma Impresario.
+  from imported files and never intercept typing in text fields or the embedded
+  terminal. Keep the local settings without Plasma Impresario.
 - Exchange profiles through export and import files or a documented shared
   location; neither application writes the other's configuration.
 
 ### Rejected approaches
 
-- Hard-coding Plasma Impresario instead of respecting the user's configured
-  mail client.
+- Hard-coding Plasma Impresario instead of respecting the user's configured mail
+  client.
 - Falling back to Plasma Impresario's internal D-Bus interface when `mailto:`
   attachments are ignored.
 - A private API for shared context instead of Plasma Activities.
@@ -379,7 +371,8 @@ roadmap:
 - Import and export theme profiles in the agreed shared format
   ([#268](https://github.com/mikepadiernos/plasma-impresario/issues/268)).
 - Offer the optional Vim mode and import and export keymap profiles in the
-  agreed shared format ([#437](https://github.com/mikepadiernos/plasma-impresario/issues/437),
+  agreed shared format
+  ([#437](https://github.com/mikepadiernos/plasma-impresario/issues/437),
   [#438](https://github.com/mikepadiernos/plasma-impresario/issues/438)).
 
 Any Plasma Impresario-specific capability remains optional until its interface

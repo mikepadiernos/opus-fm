@@ -426,6 +426,6 @@ For both Plasma Impresario and Plasma Opus:
 ## Recommended next step
 
 Keep this file synchronized with the Plasma Impresario copy at
-`docs/integrations/plasma-design-system.md` and track contract revisions by
-date in both projects. Add and maintain cross-repo tests for profile
-round-trip, alias mapping and fallback behavior.
+`docs/integrations/plasma-design-system.md` and track contract revisions by date
+in both projects. Add and maintain cross-repo tests for profile round-trip,
+alias mapping and fallback behavior.

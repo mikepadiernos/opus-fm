@@ -6,16 +6,14 @@
 [![Issue #811](https://img.shields.io/badge/issue-%23811-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/811)
 ![M32.01 Static analysis](https://img.shields.io/badge/M32.01-Static%20analysis-8957e5?style=flat-square)
 
-**Goal:** run open static analyzers over Plasma Opus, classify their
-findings with the C++ Core Guidelines and the project's KDE/Qt conventions,
-fix what is worth fixing and report every analyzer limitation
-([#811][issue-811]).
+**Goal:** run open static analyzers over Plasma Opus, classify their findings
+with the C++ Core Guidelines and the project's KDE/Qt conventions, fix what is
+worth fixing and report every analyzer limitation ([#811][issue-811]).
 
-> [!CAUTION]
-> Static analysis finds leads, not proof. A clean report does not show that
-> the code is correct or secure, and these tools miss whole classes of
-> defects, such as logic errors, races across event-loop callbacks and misuse
-> of KIO or D-Bus contracts. The security review and sanitizer runs stay with
+> [!CAUTION] Static analysis finds leads, not proof. A clean report does not
+> show that the code is correct or secure, and these tools miss whole classes of
+> defects, such as logic errors, races across event-loop callbacks and misuse of
+> KIO or D-Bus contracts. The security review and sanitizer runs stay with
 > [#475][issue-475] in M32.07.
 
 ## Contents
@@ -53,8 +51,8 @@ error.
 | Cppcheck   | 2.22.0                       | `analysis/cppcheck.txt`   |
 
 The analyzers come from Fedora 44 packages installed by
-`tools/dev-container/Containerfile`. The run recorded here is from
-2026-11-30 on `feature/M32-refinements`.
+`tools/dev-container/Containerfile`. The run recorded here is from 2026-11-30 on
+`feature/M32-refinements`.
 
 ## Configuration
 
@@ -64,8 +62,8 @@ The analyzers come from Fedora 44 packages installed by
 | Clazy      | `level1` checks, headers under `src/` only, the build directory ignored                                                                                                          |
 | Cppcheck   | `--library=qt`, `--enable=warning,performance,portability`, files under `src/` only                                                                                              |
 
-`.clang-tidy` disables the checks that conflict with Qt and KDE conventions
-and explains each group in a comment:
+`.clang-tidy` disables the checks that conflict with Qt and KDE conventions and
+explains each group in a comment:
 
 | Disabled                                                                                           | Why                                                                                                    |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -79,8 +77,8 @@ and explains each group in a comment:
 ## Results
 
 Counts are unique findings; headers included from several files are counted
-once. "Before" is the first run; "after" is the run following the fixes in
-this milestone.
+once. "Before" is the first run; "after" is the run following the fixes in this
+milestone.
 
 | Analyzer   | Before | After | Fixed | Remaining: false positive | Remaining: accepted or deferred |
 | ---------- | -----: | ----: | ----: | ------------------------: | ------------------------------: |
@@ -88,11 +86,10 @@ this milestone.
 | Clazy      |    296 |   288 |    10 |                         3 |                             285 |
 | Cppcheck   |    103 |   103 |     0 |                       103 |                               0 |
 
-> [!NOTE]
-> Clazy runs in parallel, and a few warnings move between runs as line
-> numbers shift; the after-run also reports one more `range-loop-detach` and
-> one more `non-pod-global-static` than the first. No finding in the
-> remaining set points to a defect that a test reproduces.
+> [!NOTE] Clazy runs in parallel, and a few warnings move between runs as line
+> numbers shift; the after-run also reports one more `range-loop-detach` and one
+> more `non-pod-global-static` than the first. No finding in the remaining set
+> points to a defect that a test reproduces.
 
 ### Fixed
 
@@ -108,10 +105,9 @@ this milestone.
 
 Classification:
 
-- **False positive:** the analyzer is wrong for this code; the reason is
-  given.
-- **Accepted:** the code follows a Qt or KDE convention that conflicts with
-  the check, and changing it would not improve correctness.
+- **False positive:** the analyzer is wrong for this code; the reason is given.
+- **Accepted:** the code follows a Qt or KDE convention that conflicts with the
+  check, and changing it would not improve correctness.
 - **Deferred:** a valid, low-risk cleanup, left to the M32.07 static analysis
   and security review ([#475][issue-475]) rather than mixed into acceptance
   work.
@@ -163,28 +159,28 @@ Classification:
 
 ## Limitations
 
-- **Compiler mismatch:** the project builds with GCC, and clang-tidy and
-  Clazy parse the same compile commands with Clang. GCC-only flags are
-  silenced with `-Wno-unknown-warning-option`; code that compiles only with
-  GCC extensions would be missed or misparsed. This run had no parse errors.
-- **Scope:** only the C++ files under `src/` are analyzed. Tests, generated
-  code (`moc`, `ui_*.h`, KConfig) and Rust code are excluded, as are system
-  headers, so misuse that only shows inside Qt or KDE Frameworks is not seen.
+- **Compiler mismatch:** the project builds with GCC, and clang-tidy and Clazy
+  parse the same compile commands with Clang. GCC-only flags are silenced with
+  `-Wno-unknown-warning-option`; code that compiles only with GCC extensions
+  would be missed or misparsed. This run had no parse errors.
+- **Scope:** only the C++ files under `src/` are analyzed. Tests, generated code
+  (`moc`, `ui_*.h`, KConfig) and Rust code are excluded, as are system headers,
+  so misuse that only shows inside Qt or KDE Frameworks is not seen.
 - **Clazy level:** only `level1` runs. `level2` and the manual checks report
   more Qt idioms but with more noise; they were not evaluated.
-- **Cppcheck's Qt model:** `--library=qt` covers common macros but not
-  implicit sharing or KDE types, which explains most of its false positives.
+- **Cppcheck's Qt model:** `--library=qt` covers common macros but not implicit
+  sharing or KDE types, which explains most of its false positives.
   `--enable=style` was left off to keep the signal useful.
-- **No whole-program analysis:** each analyzer reasons one translation unit
-  at a time, so contracts across signals, slots, D-Bus calls and KIO jobs are
+- **No whole-program analysis:** each analyzer reasons one translation unit at a
+  time, so contracts across signals, slots, D-Bus calls and KIO jobs are
   invisible to it.
-- **Configuration choices:** disabled checks hide their findings by design.
-  The reasons are in `.clang-tidy`; review them if conventions change.
-- **PVS-Studio:** not evaluated. It is proprietary and needs a licence key;
-  free licences for open-source projects are granted on request, and none
-  was available for this environment, so its host support on the arm64 dev
-  container was not checked either. Re-evaluate under [#475][issue-475] if a
-  licence becomes available.
+- **Configuration choices:** disabled checks hide their findings by design. The
+  reasons are in `.clang-tidy`; review them if conventions change.
+- **PVS-Studio:** not evaluated. It is proprietary and needs a licence key; free
+  licences for open-source projects are granted on request, and none was
+  available for this environment, so its host support on the arm64 dev container
+  was not checked either. Re-evaluate under [#475][issue-475] if a licence
+  becomes available.
 - **Not proof of security:** see the caution at the top of this document.
 
 ---

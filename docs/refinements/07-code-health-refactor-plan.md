@@ -10,10 +10,9 @@ A staged, low-risk refactor plan based on the current maintainability audit,
 focused on reducing coupling in large UI coordinators, centralizing duplicated
 safety logic and making edge-case verification easier to track.
 
-> [!IMPORTANT]
-> This is an engineering execution plan, not a roadmap completion marker. Follow
-> the [project workflow](../../CLAUDE.md#project-workflow) for issue and board
-> state changes.
+> [!IMPORTANT] This is an engineering execution plan, not a roadmap completion
+> marker. Follow the [project workflow](../../CLAUDE.md#project-workflow) for
+> issue and board state changes.
 
 Related execution tracking drafts:
 [Code health refactor issue drafts](08-code-health-issue-drafts.md)
