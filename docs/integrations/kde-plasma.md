@@ -387,6 +387,16 @@ native Qt and KDE applications keep Plasma's own dialog.
   into a folder. It returns local files only, is placed over the requesting
   window and remembers its size. When the application suggests no folder, it
   starts in the home folder.
+- **Views:** use the buttons above the folder list for **Details** (the default
+  for each new dialog), **Grid** or **Yazi**. Yazi shows parent, current and
+  preview columns and uses the configured Standard or Vim navigation preset.
+  View and sorting changes last for this dialog; they do not overwrite saved
+  folder formats.
+- **Folder menu:** right-click the current folder list or open **File chooser
+  options** for navigation, Refresh, View, Sort By, **Show Hidden Files**, **New
+  Folder…**, **Select All** (for multiple-file requests) and **Properties**.
+  Toggle hidden files with `Ctrl+H` or `Alt+.`; create a folder with
+  `Ctrl+Shift+N`.
 - **Helper:** D-Bus starts the `opus-file-manager-portal` helper, which exits
   after two idle minutes.
 
