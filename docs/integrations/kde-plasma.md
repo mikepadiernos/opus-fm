@@ -392,6 +392,10 @@ native Qt and KDE applications keep Plasma's own dialog.
   preview columns and uses the configured Standard or Vim navigation preset.
   View and sorting changes last for this dialog; they do not overwrite saved
   folder formats.
+- **Yazi keys:** in folder-picking and Save Files dialogs, Enter confirms the
+  middle-column selection, or the current folder if nothing is selected. Right
+  Arrow still opens folders; Enter in the parent column remains navigation.
+  Open-file and single-file Save dialogs keep normal folder navigation.
 - **Folder menu:** right-click the current folder list or open **File chooser
   options** for navigation, Refresh, View, Sort By, **Show Hidden Files**, **New
   Folder…**, **Select All** (for multiple-file requests) and **Properties**.
