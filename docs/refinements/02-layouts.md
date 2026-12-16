@@ -49,6 +49,7 @@ window, panel, toolbar or session choices.
 - [Five-region layout](#five-region-layout)
 - [First-run defaults review](#first-run-defaults-review)
 - [Toolbar custom items](#toolbar-custom-items)
+- [Toolbar widgets and edge placement](#toolbar-widgets-and-edge-placement)
 - [Toolbar revert and reset](#toolbar-revert-and-reset)
 - [Built-in action reference](#built-in-action-reference)
 - [Visual conventions](#visual-conventions)
@@ -322,6 +323,40 @@ and saving the command again, and removing it from a pane toolbar. See
 [toolbar custom items](../CAVEATS.md#toolbar-custom-items) for the limits,
 including renamed commands and other open windows.
 
+## Toolbar widgets and edge placement
+
+[#921](https://github.com/mikepadiernos/plasma-opus/issues/921) makes each
+pane's **Location Bar** an entry in **Customize Main Toolbar**. Add, remove or
+reorder it using **Add to Toolbar** and **Items on This Toolbar**, or drag it
+between its pane toolbar and the main toolbar. A location bar remains bound to
+its original pane. In narrow panes, it temporarily takes the first position so
+it remains reachable while navigation buttons overflow; the saved order is
+unchanged and is shown while customizing.
+
+**Search Field** and saved commands remain in the available-actions list after
+placement, so they can be added to the main toolbar and both pane toolbars. Each
+pane search field has independent visibility and text, and focusing it activates
+its pane before searching. Its scope, filters, history and saved searches still
+come from the shared search panel.
+
+Right-click the main toolbar and choose **Toolbar Position** to place it at the
+top, bottom, left edge or right edge of the application. Edge placement makes
+the toolbar vertical. **Toolbar Labels** offers **Icons Only**, **Labels Beside
+Icons**, or **Use Global Setting**. Per-button style overrides still apply.
+Placement changes are unavailable while toolbars are locked.
+
+These choices apply immediately and persist in `[ToolbarCustomization]` as
+`ToolbarArea` and `ToolbarButtonStyle`. Without overrides, the toolbar uses its
+existing KDE placement and the global button style. Resetting the main toolbar
+restores top placement and removes the style override; reverting restores the
+choices captured when customization began. Pane widget order and visibility use
+the existing `[PaneToolbars][<pane>]` entries, so no migration is needed.
+
+`MainWindowTest::paneLocationCanBeReorderedAndRestored`,
+`searchFieldCanBeAddedToMultipleToolbars`, `mainToolbarPositionAndLabelsPersist`
+and `narrowWindowsOverflowToolbarActions` cover transfers, independent fields,
+restarts, placement, reset and narrow panes.
+
 ## Toolbar revert and reset
 
 [#540](https://github.com/mikepadiernos/plasma-opus/issues/540) adds ways to
@@ -380,9 +415,9 @@ without resetting them. Choose **Customize Main Toolbar** to open it.
   or right-click it, to add it to the end of the main toolbar or a pane toolbar.
   Pressing <kbd>Enter</kbd> or double-clicking adds it to the main toolbar. A
   pane toolbar takes only actions that have a pane counterpart, such as **Back**
-  or **Reload**, and saved commands; separators and expanding spaces go on the
-  main toolbar only. Toolbars that cannot take the selected item are unavailable
-  in the menu.
+  or **Reload**, its **Location Bar**, **Search Field** and saved commands;
+  separators and expanding spaces go on the main toolbar only. Toolbars that
+  cannot take the selected item are unavailable in the menu.
 - **Sliding or floating:** the panel docks on the left or right of the window
   and can be detached as a floating window.
 - **Saved layouts are unchanged:** the reference adds an action only when it is
