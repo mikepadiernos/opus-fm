@@ -895,9 +895,10 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   Searching from the field shows the search panel unless Preferences turn this
   off; the status bar then reports how the search ended for five seconds, or why
   it could not start, but errors and skipped files are listed only in the panel.
-  Empty text still shows the panel. The field can be placed on the main toolbar
-  only, not on pane toolbars. It suggests recent queries while typing, and
-  <kbd>Alt</kbd>+<kbd>Down</kbd> lists them.
+  Empty text still shows the panel. Customize Main Toolbar can also place an
+  independent field on either pane toolbar; focusing it activates that pane. The
+  Preferences option controls only the main toolbar field. Each field suggests
+  recent queries while typing, and <kbd>Alt</kbd>+<kbd>Down</kbd> lists them.
 - **Result presentation and history:** Results and collection references are
   listed by full path or by name with their folder; the choice next to the
   result tabs applies to the current panel and Preferences' Search page sets its
@@ -3034,8 +3035,8 @@ reference works.
   show no menu, and menus that fill themselves only as they are shown may list
   no entries.
 - **Pane toolbars:** A pane toolbar takes only actions with a pane counterpart,
-  such as **Back** or **Reload**, and saved commands; other actions can be added
-  to the main toolbar only.
+  such as **Back** or **Reload**, its **Location Bar**, **Search Field** and
+  saved commands; other actions can be added to the main toolbar only.
 
 - **Recommendation:** Search rather than relying on the menu shown: the search
   field also matches the internal name, shortcut and description. Treat **New**
