@@ -12,8 +12,27 @@
 
 #include <QAbstractItemView>
 #include <QAction>
+#include <QKeyEvent>
 #include <QSet>
 #include <QVBoxLayout>
+
+bool ChooserBrowser::eventFilter(QObject *watched, QEvent *event)
+{
+    if (m_mode != ViewMode::Yazi || watched != m_view->currentView() || !m_view->currentView()->hasFocus()
+        || (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)) {
+        return QWidget::eventFilter(watched, event);
+    }
+    auto *key = static_cast<QKeyEvent *>(event);
+    if ((key->modifiers() & ~Qt::KeypadModifier) != Qt::NoModifier || (key->key() != Qt::Key_Return && key->key() != Qt::Key_Enter)) {
+        return QWidget::eventFilter(watched, event);
+    }
+    event->accept();
+    if (event->type() == QEvent::KeyPress) {
+        m_columns->keys()->cancel();
+        Q_EMIT selectionConfirmed();
+    }
+    return true;
+}
 
 void ChooserBrowser::setViewMode(ViewMode mode)
 {
@@ -21,6 +40,7 @@ void ChooserBrowser::setViewMode(ViewMode mode)
         return;
     }
     if (m_mode == ViewMode::Yazi) {
+        m_view->currentView()->removeEventFilter(this);
         m_columns->setPreviewEnabled(false);
         m_columns->setUrl({});
         m_layout->removeWidget(m_columns);
@@ -39,6 +59,7 @@ void ChooserBrowser::setViewMode(ViewMode mode)
         m_columns->setPreviewEnabled(true);
         m_layout->addWidget(m_columns, 1);
         m_columns->show();
+        m_view->currentView()->installEventFilter(this);
     }
     m_view->currentView()->setFocus();
 }
