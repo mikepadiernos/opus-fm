@@ -6,15 +6,14 @@
 [![Issue #473](https://img.shields.io/badge/issue-%23473-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/473)
 
 Where Plasma Opus handles data it didn't create, what protects each boundary,
-which tests check it with hostile input, and what this review found and
-fixed. It covers file operations, archives, paths and symbolic links,
-external commands, terminals and imported data.
+which tests check it with hostile input, and what this review found and fixed.
+It covers file operations, archives, paths and symbolic links, external
+commands, terminals and imported data.
 
-> [!IMPORTANT]
-> This review reduces risk; it doesn't prove that Plasma Opus is secure. It
-> read the code at each boundary and tested crafted inputs. Nothing untrusted
-> was run: crafted archives, folder names and documents were checked against
-> what Plasma Opus does with them, in temporary folders.
+> [!IMPORTANT] This review reduces risk; it doesn't prove that Plasma Opus is
+> secure. It read the code at each boundary and tested crafted inputs. Nothing
+> untrusted was run: crafted archives, folder names and documents were checked
+> against what Plasma Opus does with them, in temporary folders.
 
 ## Contents
 
@@ -30,16 +29,16 @@ external commands, terminals and imported data.
 1. Find every place in `src/` that runs a program, types into a terminal,
    extracts an archive, reads a file or message that someone else could have
    written, or follows a path from such data.
-2. For each, list the inputs an attacker could control, such as file and
-   folder names, archive entries, imported files, D-Bus and portal requests,
-   MCP messages and server responses, and read how they're validated.
-3. Write a test that fails with a crafted input before changing any code,
-   then fix the code and keep the test.
+2. For each, list the inputs an attacker could control, such as file and folder
+   names, archive entries, imported files, D-Bus and portal requests, MCP
+   messages and server responses, and read how they're validated.
+3. Write a test that fails with a crafted input before changing any code, then
+   fix the code and keep the test.
 4. Record what remains as a caveat with a recommendation.
 
 On Linux a file name can hold any byte except `/` and NUL, including quotes,
-`$`, line breaks and other control characters, so names are treated as
-hostile throughout.
+`$`, line breaks and other control characters, so names are treated as hostile
+throughout.
 
 ## Boundaries
 
@@ -85,17 +84,17 @@ Each fix has a test that failed or crashed before it and passes after it.
 The review found these boundaries already protected; their tests are listed
 under [Boundaries](#boundaries):
 
-- **No shell:** custom commands, editors, viewers, Ark, mpv, `diff`,
-  Kleopatra, GnuPG, AES Crypt, ExifTool, 7-Zip and OpenSSL all receive
-  separate arguments, with `--` before paths where the program supports it.
-- **Remote tools:** `sshfs`, `rsync` and `rclone` refuse hosts, users and
-  remote names that start with `-` or contain spaces or control characters;
-  `rsync` passes file lists separated by NUL characters.
+- **No shell:** custom commands, editors, viewers, Ark, mpv, `diff`, Kleopatra,
+  GnuPG, AES Crypt, ExifTool, 7-Zip and OpenSSL all receive separate arguments,
+  with `--` before paths where the program supports it.
+- **Remote tools:** `sshfs`, `rsync` and `rclone` refuse hosts, users and remote
+  names that start with `-` or contain spaces or control characters; `rsync`
+  passes file lists separated by NUL characters.
 - **Passwords:** 7-Zip, AES Crypt and `rclone serve` receive passwords on
   standard input, in a private file or in the environment, not on the command
   line.
-- **Custom commands:** they never run through a shell, need confirmation,
-  and are never restored from a backup.
+- **Custom commands:** they never run through a shell, need confirmation, and
+  are never restored from a backup.
 - **Imported files:** keymaps, theme profiles, stylesheets and workspace
   profiles have size limits, strict types and previews; stylesheets can load
   only built-in resources, not files or URLs.
@@ -116,24 +115,23 @@ under [Boundaries](#boundaries):
 The 2026-12-15 closeout follow-up found no additional high-confidence
 exploitable application vulnerability. The integrated hostile-input suites
 passed as part of the 289-entry run. The separate
-[privacy observations](privacy.md) and
-[native walkthroughs](workflows.md) extend the earlier code-only review
-without removing the remaining risks above.
+[privacy observations](privacy.md) and [native walkthroughs](workflows.md)
+extend the earlier code-only review without removing the remaining risks above.
 
-- **Libraries:** libarchive, KArchive, KIO workers, thumbnailers, Baloo and
-  Qt's image and XML readers weren't fuzzed; their own projects test them.
-- **Running untrusted code:** service menus, AppImages and executables are
-  run only when the user chooses to, through KDE's own launchers; they
-  weren't run here.
+- **Libraries:** libarchive, KArchive, KIO workers, thumbnailers, Baloo and Qt's
+  image and XML readers weren't fuzzed; their own projects test them.
+- **Running untrusted code:** service menus, AppImages and executables are run
+  only when the user chooses to, through KDE's own launchers; they weren't run
+  here.
 - **Combined integrations and production servers:** the native walkthrough
-  covers selected Wayland file workflows and synthetic authentication,
-  not KDE Connect, Plasma Vault, portal handoffs or production remote
-  interoperability; see
-  [Not exercised](../acceptance/integrations.md#not-exercised).
+  covers selected Wayland file workflows and synthetic authentication, not KDE
+  Connect, Plasma Vault, portal handoffs or production remote interoperability;
+  see [Not exercised](../acceptance/integrations.md#not-exercised).
 
 [#883]: https://github.com/mikepadiernos/plasma-opus/issues/883
 [#884]: https://github.com/mikepadiernos/plasma-opus/issues/884
 
 ---
 
-[Testing records](README.md) · [M32.07 testing plan](../refinements/06-testing.md)
+[Testing records](README.md) ·
+[M32.07 testing plan](../refinements/06-testing.md)

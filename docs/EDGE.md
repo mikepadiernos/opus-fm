@@ -7,21 +7,19 @@
 
 This inventory lists candidate test scenarios from a targeted review of
 implemented workflows and representative tests on 2026-11-20. It is not an
-exhaustive audit or a claim that existing tests are missing. Each scenario
-links to an `[edge]` issue; the
+exhaustive audit or a claim that existing tests are missing. Each scenario links
+to an `[edge]` issue; the
 [project board](https://github.com/users/mikepadiernos/projects/3) has its
 status.
 
-> [!NOTE]
-> These scenarios are test candidates, not confirmed bugs. Existing
+> [!NOTE] These scenarios are test candidates, not confirmed bugs. Existing
 > restrictions and workarounds are in [caveats](CAVEATS.md); confirmed reports
 > belong in [reported bugs](BUGS.md).
 
-> [!WARNING]
-> Use temporary fixtures, synthetic credentials and isolated configuration,
-> home and trash locations. Never test destructive operations against real user
-> data, a live Baloo index or production remote services. Check existing tests
-> before adding coverage.
+> [!WARNING] Use temporary fixtures, synthetic credentials and isolated
+> configuration, home and trash locations. Never test destructive operations
+> against real user data, a live Baloo index or production remote services.
+> Check existing tests before adding coverage.
 
 ## Contents
 
@@ -63,11 +61,10 @@ Each workflow section ends with its source files, tests and caveats.
 
 ## Coverage summary
 
-![Partial][partial] means some of the scenario has recorded automated
-coverage. ![Not assessed][not-assessed] means existing tests have not been
-audited against the scenario; it is a gap to check, not proof that coverage
-is missing. The **Manual check** column lists what automated tests cannot
-reach.
+![Partial][partial] means some of the scenario has recorded automated coverage.
+![Not assessed][not-assessed] means existing tests have not been audited against
+the scenario; it is a gap to check, not proof that coverage is missing. The
+**Manual check** column lists what automated tests cannot reach.
 
 | Issue             | Scenario                                                               | Automated                     | Manual check                   |
 | ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------ |
@@ -109,12 +106,12 @@ reach.
 
 - **Invalid saved tab before the active tab** · [#494][issue-494]
   - **Exercise:** Restore tabs with an invalid URL before a valid active tab.
-  - **Verify:** The intended tab is selected, and pinned, locked and named
-    tabs are kept.
+  - **Verify:** The intended tab is selected, and pinned, locked and named tabs
+    are kept.
   - **Coverage:** Not assessed.
   - **Note:** `sanitizePane()` in `src/core/session.cpp` removes invalid URLs
-    but clamps the original active index against the shortened list, so it
-    can select a different surviving tab.
+    but clamps the original active index against the shortened list, so it can
+    select a different surviving tab.
 - **Unavailable locations** · [#495][issue-495]
   - **Exercise:** Restore local folders that were deleted or unmounted and
     remote tabs that are offline or require authentication.
@@ -133,20 +130,19 @@ reach.
     scroll position.
   - **Coverage:** Not assessed.
   - **Note:** A tab moved to a new window leaves its pane with
-    `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab
-    to **Reopen Closed Tab**.
-    [Tab window tests](../tests/tabwindowuitest.cpp) cover the moved state,
-    the last tab and dragging a tab off the bar; moving a tab while its folder
-    is still loading isn't assessed. See
+    `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab to
+    **Reopen Closed Tab**. [Tab window tests](../tests/tabwindowuitest.cpp)
+    cover the moved state, the last tab and dragging a tab off the bar; moving a
+    tab while its folder is still loading isn't assessed. See
     [tabs in new windows](CAVEATS.md#tabs-in-new-windows).
 
 **Sources:** [session](../src/core/session.cpp),
 [linked navigation](../src/core/linkednavigation.cpp) and
-[pane](../src/app/pane.cpp).
-**Tests:** [session tests](../tests/sessiontest.cpp),
+[pane](../src/app/pane.cpp). **Tests:**
+[session tests](../tests/sessiontest.cpp),
 [tab model tests](../tests/tabmodeltest.cpp) and
-[tab window tests](../tests/tabwindowuitest.cpp).
-**Caveats:** [linked pane navigation](CAVEATS.md#linked-pane-navigation),
+[tab window tests](../tests/tabwindowuitest.cpp). **Caveats:**
+[linked pane navigation](CAVEATS.md#linked-pane-navigation),
 [late results](CAVEATS.md#late-results),
 [operation source and destination](CAVEATS.md#operation-source-and-destination),
 [application states](CAVEATS.md#application-states),
@@ -165,43 +161,43 @@ reach.
     [symbolic-link tests](../tests/symlinkstest.cpp) and
     [dialog tests](../tests/symlinkdialogtest.cpp) cover the behaviour in the
     note. They exercise remote links against the SFTP worker only as far as
-    planning them, so check creation on a test SFTP server manually. Copy
-    and move conflicts are not assessed.
-  - **Note:** **Create Symbolic Link** refuses a name that already exists in
-    the chosen folder, including a dangling link, and never replaces an item
-    that appears after the dialog closes. It refuses links between local and
-    remote locations, between hosts and in locations whose KIO worker can't
-    create links. Relative targets are computed from the resolved local
-    folders, so they work through linked folders. On a remote host they are
-    computed from the paths as shown, so a remote folder reached through a
-    link on the server can make a relative link point elsewhere; absolute
-    targets, the default, are unaffected. **Move into New Folder…** in the
-    drop menu refuses a name that already exists, including a file or a
-    dangling link, so dropped items are never merged into an existing folder;
-    on a remote drop target the existing name is found when KIO can't create
-    the folder. [Move into new folder tests](../tests/moveintonewfolderuitest.cpp)
-    cover local existing names; remote names are not assessed.
+    planning them, so check creation on a test SFTP server manually. Copy and
+    move conflicts are not assessed.
+  - **Note:** **Create Symbolic Link** refuses a name that already exists in the
+    chosen folder, including a dangling link, and never replaces an item that
+    appears after the dialog closes. It refuses links between local and remote
+    locations, between hosts and in locations whose KIO worker can't create
+    links. Relative targets are computed from the resolved local folders, so
+    they work through linked folders. On a remote host they are computed from
+    the paths as shown, so a remote folder reached through a link on the server
+    can make a relative link point elsewhere; absolute targets, the default, are
+    unaffected. **Move into New Folder…** in the drop menu refuses a name that
+    already exists, including a file or a dangling link, so dropped items are
+    never merged into an existing folder; on a remote drop target the existing
+    name is found when KIO can't create the folder.
+    [Move into new folder tests](../tests/moveintonewfolderuitest.cpp) cover
+    local existing names; remote names are not assessed.
 - **Partial queued work** · [#499][issue-499]
   - **Exercise:** Cancel a waiting, paused or running transfer, or disconnect a
     test destination mid-copy.
   - **Verify:** The final queue state, partial output and subsequent jobs.
   - **Coverage:** Not assessed.
   - **Note:** Do not assume cancellation rolls back KIO work.
-  - **Note:** **Tools › Operations…** lists each queued transfer, paste,
-    drop, trash and delete of the session with its final state. Cancelling
-    there asks first and says that finished items stay. **Retry Failed** runs
-    again only the items that weren't fully transferred and still exist: a
-    folder is retried whole, skipping the files already transferred.
-    [Operation history tests](../tests/operationhistorytest.cpp) cover a
-    skipped file, a skip inside a folder, a failed copy, a rename-move, a
-    canceled waiting transfer, a failed delete and the retry's conflict
-    handling; a disconnected remote destination isn't assessed. See
+  - **Note:** **Tools › Operations…** lists each queued transfer, paste, drop,
+    trash and delete of the session with its final state. Cancelling there asks
+    first and says that finished items stay. **Retry Failed** runs again only
+    the items that weren't fully transferred and still exist: a folder is
+    retried whole, skipping the files already transferred.
+    [Operation history tests](../tests/operationhistorytest.cpp) cover a skipped
+    file, a skip inside a folder, a failed copy, a rename-move, a canceled
+    waiting transfer, a failed delete and the retry's conflict handling; a
+    disconnected remote destination isn't assessed. See
     [operations panel](CAVEATS.md#operations-panel).
 - **Concurrent destination changes** · [#500][issue-500]
-  - **Exercise:** Create or replace a destination after a transfer is queued
-    but before it starts.
-  - **Verify:** The selected conflict policy and any confirmation still apply
-    to the actual destination.
+  - **Exercise:** Create or replace a destination after a transfer is queued but
+    before it starts.
+  - **Verify:** The selected conflict policy and any confirmation still apply to
+    the actual destination.
   - **Coverage:** Not assessed.
 - **Queue lifecycle** · [#501][issue-501]
   - **Exercise:** Change concurrency while jobs are paused or finishing, close
@@ -220,21 +216,22 @@ reach.
     window's actions and pin KIO's redo behaviour, including the deleted
     replacement, so a KIO change that makes redo safe fails the test. Remote
     locations are not assessed.
-  - **Note:** See [redo for file operations](CAVEATS.md#redo-for-file-operations).
+  - **Note:** See
+    [redo for file operations](CAVEATS.md#redo-for-file-operations).
 
 **Sources:** [file operations](../src/app/fileoperations.cpp),
 [transfer queue](../src/core/transferqueue.cpp),
 [operation history](../src/core/operationhistory.cpp) and
-[symbolic links](../src/core/symlinks.cpp).
-**Tests:** [queue tests](../tests/transferqueuetest.cpp),
+[symbolic links](../src/core/symlinks.cpp). **Tests:**
+[queue tests](../tests/transferqueuetest.cpp),
 [operation history tests](../tests/operationhistorytest.cpp),
 [operations dialog tests](../tests/operationsdialogtest.cpp),
 [symbolic-link tests](../tests/symlinkstest.cpp),
 [dialog tests](../tests/symlinkdialogtest.cpp),
 [move into new folder tests](../tests/moveintonewfolderuitest.cpp),
 [removal selection tests](../tests/removalselectionuitest.cpp) and
-[undo and redo tests](../tests/undoredotest.cpp).
-**Caveats:** [transfer caveats](CAVEATS.md#transfer-queue),
+[undo and redo tests](../tests/undoredotest.cpp). **Caveats:**
+[transfer caveats](CAVEATS.md#transfer-queue),
 [batch outcomes](CAVEATS.md#batch-outcomes),
 [operations panel](CAVEATS.md#operations-panel),
 [next item after removal](CAVEATS.md#next-item-after-removal),
@@ -259,18 +256,16 @@ reach.
     results and the rename preview mark direction, control and invisible
     characters and edge spaces, and explain them in tooltips;
     [filename display tests](../tests/filenamedisplaytest.cpp) and
-    [filename display UI tests](../tests/filenamedisplayuitest.cpp) cover
-    them. See [difficult filenames](CAVEATS.md#difficult-filenames) for the
-    limits.
+    [filename display UI tests](../tests/filenamedisplayuitest.cpp) cover them.
+    See [difficult filenames](CAVEATS.md#difficult-filenames) for the limits.
 - **Duplicate selection changes** · [#504][issue-504]
   - **Exercise:** Modify, replace or remove a candidate after scanning but
     before removal; include hard links and equal timestamps.
-  - **Verify:** Revalidation and selection do not remove the last intended
-    copy.
+  - **Verify:** Revalidation and selection do not remove the last intended copy.
   - **Coverage:** Not assessed.
 - **Stale sync plan** · [#505][issue-505]
-  - **Exercise:** Change a source, target or parent directory after
-    comparison, including replacing a directory with a symlink.
+  - **Exercise:** Change a source, target or parent directory after comparison,
+    including replacing a directory with a symlink.
   - **Verify:** Stale actions are rejected, and completed actions and partial
     results are reported accurately.
   - **Coverage:** Not assessed.
@@ -283,10 +278,10 @@ reach.
 
 **Sources:** [batch rename](../src/core/batchrename.cpp),
 [duplicate finder](../src/core/duplicatefinder.cpp) and
-[folder sync](../src/core/foldersync.cpp).
-**Tests:** [rename tests](../tests/batchrenametest.cpp) and
-[sync tests](../tests/foldersynctest.cpp).
-**Caveats:** [batch rename](CAVEATS.md#batch-rename),
+[folder sync](../src/core/foldersync.cpp). **Tests:**
+[rename tests](../tests/batchrenametest.cpp) and
+[sync tests](../tests/foldersynctest.cpp). **Caveats:**
+[batch rename](CAVEATS.md#batch-rename),
 [duplicate finder](CAVEATS.md#duplicate-finder),
 [folder synchronization](CAVEATS.md#folder-synchronization),
 [destructive confirmations](CAVEATS.md#destructive-confirmations) and
@@ -302,8 +297,8 @@ reach.
     does not silently overwrite files.
   - **Coverage:** Not assessed.
 - **Protected archive failures** · [#508][issue-508]
-  - **Exercise:** Try wrong passwords, unsupported entry types, missing
-    optional tools and cancellation or write failure.
+  - **Exercise:** Try wrong passwords, unsupported entry types, missing optional
+    tools and cancellation or write failure.
   - **Verify:** Error messages, and whether partial output remains.
   - **Coverage:** Not assessed.
   - **Note:** Encrypted ZIP entry names are not secret.
@@ -320,38 +315,36 @@ reach.
     writing.
   - **Verify:** Output ordering, error reporting and identification of
     incomplete files. Complete outputs, including archive volumes, get the
-    normal creation permissions for the umask; incomplete ones stay
-    owner-only.
+    normal creation permissions for the umask; incomplete ones stay owner-only.
   - **Coverage:** [Split tests](../tests/filesplittertest.cpp) and
     [archive tests](../tests/archivewritertest.cpp) cover output permissions
     under several umasks. The other conditions are not assessed.
 - **Space before extraction** · [#745][issue-745]
-  - **Exercise:** Extract zip, plain tar, compressed tar and protected
-    archives into a nearly full folder, with the temporary folder on the same
-    and on another file system. Include a large compressed tar archive that
-    takes more than 5 seconds to read, an archive without recorded sizes, an
-    unreadable archive and a remote destination.
+  - **Exercise:** Extract zip, plain tar, compressed tar and protected archives
+    into a nearly full folder, with the temporary folder on the same and on
+    another file system. Include a large compressed tar archive that takes more
+    than 5 seconds to read, an archive without recorded sizes, an unreadable
+    archive and a remote destination.
   - **Verify:** **Space May Run Out** appears only when the estimate may not
     fit, **Cancel** extracts nothing, and an estimate that ran out of time says
     more space may be needed. A failed extraction reports its error and the
     partial folder.
   - **Coverage:** [Extraction space tests](../tests/extractionspacetest.cpp)
     cover the estimates, the time limit and the assessment, and
-    [archive browsing tests](../tests/archivebrowsingtest.cpp) cover the
-    prompt. Space running out during extraction and remote destinations are
-    not assessed.
+    [archive browsing tests](../tests/archivebrowsingtest.cpp) cover the prompt.
+    Space running out during extraction and remote destinations are not
+    assessed.
 - **Single compressed files** · [#746][issue-746]
-  - **Exercise:** Open, preview, copy and extract gzip, bzip2, xz, zstd and
-    lzip files that aren't tar archives, including an empty one, one with
-    several gzip members, one with trailing data, a damaged and a truncated
-    one, one without a known suffix and one on a remote location.
+  - **Exercise:** Open, preview, copy and extract gzip, bzip2, xz, zstd and lzip
+    files that aren't tar archives, including an empty one, one with several
+    gzip members, one with trailing data, a damaged and a truncated one, one
+    without a known suffix and one on a remote location.
   - **Verify:** The inner file appears with the suffix-less name and an
     **Unknown** size, extraction writes the decompressed file next to existing
-    names without overwriting them, and damaged or truncated data stops with
-    an error naming the partial file. **Test Integrity** reports the same
-    damage.
-  - **Coverage:** [Compressed file tests](../tests/compressedfiletest.cpp)
-    cover the reader, the KIO worker and damage reporting,
+    names without overwriting them, and damaged or truncated data stops with an
+    error naming the partial file. **Test Integrity** reports the same damage.
+  - **Coverage:** [Compressed file tests](../tests/compressedfiletest.cpp) cover
+    the reader, the KIO worker and damage reporting,
     [archive browsing tests](../tests/archivebrowsingtest.cpp) cover browsing
     and extraction, and
     [extraction space tests](../tests/extractionspacetest.cpp) cover the
@@ -361,12 +354,12 @@ reach.
 [extraction space](../src/core/extractionspace.cpp),
 [single compressed files](../src/core/compressedfile.cpp),
 [checksum handling](../src/core/checksums.cpp) and
-[split and combine](../src/core/filesplitter.cpp).
-**Tests:** [archive tests](../tests/archivewritertest.cpp),
+[split and combine](../src/core/filesplitter.cpp). **Tests:**
+[archive tests](../tests/archivewritertest.cpp),
 [extraction space tests](../tests/extractionspacetest.cpp),
 [compressed file tests](../tests/compressedfiletest.cpp) and
-[split tests](../tests/filesplittertest.cpp).
-**Caveats:** [archives](CAVEATS.md#archives),
+[split tests](../tests/filesplittertest.cpp). **Caveats:**
+[archives](CAVEATS.md#archives),
 [space before extraction](CAVEATS.md#space-before-extraction),
 [single compressed files](CAVEATS.md#single-compressed-files),
 [checksum files](CAVEATS.md#checksum-files) and
@@ -392,38 +385,36 @@ reach.
     [Filter tests](../tests/filtertest.cpp) and
     [filter summary tests](../tests/filtersummarytest.cpp) cover them. See
     [filter visibility](CAVEATS.md#filter-visibility) for the limits.
-  - **Note:** A recursive folder size that left out folders KIO couldn't list
-    is marked with “≥” in the Size column, **Calculate Occupied Space** and
-    the **Folder Content Chart**, with a tooltip or message saying how many
-    were left out. [Folder size tests](../tests/foldersizestest.cpp) cover a
-    subfolder too deep to list, a folder without read permission when not run
-    as root, and a measured item that can't be listed; remote workers aren't
-    assessed. See
-    [incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes).
+  - **Note:** A recursive folder size that left out folders KIO couldn't list is
+    marked with “≥” in the Size column, **Calculate Occupied Space** and the
+    **Folder Content Chart**, with a tooltip or message saying how many were
+    left out. [Folder size tests](../tests/foldersizestest.cpp) cover a
+    subfolder too deep to list, a folder without read permission when not run as
+    root, and a measured item that can't be listed; remote workers aren't
+    assessed. See [incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes).
 - **Index availability and staleness** · [#513][issue-513]
   - **Exercise:** Use an isolated Baloo fixture with disabled, incomplete or
     stale indexing and missing or unreadable index data. Search indexed types
     and dates for files changed or renamed since indexing, and mix indexed and
     unindexed workspace locations.
-  - **Verify:** Notices and cancellation, and that a different search scope
-    is not silently substituted.
+  - **Verify:** Notices and cancellation, and that a different search scope is
+    not silently substituted.
   - **Coverage:** Not assessed.
   - **Note:** Do not assume indexed results are complete.
 - **Changing search state** · [#514][issue-514]
   - **Exercise:** Cancel a search while results arrive, start a new search or
-    hide the search panel; delete or move a saved collection's referenced
-    files.
+    hide the search panel; delete or move a saved collection's referenced files.
   - **Verify:** Stale results are not attributed to the new search, and
     collection operations do not modify referenced files.
   - **Coverage:** Not assessed.
 
 **Sources:** [live search](../src/core/livesearch.cpp),
 [indexed search](../src/core/indexedsearch.cpp) and
-[search widget](../src/app/searchwidget.cpp).
-**Tests:** [live-search tests](../tests/livesearchtest.cpp),
+[search widget](../src/app/searchwidget.cpp). **Tests:**
+[live-search tests](../tests/livesearchtest.cpp),
 [index tests](../tests/indexedsearchtest.cpp) and
-[folder size tests](../tests/foldersizestest.cpp).
-**Caveats:** [search](CAVEATS.md#search) and
+[folder size tests](../tests/foldersizestest.cpp). **Caveats:**
+[search](CAVEATS.md#search) and
 [incomplete folder sizes](CAVEATS.md#incomplete-folder-sizes).
 
 ## Preview, editing and metadata
@@ -442,13 +433,13 @@ reach.
 - **Metadata limits and concurrent edits** · [#517][issue-517]
   - **Exercise:** Use malformed or oversized `.mfm.json`, unknown fields and
     simultaneous changes from another process.
-  - **Verify:** Errors are reported. Edits keep unknown keys, entries and
-    format fields, and an edit that would exceed 4,096 bytes or replace an
-    unsupported value is refused with the file unchanged. Key order and
-    whitespace are not kept.
-  - **Coverage:** [Folder metadata tests](../tests/foldermetadatatest.cpp)
-    cover preserved data, refused writes, the size limit and validated reads.
-    Check simultaneous changes from another process manually.
+  - **Verify:** Errors are reported. Edits keep unknown keys, entries and format
+    fields, and an edit that would exceed 4,096 bytes or replace an unsupported
+    value is refused with the file unchanged. Key order and whitespace are not
+    kept.
+  - **Coverage:** [Folder metadata tests](../tests/foldermetadatatest.cpp) cover
+    preserved data, refused writes, the size limit and validated reads. Check
+    simultaneous changes from another process manually.
 - **Media and optional tools** · [#518][issue-518]
   - **Exercise:** Test stale metadata previews, linked files, unsupported
     formats and missing, failing or incompatible ExifTool and image codecs.
@@ -458,59 +449,55 @@ reach.
     filesystems in the note. Check a real FAT or FUSE destination manually.
     Metadata previews and optional tools are not assessed.
   - **Note:** Batch conversion never replaces an existing file. Where the
-    destination doesn't support atomic no-replace renames, it publishes with
-    a hard link; where it doesn't support hard links either, such as FAT,
-    exFAT and some FUSE filesystems, it copies into a newly created file.
-    During that copy, a partly written, owner-only file briefly exists under
-    the final name, and a failed copy removes only the file it created.
+    destination doesn't support atomic no-replace renames, it publishes with a
+    hard link; where it doesn't support hard links either, such as FAT, exFAT
+    and some FUSE filesystems, it copies into a newly created file. During that
+    copy, a partly written, owner-only file briefly exists under the final name,
+    and a failed copy removes only the file it created.
 - **Gallery image comparison** · [#763][issue-763]
-  - **Exercise:** Compare two marked images, the last image, images of
-    different sizes and aspect ratios, an image beside a video, an
-    animation and an image that fails to load. Step each side quickly, zoom,
-    pan and rotate with **Link Views** on and off, and leave comparison
-    with unsaved edits pending.
-  - **Verify:** Videos are skipped, each side shows its own error, linked
-    sides show the same relative place, unlinked sides move alone, the
-    pane follows the left side and the files are never changed.
-  - **Coverage:** [Comparison tests](../tests/imagecomparisontest.cpp)
-    cover the shared geometry, and
-    [gallery comparison tests](../tests/gallerycomparisonuitest.cpp)
-    cover the pair, linking, stepping, leaving and the menu action. Check
-    rendering, touchpad gestures and high DPI on Plasma.
+  - **Exercise:** Compare two marked images, the last image, images of different
+    sizes and aspect ratios, an image beside a video, an animation and an image
+    that fails to load. Step each side quickly, zoom, pan and rotate with **Link
+    Views** on and off, and leave comparison with unsaved edits pending.
+  - **Verify:** Videos are skipped, each side shows its own error, linked sides
+    show the same relative place, unlinked sides move alone, the pane follows
+    the left side and the files are never changed.
+  - **Coverage:** [Comparison tests](../tests/imagecomparisontest.cpp) cover the
+    shared geometry, and
+    [gallery comparison tests](../tests/gallerycomparisonuitest.cpp) cover the
+    pair, linking, stepping, leaving and the menu action. Check rendering,
+    touchpad gestures and high DPI on Plasma.
   - **Note:** See
     [gallery image comparison](CAVEATS.md#gallery-image-comparison).
 - **External document viewers** · [#764][issue-764]
-  - **Exercise:** Open a previewed PDF in a viewer after scrolling to a
-    later page, before the page is shown and with a part other than
-    Okular's. Compare two documents with Lektra, with only Okular, with
-    neither installed and with a help file. Try a remote document, a file
-    inside an archive, a viewer that fails to start and names with
-    spaces, quotes, leading dashes and shell syntax.
-  - **Verify:** The page is passed only when the part reports one, pairs
-    prefer Lektra, each path stays one argument, the button is disabled
-    for remote documents and every failure is reported in the status bar.
+  - **Exercise:** Open a previewed PDF in a viewer after scrolling to a later
+    page, before the page is shown and with a part other than Okular's. Compare
+    two documents with Lektra, with only Okular, with neither installed and with
+    a help file. Try a remote document, a file inside an archive, a viewer that
+    fails to start and names with spaces, quotes, leading dashes and shell
+    syntax.
+  - **Verify:** The page is passed only when the part reports one, pairs prefer
+    Lektra, each path stays one argument, the button is disabled for remote
+    documents and every failure is reported in the status bar.
   - **Coverage:** [Viewer tests](../tests/documentviewerstest.cpp) cover
     formats, order, arguments, errors and the page, and
-    [viewer launch tests](../tests/documentviewersuitest.cpp) run
-    stand-in viewers. Check Okular's part, real viewers and startup
-    feedback on Plasma.
+    [viewer launch tests](../tests/documentviewersuitest.cpp) run stand-in
+    viewers. Check Okular's part, real viewers and startup feedback on Plasma.
   - **Note:** See
     [external document viewers](CAVEATS.md#external-document-viewers).
 - **Loading libmpv on first use** · [#478][issue-478]
   - **Exercise:** In a build with mpv playback, start Plasma Opus and browse
-    without playing media; then play audio and video with **mpv** chosen,
-    close and reopen the preview and the gallery, and quit while playing.
-    Remove or hide the libmpv runtime, for example with an
-    `LD_LIBRARY_PATH` that shadows it with an incompatible library, and play
-    again.
-  - **Verify:** libmpv isn't loaded until mpv first plays, and stays loaded
-    for later players. A missing or incompatible library falls back to Qt
-    Multimedia with a notice naming the reason, and nothing crashes.
+    without playing media; then play audio and video with **mpv** chosen, close
+    and reopen the preview and the gallery, and quit while playing. Remove or
+    hide the libmpv runtime, for example with an `LD_LIBRARY_PATH` that shadows
+    it with an incompatible library, and play again.
+  - **Verify:** libmpv isn't loaded until mpv first plays, and stays loaded for
+    later players. A missing or incompatible library falls back to Qt Multimedia
+    with a notice naming the reason, and nothing crashes.
   - **Coverage:** [mpv player tests](../tests/mpvplayertest.cpp) check that
-    libmpv isn't loaded before the first player and that the first player
-    loads it. A missing runtime and drawing video are checked manually.
-  - **Note:** See
-    [embedded mpv playback](CAVEATS.md#applications-and-previews).
+    libmpv isn't loaded before the first player and that the first player loads
+    it. A missing runtime and drawing video are checked manually.
+  - **Note:** See [embedded mpv playback](CAVEATS.md#applications-and-previews).
 
 **Sources:** [preview](../src/core/previewcontent.cpp),
 [document viewers](../src/core/documentviewers.cpp),
@@ -521,15 +508,15 @@ reach.
 [folder metadata](../src/core/foldermetadata.cpp),
 [media metadata](../src/core/metadataeditor.cpp),
 [image conversion](../src/core/imageconversion.cpp) and
-[file publication](../src/core/filepublish.cpp).
-**Tests:** [preview tests](../tests/previewcontenttest.cpp),
+[file publication](../src/core/filepublish.cpp). **Tests:**
+[preview tests](../tests/previewcontenttest.cpp),
 [folder metadata tests](../tests/foldermetadatatest.cpp),
 [metadata tests](../tests/metadataeditortest.cpp),
 [publish tests](../tests/filepublishtest.cpp),
 [conversion tests](../tests/imageconversiontest.cpp),
 [comparison tests](../tests/imagecomparisontest.cpp) and
-[gallery comparison tests](../tests/gallerycomparisonuitest.cpp).
-**Caveats:** [previews and gallery](CAVEATS.md#previews-and-gallery),
+[gallery comparison tests](../tests/gallerycomparisonuitest.cpp). **Caveats:**
+[previews and gallery](CAVEATS.md#previews-and-gallery),
 [gallery image comparison](CAVEATS.md#gallery-image-comparison),
 [editor](CAVEATS.md#editor),
 [folder metadata and listings](CAVEATS.md#folder-metadata-and-listings) and
@@ -538,9 +525,8 @@ reach.
 ## Settings, backups and commands
 
 - **Interrupted restore** · [#519][issue-519]
-  - **Exercise:** Use an isolated configuration to simulate a corrupt backup,
-    an unwritable destination or a failure between restoring settings and
-    layout.
+  - **Exercise:** Use an isolated configuration to simulate a corrupt backup, an
+    unwritable destination or a failure between restoring settings and layout.
   - **Verify:** Errors, rollback and pending-restore state are clear.
   - **Coverage:** Not assessed.
 - **Sensitive data in backups** · [#520][issue-520]
@@ -557,20 +543,21 @@ reach.
 - **Configuration changed elsewhere** · [#522][issue-522]
   - **Exercise:** Open settings in multiple windows and change shared KDE or
     immediately applied data while another dialog has pending edits.
-  - **Verify:** Cancel and save failures do not imply changes were reverted
-    when they were not.
-  - **Coverage:** [Preferences saving tests](../tests/settingspersistenceuitest.cpp)
+  - **Verify:** Cancel and save failures do not imply changes were reverted when
+    they were not.
+  - **Coverage:**
+    [Preferences saving tests](../tests/settingspersistenceuitest.cpp)
     ([#397][issue-397]) cover settings that survive reopening Preferences and
     reloading the file, a settings file that can't be written, with the error
     shown, **OK** keeping Preferences open and **Try Again**, and settings
-    changed in the file while Preferences is open: unedited ones are loaded
-    and edited ones are kept and reported. Shared KDE settings and immediately
+    changed in the file while Preferences is open: unedited ones are loaded and
+    edited ones are kept and reported. Shared KDE settings and immediately
     applied data changed elsewhere aren't covered; see
     [preferences saving](CAVEATS.md#preferences-saving).
     [Preferences dismissal tests](../tests/settingsdismissaltest.cpp)
-    ([#490][issue-490]) cover **Cancel**, **Esc** and closing Preferences or
-    its main window with changes not applied or not saved: each answer, the
-    edits kept by **Keep Editing** and shown again only after **Discard**, and
+    ([#490][issue-490]) cover **Cancel**, **Esc** and closing Preferences or its
+    main window with changes not applied or not saved: each answer, the edits
+    kept by **Keep Editing** and shown again only after **Discard**, and
     **Apply** disabled until something is edited. They also cover the button
     tooltips, the **Changes not applied** note, input that can't be applied
     still asking and showing the field, **Defaults** reaching every page and
@@ -581,61 +568,59 @@ reach.
     until they are reopened. Reverting or resetting a toolbar likewise changes
     only the window where it is chosen.
 - **Invalid or unavailable input** · [#224][issue-224]
-  - **Exercise:** In Preferences, type date and time formats without a date
-    or time part, file names with a slash, `.` or `..`, relative, missing and
-    file paths for folders, and remote addresses. Disable a field while it's
-    in error, and hover over options that another setting disables.
-  - **Verify:** Each message is below its field and read with it, errors
-    block **OK** and **Apply** while warnings don't, **Show** focuses the
-    first field in error on its page, disabled fields aren't checked, and
-    unavailable options say which setting enables them.
-  - **Coverage:** [Preferences validation tests](../tests/settingsvalidationuitest.cpp)
-    and [validation rule tests](../tests/settingsvalidationtest.cpp) cover
-    each rule, message placement, blocked **Apply**, **Show**, warnings,
-    unchecked unavailable fields and unavailable-option tooltips. Screen
-    reader output on Plasma isn't covered; see
+  - **Exercise:** In Preferences, type date and time formats without a date or
+    time part, file names with a slash, `.` or `..`, relative, missing and file
+    paths for folders, and remote addresses. Disable a field while it's in
+    error, and hover over options that another setting disables.
+  - **Verify:** Each message is below its field and read with it, errors block
+    **OK** and **Apply** while warnings don't, **Show** focuses the first field
+    in error on its page, disabled fields aren't checked, and unavailable
+    options say which setting enables them.
+  - **Coverage:**
+    [Preferences validation tests](../tests/settingsvalidationuitest.cpp) and
+    [validation rule tests](../tests/settingsvalidationtest.cpp) cover each
+    rule, message placement, blocked **Apply**, **Show**, warnings, unchecked
+    unavailable fields and unavailable-option tooltips. Screen reader output on
+    Plasma isn't covered; see
     [Preferences validation](CAVEATS.md#preferences-validation).
 - **Page or all-page defaults** · [#223][issue-223]
   - **Exercise:** Edit settings on the tab shown and on another page, press
-    **Defaults** and choose **Only**, **All Pages** or **Cancel**. Repeat on
-    the tab with the selection filters and then press **Cancel** in
-    Preferences.
+    **Defaults** and choose **Only**, **All Pages** or **Cancel**. Repeat on the
+    tab with the selection filters and then press **Cancel** in Preferences.
   - **Verify:** The question names the page and tab and says which edits are
     replaced, **Only** leaves other pages, **All Pages** restores every page,
     nothing is saved before **Apply** and **Cancel** shows the saved settings
     again.
-  - **Coverage:** [Preferences defaults tests](../tests/settingsdefaultstest.cpp)
-    cover the question, each choice, the replaced-edits wording, the selection
-    filters following the choice and **Cancel** afterwards. The message box on
-    Plasma isn't covered; see
-    [Preferences defaults](CAVEATS.md#preferences-defaults).
+  - **Coverage:**
+    [Preferences defaults tests](../tests/settingsdefaultstest.cpp) cover the
+    question, each choice, the replaced-edits wording, the selection filters
+    following the choice and **Cancel** afterwards. The message box on Plasma
+    isn't covered; see [Preferences defaults](CAVEATS.md#preferences-defaults).
 - **Immediate and shared effects** · [#396][issue-396]
   - **Exercise:** Hover over or use **What's This?** on **Clear Search
     History**, **Manage Workspaces…**, **Open KDE File Search Settings** and
-    **Create Backup…**. Edit a setting, then press **Main Toolbar and
-    Hamburger Menu…** and answer **Keep Editing**, **Discard** or **Apply**.
+    **Create Backup…**. Edit a setting, then press **Main Toolbar and Hamburger
+    Menu…** and answer **Keep Editing**, **Discard** or **Apply**.
   - **Verify:** Each button says whether it acts at once, opens a manager or
-    another component's window, or uses the saved settings, and that
-    **Cancel** doesn't undo it. The toolbar editor asks about the edit first,
-    opens only once Preferences has closed and doesn't open after **Keep
-    Editing**.
+    another component's window, or uses the saved settings, and that **Cancel**
+    doesn't undo it. The toolbar editor asks about the edit first, opens only
+    once Preferences has closed and doesn't open after **Keep Editing**.
   - **Coverage:** [Preferences effects tests](../tests/settingseffecttest.cpp)
     cover the explanation following tooltip changes, the kind of each button,
-    unmarked buttons that open, configure, manage or clear something, and
-    each answer before an editor opens. Tooltips on Plasma aren't covered;
-    see [Preferences effects](CAVEATS.md#preferences-effects).
+    unmarked buttons that open, configure, manage or clear something, and each
+    answer before an editor opens. Tooltips on Plasma aren't covered; see
+    [Preferences effects](CAVEATS.md#preferences-effects).
 - **Reset, backup and restore boundaries** · [#398][issue-398]
   - **Exercise:** On **General › Backup**, choose a backup with **Restore
     Backup…** after changing a setting elsewhere, with and without changes in
-    Preferences that aren't applied. Press **Cancel**, then choose it again
-    and press **Restore on Next Launch**. Press **Defaults** on a tab with KIO
+    Preferences that aren't applied. Press **Cancel**, then choose it again and
+    press **Restore on Next Launch**. Press **Defaults** on a tab with KIO
     options and on one without.
-  - **Verify:** The preview lists each changed group with its count, the
-    kept and shared data and a note about changes that aren't applied.
-    **Cancel** stages nothing; confirming stages the restore and offers to
-    quit, while the current settings stay until the next start. The
-    **Defaults** question says saved lists stay and when shared settings
-    change too.
+  - **Verify:** The preview lists each changed group with its count, the kept
+    and shared data and a note about changes that aren't applied. **Cancel**
+    stages nothing; confirming stages the restore and offers to quit, while the
+    current settings stay until the next start. The **Defaults** question says
+    saved lists stay and when shared settings change too.
   - **Coverage:** [settings restore tests](../tests/settingsrestoretest.cpp)
     cover the preview rows, staging, the pending note and the Backup page;
     [backup tests](../tests/settingsbackuptest.cpp) cover the comparison;
@@ -646,121 +631,116 @@ reach.
   - **Exercise:** Press <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
     <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> on a page's last and first tab, on the
     last and first page, and with focus in the sidebar. With a screen reader,
-    move through **Interface › Folders and Tabs** and type a relative path
-    into **Home folder**.
-  - **Verify:** The keys move on to the next or previous page and wrap
-    around; focus moves to the tab unless it's in the sidebar. Each control
-    is read with a name, the folder field's error is read with its text field
-    and announced once, and the reason an option is unavailable is read with
-    it.
+    move through **Interface › Folders and Tabs** and type a relative path into
+    **Home folder**.
+  - **Verify:** The keys move on to the next or previous page and wrap around;
+    focus moves to the tab unless it's in the sidebar. Each control is read with
+    a name, the folder field's error is read with its text field and announced
+    once, and the reason an option is unavailable is read with it.
   - **Coverage:**
     [Preferences accessibility tests](../tests/settingsaccessibilitytest.cpp)
     check every control on every page for a name and a place in the
     <kbd>Tab</kbd> order, and cover the naming rules, folder field errors and
-    reasons, announcements and the page and tab keys. Orca and focus
-    indicators on Plasma aren't covered; see
+    reasons, announcements and the page and tab keys. Orca and focus indicators
+    on Plasma aren't covered; see
     [Preferences accessibility](CAVEATS.md#preferences-accessibility).
 - **Small windows and long translations** · [#226][issue-226]
-  - **Exercise:** Shrink Preferences to its smallest size with the default
-    font, text 1.5 times larger, a right-to-left layout and a long
-    translation, at scale factors of 1 to 2, and visit every page and tab.
-  - **Verify:** The dialog stops at 40 characters by 10 lines of page and
-    fits the screen; each page scrolls once, in both directions. Wrapped
-    descriptions and messages show all their lines, no control is cut off or
-    squeezed, the current tab is shown in full with arrow buttons for the
-    rest, and the page names fit the sidebar.
+  - **Exercise:** Shrink Preferences to its smallest size with the default font,
+    text 1.5 times larger, a right-to-left layout and a long translation, at
+    scale factors of 1 to 2, and visit every page and tab.
+  - **Verify:** The dialog stops at 40 characters by 10 lines of page and fits
+    the screen; each page scrolls once, in both directions. Wrapped descriptions
+    and messages show all their lines, no control is cut off or squeezed, the
+    current tab is shown in full with arrow buttons for the rest, and the page
+    names fit the sidebar.
   - **Coverage:** [Preferences layout tests](../tests/settingslayouttest.cpp)
-    check every page and tab in each variant, and CTest runs them again at
-    scale factors of 1.5 and 2. Real translations, windows opened from
-    Preferences and Plasma's styles aren't covered; see
+    check every page and tab in each variant, and CTest runs them again at scale
+    factors of 1.5 and 2. Real translations, windows opened from Preferences and
+    Plasma's styles aren't covered; see
     [Preferences small windows](CAVEATS.md#preferences-small-windows).
 - **Settings search** · [#220][issue-220]
-  - **Exercise:** In Preferences, press <kbd>Ctrl</kbd>+<kbd>F</kbd> and
-    search for a control's name, words from its tooltip with accents added, a
-    tab's name and something nothing matches. Choose another listed page,
-    press <kbd>Return</kbd>, <kbd>Down</kbd> and <kbd>Esc</kbd>, edit a
-    setting first, and change **Page titles** while searching.
+  - **Exercise:** In Preferences, press <kbd>Ctrl</kbd>+<kbd>F</kbd> and search
+    for a control's name, words from its tooltip with accents added, a tab's
+    name and something nothing matches. Choose another listed page, press
+    <kbd>Return</kbd>, <kbd>Down</kbd> and <kbd>Esc</kbd>, edit a setting first,
+    and change **Page titles** while searching.
   - **Verify:** Only pages with a match are listed, or the sidebar says that
-    nothing matches; the best match's page and tab open and the match is
-    framed. A chosen page opens its best match's tab. <kbd>Return</kbd>
-    focuses the match without closing Preferences, <kbd>Esc</kbd> clears the
-    search and lists every page again, the edit stays pending, and the
-    filter survives the new sidebar. Hidden notes and disabled pages aren't
-    found.
-  - **Coverage:** [settings search tests](../tests/settingssearchtest.cpp)
-    cover the scoring and
+    nothing matches; the best match's page and tab open and the match is framed.
+    A chosen page opens its best match's tab. <kbd>Return</kbd> focuses the
+    match without closing Preferences, <kbd>Esc</kbd> clears the search and
+    lists every page again, the edit stays pending, and the filter survives the
+    new sidebar. Hidden notes and disabled pages aren't found.
+  - **Coverage:** [settings search tests](../tests/settingssearchtest.cpp) cover
+    the scoring and
     [Preferences search tests](../tests/settingssearchuitest.cpp) the field,
-    results and keys. Orca and the frames on Plasma's styles aren't covered;
-    see [Preferences search](CAVEATS.md#preferences-search).
+    results and keys. Orca and the frames on Plasma's styles aren't covered; see
+    [Preferences search](CAVEATS.md#preferences-search).
 - **List filters** · [#545][issue-545]
   - **Exercise:** Filter each of the five long lists of Preferences by a word
     from a row, a heading, a key with accents added and something nothing
-    matches. Uncheck a property or choose an import target while filtered,
-    press <kbd>Down</kbd>, <kbd>Return</kbd> and <kbd>Esc</kbd> twice, and
-    choose another Yazi preset while the preset keys are filtered.
+    matches. Uncheck a property or choose an import target while filtered, press
+    <kbd>Down</kbd>, <kbd>Return</kbd> and <kbd>Esc</kbd> twice, and choose
+    another Yazi preset while the preset keys are filtered.
   - **Verify:** Only matching rows show, with their headings expanded, or the
     list says that nothing matches. <kbd>Return</kbd> focuses the first match
     without closing Preferences or changing the selection; the first
-    <kbd>Esc</kbd> clears the filter and lists every row again, and the
-    second closes Preferences. Checks and targets stay pending, unread
-    properties stay out of the import list, and the new preset's keys are
-    filtered.
+    <kbd>Esc</kbd> clears the filter and lists every row again, and the second
+    closes Preferences. Checks and targets stay pending, unread properties stay
+    out of the import list, and the new preset's keys are filtered.
   - **Coverage:** [list filter tests](../tests/listfiltertest.cpp) cover the
-    matching and [Preferences list filter tests](../tests/settingslistfiltertest.cpp)
-    the fields, keys and edits. Orca and the note on Plasma's styles aren't
-    covered; see
-    [Preferences list filters](CAVEATS.md#preferences-list-filters).
+    matching and
+    [Preferences list filter tests](../tests/settingslistfiltertest.cpp) the
+    fields, keys and edits. Orca and the note on Plasma's styles aren't covered;
+    see [Preferences list filters](CAVEATS.md#preferences-list-filters).
 - **Scope and precedence** · [#395][issue-395]
-  - **Exercise:** Hover the default view mode, a column, the colour scheme,
-    a Yazi pane default and a folder synchronization option in Preferences,
-    and one that is unavailable, such as the pane tint colour without a tint.
+  - **Exercise:** Hover the default view mode, a column, the colour scheme, a
+    Yazi pane default and a folder synchronization option in Preferences, and
+    one that is unavailable, such as the pane tint colour without a tint.
     Activate a workspace with appearance overrides, open Preferences, then
     remove its overrides with Preferences open.
-  - **Verify:** Each tooltip, and the description a screen reader reads,
-    ends with what takes the setting's place, first to last, and a folder's
-    format comes before the workspace. An unavailable control shows its
-    reason first and the notes after it. With the workspace, overridden
-    controls also say that it overrides them now and tabs holding them show
-    a notice naming it; both go when it stops overriding appearance, and
-    other settings say nothing about it.
-  - **Coverage:** [settings scope tests](../tests/settingsscopetest.cpp)
-    cover the list and its order and
+  - **Verify:** Each tooltip, and the description a screen reader reads, ends
+    with what takes the setting's place, first to last, and a folder's format
+    comes before the workspace. An unavailable control shows its reason first
+    and the notes after it. With the workspace, overridden controls also say
+    that it overrides them now and tabs holding them show a notice naming it;
+    both go when it stops overriding appearance, and other settings say nothing
+    about it.
+  - **Coverage:** [settings scope tests](../tests/settingsscopetest.cpp) cover
+    the list and its order and
     [Preferences scope tests](../tests/settingsscopeuitest.cpp) the notes,
     notices and unavailable controls. Panes' and folders' own state, Plasma's
     styles and Orca aren't covered; see
     [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence).
 - **Consistency and later effects** · [#221][issue-221]
-  - **Exercise:** Hover the interface language, the default view mode,
-    previews, the gallery's initial zoom, the preview size limit, a Places
-    section, a service menu and the global shortcut key in Preferences. Press
-    **Restore Defaults** on **Interface › Previews** and **Tools › Search**.
-    Change the default view mode, then open another folder in an open pane.
+  - **Exercise:** Hover the interface language, the default view mode, previews,
+    the gallery's initial zoom, the preview size limit, a Places section, a
+    service menu and the global shortcut key in Preferences. Press **Restore
+    Defaults** on **Interface › Previews** and **Tools › Search**. Change the
+    default view mode, then open another folder in an open pane.
   - **Verify:** Each tooltip, and the description a screen reader reads, ends
-    with when the setting takes effect or where it is saved; settings that
-    take effect at once in Plasma Opus alone say nothing. The prompt says that
-    **Interface › Previews** holds settings shared with other KDE
-    applications, and that **Tools › Search** doesn't. The pane shows the new
-    view mode unless the folder has a format of its own or the pane's format
-    is locked.
-  - **Coverage:** [settings impact tests](../tests/settingsimpacttest.cpp)
-    cover the list,
+    with when the setting takes effect or where it is saved; settings that take
+    effect at once in Plasma Opus alone say nothing. The prompt says that
+    **Interface › Previews** holds settings shared with other KDE applications,
+    and that **Tools › Search** doesn't. The pane shows the new view mode unless
+    the folder has a format of its own or the pane's format is locked.
+  - **Coverage:** [settings impact tests](../tests/settingsimpacttest.cpp) cover
+    the list,
     [Preferences consistency tests](../tests/settingsconsistencytest.cpp) the
     style rules and the notes on every listed control, and
-    [Preferences defaults tests](../tests/settingsdefaultstest.cpp) the
-    prompt. Open panes, Plasma's styles and Orca aren't covered; see
+    [Preferences defaults tests](../tests/settingsdefaultstest.cpp) the prompt.
+    Open panes, Plasma's styles and Orca aren't covered; see
     [Preferences consistency](CAVEATS.md#preferences-consistency).
 - **Contextual help** · [#227][issue-227]
-  - **Exercise:** Hover the calendar, the default column widths, the
-    executable action, the ignored names, the folder tree's follow option and
-    **Allow writing library values into files' embedded metadata** in
-    Preferences, and search Preferences for "rubber band".
-  - **Verify:** Each tooltip, and the description a screen reader reads,
-    starts with one or two sentences on what the setting does, before any
-    precedence or later-effect note. The search finds **Drag files and folders
-    from anywhere in their row**. Settings whose label says enough show no
-    help.
-  - **Coverage:** [settings help tests](../tests/settingshelptest.cpp) cover
-    the list, its length and facts against the code, and
+  - **Exercise:** Hover the calendar, the default column widths, the executable
+    action, the ignored names, the folder tree's follow option and **Allow
+    writing library values into files' embedded metadata** in Preferences, and
+    search Preferences for "rubber band".
+  - **Verify:** Each tooltip, and the description a screen reader reads, starts
+    with one or two sentences on what the setting does, before any precedence or
+    later-effect note. The search finds **Drag files and folders from anywhere
+    in their row**. Settings whose label says enough show no help.
+  - **Coverage:** [settings help tests](../tests/settingshelptest.cpp) cover the
+    list, its length and facts against the code, and
     [Preferences consistency tests](../tests/settingsconsistencytest.cpp) the
     help on every listed control and its order. The wording of every text,
     Plasma's styles and Orca aren't covered; see
@@ -774,15 +754,14 @@ reach.
   - **Verify:** The star is checked on a favourite tab only, and marking one
     doesn't enable **Apply**. Both menus list the favourites by page and tab,
     and a favourite opens its tab, clearing the search. Preferences reopens on
-    **Translation › Dates**, but **Toolbar Settings…** still opens
-    **Interface › Toolbars**. A favourite whose tab no longer exists isn't
-    offered.
-  - **Coverage:** [settings pages tests](../tests/settingspagestest.cpp)
-    cover the references, their limits and storage, and
+    **Translation › Dates**, but **Toolbar Settings…** still opens **Interface ›
+    Toolbars**. A favourite whose tab no longer exists isn't offered.
+  - **Coverage:** [settings pages tests](../tests/settingspagestest.cpp) cover
+    the references, their limits and storage, and
     [Preferences favourite tests](../tests/settingsfavoritestest.cpp) every
-    tab's key, marking without changing settings, the keys, both menus, a
-    search and the last page. A language change, Plasma's styles, other
-    keyboard layouts and Orca aren't covered; see
+    tab's key, marking without changing settings, the keys, both menus, a search
+    and the last page. A language change, Plasma's styles, other keyboard
+    layouts and Orca aren't covered; see
     [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages).
 - **Responsive status** · [#399][issue-399]
   - **Exercise:** With Baloo or Plasma Vault stopped, or not answering, open
@@ -793,64 +772,63 @@ reach.
     upload.
   - **Verify:** The dialog keeps responding and the labels say what is being
     checked, then show the latest answer only, or say that the service isn't
-    available. Changing the cache size doesn't scan the cache again. No
-    setting changes, and hidden vaults stay hidden.
-  - **Coverage:** [status reader tests](../tests/statusreadertest.cpp) cover
-    a read that doesn't block, stale and cancelled results, the delay and
+    available. Changing the cache size doesn't scan the cache again. No setting
+    changes, and hidden vaults stay hidden.
+  - **Coverage:** [status reader tests](../tests/statusreadertest.cpp) cover a
+    read that doesn't block, stale and cancelled results, the delay and
     destroying the reader during a read, and
     [integration settings tests](../tests/integrationsettingstest.cpp) the
     folder checks and vault replies that arrive late, out of order, after the
-    menu is turned off and with an error. An unresponsive Baloo, Plasma Vault
-    or network drive on Plasma isn't covered; see
+    menu is turned off and with an error. An unresponsive Baloo, Plasma Vault or
+    network drive on Plasma isn't covered; see
     [Preferences responsive status](CAVEATS.md#preferences-responsive-status).
 - **Remote folders** · [#748][issue-748]
   - **Exercise:** With **Show previews in remote folders** and **Automatically
-    calculate remote folder sizes** off and the local ones on, open folders
-    on an sshfs or rclone mount, a gocryptfs vault, an NTFS-3G partition, an
-    NFS share and the home folder. Then mount an sshfs folder at the open
-    folder, and open a remote mount through a symbolic link.
+    calculate remote folder sizes** off and the local ones on, open folders on
+    an sshfs or rclone mount, a gocryptfs vault, an NTFS-3G partition, an NFS
+    share and the home folder. Then mount an sshfs folder at the open folder,
+    and open a remote mount through a symbolic link.
   - **Verify:** sshfs, rclone, gocryptfs and NFS folders show no previews or
     automatic sizes until the remote settings are turned on; NTFS-3G and home
     folders show both. A mount made at the open folder takes effect when the
-    folder is opened again, and a folder reached through a symbolic link
-    follows the local settings. Both settings show the note.
+    folder is opened again, and a folder reached through a symbolic link follows
+    the local settings. Both settings show the note.
   - **Coverage:** [mount table tests](../tests/mounttabletest.cpp) cover
     network, FUSE, disk-backed FUSE, local and system mounts, mount-point
     prefixes and the table set for tests, and
-    [settings tests](../tests/settingstest.cpp) a folder on an rclone mount,
-    the settings applied to it and both notes. Real mounts on Plasma aren't
-    covered; see
-    [Remote folder classification](CAVEATS.md#remote-folder-classification).
+    [settings tests](../tests/settingstest.cpp) a folder on an rclone mount, the
+    settings applied to it and both notes. Real mounts on Plasma aren't covered;
+    see [Remote folder classification](CAVEATS.md#remote-folder-classification).
 - **Thumbnail cache** · [#749][issue-749]
   - **Exercise:** Browse a few folders of images, then open **Interface ›
     Previews**. Click **Clear Cache…**, cancel, click it again and confirm.
     Switch to another tab and back, then view the image folders again.
-  - **Verify:** The size and number of thumbnails are shown, and the
-    question names Dolphin and the size. Cancelling keeps the cache;
-    confirming says how much was freed, that the cache is empty and leaves
-    **Apply** as it was. The size grows again as folders are viewed, and
-    shows when the tab is shown again.
-  - **Coverage:** [thumbnail cache tests](../tests/thumbnailcachetest.cpp)
-    cover the folder, missing and empty caches, every size folder, symbolic
-    links and files that can't be removed;
+  - **Verify:** The size and number of thumbnails are shown, and the question
+    names Dolphin and the size. Cancelling keeps the cache; confirming says how
+    much was freed, that the cache is empty and leaves **Apply** as it was. The
+    size grows again as folders are viewed, and shows when the tab is shown
+    again.
+  - **Coverage:** [thumbnail cache tests](../tests/thumbnailcachetest.cpp) cover
+    the folder, missing and empty caches, every size folder, symbolic links and
+    files that can't be removed;
     [thumbnail cache widget tests](../tests/thumbnailcachewidgettest.cpp)
     measuring when shown, declining, clearing and an empty cache; and
     [settings tests](../tests/settingstest.cpp) the row and that clearing
-    doesn't enable **Apply**. A large cache and Dolphin running on Plasma
-    aren't covered; see [Thumbnail cache](CAVEATS.md#thumbnail-cache).
+    doesn't enable **Apply**. A large cache and Dolphin running on Plasma aren't
+    covered; see [Thumbnail cache](CAVEATS.md#thumbnail-cache).
 - **Unavailable controls** · [#400][issue-400]
   - **Exercise:** On **Remote and Cloud › LAN Sharing**, clear **Allow
     uploads**, then hover over and tab to the upload folder. Do the same on
     **KDE Plasma › KRunner**, **KDE Plasma › KWin** and **Security ›
     Encryption**, then turn the options back on.
-  - **Verify:** Each control that turns unavailable says, in its tooltip and
-    to a screen reader, which option makes it available, and shows its own
-    tooltip again once it's available.
+  - **Verify:** Each control that turns unavailable says, in its tooltip and to
+    a screen reader, which option makes it available, and shows its own tooltip
+    again once it's available.
   - **Coverage:** [validation UI tests](../tests/settingsvalidationuitest.cpp)
-    check every field that is unavailable when Preferences opens, and the
-    fields each option's check box turns off. Fields that a combo box or spin
-    box turns off aren't covered unless they are unavailable when Preferences
-    opens, and Orca on Plasma isn't checked; see
+    check every field that is unavailable when Preferences opens, and the fields
+    each option's check box turns off. Fields that a combo box or spin box turns
+    off aren't covered unless they are unavailable when Preferences opens, and
+    Orca on Plasma isn't checked; see
     [Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage).
 - **Representative pages** · [#401][issue-401]
   - **Exercise:** On **Tools › Search**, search for "remember recent search
@@ -862,10 +840,11 @@ reach.
     change and **Apply** saves it. The date format is explained beside the
     field, OK and Apply wait, and the note returns to the field. A failed save
     keeps Preferences open with an error and Retry.
-  - **Coverage:** [representative pages tests](../tests/settingsrepresentativepagestest.cpp)
+  - **Coverage:**
+    [representative pages tests](../tests/settingsrepresentativepagestest.cpp)
     walk eleven check boxes and four checked fields through these steps.
-    Settings that are neither, permissions as a normal user and Orca on
-    Plasma aren't covered by them; see
+    Settings that are neither, permissions as a normal user and Orca on Plasma
+    aren't covered by them; see
     [Representative settings coverage](CAVEATS.md#representative-settings-coverage).
 
 **Sources:** [settings backup](../src/core/settingsbackup.cpp),
@@ -880,8 +859,8 @@ reach.
 [status reader](../src/core/statusreader.cpp),
 [mount table](../src/core/mounttable.cpp),
 [thumbnail cache](../src/core/thumbnailcache.cpp) and
-[custom commands](../src/core/customcommands.cpp).
-**Tests:** [backup tests](../tests/settingsbackuptest.cpp),
+[custom commands](../src/core/customcommands.cpp). **Tests:**
+[backup tests](../tests/settingsbackuptest.cpp),
 [settings persistence tests](../tests/settingspersistencetest.cpp),
 [Preferences saving tests](../tests/settingspersistenceuitest.cpp),
 [Preferences dismissal tests](../tests/settingsdismissaltest.cpp),
@@ -910,8 +889,8 @@ reach.
 [text matching tests](../tests/textmatchtest.cpp),
 [validation rule tests](../tests/settingsvalidationtest.cpp),
 [command tests](../tests/customcommandstest.cpp) and
-[toolbar item tests](../tests/toolbaritemseditortest.cpp).
-**Caveats:** [backup caveats](CAVEATS.md#settings-backups),
+[toolbar item tests](../tests/toolbaritemseditortest.cpp). **Caveats:**
+[backup caveats](CAVEATS.md#settings-backups),
 [preferences saving](CAVEATS.md#preferences-saving),
 [Preferences dismissal](CAVEATS.md#preferences-dismissal),
 [Preferences validation](CAVEATS.md#preferences-validation),
@@ -943,11 +922,11 @@ reach.
     without discarding customized layouts.
   - **Coverage:** [Band tests](../tests/minimapbandstest.cpp),
     [panel extent tests](../tests/panelextenttest.cpp) and the
-    [main window tests](../tests/mainwindowtest.cpp) cover the minimap and
-    panel recovery behaviour in the notes.
+    [main window tests](../tests/mainwindowtest.cpp) cover the minimap and panel
+    recovery behaviour in the notes.
     [Adaptive layout tests](../tests/adaptivelayouttest.cpp) cover small
-    windows, text 1.5 times larger and right-to-left layouts for the main
-    window and the largest dialogs.
+    windows, text 1.5 times larger and right-to-left layouts for the main window
+    and the largest dialogs.
     [Five-region layout tests](../tests/fiveregionlayouttest.cpp) and
     [layout region tests](../tests/layoutregionstest.cpp) cover left-column
     placements, per-region panel sizes, earlier saved placements and the
@@ -957,11 +936,11 @@ reach.
     manually. Keyboard-only navigation is not assessed.
   - **Note:** The file-list minimap counts every shown item, including the
     children of expanded folders, so a large listing in a short window merges
-    several items into each pixel row rather than skipping any. In Compact
-    view it follows the horizontal scrollbar, so the top and bottom of the
-    minimap reach the first and last columns.
-  - **Note:** Docked panels squeezed by a smaller window regain their size
-    when it grows again, unless the user resized, moved or floated them in the
+    several items into each pixel row rather than skipping any. In Compact view
+    it follows the horizontal scrollbar, so the top and bottom of the minimap
+    reach the first and last columns.
+  - **Note:** Docked panels squeezed by a smaller window regain their size when
+    it grows again, unless the user resized, moved or floated them in the
     meantime. Double-clicking a divider rebalances only the two widgets beside
     it and never shrinks them below their minimum sizes. The tests resize the
     window directly rather than through KWin.
@@ -972,23 +951,24 @@ reach.
   - **Note:** Panel placements saved before the left column existed keep their
     regions, and each panel keeps a separate size for the left column, right
     column and footer. The first-run layout reviewed in
-    [#461](https://github.com/mikepadiernos/plasma-opus/issues/461) is pinned
-    by a test, so changing a default is deliberate.
-  - **Note:** Icon-only buttons that mirror a window action, such as the new
-    tab button and the panel close buttons, name its shortcut in their
-    tooltip and follow shortcut changes;
-    [workflow accessibility tests](../tests/workflowaccessibilitytest.cpp)
-    cover them. See [icon-only controls](CAVEATS.md#icon-only-controls) for
-    the limits.
-  - **Note:** [Interaction regression tests](../tests/interactionregressiontest.cpp)
+    [#461](https://github.com/mikepadiernos/plasma-opus/issues/461) is pinned by
+    a test, so changing a default is deliberate.
+  - **Note:** Icon-only buttons that mirror a window action, such as the new tab
+    button and the panel close buttons, name its shortcut in their tooltip and
+    follow shortcut changes;
+    [workflow accessibility tests](../tests/workflowaccessibilitytest.cpp) cover
+    them. See [icon-only controls](CAVEATS.md#icon-only-controls) for the
+    limits.
+  - **Note:**
+    [Interaction regression tests](../tests/interactionregressiontest.cpp)
     ([#468][issue-468]) cover the reasons disabled actions give, preview
-    messages, named icon-only buttons with panels open in a 420 × 600 window,
-    a hidden menu bar and toolbar after a restart, and stored toolbar, menu
-    and shortcut customizations that survive an older ui.rc file and a
-    toolbar reset.
-  - **Note:** Holding <kbd>Alt</kbd> with the open gesture shows
-    **Properties** only when no other modifier is held, and an
-    <kbd>Alt</kbd>+click in double-click mode still only selects.
+    messages, named icon-only buttons with panels open in a 420 × 600 window, a
+    hidden menu bar and toolbar after a restart, and stored toolbar, menu and
+    shortcut customizations that survive an older ui.rc file and a toolbar
+    reset.
+  - **Note:** Holding <kbd>Alt</kbd> with the open gesture shows **Properties**
+    only when no other modifier is held, and an <kbd>Alt</kbd>+click in
+    double-click mode still only selects.
     [Alt Properties tests](../tests/altpropertiesuitest.cpp) cover both click
     modes; window managers that take <kbd>Alt</kbd>+click aren't assessed. See
     [Alt opens Properties](CAVEATS.md#alt-opens-properties).
@@ -1001,17 +981,17 @@ reach.
   - **Coverage:** Not assessed.
 - **Theme and motion** · [#525][issue-525]
   - **Exercise:** Switch themes and icon sizes, including themes without
-    symbolic variants. Change **Animations** in **Preferences › Themes ›
-    Motion and Accessibility** between **Follow Plasma**, **Reduced** and
-    **Off**, and change Plasma's animation speed.
-  - **Verify:** Transitions follow the desktop motion preference and the
-    app's reduced and disabled settings, and state is not communicated by
-    animation alone.
+    symbolic variants. Change **Animations** in **Preferences › Themes › Motion
+    and Accessibility** between **Follow Plasma**, **Reduced** and **Off**, and
+    change Plasma's animation speed.
+  - **Verify:** Transitions follow the desktop motion preference and the app's
+    reduced and disabled settings, and state is not communicated by animation
+    alone.
   - **Coverage:** [Motion tests](../tests/motiontest.cpp) and
     [motion effect tests](../tests/motioneffectstest.cpp) cover the setting,
     Plasma's **Instant** speed, the filter bar and messages; see
-    [animations](CAVEATS.md#animations). Plasma sessions and KWin effects
-    aren't assessed.
+    [animations](CAVEATS.md#animations). Plasma sessions and KWin effects aren't
+    assessed.
 - **Locale boundaries** · [#526][issue-526]
   - **Exercise:** Use calendar and digit overrides around date boundaries,
     missing translations and mixed KDE and Plasma Opus formatting.
@@ -1023,109 +1003,106 @@ reach.
     without the settings and pages flags; name a file in a read-only folder;
     start hidden in the tray; run `tools/benchmark/startup.py` twice with the
     same options.
-  - **Verify:** Each run appends one line whose marks are in order. A file
-    that can't be written produces a warning, not a failure, and the app is
-    otherwise unchanged. Without the variable, nothing is written. Repeated
-    runs give medians close enough to compare.
-  - **Coverage:** [startup profile tests](../tests/startupprofiletest.cpp)
-    and [startup profiler tests](../tests/startupprofilertest.cpp) cover the
-    marks, the file format, a failed write and the settings timeout. Cold
-    runs, Plasma sessions and tray or service starts aren't measured; see
+  - **Verify:** Each run appends one line whose marks are in order. A file that
+    can't be written produces a warning, not a failure, and the app is otherwise
+    unchanged. Without the variable, nothing is written. Repeated runs give
+    medians close enough to compare.
+  - **Coverage:** [startup profile tests](../tests/startupprofiletest.cpp) and
+    [startup profiler tests](../tests/startupprofilertest.cpp) cover the marks,
+    the file format, a failed write and the settings timeout. Cold runs, Plasma
+    sessions and tray or service starts aren't measured; see
     [Startup profiling coverage](CAVEATS.md#startup-profiling-coverage).
 - **Opening Preferences** · [#479][issue-479]
-  - **Exercise:** Open Preferences with the sidebar titles beside and below
-    the icons and at small and large icon sizes. Change a shared toggle,
-    such as a Places section, a global shortcut or an activity
-    association, then reopen Preferences without saving. Open
-    **Translation** with a long translated locale name, and with a locale
-    whose native name needs a fallback font.
-  - **Verify:** **Apply** and **Defaults** match the settings shown as soon
-    as the dialog opens and after its editors reload. The sidebar keeps its
-    layout and selected page, and the regional format list shows each
-    locale's native name; check how a name wider than the closed list is
-    shown.
-  - **Coverage:** [Preferences tests](../tests/settingsdialogtest.cpp)
-    check that reloading the editors leaves **Apply** matching them and
-    that the sidebar face type and icon size persist. The opening time is
-    measured with `tools/benchmark/startup.py --pages`; see
+  - **Exercise:** Open Preferences with the sidebar titles beside and below the
+    icons and at small and large icon sizes. Change a shared toggle, such as a
+    Places section, a global shortcut or an activity association, then reopen
+    Preferences without saving. Open **Translation** with a long translated
+    locale name, and with a locale whose native name needs a fallback font.
+  - **Verify:** **Apply** and **Defaults** match the settings shown as soon as
+    the dialog opens and after its editors reload. The sidebar keeps its layout
+    and selected page, and the regional format list shows each locale's native
+    name; check how a name wider than the closed list is shown.
+  - **Coverage:** [Preferences tests](../tests/settingsdialogtest.cpp) check
+    that reloading the editors leaves **Apply** matching them and that the
+    sidebar face type and icon size persist. The opening time is measured with
+    `tools/benchmark/startup.py --pages`; see
     [Preferences opening time](CAVEATS.md#preferences-opening-time).
 - **Faster development builds** · [#677][issue-677]
   - **Exercise:** Configure fresh Debug trees with and without
     `-DCMAKE_LINKER_TYPE=MOLD`, `-DOPUSFM_SPLIT_DEBUG_INFO=ON` and
     `-DOPUSFM_THIN_ARCHIVES=ON`; touch a source file in `src/app/`, one in
-    `src/core/` and a header, and rebuild; switch an existing tree's linker;
-    run `tools/benchmark/build.py` on a folder that isn't a build tree.
+    `src/core/` and a header, and rebuild; switch an existing tree's linker; run
+    `tools/benchmark/build.py` on a folder that isn't a build tree.
   - **Verify:** Every configuration builds the same targets and passes the
-    suite, and a touched file rebuilds what depends on it. The script
-    refuses to delete the source tree or a folder that isn't a CMake build
-    tree. Debugging works with split debug information.
-  - **Coverage:** Measured manually with `tools/benchmark/build.py`; the
-    full suite passed with all three options. Debugging with split debug
-    information and builds on Plasma hosts aren't assessed; see
+    suite, and a touched file rebuilds what depends on it. The script refuses to
+    delete the source tree or a folder that isn't a CMake build tree. Debugging
+    works with split debug information.
+  - **Coverage:** Measured manually with `tools/benchmark/build.py`; the full
+    suite passed with all three options. Debugging with split debug information
+    and builds on Plasma hosts aren't assessed; see
     [build performance](development/build-performance.md#limits) and
     [Test relinking](CAVEATS.md#test-relinking).
 - **Ranking search results** · [#480][issue-480]
-  - **Exercise:** With ranking on, search for a term that matches thousands
-    of names, one that matches only by content, and several terms. Include
-    hidden files, names with several dots or none, accented and camel-case
-    names, and paths with repeated or trailing slashes.
-  - **Verify:** Results appear in the same order as before the change, ties
-    keep their search order, and the window stays responsive when a large
-    search finishes.
+  - **Exercise:** With ranking on, search for a term that matches thousands of
+    names, one that matches only by content, and several terms. Include hidden
+    files, names with several dots or none, accented and camel-case names, and
+    paths with repeated or trailing slashes.
+  - **Verify:** Results appear in the same order as before the change, ties keep
+    their search order, and the window stays responsive when a large search
+    finishes.
   - **Coverage:** [Ranking tests](../tests/searchrankingtest.cpp) cover the
-    score tiers, base names against `QFileInfo` and ranking against
-    per-name scores; the [core benchmarks](../tests/corebenchmark.cpp)
-    check the 5000-result case. Responsiveness on Plasma isn't assessed;
-    see [core benchmarks](development/core-benchmarks.md#limits).
+    score tiers, base names against `QFileInfo` and ranking against per-name
+    scores; the [core benchmarks](../tests/corebenchmark.cpp) check the
+    5000-result case. Responsiveness on Plasma isn't assessed; see
+    [core benchmarks](development/core-benchmarks.md#limits).
 - **Performance checks and libmpv failures** · [#481][issue-481]
   - **Exercise:** Run `ctest` without Python 3 or `dbus-run-session`; run
-    `tools/benchmark/startup.py --check` with a binary that fails to start
-    or quits early; compare labels with no runs in common, or from different
-    build types. Play media with mpv chosen when libmpv is missing, has the
-    wrong major version or lacks a function.
-  - **Verify:** Missing tools leave the startup check out rather than
-    failing it. A failed run, a missing or misordered mark or a timeout
-    fails the check, whatever the machine's speed. Comparisons explain why
-    nothing matched and warn about mixed build types. Playback falls back to
-    Qt Multimedia with a notice giving the reason, and loading isn't retried
-    for every file.
+    `tools/benchmark/startup.py --check` with a binary that fails to start or
+    quits early; compare labels with no runs in common, or from different build
+    types. Play media with mpv chosen when libmpv is missing, has the wrong
+    major version or lacks a function.
+  - **Verify:** Missing tools leave the startup check out rather than failing
+    it. A failed run, a missing or misordered mark or a timeout fails the check,
+    whatever the machine's speed. Comparisons explain why nothing matched and
+    warn about mixed build types. Playback falls back to Qt Multimedia with a
+    notice giving the reason, and loading isn't retried for every file.
   - **Coverage:** `opusfm-startup-check`, `opusfm-benchmark-tools` and
-    [the libmpv failure tests](../tests/mpvloadfailuretest.cpp), which use
-    a stand-in libmpv without its functions. A libmpv that is missing
-    entirely or has another major version isn't tested; see
+    [the libmpv failure tests](../tests/mpvloadfailuretest.cpp), which use a
+    stand-in libmpv without its functions. A libmpv that is missing entirely or
+    has another major version isn't tested; see
     [performance checks](development/performance.md#checks).
 - **Hostile names and imported files** · [#473][issue-473]
-  - **Exercise:** Open a terminal, Yakuake or the embedded terminal in a
-    folder named `$HOME`, or with a line break or Ctrl+U in its name. Extract
-    a password-protected archive with `../` entries, links or a wrong
-    password. Restore a backup made by someone else, open a `.flatpakref`
-    whose `Name` is `..`, and save from a sandboxed application that
-    suggests `../name`.
+  - **Exercise:** Open a terminal, Yakuake or the embedded terminal in a folder
+    named `$HOME`, or with a line break or Ctrl+U in its name. Extract a
+    password-protected archive with `../` entries, links or a wrong password.
+    Restore a backup made by someone else, open a `.flatpakref` whose `Name` is
+    `..`, and save from a sandboxed application that suggests `../name`.
   - **Verify:** Nothing runs, opens or is written outside the folder shown or
     chosen; each refusal says why; a failed extraction leaves no folder; a
     restore never brings back custom commands or locks settings.
-  - **Coverage:** See the [trust boundary review](testing/security.md) for
-    the tests at each boundary. **Run in Terminal** and Kwi aren't checked;
-    see [Terminal folder names](CAVEATS.md#terminal-folder-names) and
+  - **Coverage:** See the [trust boundary review](testing/security.md) for the
+    tests at each boundary. **Run in Terminal** and Kwi aren't checked; see
+    [Terminal folder names](CAVEATS.md#terminal-folder-names) and
     [Imported settings and profiles](CAVEATS.md#imported-settings-and-profiles).
 
 **Sources:** [terminal panel](../src/app/terminalpanel.cpp),
 [file-list minimap](../src/app/filelistminimap.cpp) and
-[panel recovery](../src/app/dockextentkeeper.cpp).
-**Tests:** [terminal tests](../tests/terminalpaneltest.cpp),
+[panel recovery](../src/app/dockextentkeeper.cpp). **Tests:**
+[terminal tests](../tests/terminalpaneltest.cpp),
 [band tests](../tests/minimapbandstest.cpp),
 [panel extent tests](../tests/panelextenttest.cpp),
 [main window tests](../tests/mainwindowtest.cpp),
 [Alt Properties tests](../tests/altpropertiesuitest.cpp),
 [interaction regression tests](../tests/interactionregressiontest.cpp) and
-[date tests](../tests/localizeddatestest.cpp).
-**Caveats:** [embedded terminal](CAVEATS.md#embedded-terminal),
-[themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates),
+[date tests](../tests/localizeddatestest.cpp). **Caveats:**
+[embedded terminal](CAVEATS.md#embedded-terminal), [themes](CAVEATS.md#themes),
+[Jalali dates](CAVEATS.md#jalali-dates),
 [Alt opens Properties](CAVEATS.md#alt-opens-properties) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
-[not-assessed]: https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
+[not-assessed]:
+  https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
 [issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
 [issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220

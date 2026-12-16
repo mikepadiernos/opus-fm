@@ -6,14 +6,13 @@
 [![Issue #477](https://img.shields.io/badge/issue-%23477-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/477)
 
 Plasma Opus can record how long it takes to start, to open Preferences and to
-show each of its pages, with its memory use at each step. This document
-explains how to record and compare those profiles, and keeps the baseline
-that the [M32.06 performance plan](../refinements/05-performance.md) measures
-changes against.
+show each of its pages, with its memory use at each step. This document explains
+how to record and compare those profiles, and keeps the baseline that the
+[M32.06 performance plan](../refinements/05-performance.md) measures changes
+against.
 
-> [!NOTE]
-> Recording is off unless `OPUSFM_STARTUP_PROFILE` is set. Otherwise a mark
-> does nothing but check whether recording is on, and no file is written.
+> [!NOTE] Recording is off unless `OPUSFM_STARTUP_PROFILE` is set. Otherwise a
+> mark does nothing but check whether recording is on, and no file is written.
 
 ## Contents
 
@@ -29,8 +28,8 @@ changes against.
 
 ## Recording a profile
 
-Set these environment variables when starting Plasma Opus. A flag is on for
-any value except an empty one or `0`.
+Set these environment variables when starting Plasma Opus. A flag is on for any
+value except an empty one or `0`.
 
 | Variable                          | Effect                                                                     |
 | --------------------------------- | -------------------------------------------------------------------------- |
@@ -52,19 +51,19 @@ Each line holds the run's details and its marks:
 
 The line is written without breaks; it is wrapped here to fit. Times are in
 milliseconds since the process started, read from `/proc/self/stat`, so the
-first mark includes loading the shared libraries. When that file can't be
-read, `origin` is `main` and times start in `main()`. Memory is the resident
-set (`VmRSS`) and its peak (`VmHWM`) from `/proc/self/status`.
+first mark includes loading the shared libraries. When that file can't be read,
+`origin` is `main` and times start in `main()`. Memory is the resident set
+(`VmRSS`) and its peak (`VmHWM`) from `/proc/self/status`.
 
 Only a normal start that shows the window is profiled in full. A start as the
 D-Bus file manager service, or in the background for cloud sync or remote
-drives, writes nothing; a start hidden in the system tray writes only the
-marks up to `window-constructed`, when the app quits.
+drives, writes nothing; a start hidden in the system tray writes only the marks
+up to `window-constructed`, when the app quits.
 
 ## Marks
 
-The marks follow one another in this order. A step's time is the difference
-from the previous mark.
+The marks follow one another in this order. A step's time is the difference from
+the previous mark.
 
 | Mark                   | Recorded                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------- |
@@ -88,9 +87,9 @@ from the previous mark.
 | `done`                 | After the last step                                                          |
 
 The window's steps are `begin`, `configuration`, `panes`, `places`, `panels`,
-`status-bar`, `actions`, `services`, `workspaces`, `xmlgui`, `panel-layout`
-and `settings-applied`. Each is marked after the work it names, so
-`window/actions` is the time taken by `setupActions()`.
+`status-bar`, `actions`, `services`, `workspaces`, `xmlgui`, `panel-layout` and
+`settings-applied`. Each is marked after the work it names, so `window/actions`
+is the time taken by `setupActions()`.
 
 The dialog's steps are `begin`, then `page:ICON` after each group's tabs are
 built, then `notes`, `checks`, `accessibility`, `search` and `end`. A group is
@@ -98,24 +97,24 @@ named by its icon, as in `showPage()`: `configure` is General,
 `preferences-desktop-locale` Translation, `document-save` Backup, `window`
 Interface, `preferences-desktop-theme` Themes, `org.kde.opusfilemanager`
 Branding, `view-list-icons` View, `view-file-columns` Yazi Mode,
-`input-keyboard` Keyboard, `application-menu` Context Menu,
-`package-x-generic` Archives, `folder` Files, `tag` Tagging, `view-grid`
-Workspaces, `view-preview` Gallery, `view-pim-notes` Editor,
-`utilities-terminal` Tools, `plasma` KDE Plasma, `applications-other`
-Applications, `folder-cloud` Remote and Cloud and `security-high` Security.
+`input-keyboard` Keyboard, `application-menu` Context Menu, `package-x-generic`
+Archives, `folder` Files, `tag` Tagging, `view-grid` Workspaces, `view-preview`
+Gallery, `view-pim-notes` Editor, `utilities-terminal` Tools, `plasma` KDE
+Plasma, `applications-other` Applications, `folder-cloud` Remote and Cloud and
+`security-high` Security.
 
 `StartupProfileTest` covers reading `/proc`, the clock, the file format and a
-file that can't be written. `StartupProfilerTest` covers the order of the
-marks through a listed folder and every page of Preferences, a missing dialog
-and a dialog that never appears.
+file that can't be written. `StartupProfilerTest` covers the order of the marks
+through a listed folder and every page of Preferences, a missing dialog and a
+dialog that never appears.
 
 ## Benchmark script
 
 `tools/benchmark/startup.py` runs Plasma Opus repeatedly and summarises the
-results. Each run has its own D-Bus session, through `dbus-run-session`, and
-its own home, configuration, cache, data and state folders, so it never reads
-or changes yours. The profile's home folder, which both panes open, holds
-200 small files by default.
+results. Each run has its own D-Bus session, through `dbus-run-session`, and its
+own home, configuration, cache, data and state folders, so it never reads or
+changes yours. The profile's home folder, which both panes open, holds 200 small
+files by default.
 
 ```sh
 # Ten measured runs of each mode, showing every page of Preferences
@@ -133,14 +132,13 @@ tools/benchmark/startup.py --summarize startup-profile.jsonl --markdown
 | `cold`  | Like `warm`, after dropping the kernel's page cache; needs `--drop-caches` and sudo    |
 
 Other options: `--settings` opens Preferences without visiting the pages,
-`--files N` changes the number of files, `--config DIR` copies a
-configuration into each profile, `--no-dbus-session` uses the current session
-and `--keep` keeps the profiles. Run `--help` for the full list.
+`--files N` changes the number of files, `--config DIR` copies a configuration
+into each profile, `--no-dbus-session` uses the current session and `--keep`
+keeps the profiles. Run `--help` for the full list.
 
-> [!TIP]
-> Compare builds of the same type on the same machine and session, with the
-> same options, and alternate them when the machine is noisy. Summaries group
-> runs by label, mode and build type, so give each build its own label.
+> [!TIP] Compare builds of the same type on the same machine and session, with
+> the same options, and alternate them when the machine is noisy. Summaries
+> group runs by label, mode and build type, so give each build its own label.
 
 ## Baseline
 
@@ -158,10 +156,9 @@ measured runs of each mode with `--pages`.
 | `settings-ready`     |               815.8 |  863.4 |          767.3 |  817.7 |
 | `done`               |              1007.7 | 1051.6 |          954.7 |  999.1 |
 
-In a warm run, these steps took longest. Each is the median of the step
-across runs, and its share is of the time to an interactive window or of
-opening Preferences, from `settings-requested` to `settings-ready`, which took
-294.5 ms.
+In a warm run, these steps took longest. Each is the median of the step across
+runs, and its share is of the time to an interactive window or of opening
+Preferences, from `settings-requested` to `settings-ready`, which took 294.5 ms.
 
 | Step                                                | Median ms | Share                           |
 | --------------------------------------------------- | --------: | ------------------------------- |
@@ -176,11 +173,10 @@ opening Preferences, from `settings-requested` to `settings-ready`, which took
 | Applications, `applications-other`                  |      31.8 | 11% of opening Preferences      |
 | Remote and Cloud, `folder-cloud`                    |      20.8 | 7% of opening Preferences       |
 
-Switching to a page took 2.0 to 22.1 ms, a median of 6.3 ms; KDE Plasma
-(22.1 ms), Applications (20.6 ms), Keyboard (18.7 ms) and Remote and Cloud
-(18.3 ms) took longest. A first run differed from a warm one mainly in
-`window/places` (19.4 ms rather than 0.7 ms) and `window-shown` (21.8 ms
-rather than 8.2 ms).
+Switching to a page took 2.0 to 22.1 ms, a median of 6.3 ms; KDE Plasma (22.1
+ms), Applications (20.6 ms), Keyboard (18.7 ms) and Remote and Cloud (18.3 ms)
+took longest. A first run differed from a warm one mainly in `window/places`
+(19.4 ms rather than 0.7 ms) and `window-shown` (21.8 ms rather than 8.2 ms).
 
 | Mark                 | First run resident MiB | Warm resident MiB |
 | -------------------- | ---------------------: | ----------------: |
@@ -189,36 +185,35 @@ rather than 8.2 ms).
 | `settings-ready`     |                  189.4 |             189.3 |
 | `done`               |                  194.7 |             194.8 |
 
-The Release build took 7 s to configure and 233 s to build the application
-with `-j4`. In a two-run trial before the baseline, a Debug build in the same
-container reached `window-interactive` in 407 ms and `settings-ready` in
-727 ms, close to Release, which is consistent with most of the time being
-spent in libraries rather than in Plasma Opus's own code.
+The Release build took 7 s to configure and 233 s to build the application with
+`-j4`. In a two-run trial before the baseline, a Debug build in the same
+container reached `window-interactive` in 407 ms and `settings-ready` in 727 ms,
+close to Release, which is consistent with most of the time being spent in
+libraries rather than in Plasma Opus's own code.
 
 ## Findings
 
 Ranked by their measured share:
 
-1. **Loading libraries** takes over half of the time to an interactive
-   window. The executable links 58 libraries directly and 425 in all, with
-   about 190,000 relocations; `opus-file-manager --version`, which exits
-   after reading the command line, takes about 225 ms. libmpv, used only for
-   embedded playback, depends on 335 libraries, many of them used by nothing
-   else. In a separate test that loaded it after all the others, it still
-   took about 135 ms. Loading it on first use rather than at startup is the
-   largest single saving available ([#478]); it's now
-   [loaded on first use](#loading-libmpv-on-first-use).
-2. **Creating the window's actions** in `setupActions()` takes about 74 ms,
-   the largest step of the window's constructor ([#478]). Finer marks showed
-   the time spread across about 50 groups of actions, none over 8 ms: it's
-   the cost of each action's text, icon and shortcuts. The actions stay in
-   the constructor, because the XMLGUI menus and toolbars and the shortcuts
-   need them before the window is shown.
-3. **Building every page of Preferences** takes 82% of the time to open it.
-   No single group dominates: Translation, which builds language and region
-   lists from all of Qt's locales, is the largest at 22%. Building each group
-   when it's first shown, with the search index and checks that need every
-   page kept intact, addresses the whole cost ([#479]). Targeted fixes
+1. **Loading libraries** takes over half of the time to an interactive window.
+   The executable links 58 libraries directly and 425 in all, with about 190,000
+   relocations; `opus-file-manager --version`, which exits after reading the
+   command line, takes about 225 ms. libmpv, used only for embedded playback,
+   depends on 335 libraries, many of them used by nothing else. In a separate
+   test that loaded it after all the others, it still took about 135 ms. Loading
+   it on first use rather than at startup is the largest single saving available
+   ([#478]); it's now [loaded on first use](#loading-libmpv-on-first-use).
+2. **Creating the window's actions** in `setupActions()` takes about 74 ms, the
+   largest step of the window's constructor ([#478]). Finer marks showed the
+   time spread across about 50 groups of actions, none over 8 ms: it's the cost
+   of each action's text, icon and shortcuts. The actions stay in the
+   constructor, because the XMLGUI menus and toolbars and the shortcuts need
+   them before the window is shown.
+3. **Building every page of Preferences** takes 82% of the time to open it. No
+   single group dominates: Translation, which builds language and region lists
+   from all of Qt's locales, is the largest at 22%. Building each group when
+   it's first shown, with the search index and checks that need every page kept
+   intact, addresses the whole cost ([#479]). Targeted fixes
    [made it faster](#opening-preferences-faster) instead, and building each
    group lazily remains a
    [proposed improvement](../CAVEATS.md#preferences-opening-time).
@@ -229,8 +224,8 @@ Ranked by their measured share:
 ## Targets
 
 Each target compares the median of 10 warm runs with this baseline, under the
-same conditions. They are goals for M32.06, not test thresholds; ordinary
-tests never depend on timing.
+same conditions. They are goals for M32.06, not test thresholds; ordinary tests
+never depend on timing.
 
 | Measure                                            | Baseline median | Target               | Issue  |
 | -------------------------------------------------- | --------------: | -------------------- | ------ |
@@ -242,26 +237,26 @@ tests never depend on timing.
 A change that misses a target is still worth keeping if it measurably helps,
 provided it preserves behaviour; record the result with it. The
 [changes measured](#changes-measured) so far meet both of #478's targets.
-Opening Preferences is 30% faster than the baseline, short of #479's 40%
-target, and pages are still built when it opens, so the first-visit target
-doesn't apply yet.
+Opening Preferences is 30% faster than the baseline, short of #479's 40% target,
+and pages are still built when it opens, so the first-visit target doesn't apply
+yet.
 
 ## Changes measured
 
-Each change was measured under the [baseline](#baseline)'s conditions, with
-10 warm runs and `--pages`; the full results are summarised below.
+Each change was measured under the [baseline](#baseline)'s conditions, with 10
+warm runs and `--pages`; the full results are summarised below.
 
 ### Loading libmpv on first use
 
-Plasma Opus no longer links libmpv ([#478]). `MpvLibrary` in `src/core/`
-loads `libmpv.so` with the major version of the headers it was built against
-the first time a player is created, resolves the 15 functions it uses and
-keeps the library loaded until the app quits. If it can't be loaded, the
-player reports why and playback falls back to Qt Multimedia with a notice, as
-when mpv can't start. `MpvPlayerTest` checks that libmpv isn't loaded until
-a player is created, and `MpvLoadFailureTest` loads a stand-in libmpv without
-its functions to check the error, that loading isn't retried, and the
-fallback with its notice.
+Plasma Opus no longer links libmpv ([#478]). `MpvLibrary` in `src/core/` loads
+`libmpv.so` with the major version of the headers it was built against the first
+time a player is created, resolves the 15 functions it uses and keeps the
+library loaded until the app quits. If it can't be loaded, the player reports
+why and playback falls back to Qt Multimedia with a notice, as when mpv can't
+start. `MpvPlayerTest` checks that libmpv isn't loaded until a player is
+created, and `MpvLoadFailureTest` loads a stand-in libmpv without its functions
+to check the error, that loading isn't retried, and the fallback with its
+notice.
 
 | Measure                                            |  Baseline |     After | Change |
 | -------------------------------------------------- | --------: | --------: | -----: |
@@ -277,15 +272,15 @@ fallback with its notice.
 The time before `main` fell from 55% of the time to an interactive window to
 26%. Opening Preferences also got faster, probably because resolving symbols
 when its code first runs searches fewer libraries, but building its pages is
-still most of that time. The
-window's longest remaining steps are `window/actions` (69.5 ms),
-`window/panes` (26.2 ms) and the first frame, `window-exposed` (12.5 ms).
+still most of that time. The window's longest remaining steps are
+`window/actions` (69.5 ms), `window/panes` (26.2 ms) and the first frame,
+`window-exposed` (12.5 ms).
 
-> [!IMPORTANT]
-> Because libmpv is loaded at runtime, packaging tools that find dependencies
-> from linked libraries no longer see it. A package built with embedded mpv
-> playback must depend on the libmpv runtime, such as `mpv-libs` on Fedora
-> or `libmpv2` on Debian and Ubuntu, or playback falls back to Qt Multimedia.
+> [!IMPORTANT] Because libmpv is loaded at runtime, packaging tools that find
+> dependencies from linked libraries no longer see it. A package built with
+> embedded mpv playback must depend on the libmpv runtime, such as `mpv-libs` on
+> Fedora or `libmpv2` on Debian and Ubuntu, or playback falls back to Qt
+> Multimedia.
 
 ### Opening Preferences faster
 
@@ -293,17 +288,16 @@ Three changes shorten opening Preferences ([#479]):
 
 - **The regional format list** in Translation sized itself to the widest of
   about 600 native locale names, many drawn through font fallback. It's now
-  sized for 24 characters, so a longer name shown while it's closed may not
-  fit.
-- **The sidebar's layout** is chosen before the pages are added, and
-  applying the sidebar style only changes it when it differs, so the page
-  view is no longer built twice.
-- **The Apply and Defaults buttons** are checked once after Preferences
-  reloads its own editors. Before, each editor's change checked every page's
-  settings again, nine times when the dialog opened.
+  sized for 24 characters, so a longer name shown while it's closed may not fit.
+- **The sidebar's layout** is chosen before the pages are added, and applying
+  the sidebar style only changes it when it differs, so the page view is no
+  longer built twice.
+- **The Apply and Defaults buttons** are checked once after Preferences reloads
+  its own editors. Before, each editor's change checked every page's settings
+  again, nine times when the dialog opened.
 
-Measured as 20 warm runs of each build, alternating between them so both
-saw the same host load:
+Measured as 20 warm runs of each build, alternating between them so both saw the
+same host load:
 
 | Measure                                             |   Before |    After | Change |
 | --------------------------------------------------- | -------: | -------: | -----: |
@@ -312,18 +306,17 @@ saw the same host load:
 | Translation, `preferences-desktop-locale`           |  62.5 ms |   4.8 ms |   −92% |
 | Showing the dialog, `settings-constructed` to ready |  42.7 ms |  44.0 ms |    +3% |
 
-Against the baseline's 294.5 ms, opening Preferences is 30% faster, short
-of the 40% target. Showing the dialog is within the runs' variation. Looking
-up the sidebar's symbolic icons when they're first drawn, rather than when
-the dialog is built, saved about 20 ms in the constructor but added about
-14 ms to the first frame, so it wasn't kept. The remaining time is spread
-across all 21 page groups; see
-[Preferences opening time](../CAVEATS.md#preferences-opening-time).
+Against the baseline's 294.5 ms, opening Preferences is 30% faster, short of the
+40% target. Showing the dialog is within the runs' variation. Looking up the
+sidebar's symbolic icons when they're first drawn, rather than when the dialog
+is built, saved about 20 ms in the constructor but added about 14 ms to the
+first frame, so it wasn't kept. The remaining time is spread across all 21 page
+groups; see [Preferences opening time](../CAVEATS.md#preferences-opening-time).
 
 ## Checks
 
-These checks keep the measured paths working without timing limits, so they
-pass or fail the same way on any machine ([#481]):
+These checks keep the measured paths working without timing limits, so they pass
+or fail the same way on any machine ([#481]):
 
 | Check                                       | What it does                                                                                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -334,15 +327,15 @@ pass or fail the same way on any machine ([#481]):
 | `SettingsDialogTest`                        | Reloading the editors leaves **Apply** and **Defaults** matching the settings                                                                                |
 | `corebenchmark`                             | The [core benchmarks](core-benchmarks.md) check their results; their timings are only reported                                                               |
 
-The startup check needs Python 3 and `dbus-run-session`; without them it
-isn't added. Ordinary tests don't assert how fast something runs, only that
-it happens; the few time checks that remain compare with a designed delay,
-such as a transfer's speed limit, or catch only a stall of a minute or more.
+The startup check needs Python 3 and `dbus-run-session`; without them it isn't
+added. Ordinary tests don't assert how fast something runs, only that it
+happens; the few time checks that remain compare with a designed delay, such as
+a transfer's speed limit, or catch only a stall of a minute or more.
 
 To compare two builds, give their runs different labels in one file and pass
-both to `--compare`. It lists each mark's median before and after, the
-change, and whether the change is larger than the wider of the two
-interquartile ranges; a smaller change may be noise:
+both to `--compare`. It lists each mark's median before and after, the change,
+and whether the change is larger than the wider of the two interquartile ranges;
+a smaller change may be noise:
 
 ```sh
 tools/benchmark/startup.py --binary before/bin/opus-file-manager --runs 10 \
@@ -353,22 +346,21 @@ tools/benchmark/startup.py --summarize compare.jsonl --compare before after --ma
 ```
 
 Run the two builds alternately when the host is busy, as for the
-[changes measured](#changes-measured), and compare only runs of the same
-build type, mode and options.
+[changes measured](#changes-measured), and compare only runs of the same build
+type, mode and options.
 
 ## Limits
 
 These limits are tracked in the
-[startup profiling coverage](../CAVEATS.md#startup-profiling-coverage)
-caveat:
+[startup profiling coverage](../CAVEATS.md#startup-profiling-coverage) caveat:
 
 - **No cold runs in the container.** Its `/proc/sys` is read-only, so the page
   cache can't be dropped; record cold runs on a real machine.
 - **Offscreen only.** The baseline doesn't include a compositor, GPU drivers,
   Wayland or X11 connections, or Plasma's theme, icons and services.
-- **Process age resolution.** The time before `main` is read in clock ticks,
-  10 ms on most kernels, so `main` and the total are accurate to about 10 ms;
-  the steps after it use a monotonic clock.
+- **Process age resolution.** The time before `main` is read in clock ticks, 10
+  ms on most kernels, so `main` and the total are accurate to about 10 ms; the
+  steps after it use a monotonic clock.
 - **Normal starts only.** Starting hidden in the tray or as the D-Bus service
   isn't profiled, nor are a second window or a restored workspace with many
   panes.

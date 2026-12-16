@@ -6,14 +6,13 @@
 [![Issue #400](https://img.shields.io/badge/issue-%23400-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/400)
 
 These are the conventions every page of Preferences follows, existing or new.
-Most are enforced across the whole dialog by a test, so a new page that
-breaks one fails the suite rather than waiting for review. The
-[M32.05 settings plan](../refinements/04-settings.md) explains why each
-exists and how it behaves.
+Most are enforced across the whole dialog by a test, so a new page that breaks
+one fails the suite rather than waiting for review. The
+[M32.05 settings plan](../refinements/04-settings.md) explains why each exists
+and how it behaves.
 
-> [!TIP]
-> Build a page from the helpers below and run the dialog-wide tests in the
-> last column before review. They open every page, so they also catch
+> [!TIP] Build a page from the helpers below and run the dialog-wide tests in
+> the last column before review. They open every page, so they also catch
 > controls added by later features.
 
 ## Contents
@@ -54,12 +53,11 @@ exists and how it behaves.
   existing `addTabbedPage()` call where one fits. Its title is in title case
   without trailing punctuation.
 - **Key:** Give each tab a lowercase, hyphenated key that follows its English
-  title, such as `previews`. Keep the key when the title or translation
-  changes: favourites and saved last pages refer to it.
+  title, such as `previews`. Keep the key when the title or translation changes:
+  favourites and saved last pages refer to it.
 - **Files:** Build the page in the file of its domain, such as
-  `src/app/integrationsettingspages.cpp` or
-  `src/app/keyboardsettingspages.cpp`, rather than growing
-  `settingsdialog.cpp`.
+  `src/app/integrationsettingspages.cpp` or `src/app/keyboardsettingspages.cpp`,
+  rather than growing `settingsdialog.cpp`.
 
 ## Controls and labels
 
@@ -67,16 +65,16 @@ exists and how it behaves.
   entry, through `checkBox()`, `comboBox()` or `bound()` for other editors.
   Apply, Cancel, defaults, persistence and dismissal then work without extra
   code.
-- **Form labels** end with a colon, and check boxes and radio buttons don't
-  end with a full stop.
+- **Form labels** end with a colon, and check boxes and radio buttons don't end
+  with a full stop.
 - **Text** has no leading, trailing or double spaces, writes "file name", and
   uses `…` rather than three dots.
-- **Names:** Every control needs an accessible name and Tab focus. A form
-  label names its field; `nameControls()` names parts of composite fields and
-  fields in nested layouts, and a text field with only a placeholder.
-- **Notes:** Explain behaviour in a word-wrapped `QLabel` below the controls
-  it describes. Notes are indexed by search, so write them in the terms a
-  user would search for.
+- **Names:** Every control needs an accessible name and Tab focus. A form label
+  names its field; `nameControls()` names parts of composite fields and fields
+  in nested layouts, and a text field with only a placeholder.
+- **Notes:** Explain behaviour in a word-wrapped `QLabel` below the controls it
+  describes. Notes are indexed by search, so write them in the terms a user
+  would search for.
 
 ## Unavailable controls
 
@@ -87,21 +85,21 @@ A control that another option turns off says what turns it back on. Call
 explainUnavailable(delay, i18nc("@info:tooltip", "Available when Show shortcut hints while a key sequence waits is on"));
 ```
 
-- **Wording:** "Available when *label* is on", "…is *value*" or "…isn't
-  *value*", naming the option as it's labelled, without a trailing full stop.
+- **Wording:** "Available when _label_ is on", "…is _value_" or "…isn't
+  _value_", naming the option as it's labelled, without a trailing full stop.
   Shorten a long label to its first clause.
-- **Chains:** For a list that needs two options, name the nearer one. The
-  option it depends on gives its own reason when it's unavailable.
-- **Whole groups:** When a group is disabled, explain the group rather than
-  each control in it.
-- **Not a setting:** When a control is unavailable for another reason, such as
-  a missing tool, say so in the group's status instead.
+- **Chains:** For a list that needs two options, name the nearer one. The option
+  it depends on gives its own reason when it's unavailable.
+- **Whole groups:** When a group is disabled, explain the group rather than each
+  control in it.
+- **Not a setting:** When a control is unavailable for another reason, such as a
+  missing tool, say so in the group's status instead.
 
-The reason replaces the tooltip and accessible description while the control
-is disabled, and its own text returns when it's enabled again.
-`everyUnavailableFieldSaysWhy` toggles every option and fails for a field
-that becomes disabled on its own without a reason, and for one that is
-disabled without a reason when the dialog opens.
+The reason replaces the tooltip and accessible description while the control is
+disabled, and its own text returns when it's enabled again.
+`everyUnavailableFieldSaysWhy` toggles every option and fails for a field that
+becomes disabled on its own without a reason, and for one that is disabled
+without a reason when the dialog opens.
 
 ## Validation
 
@@ -118,8 +116,8 @@ disabled without a reason when the dialog opens.
 
 ## Status and slow reads
 
-- **Status groups:** Report the state of what a page configures, such as
-  whether a tool is installed, in a status label within its group.
+- **Status groups:** Report the state of what a page configures, such as whether
+  a tool is installed, in a status label within its group.
 - **Slow reads:** Read anything that can be slow, such as a D-Bus property, a
   network folder or a folder scan, through `StatusReader` in
   `src/core/statusreader.h`. It reads off the GUI thread and applies only the
@@ -129,21 +127,21 @@ disabled without a reason when the dialog opens.
 
 ## Help, scope and impact
 
-- **Help:** Add a `SettingsHelp::help()` entry, beside the name of the code
-  that reads the setting, only when the label doesn't say enough. It ends with
-  a full stop and has at most two sentences and 160 characters.
+- **Help:** Add a `SettingsHelp::help()` entry, beside the name of the code that
+  reads the setting, only when the label doesn't say enough. It ends with a full
+  stop and has at most two sentences and 160 characters.
 - **Scope:** Add a `SettingsScope::sources()` entry for a setting that a
   workspace, folder format, pane or connection can override.
   `SettingsScopeNotes` then adds the note to the control's tooltip.
-- **Impact:** Add a `SettingsImpact::impacts()` entry for a setting that
-  applies later, such as after a restart or in new windows, or that other
-  applications share. Leave out settings that apply at once.
+- **Impact:** Add a `SettingsImpact::impacts()` entry for a setting that applies
+  later, such as after a restart or in new windows, or that other applications
+  share. Leave out settings that apply at once.
 
 ## Buttons that act at once
 
-A button whose text starts with Open, Configure, Manage, Clear, Forget,
-Install, Set, Restore Previous or Reset All is marked with
-`SettingsEffect::mark()` and a `SettingsEffect::Kind`:
+A button whose text starts with Open, Configure, Manage, Clear, Forget, Install,
+Set, Restore Previous or Reset All is marked with `SettingsEffect::mark()` and a
+`SettingsEffect::Kind`:
 
 | Kind         | Use                                                                    |
 | ------------ | ---------------------------------------------------------------------- |
@@ -159,12 +157,12 @@ changes, which wait for Apply, isn't marked.
 ## Search, favourites and filters
 
 - **Search** indexes page and tab titles, every control with Tab focus, group
-  titles and notes, so a page built from the helpers is searchable without
-  extra work. A control that is only a sample, without Tab focus, isn't.
+  titles and notes, so a page built from the helpers is searchable without extra
+  work. A control that is only a sample, without Tab focus, isn't.
 - **Favourites** use the tab keys above.
 - **Long lists**, such as the shortcut and Yazi key lists or the embedded
-  metadata properties, get a `ListFilterField`, which
-  `SettingsListFilterTest` covers.
+  metadata properties, get a `ListFilterField`, which `SettingsListFilterTest`
+  covers.
 
 ## Checklist for a new page
 
@@ -176,11 +174,11 @@ changes, which wait for Apply, isn't marked.
 6. Add help, scope and impact entries where they apply.
 7. Mark buttons that act at once with `SettingsEffect::mark()`.
 8. Add a row for one of the page's settings to
-   `SettingsRepresentativePagesTest`: a check box to
-   `pageWorksThroughTheCycle`, or a checked field to
-   `fieldIsCheckedThroughTheCycle`.
+   `SettingsRepresentativePagesTest`: a check box to `pageWorksThroughTheCycle`,
+   or a checked field to `fieldIsCheckedThroughTheCycle`.
 9. Run the settings tests: `ctest -R settings --output-on-failure`.
 
 ---
 
-[Development guide](README.md) · [M32.05 Settings](../refinements/04-settings.md)
+[Development guide](README.md) ·
+[M32.05 Settings](../refinements/04-settings.md)

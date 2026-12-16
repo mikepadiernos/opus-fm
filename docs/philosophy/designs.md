@@ -8,15 +8,14 @@
 The target structure of the Plasma Opus window, its panes, toolbars and
 workspaces, and how it relates to what exists today.
 
-**Philosophy series:** [1. Scope](scope.md) →
-[2. Inspirations](inspirations.md) → **3. Interface design**
+**Philosophy series:** [1. Scope](scope.md) → [2. Inspirations](inspirations.md)
+→ **3. Interface design**
 
-> [!NOTE]
-> This document mostly describes the **target** design. Sections mark what is
-> **current** (merged into `main`) and what is **target** (planned, mainly in
-> [M32](../ROADMAP.md#m32-refinements); the
-> [M31](../ROADMAP.md#m31-keyboard-shortcut-settings) shortcut work it builds
-> on is merged). See the linked milestones for status.
+> [!NOTE] This document mostly describes the **target** design. Sections mark
+> what is **current** (merged into `main`) and what is **target** (planned,
+> mainly in [M32](../ROADMAP.md#m32-refinements); the
+> [M31](../ROADMAP.md#m31-keyboard-shortcut-settings) shortcut work it builds on
+> is merged). See the linked milestones for status.
 
 ## Contents
 
@@ -76,10 +75,10 @@ context and avoid intercepting text entry or terminal input; see the
 
 ## Panes
 
-- **File panes** (current) are the two primary browsing workspaces in the
-  middle column. Each contains folder tabs and a file view; they can be
-  arranged side by side or stacked. View modes, including the tree view, are
-  part of a pane rather than extra panes.
+- **File panes** (current) are the two primary browsing workspaces in the middle
+  column. Each contains folder tabs and a file view; they can be arranged side
+  by side or stacked. View modes, including the tree view, are part of a pane
+  rather than extra panes.
 - **Sidebar panes** (current) are supporting panels docked in the left or right
   column:
   - **Explorer:** the combined navigation panel, containing Favorites, KDE
@@ -106,16 +105,15 @@ context and avoid intercepting text entry or terminal input; see the
   | Tag panel        | Assigns tags and filters by them                                                         | Left or right column, or footer                                                                                                                                                                                                                                 | [M23](../ROADMAP.md#m23-native-tagging)      | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
   | Office documents | Previews documents, spreadsheets and presentations; editing opens a separate application | Read-only in the preview panel when a document viewer component for the format is installed; **Open in Office Application** opens LibreOffice, Calligra or ONLYOFFICE. No embedded editor; see [Desktop integration caveats](../CAVEATS.md#desktop-integration) | [M27](../ROADMAP.md#m27-integrations)        | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
 
-  The search panel is toggled with **Search Panel**, and the tag panel
-  with **Tags › Tag Panel**; tags themselves are managed in
-  **Tags › Manage Tags…**. See the [tagging guide](../guides/tagging.md).
+  The search panel is toggled with **Search Panel**, and the tag panel with
+  **Tags › Tag Panel**; tags themselves are managed in **Tags › Manage Tags…**.
+  See the [tagging guide](../guides/tagging.md).
 
 - **Sliding panes** (current) can be revealed or hidden independently of the
   fixed regions. The which-key-inspired
   [shortcut hints](../guides/keyboard.md#shortcut-hints) float over the active
-  pane while a key sequence waits, sliding up into place when animations are
-  on. The planned toolbar action reference (target) can be shown as a sliding
-  pane.
+  pane while a key sequence waits, sliding up into place when animations are on.
+  The planned toolbar action reference (target) can be shown as a sliding pane.
 - **Floating panes** (current) can be positioned independently of the fixed
   regions: the second file pane can pop out into its own window, and the editor
   and metadata editor can open in a separate window.
@@ -129,12 +127,12 @@ See the [shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings) and
 
 ## Toolbars and customization
 
-**Current** ([M11](../ROADMAP.md#m11-ui-customizations)). The main toolbar
-and each pane's own toolbar are editable: entries can be dragged on, off and
-around them directly, including the pane toolbar's location bar and search, and
-between the main toolbar, pane toolbars and hamburger menu. Separators, spacers
-and custom buttons for scripts, commands and presets can be added. Buttons that
-do not fit move to an overflow button at the end of the toolbar. Pane toolbar
+**Current** ([M11](../ROADMAP.md#m11-ui-customizations)). The main toolbar and
+each pane's own toolbar are editable: entries can be dragged on, off and around
+them directly, including the pane toolbar's location bar and search, and between
+the main toolbar, pane toolbars and hamburger menu. Separators, spacers and
+custom buttons for scripts, commands and presets can be added. Buttons that do
+not fit move to an overflow button at the end of the toolbar. Pane toolbar
 buttons act on their own pane and say so in their tooltips, with the matching
 window shortcut; main toolbar and menu actions act on the active pane
 ([M32.02](../ROADMAP.md#m32-refinements)).
@@ -172,12 +170,12 @@ Plasma Opus provides workspace management through **View › Workspaces › Mana
 Workspaces…**, with location assignments, saved layouts, explicit pane and tab
 snapshots, linked task profiles, appearance overrides and workspace settings.
 Tag groups belong to the separate native tagging system. See the
-[workspace](../ROADMAP.md#m15-workspaces), [workspace
-settings](../ROADMAP.md#m16-workspace-settings), [native
-tagging](../ROADMAP.md#m23-native-tagging) and [Activity
-integration](../ROADMAP.md#m27-integrations) milestones, and the [layout
-caveat](../CAVEATS.md#workspace-layouts). Activity associations are edited in
-**View › Workspaces › Activity Associations…** and configured under
+[workspace](../ROADMAP.md#m15-workspaces),
+[workspace settings](../ROADMAP.md#m16-workspace-settings),
+[native tagging](../ROADMAP.md#m23-native-tagging) and
+[Activity integration](../ROADMAP.md#m27-integrations) milestones, and the
+[layout caveat](../CAVEATS.md#workspace-layouts). Activity associations are
+edited in **View › Workspaces › Activity Associations…** and configured under
 **Preferences › KDE Plasma › Activities**.
 
 A workspace can attach a theme profile and selected appearance options, such as
@@ -194,13 +192,13 @@ Switching a workspace does not run tasks or change shared defaults; existing
 previews and confirmations still apply. See
 [#585](https://github.com/mikepadiernos/plasma-opus/issues/585).
 
-A workspace can optionally use one of its assigned local locations as an
-editor vault, chosen with **Use as Editor Vault** in **Workspaces**. This
-gives it a note-oriented view, using the built-in text editor for Markdown,
-note links and backlinks, and its options sit under
-**Preferences › Applications › Editor › Workspace Vault**. It remains a
-normal folder: workspace management does not move or delete its notes or
-modify Obsidian configuration. Manual checks on Plasma are pending; see the
+A workspace can optionally use one of its assigned local locations as an editor
+vault, chosen with **Use as Editor Vault** in **Workspaces**. This gives it a
+note-oriented view, using the built-in text editor for Markdown, note links and
+backlinks, and its options sit under **Preferences › Applications › Editor ›
+Workspace Vault**. It remains a normal folder: workspace management does not
+move or delete its notes or modify Obsidian configuration. Manual checks on
+Plasma are pending; see the
 [vault handoff](../TODO.md#workspace-vault-editing-565).
 
 ## Translation ideas
@@ -213,14 +211,14 @@ proposals, not implemented features. See the
   [Directory Opus](https://docs.dopus.com/doku.php?id=preferences:preferences_categories:user_interface:language),
   offer to update unmodified built-in labels when the interface language
   changes, while preserving user-written labels.
-- **Action glossary:** Explore a searchable comparison of built-in action
-  names in two installed languages, inspired by the same Directory Opus
-  language settings. Identify missing translations rather than presenting
-  fallback text as a translation.
+- **Action glossary:** Explore a searchable comparison of built-in action names
+  in two installed languages, inspired by the same Directory Opus language
+  settings. Identify missing translations rather than presenting fallback text
+  as a translation.
 - **Translator participation:** Provide clear catalogue contribution and review
   guidance, inspired by [TagSpaces](https://docs.tagspaces.org/ui/i18n/) and
-  KDE's [Lokalize](https://docs.kde.org/trunk_kf6/en/lokalize/lokalize/).
-  Reuse the existing [translation guide](../../po/README.md) and KDE tooling.
+  KDE's [Lokalize](https://docs.kde.org/trunk_kf6/en/lokalize/lokalize/). Reuse
+  the existing [translation guide](../../po/README.md) and KDE tooling.
 
 ## Miscellaneous ideas
 
@@ -230,9 +228,10 @@ Ideas below are proposals, not claims of implemented functionality.
   of existing files and metadata, inspired by
   [TagSpaces perspectives](https://docs.tagspaces.org/). Keep the underlying
   files in place and make missing metadata or unavailable providers clear. See
-  the [considered features](../integrations/plasma-impresario.md#considered-features)
-  for these views and a notes journal, including how they could work with
-  Plasma Impresario and
+  the
+  [considered features](../integrations/plasma-impresario.md#considered-features)
+  for these views and a notes journal, including how they could work with Plasma
+  Impresario and
   [Nextcloud apps](../integrations/nextcloud.md#considered-features).
 - **Copy path components:** Explore keyboard-accessible actions for copying a
   file's path, parent path, filename or basename, inspired by

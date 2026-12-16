@@ -4,15 +4,14 @@
 [![Project README](https://img.shields.io/badge/project-README-3daee9?style=flat-square)](../../README.md#screenshots)
 [![Branding](https://img.shields.io/badge/branding-assets-3daee9?style=flat-square)](../BRANDING.md)
 
-The screenshots shown in the [project README](../../README.md#screenshots),
-with what each one shows and how they were captured.
+The screenshots shown in the [project README](../../README.md#screenshots), with
+what each one shows and how they were captured.
 
-> [!NOTE]
-> These screenshots were captured headless in the
+> [!NOTE] These screenshots were captured headless in the
 > [dev container](../development/README.md#dev-container), so they show no KWin
-> decorations, blur or Plasma theme. They use the Plasma Opus Dark colour
-> scheme with Breeze widgets and icons, and synthetic demo files. The Card
-> view and settings pages were recaptured after the M18 and M20 merges.
+> decorations, blur or Plasma theme. They use the Plasma Opus Dark colour scheme
+> with Breeze widgets and icons, and synthetic demo files. The Card view and
+> settings pages were recaptured after the M18 and M20 merges.
 
 ## Gallery
 
@@ -42,7 +41,7 @@ advanced search, native tagging and Yazi mode (M21–M26).
   recapture there matches the conditions in the note above.
 - Keep the file names. The AppStream metadata in
   `src/app/org.kde.opusfilemanager.metainfo.xml` links `dual-pane.png`,
-  `image-preview.png` and `embedded-terminal.png` on `main` by URL, so
-  software centres show them.
-- When adding or replacing a screenshot, update the table above and the
-  gallery in the [project README](../../README.md#screenshots).
+  `image-preview.png` and `embedded-terminal.png` on `main` by URL, so software
+  centres show them.
+- When adding or replacing a screenshot, update the table above and the gallery
+  in the [project README](../../README.md#screenshots).

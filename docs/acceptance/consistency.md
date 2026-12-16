@@ -7,15 +7,14 @@
 ![M32.01 Consistency and accessibility](https://img.shields.io/badge/M32.01-Consistency%20and%20accessibility-8957e5?style=flat-square)
 
 **Goal:** check labels, shortcuts, icons and accessible names consistently
-across the main window, panes, dialogs and **Preferences**, fix what breaks
-the conventions and route larger changes to the menus, layouts, interaction
-and settings plans ([#806][issue-806]).
+across the main window, panes, dialogs and **Preferences**, fix what breaks the
+conventions and route larger changes to the menus, layouts, interaction and
+settings plans ([#806][issue-806]).
 
-> [!NOTE]
-> These checks run headlessly. They verify what Qt exposes to assistive
-> technology, not what a screen reader announces, and not how anything looks
-> on Plasma. Orca, high contrast, display scaling and right-to-left layouts
-> stay with the environment matrix ([#472][issue-472]).
+> [!NOTE] These checks run headlessly. They verify what Qt exposes to assistive
+> technology, not what a screen reader announces, and not how anything looks on
+> Plasma. Orca, high contrast, display scaling and right-to-left layouts stay
+> with the environment matrix ([#472][issue-472]).
 
 ## Automated checks
 
@@ -35,9 +34,9 @@ lists them all.
 | `preferencesIconButtonsHaveAccessibleNames`    | The same for icon-only buttons in **Preferences**                                                                                                                                                                         |
 | `preferencesViewsAndInputsHaveAccessibleNames` | The same for views and text fields on every **Preferences** page, including pages not shown; it also checks that more than 20 fields and 10 views exist, so it cannot pass vacuously                                      |
 
-Widgets that name themselves are skipped: line-edit clear buttons, the
-editors inside combo and spin boxes, views inside other views and private
-KDE Frameworks widgets such as the `KPageDialog` page list.
+Widgets that name themselves are skipped: line-edit clear buttons, the editors
+inside combo and spin boxes, views inside other views and private KDE Frameworks
+widgets such as the `KPageDialog` page list.
 
 ## Fixes
 
@@ -51,8 +50,8 @@ KDE Frameworks widgets such as the `KPageDialog` page list.
 
 ## Routed to other subsections
 
-These consistency findings need design work in the plan that owns the area,
-so they are routed there instead of being changed here.
+These consistency findings need design work in the plan that owns the area, so
+they are routed there instead of being changed here.
 
 | Finding                                                                                 | Owner                                 |
 | --------------------------------------------------------------------------------------- | ------------------------------------- |

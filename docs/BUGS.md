@@ -6,16 +6,15 @@
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 
 This log records user-visible bugs and reliability issues with their project
-status. The [issue workflow](../CLAUDE.md#issues-and-caveats) sets the
-tracking rules.
+status. The [issue workflow](../CLAUDE.md#issues-and-caveats) sets the tracking
+rules.
 
-> [!IMPORTANT]
-> A bug is complete only when its project status is **Completed** or
-> **Merged**. Completed does not necessarily mean merged into `main`.
+> [!IMPORTANT] A bug is complete only when its project status is **Completed**
+> or **Merged**. Completed does not necessarily mean merged into `main`.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
 
-> [!NOTE]
-> This log records tracked reports and their last verified project status.
+> [!NOTE] This log records tracked reports and their last verified project
+> status.
 
 ## Contents
 
@@ -85,9 +84,9 @@ Statuses use the project board's names, in workflow order.
 
 ## Report fields
 
-Every report, open or completed, uses these fields in this order.
-"Not recorded" means this log does not capture the field; the linked issue may
-have more detail.
+Every report, open or completed, uses these fields in this order. "Not recorded"
+means this log does not capture the field; the linked issue may have more
+detail.
 
 | Field                  | Content                                                       |
 | ---------------------- | ------------------------------------------------------------- |
@@ -108,21 +107,21 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 - **Issue:** [#903][issue-903] ![Development][development]
 - **Severity:** High (local folder browsing).
-- **Summary:** The reported native installation cannot list files in either
-  pane because the local KIO worker is unavailable.
-- **Evidence:** The screenshots show `Unable to create KIO worker. Unknown
-  protocol 'file'.` for both folders.
+- **Summary:** The reported native installation cannot list files in either pane
+  because the local KIO worker is unavailable.
+- **Evidence:** The screenshots show
+  `Unable to create KIO worker. Unknown protocol 'file'.` for both folders.
 - **Steps to reproduce:** Start the installed application in the affected
   desktop session and open a local folder.
 - **Expected behaviour:** Both panes list local files through KIO.
 - **Actual behaviour:** Both panes show an error instead of their contents.
 - **Resolution:** The original session failure remains unconfirmed after the
-  native reinstall. A real Wayland run of the installed application loaded
-  the system `kio_file.so` and added the fixture file to both directory
-  listers. Native Qt also discovers the desktop's installed Starkly widget
-  style. These checks do not establish the original failure's cause or verify
-  the original workspace. Do not apply a speculative global plugin-path
-  override; see the [remaining handoff](TODO.md#native-kio-worker-discovery-903).
+  native reinstall. A real Wayland run of the installed application loaded the
+  system `kio_file.so` and added the fixture file to both directory listers.
+  Native Qt also discovers the desktop's installed Starkly widget style. These
+  checks do not establish the original failure's cause or verify the original
+  workspace. Do not apply a speculative global plugin-path override; see the
+  [remaining handoff](TODO.md#native-kio-worker-discovery-903).
 
 [issue-903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 
@@ -132,16 +131,16 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Severity:** Medium (Places context menu).
 - **Summary:** The reported folder context menu has no entry for adding the
   selected folder to Places.
-- **Evidence:** The user's `Library` folder menu includes Add to Favorites
-  but omits Add to Places or an equivalent entry.
-- **Steps to reproduce:** Browse to a folder, right-click it and inspect
-  its context menu.
+- **Evidence:** The user's `Library` folder menu includes Add to Favorites but
+  omits Add to Places or an equivalent entry.
+- **Steps to reproduce:** Browse to a folder, right-click it and inspect its
+  context menu.
 - **Expected behaviour:** An entry adds the selected folder to Places.
 - **Actual behaviour:** The reported menu omits that entry.
-- **Resolution:** The original pointer-specific report remains open.
-  The separately reproduced keyboard selection regression is fixed in #893;
-  its actual Wayland menu exposes Add to Places. That does not independently
-  verify the pointer scenario or bookmark persistence from this report.
+- **Resolution:** The original pointer-specific report remains open. The
+  separately reproduced keyboard selection regression is fixed in #893; its
+  actual Wayland menu exposes Add to Places. That does not independently verify
+  the pointer scenario or bookmark persistence from this report.
 
 [issue-885]: https://github.com/mikepadiernos/plasma-opus/issues/885
 
@@ -149,53 +148,50 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 - **Issue:** [#817][issue-817] ![Backlog][backlog]
 - **Severity:** Medium (cloud sync, WebDAV remotes)
-- **Summary:** A sync pair whose WebDAV server refuses connections is treated
-  as if its remote folder were missing, instead of ending with the Offline
-  outcome.
-- **Evidence:** Found during the [M32.01 integration
-  validation](acceptance/integrations.md). In the dev container, KIO's WebDAV
-  worker reports a refused connection as `ERR_DOES_NOT_EXIST`, not
-  `ERR_CANNOT_CONNECT`.
-- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL
-  on a host and port that refuse connections.
+- **Summary:** A sync pair whose WebDAV server refuses connections is treated as
+  if its remote folder were missing, instead of ending with the Offline outcome.
+- **Evidence:** Found during the
+  [M32.01 integration validation](acceptance/integrations.md). In the dev
+  container, KIO's WebDAV worker reports a refused connection as
+  `ERR_DOES_NOT_EXIST`, not `ERR_CANNOT_CONNECT`.
+- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL on
+  a host and port that refuse connections.
 - **Expected behaviour:** The run ends Offline, changes nothing and is retried
   later.
-- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST`
-  before it classifies errors. The first run plans to create the remote
-  folder; later runs fail with "The remote folder ... is missing", which
-  advises removing the pair.
-- **Resolution:** Not fixed.
-  `cloudsyncrunnertest::unreachableRemoteEndsOffline` reproduces the first-run
-  case as an expected failure. Proposed: check that the server answers before
-  treating `ERR_DOES_NOT_EXIST` as a missing remote, verified against real
-  Nextcloud and plain WebDAV servers.
+- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST` before
+  it classifies errors. The first run plans to create the remote folder; later
+  runs fail with "The remote folder ... is missing", which advises removing the
+  pair.
+- **Resolution:** Not fixed. `cloudsyncrunnertest::unreachableRemoteEndsOffline`
+  reproduces the first-run case as an expected failure. Proposed: check that the
+  server answers before treating `ERR_DOES_NOT_EXIST` as a missing remote,
+  verified against real Nextcloud and plain WebDAV servers.
 
 ### Combined panel tree test timeout
 
 - **Issue:** [#797][issue-797] ![Development][development]
 - **Severity:** Low (tests only, possibly slow roots)
-- **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about
-  1 in 8 runs when the suite runs under load, and passes when run alone.
+- **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about 1 in 8
+  runs when the suite runs under load, and passes when run alone.
 - **Evidence:** Observed in the headless dev container with `ctest -j4` while
   verifying [#752][issue-752] and [#696][issue-696]. The `QTRY_COMPARE` times
   out before the Root tree's current index reaches the pane's folder.
 - **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
-'combinedpanel|mainwindow|settings'`.
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R 'combinedpanel|mainwindow|settings'`.
 - **Expected behaviour:** The test passes regardless of machine load.
-- **Actual behaviour:** The folder is in a temporary folder several levels
-  below `/`, so the Root tree lists each ancestor before it can select it,
-  which can exceed `QTRY_COMPARE`'s default 5 s.
-- **Resolution:** Not fixed and not reproduced. About 150 runs found no
-  failure: the function alone, the function with 6 to 8 CPU-bound processes
-  and folder churn in `/tmp`, the full binary, full `ctest -j4` runs and group
-  repeats, with and without the [#798][issue-798] fix. That fix also removes
-  shared configuration as a possible cause. Unconfirmed leads:
-  `FolderTree::reveal` clears every tree's selection, including the current
-  index, so a reveal of the other pane's folder would undo the Root tree's
-  position; and the tree's `KDirModel` lacks the relist that [#696][issue-696]
-  added to `FolderView`. Proposed: wait for the tree's listing instead of a
-  fixed timeout if the failure recurs.
+- **Actual behaviour:** The folder is in a temporary folder several levels below
+  `/`, so the Root tree lists each ancestor before it can select it, which can
+  exceed `QTRY_COMPARE`'s default 5 s.
+- **Resolution:** Not fixed and not reproduced. About 150 runs found no failure:
+  the function alone, the function with 6 to 8 CPU-bound processes and folder
+  churn in `/tmp`, the full binary, full `ctest -j4` runs and group repeats,
+  with and without the [#798][issue-798] fix. That fix also removes shared
+  configuration as a possible cause. Unconfirmed leads: `FolderTree::reveal`
+  clears every tree's selection, including the current index, so a reveal of the
+  other pane's folder would undo the Root tree's position; and the tree's
+  `KDirModel` lacks the relist that [#696][issue-696] added to `FolderView`.
+  Proposed: wait for the tree's listing instead of a fixed timeout if the
+  failure recurs.
 
 ## Completed reports
 
@@ -207,20 +203,20 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Severity:** Medium (file chooser keyboard interaction).
 - **Summary:** Enter in the middle Yazi column opens a highlighted folder
   instead of confirming it in folder-picking and Save Files dialogs.
-- **Evidence:** Four regressions reproduce the missing confirmation with
-  Return, keypad Enter, the Vim preset and Save Files requests.
+- **Evidence:** Four regressions reproduce the missing confirmation with Return,
+  keypad Enter, the Vim preset and Save Files requests.
 - **Steps to reproduce:** Open a folder-picking dialog, switch to Yazi,
   highlight a folder in the middle column and press Enter.
 - **Expected behaviour:** Enter confirms the selected folder; Right Arrow
   continues to open it.
-- **Actual behaviour:** Enter and Right Arrow share the folder-opening
-  command, so the dialog stays open inside the highlighted folder.
+- **Actual behaviour:** Enter and Right Arrow share the folder-opening command,
+  so the dialog stays open inside the highlighted folder.
 - **Resolution:** Merged in
-  [#915](https://github.com/mikepadiernos/plasma-opus/pull/915).
-  Chooser-scoped confirmation handles the middle column without changing
-  parent-column navigation or ordinary file-manager shortcuts. Regression
-  tests cover keypad Enter, Vim, empty folders and Save filename entry.
-  The native installation and isolated Wayland chooser check pass.
+  [#915](https://github.com/mikepadiernos/plasma-opus/pull/915). Chooser-scoped
+  confirmation handles the middle column without changing parent-column
+  navigation or ordinary file-manager shortcuts. Regression tests cover keypad
+  Enter, Vim, empty folders and Save filename entry. The native installation and
+  isolated Wayland chooser check pass.
 
 [issue-914]: https://github.com/mikepadiernos/plasma-opus/issues/914
 
@@ -228,10 +224,10 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 - **Issue:** [#907][issue-907] ![Merged][merged]
 - **Severity:** High (incremental native installation).
-- **Summary:** Enabling embedded mpv playback in an existing build can leave
-  Qt metadata missing for `MpvPlayer` and `MpvVideoWidget`.
-- **Evidence:** The final link reports undefined vtables, `staticMetaObject`
-  and signal methods despite the installer reporting mpv playback enabled.
+- **Summary:** Enabling embedded mpv playback in an existing build can leave Qt
+  metadata missing for `MpvPlayer` and `MpvVideoWidget`.
+- **Evidence:** The final link reports undefined vtables, `staticMetaObject` and
+  signal methods despite the installer reporting mpv playback enabled.
 - **Steps to reproduce:** Configure and generate metadata without mpv, then
   enable it in the same build tree without modifying the source headers.
 - **Expected behaviour:** Qt regenerates metadata for the enabled classes and
@@ -239,12 +235,12 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** CMake lists the optional headers, but Ninja reuses
   autogen output from the disabled configuration.
 - **Resolution:** Merged in
-  [#908](https://github.com/mikepadiernos/plasma-opus/pull/908).
-  Enabled and disabled builds use separate autogen output directories. Four
-  disabled/enabled transitions pass, as do the installer, native playback and
-  missing-library checks. The reported checkout was updated, rebuilt and
-  installed successfully without deleting its build tree. Its separate
-  Homebrew Qt/system KDE mismatch was corrected by selecting native Qt; see
+  [#908](https://github.com/mikepadiernos/plasma-opus/pull/908). Enabled and
+  disabled builds use separate autogen output directories. Four disabled/enabled
+  transitions pass, as do the installer, native playback and missing-library
+  checks. The reported checkout was updated, rebuilt and installed successfully
+  without deleting its build tree. Its separate Homebrew Qt/system KDE mismatch
+  was corrected by selecting native Qt; see
   [native Qt discovery](development/README.md#native-qt-discovery).
 
 [issue-907]: https://github.com/mikepadiernos/plasma-opus/issues/907
@@ -254,18 +250,18 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Issue:** [#899][issue-899] ![Merged][merged]
 - **Severity:** Medium (developer verification).
 - **Summary:** Static analysis can report success after an analyzer crashes.
-- **Evidence:** Clazy aborted with an LLVM assertion after starting only 202
-  of 338 source files; the analysis driver nevertheless exited successfully.
+- **Evidence:** Clazy aborted with an LLVM assertion after starting only 202 of
+  338 source files; the analysis driver nevertheless exited successfully.
 - **Steps to reproduce:** Run the driver with an analyzer that exits
   unsuccessfully or aborts.
-- **Expected behaviour:** Failed invocations fail the driver and identify
-  the diagnostic report.
+- **Expected behaviour:** Failed invocations fail the driver and identify the
+  diagnostic report.
 - **Actual behaviour:** Unconditional success fallbacks hide each analyzer's
   failure.
-- **Resolution:** Merged. Invocation failures stop the driver with an
-  explicit error and report path. Disposable mock-tool tests reproduce the
-  defect and cover ordinary findings, failed invocations and a Clazy abort.
-  Analyzer findings remain nonfatal; engine limitations still need triage.
+- **Resolution:** Merged. Invocation failures stop the driver with an explicit
+  error and report path. Disposable mock-tool tests reproduce the defect and
+  cover ordinary findings, failed invocations and a Clazy abort. Analyzer
+  findings remain nonfatal; engine limitations still need triage.
 
 [issue-899]: https://github.com/mikepadiernos/plasma-opus/issues/899
 
@@ -282,10 +278,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   clears the selection as though the user had clicked the background.
 - **Resolution:** Merged. Keyboard context events retain the selection and
   anchor the menu to the current entry. Pointer background events still clear
-  selection. Regression tests failed before the fix and pass for Details,
-  Icons, Compact and Cards. Interaction, accessibility and settings suites
-  pass. Actual Shift+F10 on Plasma Wayland retains the selected fixture folder
-  and shows Add to Places.
+  selection. Regression tests failed before the fix and pass for Details, Icons,
+  Compact and Cards. Interaction, accessibility and settings suites pass. Actual
+  Shift+F10 on Plasma Wayland retains the selected fixture folder and shows Add
+  to Places.
 
 [issue-893]: https://github.com/mikepadiernos/plasma-opus/issues/893
 
@@ -355,40 +351,39 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** Saved tab URLs do not contain user information,
   fragments or credential-like query parameters.
 - **Actual behaviour:** Session serialization wrote the full URL.
-- **Resolution:** Merged. The change filters saved URLs
-  and cleans legacy tab URLs when loaded; a failed cleanup logs a warning.
-  Filtering is heuristic and old state not loaded remains unchanged.
+- **Resolution:** Merged. The change filters saved URLs and cleans legacy tab
+  URLs when loaded; a failed cleanup logs a warning. Filtering is heuristic and
+  old state not loaded remains unchanged.
 
 ### Lower pane shows folders but no files
 
 - **Issue:** [#863][issue-863] ![Merged][merged]
 - **Severity:** Medium (folder panes, split view)
 - **Summary:** With two panes open on the same folder, the lower pane listed
-  only subfolders and hid every file. The upper pane at the same path listed
-  the files.
+  only subfolders and hid every file. The upper pane at the same path listed the
+  files.
 - **Evidence:** Screenshot from the file manager. Both panes show `docs/` in
   `plasma-opus-file-manager`. The status bar reads "Pane navigation unlinked:
   The folder is outside the linked starting folder."
-- **Steps to reproduce:** Type in a pane to filter it, or leave a filter in
-  it, then quit Plasma Opus. On the next start, or on switching to a
-  workspace or Activity that restores the filter, open a folder in which no
-  file matches the filter.
+- **Steps to reproduce:** Type in a pane to filter it, or leave a filter in it,
+  then quit Plasma Opus. On the next start, or on switching to a workspace or
+  Activity that restores the filter, open a folder in which no file matches the
+  filter.
 - **Expected behaviour:** Both panes list every entry in the folder, unless a
-  filter or view option is set on that pane, and a filter that's set is
-  shown.
+  filter or view option is set on that pane, and a filter that's set is shown.
 - **Actual behaviour:** Sessions, workspaces and Activities save each pane's
   filter, and restoring it set the filter text while the filter bar stayed
   hidden. The default filter scope is **Files**, so folders always passed, and
-  **Keep filters when changing folders** is on by default, so the hidden
-  filter followed the pane to other folders. KIO's shared folder cache was
-  ruled out: listers with and without folders-only mode list the same folder
-  correctly in every order. The reported pane wasn't inspected, so this is the
-  likely cause rather than a confirmed one.
-- **Resolution:** `FilterBar::setFilter()` now shows the bar, without
-  focusing it, whenever it's given a filter with text, so a restored filter
-  is always visible and can be cleared from the bar. The new
-  `filtertest::restoredFilterShowsTheBar` failed before the fix and passes
-  after it.
+  **Keep filters when changing folders** is on by default, so the hidden filter
+  followed the pane to other folders. KIO's shared folder cache was ruled out:
+  listers with and without folders-only mode list the same folder correctly in
+  every order. The reported pane wasn't inspected, so this is the likely cause
+  rather than a confirmed one.
+- **Resolution:** `FilterBar::setFilter()` now shows the bar, without focusing
+  it, whenever it's given a filter with text, so a restored filter is always
+  visible and can be cleared from the bar. The new
+  `filtertest::restoredFilterShowsTheBar` failed before the fix and passes after
+  it.
 
 ### Duplicate hidden items while listing
 
@@ -396,20 +391,20 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Severity:** Medium (folder panes; needs a cached folder and precise timing)
 - **Summary:** Showing hidden files in a pane just after it opened a folder
   could list each hidden item twice.
-- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
-  In the dev container, the new test listed three items instead of
-  `a.txt` and `.hidden.txt`.
-- **Steps to reproduce:** List a folder with hidden files so KIO caches it,
-  then open it in another pane and show hidden files before the listing
-  delivers its items. `MainWindow::applyViewDefaults()` may trigger this in the
-  app; not verified.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements). In
+  the dev container, the new test listed three items instead of `a.txt` and
+  `.hidden.txt`.
+- **Steps to reproduce:** List a folder with hidden files so KIO caches it, then
+  open it in another pane and show hidden files before the listing delivers its
+  items. `MainWindow::applyViewDefaults()` may trigger this in the app; not
+  verified.
 - **Expected behaviour:** Each hidden item is listed once.
 - **Actual behaviour:** KIO emits a cached folder's items from a queued job.
   `FolderView::setShowHiddenFiles()` called `KDirLister::emitChanges()`, which
   added the hidden items from the cache before that job ran, and the job then
   added them again.
-- **Resolution:** `FolderView` now tracks whether its listing has delivered
-  the folder's items. Until it has, showing or hiding hidden files restarts the
+- **Resolution:** `FolderView` now tracks whether its listing has delivered the
+  folder's items. Until it has, showing or hiding hidden files restarts the
   listing instead of calling `emitChanges()`. The new
   `filtertest::showingHiddenFilesWhileACachedFolderListsAddsThemOnce` failed
   before the fix and passes after it. `FolderPreview`, `YaziColumns` and
@@ -421,10 +416,10 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Issue:** [#845][issue-845] ![Merged][merged]
 - **Severity:** High (crash when grouping a folder with pinned items)
 - **Summary:** With **Sort pinned items first** on, the default, grouping a
-  folder could crash the icons and cards views when a pinned item belonged to
-  a group other than the first.
-- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements).
-  The new test crashed with SIGSEGV in the dev container. The same group split,
+  folder could crash the icons and cards views when a pinned item belonged to a
+  group other than the first.
+- **Evidence:** Found while implementing [#739](ROADMAP.md#m32-refinements). The
+  new test crashed with SIGSEGV in the dev container. The same group split,
   caused there by the hidden-items check, crashed in
   `KCategorizedViewPrivate::rowsInserted()` from
   `KCategorizedView::slotLayoutChanged()`.
@@ -433,38 +428,38 @@ In the same order as the [tracking table](#current-tracked-issues).
   extension.
 - **Expected behaviour:** Pinned items go first within their own group, and
   grouping never crashes.
-- **Actual behaviour:** `NameFilterProxyModel::subSortLessThan()` compared
-  pins before the group key, so a pinned item sorted above every group and its
-  group's rows were no longer contiguous, which `KCategorizedView` requires.
-  The details view would likely show the split group's heading twice.
-- **Resolution:** Pins are now compared after the group key, so pinned items
-  go first within their group. The new
-  `filtertest::pinnedItemsStayInsideTheirGroup` groups by extension and by
-  type in the icons view; it crashed before the fix and passes after it.
+- **Actual behaviour:** `NameFilterProxyModel::subSortLessThan()` compared pins
+  before the group key, so a pinned item sorted above every group and its
+  group's rows were no longer contiguous, which `KCategorizedView` requires. The
+  details view would likely show the split group's heading twice.
+- **Resolution:** Pins are now compared after the group key, so pinned items go
+  first within their group. The new
+  `filtertest::pinnedItemsStayInsideTheirGroup` groups by extension and by type
+  in the icons view; it crashed before the fix and passes after it.
 
 ### Canceled library refresh marks missing
 
 - **Issue:** [#803][issue-803] ![Merged][merged]
 - **Severity:** Low (rare timing when clicking Cancel; seen in tests)
-- **Summary:** Cancelling a tag library refresh just as its scan finished
-  could still mark entries missing. `tagginguitest` showed it under load.
+- **Summary:** Cancelling a tag library refresh just as its scan finished could
+  still mark entries missing. `tagginguitest` showed it under load.
 - **Evidence:** Observed in the headless dev container with `ctest -j4` while
   verifying [#798][issue-798]: `changes.missing` was 1 instead of 0 in 1 of 3
-  full runs, and again in a full `ctest -j6` run while starting M32.01. The
-  test passes when run alone.
+  full runs, and again in a full `ctest -j6` run while starting M32.01. The test
+  passes when run alone.
 - **Steps to reproduce:** In the dev container, repeat
   `ctest --test-dir build-container -j4 --output-on-failure`.
 - **Expected behaviour:** A cancelled refresh marks nothing missing.
 - **Actual behaviour:** `LibraryRefreshDialog::start()` scans on a worker
-  thread. If Cancel arrived after the worker finished but before `finish()`
-  ran on the GUI thread, `finish()` applied the complete scan and marked the
-  deleted file missing.
+  thread. If Cancel arrived after the worker finished but before `finish()` ran
+  on the GUI thread, `finish()` applied the complete scan and marked the deleted
+  file missing.
 - **Resolution:** `finish()` now treats the result as cancelled whenever
-  cancellation was requested before it applies the scan, so it records the
-  items found and marks nothing missing. The new
-  `tagginguitest::lateCancelStillMarksNothingMissing` waits for the scan
-  without running the event loop, then cancels; it failed before the fix and
-  passes after it. Found and fixed as part of the
+  cancellation was requested before it applies the scan, so it records the items
+  found and marks nothing missing. The new
+  `tagginguitest::lateCancelStillMarksNothingMissing` waits for the scan without
+  running the event loop, then cancels; it failed before the fix and passes
+  after it. Found and fixed as part of the
   [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
   with repeated `tagginguitest` runs and a full `ctest -j6` run.
 
@@ -472,87 +467,83 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 - **Issue:** [#802][issue-802] ![Completed][completed]
 - **Severity:** Low (Search and Organize dialog reopened in Favourites)
-- **Summary:** After the Search and Organize dialog reopened in Favourites
-  mode, switching to Search or Tag could leave **Run** disabled and list the
+- **Summary:** After the Search and Organize dialog reopened in Favourites mode,
+  switching to Search or Tag could leave **Run** disabled and list the
   favourites instead. `nextcloudorganizedialogtest` showed it under load.
 - **Evidence:** Observed in the headless dev container with `ctest -j4`.
-  `searchReportsTruncatedResults` listed 2 results instead of 500, on
-  unmodified `main` and with the [#798][issue-798] changes.
-  `tagModeListsTaggedFiles` listed 2 instead of 1 in 1 of 3 full runs. Both
-  pass when run alone.
-- **Steps to reproduce:** Open **Search and Organize** in Favourites mode,
-  close it, open it again and switch to Search or Tag before the favourites
-  finish listing.
-- **Expected behaviour:** The dialog lists only the results of the latest
-  search or tag listing, and **Run** is available after switching mode.
+  `searchReportsTruncatedResults` listed 2 results instead of 500, on unmodified
+  `main` and with the [#798][issue-798] changes. `tagModeListsTaggedFiles`
+  listed 2 instead of 1 in 1 of 3 full runs. Both pass when run alone.
+- **Steps to reproduce:** Open **Search and Organize** in Favourites mode, close
+  it, open it again and switch to Search or Tag before the favourites finish
+  listing.
+- **Expected behaviour:** The dialog lists only the results of the latest search
+  or tag listing, and **Run** is available after switching mode.
 - **Actual behaviour:** The dialog saves its mode and lists favourites as it
   opens. Switching mode kept that listing current, so **Run** stayed disabled
   until it finished and its 2 favourites filled the new mode's results. The
-  tests hit it because an earlier test left the saved mode at Favourites and
-  the tag list could arrive before the favourites.
+  tests hit it because an earlier test left the saved mode at Favourites and the
+  tag list could arrive before the favourites.
 - **Resolution:** Switching mode now abandons the listing in flight: its reply
   is ignored and **Run** is enabled again. The new
-  `switchingModeAbandonsTheOpeningListing` test reopens the dialog in
-  Favourites and searches straight away; it failed before the fix and passes
-  after it. Each test in `nextcloudorganizedialogtest` now also starts from
-  the dialog's default mode. Found and fixed as part of the
+  `switchingModeAbandonsTheOpeningListing` test reopens the dialog in Favourites
+  and searches straight away; it failed before the fix and passes after it. Each
+  test in `nextcloudorganizedialogtest` now also starts from the dialog's
+  default mode. Found and fixed as part of the
   [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
-  with 3 runs of the test binary and 6 repeats of the Nextcloud, settings,
-  main window and tagging group under `ctest -j6`.
+  with 3 runs of the test binary and 6 repeats of the Nextcloud, settings, main
+  window and tagging group under `ctest -j6`.
 
 ### Vim go-to-parent selection under load
 
 - **Issue:** [#800][issue-800] ![Merged][merged]
 - **Severity:** Low (tests, possibly slow folders)
-- **Summary:** The Vim-key "go to parent" UI tests sometimes find no current
-  or selected item after `h` opens the parent folder, when the suite runs
-  under load.
+- **Summary:** The Vim-key "go to parent" UI tests sometimes find no current or
+  selected item after `h` opens the parent folder, when the suite runs under
+  load.
 - **Evidence:** Observed in the headless dev container with `ctest -j4` while
   verifying [#798][issue-798], after its per-test homes ruled out shared
   configuration. `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` found no
   selection in 1 of 3 full runs and 1 of 12 group repeats.
-  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`
-  found no current item in 1 of 3 full runs. Both pass when run alone.
+  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs` found
+  no current item in 1 of 3 full runs. Both pass when run alone.
 - **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:12 -R
-'combinedpanel|mainwindow|settings|integrationsettings|yazimodeui|vimnavigation'`.
+  `ctest --test-dir build-container -j4 --repeat until-fail:12 -R 'combinedpanel|mainwindow|settings|integrationsettings|yazimodeui|vimnavigation'`.
 - **Expected behaviour:** After `h`, the parent folder opens with the folder
   just left current and selected, regardless of machine load.
 - **Actual behaviour:** The parent folder opens, but the folder just left is
   neither current nor selected.
-- **Resolution:** `Pane::showFolderItem` selected the folder just left on
-  the first `FolderView::loadingChanged(false)` after the switch. That signal
-  also fires when an earlier listing completes, is cancelled or fails, so
-  under load the selection could run before the parent's items were listed.
-  It now waits for the parent's own listing, through
-  `FolderView::listingReady`, or selects at once if the parent is already
-  listed, and drops the request if the listing fails. The new
-  `mainwindowtest::goingUpSelectsTheFolderLeftAfterTheParentIsListed` emits
-  an early `loadingChanged(false)` after going up; it failed before the fix
-  and passes after it. Found and fixed as part of the
+- **Resolution:** `Pane::showFolderItem` selected the folder just left on the
+  first `FolderView::loadingChanged(false)` after the switch. That signal also
+  fires when an earlier listing completes, is cancelled or fails, so under load
+  the selection could run before the parent's items were listed. It now waits
+  for the parent's own listing, through `FolderView::listingReady`, or selects
+  at once if the parent is already listed, and drops the request if the listing
+  fails. The new
+  `mainwindowtest::goingUpSelectsTheFolderLeftAfterTheParentIsListed` emits an
+  early `loadingChanged(false)` after going up; it failed before the fix and
+  passes after it. Found and fixed as part of the
   [M32.01 review](ROADMAP.md#m32-refinements). Verified in the dev container
-  with 6 repeats of the Yazi mode, Vim navigation, combined panel, main
-  window, settings and archive browsing tests under `ctest -j6`.
+  with 6 repeats of the Yazi mode, Vim navigation, combined panel, main window,
+  settings and archive browsing tests under `ctest -j6`.
 
 ### Shared kiorc test race
 
 - **Issue:** [#798][issue-798] ![Merged][merged]
 - **Severity:** Low (tests only)
 - **Summary:** Tests shared KDE-wide configuration and data through Qt's test
-  mode, so tests that CTest ran in parallel could change each other's
-  settings.
+  mode, so tests that CTest ran in parallel could change each other's settings.
 - **Evidence:** Test mode keeps configuration and data in `~/.qttest`, which
-  every test process shares. Plasma Opus's own settings are per test binary,
-  but `kiorc`, `kservicemenurc`, autostart entries and `user-places.xbel` are
-  not. `settingsdialogtest`, `settingstest` and `yazimodeuitest` write or
-  delete `kiorc`'s `[Confirmations]` and `[PreviewSettings]` groups, and
+  every test process shares. Plasma Opus's own settings are per test binary, but
+  `kiorc`, `kservicemenurc`, autostart entries and `user-places.xbel` are not.
+  `settingsdialogtest`, `settingstest` and `yazimodeuitest` write or delete
+  `kiorc`'s `[Confirmations]` and `[PreviewSettings]` groups, and
   `integrationsettingstest` writes autostart entries. On unmodified `main`,
   `ctest -j4` runs failed `settingstest::kioConfirmationsAreSharedWithDolphin`,
   the autostart status checks in `integrationsettingstest`, and
   `yazimodeuitest`.
 - **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R
-'settingsdialog|settingstest|integrationsettings|yazimodeui'`.
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R 'settingsdialog|settingstest|integrationsettings|yazimodeui'`.
 - **Expected behaviour:** Each test sees only the configuration it wrote.
 - **Actual behaviour:** One test could delete or overwrite another's entries
   between its write and its check, so a check could fail, or a confirmation
@@ -561,18 +552,18 @@ In the same order as the [tracking table](#current-tracked-issues).
   recreates one folder per test below `opusfm-<hash>` in the system temporary
   folder. Each test's `HOME` and `XDG_CONFIG_HOME`, `XDG_DATA_HOME`,
   `XDG_CACHE_HOME` and `XDG_STATE_HOME` point into its folder, and a cleanup
-  fixture removes them after the run. Running a test binary directly still
-  uses `~/.qttest`, and the Rust test keeps the real home for Cargo. A
-  per-test `TMPDIR` was rejected because Qt derives its fallback
-  `XDG_RUNTIME_DIR` from it, where KIO could not create worker sockets. The
-  isolation exposed a hang in `settingstest`: a transfer started by a context
-  menu test could still be queued when a later test closed its window, which
-  then waited for the "Transfers in Progress" confirmation. `settingstest` now
-  waits in `cleanup()` for the transfer queue to finish and names any transfer
-  that does not. Verified in the dev container with 3 full `ctest -j4` runs
-  and 12 repeats of the settings, main window, integration and Yazi mode
-  group, with no configuration failures or hangs. The remaining Vim
-  go-to-parent failure is tracked as [#800][issue-800].
+  fixture removes them after the run. Running a test binary directly still uses
+  `~/.qttest`, and the Rust test keeps the real home for Cargo. A per-test
+  `TMPDIR` was rejected because Qt derives its fallback `XDG_RUNTIME_DIR` from
+  it, where KIO could not create worker sockets. The isolation exposed a hang in
+  `settingstest`: a transfer started by a context menu test could still be
+  queued when a later test closed its window, which then waited for the
+  "Transfers in Progress" confirmation. `settingstest` now waits in `cleanup()`
+  for the transfer queue to finish and names any transfer that does not.
+  Verified in the dev container with 3 full `ctest -j4` runs and 12 repeats of
+  the settings, main window, integration and Yazi mode group, with no
+  configuration failures or hangs. The remaining Vim go-to-parent failure is
+  tracked as [#800][issue-800].
 
 ### Install build failure
 
@@ -582,28 +573,28 @@ In the same order as the [tracking table](#current-tracked-issues).
   the build with `ninja: build stopped: subcommand failed.`, so the installed
   version was not updated.
 - **Evidence:** The reporter's compiler rejected
-  `src/core/nextcloudphotos.cpp:431`, added with M29's Nextcloud Photos
-  support: `error: call of overloaded 'append(<brace-enclosed initializer
-list>)' is ambiguous` for `groups.append({key, title, {}});`.
+  `src/core/nextcloudphotos.cpp:431`, added with M29's Nextcloud Photos support:
+  `error: call of overloaded 'append(<brace-enclosed initializer list>)' is ambiguous`
+  for `groups.append({key, title, {}});`.
 - **Steps to reproduce:** Run `./install.sh` on the latest `main` with the
   reporter's toolchain. It does not reproduce in the dev container (Fedora 44,
-  GCC 16.2.1, Qt 6.11.2, KDE Frameworks 6.32) or with Debian's GCC 12 to 14
-  and Qt 6.8, which accept the code.
+  GCC 16.2.1, Qt 6.11.2, KDE Frameworks 6.32) or with Debian's GCC 12 to 14 and
+  Qt 6.8, which accept the code.
 - **Expected behaviour:** The build completes and Plasma Opus is installed.
-- **Actual behaviour:** `QList::append` has overloads for one element and for
-  a whole list. An untyped brace list with empty or nested braces, such as
-  `{key, title, {}}`, can convert to either, and the reporter's compiler
-  found the call ambiguous. The installer showed only Ninja's last line,
-  which hid the error.
+- **Actual behaviour:** `QList::append` has overloads for one element and for a
+  whole list. An untyped brace list with empty or nested braces, such as
+  `{key, title, {}}`, can convert to either, and the reporter's compiler found
+  the call ambiguous. The installer showed only Ninja's last line, which hid the
+  error.
 - **Resolution:** Appends of brace-initialized aggregates with empty or nested
-  braces now name the element type, such as `PhotoGroup{key, title, {}}`, in
-  13 files. The rewritten installer lists the current dependencies, names the
-  packages to install when configuring fails, limits parallel jobs by
-  available memory and retries with one job when the compiler runs out of
-  memory. When the build fails, it prints the first errors, the toolchain
-  versions and the log path. `--check` reports the optional features a build
-  will include, `--clean` starts a fresh build tree, and `--uninstall` also
-  removes the KWin script and autostart entries Plasma Opus added.
+  braces now name the element type, such as `PhotoGroup{key, title, {}}`, in 13
+  files. The rewritten installer lists the current dependencies, names the
+  packages to install when configuring fails, limits parallel jobs by available
+  memory and retries with one job when the compiler runs out of memory. When the
+  build fails, it prints the first errors, the toolchain versions and the log
+  path. `--check` reports the optional features a build will include, `--clean`
+  starts a fresh build tree, and `--uninstall` also removes the KWin script and
+  autostart entries Plasma Opus added.
 
 ### Abbreviated breadcrumb spacing
 
@@ -611,63 +602,64 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Severity:** Low (layout)
 - **Summary:** With **Abbreviated Breadcrumbs** selected, the location bar
   spread its path segments and separators evenly across its full width.
-- **Evidence:** In a 1600 px window, each `/` separator was laid out 87 px
-  wide instead of its natural 6 px.
+- **Evidence:** In a 1600 px window, each `/` separator was laid out 87 px wide
+  instead of its natural 6 px.
 - **Steps to reproduce:** Choose **Abbreviated Breadcrumbs** from a pane's
   location mode menu, then open a folder a few levels deep.
-- **Expected behaviour:** The segments and separators stay together at the
-  start of the bar, like full breadcrumbs, with the spare space at the end.
-- **Actual behaviour:** `Pane::updateBreadcrumbs()` in `src/app/pane.cpp`
-  added the segments and separators to a horizontal layout without a
-  trailing stretch, so the layout shared the spare width among them.
-- **Resolution:** The layout now ends with a stretch, which keeps the
-  segments at their natural width and together at the start of the bar.
-  `keepsAbbreviatedBreadcrumbsTogether()` in `tests/mainwindowtest.cpp`
-  checks that each segment and separator keeps its natural width and touches
-  the previous one; it fails without the fix.
+- **Expected behaviour:** The segments and separators stay together at the start
+  of the bar, like full breadcrumbs, with the spare space at the end.
+- **Actual behaviour:** `Pane::updateBreadcrumbs()` in `src/app/pane.cpp` added
+  the segments and separators to a horizontal layout without a trailing stretch,
+  so the layout shared the spare width among them.
+- **Resolution:** The layout now ends with a stretch, which keeps the segments
+  at their natural width and together at the start of the bar.
+  `keepsAbbreviatedBreadcrumbsTogether()` in `tests/mainwindowtest.cpp` checks
+  that each segment and separator keeps its natural width and touches the
+  previous one; it fails without the fix.
 
 ### Slow startup and Preferences
 
 - **Issue:** [#752][issue-752] ![Merged][merged]
 - **Severity:** Moderate (performance)
-- **Summary:** Plasma Opus took a long time to open, and so did its
-  Preferences dialog.
+- **Summary:** Plasma Opus took a long time to open, and so did its Preferences
+  dialog.
 - **Evidence:** In the headless dev container with a Debug build, the main
   window was constructed in about 125 ms and shown in about 150 ms, and
-  Preferences was shown in about 260 ms; no single phase or settings page
-  took more than about 65 ms. The container has no Plasma session, few
-  KParts plugins and no KWin or system tray, so it hides the costs below.
-  Timings on Plasma were not recorded.
+  Preferences was shown in about 260 ms; no single phase or settings page took
+  more than about 65 ms. The container has no Plasma session, few KParts plugins
+  and no KWin or system tray, so it hides the costs below. Timings on Plasma
+  were not recorded.
 - **Steps to reproduce:** Launch Plasma Opus, then open **Settings › Configure
   Plasma Opus…** once the window is shown.
 - **Expected behaviour:** The main window becomes usable quickly, and
   Preferences opens without a noticeable wait.
-- **Actual behaviour:** Preferences builds all of its pages each time it
-  opens, and some pages read slow statuses while hidden, some more than once:
-  - The **Office** and **Ebooks and Fonts** preview groups looked up the
-    viewer part for about 19 document types, and each lookup scans every
-    installed KParts plugin. They did so when built and again whenever
-    loading the saved settings toggled their check boxes.
-  - The **KWin** tab asked KWin over D-Bus twice per refresh whether the
-    script was loaded, because the status text read the state again; each
-    call can wait up to 1 s.
+- **Actual behaviour:** Preferences builds all of its pages each time it opens,
+  and some pages read slow statuses while hidden, some more than once:
+  - The **Office** and **Ebooks and Fonts** preview groups looked up the viewer
+    part for about 19 document types, and each lookup scans every installed
+    KParts plugin. They did so when built and again whenever loading the saved
+    settings toggled their check boxes.
+  - The **KWin** tab asked KWin over D-Bus twice per refresh whether the script
+    was loaded, because the status text read the state again; each call can wait
+    up to 1 s.
   - At startup, with the tray icon on, every launch asked the
     `StatusNotifierWatcher` over D-Bus whether a tray host was running, even
-    when **Start hidden in the system tray** was off; the call can wait up
-    to 1 s.
-- **Resolution:** These status groups now read their status only when shown,
-  and again when an option changes while they are shown. The KWin tab
-  reuses the state it has read for the status text, and startup checks the
-  start-hidden setting before probing for a tray host.
+    when **Start hidden in the system tray** was off; the call can wait up to 1
+    s.
+- **Resolution:** These status groups now read their status only when shown, and
+  again when an option changes while they are shown. The KWin tab reuses the
+  state it has read for the status text, and startup checks the start-hidden
+  setting before probing for a tray host.
   `kwinTabManagesTheScriptAndWindowManagement()`,
   `officeTabChoosesTheOfficeApplication()` and
   `ebookFontTabSetsPreviewsAndSampleText()` in
   `tests/integrationsettingstest.cpp` check that statuses are read only once
   their tab is shown, and once per KWin refresh;
-  `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp`
-  checks that the probe is skipped. The speedup still needs measuring on
-  Plasma. Building settings pages when first shown remains planned in M32.06
-  ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
+  `startsShownWithoutProbingTheTrayHost()` in `tests/desktoptraytest.cpp` checks
+  that the probe is skipped. The speedup still needs measuring on Plasma. M32.06
+  improved settings-opening performance, but did not make page construction
+  lazy. Lazy page construction is a possible follow-up, not an item on the
+  completed roadmap ([#477][issue-477], [#478][issue-478], [#479][issue-479]).
 
 ### Checksum test listing timeout
 
@@ -675,37 +667,36 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Severity:** Moderate (a folder could appear empty)
 - **Summary:** First reported as a test reliability problem:
   `createsAndVerifiesChecksumFiles()` in `tests/mainwindowtest.cpp` timed out
-  under load while waiting for the folder view to show the new checksum
-  file. The cause also affected users: a pane could go empty and stay empty
-  while its folder still existed.
-- **Evidence:** Before the fix, the test failed in about 1 of 4 loaded runs.
-  KIO logged no `deleted` event from KDirWatch, but the pane's lister received
+  under load while waiting for the folder view to show the new checksum file.
+  The cause also affected users: a pane could go empty and stay empty while its
+  folder still existed.
+- **Evidence:** Before the fix, the test failed in about 1 of 4 loaded runs. KIO
+  logged no `deleted` event from KDirWatch, but the pane's lister received
   `itemsDeleted` for its own folder followed by `clear`.
 - **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container
-  while other processes load the CPU. In the app, open a folder whose parent
-  is also shown in a folder tree, such as one in `/tmp`, while files in the
-  parent change.
-- **Expected behaviour:** The view lists `source.txt` and the new manifest,
-  and the test verifies the manifest. A folder that still exists keeps its
-  items.
+  while other processes load the CPU. In the app, open a folder whose parent is
+  also shown in a folder tree, such as one in `/tmp`, while files in the parent
+  change.
+- **Expected behaviour:** The view lists `source.txt` and the new manifest, and
+  the test verifies the manifest. A folder that still exists keeps its items.
 - **Actual behaviour:** The folder trees list the parent folder. Writing the
-  manifest updated that parent, and under load KIO's update could miss the
-  child folder. KIO then treated the child as deleted
+  manifest updated that parent, and under load KIO's update could miss the child
+  folder. KIO then treated the child as deleted
   (`KCoreDirListerCache::deleteDir()`), told the pane its folder was gone and
   cleared it, and the pane stayed empty.
 - **Resolution:** When KIO reports the shown folder deleted, `FolderView` now
   checks it with `KIO::stat` and lists it again if it is still a folder. A
-  folder tree can list the same folder at that moment, and joining that
-  listing can make KIO send the items twice, which still happens in KIO
-  master. The view therefore checks once more after a second and lists again
-  if an item appears twice. `relistsFolderReportedDeletedWhileItExists()` in
-  `tests/mainwindowtest.cpp` covers the relisting, the changes that follow
-  and a folder that really is deleted; it fails without the fix.
-  `mainwindowtest` now also runs with its own temporary home and XDG
-  folders, so window and dock state no longer carry over from earlier runs,
-  and `keepsAbbreviatedBreadcrumbsTogether()` no longer depends on the window
-  width left by earlier tests. With 6 busy processes, the focused tests
-  passed 60 of 60 runs and the full `mainwindowtest` passed 4 of 4.
+  folder tree can list the same folder at that moment, and joining that listing
+  can make KIO send the items twice, which still happens in KIO master. The view
+  therefore checks once more after a second and lists again if an item appears
+  twice. `relistsFolderReportedDeletedWhileItExists()` in
+  `tests/mainwindowtest.cpp` covers the relisting, the changes that follow and a
+  folder that really is deleted; it fails without the fix. `mainwindowtest` now
+  also runs with its own temporary home and XDG folders, so window and dock
+  state no longer carry over from earlier runs, and
+  `keepsAbbreviatedBreadcrumbsTogether()` no longer depends on the window width
+  left by earlier tests. With 6 busy processes, the focused tests passed 60 of
+  60 runs and the full `mainwindowtest` passed 4 of 4.
 
 ### Intermittent mainwindowtest crash
 
@@ -718,22 +709,20 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
   items. The pane's item-count signal then updated the status bar through a
   window member that had already been destroyed, because Qt destroys child
   widgets after the window's own members.
-- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev
-  container. It crashed in about 3 of 8 runs, on feature branches and on
-  unchanged `main`.
+- **Steps to reproduce:** Run `mainwindowtest` repeatedly in the dev container.
+  It crashed in about 3 of 8 runs, on feature branches and on unchanged `main`.
 - **Expected behaviour:** Closing a window never crashes, and the test passes.
 - **Actual behaviour:** The process crashed during window teardown.
-- **Resolution:** The main window disconnects its panes and other children
-  from itself before its members are destroyed.
-  `ignoresPaneSignalsDuringTeardown()` in `tests/mainwindowtest.cpp` emits
-  pane signals during child teardown.
+- **Resolution:** The main window disconnects its panes and other children from
+  itself before its members are destroyed. `ignoresPaneSignalsDuringTeardown()`
+  in `tests/mainwindowtest.cpp` emits pane signals during child teardown.
 
 ### Icons view thumbnail size
 
 - **Issue:** [#682][issue-682] ![Merged][merged]
 - **Severity:** Moderate
-- **Summary:** With previews enabled, image thumbnails in Icons view rendered
-  at Details-view size, about 16 px, inside full-size icon cells.
+- **Summary:** With previews enabled, image thumbnails in Icons view rendered at
+  Details-view size, about 16 px, inside full-size icon cells.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Enable **View › Previews**, switch a pane to Icons
   view and open a folder that contains images.
@@ -749,16 +738,16 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 
 - **Issue:** [#606][issue-606] ![Merged][merged]
 - **Severity:** High (data loss)
-- **Summary:** Saving a document edited in the visual Markdown editor wrote
-  all text as inline code and dropped its formatting when the editor font
-  was fixed-pitch, which is the default.
+- **Summary:** Saving a document edited in the visual Markdown editor wrote all
+  text as inline code and dropped its formatting when the editor font was
+  fixed-pitch, which is the default.
 - **Evidence:** Not recorded.
-- **Steps to reproduce:** With a fixed-pitch editor font, open a Markdown
-  file, switch to visual editing, make a change and save.
+- **Steps to reproduce:** With a fixed-pitch editor font, open a Markdown file,
+  switch to visual editing, make a change and save.
 - **Expected behaviour:** Headings, emphasis, lists and other formatting are
   preserved.
-- **Actual behaviour:** With Qt 6.11, Markdown export treats fixed-pitch text
-  as code.
+- **Actual behaviour:** With Qt 6.11, Markdown export treats fixed-pitch text as
+  code.
 - **Resolution:** The visual editor uses the system general font at the
   configured editor font size; the source editor keeps the fixed-pitch font.
 
@@ -772,9 +761,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Steps to reproduce:** Set a default view mode other than Details, then
   restore a session whose panes have no `ViewMode` entry.
 - **Expected behaviour:** Such panes use the configured default view mode.
-- **Actual behaviour:** They opened in Details because session loading fell
-  back to view mode 0. This regressed when M15 made the default view
-  configurable.
+- **Actual behaviour:** They opened in Details because session loading fell back
+  to view mode 0. This regressed when M15 made the default view configurable.
 - **Resolution:** Session loading accepts the configured default view mode,
   which the main window passes when restoring sessions and window properties.
 
@@ -788,9 +776,9 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** Application-owned headers, titles and status-bar content
-  have at least eight logical pixels of horizontal padding. Native dock titles
-  and column headers keep their active style; see the
+- **Resolution:** Application-owned headers, titles and status-bar content have
+  at least eight logical pixels of horizontal padding. Native dock titles and
+  column headers keep their active style; see the
   [padding caveat](CAVEATS.md#native-title-and-header-padding)
   ([#560][issue-560]).
 
@@ -798,42 +786,42 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 
 - **Issue:** [#555][issue-555] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** The application icon did not follow the Plasma accent colour
-  and appeared smaller than Dolphin's icon.
+- **Summary:** The application icon did not follow the Plasma accent colour and
+  appeared smaller than Dolphin's icon.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** The folder follows the active accent colour, has a
-  visual footprint comparable to Dolphin's and carries a slightly smaller
-  white golden-ratio motif.
+  visual footprint comparable to Dolphin's and carries a slightly smaller white
+  golden-ratio motif.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** The folder uses KDE's accent colour scheme, the icon's
-  visual footprint is larger and the white motif is smaller. Icon renderers
-  that do not apply colour schemes use the SVG's default blue. See
+- **Resolution:** The folder uses KDE's accent colour scheme, the icon's visual
+  footprint is larger and the white motif is smaller. Icon renderers that do not
+  apply colour schemes use the SVG's default blue. See
   [Branding](BRANDING.md#mark).
 
 ### Combined panel section spacing
 
 - **Issue:** [#549][issue-549] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** Large vertical gaps appeared between combined-panel sections
-  when some were expanded and others collapsed. Section titles also showed
-  the ampersand before mnemonic letters.
+- **Summary:** Large vertical gaps appeared between combined-panel sections when
+  some were expanded and others collapsed. Section titles also showed the
+  ampersand before mnemonic letters.
 - **Evidence:** The reporter's screenshot shows expanded Favorites and Remote
   sections with substantial empty space between neighbouring section headers.
-- **Steps to reproduce:** Open the combined Explorer panel, expand some
-  sections and collapse others, then observe the spacing between sections.
-- **Expected behaviour:** Collapsed sections take only their header height,
-  and each section header follows the preceding content without a large gap.
-  Expanded content stays usable, with scrolling and resizing, and section
-  order, visibility, expanded state and navigation are preserved. Section
-  titles hide the ampersand and underline the mnemonic letter in the active
-  accent colour, keep the normal text colour, and keep their accessible
-  names and keyboard behaviour.
+- **Steps to reproduce:** Open the combined Explorer panel, expand some sections
+  and collapse others, then observe the spacing between sections.
+- **Expected behaviour:** Collapsed sections take only their header height, and
+  each section header follows the preceding content without a large gap.
+  Expanded content stays usable, with scrolling and resizing, and section order,
+  visibility, expanded state and navigation are preserved. Section titles hide
+  the ampersand and underline the mnemonic letter in the active accent colour,
+  keep the normal text colour, and keep their accessible names and keyboard
+  behaviour.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** Section containers size to their content rather than
-  absorbing spare vertical space. Mnemonic markers are hidden and their
-  letters are underlined in the active accent colour, while accessible names
-  and keyboard shortcuts are preserved.
+- **Resolution:** Section containers size to their content rather than absorbing
+  spare vertical space. Mnemonic markers are hidden and their letters are
+  underlined in the active accent colour, while accessible names and keyboard
+  shortcuts are preserved.
 
 ### Hide embedded panel titles
 
@@ -846,83 +834,76 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
 - **Resolution:** **Preferences › Interface › Panel Appearance** offers a
-  separate, persistent embedded-title preference for the terminal, preview,
-  text editor, metadata editor and information panel. Controls stay
-  available, document identity and unsaved status move out of the title
-  area, and the information panel supplies a placement and hide menu when its
-  dock title is hidden. Existing navigation title preferences and
-  separate-window decorations are unchanged.
+  separate, persistent embedded-title preference for the terminal, preview, text
+  editor, metadata editor and information panel. Controls stay available,
+  document identity and unsaved status move out of the title area, and the
+  information panel supplies a placement and hide menu when its dock title is
+  hidden. Existing navigation title preferences and separate-window decorations
+  are unchanged.
 
 ### Consistent panel placement
 
 - **Issue:** [#532][issue-532] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** Preview, text editor and metadata editor needed placement
-  below or to the right of the panes without losing their existing modes or
-  content.
+- **Summary:** Preview, text editor and metadata editor needed placement below
+  or to the right of the panes without losing their existing modes or content.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** Preview and metadata editing offer below and right
-  placement alongside their existing pane and separate-window modes. Editor
-  placement and dock sizes are remembered. Moving metadata editing keeps
-  pending fields and the preview and apply safeguards, and active operations
-  prevent closing. The navigation and information docks already allowed
-  right-side placement.
+- **Resolution:** Preview and metadata editing offer below and right placement
+  alongside their existing pane and separate-window modes. Editor placement and
+  dock sizes are remembered. Moving metadata editing keeps pending fields and
+  the preview and apply safeguards, and active operations prevent closing. The
+  navigation and information docks already allowed right-side placement.
 
 ### Toolbar context menus and symbolic icons
 
 - **Issue:** [#476][issue-476] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** The view mode button and **Open Editor** used full-colour
-  icons instead of symbolic ones like other small toolbar controls, and the
-  main and pane toolbars lacked context menus with access to toolbar
-  settings.
+- **Summary:** The view mode button and **Open Editor** used full-colour icons
+  instead of symbolic ones like other small toolbar controls, and the main and
+  pane toolbars lacked context menus with access to toolbar settings.
 - **Evidence:** Not recorded.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Small toolbar controls use the active theme's
-  symbolic icon, falling back to the regular icon at larger sizes or in
-  themes without a symbolic variant. **Open Editor** and other editor actions
-  use the Editor settings page's notepad icon. The main toolbar and each pane
-  toolbar have context menus with relevant entries, including one that opens
-  **Preferences › Interface › Toolbars**. Existing action-specific context
-  menus and view-mode, editor and toolbar customization behaviour are
-  preserved.
-- **Actual behaviour:** The toolbar customizer overwrote the pane view and
-  sort buttons' symbolic icons with their empty widget-action icons. The
-  separate `toggle_view_mode` action requested regular icons directly, and
-  `open_editor` requested `accessories-text-editor`, whereas the Editor
-  settings page uses `view-pim-notes`. Other editor actions were reviewed for
-  the same mismatch.
-- **Resolution:** Widget-action icons are preserved, the view and editor
-  actions use theme-aware icons, and the toolbars have their own context
-  menus with settings access and the existing KDE toolbar options.
+- **Expected behaviour:** Small toolbar controls use the active theme's symbolic
+  icon, falling back to the regular icon at larger sizes or in themes without a
+  symbolic variant. **Open Editor** and other editor actions use the Editor
+  settings page's notepad icon. The main toolbar and each pane toolbar have
+  context menus with relevant entries, including one that opens **Preferences ›
+  Interface › Toolbars**. Existing action-specific context menus and view-mode,
+  editor and toolbar customization behaviour are preserved.
+- **Actual behaviour:** The toolbar customizer overwrote the pane view and sort
+  buttons' symbolic icons with their empty widget-action icons. The separate
+  `toggle_view_mode` action requested regular icons directly, and `open_editor`
+  requested `accessories-text-editor`, whereas the Editor settings page uses
+  `view-pim-notes`. Other editor actions were reviewed for the same mismatch.
+- **Resolution:** Widget-action icons are preserved, the view and editor actions
+  use theme-aware icons, and the toolbars have their own context menus with
+  settings access and the existing KDE toolbar options.
 
 ### Embedded terminal panel controls and background blur
 
 - **Issue:** [#457][issue-457] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** The embedded terminal lacked an accessible panel context menu
-  and dismissal controls, and profile blur reportedly disappeared after
-  opening.
-- **Evidence:** The reporter's screenshot shows the terminal and the
-  persistent "Terminal sessions remain open until their tabs are closed."
-  message. The reporter saw the background blurred at first, then
-  transparent without blur.
+- **Summary:** The embedded terminal lacked an accessible panel context menu and
+  dismissal controls, and profile blur reportedly disappeared after opening.
+- **Evidence:** The reporter's screenshot shows the terminal and the persistent
+  "Terminal sessions remain open until their tabs are closed." message. The
+  reporter saw the background blurred at first, then transparent without blur.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Panel controls are available independently of
-  Konsole's terminal context menu, the informational message can be
-  dismissed, and the panel can be hidden without ending sessions. The active
-  profile's blur setting is honoured consistently where supported.
-- **Actual behaviour:** Right-clicking offered the terminal's menu, the
-  message could not be dismissed, and the reporter found no in-panel way to
-  close the panel without ending a session. Blur reportedly did not persist.
+  Konsole's terminal context menu, the informational message can be dismissed,
+  and the panel can be hidden without ending sessions. The active profile's blur
+  setting is honoured consistently where supported.
+- **Actual behaviour:** Right-clicking offered the terminal's menu, the message
+  could not be dismissed, and the reporter found no in-panel way to close the
+  panel without ending a session. Blur reportedly did not persist.
 - **Resolution:** [#459][pr-459] adds panel controls to hide the panel without
   ending sessions and to dismiss messages. When the Konsole profile enables
-  blur, Plasma Opus reapplies a window-wide blur request during repaint so
-  the active style cannot replace it with an incomplete region. The earlier
-  blur report was [#378][issue-378].
+  blur, Plasma Opus reapplies a window-wide blur request during repaint so the
+  active style cannot replace it with an incomplete region. The earlier blur
+  report was [#378][issue-378].
 
 ### Metadata editing with unusable ExifTool
 
@@ -931,67 +912,67 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Summary:** Metadata editing failed when ExifTool could not load its Perl
   module.
 - **Evidence:** The audit environment selected a system ExifTool with an
-  incompatible Homebrew Perl. The reporter installed ExifTool 13.64 with
-  mise; the shell resolves it, and the metadata editor and dialog suites
-  pass in an isolated environment that uses it.
+  incompatible Homebrew Perl. The reporter installed ExifTool 13.64 with mise;
+  the shell resolves it, and the metadata editor and dialog suites pass in an
+  isolated environment that uses it.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** [#451][pr-451] improves diagnostics to identify the
-  executable and report silent failures. When launched from the desktop,
-  Plasma Opus must also have the working executable on its `PATH`.
+- **Resolution:** [#451][pr-451] improves diagnostics to identify the executable
+  and report silent failures. When launched from the desktop, Plasma Opus must
+  also have the working executable on its `PATH`.
 
 ### KDE toolbar editor separators and spacers
 
 - **Issue:** [#444][issue-444] ![Merged][merged]
 - **Severity:** Moderate
-- **Summary:** Separators and expanding spacers in KDE's toolbar editor did
-  not match the live or restored toolbar.
-- **Evidence:** The reporter's screenshots show the KDE toolbar editor and
-  the resulting toolbar. KDE replaced the toolbar on **Apply**, leaving
-  Plasma Opus with the old toolbar and saved layout.
+- **Summary:** Separators and expanding spacers in KDE's toolbar editor did not
+  match the live or restored toolbar.
+- **Evidence:** The reporter's screenshots show the KDE toolbar editor and the
+  resulting toolbar. KDE replaced the toolbar on **Apply**, leaving Plasma Opus
+  with the old toolbar and saved layout.
 - **Steps to reproduce:** Not recorded.
 - **Expected behaviour:** Not recorded.
 - **Actual behaviour:** Not recorded.
-- **Resolution:** [#454][pr-454] synchronizes the editor with the current
-  layout and saves the rebuilt toolbar, and [#452][pr-452] preserves the
-  default spacer when saving. Layouts overridden before the fix must be
-  configured and applied again.
+- **Resolution:** [#454][pr-454] synchronizes the editor with the current layout
+  and saves the rebuilt toolbar, and [#452][pr-452] preserves the default spacer
+  when saving. Layouts overridden before the fix must be configured and applied
+  again.
 
 ### Editor settings icon
 
 - **Issue:** [#383][issue-383] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** The Editor settings page did not use the requested
-  notepad-style symbolic icon.
+- **Summary:** The Editor settings page did not use the requested notepad-style
+  symbolic icon.
 - **Evidence:** The issue identifies the Editor page in the settings sidebar.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** The page uses a notepad symbolic icon from the
-  active icon theme.
+- **Expected behaviour:** The page uses a notepad symbolic icon from the active
+  icon theme.
 - **Actual behaviour:** The page requested `accessories-text-editor`.
-- **Resolution:** [#385][pr-385] switches the Editor page to
-  `view-pim-notes`. `editorSidebarUsesNotepadIcon()` in
-  `tests/settingstest.cpp` checks that the sidebar shows
-  `view-pim-notes-symbolic` at small sizes and `view-pim-notes` at 32 px.
+- **Resolution:** [#385][pr-385] switches the Editor page to `view-pim-notes`.
+  `editorSidebarUsesNotepadIcon()` in `tests/settingstest.cpp` checks that the
+  sidebar shows `view-pim-notes-symbolic` at small sizes and `view-pim-notes` at
+  32 px.
 
 ### Embedded terminal profile blur
 
 - **Issue:** [#378][issue-378] ![Merged][merged]
 - **Severity:** Not recorded
-- **Summary:** The embedded terminal did not honour the active Konsole
-  profile's background blur.
+- **Summary:** The embedded terminal did not honour the active Konsole profile's
+  background blur.
 - **Evidence:** The issue compares embedded and standalone Konsole sessions
   using a translucent profile with blur enabled.
 - **Steps to reproduce:** Not recorded.
-- **Expected behaviour:** Profile blur is honoured when the compositor
-  supports it, and blur is not forced when the profile disables it.
+- **Expected behaviour:** Profile blur is honoured when the compositor supports
+  it, and blur is not forced when the profile disables it.
 - **Actual behaviour:** The embedded background was not blurred.
 - **Resolution:** [#404][pr-404] makes the main window translucent where
   compositing allows it and requests KWin blur behind the terminal when its
-  profile enables blur, updating the region as the panel moves, resizes,
-  changes tab or is hidden. `blurTracksProfilePlacementAndVisibility()` in
-  `tests/terminalpaneltest.cpp` covers this. [#457][issue-457] later
-  replaced the region with a window-wide blur request.
+  profile enables blur, updating the region as the panel moves, resizes, changes
+  tab or is hidden. `blurTracksProfilePlacementAndVisibility()` in
+  `tests/terminalpaneltest.cpp` covers this. [#457][issue-457] later replaced
+  the region with a window-wide blur request.
 
 ### Combined panel header and accordion alignment
 
@@ -1004,8 +985,8 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 - **Expected behaviour:** The panel shows the Explorer header, section titles
   are left-aligned with carets on the right, and the relevant sections are
   expandable.
-- **Actual behaviour:** The header said Places, titles were centred and
-  section expansion did not match the requested layout.
+- **Actual behaviour:** The header said Places, titles were centred and section
+  expansion did not match the requested layout.
 - **Resolution:** [#299][pr-299] renames the dock from Places to the Explorer
   panel (now titled **Explorer**), draws section titles left-aligned with the
   expand arrow on the right and makes the Places groups expandable sections.
