@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![No][no]   | ![Review][review]           |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
 | [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
@@ -102,6 +103,27 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Yazi chooser Enter opens instead of confirming folders
+
+- **Issue:** [#914][issue-914] ![Review][review]
+- **Severity:** Medium (file chooser keyboard interaction).
+- **Summary:** Enter in the middle Yazi column opens a highlighted folder
+  instead of confirming it in folder-picking and Save Files dialogs.
+- **Evidence:** Four regressions reproduce the missing confirmation with
+  Return, keypad Enter, the Vim preset and Save Files requests.
+- **Steps to reproduce:** Open a folder-picking dialog, switch to Yazi,
+  highlight a folder in the middle column and press Enter.
+- **Expected behaviour:** Enter confirms the selected folder; Right Arrow
+  continues to open it.
+- **Actual behaviour:** Enter and Right Arrow share the folder-opening
+  command, so the dialog stays open inside the highlighted folder.
+- **Resolution:** Implemented and verified; awaiting merge.
+  Chooser-scoped confirmation handles the middle column without changing
+  parent-column navigation or ordinary file-manager shortcuts. File Open
+  and single-file Save dialogs retain their existing folder navigation.
+
+[issue-914]: https://github.com/mikepadiernos/plasma-opus/issues/914
 
 ### Local file KIO worker cannot be created
 
