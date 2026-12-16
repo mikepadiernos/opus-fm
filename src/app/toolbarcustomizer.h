@@ -97,6 +97,10 @@ private:
     void startPaletteDrag(const QPoint &position);
     void showActionMenu(QAction *action, const QPoint &globalPosition);
     void showToolbarMenu(QToolBar *toolbar, const QPoint &globalPosition);
+    /// Adds main-toolbar placement and label choices to @p menu.
+    void addToolbarLayoutMenu(QMenu *menu);
+    /// Applies the saved main-toolbar area, if one was chosen.
+    void applyToolbarLayout();
     void applyAppearance(QAction *action);
     void saveToolbar();
     void restoreToolbar();

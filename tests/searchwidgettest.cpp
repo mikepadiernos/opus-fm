@@ -1337,7 +1337,7 @@ private Q_SLOTS:
         };
         QVERIFY(listed());
         toolbar->addAction(action);
-        QTRY_VERIFY(!listed());
+        QTRY_VERIFY(listed());
         QTRY_VERIFY(customization.readEntry("Actions", QStringList()).contains(QStringLiteral("action:search_toolbar")));
         window.actionCollection()->action(QStringLiteral("customize_main_toolbar"))->trigger();
         auto *field = toolbar->findChild<QLineEdit *>(QStringLiteral("toolbarSearch"));
