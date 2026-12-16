@@ -4,11 +4,13 @@
 [![M32.07 Testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)](../refinements/06-testing.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 
-Records of the M32.07 functional and security testing: what was tested, how to
-repeat it, what it found and what couldn't be tested. The
+Records of the completed M32.07 functional and security testing: what was
+tested, how to repeat it, what it found and what couldn't be tested. The
 [testing plan](../refinements/06-testing.md) sets the scope; the
 [acceptance records](../acceptance/README.md) from M32.01 hold the earlier
 workflow, integration and analysis reviews these build on.
+
+![M32.07 merged](https://img.shields.io/badge/M32.07-Merged-8957e5?style=flat-square)
 
 > [!IMPORTANT] Testing reduces risk; it doesn't prove that Plasma Opus is secure
 > or free of defects. Findings are leads until they're reproduced.

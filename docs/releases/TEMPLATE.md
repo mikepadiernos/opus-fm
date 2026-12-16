@@ -12,11 +12,10 @@ previous releases.
 ## How to use it
 
 1. Before tagging, update the project version in `CMakeLists.txt`
-   (`project(opus-file-manager VERSION …)`) and add a matching `<release>`
-   entry at the top of `src/app/org.kde.opusfilemanager.metainfo.xml`, with
-   its `date` and a `details` URL to the release page, like the existing
-   entries. The `opusfm-appidentitytest` suite checks that the versions
-   match.
+   (`project(opus-file-manager VERSION …)`) and add a matching `<release>` entry
+   at the top of `src/app/org.kde.opusfilemanager.metainfo.xml`, with its `date`
+   and a `details` URL to the release page, like the existing entries. The
+   `opusfm-appidentitytest` suite checks that the versions match.
 2. Title the release `v<version> — <short name>`, for example
    `v0.3.0 — Branding`. Previous releases are `v0.1.0 — First MVP` and
    `v0.2.0 — M14 MVP`.
@@ -41,7 +40,8 @@ previous releases.
 
 **Plasma Opus [version]** · Dual-pane file manager for KDE Plasma
 
-[One or two sentences: which milestones this release covers and what it builds on.]
+[One or two sentences: which milestones this release covers and what it builds
+on.]
 
 ### Highlights
 
