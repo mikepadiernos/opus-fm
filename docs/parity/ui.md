@@ -7,18 +7,17 @@
 [![Upstream](https://img.shields.io/badge/upstream-Max%20File%20Manager-6e7781?style=flat-square&logo=github)](https://github.com/majidasgari/max-file-manager)
 ![Upstream reference](https://img.shields.io/badge/Upstream%20reference-6e7781?style=flat-square)
 
-An inventory of the user interface of a reviewed Max File Manager checkout,
-used as a behaviour reference. Source: `max-file-manager/src/renderer/src/`
+An inventory of the user interface of a reviewed Max File Manager checkout, used
+as a behaviour reference. Source: `max-file-manager/src/renderer/src/`
 (Electron + React).
 
 **Behaviour references:** **1. UI inventory** →
 [2. Backend inventory](backend.md)
 
-> [!IMPORTANT]
-> This page describes upstream Max File Manager, not Plasma Opus. This reviewed
-> upstream snapshot is not current Plasma Opus behaviour or necessarily the
-> latest upstream version. See the [roadmap](../ROADMAP.md) for Plasma Opus
-> feature status and KDE adaptations.
+> [!IMPORTANT] This page describes upstream Max File Manager, not Plasma Opus.
+> This reviewed upstream snapshot is not current Plasma Opus behaviour or
+> necessarily the latest upstream version. See the [roadmap](../ROADMAP.md) for
+> Plasma Opus feature status and KDE adaptations.
 
 ## Contents
 
@@ -32,10 +31,9 @@ used as a behaviour reference. Source: `max-file-manager/src/renderer/src/`
   [filtering and visibility](#filtering-and-visibility),
   [virtual listings](#virtual-listings-and-live-updates),
   [selection](#selection-and-navigation)
-- [3. Commands and shortcuts](#3-commands-and-shortcuts):
-  [commands](#commands), [fixed keys](#fixed-keys),
-  [context menus](#context-menus), [New menu](#new-menu),
-  [drag and drop](#drag-and-drop)
+- [3. Commands and shortcuts](#3-commands-and-shortcuts): [commands](#commands),
+  [fixed keys](#fixed-keys), [context menus](#context-menus),
+  [New menu](#new-menu), [drag and drop](#drag-and-drop)
 - [4. Dialogs](#4-dialogs)
 - [5. Preferences (defaults)](#5-preferences-defaults):
   [Preferences pages](#preferences-pages),
@@ -102,17 +100,17 @@ Top to bottom:
     toggle, in-pane search toggle, bookmark star, bookmarks dropdown.
 - **Floating name filter**: <kbd>Esc</kbd> clears, <kbd>Enter</kbd> opens the
   first visible entry.
-- **In-pane search bar**: name (wildcards), content text, regex checkbox.
-  Limits 5000 results, 2.5 s; excludes `searchExclude` plus dot-entries unless
-  hidden files are shown. Results are a virtual listing.
+- **In-pane search bar**: name (wildcards), content text, regex checkbox. Limits
+  5000 results, 2.5 s; excludes `searchExclude` plus dot-entries unless hidden
+  files are shown. Results are a virtual listing.
 - **List header**: click sorts, edge resize (48–420 px), right-click column
   menu.
 - **Rows and tiles**: rubber-band selection (<kbd>Ctrl</kbd> adds),
   <kbd>Ctrl</kbd>+wheel zooms the grid ±8 px, drop target.
   - Empty states: **Loading**, **Nothing found**, **Nothing with this name**,
     **Folder is empty**; errors as text.
-- **Preview in other pane**: the pane shows a full preview with prev/next
-  image, **n of N** and a gallery button.
+- **Preview in other pane**: the pane shows a full preview with prev/next image,
+  **n of N** and a gallery button.
 
 ### Sidebar
 
@@ -127,13 +125,12 @@ dropping a file shows **only folders can be bookmarked**.
 - **Labels** used in the current folder: dot, name, count; a click filters
   `#id`.
 - **Removable devices** (`sidebarDrives`): unmounted devices are dimmed with
-  **Mount**; mounted ones navigate and have eject (moves panes inside the
-  device back to home).
+  **Mount**; mounted ones navigate and have eject (moves panes inside the device
+  back to home).
 
 ### Tree pane
 
-- Dockable, rooted at `/`, follows symlinked folders (badge with
-  `showSymlink`).
+- Dockable, rooted at `/`, follows symlinked folders (badge with `showSymlink`).
 - Buttons: locate current, auto-follow (`treeAutoFocus`), expand current,
   collapse all, close.
 - Click navigates, double-click toggles.
@@ -165,8 +162,8 @@ Docked, maximised, or in its own window.
 
 - **Header**: name, dirty dot, language; Markdown **Visual**/**Source**; wrap;
   font size 9–22 (12.5); split preview (markdown source); PDF export (markdown,
-  light theme, `<name>.pdf`); **Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>);
-  maximise; close (<kbd>Esc</kbd>).
+  light theme, `<name>.pdf`); **Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>); maximise;
+  close (<kbd>Esc</kbd>).
 - **Visual mode**: WYSIWYG markdown with per-block direction; code always LTR.
 - **Source mode**: highlighted with line numbers.
 - **Footer**: lines, characters, saved state, key hints.
@@ -176,8 +173,8 @@ Docked, maximised, or in its own window.
 
 ### Preview panel
 
-- **Controls**: prev/next image, HTML **Render**/**Code** toggle, title,
-  **n of N**, gallery button, close (<kbd>F3</kbd>).
+- **Controls**: prev/next image, HTML **Render**/**Code** toggle, title, **n of
+  N**, gallery button, close (<kbd>F3</kbd>).
 - **Body**: image (under 8 MB), PDF, office text (docx/xlsx/pptx/odt/ods/odp),
   audio/video player, sanitised HTML, rendered markdown, line-numbered
   highlighted text (capped by `previewMaxKB`), binary "no preview".
@@ -185,11 +182,11 @@ Docked, maximised, or in its own window.
 
 ### Search overlay
 
-Opened with <kbd>Ctrl</kbd>+<kbd>K</kbd> or double <kbd>Shift</kbd> within
-420 ms.
+Opened with <kbd>Ctrl</kbd>+<kbd>K</kbd> or double <kbd>Shift</kbd> within 420
+ms.
 
-- Indexed search, 500 ms debounce, up to 300 hits, index stats and age,
-  reindex, settings, progress.
+- Indexed search, 500 ms debounce, up to 300 hits, index stats and age, reindex,
+  settings, progress.
 - **Rows**: icon or extension badge, name, parent, size, date.
 - **Keys**: <kbd>Up</kbd>/<kbd>Down</kbd>; <kbd>Enter</kbd> reveals (navigate +
   select); <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or double-click opens;
@@ -206,8 +203,8 @@ Opened with <kbd>Ctrl</kbd>+<kbd>K</kbd> or double <kbd>Shift</kbd> within
 
 ### Columns
 
-The name column is always first. Other columns are user-ordered and their
-widths persist.
+The name column is always first. Other columns are user-ordered and their widths
+persist.
 
 | Column   | Default width (px) | Content                            |
 | -------- | ------------------ | ---------------------------------- |
@@ -265,17 +262,16 @@ writes the folder format and the global `groupBy`.
 - **Ignore list** (`ignoreFiles`, default `.directory, desktop.ini`): exact or
   glob, case-insensitive; applied to listings, flat view, search and the
   indexer.
-- **Filter syntax**: plain substring; `#lbl` label id contains; `*N` rating
-  ≥ N.
+- **Filter syntax**: plain substring; `#lbl` label id contains; `*N` rating ≥ N.
 - **Type-ahead**: unmodified characters append to an 800 ms buffer that becomes
   the filter and selects the first prefix match; <kbd>Backspace</kbd> edits;
   navigating clears.
 
 ### Virtual listings and live updates
 
-- **Virtual listings**: flat view (limit 5000), search results, duplicates
-  (**N groups**), archive browse (zip/tar/tgz/tar.gz/tar.bz2/tbz2;
-  <kbd>F5</kbd> extracts the selection to the other pane).
+- **Virtual listings**: flat view (limit 5000), search results, duplicates (**N
+  groups**), archive browse (zip/tar/tgz/tar.gz/tar.bz2/tbz2; <kbd>F5</kbd>
+  extracts the selection to the other pane).
 - **Live updates** for visible folders.
 
 ### Selection and navigation
@@ -354,10 +350,9 @@ All commands are rebindable. Default toolbar: `newItem`, `copy`, `move`, `edit`,
 | Gallery     | <kbd>Left</kbd>/<kbd>Right</kbd>, <kbd>Home</kbd>/<kbd>End</kbd>, <kbd>+</kbd>/<kbd>=</kbd>, <kbd>-</kbd>, <kbd>0</kbd>, <kbd>R</kbd>, <kbd>Space</kbd>, <kbd>F</kbd>, <kbd>I</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Esc</kbd>                       |
 | Editor      | <kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Esc</kbd>                                                                                                                                                                                                            |
 
-> [!CAUTION]
-> Upstream quirks not to copy: type-ahead swallows single-character bindings;
-> hard delete is labelled <kbd>Shift</kbd>+<kbd>F8</kbd>; refresh is labelled
-> <kbd>F3</kbd>; there is no previous-tab key.
+> [!CAUTION] Upstream quirks not to copy: type-ahead swallows single-character
+> bindings; hard delete is labelled <kbd>Shift</kbd>+<kbd>F8</kbd>; refresh is
+> labelled <kbd>F3</kbd>; there is no previous-tab key.
 
 ### Context menus
 
@@ -385,8 +380,8 @@ All commands are rebindable. Default toolbar: `newItem`, `copy`, `move`, `edit`,
 - **Project**: `README.md`, `AGENTS.md`, `.gitignore`.
 - Blank file.
 
-Office and design formats are real binary templates. The name prompt
-pre-selects the stem.
+Office and design formats are real binary templates. The name prompt pre-selects
+the stem.
 
 ### Drag and drop
 
@@ -492,11 +487,10 @@ Fully custom CSS theme (dark default, 10 colour themes), custom title bar,
 Vazirmatn font, bundled Pure icon theme (GPL-3.0), line-SVG UI glyphs, per-kind
 colours, status-bar toast instead of popups.
 
-> [!NOTE]
-> **Plasma Opus differs here:** by default it follows Plasma's widget style,
-> colour scheme, fonts, icon theme and KWin window decorations. Its app-local
-> colour schemes and theme profiles ([M17](../ROADMAP.md#m17-themes)) are
-> opt-in; the colour scheme setting defaults to **Follow Plasma colour
+> [!NOTE] **Plasma Opus differs here:** by default it follows Plasma's widget
+> style, colour scheme, fonts, icon theme and KWin window decorations. Its
+> app-local colour schemes and theme profiles ([M17](../ROADMAP.md#m17-themes))
+> are opt-in; the colour scheme setting defaults to **Follow Plasma colour
 > scheme**.
 
 ---

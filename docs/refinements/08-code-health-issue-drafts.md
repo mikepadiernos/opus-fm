@@ -9,16 +9,14 @@
 Copy/paste-ready GitHub issue drafts for tracking the code-health refactor plan
 as one parent issue with child issues.
 
-> [!IMPORTANT]
-> These drafts are for issue tracking and execution planning. They do not mark
-> roadmap completion by themselves.
+> [!IMPORTANT] These drafts are for issue tracking and execution planning. They
+> do not mark roadmap completion by themselves.
 
 ## Parent issue draft
 
 ### Title
 
-`[refactor] Code health program: split UI coordinators, centralize safety
-helpers, and improve edge-case traceability`
+`[refactor] Code health program: split UI coordinators, centralize safety helpers, and improve edge-case traceability`
 
 ### Body
 
@@ -36,8 +34,8 @@ Goals:
 
 ## Scope
 
-This parent issue tracks planning and execution of child issues only.
-No roadmap feature is considered complete from this parent alone.
+This parent issue tracks planning and execution of child issues only. No roadmap
+feature is considered complete from this parent alone.
 
 ## Child issues
 
@@ -53,7 +51,8 @@ No roadmap feature is considered complete from this parent alone.
 
 - [ ] All child issues are completed or merged.
 - [ ] Refactor-only PRs preserve behavior unless explicitly noted.
-- [ ] Targeted and broad test commands in child issues are executed and recorded.
+- [ ] Targeted and broad test commands in child issues are executed and
+      recorded.
 - [ ] Documentation updates stay synchronized with implementation changes.
 
 ## Validation commands (final verification)

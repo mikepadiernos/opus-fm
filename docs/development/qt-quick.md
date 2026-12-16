@@ -8,10 +8,9 @@ Plasma Opus is a Qt Widgets application. This document records why Widgets
 remains its user interface toolkit, where Qt Quick may be embedded, and the
 rules for doing so.
 
-> [!NOTE]
-> No Qt Quick code ships today. Embedded mpv playback ([#563]), the first
-> candidate, draws through libmpv's OpenGL render API in a `QOpenGLWidget`,
-> so it does not need Qt Quick.
+> [!NOTE] No Qt Quick code ships today. Embedded mpv playback ([#563]), the
+> first candidate, draws through libmpv's OpenGL render API in a
+> `QOpenGLWidget`, so it does not need Qt Quick.
 
 ## Contents
 
@@ -28,9 +27,9 @@ rules for doing so.
 
 - **Qt Widgets** stays the toolkit for windows, panes, views, panels, dialogs
   and settings.
-- **Qt Quick** may be embedded for a self-contained component only when it
-  needs something Widgets cannot provide with reasonable effort, such as a
-  renderer that exists only for Qt Quick.
+- **Qt Quick** may be embedded for a self-contained component only when it needs
+  something Widgets cannot provide with reasonable effort, such as a renderer
+  that exists only for Qt Quick.
 - The application is not rewritten in QML and does not adopt a Kirigami
   application shell.
 
@@ -45,20 +44,20 @@ rules for doing so.
 
 ## What Widgets already covers
 
-Several features that are often associated with Qt Quick are already
-implemented with Widgets and KDE Frameworks:
+Several features that are often associated with Qt Quick are already implemented
+with Widgets and KDE Frameworks:
 
-| Feature                     | Implementation                                                                                                                                |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| M17 background blur         | KWin's blur effect through `KWindowEffects` in `src/app/windoweffects.cpp`                                                                    |
-| M17 card view               | Card view mode in `src/app/folderview.cpp`                                                                                                    |
-| Startup presentation motion | `QVariantAnimation` in `src/app/startuppresentation.cpp`                                                                                      |
-| Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`                                                                  |
-| Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp`                                                               |
-| M32.04 interface animations | Planned with Qt's animation framework, following Plasma's animation speed (M17); see [Interaction refinements](../refinements/03-interaction.md) |
+| Feature                     | Implementation                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| M17 background blur         | KWin's blur effect through `KWindowEffects` in `src/app/windoweffects.cpp`                                         |
+| M17 card view               | Card view mode in `src/app/folderview.cpp`                                                                         |
+| Startup presentation motion | `QVariantAnimation` in `src/app/startuppresentation.cpp`                                                           |
+| Audio and video playback    | Qt Multimedia's `QMediaPlayer` and `QVideoWidget` in `src/app/mediaview.cpp`                                       |
+| Embedded mpv playback       | libmpv's OpenGL render API in a `QOpenGLWidget` in `src/app/mpvvideowidget.cpp`                                    |
+| M32.04 interface animations | Implemented with Qt Widgets animations; see [Interaction refinements](../refinements/03-interaction.md#animations) |
 
-Window blur comes from KWin, not from the toolkit, so Qt Quick would not
-improve it.
+Window blur comes from KWin, not from the toolkit, so Qt Quick would not improve
+it.
 
 ## Candidates
 
@@ -67,9 +66,9 @@ improve it.
 | Embedded mpv playback ([#563], M27.05) | KDE's MpvQt renders libmpv only through a Qt Quick item | Not adopted: libmpv's OpenGL render API draws into a `QOpenGLWidget` without MpvQt |
 
 The **Audio and video playback** setting under **Preferences › Applications ›
-Media**, and the backend button beside the playback controls, choose between
-Qt Multimedia and mpv. Qt Multimedia remains the fallback when a build lacks
-libmpv or OpenGL is unavailable for video.
+Media**, and the backend button beside the playback controls, choose between Qt
+Multimedia and mpv. Qt Multimedia remains the fallback when a build lacks libmpv
+or OpenGL is unavailable for video.
 
 [KWin scripts](../integrations/kde-plasma.md#kwin-scripts) can use QML, but they
 are separate packages that KWin runs. They are not part of the application's
@@ -77,15 +76,15 @@ user interface and do not change this decision.
 
 ## Embedding rules
 
-1. **Host:** embed Qt Quick content with `QQuickWidget`, so it stacks, clips
-   and resizes like other widgets in panes, docks and splitters. Use
-   `QWidget::createWindowContainer()` only when measurements show
-   `QQuickWidget` is too slow, and handle the native window's stacking,
-   clipping and focus limits.
-2. **Optional build:** find Qt Quick and any component library, such as
-   MpvQt, as optional dependencies. Compile the component only when they are
-   found, as Plasma Opus already does for Baloo, and keep a Widgets fallback
-   with an explicit message when the component is unavailable.
+1. **Host:** embed Qt Quick content with `QQuickWidget`, so it stacks, clips and
+   resizes like other widgets in panes, docks and splitters. Use
+   `QWidget::createWindowContainer()` only when measurements show `QQuickWidget`
+   is too slow, and handle the native window's stacking, clipping and focus
+   limits.
+2. **Optional build:** find Qt Quick and any component library, such as MpvQt,
+   as optional dependencies. Compile the component only when they are found, as
+   Plasma Opus already does for Baloo, and keep a Widgets fallback with an
+   explicit message when the component is unavailable.
 3. **Logic in `src/core/`:** use QML only for presentation. Keep models, state
    and validation in C++ in `src/core/` and cover them with QtTest.
 4. **Plasma appearance:** use Qt Quick Controls with KDE's `org.kde.desktop`
@@ -96,10 +95,10 @@ user interface and do not change this decision.
 6. **Keyboard and accessibility:** move focus into and out of the Qt Quick
    content with <kbd>Tab</kbd> and the pane focus shortcuts, keep KXmlGui
    shortcuts working while it has focus, and give controls accessible names.
-7. **Failure isolation:** contain process-wide side effects. For example,
-   libmpv requires the C numeric locale, so set it without changing number
-   formatting elsewhere in the application. Report initialization failures and
-   fall back; never terminate the application.
+7. **Failure isolation:** contain process-wide side effects. For example, libmpv
+   requires the C numeric locale, so set it without changing number formatting
+   elsewhere in the application. Report initialization failures and fall back;
+   never terminate the application.
 8. **Lifecycle:** create the component when it is first shown, release its
    graphics resources when it is hidden, and test repeated opening and closing.
 9. **Rendering:** respect Qt's graphics API selection and test on Wayland and
@@ -126,8 +125,8 @@ Adopt Qt Quick for a component only when all of these apply:
 - It is optional, with a Widgets fallback or an explicit unavailable state.
 - Measured rendering cost and input latency are acceptable in its host pane.
 
-Record each accepted candidate in the [Candidates](#candidates) table and in
-its issue.
+Record each accepted candidate in the [Candidates](#candidates) table and in its
+issue.
 
 ## Not planned
 

@@ -5,19 +5,19 @@
 [![Milestones M13–M14](https://img.shields.io/badge/milestones-M13%E2%80%93M14-8957e5?style=flat-square)](../docs/ROADMAP.md#m13-translations)
 [![Caveats](https://img.shields.io/badge/caveats-translation-bf8700?style=flat-square)](../docs/CAVEATS.md#translation-format-overrides)
 
-How to choose the interface language and regional formats, and how to
-extract, update and install translation catalogues.
+How to choose the interface language and regional formats, and how to extract,
+update and install translation catalogues.
 
-> [!NOTE]
-> Restart Plasma Opus to fully apply translation settings. Catalogues can be
-> incomplete; untranslated messages fall back to the source language. See the
+> [!NOTE] Restart Plasma Opus to fully apply translation settings. Catalogues
+> can be incomplete; untranslated messages fall back to the source language. See
+> the
 > [translation limitations](../docs/CAVEATS.md#translation-format-overrides).
 
 ## Choose a language
 
 Plasma Opus follows the system interface language by default. Change it in
-**Preferences › Translation**, independently of regional formats. These
-settings are stored in the `[Translation]` group of the configuration.
+**Preferences › Translation**, independently of regional formats. These settings
+are stored in the `[Translation]` group of the configuration.
 
 | Tab                     | Setting                | Choices                                                                         | Key                    |
 | ----------------------- | ---------------------- | ------------------------------------------------------------------------------- | ---------------------- |
@@ -30,19 +30,19 @@ settings are stored in the `[Translation]` group of the configuration.
 | **Dates**               | **Date format**        | A custom Qt date format; empty uses the listing default                         | `CustomDateFormat`     |
 | **Dates**               | **Time format**        | A custom Qt time format; empty uses the listing default                         | `CustomTimeFormat`     |
 
-These settings apply to Plasma Opus only. **Open Plasma Language Settings**
-on the **Language and Layout** tab opens Plasma's Region & Language settings,
-which apply to all applications.
+These settings apply to Plasma Opus only. **Open Plasma Language Settings** on
+the **Language and Layout** tab opens Plasma's Region & Language settings, which
+apply to all applications.
 
 ## Catalogues
 
 Put each catalogue at `po/<language>/opus-file-manager.po`. No particular
 language catalogue is required; the repository currently includes Persian
-(`po/fa/opus-file-manager.po`). The `opusfm-translationtest` suite compiles
-that catalogue with `msgfmt --check`, so keep it valid.
+(`po/fa/opus-file-manager.po`). The `opusfm-translationtest` suite compiles that
+catalogue with `msgfmt --check`, so keep it valid.
 
-CMake finds catalogues when it configures the build, so configure again
-after adding a language folder.
+CMake finds catalogues when it configures the build, so configure again after
+adding a language folder.
 
 ### Extract messages
 
@@ -54,9 +54,9 @@ cmake --build build --target extract-messages
 ```
 
 The target runs `scripts/extract-messages.sh`, which needs `extractrc` and
-`xgettext`. It extracts C++ messages, Qt Designer, XMLGUI and KConfig
-resource strings, and the desktop entry and AppStream metadata. The dev
-container provides these tools; there the template is written to
+`xgettext`. It extracts C++ messages, Qt Designer, XMLGUI and KConfig resource
+strings, and the desktop entry and AppStream metadata. The dev container
+provides these tools; there the template is written to
 `build-container/opus-file-manager.pot`:
 
 ```bash
@@ -82,6 +82,5 @@ them under the configured locale directory. The build also merges their
 translations into the installed desktop entry and AppStream metadata, so
 launchers and software centres show the translated name and description.
 
-> [!TIP]
-> `KF_SKIP_PO_PROCESSING=ON` disables catalogue installation and these
+> [!TIP] `KF_SKIP_PO_PROCESSING=ON` disables catalogue installation and these
 > desktop and AppStream translations.
