@@ -2,6 +2,7 @@
 
 #include "chooserdialog.h"
 
+#include "chooserbrowser.h"
 #include "folderview.h"
 #include "namefilter.h"
 #include "symbolicicon.h"
@@ -79,7 +80,6 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     , m_placesModel(new KFilePlacesModel(this))
     , m_places(new KFilePlacesView(this))
     , m_navigator(new KUrlNavigator(m_placesModel, QUrl(), this))
-    , m_view(new FolderView(this))
     , m_search(new QLineEdit(this))
     , m_message(new KMessageWidget(this))
     , m_buttons(new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this))
@@ -105,11 +105,13 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
 
     m_places->setObjectName(QStringLiteral("fileChooserPlaces"));
     m_places->setModel(m_placesModel);
-    m_view->setObjectName(QStringLiteral("fileChooserView"));
     auto *splitter = new QSplitter(this);
     splitter->setObjectName(QStringLiteral("fileChooserSplitter"));
     splitter->addWidget(m_places);
-    splitter->addWidget(m_view);
+    auto *browser = new ChooserBrowser(m_navigator, request.mode == Mode::Open && request.multiple, this);
+    m_view = browser->view();
+    m_view->setObjectName(QStringLiteral("fileChooserView"));
+    splitter->addWidget(browser);
     splitter->setStretchFactor(1, 1);
     splitter->setSizes({fontMetrics().averageCharWidth() * 24, fontMetrics().averageCharWidth() * 80});
 
@@ -190,6 +192,7 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     connect(m_view, &FolderView::listingFailed, this, [this](const QString &reason) {
         showError(i18nc("@info %1 is the reason", "This location could not be listed. %1", reason));
     });
+    connect(m_view, &FolderView::operationFailed, this, &ChooserDialog::showError);
     connect(m_view, &FolderView::itemActivated, this, &ChooserDialog::onItemActivated);
     connect(m_view, &FolderView::selectedItemsChanged, this, [this] {
         const KFileItemList items = m_view->selectedItems();
