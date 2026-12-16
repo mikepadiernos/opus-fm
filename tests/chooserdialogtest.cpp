@@ -4,12 +4,18 @@
 #include "filechooserportal.h"
 #include "folderview.h"
 #include "settings.h"
+#include "yazicolumns.h"
 
 #include <KConfigGroup>
+#include <KDirModel>
 #include <KSharedConfig>
+#include <KUrlNavigator>
 
+#include <QAbstractItemView>
+#include <QAction>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QContextMenuEvent>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -18,10 +24,15 @@
 #include <QDir>
 #include <QFile>
 #include <QLineEdit>
+#include <QListView>
+#include <QMenu>
 #include <QPointer>
+#include <QScopeGuard>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 
 using namespace FileChooser;
 
@@ -61,6 +72,14 @@ private:
         return qdbus_cast<QVariantMap>(reply.arguments().at(1).value<QDBusArgument>());
     }
 
+    static void addViewModes()
+    {
+        QTest::addColumn<QString>("modeAction");
+        QTest::newRow("details") << QStringLiteral("fileChooserDetails");
+        QTest::newRow("grid") << QStringLiteral("fileChooserGrid");
+        QTest::newRow("yazi") << QStringLiteral("fileChooserYazi");
+    }
+
 private Q_SLOTS:
     void initTestCase()
     {
@@ -86,6 +105,239 @@ private Q_SLOTS:
         dialog.accept();
         QCOMPARE(dialog.result(), int(QDialog::Accepted));
         QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{url(QStringLiteral("a.txt"))});
+    }
+
+    void viewModesKeepTheFilteredSelection()
+    {
+        Request filtered = request(Mode::Open);
+        filtered.multiple = true;
+        filtered.filters = {globFilter(QStringLiteral("Text"), QStringLiteral("*.txt"))};
+        ChooserDialog dialog(filtered);
+        waitForItems(dialog, 3);
+        FolderView *view = dialog.view();
+        QCOMPARE(view->viewMode(), FolderView::ViewMode::Details);
+        const QList<QUrl> selected{url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))};
+        view->selectUrls(selected);
+        for (const QString &name : {QStringLiteral("fileChooserGrid"), QStringLiteral("fileChooserYazi"), QStringLiteral("fileChooserDetails")}) {
+            auto *mode = dialog.findChild<QAction *>(name);
+            QVERIFY2(mode, qPrintable(name));
+            mode->trigger();
+            QCOMPARE(dialog.view(), view);
+            QCOMPARE(view->viewMode(), name.endsWith(QLatin1String("Grid")) ? FolderView::ViewMode::Icons : FolderView::ViewMode::Details);
+            waitForItems(dialog, 3);
+            QCOMPARE(view->selectedItems().urlList(), selected);
+            QVERIFY(mode->isChecked());
+            if (name.endsWith(QLatin1String("Yazi"))) {
+                auto *columns = dialog.findChild<YaziColumns *>();
+                QVERIFY(columns);
+                QCOMPARE(columns->currentView(), view);
+                QVERIFY(columns->previewEnabled());
+            }
+        }
+        dialog.accept();
+        QCOMPARE(dialog.chooserResult().urls, selected);
+        QCOMPARE(dialog.chooserResult().filter, 0);
+    }
+
+    void chooserModesDoNotOverwriteFolderFormats()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        FolderMetadata::Format saved;
+        saved.view = QStringLiteral("grid");
+        saved.sortKey = QStringLiteral("name");
+        saved.group = QStringLiteral("none");
+        QString error;
+        QVERIFY2(FolderMetadata::setFormat(directory.path(), saved, &error), qPrintable(error));
+        Request open = request(Mode::Open);
+        open.currentFolder = QUrl::fromLocalFile(directory.path());
+        ChooserDialog dialog(open);
+        waitForItems(dialog, 0);
+        QCOMPARE(dialog.view()->viewMode(), FolderView::ViewMode::Details);
+        auto *grid = dialog.findChild<QAction *>(QStringLiteral("fileChooserGrid"));
+        QVERIFY(grid);
+        grid->trigger();
+        dialog.setFolder(url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QCOMPARE(dialog.view()->viewMode(), FolderView::ViewMode::Icons);
+        auto *details = dialog.findChild<QAction *>(QStringLiteral("fileChooserDetails"));
+        QVERIFY(details);
+        details->trigger();
+        dialog.setFolder(open.currentFolder);
+        waitForItems(dialog, 0);
+        FolderMetadata::Format unchanged;
+        QVERIFY(FolderMetadata::findFormat(directory.path(), &unchanged, nullptr, &error));
+        QCOMPARE(unchanged.view, saved.view);
+        ChooserDialog another(open);
+        waitForItems(another, 0);
+        QCOMPARE(another.view()->viewMode(), FolderView::ViewMode::Details);
+    }
+
+    void hiddenFilesToggleInTheListingAndYaziParent()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QDir root(directory.path());
+        QVERIFY(root.mkpath(QStringLiteral("current")));
+        QVERIFY(root.mkdir(QStringLiteral(".hidden-parent")));
+        for (const QString &name : {QStringLiteral("visible.txt"), QStringLiteral(".hidden.txt")}) {
+            QFile file(root.filePath(QStringLiteral("current/") + name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        Request open = request(Mode::Open);
+        open.currentFolder = QUrl::fromLocalFile(root.filePath(QStringLiteral("current")));
+        ChooserDialog dialog(open);
+        dialog.show();
+        waitForItems(dialog, 1);
+        auto *hidden = dialog.findChild<QAction *>(QStringLiteral("fileChooserShowHidden"));
+        auto *yazi = dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"));
+        QVERIFY(hidden && yazi);
+        QVERIFY(hidden->isCheckable());
+        QVERIFY(!hidden->isChecked());
+        hidden->trigger();
+        waitForItems(dialog, 2);
+        yazi->trigger();
+        auto *columns = dialog.findChild<YaziColumns *>();
+        QVERIFY(columns);
+        QTRY_COMPARE(columns->parentColumn()->model()->rowCount(), 2);
+        auto *navigator = dialog.findChild<KUrlNavigator *>();
+        QVERIFY(navigator->showHiddenFolders());
+        dialog.activateWindow();
+        dialog.view()->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(dialog.view()->currentView(), Qt::Key_H, Qt::ControlModifier);
+        waitForItems(dialog, 1);
+        QVERIFY(!hidden->isChecked());
+        QVERIFY(!navigator->showHiddenFolders());
+        QTRY_COMPARE(columns->parentColumn()->model()->rowCount(), 1);
+    }
+
+    void chooserStartsWithTheConfiguredSorting()
+    {
+        const auto column = Settings::sortColumn();
+        const bool descending = Settings::sortDescending();
+        const auto restore = qScopeGuard([column, descending] {
+            Settings::setSortColumn(column);
+            Settings::setSortDescending(descending);
+        });
+        Settings::setSortColumn(Settings::EnumSortColumn::ModifiedTime);
+        Settings::setSortDescending(true);
+        ChooserDialog dialog(request(Mode::Open));
+        waitForItems(dialog, 4);
+        QCOMPARE(dialog.view()->viewMode(), FolderView::ViewMode::Details);
+        QCOMPARE(dialog.view()->sortColumn(), int(KDirModel::ModifiedTime));
+        QCOMPARE(dialog.view()->sortOrder(), Qt::DescendingOrder);
+    }
+
+    void yaziNavigatesAndCanBeReentered()
+    {
+        ChooserDialog dialog(request(Mode::Open));
+        dialog.show();
+        dialog.activateWindow();
+        waitForItems(dialog, 4);
+        auto *yazi = dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"));
+        auto *details = dialog.findChild<QAction *>(QStringLiteral("fileChooserDetails"));
+        QVERIFY(yazi && details);
+        yazi->trigger();
+        FolderView *view = dialog.view();
+        view->selectUrls({url(QStringLiteral("sub"))});
+        view->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(view->currentView(), Qt::Key_Right);
+        QTRY_COMPARE(dialog.folder(), url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QTest::keyClick(view->currentView(), Qt::Key_Left);
+        QTRY_VERIFY(dialog.folder().matches(url(), QUrl::StripTrailingSlash));
+        waitForItems(dialog, 4);
+        QCOMPARE(view->selectedItems().urlList(), QList<QUrl>{url(QStringLiteral("sub"))});
+        auto *columns = dialog.findChild<YaziColumns *>();
+        QVERIFY(columns);
+        details->trigger();
+        QVERIFY(columns->isHidden());
+        QVERIFY(!columns->currentView());
+        QVERIFY(!columns->previewEnabled());
+        yazi->trigger();
+        QCOMPARE(columns->currentView(), view);
+        QVERIFY(columns->previewEnabled());
+        QCOMPARE(view->selectedItems().urlList(), QList<QUrl>{url(QStringLiteral("sub"))});
+    }
+
+    void createsAFolderFromTheMenu()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        Request folders = request(Mode::Open);
+        folders.directory = true;
+        folders.currentFolder = QUrl::fromLocalFile(directory.path());
+        ChooserDialog dialog(folders);
+        dialog.show();
+        waitForItems(dialog, 0);
+        auto *newFolder = dialog.findChild<QAction *>(QStringLiteral("fileChooserNewFolder"));
+        QVERIFY(newFolder && newFolder->isEnabled());
+        QTimer submit;
+        bool submitted = false;
+        connect(&submit, &QTimer::timeout, &dialog, [&] {
+            auto *prompt = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (prompt && prompt != &dialog) {
+                if (auto *name = prompt->findChild<QLineEdit *>()) {
+                    submit.stop();
+                    submitted = true;
+                    name->setText(QStringLiteral("Created in chooser"));
+                    QTest::keyClick(name, Qt::Key_Return);
+                }
+            }
+        });
+        submit.start(10);
+        QTimer::singleShot(10000, &dialog, [&dialog] {
+            auto *prompt = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (prompt && prompt != &dialog) {
+                prompt->reject();
+            }
+        });
+        newFolder->trigger();
+        QTRY_VERIFY2(submitted, "The KDE New Folder prompt was not available");
+        QTRY_VERIFY(QDir(directory.path()).exists(QStringLiteral("Created in chooser")));
+        waitForItems(dialog, 1);
+        dialog.view()->selectUrls({QUrl::fromLocalFile(directory.filePath(QStringLiteral("Created in chooser")))});
+        dialog.accept();
+        QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{QUrl::fromLocalFile(directory.filePath(QStringLiteral("Created in chooser")))});
+    }
+
+    void contextMenuNavigatesSortsAndRefreshes()
+    {
+        ChooserDialog dialog(request(Mode::Open));
+        dialog.show();
+        waitForItems(dialog, 4);
+        auto *menu = dialog.findChild<QMenu *>(QStringLiteral("fileChooserContextMenu"));
+        auto *reverse = dialog.findChild<QAction *>(QStringLiteral("fileChooserReverseSort"));
+        auto *back = dialog.findChild<QAction *>(QStringLiteral("fileChooserBack"));
+        auto *forward = dialog.findChild<QAction *>(QStringLiteral("fileChooserForward"));
+        auto *refresh = dialog.findChild<QAction *>(QStringLiteral("fileChooserRefresh"));
+        auto *newFolder = dialog.findChild<QAction *>(QStringLiteral("fileChooserNewFolder"));
+        QVERIFY(menu && reverse && back && forward && refresh && newFolder);
+        QVERIFY(newFolder->isEnabled());
+        QWidget *viewport = dialog.view()->currentView()->viewport();
+        const QPoint pos(viewport->width() - 8, viewport->height() - 8);
+        QContextMenuEvent context(QContextMenuEvent::Mouse, pos, viewport->mapToGlobal(pos));
+        QApplication::sendEvent(viewport, &context);
+        QTRY_VERIFY(menu->isVisible());
+        QVERIFY(menu->actions().contains(dialog.findChild<QAction *>(QStringLiteral("fileChooserShowHidden"))));
+        menu->hide();
+        reverse->trigger();
+        QTRY_COMPARE(dialog.view()->itemsInViewOrder().at(1).name(), QStringLiteral("c.png"));
+        dialog.setFolder(url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QVERIFY(back->isEnabled());
+        back->trigger();
+        QTRY_COMPARE(dialog.folder(), url());
+        waitForItems(dialog, 4);
+        QVERIFY(forward->isEnabled());
+        forward->trigger();
+        QTRY_COMPARE(dialog.folder(), url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QSignalSpy listings(dialog.view(), &FolderView::listingReady);
+        refresh->trigger();
+        QTRY_VERIFY(!listings.isEmpty());
     }
 
     void opensAFolderInsteadOfAcceptingIt()
@@ -138,30 +390,45 @@ private Q_SLOTS:
         QCOMPARE(dialog.chooserResult().filter, 1);
     }
 
+    void selectsFolders_data()
+    {
+        addViewModes();
+    }
+
     void selectsFolders()
     {
+        QFETCH(QString, modeAction);
         Request folders = request(Mode::Open);
         folders.directory = true;
         ChooserDialog dialog(folders);
         waitForItems(dialog, 1);
+        dialog.findChild<QAction *>(modeAction)->trigger();
         dialog.accept();
         QCOMPARE(dialog.result(), int(QDialog::Accepted));
         QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{url()});
 
         ChooserDialog selected(folders);
         waitForItems(selected, 1);
+        selected.findChild<QAction *>(modeAction)->trigger();
         selected.view()->selectUrls({url(QStringLiteral("sub"))});
         selected.accept();
         QCOMPARE(selected.chooserResult().urls, QList<QUrl>{url(QStringLiteral("sub"))});
     }
 
+    void savesWithTheFilterExtensionAfterConfirmingOverwrite_data()
+    {
+        addViewModes();
+    }
+
     void savesWithTheFilterExtensionAfterConfirmingOverwrite()
     {
+        QFETCH(QString, modeAction);
         Request save = request(Mode::Save);
         save.currentName = QStringLiteral("a");
         save.filters = {globFilter(QStringLiteral("Text"), QStringLiteral("*.txt"))};
         save.currentFilter = 0;
         ChooserDialog dialog(save);
+        dialog.findChild<QAction *>(modeAction)->trigger();
         QVERIFY(dialog.nameEdit());
         QCOMPARE(dialog.nameEdit()->text(), QStringLiteral("a"));
         QList<QUrl> asked;
