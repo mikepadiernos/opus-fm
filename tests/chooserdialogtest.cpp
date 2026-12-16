@@ -33,6 +33,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 
 using namespace FileChooser;
 
@@ -137,6 +138,24 @@ private Q_SLOTS:
         dialog.accept();
         QCOMPARE(dialog.chooserResult().urls, selected);
         QCOMPARE(dialog.chooserResult().filter, 0);
+    }
+
+    void viewModeControlsFollowTheNameFilter()
+    {
+        ChooserDialog dialog(request(Mode::Open));
+        dialog.show();
+        auto *search = dialog.findChild<QLineEdit *>(QStringLiteral("fileChooserSearch"));
+        auto *details = dialog.findChild<QToolButton *>(QStringLiteral("fileChooserDetailsButton"));
+        auto *grid = dialog.findChild<QToolButton *>(QStringLiteral("fileChooserGridButton"));
+        auto *yazi = dialog.findChild<QToolButton *>(QStringLiteral("fileChooserYaziButton"));
+        QVERIFY(search);
+        QVERIFY(details);
+        QVERIFY(grid);
+        QVERIFY(yazi);
+        QCOMPARE(details->geometry().top(), search->geometry().top());
+        QVERIFY(details->geometry().left() > search->geometry().right());
+        QVERIFY(grid->geometry().left() > details->geometry().right());
+        QVERIFY(yazi->geometry().left() > grid->geometry().right());
     }
 
     void chooserModesDoNotOverwriteFolderFormats()

@@ -31,6 +31,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#919][issue-919] | [File chooser view controls do not follow the name filter](#file-chooser-view-controls-do-not-follow-the-name-filter) | ![No][no]   | ![Development][development] |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
 | [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
@@ -102,6 +103,22 @@ have more detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### File chooser view controls do not follow the name filter
+
+- **Issue:** [#919][issue-919] ![Development][development]
+- **Severity:** Low (file chooser layout).
+- **Summary:** The Details, Grid and Yazi controls are separated from the
+  name-filter field.
+- **Evidence:** The request places the three view controls to the right of
+  the file chooser's filter.
+- **Steps to reproduce:** Open the file chooser and look at the location row.
+- **Expected behaviour:** The three view controls appear immediately after
+  the name-filter field.
+- **Actual behaviour:** The controls remain in a separate row inside the
+  folder browser.
+- **Resolution:** Move the view controls into the location row and place
+  them after the name-filter field. Tests cover their order and geometry.
 
 ### Local file KIO worker cannot be created
 
@@ -1029,6 +1046,7 @@ list>)' is ambiguous` for `groups.append({key, title, {}});`.
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
 [issue-889]: https://github.com/mikepadiernos/plasma-opus/issues/889
+[issue-919]: https://github.com/mikepadiernos/plasma-opus/issues/919
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
