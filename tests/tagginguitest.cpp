@@ -13,6 +13,7 @@
 #include "libraryreviewdialog.h"
 #include "libraryscan.h"
 #include "localizeddates.h"
+#include "metadataeditor.h"
 #include "metadataimportdialog.h"
 #include "operationjob.h"
 #include "selectionmetadata.h"
@@ -861,6 +862,83 @@ private Q_SLOTS:
         QCOMPARE(singleName.first()->text(1), QStringLiteral("a.txt"));
         panel.setContext(QUrl::fromLocalFile(dir.path()), {});
         QCOMPARE(fields->topLevelItemCount(), 0);
+    }
+
+    void offersMetadataEditingForSupportedSelections()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("image.jpg"));
+        QImage image(4, 4, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        const QString textPath = dir.filePath(QStringLiteral("file.txt"));
+        write(textPath);
+        const QString link = dir.filePath(QStringLiteral("link.jpg"));
+        QVERIFY(QFile::link(path, link));
+        TagPanel panel;
+        auto *edit = panel.findChild<QPushButton *>(QStringLiteral("tagPanelMetadataEdit"));
+        QVERIFY(edit);
+        QVERIFY(!edit->isEnabled());
+        QSignalSpy requested(&panel, &TagPanel::metadataEditRequested);
+        const QUrl folder = QUrl::fromLocalFile(dir.path());
+        const KFileItem imageItem(QUrl::fromLocalFile(path));
+        panel.setContext(folder, {imageItem});
+        QVERIFY(edit->isEnabled());
+        edit->click();
+        QCOMPARE(requested.count(), 1);
+        QCOMPARE(requested.first().first().toString(), path);
+        for (const KFileItemList &selection : {KFileItemList{imageItem, imageItem},
+                                               KFileItemList{KFileItem(folder)},
+                                               KFileItemList{KFileItem(QUrl::fromLocalFile(link))},
+                                               KFileItemList{KFileItem(QUrl::fromLocalFile(textPath))},
+                                               KFileItemList{KFileItem(QUrl(QStringLiteral("sftp://example.org/image.jpg")))},
+                                               KFileItemList{}}) {
+            panel.setContext(folder, selection);
+            QVERIFY(!edit->isEnabled());
+            edit->click();
+            QCOMPARE(requested.count(), 1);
+        }
+    }
+
+    void refreshesChangedSelectionMetadata()
+    {
+        if (!hasExifExtractor() || QStandardPaths::findExecutable(QStringLiteral("exiftool")).isEmpty()) {
+            QSKIP("KDE EXIF extractor and ExifTool are needed");
+        }
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("image.jpg"));
+        QImage image(4, 4, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        const QString otherPath = dir.filePath(QStringLiteral("other.jpg"));
+        QVERIFY(image.save(otherPath));
+        TagPanel panel;
+        auto *overview = panel.findChild<SelectionMetadata *>();
+        auto *fields = panel.findChild<QTreeWidget *>(QStringLiteral("tagPanelMetadata"));
+        QSignalSpy finished(overview, &SelectionMetadata::readFinished);
+        const QUrl folder = QUrl::fromLocalFile(dir.path());
+        panel.setContext(folder, {KFileItem(QUrl::fromLocalFile(path))});
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
+        auto snapshot = MetadataEditor::read(path);
+        QVERIFY2(snapshot.error.isEmpty(), qPrintable(snapshot.error));
+        auto values = snapshot.values;
+        values[QStringLiteral("Artist")] = QStringLiteral("Updated artist");
+        const QString error = MetadataEditor::write(snapshot, values);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        panel.refreshMetadata(path);
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 2, 10000);
+        const KFileMetaData::PropertyInfo artist(KFileMetaData::Property::Artist);
+        const auto rows = fields->findItems(artist.displayName(), Qt::MatchExactly | Qt::MatchRecursive);
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.first()->text(1), QStringLiteral("Updated artist"));
+        panel.setContext(folder, {KFileItem(QUrl::fromLocalFile(otherPath))});
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 3, 10000);
+        panel.refreshMetadata(path);
+        QTest::qWait(100);
+        QCOMPARE(finished.count(), 3);
+        QCOMPARE(fields->findItems(QStringLiteral("Name"), Qt::MatchExactly | Qt::MatchRecursive).first()->text(1), QStringLiteral("other.jpg"));
     }
 
     void showsEnabledEmbeddedMetadataOutsideLibraries()
