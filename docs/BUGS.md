@@ -30,7 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![No][no]   | ![Review][review]           |
+| [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
@@ -108,7 +108,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Abbreviated location editing spacing
 
-- **Issue:** [#954][issue-954] ![Review][review]
+- **Issue:** [#954][issue-954] ![Merged][merged]
 - **Severity:** Low (location bar appearance).
 - **Summary:** The editable location field has less space beside the toolbar
   controls when entered from abbreviated breadcrumbs than from full breadcrumbs.
