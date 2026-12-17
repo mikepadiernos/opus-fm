@@ -22,8 +22,15 @@ public:
     /// @param enabled true to drag items from any part of their row
     void setDragFromAnywhere(bool enabled);
 
+    /// Enables opening an item from any part of its row when @p enabled.
+    void setOpenFromAnywhere(bool enabled);
+
+    /// Returns the index at @p pos, including empty space at the end of a row.
+    QModelIndex rowIndexAt(const QPoint &pos) const;
+
 protected:
     void mousePressEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void drawBranches(QPainter *painter, const QRect &rect, const QModelIndex &index) const override;
@@ -35,8 +42,14 @@ private:
     void selectRowsInBand(const QPoint &pos, bool keepSelection);
 
     bool m_dragFromAnywhere = false;
+    bool m_openFromAnywhere = false;
     QRubberBand *m_band = nullptr;
     QPoint m_bandOrigin;
+    QPoint m_clickPosition;
+    Qt::KeyboardModifiers m_pressModifiers = Qt::NoModifier;
+    QPersistentModelIndex m_translatedIndex;
+    QPoint m_translatedOrigin;
+    QPoint m_translatedPosition;
     QModelIndex m_bandPressedIndex;
     bool m_bandPending = false;
     bool m_bandKeepsSelection = false;

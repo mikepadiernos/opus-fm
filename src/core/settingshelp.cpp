@@ -72,6 +72,8 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
     // DetailsView::mousePressEvent()
     add("DragFromAnywhere",
         i18nc("@info:tooltip", "Applies to the Details view. When off, dragging from the empty part of a row selects items with a rubber band."));
+    add("OpenFromAnywhere",
+        i18nc("@info:tooltip", "Applies to the Details view and follows the desktop's single- or double-click setting. Dragging can still select items."));
     // Pane::setUrl()
     add("FollowSymlinks", i18nc("@info:tooltip", "Opening a folder through a symbolic link shows its real location in the location bar, history and tab."));
     // FolderView::applyDetailsPreferences()
