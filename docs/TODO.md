@@ -39,6 +39,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Tab appearance promotion](#tab-appearance-promotion-927)                                    | Cross-cutting                                                                  | [#927]         | ![Development][development]         |
+| [Abbreviated path editing promotion](#abbreviated-path-editing-promotion-928)                 | Cross-cutting                                                                  | [#928]         | ![Development][development]         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
@@ -136,6 +137,18 @@ with more than one issue label the first field **Milestone and issues**.
   normal promotion and board workflow.
 
 [#927]: https://github.com/mikepadiernos/plasma-opus/issues/927
+
+### Abbreviated path editing promotion (#928)
+
+- **Issue:** [#928], **Development**, confirmed on 2026-12-16.
+- **Blocker:** The same `develop` reconciliation described in
+  [Tab appearance promotion](#tab-appearance-promotion-927) is required.
+- **Confirmed state:** The implementation is on
+  `feature/GH928-abbreviated-path-edit`, based on the unmerged #927 branch.
+- **Steps to resume:** Reconcile `develop`, land #927, rebase or update this
+  branch as needed, and open a focused pull request for #928.
+
+[#928]: https://github.com/mikepadiernos/plasma-opus/issues/928
 
 ## Native installation
 
