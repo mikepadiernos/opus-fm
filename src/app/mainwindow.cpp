@@ -514,14 +514,14 @@ public:
         }
         const QString iconName = KFilePlacesModel::data(index, IconNameRole).toString();
         if (isDevice(index)) {
-            return SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems());
+            return FolderColors::shadeHidden(SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems()), url(index));
         }
         const QIcon icon = SymbolicIcon::wrap(value.value<QIcon>(), iconName, {});
         const FolderColors::Style style = FolderColors::configured();
-        if (style != FolderColors::Style::Icon && style != FolderColors::Style::Badge) {
-            return icon;
-        }
-        return FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style);
+        const QIcon colored = style == FolderColors::Style::Icon || style == FolderColors::Style::Badge
+            ? FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style)
+            : icon;
+        return FolderColors::shadeHidden(colored, url(index));
     }
 };
 
@@ -10231,6 +10231,7 @@ void MainWindow::applySettings()
         view->reloadSortHiddenLast();
         view->setShowToolTips(Settings::showToolTips());
         view->setDragFromAnywhere(Settings::dragFromAnywhere());
+        view->setOpenFromAnywhere(Settings::openFromAnywhere());
         view->setItemSpacing(Density::itemSpace(itemDensity<Settings::EnumDetailsDensity>(Settings::detailsDensity()), Settings::detailsCustomSpace()),
                              Density::itemSpace(itemDensity<Settings::EnumIconsDensity>(Settings::iconsDensity()), Settings::iconsCustomSpace()));
         view->setPreviewPlugins(Settings::previewPlugins());
