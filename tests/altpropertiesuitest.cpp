@@ -286,6 +286,10 @@ private Q_SLOTS:
         QSignalSpy opened(&folder, &FolderView::itemActivated);
         QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
         QCOMPARE(opened.size(), 0);
+        const QModelIndex other = indexNamed(view, QStringLiteral("b.txt")).siblingAtColumn(KDirModel::ModifiedTime);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::ControlModifier, view->visualRect(other).center());
+        QCOMPARE(selectedNames(&folder), QStringList({QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
+        QCOMPARE(opened.size(), 0);
         doubleClick(view, Qt::NoModifier, point);
         QCOMPARE(opened.size(), 1);
         QCOMPARE(qvariant_cast<KFileItem>(opened.first().first()).name(), QStringLiteral("a.txt"));
