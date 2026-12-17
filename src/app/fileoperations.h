@@ -44,8 +44,12 @@ void rename(const KFileItemList &items, QWidget *window);
 KJob *createSymlink(const QUrl &target, const QUrl &folder, const QString &name, bool relative, QString &error, QWidget *window);
 
 void copyToClipboard(const QList<QUrl> &urls, bool cut);
-/// Returns false when the clipboard holds nothing pasteable.
-bool paste(const QUrl &destination, QWidget *window);
+/// Starts a paste and returns its job, or nullptr when nothing was started.
+KJob *paste(const QUrl &destination, QWidget *window);
+/// Returns whether the clipboard URLs are marked for a move.
+bool clipboardDataIsCut();
+/// Returns the URLs held by the clipboard for a pasteable operation.
+QList<QUrl> clipboardUrls();
 /// The text KIO suggests for the paste action given the current clipboard.
 QString pasteActionText(const KFileItem &destination, bool *enabled);
 
