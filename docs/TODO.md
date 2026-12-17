@@ -25,6 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Development workflow](#development-workflow)                      | 1        | Reconciliation of the stale `develop` branch with the current project history                                                      | —                                                         |
 | [Native installation](#native-installation)                        | 1        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
@@ -37,6 +38,7 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
+| [Tab appearance promotion](#tab-appearance-promotion-927)                                    | Cross-cutting                                                                  | [#927]         | ![Development][development]         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
@@ -117,6 +119,23 @@ with more than one issue label the first field **Milestone and issues**.
 > the caveat the entry links to. Then remove the entry, its row in Contents and
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
+
+## Development workflow
+
+### Tab appearance promotion (#927)
+
+- **Issue:** [#927], **Development**, confirmed on 2026-12-16.
+- **Blocker:** `origin/develop` remains at the initial project commit, behind
+  `origin/main` by 2,235 commits. A pull request into it would include the
+  entire intervening project history, not just this feature.
+- **Confirmed state:** The implementation is on
+  `feature/GH927-tab-accent-default`, based on the current `origin/main`.
+- **Steps to resume:** Reconcile `develop` with the project history using the
+  repository's protected-branch process. Then update the feature branch as
+  needed, open and link its focused pull request into `develop`, and follow the
+  normal promotion and board workflow.
+
+[#927]: https://github.com/mikepadiernos/plasma-opus/issues/927
 
 ## Native installation
 

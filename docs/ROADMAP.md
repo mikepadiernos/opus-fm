@@ -2754,6 +2754,8 @@ dock and column-header spacing follows the
 [active widget style](CAVEATS.md#native-title-and-header-padding) ([#560]). The
 reported native KIO worker failure has a
 [separate verification handoff](TODO.md#native-kio-worker-discovery-903).
+The [tab appearance change](TODO.md#tab-appearance-promotion-927) is waiting
+for development-branch reconciliation before its pull request.
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at
