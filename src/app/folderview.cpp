@@ -1675,6 +1675,11 @@ void FolderView::setDragFromAnywhere(bool enabled)
     m_details->setDragFromAnywhere(enabled);
 }
 
+void FolderView::setOpenFromAnywhere(bool enabled)
+{
+    m_details->setOpenFromAnywhere(enabled);
+}
+
 void FolderView::setColumnVisible(int column, bool visible)
 {
     if (column != KDirModel::Name) {
@@ -2756,6 +2761,7 @@ void FolderView::loadFolderFormat()
     setItemSpacing(itemSpace(QStringLiteral("DetailsDensity"), QStringLiteral("DetailsCustomSpace")),
                    itemSpace(QStringLiteral("IconsDensity"), QStringLiteral("IconsCustomSpace")));
     setDragFromAnywhere(defaults.readEntry("DragFromAnywhere", false));
+    setOpenFromAnywhere(defaults.readEntry("OpenFromAnywhere", false));
     setShowToolTips(defaults.readEntry("ShowToolTips", true));
 
     m_iconDelegate->setShowInformation(informationForKeys(settings.iconInformation));
@@ -2902,6 +2908,19 @@ void FolderView::showColumnMenu(const QPoint &pos)
     connect(fitColumn, &QAction::triggered, this, [this, column] {
         m_details->header()->setSectionResizeMode(column, QHeaderView::Interactive);
         m_details->resizeColumnToContents(column);
+    });
+    QAction *fillColumn = menu.addAction(i18nc("@action:inmenu", "Fill Remaining Space"));
+    fillColumn->setEnabled(column >= 0);
+    connect(fillColumn, &QAction::triggered, this, [this, column] {
+        QHeaderView *header = m_details->header();
+        for (int section = 0; section < header->count(); ++section) {
+            if (section != column && header->sectionResizeMode(section) == QHeaderView::Stretch) {
+                const int width = header->sectionSize(section);
+                header->setSectionResizeMode(section, QHeaderView::Interactive);
+                header->resizeSection(section, width);
+            }
+        }
+        header->setSectionResizeMode(column, QHeaderView::Stretch);
     });
     QAction *fitAll = menu.addAction(i18nc("@action:inmenu", "Fit All Columns to Contents"));
     connect(fitAll, &QAction::triggered, this, [this] {
@@ -3116,7 +3135,7 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
         if (watched == view->viewport()) {
             Q_EMIT activated();
             auto *mouse = static_cast<QMouseEvent *>(event);
-            const QModelIndex index = view->indexAt(mouse->position().toPoint());
+            const QModelIndex index = view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint());
             const QModelIndex nameIndex = index.siblingAtColumn(0);
             if (mouse->button() == Qt::LeftButton && mouse->modifiers() == Qt::NoModifier && index.isValid()
                 && (m_selectionMode || (m_selectionMarkers && markerHit(nameIndex, mouse->position().toPoint())))) {
@@ -3136,7 +3155,8 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
     case QEvent::MouseButtonDblClick:
         if (watched == view->viewport() && (m_selectionMode || m_selectionMarkers)) {
             auto *mouse = static_cast<QMouseEvent *>(event);
-            const QModelIndex index = view->indexAt(mouse->position().toPoint()).siblingAtColumn(0);
+            const QModelIndex index =
+                (view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint())).siblingAtColumn(0);
             if (index.isValid() && (m_selectionMode || markerHit(index, mouse->position().toPoint()))) {
                 m_markerPress = true;
                 return true;

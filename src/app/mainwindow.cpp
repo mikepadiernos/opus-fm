@@ -10231,6 +10231,7 @@ void MainWindow::applySettings()
         view->reloadSortHiddenLast();
         view->setShowToolTips(Settings::showToolTips());
         view->setDragFromAnywhere(Settings::dragFromAnywhere());
+        view->setOpenFromAnywhere(Settings::openFromAnywhere());
         view->setItemSpacing(Density::itemSpace(itemDensity<Settings::EnumDetailsDensity>(Settings::detailsDensity()), Settings::detailsCustomSpace()),
                              Density::itemSpace(itemDensity<Settings::EnumIconsDensity>(Settings::iconsDensity()), Settings::iconsCustomSpace()));
         view->setPreviewPlugins(Settings::previewPlugins());
