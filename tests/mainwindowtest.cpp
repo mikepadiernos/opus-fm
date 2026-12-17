@@ -6442,6 +6442,46 @@ private Q_SLOTS:
         QTRY_COMPARE(pane->url(), QUrl::fromLocalFile(QStringLiteral("/tmp/__path")));
     }
 
+    void editsFullPathFromAbbreviatedBreadcrumbs()
+    {
+        MainWindow window;
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        auto *bar = pane->findChild<QWidget *>(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        QVERIFY(bar && navigator);
+        QTest::mouseClick(bar, Qt::RightButton, Qt::NoModifier, QPoint(bar->width() - 3, bar->height() / 2));
+        QVERIFY(bar->isVisible());
+        QTest::mouseClick(bar, Qt::LeftButton, Qt::NoModifier, QPoint(bar->width() - 3, bar->height() / 2));
+        QTRY_VERIFY(navigator->isVisible());
+        QVERIFY(navigator->isUrlEditable());
+        auto *editor = navigator->findChild<QLineEdit *>();
+        QVERIFY(editor);
+        QTRY_VERIFY(editor->hasFocus());
+        QCOMPARE(QDir::cleanPath(editor->text()), m_a.toLocalFile());
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+
+        QTest::keyClick(editor, Qt::Key_Escape);
+        QTRY_VERIFY(bar->isVisible());
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+
+        pane->editUrl();
+        QTRY_VERIFY(navigator->isVisible());
+        QVERIFY(navigator->isUrlEditable());
+        editor->setText(m_b.toLocalFile());
+        QTest::keyClick(editor, Qt::Key_Return);
+        QTRY_COMPARE(pane->url(), m_b);
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        editor->setFocus();
+        QTest::keyClick(editor, Qt::Key_Escape);
+        QTRY_VERIFY(bar->isVisible());
+    }
+
     void keepsAbbreviatedBreadcrumbsTogether()
     {
         MainWindow window;
