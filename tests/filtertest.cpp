@@ -11,6 +11,7 @@
 #include "folderview.h"
 #include "labelcolor.h"
 #include "mainwindow.h"
+#include "mediacolumns.h"
 #include "pane.h"
 #include "session.h"
 #include "settings.h"
@@ -27,6 +28,7 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QDataStream>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -39,6 +41,7 @@
 #include <QMessageBox>
 #include <QScopeGuard>
 #include <QSignalSpy>
+#include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -1316,6 +1319,311 @@ private Q_SLOTS:
         QVERIFY(ColumnPresets::load(KSharedConfig::openConfig()->group(QStringLiteral("DetailsColumnPresets")), &error).isEmpty());
         QVERIFY(error.isEmpty());
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("DetailsColumnPresets"));
+    }
+
+    void legacyColumnPresetRestoresAfterColumnsAreAdded()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QStandardItemModel oldModel(0, KDirModel::ColumnCount);
+        QHeaderView oldHeader(Qt::Horizontal);
+        oldHeader.setModel(&oldModel);
+        oldHeader.setSectionResizeMode(QHeaderView::Interactive);
+        oldHeader.resizeSection(KDirModel::Size, 145);
+        oldHeader.moveSection(oldHeader.visualIndex(KDirModel::Owner), 1);
+        oldHeader.hideSection(KDirModel::Type);
+        KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("DetailsColumnPresets"));
+        QString error;
+        QVERIFY(ColumnPresets::save(group, {{QStringLiteral("Legacy"), oldHeader.saveState(), false}}, &error));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        QTimer::singleShot(0, &view, [] {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu) {
+                return;
+            }
+            auto *presets = menu->findChild<QMenu *>(QStringLiteral("applyColumnPresetMenu"));
+            if (presets) {
+                for (QAction *action : presets->actions()) {
+                    if (action->text() == QLatin1String("Legacy")) {
+                        action->trigger();
+                    }
+                }
+            }
+            menu->close();
+        });
+        QVERIFY(QMetaObject::invokeMethod(tree->header(), "customContextMenuRequested", Qt::DirectConnection, Q_ARG(QPoint, QPoint(10, 5))));
+        QCOMPARE(tree->header()->sectionSize(KDirModel::Size), 145);
+        QCOMPARE(tree->header()->visualIndex(KDirModel::Owner), 1);
+        QVERIFY(tree->isColumnHidden(KDirModel::Type));
+        QCOMPARE(tree->header()->count(), tree->model()->columnCount());
+        for (int column = KDirModel::ColumnCount; column < tree->header()->count(); ++column) {
+            QVERIFY(tree->isColumnHidden(column));
+        }
+        KSharedConfig::openConfig()->deleteGroup(QStringLiteral("DetailsColumnPresets"));
+    }
+
+    void imageFolderUsesMediaDefaultsWithoutCreatingFormat()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QImage image(17, 23, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(directory.filePath(QStringLiteral("image.png"))));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int width = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            if (MediaColumns::columns().at(i).key == QLatin1String("meta:width")) {
+                width = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(width >= 0);
+        QTRY_VERIFY(!tree->isColumnHidden(width));
+        QVERIFY(!QFileInfo::exists(directory.filePath(QStringLiteral(".mfm.json"))));
+    }
+
+    void imageFolderUsesConfiguredDefaults()
+    {
+        const QStringList previous = Settings::imageFolderColumns();
+        const auto restore = qScopeGuard([previous] {
+            Settings::self()->setImageFolderColumns(previous);
+        });
+        Settings::self()->setImageFolderColumns({QStringLiteral("meta:artist")});
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QImage image(17, 23, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(directory.filePath(QStringLiteral("image.png"))));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int artist = -1;
+        int width = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            const QString key = MediaColumns::columns().at(i).key;
+            if (key == QLatin1String("meta:artist")) {
+                artist = KDirModel::ColumnCount + i;
+            } else if (key == QLatin1String("meta:width")) {
+                width = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(artist >= 0 && width >= 0);
+        QTRY_VERIFY(!tree->isColumnHidden(artist));
+        QVERIFY(tree->isColumnHidden(width));
+    }
+
+    void videoFolderUsesMediaDefaults()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QFile video(directory.filePath(QStringLiteral("video.mp4")));
+        QVERIFY(video.open(QIODevice::WriteOnly));
+        QCOMPARE(video.write(QByteArray::fromHex("000000186674797069736f6d0000000069736f6d6d703432")), 24);
+        video.close();
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int frameRate = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            if (MediaColumns::columns().at(i).key == QLatin1String("meta:frameRate")) {
+                frameRate = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(frameRate >= 0);
+        QTRY_VERIFY(!tree->isColumnHidden(frameRate));
+    }
+
+    void changedMediaDefaultsApplyToOpenFolder()
+    {
+        const QStringList previous = Settings::imageFolderColumns();
+        const auto restore = qScopeGuard([previous] {
+            Settings::self()->setImageFolderColumns(previous);
+        });
+        Settings::self()->setImageFolderColumns({QStringLiteral("meta:width")});
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QImage image(17, 23, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(directory.filePath(QStringLiteral("image.png"))));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int width = -1;
+        int height = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            const QString key = MediaColumns::columns().at(i).key;
+            if (key == QLatin1String("meta:width")) {
+                width = KDirModel::ColumnCount + i;
+            } else if (key == QLatin1String("meta:height")) {
+                height = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(width >= 0 && height >= 0);
+        QTRY_VERIFY(!tree->isColumnHidden(width));
+        Settings::self()->setImageFolderColumns({QStringLiteral("meta:height")});
+        view.reloadListingSettings();
+        QVERIFY(tree->isColumnHidden(width));
+        QVERIFY(!tree->isColumnHidden(height));
+        QVERIFY(!QFileInfo::exists(directory.filePath(QStringLiteral(".mfm.json"))));
+    }
+
+    void mediaFolderSettingsMatchCatalogDefaults()
+    {
+        QCOMPARE(Settings::self()->findItem(QStringLiteral("AudioFolderColumns"))->getDefault().toStringList(),
+                 MediaColumns::defaults(MediaColumns::FolderType::Audio));
+        QCOMPARE(Settings::self()->findItem(QStringLiteral("VideoFolderColumns"))->getDefault().toStringList(),
+                 MediaColumns::defaults(MediaColumns::FolderType::Video));
+        QCOMPARE(Settings::self()->findItem(QStringLiteral("ImageFolderColumns"))->getDefault().toStringList(),
+                 MediaColumns::defaults(MediaColumns::FolderType::Image));
+    }
+
+    void mediaColumnsSortNumerically()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QVERIFY(QDir(directory.path()).mkdir(QStringLiteral("folder")));
+        QImage small(2, 5, QImage::Format_RGB32);
+        small.fill(Qt::red);
+        QVERIFY(small.save(directory.filePath(QStringLiteral("z.png"))));
+        QImage large(11, 5, QImage::Format_RGB32);
+        large.fill(Qt::red);
+        QVERIFY(large.save(directory.filePath(QStringLiteral("a.png"))));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 3);
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int width = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            if (MediaColumns::columns().at(i).key == QLatin1String("meta:width")) {
+                width = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(width >= 0);
+        tree->sortByColumn(width, Qt::AscendingOrder);
+        QTRY_COMPARE(tree->model()->index(0, 0).data().toString(), QStringLiteral("folder"));
+        QTRY_COMPARE(tree->model()->index(1, 0).data().toString(), QStringLiteral("z.png"));
+        QCOMPARE(tree->model()->index(2, 0).data().toString(), QStringLiteral("a.png"));
+        tree->sortByColumn(width, Qt::DescendingOrder);
+        QTRY_COMPARE(tree->model()->index(0, 0).data().toString(), QStringLiteral("folder"));
+        QTRY_COMPARE(tree->model()->index(1, 0).data().toString(), QStringLiteral("a.png"));
+        QCOMPARE(tree->model()->index(2, 0).data().toString(), QStringLiteral("z.png"));
+    }
+
+    void mediaDurationSortsByRawValue()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto writeWave = [&directory](const QString &name, int seconds) {
+            QFile file(directory.filePath(name));
+            if (!file.open(QIODevice::WriteOnly)) {
+                return false;
+            }
+            const quint32 size = seconds * 8000;
+            QDataStream stream(&file);
+            stream.setByteOrder(QDataStream::LittleEndian);
+            stream.writeRawData("RIFF", 4);
+            stream << quint32(36 + size);
+            stream.writeRawData("WAVEfmt ", 8);
+            stream << quint32(16) << quint16(1) << quint16(1) << quint32(8000) << quint32(8000) << quint16(1) << quint16(8);
+            stream.writeRawData("data", 4);
+            stream << size;
+            return stream.writeRawData(QByteArray(size, char(128)).constData(), size) == int(size);
+        };
+        QVERIFY(writeWave(QStringLiteral("a.wav"), 600));
+        QVERIFY(writeWave(QStringLiteral("z.wav"), 599));
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 2);
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int duration = -1;
+        for (int i = 0; i < MediaColumns::columns().size(); ++i) {
+            if (MediaColumns::columns().at(i).key == QLatin1String("meta:duration")) {
+                duration = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(duration >= 0);
+        QTRY_VERIFY(!tree->isColumnHidden(duration));
+        tree->sortByColumn(duration, Qt::AscendingOrder);
+        QTRY_VERIFY(tree->model()->index(0, duration).data(Qt::EditRole).isValid());
+        QTRY_VERIFY(tree->model()->index(1, duration).data(Qt::EditRole).isValid());
+        QTRY_COMPARE(tree->model()->index(0, 0).data().toString(), QStringLiteral("z.wav"));
+        QCOMPARE(tree->model()->index(1, 0).data().toString(), QStringLiteral("a.wav"));
+    }
+
+    void mediaColumnCanBeShownAndRestored()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString path = directory.filePath(QStringLiteral("image.png"));
+        QImage image(17, 23, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        FolderMetadata::Format format{QStringLiteral("list"), {}, QStringLiteral("name"), true, QStringLiteral("none")};
+        QVERIFY(FolderMetadata::setFormat(directory.path(), format));
+        FolderView view;
+        view.resize(600, 400);
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.setViewMode(FolderView::ViewMode::Details);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 1);
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        int width = -1;
+        const auto &columns = MediaColumns::columns();
+        for (int i = 0; i < columns.size(); ++i) {
+            if (columns[i].key == QLatin1String("meta:width")) {
+                width = KDirModel::ColumnCount + i;
+            }
+        }
+        QVERIFY(width >= 0);
+        QVERIFY(tree->model()->columnCount() > width);
+        const QString label = tree->model()->headerData(width, Qt::Horizontal).toString();
+        QVERIFY(!label.isEmpty());
+        QTimer::singleShot(0, &view, [&label] {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu) {
+                return;
+            }
+            for (QAction *action : menu->actions()) {
+                if (action->text() == label && action->isCheckable() && !action->isChecked()) {
+                    action->trigger();
+                    break;
+                }
+            }
+            menu->close();
+        });
+        QVERIFY(QMetaObject::invokeMethod(tree->header(), "customContextMenuRequested", Qt::DirectConnection, Q_ARG(QPoint, QPoint(10, 5))));
+        QVERIFY(!tree->isColumnHidden(width));
+        QTRY_COMPARE(tree->model()->index(0, width).data().toInt(), 17);
+        FolderView restored;
+        restored.setUrl(QUrl::fromLocalFile(directory.path()));
+        auto *restoredTree = qobject_cast<QTreeView *>(restored.currentView());
+        QVERIFY(restoredTree);
+        QVERIFY(!restoredTree->isColumnHidden(width));
     }
 
     void cardSelectionMarkersCanBeEnabledAndDisabled()
