@@ -9026,7 +9026,22 @@ void MainWindow::paste()
 {
     const KFileItemList selected = actionItems();
     const QUrl destination = selected.size() == 1 && selected.first().isDir() ? selected.first().targetUrl() : activePane()->url();
-    FileOperations::paste(destination, this);
+    const bool cut = FileOperations::clipboardDataIsCut();
+    const QList<QUrl> sources = cut ? FileOperations::clipboardUrls() : QList<QUrl>();
+    Pane *sourcePane = activePane();
+    if (cut) {
+        for (const QUrl &source : sources) {
+            const QUrl sourceFolder = source.adjusted(QUrl::RemoveFilename);
+            if (sourceFolder.adjusted(QUrl::StripTrailingSlash) == inactivePane()->url().adjusted(QUrl::StripTrailingSlash)) {
+                sourcePane = inactivePane();
+                break;
+            }
+        }
+    }
+    KJob *job = FileOperations::paste(destination, this);
+    if (cut && job) {
+        sourcePane->view()->followRemoval(sources, job);
+    }
 }
 
 void MainWindow::rename()
@@ -9342,8 +9357,17 @@ void MainWindow::runYaziFileCommand(Pane *pane, YaziMode::Command command)
             pane->reportYaziMessage(i18nc("@info:status", "The clipboard has nothing to paste. Copy or cut items first."));
         } else if (readOnly && !pane->view()->isFlat()) {
             pane->reportYaziMessage(folderReadOnly);
-        } else if (!m_pasteAction->isEnabled() || !FileOperations::paste(pane->url(), this)) {
+        } else if (!m_pasteAction->isEnabled()) {
             pane->reportYaziMessage(i18nc("@info:status %1 is an action such as Move to Trash", "%1 is not available here.", i18nc("@action", "Paste")));
+        } else {
+            const bool cut = FileOperations::clipboardDataIsCut();
+            const QList<QUrl> sources = cut ? FileOperations::clipboardUrls() : QList<QUrl>();
+            KJob *job = FileOperations::paste(pane->url(), this);
+            if (cut && job) {
+                pane->view()->followRemoval(sources, job);
+            } else if (!job) {
+                pane->reportYaziMessage(i18nc("@info:status %1 is an action such as Move to Trash", "%1 is not available here.", i18nc("@action", "Paste")));
+            }
         }
         return;
     }
