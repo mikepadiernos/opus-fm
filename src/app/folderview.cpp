@@ -573,7 +573,9 @@ public:
             const KFileItem item = itemAt(index);
             // A locked password-gated folder shows a lock rather than a preview of its contents.
             if (FolderGates::instance()->isLockedGateItem(item)) {
-                return SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                const QIcon locked =
+                    SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                return FolderColors::shadeHidden(locked, item.url());
             }
             const QIcon icon = FolderColors::decorate(SymbolicIcon::wrap(value.value<QIcon>(), item.iconName(), item.overlays()), item);
             if (Settings::showFilePins() && metadataForItem(item).value(QStringLiteral("pins")).toArray().contains(item.name())) {

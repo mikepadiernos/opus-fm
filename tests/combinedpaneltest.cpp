@@ -6,6 +6,7 @@
 #include "mainwindow.h"
 #include "pane.h"
 #include "settings.h"
+#include "testicontheme.h"
 #include "workspacelocations.h"
 
 #include <KActionCollection>
@@ -193,6 +194,65 @@ private Q_SLOTS:
         tree.setShowHiddenFolders(true);
         QVERIFY(tree.showHiddenFolders());
         QTRY_VERIFY(childNamed(view->model(), view->model()->index(0, 0), QStringLiteral(".secret")).isValid());
+    }
+
+    void combinedPanelDistinguishesDotFolders()
+    {
+        QTemporaryDir theme;
+        QVERIFY(theme.isValid());
+        const QString oldTheme = QIcon::themeName();
+        const QStringList oldPaths = QIcon::themeSearchPaths();
+        const auto restoreTheme = qScopeGuard([&] {
+            QIcon::setThemeSearchPaths(oldPaths);
+            QIcon::setThemeName(oldTheme);
+        });
+        QVERIFY(TestIconTheme::install(theme.path(), {QStringLiteral("inode-directory")}, {QStringLiteral("folder")}));
+        QVERIFY(QDir(m_root.path()).mkpath(QStringLiteral("a/.secret")));
+        const QUrl hidden = url(QStringLiteral("a/.secret"));
+
+        MainWindow window;
+        auto *panel = window.findChild<CombinedPanel *>();
+        QVERIFY(panel);
+        auto *placesView = panel->findChild<KFilePlacesView *>();
+        QVERIFY(placesView);
+        auto *places = qobject_cast<KFilePlacesModel *>(placesView->model());
+        QVERIFY(places);
+        places->addPlace(QStringLiteral("Hidden test"), hidden, QStringLiteral("inode-directory"));
+        const auto removePlace = qScopeGuard([&] {
+            for (int row = places->rowCount() - 1; row >= 0; --row) {
+                if (places->url(places->index(row, 0)) == hidden) {
+                    places->removePlace(places->index(row, 0));
+                }
+            }
+        });
+        QVERIFY(window.favorites()->add(hidden));
+        panel->folderTree()->setShowHiddenFolders(true);
+        panel->folderTree()->reveal(hidden);
+        const auto views = panel->folderTree()->findChildren<QTreeView *>();
+        QCOMPARE(views.size(), 2);
+        QTRY_COMPARE(views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url(), hidden);
+        const QColor original = TestIconTheme::colorAt(QIcon::fromTheme(QStringLiteral("inode-directory")), 16);
+        const auto shadedRed = [original](const QModelIndex &index) {
+            const QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
+            const QColor pixel = TestIconTheme::colorAt(icon, 16);
+            return !icon.isNull() && pixel.alpha() == original.alpha() && pixel.red() >= original.red() * 0.5 && pixel.red() <= original.red() * 0.6
+                && pixel.green() == 0 && pixel.blue() == 0;
+        };
+        QModelIndex place;
+        for (int row = 0; row < places->rowCount(); ++row) {
+            if (places->url(places->index(row, 0)) == hidden) {
+                place = places->index(row, 0);
+                break;
+            }
+        }
+        QVERIFY(place.isValid());
+        QVERIFY(shadedRed(place));
+        QVERIFY(shadedRed(window.favorites()->index(0, 0)));
+        QVERIFY(shadedRed(views.at(1)->currentIndex()));
+        QCOMPARE(TestIconTheme::colorAt(place.data(Qt::DecorationRole).value<QIcon>(), 16),
+                 TestIconTheme::colorAt(window.favorites()->index(0, 0).data(Qt::DecorationRole).value<QIcon>(), 16));
+        QCOMPARE(TestIconTheme::colorAt(place.data(Qt::DecorationRole).value<QIcon>(), 16),
+                 TestIconTheme::colorAt(views.at(1)->currentIndex().data(Qt::DecorationRole).value<QIcon>(), 16));
     }
 
     void treeFoldersOfferAMenuAndTakeDrops()

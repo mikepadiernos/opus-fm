@@ -2,6 +2,7 @@
 
 #include "favoritesmodel.h"
 
+#include "foldercolors.h"
 #include "symbolicicon.h"
 
 #include <KConfig>
@@ -107,8 +108,11 @@ QVariant FavoritesModel::data(const QModelIndex &index, int role) const
     case Qt::DisplayRole:
     case Qt::EditRole:
         return favorite.customTitle.isEmpty() ? defaultTitle(favorite.url) : favorite.customTitle;
-    case Qt::DecorationRole:
-        return SymbolicIcon::fromTheme(KIO::iconNameForUrl(favorite.url));
+    case Qt::DecorationRole: {
+        const QIcon icon = SymbolicIcon::fromTheme(KIO::iconNameForUrl(favorite.url));
+        const QIcon shaded = FolderColors::shadeHidden(icon, favorite.url);
+        return shaded.cacheKey() != icon.cacheKey() && favorite.url.isLocalFile() && QFileInfo(favorite.url.toLocalFile()).isFile() ? icon : shaded;
+    }
     case Qt::ToolTipRole:
         return favorite.url.toDisplayString(QUrl::PreferLocalFile);
     case UrlRole:
