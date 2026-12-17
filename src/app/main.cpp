@@ -173,7 +173,7 @@ int main(int argc, char **argv)
     aboutData.setupCommandLine(&parser);
     parser.addPositionalArgument(QStringLiteral("path"), i18n("Folders to open; the first two fill the panes"), QStringLiteral("[path…]"));
     const QCommandLineOption resetAppearanceOption(QStringLiteral("reset-appearance"),
-                                                   i18n("Reset the appearance options to follow Plasma, keeping folder colour rules"));
+                                                   i18n("Reset the appearance options to their defaults, keeping folder colour rules"));
     const QCommandLineOption noWorkspaceAppearanceOption(QStringLiteral("no-workspace-appearance"),
                                                          i18n("Ignore appearance options attached to workspaces in this session"));
     const QCommandLineOption fileManagerServiceOption(QStringLiteral("file-manager-service"),
@@ -254,10 +254,10 @@ int main(int argc, char **argv)
         // Reset before the window is created, so it never opens with the
         // appearance that is being reset.
         if (AppearanceDefaults::reset(Settings::self()).isEmpty()) {
-            appearanceMessage = i18nc("@info:status", "The appearance options already follow Plasma.");
+            appearanceMessage = i18nc("@info:status", "The appearance options are already at their defaults.");
         } else {
             Settings::self()->save();
-            appearanceMessage = i18nc("@info:status", "The appearance options were reset to follow Plasma.");
+            appearanceMessage = i18nc("@info:status", "The appearance options were reset to their defaults.");
         }
     }
 

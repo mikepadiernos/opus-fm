@@ -181,6 +181,11 @@ bool isStatusBar(const QWidget *widget)
     return qobject_cast<const QStatusBar *>(widget) || widget->objectName() == QLatin1String("paneStatusBar");
 }
 
+bool isPaneTabBar(const QWidget *widget)
+{
+    return qobject_cast<const QTabBar *>(widget) && widget->objectName() == QLatin1String("paneTabBar");
+}
+
 /// How much highlight a light selection and a light hover mix into the background.
 constexpr qreal LightSelectionAmount = 0.2;
 constexpr qreal LightHoverAmount = 0.1;
@@ -343,7 +348,7 @@ AppearanceStyle::Options AppearanceStyle::configured()
     options.selection = static_cast<Selection>(std::clamp(int(EffectiveAppearance::selectionStyle()), 0, int(Selection::AccentBar)));
     options.hoverHighlight = EffectiveAppearance::hoverHighlight();
     options.spacingScale = std::clamp(EffectiveAppearance::spacingScale(), MinimumSpacingScale, MaximumSpacingScale);
-    options.tabShape = static_cast<TabShape>(std::clamp(int(EffectiveAppearance::tabShape()), 0, int(TabShape::Flat)));
+    options.tabShape = static_cast<TabShape>(std::clamp(int(EffectiveAppearance::tabShape()), 0, int(TabShape::Accent)));
     options.tabIndicator = static_cast<TabIndicator>(std::clamp(int(EffectiveAppearance::tabIndicator()), 0, int(TabIndicator::None)));
     options.tabColorStrength = static_cast<TabColorStrength>(std::clamp(int(EffectiveAppearance::tabColorStrength()), 0, int(TabColorStrength::Strong)));
     options.statusBarStyle = static_cast<StatusBarStyle>(std::clamp(int(EffectiveAppearance::statusBarStyle()), 0, int(StatusBarStyle::Shaded)));
@@ -351,6 +356,9 @@ AppearanceStyle::Options AppearanceStyle::configured()
     if (AppearanceDefaults::effectsSuspended()) {
         options.radius = FollowStyle;
         options.tabColorStrength = TabColorStrength::Text;
+        if (options.tabShape == TabShape::Accent) {
+            options.tabShape = TabShape::FollowStyle;
+        }
     }
     return options;
 }
@@ -775,9 +783,32 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
             return;
         }
     }
+    if (element == CE_TabBarTabLabel && m_options.tabShape == TabShape::Accent && isPaneTabBar(widget)) {
+        if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
+            const auto *bar = qobject_cast<const QTabBar *>(widget);
+            const QColor background = accentTabBackground(*tab, tabColor(*tab, widget));
+            const QColor specified = tab->tabIndex >= 0 && tab->tabIndex < bar->count() && m_options.tabColorStrength == TabColorStrength::Text
+                ? bar->tabTextColor(tab->tabIndex)
+                : QColor();
+            const QColor neutral = ColorSchemes::contrastRatio(Qt::white, background) >= ColorSchemes::contrastRatio(Qt::black, background) ? QColor(Qt::white)
+                                                                                                                                            : QColor(Qt::black);
+            const QColor text = specified.isValid() ? ColorSchemes::readable(specified, background, TextContrast) : neutral;
+            QStyleOptionTab adjusted(*tab);
+            for (const auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
+                for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText, QPalette::HighlightedText}) {
+                    adjusted.palette.setColor(group, role, text);
+                }
+            }
+            QProxyStyle::drawControl(element, &adjusted, painter, widget);
+            return;
+        }
+    }
     if (element == CE_TabBarTabShape) {
         if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
             TabShape shape = m_options.tabShape;
+            if (shape == TabShape::Accent && !isPaneTabBar(widget)) {
+                shape = TabShape::FollowStyle;
+            }
             if (shape == TabShape::FollowStyle && m_options.radius != FollowStyle) {
                 shape = TabShape::Rounded;
             }
@@ -840,6 +871,18 @@ QColor AppearanceStyle::tabColor(const QStyleOptionTab &tab, const QWidget *widg
     return data.typeId() == QMetaType::QColor ? data.value<QColor>() : QColor();
 }
 
+QColor AppearanceStyle::accentTabBackground(const QStyleOptionTab &tab, const QColor &color) const
+{
+    const bool selected = tab.state & State_Selected;
+    const bool hovered = (tab.state & State_MouseOver) && (tab.state & State_Enabled);
+    QColor background = color.isValid() ? tabColorFill(Qt::black, color, m_options.tabColorStrength, selected) : QColor(Qt::black);
+    if (selected || hovered) {
+        const QColor accent = ColorSchemes::readable(tab.palette.color(colorGroup(&tab), QPalette::Highlight), Qt::black, 3.0);
+        background = mixed(background, accent, selected ? 0.32 : 0.18);
+    }
+    return background;
+}
+
 void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter) const
 {
     const bool selected = tab.state & State_Selected;
@@ -850,9 +893,11 @@ void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, c
     if (shape == TabShape::Rounded) {
         radius = m_options.radius == FollowStyle ? DefaultRoundedRadius : m_options.radius;
     }
-    const QRectF rect = QRectF(tab.rect).adjusted(1, 1, -1, -1);
+    const QRectF rect = shape == TabShape::Accent ? QRectF(tab.rect) : QRectF(tab.rect).adjusted(1, 1, -1, -1);
     QColor fill;
-    if (tabColor.isValid()) {
+    if (shape == TabShape::Accent) {
+        fill = accentTabBackground(tab, tabColor);
+    } else if (tabColor.isValid()) {
         fill = tabColorFill(tab.palette.color(group, QPalette::Window), tabColor, m_options.tabColorStrength, selected);
         if (hovered && !selected) {
             fill = mixed(fill, highlight, LightHoverAmount);
@@ -864,7 +909,7 @@ void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, c
     if (fill.isValid()) {
         fillPath(painter, roundedPath(rect, radius, true, true), fill);
     }
-    if (!selected) {
+    if (!selected || shape == TabShape::Accent) {
         return;
     }
     // The active tab keeps an indicator on the edge facing its content, so it
