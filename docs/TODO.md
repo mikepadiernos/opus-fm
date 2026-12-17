@@ -25,7 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Native installation](#native-installation)                        | 1        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 2        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -38,6 +38,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
+| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Development][development]         |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -144,6 +145,26 @@ with more than one issue label the first field **Milestone and issues**.
 [#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
 [development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+
+### Lower pane tab on Plasma (#925)
+
+- **Issue:** [#925], **Development**, confirmed on 2026-12-16.
+- **Blocker:** The screenshot shows a blank lower pane tab, but the trigger has
+  not been reproduced in the isolated offscreen test environment.
+- **Confirmed state:** Both stacked tab labels rendered offscreen with the
+  Starkly style, square corners and tinted tab colours, including after a
+  session restore. The screenshot came from an installed executable older than
+  the uninstalled toolbar fix in [#924].
+- **Report:**
+  [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
+- **Steps to resume:** Run the current build in the affected Plasma session
+  without overwriting the user's configuration. Compare the lower tab bar's
+  visibility, geometry, tab count and label with a clean isolated session.
+  Capture only relevant settings and widget state; do not reset user data. Add a
+  failing regression test once the trigger is known, then fix and verify it.
+
+[#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
+[#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
 
 ## M27: Integrations
 
