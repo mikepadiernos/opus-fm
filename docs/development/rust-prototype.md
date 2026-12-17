@@ -7,7 +7,7 @@
 [![Issue #250](https://img.shields.io/badge/issue-%23250-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/250)
 [![Issue #480](https://img.shields.io/badge/issue-%23480-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/480)
 ![Milestone M21](https://img.shields.io/badge/milestone-M21-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 M21 evaluated Rust for self-contained core logic by reimplementing the advanced
 search query parser ([#242]) behind a narrow C ABI. This document records what
