@@ -392,7 +392,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                    {createCardsPage(), i18nc("@title:tab", "Cards"), QStringLiteral("cards")},
                    {createSelectionPage(), i18nc("@title:tab", "Selection"), QStringLiteral("selection")},
                    {createFiltersPage(), i18nc("@title:tab", "Filters"), QStringLiteral("filters")},
-                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats"), QStringLiteral("folder-formats")}},
+                   {createFolderFormatsPage(), i18nc("@title:tab", "Folder Formats"), QStringLiteral("folder-formats")},
+                   {createFolderTypeColumnsPage(), i18nc("@title:tab", "Folder Type Columns"), QStringLiteral("folder-type-columns")}},
                   i18nc("@title:group", "View"),
                   QStringLiteral("view-list-icons"));
     addTabbedPage({{createYaziActivationPage(), i18nc("@title:tab", "Activation"), QStringLiteral("activation")},
@@ -3482,6 +3483,20 @@ QWidget *SettingsDialog::createFolderFormatsPage()
     auto *description = new QLabel(i18nc("@info", "Manage the current folder's format and inheritance in View › Folder Format."), page);
     description->setWordWrap(true);
     form->addRow(description);
+    return page;
+}
+
+QWidget *SettingsDialog::createFolderTypeColumnsPage()
+{
+    auto *page = new QWidget;
+    auto *form = new QFormLayout(page);
+    auto *mediaNote =
+        new QLabel(i18nc("@info", "For folders with at least 80% audio, video, or image files, add these columns unless a folder format is set."), page);
+    mediaNote->setWordWrap(true);
+    form->addRow(mediaNote);
+    form->addRow(i18nc("@label", "Audio folders:"), bound(new IconInformationList(nullptr, false, true), QStringLiteral("AudioFolderColumns"), "information"));
+    form->addRow(i18nc("@label", "Video folders:"), bound(new IconInformationList(nullptr, false, true), QStringLiteral("VideoFolderColumns"), "information"));
+    form->addRow(i18nc("@label", "Image folders:"), bound(new IconInformationList(nullptr, false, true), QStringLiteral("ImageFolderColumns"), "information"));
     return page;
 }
 
