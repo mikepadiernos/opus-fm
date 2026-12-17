@@ -463,9 +463,14 @@ Listing column header
 ├── Visible Columns
 ├── Group Column
 ├── Fit Column
+├── Fill Remaining Space
 ├── Fit All Columns
 └── Group By
 ```
+
+**Fill Remaining Space** makes the selected column stretch with the pane. Other
+visible columns retain their widths; fitting a column to its contents turns off
+stretching for that column.
 
 ##### Pane tab
 

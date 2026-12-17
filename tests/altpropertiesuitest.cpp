@@ -3,18 +3,23 @@
 #include "folderview.h"
 #include "mainwindow.h"
 #include "pane.h"
+#include "settings.h"
 
+#include <KDirModel>
 #include <KPropertiesDialog>
 #include <KSharedConfig>
 
 #include <QAbstractItemView>
 #include <QDir>
 #include <QFile>
+#include <QHeaderView>
 #include <QProxyStyle>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTreeView>
 
 namespace
 {
@@ -26,6 +31,18 @@ public:
     {
         if (hint == QStyle::SH_ItemView_ActivateItemOnSingleClick) {
             return 1;
+        }
+        return QProxyStyle::styleHint(hint, option, widget, returnData);
+    }
+};
+
+class DoubleClickStyle : public QProxyStyle
+{
+public:
+    int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const override
+    {
+        if (hint == QStyle::SH_ItemView_ActivateItemOnSingleClick) {
+            return 0;
         }
         return QProxyStyle::styleHint(hint, option, widget, returnData);
     }
@@ -221,6 +238,164 @@ private Q_SLOTS:
         QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, iconPoint(view, QStringLiteral("folder")));
         QTRY_COMPARE(opened.size(), 1);
         QVERIFY(propertiesDialogs(window).isEmpty());
+        view->setStyle(nullptr);
+    }
+
+    void wholeRowOpeningFollowsSingleClickPolicy()
+    {
+        SingleClickStyle style;
+        FolderView folder;
+        folder.resize(800, 400);
+        folder.setUrl(QUrl::fromLocalFile(m_root.path()));
+        folder.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&folder));
+        auto *view = folder.currentView();
+        view->setStyle(&style);
+        QTRY_VERIFY(indexNamed(view, QStringLiteral("folder")).isValid());
+        const QModelIndex index = indexNamed(view, QStringLiteral("folder")).siblingAtColumn(KDirModel::ModifiedTime);
+        const QPoint point = view->visualRect(index).center();
+        QVERIFY(view->viewport()->rect().contains(point));
+        QSignalSpy opened(&folder, &FolderView::itemActivated);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 0);
+        folder.setOpenFromAnywhere(true);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 1);
+        QCOMPARE(qvariant_cast<KFileItem>(opened.first().first()).name(), QStringLiteral("folder"));
+        QSignalSpy properties(&folder, &FolderView::propertiesRequested);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::AltModifier, point);
+        QCOMPARE(properties.size(), 1);
+        QCOMPARE(opened.size(), 1);
+        view->setStyle(nullptr);
+    }
+
+    void wholeRowOpeningFollowsDoubleClickPolicy()
+    {
+        DoubleClickStyle style;
+        FolderView folder;
+        folder.resize(800, 400);
+        folder.setUrl(QUrl::fromLocalFile(m_root.path()));
+        folder.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&folder));
+        auto *view = folder.currentView();
+        view->setStyle(&style);
+        QTRY_VERIFY(indexNamed(view, QStringLiteral("a.txt")).isValid());
+        folder.setOpenFromAnywhere(true);
+        const QModelIndex index = indexNamed(view, QStringLiteral("a.txt")).siblingAtColumn(KDirModel::ModifiedTime);
+        const QPoint point = view->visualRect(index).center();
+        QSignalSpy opened(&folder, &FolderView::itemActivated);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 0);
+        const QModelIndex other = indexNamed(view, QStringLiteral("b.txt")).siblingAtColumn(KDirModel::ModifiedTime);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::ControlModifier, view->visualRect(other).center());
+        QCOMPARE(selectedNames(&folder), QStringList({QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
+        QCOMPARE(opened.size(), 0);
+        doubleClick(view, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 1);
+        QCOMPARE(qvariant_cast<KFileItem>(opened.first().first()).name(), QStringLiteral("a.txt"));
+        auto *tree = qobject_cast<QTreeView *>(view);
+        QVERIFY(tree);
+        for (int section = 0; section < tree->header()->count(); ++section) {
+            tree->header()->setSectionResizeMode(section, QHeaderView::Interactive);
+            tree->header()->resizeSection(section, 60);
+        }
+        const QPoint blank(tree->viewport()->width() - 10, tree->visualRect(indexNamed(view, QStringLiteral("a.txt"))).center().y());
+        QVERIFY(!tree->indexAt(blank).isValid());
+        doubleClick(view, Qt::NoModifier, blank);
+        QCOMPARE(opened.size(), 2);
+        folder.setDragFromAnywhere(true);
+        doubleClick(view, Qt::NoModifier, blank);
+        QCOMPARE(opened.size(), 3);
+        view->setStyle(nullptr);
+    }
+
+    void wholeRowSettingAppliesAndSurvivesNavigation()
+    {
+        const bool previous = Settings::openFromAnywhere();
+        const auto restore = qScopeGuard([previous] {
+            Settings::setOpenFromAnywhere(previous);
+            Settings::self()->save();
+        });
+        Settings::setOpenFromAnywhere(false);
+        Settings::self()->save();
+        SingleClickStyle style;
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QAbstractItemView *view = nullptr;
+        openFolder(window, view);
+        if (QTest::currentTestFailed()) {
+            return;
+        }
+        view->setStyle(&style);
+        FolderView *folder = window.activePane()->view();
+        QObject::disconnect(folder, &FolderView::itemActivated, nullptr, nullptr);
+        QSignalSpy opened(folder, &FolderView::itemActivated);
+        const auto clickFileRow = [&] {
+            const QModelIndex index = indexNamed(view, QStringLiteral("a.txt")).siblingAtColumn(KDirModel::ModifiedTime);
+            QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, view->visualRect(index).center());
+        };
+        clickFileRow();
+        QCOMPARE(opened.size(), 0);
+        Settings::setOpenFromAnywhere(true);
+        Settings::self()->save();
+        window.applySettings();
+        clickFileRow();
+        QCOMPARE(opened.size(), 1);
+        window.activePane()->setUrl(QUrl::fromLocalFile(path(QStringLiteral("folder"))));
+        QTRY_VERIFY(!folder->isLoading());
+        window.activePane()->setUrl(QUrl::fromLocalFile(m_root.path()));
+        QTRY_VERIFY(indexNamed(view, QStringLiteral("a.txt")).isValid());
+        clickFileRow();
+        QCOMPARE(opened.size(), 2);
+        view->setStyle(nullptr);
+    }
+
+    void wholeRowOpeningIncludesSpaceAfterColumns()
+    {
+        SingleClickStyle style;
+        FolderView folder;
+        folder.resize(1000, 400);
+        folder.setUrl(QUrl::fromLocalFile(m_root.path()));
+        folder.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&folder));
+        auto *view = qobject_cast<QTreeView *>(folder.currentView());
+        QVERIFY(view);
+        view->setStyle(&style);
+        QTRY_VERIFY(indexNamed(view, QStringLiteral("a.txt")).isValid());
+        folder.setOpenFromAnywhere(true);
+        for (int section = 0; section < view->header()->count(); ++section) {
+            view->header()->setSectionResizeMode(section, QHeaderView::Interactive);
+            view->header()->resizeSection(section, 80);
+        }
+        const QPoint point(view->viewport()->width() - 10, view->visualRect(indexNamed(view, QStringLiteral("a.txt"))).center().y());
+        QVERIFY(!view->indexAt(point).isValid());
+        QSignalSpy opened(&folder, &FolderView::itemActivated);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 1);
+        QCOMPARE(qvariant_cast<KFileItem>(opened.first().first()).name(), QStringLiteral("a.txt"));
+        folder.setDragFromAnywhere(true);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 2);
+        QTest::mousePress(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        const QPoint moved = point + QPoint(1, 0);
+        QMouseEvent move(QEvent::MouseMove, moved, view->viewport()->mapToGlobal(moved), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(view->viewport(), &move);
+        QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier, moved);
+        QCOMPARE(opened.size(), 3);
+        folder.setSelectionMode(true);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, point);
+        QCOMPARE(opened.size(), 3);
+        QCOMPARE(folder.selectedItems().size(), 0);
+        folder.setSelectionMode(false);
+        view->setLayoutDirection(Qt::RightToLeft);
+        const QPoint rtlPoint(10, view->visualRect(indexNamed(view, QStringLiteral("a.txt"))).center().y());
+        QVERIFY(!view->indexAt(rtlPoint).isValid());
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, rtlPoint);
+        QCOMPARE(opened.size(), 4);
+        const QPoint below(rtlPoint.x(), view->viewport()->height() - 5);
+        QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, below);
+        QCOMPARE(opened.size(), 4);
         view->setStyle(nullptr);
     }
 };
