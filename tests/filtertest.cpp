@@ -1265,9 +1265,10 @@ private Q_SLOTS:
         header->resizeSection(KDirModel::Size, 145);
         view.setColumnVisible(KDirModel::Owner, true);
         header->moveSection(header->visualIndex(KDirModel::Owner), 1);
-        const auto trigger = [&view, header](const QString &submenuName, const QString &actionName, bool enterName) {
+        bool plainConfirmation = false;
+        const auto trigger = [&view, header, &plainConfirmation](const QString &submenuName, const QString &actionName, bool enterName) {
             bool found = false;
-            QTimer::singleShot(0, &view, [&view, &found, submenuName, actionName, enterName] {
+            QTimer::singleShot(0, &view, [&view, &found, &plainConfirmation, submenuName, actionName, enterName] {
                 auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
                 if (!menu) {
                     return;
@@ -1278,13 +1279,14 @@ private Q_SLOTS:
                     for (QAction *action : container->actions()) {
                         if (action->objectName() == actionName) {
                             found = true;
-                            QTimer::singleShot(0, &view, [enterName] {
+                            QTimer::singleShot(0, &view, [enterName, &plainConfirmation] {
                                 if (enterName) {
                                     if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
-                                        dialog->setTextValue(QStringLiteral("Compact"));
+                                        dialog->setTextValue(QStringLiteral("Compact & Team"));
                                         dialog->accept();
                                     }
                                 } else if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                                    plainConfirmation = dialog->text().contains(QStringLiteral("Compact & Team")) && dialog->textFormat() == Qt::PlainText;
                                     dialog->button(QMessageBox::Yes)->click();
                                 }
                             });
@@ -1302,13 +1304,14 @@ private Q_SLOTS:
         header->resizeSection(KDirModel::Size, 240);
         view.setColumnVisible(KDirModel::Owner, false);
         tree->sortByColumn(KDirModel::ModifiedTime, Qt::DescendingOrder);
-        QVERIFY(trigger(QStringLiteral("applyColumnPresetMenu"), QStringLiteral("Compact"), false));
+        QVERIFY(trigger(QStringLiteral("applyColumnPresetMenu"), QStringLiteral("Compact & Team"), false));
         QCOMPARE(header->sectionSize(KDirModel::Size), 145);
         QVERIFY(!tree->isColumnHidden(KDirModel::Owner));
         QCOMPARE(header->visualIndex(KDirModel::Owner), 1);
         QCOMPARE(header->sortIndicatorSection(), int(KDirModel::ModifiedTime));
         QCOMPARE(header->sortIndicatorOrder(), Qt::DescendingOrder);
-        QVERIFY(trigger(QStringLiteral("deleteColumnPresetMenu"), QStringLiteral("Compact"), false));
+        QVERIFY(trigger(QStringLiteral("deleteColumnPresetMenu"), QStringLiteral("Compact & Team"), false));
+        QVERIFY(plainConfirmation);
         QString error;
         QVERIFY(ColumnPresets::load(KSharedConfig::openConfig()->group(QStringLiteral("DetailsColumnPresets")), &error).isEmpty());
         QVERIFY(error.isEmpty());

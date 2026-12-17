@@ -161,12 +161,14 @@ void FolderView::addColumnPresetMenu(QMenu *menu)
         QAction *deleteAction = remove->addAction(preset.name);
         deleteAction->setObjectName(preset.name);
         connect(deleteAction, &QAction::triggered, this, [this, group, preset] {
-            if (QMessageBox::question(this,
-                                      i18nc("@title:window", "Delete Column Preset"),
-                                      i18nc("@info %1 is a preset name", "Delete the column preset “%1”?", preset.name.toHtmlEscaped()),
-                                      QMessageBox::Yes | QMessageBox::No,
-                                      QMessageBox::No)
-                != QMessageBox::Yes) {
+            QMessageBox confirmation(QMessageBox::Question,
+                                     i18nc("@title:window", "Delete Column Preset"),
+                                     i18nc("@info %1 is a preset name", "Delete the column preset “%1”?", preset.name),
+                                     QMessageBox::Yes | QMessageBox::No,
+                                     this);
+            confirmation.setTextFormat(Qt::PlainText);
+            confirmation.setDefaultButton(QMessageBox::No);
+            if (confirmation.exec() != QMessageBox::Yes) {
                 return;
             }
             QString error;
