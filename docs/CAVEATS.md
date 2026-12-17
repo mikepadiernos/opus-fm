@@ -2221,8 +2221,9 @@ with these limits
 [interaction](refinements/03-interaction.md#next-item-after-removal) for what
 changed.
 
-- **Other moves:** Items moved by **Cut** and **Paste** or by drag and drop
-  don't move the selection; the pane's selection is left empty.
+- **Other moves:** Items moved by **Cut** and **Paste** move the originating
+  pane's selection to the next remaining item. Drag-and-drop moves leave the
+  pane's selection empty.
 - **First removed item:** With several items selected, the selection moves to
   the item after the first of them in view order, not after the last.
 - **Late notifications:** KIO reports removed items shortly after the operation
@@ -2237,7 +2238,7 @@ changed.
 - **Recommendation:** To keep working from the keyboard after clearing items,
   use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
   Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other Pane**
-  (<kbd>F6</kbd>) or the **Move To** menu rather than **Cut** and **Paste** or
+  (<kbd>F6</kbd>), the **Move To** menu or **Cut** and **Paste** rather than
   drag and drop. When removing items that aren't next to each other, expect the
   selection to land after the first of them. If the selection doesn't move, for
   example after a very slow remote operation, click an item or use the arrow
@@ -2245,7 +2246,7 @@ changed.
   - Comment:
     [#843.7333696859](https://github.com/mikepadiernos/plasma-opus/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
-  - Follow **Cut** and **Paste** and drag-and-drop moves started from the pane.
+  - Follow drag-and-drop moves started from the pane.
   - Track the removed items until KIO reports them, rather than for a fixed time
     after the operation ends.
   - Check **Move to Trash** and the moves in a Plasma session, and cover them in
