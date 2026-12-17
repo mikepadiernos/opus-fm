@@ -84,6 +84,7 @@ void DetailsView::mousePressEvent(QMouseEvent *event)
     const QPoint pos = event->position().toPoint();
     const QModelIndex row = rowIndexAt(pos);
     if (m_dragFromAnywhere && m_openFromAnywhere && event->button() == Qt::LeftButton && !indexAt(pos).isValid() && row.isValid()) {
+        // Translate trailing space to a cell while preserving the drag distance.
         m_translatedIndex = row;
         m_translatedOrigin = pos;
         m_translatedPosition = QPoint(visualRect(row).intersected(viewport()->rect()).center().x(), pos.y());
@@ -181,6 +182,7 @@ void DetailsView::mouseReleaseEvent(QMouseEvent *event)
     }
     if (!m_band->isVisible() && m_bandPressedIndex.isValid()) {
         if (m_openFromAnywhere) {
+            // Forward a click only after it has not become a selection rectangle.
             QMouseEvent press(QEvent::MouseButtonPress,
                               m_clickPosition,
                               viewport()->mapToGlobal(m_clickPosition),
