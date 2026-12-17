@@ -13,6 +13,7 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QScopeGuard>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -41,6 +42,7 @@ private Q_SLOTS:
         image.fill(Qt::red);
         QVERIFY(image.save(path));
         MetadataEditDialog dialog(path);
+        QSignalSpy written(&dialog, &MetadataEditDialog::metadataWriteFinished);
         auto *preview = dialog.findChild<QPushButton *>(QStringLiteral("metadataPreview"));
         auto *apply = dialog.findChild<QPushButton *>(QStringLiteral("metadataApply"));
         QTRY_VERIFY(preview->isEnabled());
@@ -61,7 +63,43 @@ private Q_SLOTS:
         apply->click();
         auto *status = dialog.findChild<QLabel *>(QStringLiteral("metadataStatus"));
         QTRY_VERIFY_WITH_TIMEOUT(status->text().contains(QStringLiteral("updated and verified")), 15000);
+        QCOMPARE(written.count(), 1);
+        QCOMPARE(written.first().first().toString(), path);
         QCOMPARE(MetadataEditor::read(path).values.value(QStringLiteral("Artist")), QStringLiteral("Changed artist"));
+    }
+
+    void reportsCompletedWriteAttemptAfterFileChanges()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("exiftool")).isEmpty()) {
+            QSKIP("ExifTool is not installed");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString path = root.filePath(QStringLiteral("image.jpg"));
+        QImage image(4, 4, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        MetadataEditDialog dialog(path);
+        auto *preview = dialog.findChild<QPushButton *>(QStringLiteral("metadataPreview"));
+        auto *save = dialog.findChild<QPushButton *>(QStringLiteral("metadataApply"));
+        QTRY_VERIFY(preview->isEnabled());
+        dialog.findChild<QLineEdit *>(QStringLiteral("metadataField_Artist"))->setText(QStringLiteral("New artist"));
+        preview->click();
+        QVERIFY(save->isEnabled());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::Append));
+        QCOMPARE(file.write("changed"), 7);
+        file.close();
+        QSignalSpy written(&dialog, &MetadataEditDialog::metadataWriteFinished);
+        QTimer::singleShot(0, [] {
+            auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            box->button(QMessageBox::Yes)->click();
+        });
+        save->click();
+        QTRY_COMPARE_WITH_TIMEOUT(written.count(), 1, 15000);
+        QCOMPARE(written.first().first().toString(), path);
+        QVERIFY(dialog.findChild<QLabel *>(QStringLiteral("metadataStatus"))->text().contains(QStringLiteral("file changed")));
     }
 
     void showsUnusableExifToolError()
