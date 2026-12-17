@@ -573,7 +573,9 @@ public:
             const KFileItem item = itemAt(index);
             // A locked password-gated folder shows a lock rather than a preview of its contents.
             if (FolderGates::instance()->isLockedGateItem(item)) {
-                return SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                const QIcon locked =
+                    SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                return FolderColors::shadeHidden(locked, item.url());
             }
             const QIcon icon = FolderColors::decorate(SymbolicIcon::wrap(value.value<QIcon>(), item.iconName(), item.overlays()), item);
             if (Settings::showFilePins() && metadataForItem(item).value(QStringLiteral("pins")).toArray().contains(item.name())) {
@@ -1262,6 +1264,19 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_details->header(), &QHeaderView::sectionMoved, this, [this] {
         saveFolderFormat();
+        scheduleColumnLayoutSave();
+    });
+    m_columnLayoutSaveTimer = new QTimer(this);
+    m_columnLayoutSaveTimer->setSingleShot(true);
+    m_columnLayoutSaveTimer->setInterval(300);
+    connect(m_columnLayoutSaveTimer, &QTimer::timeout, this, &FolderView::saveColumnLayout);
+    connect(m_details->header(), &QHeaderView::sectionResized, this, [this](int column) {
+        if ((QApplication::mouseButtons() & Qt::LeftButton) && m_details->header()->sectionResizeMode(column) == QHeaderView::Interactive) {
+            scheduleColumnLayoutSave();
+        }
+    });
+    connect(m_details->header(), &QHeaderView::sectionHandleDoubleClicked, this, [this] {
+        scheduleColumnLayoutSave();
     });
     applyDetailsPreferences();
     applyCompactPreferences();
@@ -1274,6 +1289,9 @@ FolderView::FolderView(QWidget *parent)
 
 FolderView::~FolderView()
 {
+    if (m_columnLayoutSaveTimer->isActive()) {
+        saveColumnLayout();
+    }
     cancelFolderSizeJobs();
     // ~KCoreDirLister emits clear() while ~QWidget deletes children, after this type is gone.
     m_lister->disconnect(this);
@@ -1343,6 +1361,9 @@ void FolderView::setUrl(const QUrl &url)
 {
     if (!url.isValid() || url == m_folder) {
         return;
+    }
+    if (m_columnLayoutSaveTimer->isActive()) {
+        saveColumnLayout();
     }
     cancelFolderSizeJobs();
     m_folder = url;
@@ -1675,6 +1696,11 @@ void FolderView::setDragFromAnywhere(bool enabled)
     m_details->setDragFromAnywhere(enabled);
 }
 
+void FolderView::setOpenFromAnywhere(bool enabled)
+{
+    m_details->setOpenFromAnywhere(enabled);
+}
+
 void FolderView::setColumnVisible(int column, bool visible)
 {
     if (column != KDirModel::Name) {
@@ -1690,6 +1716,11 @@ bool FolderView::isColumnVisible(int column) const
 void FolderView::setRatingColumn(bool enabled)
 {
     m_proxy->setRatingColumn(enabled);
+}
+
+bool FolderView::ratingColumn() const
+{
+    return m_proxy->ratingColumn();
 }
 
 void FolderView::setSorting(int column, Qt::SortOrder order)
@@ -2570,7 +2601,16 @@ void FolderView::reloadListingSettings()
     m_minimap->setMinimapWidth(Settings::fileListMinimapWidth());
     setFileListMinimapVisible(Settings::showFileListMinimap());
     updateFolderSizeRefreshTimer();
+    if (m_columnLayoutSaveTimer->isActive()) {
+        saveColumnLayout();
+    }
+    const bool applying = m_applyingFolderFormat;
+    m_applyingFolderFormat = true;
     applyDetailsPreferences();
+    if (!m_formatLocked) {
+        restoreColumnLayout();
+    }
+    m_applyingFolderFormat = applying;
     applyCompactPreferences();
     applyCardPreferences();
     if (m_defaultSelectionMarkers != Settings::defaultSelectionMarkers()) {
@@ -2680,6 +2720,9 @@ void FolderView::applyDetailsPreferences()
 
 void FolderView::loadFolderFormat()
 {
+    if (m_columnLayoutSaveTimer->isActive()) {
+        saveColumnLayout();
+    }
     const FolderMetadata::Format lockedFormat = currentFormat();
     m_applyingFolderFormat = true;
     reloadMetadata();
@@ -2756,11 +2799,15 @@ void FolderView::loadFolderFormat()
     setItemSpacing(itemSpace(QStringLiteral("DetailsDensity"), QStringLiteral("DetailsCustomSpace")),
                    itemSpace(QStringLiteral("IconsDensity"), QStringLiteral("IconsCustomSpace")));
     setDragFromAnywhere(defaults.readEntry("DragFromAnywhere", false));
+    setOpenFromAnywhere(defaults.readEntry("OpenFromAnywhere", false));
     setShowToolTips(defaults.readEntry("ShowToolTips", true));
 
     m_iconDelegate->setShowInformation(informationForKeys(settings.iconInformation));
     setIconSizes(Settings::detailsIconSize(), Settings::iconsIconSize());
     m_icons->doItemsLayout();
+    if (!m_formatLocked) {
+        restoreColumnLayout();
+    }
     m_applyingFolderFormat = false;
 }
 
@@ -2866,6 +2913,7 @@ void FolderView::showColumnMenu(const QPoint &pos)
         connect(action, &QAction::toggled, this, [this, column](bool shown) {
             m_details->setColumnHidden(column, !shown);
             saveFolderFormat();
+            scheduleColumnLayoutSave();
         });
     }
     QMenu *groupColumn = menu.addMenu(i18nc("@menu", "Group Column"));
@@ -2885,6 +2933,7 @@ void FolderView::showColumnMenu(const QPoint &pos)
             m_proxy->setRatingColumn(rating);
             m_details->setColumnHidden(KDirModel::Group, false);
             saveFolderFormat();
+            scheduleColumnLayoutSave();
         });
     }
     QAction *hideGroupColumn = groupColumn->addAction(i18nc("@option:check", "Hide Column"));
@@ -2894,6 +2943,7 @@ void FolderView::showColumnMenu(const QPoint &pos)
     connect(hideGroupColumn, &QAction::triggered, this, [this] {
         m_details->setColumnHidden(KDirModel::Group, true);
         saveFolderFormat();
+        scheduleColumnLayoutSave();
     });
     menu.addSeparator();
     QAction *fitColumn = menu.addAction(i18nc("@action:inmenu", "Fit Column to Contents"));
@@ -2902,6 +2952,21 @@ void FolderView::showColumnMenu(const QPoint &pos)
     connect(fitColumn, &QAction::triggered, this, [this, column] {
         m_details->header()->setSectionResizeMode(column, QHeaderView::Interactive);
         m_details->resizeColumnToContents(column);
+        scheduleColumnLayoutSave();
+    });
+    QAction *fillColumn = menu.addAction(i18nc("@action:inmenu", "Fill Remaining Space"));
+    fillColumn->setEnabled(column >= 0);
+    connect(fillColumn, &QAction::triggered, this, [this, column] {
+        QHeaderView *header = m_details->header();
+        for (int section = 0; section < header->count(); ++section) {
+            if (section != column && header->sectionResizeMode(section) == QHeaderView::Stretch) {
+                const int width = header->sectionSize(section);
+                header->setSectionResizeMode(section, QHeaderView::Interactive);
+                header->resizeSection(section, width);
+            }
+        }
+        header->setSectionResizeMode(column, QHeaderView::Stretch);
+        scheduleColumnLayoutSave();
     });
     QAction *fitAll = menu.addAction(i18nc("@action:inmenu", "Fit All Columns to Contents"));
     connect(fitAll, &QAction::triggered, this, [this] {
@@ -2911,7 +2976,9 @@ void FolderView::showColumnMenu(const QPoint &pos)
                 m_details->resizeColumnToContents(section);
             }
         }
+        scheduleColumnLayoutSave();
     });
+    addColumnPresetMenu(&menu);
     menu.addSeparator();
     QMenu *groups = menu.addMenu(i18nc("@menu", "Group By"));
     const QList<QPair<QString, QString>> options{
@@ -3116,7 +3183,7 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
         if (watched == view->viewport()) {
             Q_EMIT activated();
             auto *mouse = static_cast<QMouseEvent *>(event);
-            const QModelIndex index = view->indexAt(mouse->position().toPoint());
+            const QModelIndex index = view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint());
             const QModelIndex nameIndex = index.siblingAtColumn(0);
             if (mouse->button() == Qt::LeftButton && mouse->modifiers() == Qt::NoModifier && index.isValid()
                 && (m_selectionMode || (m_selectionMarkers && markerHit(nameIndex, mouse->position().toPoint())))) {
@@ -3136,7 +3203,8 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
     case QEvent::MouseButtonDblClick:
         if (watched == view->viewport() && (m_selectionMode || m_selectionMarkers)) {
             auto *mouse = static_cast<QMouseEvent *>(event);
-            const QModelIndex index = view->indexAt(mouse->position().toPoint()).siblingAtColumn(0);
+            const QModelIndex index =
+                (view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint())).siblingAtColumn(0);
             if (index.isValid() && (m_selectionMode || markerHit(index, mouse->position().toPoint()))) {
                 m_markerPress = true;
                 return true;

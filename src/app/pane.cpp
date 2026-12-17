@@ -311,9 +311,16 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(configure, &QAction::triggered, this, &Pane::configureToolbar);
     m_navigator->setPlacesSelectorVisible(false);
     m_navigator->setObjectName(QStringLiteral("paneLocationBar"));
+    m_navigatorDefaultSizePolicy = m_navigator->sizePolicy();
+    m_navigatorDefaultMinimumWidth = m_navigator->minimumWidth();
     m_locationStack = new QStackedWidget(this);
     m_locationStack->setObjectName(QStringLiteral("paneLocationPresentation"));
-    m_locationStack->addWidget(m_navigator);
+    m_locationStack->installEventFilter(this);
+    m_navigatorPage = new QWidget(m_locationStack);
+    m_navigatorLayout = new QHBoxLayout(m_navigatorPage);
+    m_navigatorLayout->setContentsMargins(0, 0, 0, 0);
+    m_navigatorLayout->addWidget(m_navigator);
+    m_locationStack->addWidget(m_navigatorPage);
     m_breadcrumbBar = new QWidget(this);
     m_breadcrumbBar->setObjectName(QStringLiteral("paneAbbreviatedBreadcrumbs"));
     m_breadcrumbBar->installEventFilter(this);
@@ -352,11 +359,11 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_navigationLayout->setContentsMargins(0, 0, 0, 0);
     m_navigationLayout->setSpacing(0);
     auto *location = new QWidget(this);
-    auto *locationLayout = new QHBoxLayout(location);
-    locationLayout->setContentsMargins(0, 0, 0, 0);
-    locationLayout->setSpacing(0);
-    locationLayout->addWidget(m_locationStack, 1);
-    locationLayout->addWidget(m_locationModeButton);
+    m_locationLayout = new QHBoxLayout(location);
+    m_locationLayout->setContentsMargins(0, 0, 0, 0);
+    m_locationLayout->setSpacing(0);
+    m_locationLayout->addWidget(m_locationStack, 1);
+    m_locationLayout->addWidget(m_locationModeButton);
     location->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     location->setMinimumWidth(0);
     QAction *locationAction = m_toolBar->addWidget(location);
@@ -602,6 +609,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         if (!editable && m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
             m_locationStack->setCurrentWidget(m_breadcrumbBar);
         }
+        updateLocationSpacing();
     });
     connect(m_navigator, &KUrlNavigator::returnPressed, this, [this] {
         m_view->currentView()->setFocus();
@@ -1125,6 +1133,15 @@ bool Pane::isNavigationBarVisible() const
 void Pane::setLocationPresentation(LocationPresentation presentation)
 {
     m_locationPresentation = presentation;
+    const bool fullBreadcrumbs = presentation == LocationPresentation::FullBreadcrumbs;
+    QSizePolicy navigatorPolicy = m_navigatorDefaultSizePolicy;
+    if (fullBreadcrumbs) {
+        navigatorPolicy.setHorizontalPolicy(QSizePolicy::Ignored);
+    }
+    m_navigator->setMinimumWidth(fullBreadcrumbs ? 0 : m_navigatorDefaultMinimumWidth);
+    m_navigator->setSizePolicy(navigatorPolicy);
+    m_navigatorLayout->setAlignment(m_navigator, fullBreadcrumbs ? Qt::AlignVCenter : Qt::AlignTop);
+    updateLocationFont();
     for (QAction *action : m_locationModeButton->menu()->actions()) {
         action->setChecked(action->data().toInt() == int(presentation));
     }
@@ -1133,11 +1150,36 @@ void Pane::setLocationPresentation(LocationPresentation presentation)
         m_locationStack->setCurrentWidget(m_breadcrumbBar);
         updateBreadcrumbs(m_tabs->currentUrl());
     } else {
-        m_locationStack->setCurrentWidget(m_navigator);
+        m_locationStack->setCurrentWidget(m_navigatorPage);
         m_navigator->setShowFullPath(true);
         m_navigator->setUrlEditable(presentation == LocationPresentation::EditablePath);
     }
+    updateLocationSpacing();
     Q_EMIT workspaceLayoutChanged();
+}
+
+void Pane::updateLocationFont()
+{
+    if (m_locationPresentation != LocationPresentation::FullBreadcrumbs) {
+        m_navigator->setFont(QFont());
+        return;
+    }
+    QFont font = m_locationStack->font();
+    if (font.pointSizeF() > 0) {
+        font.setPointSizeF(qMax(6.0, font.pointSizeF() * 0.9));
+    } else if (font.pixelSize() > 0) {
+        font.setPixelSize(qMax(8, qRound(font.pixelSize() * 0.9)));
+    }
+    m_navigator->setFont(font);
+}
+
+void Pane::updateLocationSpacing()
+{
+    const bool padded = m_locationPresentation == LocationPresentation::FullBreadcrumbs
+        || (m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs && m_navigator->isUrlEditable());
+    const int spacing = padded ? UiConventions::TinySpacing : 0;
+    m_locationLayout->setContentsMargins(spacing, 0, spacing, 0);
+    m_locationLayout->setSpacing(spacing);
 }
 
 Pane::LocationPresentation Pane::locationPresentation() const
@@ -1794,7 +1836,7 @@ QTabBar *Pane::tabBar() const
 
 QWidget *Pane::locationBar() const
 {
-    return m_locationStack->currentWidget();
+    return m_locationStack->currentWidget() == m_navigatorPage ? static_cast<QWidget *>(m_navigator) : m_breadcrumbBar;
 }
 
 YaziKeys *Pane::pendingSequenceKeys() const
@@ -2172,7 +2214,7 @@ void Pane::reload()
 void Pane::editUrl()
 {
     if (m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
-        m_locationStack->setCurrentWidget(m_navigator);
+        m_locationStack->setCurrentWidget(m_navigatorPage);
     }
     m_navigator->setUrlEditable(true);
     m_navigator->setFocus();
@@ -2180,7 +2222,9 @@ void Pane::editUrl()
 
 bool Pane::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched == m_breadcrumbBar && event->type() == QEvent::MouseButtonPress && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+    if (watched == m_locationStack && event->type() == QEvent::FontChange) {
+        updateLocationFont();
+    } else if (watched == m_breadcrumbBar && event->type() == QEvent::MouseButtonPress && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
         Q_EMIT activated();
         editUrl();
         return true;
@@ -2701,6 +2745,7 @@ void Pane::updateTabText(int index)
         icon = SymbolicIcon::fromTheme(iconName);
         if (!pinned && !locked) {
             icon = FolderColors::decorate(icon, iconName, {}, folderColor, folderStyle);
+            icon = FolderColors::shadeHidden(icon, url);
         }
     }
     m_tabBar->setTabIcon(index, icon);

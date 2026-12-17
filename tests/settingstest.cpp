@@ -242,6 +242,7 @@ private Q_SLOTS:
 
     void defaultAppearanceAndBehavior()
     {
+        QVERIFY(!Settings::openFromAnywhere());
         QVERIFY(Settings::alwaysShowTabBar());
         QVERIFY(Settings::newTabsAfterCurrent());
         QCOMPARE(Settings::detailsIconSize(), 24);
@@ -1579,6 +1580,7 @@ private Q_SLOTS:
         QCOMPARE(tabOf(QStringLiteral("ShowFilePins")), QStringLiteral("Metadata"));
         QCOMPARE(tabOf(QStringLiteral("ShowSizeColumn")), QStringLiteral("Details"));
         QCOMPARE(tabOf(QStringLiteral("DragFromAnywhere")), QStringLiteral("Details"));
+        QCOMPARE(tabOf(QStringLiteral("OpenFromAnywhere")), QStringLiteral("Details"));
         for (const QString &entry : {QStringLiteral("YaziLeftPaneDefault"),
                                      QStringLiteral("YaziRightPaneDefault"),
                                      QStringLiteral("YaziLeftPaneRestore"),
@@ -2452,6 +2454,12 @@ private Q_SLOTS:
         send(QEvent::MouseButtonPress, to, Qt::LeftButton);
         send(QEvent::MouseButtonRelease, to, Qt::NoButton);
         QCOMPARE(view.selectedItems().size(), 1);
+
+        view.setOpenFromAnywhere(true);
+        send(QEvent::MouseButtonPress, from, Qt::LeftButton);
+        send(QEvent::MouseMove, to, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, to, Qt::NoButton);
+        QCOMPARE(view.selectedItems().size(), 3);
     }
 
     void itemDensityChangesRowHeightAndIconSpacing()
