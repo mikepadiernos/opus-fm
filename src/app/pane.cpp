@@ -2468,6 +2468,8 @@ void Pane::syncTabBar()
     m_tabBar->setCurrentIndex(m_tabs->currentIndex());
     m_updatingTabBar = false;
 
+    // A tab restored before the bar is shown can leave its layout's empty size cached.
+    m_tabBar->updateGeometry();
     updateTabStripVisibility();
     if (m_lastTabCount != m_tabs->count()) {
         m_lastTabCount = m_tabs->count();
