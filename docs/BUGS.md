@@ -111,10 +111,12 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Summary:** The lower pane's tab strip can appear blank in stacked layout.
 - **Evidence:** The report shows the upper tab and both new-tab buttons, but no
   lower tab label or icon.
-- **Steps to reproduce:** The exact trigger is not yet known. The report shows
-  stacked panes with their tab bars together.
+- **Steps to reproduce:** The reporter sees the issue only when stacked pane tab
+  bars are kept together, with the upper bar below its pane and the lower bar
+  above its pane. The remaining trigger is not yet known.
 - **Expected behaviour:** Both panes show their current tab.
 - **Actual behaviour:** The lower pane's tab is not visible.
+- **Workaround:** Turn off **Keep Stacked Tab Bars Together**.
 - **Resolution:** Not yet identified. See the
   [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
 
