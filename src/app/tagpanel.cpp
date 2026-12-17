@@ -162,6 +162,7 @@ TagPanel::TagPanel(QWidget *parent)
     connect(m_tabs, &QTabWidget::currentChanged, this, [this](int index) {
         setFocusProxy(index == 0 ? static_cast<QWidget *>(m_filter) : m_metadata);
     });
+    connect(m_metadata, &SelectionMetadata::editRequested, this, &TagPanel::metadataEditRequested);
 
     connect(m_filter, &QLineEdit::textChanged, this, [this] {
         applyFilter();
@@ -193,6 +194,11 @@ TagPanel::TagPanel(QWidget *parent)
         Q_EMIT manageRequested(m_root);
     });
     reload();
+}
+
+void TagPanel::refreshMetadata(const QString &path)
+{
+    m_metadata->refresh(path);
 }
 
 void TagPanel::setContext(const QUrl &folder, const KFileItemList &items)

@@ -4,6 +4,7 @@
 
 #include "imagedetails.h"
 #include "localizeddates.h"
+#include "metadataeditor.h"
 #include "settings.h"
 
 #include <KFileMetaData/PropertyInfo>
@@ -12,8 +13,10 @@
 
 #include <QFileInfo>
 #include <QHeaderView>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMimeDatabase>
+#include <QPushButton>
 #include <QSet>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -26,6 +29,7 @@ SelectionMetadata::SelectionMetadata(QWidget *parent)
     : QWidget(parent)
     , m_fields(new QTreeWidget(this))
     , m_filter(new QLineEdit(this))
+    , m_edit(new QPushButton(i18nc("@action:button", "Edit Metadata…"), this))
 {
     m_fields->setObjectName(QStringLiteral("tagPanelMetadata"));
     m_fields->setAccessibleName(i18nc("@info:accessible", "Selection metadata"));
@@ -37,12 +41,21 @@ SelectionMetadata::SelectionMetadata(QWidget *parent)
     m_filter->setObjectName(QStringLiteral("tagPanelMetadataFilter"));
     m_filter->setPlaceholderText(i18nc("@info:placeholder", "Search metadata…"));
     m_filter->setClearButtonEnabled(true);
+    m_edit->setObjectName(QStringLiteral("tagPanelMetadataEdit"));
+    m_edit->setEnabled(false);
+    auto *editInfo = new QLabel(i18nc("@info", "Edit one local JPEG or TIFF (description, artist, copyright) or MP3 (title, artist, album)."), this);
+    editInfo->setWordWrap(true);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_fields);
     layout->addWidget(m_filter);
+    layout->addWidget(m_edit);
+    layout->addWidget(editInfo);
     setFocusProxy(m_filter);
     connect(m_filter, &QLineEdit::textChanged, this, &SelectionMetadata::applyFilter);
+    connect(m_edit, &QPushButton::clicked, this, [this] {
+        Q_EMIT editRequested(m_items.first().url().toLocalFile());
+    });
     connect(&m_watcher, &QFutureWatcher<Results>::finished, this, [this] {
         const Results results = m_watcher.result();
         m_reading = false;
@@ -65,6 +78,13 @@ SelectionMetadata::~SelectionMetadata()
 
 void SelectionMetadata::setItems(const KFileItemList &items)
 {
+    m_items = items;
+    bool editable = false;
+    if (items.size() == 1 && items.first().url().isLocalFile() && !items.first().isLink()) {
+        const QFileInfo file(items.first().url().toLocalFile());
+        editable = !file.isSymLink() && file.isFile() && MetadataEditor::supports(QMimeDatabase().mimeTypeForFile(file, QMimeDatabase::MatchContent).name());
+    }
+    m_edit->setEnabled(editable);
     QVariantList signature;
     const QStringList disabled = Settings::disabledEmbeddedMetadataKeys();
     signature.append(disabled);
@@ -107,6 +127,22 @@ void SelectionMetadata::setItems(const KFileItemList &items)
     applyFilter();
     if (!m_reading) {
         startReading();
+    }
+}
+
+void SelectionMetadata::refresh(const QString &path)
+{
+    KFileItemList items = m_items;
+    bool found = false;
+    for (KFileItem &item : items) {
+        if (item.url().isLocalFile() && item.url().toLocalFile() == path) {
+            item.refresh();
+            found = true;
+        }
+    }
+    if (found) {
+        m_hasSelection = false;
+        setItems(items);
     }
 }
 
