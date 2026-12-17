@@ -1,0 +1,20 @@
+{
+    "KDE-KIO-Protocols": {
+        "opus-compressed": {
+            "Class": ":local",
+            "Icon": "package-x-generic",
+            "input": "none",
+            "listing": [
+                "Name",
+                "Type",
+                "Date",
+                "Access",
+                "MimeType"
+            ],
+            "output": "filesystem",
+            "protocol": "opus-compressed",
+            "reading": true,
+            "source": true
+        }
+    }
+}
