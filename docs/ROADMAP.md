@@ -2753,7 +2753,9 @@ document feature limitations in [caveats and limitations](CAVEATS.md). Native
 dock and column-header spacing follows the
 [active widget style](CAVEATS.md#native-title-and-header-padding) ([#560]). The
 reported native KIO worker failure has a
-[separate verification handoff](TODO.md#native-kio-worker-discovery-903).
+[separate verification handoff](TODO.md#native-kio-worker-discovery-903). The
+vertical toolbar spacer also has a
+[Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at

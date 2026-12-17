@@ -30,6 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![No][no]   | ![Development][development] |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
@@ -102,6 +103,24 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Main toolbar expanding spacer does not expand vertically
+
+- **Issue:** [#923][issue-923] ![Development][development]
+- **Severity:** Low (toolbar layout).
+- **Summary:** An expanding spacer does not separate actions on a vertically
+  docked main toolbar.
+- **Evidence:** The report shows a spacer in the toolbar editor while the
+  actions remain adjacent on the left-hand toolbar.
+- **Steps to reproduce:** Dock the main toolbar vertically and place an
+  expanding spacer between its actions.
+- **Expected behaviour:** The spacer fills available vertical space.
+- **Actual behaviour:** The spacer does not expand vertically.
+- **Resolution:** The fix makes recreated spacers expand in both toolbar
+  orientations. Offscreen regression tests cover restored and newly added
+  spacers; verification in a Plasma session remains pending.
+
+[issue-923]: https://github.com/mikepadiernos/plasma-opus/issues/923
 
 ### Local file KIO worker cannot be created
 

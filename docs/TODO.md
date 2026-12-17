@@ -25,7 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Native installation](#native-installation)                        | 1        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 2        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -38,6 +38,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
+| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Development][development]         |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -144,6 +145,22 @@ with more than one issue label the first field **Milestone and issues**.
 [#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
 [development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+
+### Vertical toolbar spacer on Plasma (#923)
+
+- **Issue:** [#923], **Development**, confirmed on 2026-12-16.
+- **Blocker:** Visual validation in the affected Plasma session remains pending.
+- **Confirmed state:** The fix and toolbar regression tests pass offscreen,
+  including restored and newly added spacers. The full window suite also has an
+  Ark extraction test failure reproduced with the original toolbar code.
+  ExifTool's test passes with the system Perl first on `PATH`.
+- **Report:**
+  [Main toolbar expanding spacer](BUGS.md#main-toolbar-expanding-spacer-does-not-expand-vertically).
+- **Steps to resume:** Run the fixed build on Plasma, dock the main toolbar at
+  each side and confirm that the spacer separates actions before and after
+  restarting. Also check the horizontal toolbar after moving it back.
+
+[#923]: https://github.com/mikepadiernos/plasma-opus/issues/923
 
 ## M27: Integrations
 
