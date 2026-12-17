@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "foldercolors.h"
+#include "colorschemes.h"
 #include "foldercolorrules.h"
 #include "foldermetadata.h"
 #include "labelcolor.h"
@@ -9,7 +10,9 @@
 #include "testicontheme.h"
 
 #include <KFileItem>
+#include <KIconUtils>
 #include <QDir>
+#include <QPainter>
 #include <QPixmap>
 #include <QScopeGuard>
 #include <QStandardPaths>
@@ -147,6 +150,89 @@ private Q_SLOTS:
         QVERIFY(!dot.isNull());
         QCOMPARE(colorAt(dot, 16), purple);
         QVERIFY(FolderColors::dot(QColor()).isNull());
+    }
+
+    void shadesDotFoldersButNotFiles()
+    {
+        const auto restore = qScopeGuard([] {
+            Settings::self()->setDefaults();
+        });
+        const QIcon icon = QIcon::fromTheme(QStringLiteral("folder"));
+        const KFileItem hidden(QUrl(QStringLiteral("sftp://host/.records/")), QStringLiteral("inode/directory"), S_IFDIR);
+        const KFileItem visible(QUrl(QStringLiteral("sftp://host/records")), QStringLiteral("inode/directory"), S_IFDIR);
+        const KFileItem file(QUrl(QStringLiteral("sftp://host/.records")), QStringLiteral("text/plain"), S_IFREG);
+        Settings::setFolderColorStyle(Settings::EnumFolderColorStyle::Hidden);
+        const QColor original = colorAt(icon, 48);
+        const QColor shaded = colorAt(FolderColors::decorate(icon, hidden), 48);
+        QVERIFY(shaded.red() < original.red());
+        QCOMPARE(shaded.alpha(), original.alpha());
+        QCOMPARE(FolderColors::decorate(icon, visible).cacheKey(), icon.cacheKey());
+        QCOMPARE(FolderColors::decorate(icon, file).cacheKey(), icon.cacheKey());
+        QCOMPARE(FolderColors::shadeHidden(icon, QUrl(QStringLiteral("sftp://host/records/"))).cacheKey(), icon.cacheKey());
+        QVERIFY(colorAt(FolderColors::shadeHidden(icon, QUrl(QStringLiteral("sftp://host/.records/"))), 16) != colorAt(icon, 16));
+    }
+
+    void shadingKeepsCustomColorAndEmblems()
+    {
+        const QColor green = LabelColors::rgb(LabelColor::Green);
+        const QIcon icon = SymbolicIcon::fromTheme(QStringLiteral("folder"));
+        const QIcon badged = FolderColors::decorate(icon, QStringLiteral("folder"), {}, green, FolderColors::Style::Badge);
+        const QIcon shaded = FolderColors::shadeHidden(badged, QUrl(QStringLiteral("file:///tmp/.records")));
+        const QColor originalBadge = pixelAt(badged, 48, 38, 38);
+        const QColor shadedBadge = pixelAt(shaded, 48, 38, 38);
+        QVERIFY(shadedBadge.green() > shadedBadge.red());
+        QVERIFY(shadedBadge.green() < originalBadge.green());
+        const QIcon overlay = KIconUtils::addOverlays(QIcon::fromTheme(QStringLiteral("folder")), {QStringLiteral("emblem")});
+        const QIcon hidden = FolderColors::shadeHidden(overlay, QUrl(QStringLiteral("file:///tmp/.records")));
+        const QImage original = overlay.pixmap(48).toImage();
+        const QImage result = hidden.pixmap(48).toImage();
+        QCOMPARE(result.size(), original.size());
+        bool emblemVisible = false;
+        for (int y = 0; y < result.height(); ++y) {
+            for (int x = 0; x < result.width(); ++x) {
+                QCOMPARE(result.pixelColor(x, y).alpha(), original.pixelColor(x, y).alpha());
+                const QColor pixel = result.pixelColor(x, y);
+                emblemVisible |= pixel.green() > pixel.red() && pixel.green() > pixel.blue();
+            }
+        }
+        QVERIFY(emblemVisible);
+    }
+
+    void shadingPreservesTransparencyAndModes()
+    {
+        QPixmap source(16, 16);
+        source.fill(Qt::transparent);
+        QPainter painter(&source);
+        painter.fillRect(QRect(4, 4, 8, 8), QColor(220, 180, 120, 128));
+        painter.end();
+        const QIcon icon(source);
+        const QIcon shaded = FolderColors::shadeHidden(icon, QUrl(QStringLiteral("sftp://host/.cache")));
+        for (const QIcon::Mode mode : {QIcon::Normal, QIcon::Disabled, QIcon::Selected}) {
+            const QImage original = icon.pixmap(QSize(16, 16), 2.0, mode).toImage();
+            const QImage result = shaded.pixmap(QSize(16, 16), 2.0, mode).toImage();
+            QCOMPARE(result.size(), original.size());
+            for (int y = 0; y < result.height(); ++y) {
+                for (int x = 0; x < result.width(); ++x) {
+                    QCOMPARE(result.pixelColor(x, y).alpha(), original.pixelColor(x, y).alpha());
+                }
+            }
+        }
+    }
+
+    void dotFoldersHaveConsistentDarkerIconsAtAllSizes()
+    {
+        QPixmap source(48, 48);
+        source.fill(QColor(240, 240, 240));
+        const QIcon icon(source);
+        const QIcon shaded = FolderColors::shadeHidden(icon, QUrl(QStringLiteral("file:///tmp/.records")));
+        const QColor small = colorAt(shaded, 16);
+        const QColor large = colorAt(shaded, 48);
+        QVERIFY(small.red() <= 144);
+        QVERIFY(small.red() >= 120);
+        QCOMPARE(small, large);
+        QCOMPARE(small.red(), small.green());
+        QCOMPARE(small.green(), small.blue());
+        QVERIFY(ColorSchemes::contrastRatio(small, QColor(35, 38, 41)) >= 3.0);
     }
 
     void followsConfiguredStyleForItems()

@@ -110,6 +110,7 @@ add_library(opusfm_app STATIC
     filterbar.h
     folderview.cpp
     folderview.h
+    folderviewcolumns.cpp
     chooserbrowser.cpp
     chooserbrowser.h
     chooserbrowseryazi.cpp
