@@ -530,7 +530,7 @@ void ToolbarCustomizer::rebuildDefaultToolbar()
             action->setProperty("toolbarCustomizerOwned", true);
         } else if (snapshot.kind == QLatin1String("spacer")) {
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             QAction *action = m_toolbar->addWidget(widget);
             action->setProperty("toolbarSpacer", true);
@@ -1858,7 +1858,7 @@ void ToolbarCustomizer::restoreToolbar()
             spacer->setProperty("toolbarSpacer", true);
             spacer->setProperty("toolbarCustomizerOwned", true);
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             spacer->setDefaultWidget(widget);
             m_toolbar->addAction(spacer);
@@ -2067,7 +2067,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
             spacer->setProperty("toolbarSpacer", true);
             spacer->setProperty("toolbarCustomizerOwned", true);
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             spacer->setDefaultWidget(widget);
             action = spacer;
