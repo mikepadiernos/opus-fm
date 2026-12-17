@@ -25,7 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Native installation](#native-installation)                        | 2        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -38,7 +38,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
-| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Development][development]         |
+| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
@@ -149,7 +149,7 @@ with more than one issue label the first field **Milestone and issues**.
 
 ### Lower pane tab on Plasma (#925)
 
-- **Issue:** [#925], **Development**, confirmed on 2026-12-16.
+- **Issue:** [#925], **Merged**, confirmed on 2026-12-16.
 - **Blocker:** The fix needs confirmation in the affected Plasma session.
 - **Confirmed state:** A close-and-restore test reproduced a zero-height lower
   tab bar with both `__ Records` and a plain folder name. Invalidating the
