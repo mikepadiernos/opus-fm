@@ -944,7 +944,7 @@ bool suspendableEffectsConfigured()
 {
     return EffectiveAppearance::backgroundBlur() || EffectiveAppearance::windowOpacity() < 100 || EffectiveAppearance::paneOpacity() < 100
         || EffectiveAppearance::panelOpacity() < 100 || EffectiveAppearance::paneTint() != Settings::EnumPaneTint::None
-        || EffectiveAppearance::cornerRadius() != Settings::EnumCornerRadius::FollowStyle
+        || EffectiveAppearance::cornerRadius() != Settings::EnumCornerRadius::FollowStyle || EffectiveAppearance::tabShape() == Settings::EnumTabShape::Accent
         || EffectiveAppearance::tabColorStrength() != Settings::EnumTabColorStrength::Text
         || (EffectiveAppearance::useCustomStyleSheet() && !EffectiveAppearance::customStyleSheet().trimmed().isEmpty());
 }
@@ -963,7 +963,7 @@ void MainWindow::applyColorScheme()
     } else if (highContrast && customScheme && effectsSuspended) {
         statusBar()->showMessage(i18nc("@info:status",
                                        "High contrast is requested, so Plasma Opus follows the Plasma colour scheme and suspends blur, "
-                                       "translucency, tints, custom corners and the custom stylesheet."));
+                                       "translucency, tints, custom corners, dark accent tabs and the custom stylesheet."));
     } else if (highContrast && customScheme) {
         statusBar()->showMessage(
             i18nc("@info:status", "High contrast is requested, so Plasma Opus follows the Plasma colour scheme instead of its own colours."));
@@ -996,7 +996,7 @@ void MainWindow::applyPaneBackgrounds()
 void MainWindow::resetAppearance()
 {
     if (AppearanceDefaults::reset(Settings::self()).isEmpty()) {
-        statusBar()->showMessage(i18nc("@info:status", "The appearance options already follow Plasma."));
+        statusBar()->showMessage(i18nc("@info:status", "The appearance options are already at their defaults."));
         return;
     }
     Settings::self()->save();
@@ -1005,7 +1005,7 @@ void MainWindow::resetAppearance()
         dialog->resetAppearanceToDefaults();
     }
     applySettings();
-    statusBar()->showMessage(i18nc("@info:status", "The appearance options were reset to follow Plasma."));
+    statusBar()->showMessage(i18nc("@info:status", "The appearance options were reset to their defaults."));
 }
 
 void MainWindow::applyWindowEffects()

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "appearancestyle.h"
+#include "colorschemes.h"
 #include "settingswidgets.h"
 
 #include <QApplication>
@@ -19,6 +20,7 @@
 #include <QStyleOption>
 #include <QStyleOptionComboBox>
 #include <QStyleOptionFrame>
+#include <QTabBar>
 #include <QTest>
 #include <QVBoxLayout>
 
@@ -132,6 +134,26 @@ public:
         QVBoxLayout::invalidate();
     }
 };
+
+class TabLabelProbeStyle : public QProxyStyle
+{
+public:
+    explicit TabLabelProbeStyle(QStyle *base = QStyleFactory::create(QStringLiteral("Fusion")))
+        : QProxyStyle(base)
+    {
+    }
+
+    mutable QColor labelColor;
+
+    void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override
+    {
+        if (element == CE_TabBarTabLabel) {
+            const auto group = option->state & State_Active ? QPalette::Active : QPalette::Inactive;
+            labelColor = option->palette.color(group, QPalette::WindowText);
+        }
+        QProxyStyle::drawControl(element, option, painter, widget);
+    }
+};
 }
 
 class AppearanceStyleTest : public QObject
@@ -139,6 +161,169 @@ class AppearanceStyleTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void accentTabsPaintBlackAndDarkAccentStates_data()
+    {
+        QTest::addColumn<QColor>("accent");
+        QTest::newRow("blue") << QColor(QStringLiteral("#3daee9"));
+        QTest::newRow("black") << QColor(Qt::black);
+        QTest::newRow("light") << QColor(Qt::white);
+    }
+
+    void accentTabsPaintBlackAndDarkAccentStates()
+    {
+        QFETCH(QColor, accent);
+        AppearanceStyle style(QStyleFactory::create(QStringLiteral("Fusion")));
+        AppearanceStyle::Options options;
+        options.tabShape = AppearanceStyle::TabShape::Accent;
+        options.tabIndicator = AppearanceStyle::TabIndicator::None;
+        style.setOptions(options);
+        QTabBar bar;
+        bar.setObjectName(QStringLiteral("paneTabBar"));
+        bar.addTab(QStringLiteral("Folder"));
+        QStyleOptionTab tab;
+        tab.rect = QRect(0, 0, 80, 30);
+        tab.tabIndex = 0;
+        tab.palette.setColor(QPalette::Highlight, accent);
+        const auto background = [&](QStyle::State state) {
+            tab.state = state | QStyle::State_Enabled | QStyle::State_Active;
+            QImage image(tab.rect.size(), QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            style.drawControl(QStyle::CE_TabBarTabShape, &tab, &painter, &bar);
+            return image.pixelColor(40, 15);
+        };
+        const QColor normal = background({});
+        const QColor hovered = background(QStyle::State_MouseOver);
+        const QColor selected = background(QStyle::State_Selected);
+        QCOMPARE(normal, QColor(Qt::black));
+        QVERIFY(hovered != normal);
+        QVERIFY(selected != normal);
+        QVERIFY(selected != hovered);
+        QVERIFY(ColorSchemes::contrastRatio(Qt::white, hovered) >= 4.5);
+        QVERIFY(ColorSchemes::contrastRatio(Qt::white, selected) >= 4.5);
+    }
+
+    void accentTabLabelsContrastWithTheirActualBackground_data()
+    {
+        QTest::addColumn<QColor>("windowText");
+        QTest::addColumn<QColor>("folderText");
+        QTest::addColumn<QColor>("accent");
+        QTest::addColumn<QColor>("folderFill");
+        QTest::newRow("light") << QColor(Qt::black) << QColor() << QColor(QStringLiteral("#3daee9")) << QColor();
+        QTest::newRow("dark") << QColor(Qt::white) << QColor() << QColor(QStringLiteral("#f0c000")) << QColor();
+        QTest::newRow("folder-colour") << QColor(Qt::white) << QColor(QStringLiteral("#a02020")) << QColor(QStringLiteral("#44aaff")) << QColor();
+        QTest::newRow("light-folder-fill") << QColor(Qt::white) << QColor() << QColor(Qt::white) << QColor(Qt::white);
+    }
+
+    void accentTabLabelsContrastWithTheirActualBackground()
+    {
+        QFETCH(QColor, windowText);
+        QFETCH(QColor, folderText);
+        QFETCH(QColor, accent);
+        QFETCH(QColor, folderFill);
+        auto *base = new TabLabelProbeStyle;
+        AppearanceStyle style(base);
+        AppearanceStyle::Options options;
+        options.tabShape = AppearanceStyle::TabShape::Accent;
+        options.tabIndicator = AppearanceStyle::TabIndicator::None;
+        if (folderFill.isValid()) {
+            options.tabColorStrength = AppearanceStyle::TabColorStrength::Strong;
+        }
+        style.setOptions(options);
+        QTabBar bar;
+        bar.setObjectName(QStringLiteral("paneTabBar"));
+        bar.addTab(QStringLiteral("Folder"));
+        if (folderText.isValid()) {
+            bar.setTabTextColor(0, folderText);
+        }
+        if (folderFill.isValid()) {
+            bar.setTabData(0, folderFill);
+        }
+        QStyleOptionTab tab;
+        tab.rect = QRect(0, 0, 80, 30);
+        tab.text = QStringLiteral("Folder");
+        tab.tabIndex = 0;
+        tab.palette.setColor(QPalette::WindowText, windowText);
+        tab.palette.setColor(QPalette::Highlight, accent);
+        for (const QStyle::State state : {QStyle::State_None, QStyle::State_MouseOver, QStyle::State_Selected}) {
+            tab.state = state | QStyle::State_Enabled | QStyle::State_Active;
+            QImage image(tab.rect.size(), QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            style.drawControl(QStyle::CE_TabBarTabShape, &tab, &painter, &bar);
+            const QColor background = image.pixelColor(40, 15);
+            style.drawControl(QStyle::CE_TabBarTabLabel, &tab, &painter, &bar);
+            QVERIFY(ColorSchemes::contrastRatio(base->labelColor, background) >= 4.5);
+        }
+    }
+
+    void accentStylePaintsRealPaneTabs_data()
+    {
+        QTest::addColumn<QString>("widgetStyle");
+        QTest::newRow("fusion") << QStringLiteral("Fusion");
+        QTest::newRow("starkly") << QStringLiteral("Starkly");
+    }
+
+    void accentStylePaintsRealPaneTabs()
+    {
+        QFETCH(QString, widgetStyle);
+        QStyle *widgetBase = QStyleFactory::create(widgetStyle);
+        if (!widgetBase) {
+            QSKIP("Widget style is not installed");
+        }
+        auto *base = new TabLabelProbeStyle(widgetBase);
+        AppearanceStyle style(base);
+        AppearanceStyle::Options options;
+        options.tabShape = AppearanceStyle::TabShape::Accent;
+        style.setOptions(options);
+        QTabBar bar;
+        bar.setObjectName(QStringLiteral("paneTabBar"));
+        bar.setStyle(&style);
+        bar.addTab(QStringLiteral("MMMMMMMM"));
+        bar.addTab(QStringLiteral("Other"));
+        QPalette palette = bar.palette();
+        palette.setColor(QPalette::WindowText, Qt::black);
+        palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#3daee9")));
+        bar.setPalette(palette);
+        bar.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&bar));
+        const QImage image = bar.grab().toImage();
+        QVERIFY(!image.isNull());
+        QVERIFY(base->labelColor.isValid());
+        const auto pixel = [&image](int x, int y) {
+            return image.pixelColor(qRound(x * image.devicePixelRatio()), qRound(y * image.devicePixelRatio()));
+        };
+        const QRect other = bar.tabRect(1);
+        QCOMPARE(pixel(other.left() + 3, other.center().y()), QColor(Qt::black));
+        const QRect active = bar.tabRect(0);
+        const QColor background = pixel(active.left() + 3, active.top() + 3);
+        int readablePixels = 0;
+        for (int y = active.top() + 4; y < active.bottom() - 4; ++y) {
+            for (int x = active.left() + 12; x < active.right() - 12; ++x) {
+                if (ColorSchemes::contrastRatio(pixel(x, y), background) >= 4.5) {
+                    ++readablePixels;
+                }
+            }
+        }
+        QVERIFY(readablePixels > 3);
+    }
+
+    void accentStyleLeavesOtherTabBarsToWidgetStyle()
+    {
+        AppearanceStyle style(new SolidStyle);
+        AppearanceStyle::Options options;
+        options.tabShape = AppearanceStyle::TabShape::Accent;
+        style.setOptions(options);
+        QTabBar bar;
+        QStyleOptionTab tab;
+        tab.rect = QRect(0, 0, 80, 30);
+        QImage image(tab.rect.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        style.drawControl(QStyle::CE_TabBarTabShape, &tab, &painter, &bar);
+        QCOMPARE(image.pixelColor(40, 15), QColor(Qt::red));
+    }
+
     void selectedStyleAppliesAndFollowRestoresTheSystemStyle()
     {
         const QString initial = QApplication::style()->objectName();
