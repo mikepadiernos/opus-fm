@@ -30,6 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
@@ -105,6 +106,27 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Global menu is absent for the running window
+
+- **Issue:** [#970][issue-970] ![Development][development]
+- **Severity:** Medium (desktop menu integration).
+- **Summary:** The configured Plasma global menu is absent while the reported
+  Plasma Opus window is active.
+- **Evidence:** The screenshot shows no global menu. The running process exports
+  a populated D-Bus menu, and the Wayland session has loaded a custom
+  global-menu applet. The running binary matches a preserved pre-spacer-fix
+  executable.
+- **Steps to reproduce:** Activate the reported Opus window in the affected
+  Plasma session and inspect the configured global menu.
+- **Expected behaviour:** The global menu shows the active window's menus.
+- **Actual behaviour:** The menu is not visible in the screenshot; the cause has
+  not been established.
+- **Resolution:** Not fixed. Compare the updated preview and another KDE
+  application in the same session and follow the
+  [investigation handoff](TODO.md#global-menu-on-plasma-970).
+
+[issue-970]: https://github.com/mikepadiernos/plasma-opus/issues/970
 
 ### Abbreviated location editing spacing
 
@@ -233,8 +255,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** The lower pane's tab is not visible.
 - **Resolution:** The tab bar now invalidates its cached layout size when tabs
   are synchronized. The fix still needs verification in the affected desktop
-  session. See the
-  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
+  session. See the [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
 
 [issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
