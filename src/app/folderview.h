@@ -19,7 +19,7 @@
 class CardDelegate;
 class KDirLister;
 class KJob;
-class KDirModel;
+class MediaDirModel;
 class KDirSortFilterProxyModel;
 class KFilePreviewGenerator;
 class KFileItemDelegate;
@@ -307,6 +307,10 @@ private:
     void saveColumnLayout();
     /// Restores the saved column layout for the displayed folder, if present.
     void restoreColumnLayout();
+    /// Applies media-type defaults after the current root listing completes.
+    void applyMediaFolderDefaults();
+    /// Reapplies changed media defaults to the current folder when available.
+    void refreshMediaFolderDefaults();
     /// Schedules persistence after an interactive column change.
     void scheduleColumnLayoutSave();
     /// Applies a validated header state without changing the current sort.
@@ -342,7 +346,7 @@ private:
     void updateListingState();
 
     KDirLister *m_lister = nullptr;
-    KDirModel *m_model = nullptr;
+    MediaDirModel *m_model = nullptr;
     NameFilterProxyModel *m_proxy = nullptr;
     /// The folder shown, which in flat mode is not what the lister lists.
     QUrl m_folder;
@@ -362,6 +366,9 @@ private:
     quint64 m_historyExpansionGeneration = 0;
     QSet<QUrl> m_historyListingJobs;
     bool m_applyingFolderFormat = false;
+    bool m_mediaDefaultsPending = false;
+    bool m_mediaDefaultsApplied = false;
+    QStringList m_appliedMediaColumns;
     QTimer *m_columnLayoutSaveTimer = nullptr;
     bool m_formatLocked = false;
     bool m_lockedAutomaticFolderSizes = false;

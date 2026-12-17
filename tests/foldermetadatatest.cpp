@@ -227,6 +227,22 @@ private Q_SLOTS:
         QVERIFY(!FolderMetadata::hidden(FolderMetadata::read(folder.path())));
     }
 
+    void mediaSortKeyRoundTrips()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        FolderMetadata::Format expected;
+        expected.view = QStringLiteral("list");
+        expected.group = QStringLiteral("none");
+        expected.columns = {QStringLiteral("meta:gpsLongitude")};
+        expected.sortKey = QStringLiteral("meta:gpsLongitude");
+        QVERIFY(FolderMetadata::setFormat(directory.path(), expected));
+        FolderMetadata::Format actual;
+        QVERIFY(FolderMetadata::findFormat(directory.path(), &actual));
+        QCOMPARE(actual.columns, expected.columns);
+        QCOMPARE(actual.sortKey, expected.sortKey);
+    }
+
     void nearestInheritedFormatTakesPrecedence()
     {
         QTemporaryDir root;
