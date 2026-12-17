@@ -427,24 +427,40 @@ private Q_SLOTS:
         const auto restore = qScopeGuard([&original] {
             QApplication::setPalette(original);
         });
-        const auto titlePixels = [header](const QColor &color) {
-            QImage image(header->size(), QImage::Format_ARGB32_Premultiplied);
-            image.fill(Qt::transparent);
-            header->render(&image);
+        const auto titlePixelsBetween = [header](int low, int high) {
+            QImage withTitle(header->size(), QImage::Format_ARGB32_Premultiplied);
+            withTitle.fill(Qt::transparent);
+            header->render(&withTitle);
+            const QString title = header->text();
+            header->setText(QString());
+            QImage withoutTitle(header->size(), QImage::Format_ARGB32_Premultiplied);
+            withoutTitle.fill(Qt::transparent);
+            header->render(&withoutTitle);
+            header->setText(title);
             int count = 0;
-            for (int y = 0; y < image.height(); ++y) {
-                for (int x = 0; x < image.width(); ++x) {
-                    count += image.pixelColor(x, y) == color ? 1 : 0;
+            for (int y = 0; y < withTitle.height(); ++y) {
+                for (int x = 0; x < withTitle.width(); ++x) {
+                    const QColor color = withTitle.pixelColor(x, y);
+                    count += color != withoutTitle.pixelColor(x, y) && color.red() == color.green() && color.green() == color.blue() && color.red() >= low
+                            && color.red() <= high
+                        ? 1
+                        : 0;
                 }
             }
             return count;
         };
-        for (const QColor &color : {QColor(0, 200, 0), QColor(200, 0, 0)}) {
+        for (const bool dark : {true, false}) {
+            const QColor background = dark ? QColor(24, 24, 24) : QColor(240, 240, 240);
+            const QColor normal = dark ? QColor(240, 240, 240) : QColor(24, 24, 24);
+            const QColor disabled = dark ? QColor(80, 80, 80) : QColor(160, 160, 160);
             QPalette palette = original;
-            palette.setColor(QPalette::Disabled, QPalette::WindowText, color);
+            palette.setColor(QPalette::Window, background);
+            palette.setColor(QPalette::Button, background);
+            palette.setColor(QPalette::WindowText, normal);
+            palette.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
             QApplication::setPalette(palette);
-            QTRY_COMPARE(header->palette().color(QPalette::Disabled, QPalette::WindowText), color);
-            QVERIFY(titlePixels(color) > 0);
+            QTRY_COMPARE(header->palette().color(QPalette::Disabled, QPalette::WindowText), disabled);
+            QVERIFY(titlePixelsBetween(dark ? 110 : 50, dark ? 220 : 140) > 0);
         }
     }
 
