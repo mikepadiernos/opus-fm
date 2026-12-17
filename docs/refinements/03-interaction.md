@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.04 Interaction](https://img.shields.io/badge/M32.04-Interaction-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 **Goal:** make the application's state and consequences understandable,
 accessible and responsive across pane and panel workflows.
