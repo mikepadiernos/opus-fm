@@ -33,6 +33,36 @@ are grouped by milestone or cross-cutting installation work:
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 | [M32: Refinements](#m32-refinements)                               | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
 
+## Caveat closure queue
+
+The caveat work follows this order. The first group consists of verification or
+documentation-only checks that need a real desktop. The remaining groups contain
+implementation work in increasing difficulty.
+
+1. **Plasma and Orca verification:** Native title and header padding, small
+   windows and large text, region placement, toolbar controls, visual
+   conventions, Jalali and translation formats, keyboard and shortcut behavior,
+   preference accessibility, and the handoffs already listed under M27–M32.
+2. **Low-difficulty behavior fixes:** Next item after removal, hidden items
+   last, move into a new folder, Alt opens Properties, tabs in new windows,
+   incomplete sizes, operations panel, extraction space, single compressed
+   files, redo behavior, thumbnail cache and remote-folder classification.
+3. **Medium implementation:** Archive interoperability, search and Baloo
+   limitations, metadata and tagging, synchronization and duplicate analysis,
+   Yazi key and preview settings, and responsive Preferences status reads.
+4. **High-efficiency feature work:** Password-gated-folder privacy, live
+   workspace precedence, open-window apply behavior, full desktop integrations,
+   real hardware and workload verification.
+5. **Externally constrained:** Ark password visibility, proprietary RAR support,
+   KArchive fixes, cooperative password-gate limits, Baloo API limits and
+   third-party Plasma component behavior.
+
+Current implementation target: issue
+[#843](https://github.com/mikepadiernos/plasma-opus/issues/843), **Next item
+after removal**. The proposed follow-up work is to cover Cut and Paste,
+drag-and-drop moves, and track removed items until KIO reports the actual result
+rather than using a fixed post-job window.
+
 Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
@@ -152,8 +182,8 @@ with more than one issue label the first field **Milestone and issues**.
 - **Issue:** [#925], **Merged**, confirmed on 2026-12-16.
 - **Blocker:** The fix needs confirmation in the affected Plasma session.
 - **Confirmed state:** A close-and-restore test reproduced a zero-height lower
-  tab bar with both `__ Records` and a plain folder name. Invalidating the
-  tab bar's layout size after synchronization fixes the test, including under
+  tab bar with both `__ Records` and a plain folder name. Invalidating the tab
+  bar's layout size after synchronization fixes the test, including under
   virtual KWin Wayland. The screenshot came from an installed executable older
   than the toolbar fix in [#924]. A build containing both fixes is installed;
   the previously running instance needs to be quit completely and reopened.
