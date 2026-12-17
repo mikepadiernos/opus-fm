@@ -6482,6 +6482,87 @@ private Q_SLOTS:
         QTRY_VERIFY(bar->isVisible());
     }
 
+    void fullBreadcrumbToolbarAlignment()
+    {
+        MainWindow window;
+        QFont font = window.font();
+        font.setPointSizeF(14);
+        window.setFont(font);
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        auto *toolbar = pane->findChild<QToolBar *>(QStringLiteral("paneToolbar"));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        auto *modeButton = pane->findChild<QToolButton *>(QStringLiteral("paneLocationPresentationButton"));
+        auto *locationAction = pane->findChild<QAction *>(QStringLiteral("paneLocation"));
+        auto *configure = pane->findChild<QAction *>(QStringLiteral("paneCustomizeToolbar"));
+        QVERIFY(toolbar && navigator && modeButton && locationAction && configure);
+        QTRY_VERIFY(modeButton->mapTo(toolbar, QPoint()).x() - navigator->mapTo(toolbar, QPoint()).x() - navigator->width() >= 2);
+        const QList<QAction *> actions = toolbar->actions();
+        const int locationIndex = actions.indexOf(locationAction);
+        QVERIFY(locationIndex > 0);
+        QWidget *left = nullptr;
+        for (int i = locationIndex - 1; i >= 0; --i) {
+            QWidget *widget = toolbar->widgetForAction(actions.at(i));
+            if (widget && widget->isVisible()) {
+                left = widget;
+                break;
+            }
+        }
+        QVERIFY(left);
+        const QRect bar(navigator->mapTo(toolbar, QPoint()), navigator->size());
+        const QRect leftBounds(left->mapTo(toolbar, QPoint()), left->size());
+        const QRect rightBounds(modeButton->mapTo(toolbar, QPoint()), modeButton->size());
+        QWidget *rightIcon = toolbar->widgetForAction(configure);
+        QVERIFY(rightIcon && rightIcon->isVisible());
+        const QRect rightIconBounds(rightIcon->mapTo(toolbar, QPoint()), rightIcon->size());
+        QVERIFY(qAbs(leftBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(qAbs(rightBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(qAbs(rightIconBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(bar.left() - leftBounds.right() - 1 >= 2);
+        QVERIFY2(rightBounds.left() - bar.right() - 1 >= 2,
+                 qPrintable(QStringLiteral("bar %1-%2, button %3-%4").arg(bar.left()).arg(bar.right()).arg(rightBounds.left()).arg(rightBounds.right())));
+    }
+
+    void fullBreadcrumbFontFollowsApplicationFont()
+    {
+        MainWindow window;
+        QFont font = window.font();
+        font.setPointSizeF(14);
+        window.setFont(font);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        QVERIFY(navigator);
+        QVERIFY(navigator->font().pointSizeF() < font.pointSizeF());
+        const auto buttons = navigator->findChildren<QAbstractButton *>();
+        const auto segment = std::find_if(buttons.cbegin(), buttons.cend(), [](const QAbstractButton *button) {
+            return button->isVisible() && !button->text().isEmpty();
+        });
+        QVERIFY(segment != buttons.cend());
+        QCOMPARE((*segment)->font().pointSizeF(), navigator->font().pointSizeF());
+
+        font.setPointSizeF(18);
+        window.setFont(font);
+        QTRY_VERIFY(navigator->font().pointSizeF() < font.pointSizeF());
+        QVERIFY(navigator->font().pointSizeF() > 14 * 0.9);
+        pane->setLocationPresentation(Pane::LocationPresentation::EditablePath);
+        QCOMPARE(navigator->font().pointSizeF(), font.pointSizeF());
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        QCOMPARE(navigator->font().pointSizeF(), font.pointSizeF());
+        font.setPixelSize(20);
+        window.setFont(font);
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        QCOMPARE(navigator->font().pixelSize(), 18);
+    }
+
     void keepsAbbreviatedBreadcrumbsTogether()
     {
         MainWindow window;
