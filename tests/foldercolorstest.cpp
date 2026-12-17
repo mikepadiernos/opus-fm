@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "foldercolors.h"
+#include "colorschemes.h"
 #include "foldercolorrules.h"
 #include "foldermetadata.h"
 #include "labelcolor.h"
@@ -216,6 +217,22 @@ private Q_SLOTS:
                 }
             }
         }
+    }
+
+    void dotFoldersHaveConsistentDarkerIconsAtAllSizes()
+    {
+        QPixmap source(48, 48);
+        source.fill(QColor(240, 240, 240));
+        const QIcon icon(source);
+        const QIcon shaded = FolderColors::shadeHidden(icon, QUrl(QStringLiteral("file:///tmp/.records")));
+        const QColor small = colorAt(shaded, 16);
+        const QColor large = colorAt(shaded, 48);
+        QVERIFY(small.red() <= 144);
+        QVERIFY(small.red() >= 120);
+        QCOMPARE(small, large);
+        QCOMPARE(small.red(), small.green());
+        QCOMPARE(small.green(), small.blue());
+        QVERIFY(ColorSchemes::contrastRatio(small, QColor(35, 38, 41)) >= 3.0);
     }
 
     void followsConfiguredStyleForItems()

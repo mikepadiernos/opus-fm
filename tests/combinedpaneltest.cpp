@@ -235,7 +235,7 @@ private Q_SLOTS:
         const auto shadedRed = [original](const QModelIndex &index) {
             const QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
             const QColor pixel = TestIconTheme::colorAt(icon, 16);
-            return !icon.isNull() && pixel.alpha() == original.alpha() && pixel.red() >= original.red() * 0.6 && pixel.red() <= original.red() * 0.8
+            return !icon.isNull() && pixel.alpha() == original.alpha() && pixel.red() >= original.red() * 0.5 && pixel.red() <= original.red() * 0.6
                 && pixel.green() == 0 && pixel.blue() == 0;
         };
         QModelIndex place;
@@ -249,6 +249,10 @@ private Q_SLOTS:
         QVERIFY(shadedRed(place));
         QVERIFY(shadedRed(window.favorites()->index(0, 0)));
         QVERIFY(shadedRed(views.at(1)->currentIndex()));
+        QCOMPARE(TestIconTheme::colorAt(place.data(Qt::DecorationRole).value<QIcon>(), 16),
+                 TestIconTheme::colorAt(window.favorites()->index(0, 0).data(Qt::DecorationRole).value<QIcon>(), 16));
+        QCOMPARE(TestIconTheme::colorAt(place.data(Qt::DecorationRole).value<QIcon>(), 16),
+                 TestIconTheme::colorAt(views.at(1)->currentIndex().data(Qt::DecorationRole).value<QIcon>(), 16));
     }
 
     void treeFoldersOfferAMenuAndTakeDrops()

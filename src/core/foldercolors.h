@@ -65,7 +65,7 @@ QIcon decorate(const QIcon &icon, const QString &iconName, const QStringList &ov
 QIcon dot(const QColor &color);
 
 /**
- * Subtly darkens a folder icon when the final component of @p url begins
+ * Darkens a folder icon when the final component of @p url begins
  * with a dot. The caller must ensure the URL identifies a folder.
  * @returns the original icon for other URLs
  */
