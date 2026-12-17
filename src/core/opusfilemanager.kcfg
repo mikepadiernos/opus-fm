@@ -1677,8 +1677,9 @@
         <choice name="Rounded"/>
         <choice name="Square"/>
         <choice name="Flat"/>
+        <choice name="Accent"/>
       </choices>
-      <default>FollowStyle</default>
+      <default>Accent</default>
     </entry>
     <entry name="TabIndicator" type="Enum">
       <label>Indicator on the active tab for tab shapes other than the widget style's</label>

@@ -102,6 +102,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_dimEffect->setOpacity(0.65);
     m_dimEffect->setEnabled(false);
     setGraphicsEffect(m_dimEffect);
+    m_tabBar->setObjectName(QStringLiteral("paneTabBar"));
     m_tabBar->setDocumentMode(true);
     m_tabBar->setExpanding(Settings::expandTabs());
     m_showTabIcons = Settings::tabIcons();
@@ -315,6 +316,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_locationStack->addWidget(m_navigator);
     m_breadcrumbBar = new QWidget(this);
     m_breadcrumbBar->setObjectName(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+    m_breadcrumbBar->installEventFilter(this);
     m_breadcrumbLayout = new QHBoxLayout(m_breadcrumbBar);
     m_breadcrumbLayout->setContentsMargins(UiConventions::TinySpacing, 0, UiConventions::TinySpacing, 0);
     m_breadcrumbLayout->setSpacing(0);
@@ -596,6 +598,11 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         openInNewTab(url);
     });
     connect(m_navigator, &KUrlNavigator::activated, this, &Pane::activated);
+    connect(m_navigator, &KUrlNavigator::editableStateChanged, this, [this](bool editable) {
+        if (!editable && m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
+            m_locationStack->setCurrentWidget(m_breadcrumbBar);
+        }
+    });
     connect(m_navigator, &KUrlNavigator::returnPressed, this, [this] {
         m_view->currentView()->setFocus();
     });
@@ -2164,13 +2171,20 @@ void Pane::reload()
 
 void Pane::editUrl()
 {
+    if (m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
+        m_locationStack->setCurrentWidget(m_navigator);
+    }
     m_navigator->setUrlEditable(true);
     m_navigator->setFocus();
 }
 
 bool Pane::eventFilter(QObject *watched, QEvent *event)
 {
-    if ((watched == m_navigationBar && event->type() == QEvent::Resize) || (watched == m_toolBar && event->type() == QEvent::AcceptDropsChange)) {
+    if (watched == m_breadcrumbBar && event->type() == QEvent::MouseButtonPress && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+        Q_EMIT activated();
+        editUrl();
+        return true;
+    } else if ((watched == m_navigationBar && event->type() == QEvent::Resize) || (watched == m_toolBar && event->type() == QEvent::AcceptDropsChange)) {
         updateNavigationLayout();
     } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonPress) {
         auto *mouseEvent = static_cast<QMouseEvent *>(event);

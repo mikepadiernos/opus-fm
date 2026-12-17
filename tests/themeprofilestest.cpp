@@ -77,6 +77,7 @@ private Q_SLOTS:
         QCOMPARE(object.value(QStringLiteral("name")).toString(), QStringLiteral("Night"));
         const QJsonObject appearance = object.value(QStringLiteral("appearance")).toObject();
         QCOMPARE(appearance.value(QStringLiteral("CornerRadius")).toString(), QStringLiteral("Large"));
+        QCOMPARE(appearance.value(QStringLiteral("TabShape")).toString(), QStringLiteral("Accent"));
         QCOMPARE(appearance.value(QStringLiteral("PaneTintColor")).toString(), QStringLiteral("#c80a14"));
         QVERIFY(!appearance.contains(QStringLiteral("FolderColorRules")));
 
