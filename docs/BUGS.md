@@ -30,6 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![No][no]   | ![Review][review]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
@@ -104,6 +105,25 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Abbreviated location editing spacing
+
+- **Issue:** [#954][issue-954] ![Review][review]
+- **Severity:** Low (location bar appearance).
+- **Summary:** The editable location field has less space beside the toolbar
+  controls when entered from abbreviated breadcrumbs than from full breadcrumbs.
+- **Evidence:** The reporter's screenshot shows different gaps beside the
+  location field in the two panes.
+- **Steps to reproduce:** Choose **Abbreviated Breadcrumbs**, click the location
+  bar to edit it, and compare it with an editable full-breadcrumb bar.
+- **Expected behaviour:** Both editing fields have consistent gaps beside the
+  adjacent controls.
+- **Actual behaviour:** Abbreviated mode removes the spacing used by full
+  breadcrumbs.
+- **Resolution:** Match full-breadcrumb spacing while abbreviated mode is being
+  edited, and restore its original spacing when editing ends.
+
+[issue-954]: https://github.com/mikepadiernos/plasma-opus/issues/954
 
 ### Local file KIO worker cannot be created
 
