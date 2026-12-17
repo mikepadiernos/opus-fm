@@ -2,6 +2,7 @@
 
 #include "carddelegate.h"
 #include "colorschemes.h"
+#include "columnpresets.h"
 #include "deepfolderfixture.h"
 #include "filterbar.h"
 #include "filtersummary.h"
@@ -23,16 +24,19 @@
 #include <KIO/Global>
 #include <KSharedConfig>
 
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QMenu>
+#include <QMessageBox>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -86,6 +90,7 @@ private Q_SLOTS:
     void init()
     {
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("DetailsColumnLayouts"));
         KSharedConfig::openStateConfig()->sync();
         QFile::remove(m_root.filePath(QStringLiteral("a/.mfm.json")));
         QFile::remove(m_root.filePath(QStringLiteral("b/.mfm.json")));
@@ -1100,6 +1105,15 @@ private Q_SLOTS:
         QVERIFY(found);
         QCOMPARE(header->sectionResizeMode(column), QHeaderView::Stretch);
         QCOMPARE(header->sectionSize(KDirModel::Name), otherWidth);
+        QTest::qWait(350);
+        view.reloadListingSettings();
+        QCOMPARE(header->sectionResizeMode(column), QHeaderView::Stretch);
+        FolderView restored;
+        restored.resize(900, 400);
+        restored.setUrl(m_a);
+        auto *restoredDetails = qobject_cast<QTreeView *>(restored.currentView());
+        QVERIFY(restoredDetails);
+        QCOMPARE(restoredDetails->header()->sectionResizeMode(column), QHeaderView::Stretch);
         QTRY_COMPARE(header->length(), header->viewport()->width());
         view.resize(1000, 400);
         QTRY_COMPARE(header->length(), header->viewport()->width());
@@ -1107,6 +1121,198 @@ private Q_SLOTS:
         header->resizeSection(KDirModel::Name, header->viewport()->width() + 100);
         QTRY_VERIFY(header->length() > header->viewport()->width());
         QVERIFY(header->sectionSize(column) >= header->minimumSectionSize());
+    }
+
+    void columnLayoutSurvivesReopeningFolder()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QUrl url = QUrl::fromLocalFile(directory.path());
+        {
+            FolderView view;
+            view.resize(900, 400);
+            view.setUrl(url);
+            view.show();
+            auto *tree = qobject_cast<QTreeView *>(view.currentView());
+            QVERIFY(tree);
+            auto *header = tree->header();
+            view.setColumnVisible(KDirModel::Owner, true);
+            header->moveSection(header->visualIndex(KDirModel::Owner), 1);
+            header->setSectionResizeMode(KDirModel::Size, QHeaderView::Interactive);
+            header->resizeSection(KDirModel::Size, 135);
+        }
+        KSharedConfig::openStateConfig()->reparseConfiguration();
+        FolderView restored;
+        restored.resize(900, 400);
+        restored.setUrl(url);
+        restored.show();
+        auto *tree = qobject_cast<QTreeView *>(restored.currentView());
+        QVERIFY(tree);
+        QVERIFY(!tree->isColumnHidden(KDirModel::Owner));
+        QCOMPARE(tree->header()->visualIndex(KDirModel::Owner), 1);
+        QCOMPARE(tree->header()->sectionSize(KDirModel::Size), 135);
+    }
+
+    void folderFormatChangesTakePrecedenceOverSavedColumnVisibility()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        FolderMetadata::Format format{QStringLiteral("list"), {QStringLiteral("size")}, QStringLiteral("name"), true, QStringLiteral("none")};
+        QVERIFY(FolderMetadata::setFormat(directory.path(), format));
+        {
+            FolderView view;
+            view.resize(900, 400);
+            view.setUrl(QUrl::fromLocalFile(directory.path()));
+            view.show();
+            auto *tree = qobject_cast<QTreeView *>(view.currentView());
+            QVERIFY(tree);
+            tree->header()->moveSection(tree->header()->visualIndex(KDirModel::Owner), 1);
+            tree->header()->resizeSection(KDirModel::Size, 135);
+        }
+        format.columns = {QStringLiteral("owner")};
+        QVERIFY(FolderMetadata::setFormat(directory.path(), format));
+        FolderView restored;
+        restored.setUrl(QUrl::fromLocalFile(directory.path()));
+        QVERIFY(restored.isColumnVisible(KDirModel::Owner));
+        QVERIFY(!restored.isColumnVisible(KDirModel::Size));
+    }
+
+    void draggingAColumnBoundaryPersistsItsWidth()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        int width = 0;
+        {
+            FolderView view;
+            view.resize(1000, 400);
+            view.setUrl(QUrl::fromLocalFile(directory.path()));
+            view.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&view));
+            auto *tree = qobject_cast<QTreeView *>(view.currentView());
+            QVERIFY(tree);
+            auto *header = tree->header();
+            const int column = KDirModel::Size;
+            const int before = header->sectionSize(column);
+            const QPoint handle(header->sectionViewportPosition(column) + before - 1, header->height() / 2);
+            QVERIFY(header->viewport()->rect().contains(handle));
+            QTest::mousePress(header->viewport(), Qt::LeftButton, Qt::NoModifier, handle);
+            QTest::mouseMove(header->viewport(), handle + QPoint(40, 0), 10);
+            QTest::mouseRelease(header->viewport(), Qt::LeftButton, Qt::NoModifier, handle + QPoint(40, 0));
+            width = header->sectionSize(column);
+            QVERIFY(width != before);
+        }
+        KSharedConfig::openStateConfig()->reparseConfiguration();
+        FolderView restored;
+        restored.resize(1000, 400);
+        restored.setUrl(QUrl::fromLocalFile(directory.path()));
+        auto *tree = qobject_cast<QTreeView *>(restored.currentView());
+        QVERIFY(tree);
+        QCOMPARE(tree->header()->sectionSize(KDirModel::Size), width);
+    }
+
+    void automaticColumnSizingDoesNotCreateAnOverride()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        {
+            FolderView view;
+            view.resize(900, 400);
+            view.setUrl(QUrl::fromLocalFile(directory.path()));
+            view.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&view));
+            view.resize(1100, 400);
+            QTest::qWait(350);
+        }
+        QVERIFY(KSharedConfig::openStateConfig()->group(QStringLiteral("DetailsColumnLayouts")).keyList().isEmpty());
+    }
+
+    void columnPresetsRoundTripAndRejectInvalidData()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        KConfig config(directory.filePath(QStringLiteral("presetsrc")), KConfig::SimpleConfig);
+        KConfigGroup group(&config, QStringLiteral("ColumnPresets"));
+        const QList<ColumnPresets::Preset> expected{{QStringLiteral("Work"), QByteArray("layout"), true}};
+        QString error;
+        QVERIFY2(ColumnPresets::save(group, expected, &error), qPrintable(error));
+        QCOMPARE(ColumnPresets::load(group, &error), expected);
+        QVERIFY(error.isEmpty());
+        KConfig reopened(directory.filePath(QStringLiteral("presetsrc")), KConfig::SimpleConfig);
+        QCOMPARE(ColumnPresets::load(KConfigGroup(&reopened, QStringLiteral("ColumnPresets")), &error), expected);
+        const QList<ColumnPresets::Preset> duplicate{expected.first(), {QStringLiteral(" work "), QByteArray("layout"), false}};
+        QVERIFY(!ColumnPresets::save(group, duplicate, &error));
+        QCOMPARE(ColumnPresets::load(group, &error), expected);
+        group.writeEntry("Presets", QByteArray("invalid"));
+        QVERIFY(ColumnPresets::load(group, &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!ColumnPresets::save(group, expected, &error));
+        QCOMPARE(group.readEntry("Presets", QByteArray()), QByteArray("invalid"));
+    }
+
+    void columnPresetMenuSavesAndAppliesLayouts()
+    {
+        KSharedConfig::openConfig()->deleteGroup(QStringLiteral("DetailsColumnPresets"));
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        FolderView view;
+        view.resize(900, 400);
+        view.setUrl(QUrl::fromLocalFile(directory.path()));
+        view.show();
+        auto *tree = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(tree);
+        auto *header = tree->header();
+        header->setSectionResizeMode(KDirModel::Size, QHeaderView::Interactive);
+        header->resizeSection(KDirModel::Size, 145);
+        view.setColumnVisible(KDirModel::Owner, true);
+        header->moveSection(header->visualIndex(KDirModel::Owner), 1);
+        const auto trigger = [&view, header](const QString &submenuName, const QString &actionName, bool enterName) {
+            bool found = false;
+            QTimer::singleShot(0, &view, [&view, &found, submenuName, actionName, enterName] {
+                auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                if (!menu) {
+                    return;
+                }
+                QMenu *presets = menu->findChild<QMenu *>(QStringLiteral("columnPresetsMenu"));
+                QMenu *container = submenuName.isEmpty() ? presets : presets ? presets->findChild<QMenu *>(submenuName) : nullptr;
+                if (container) {
+                    for (QAction *action : container->actions()) {
+                        if (action->objectName() == actionName) {
+                            found = true;
+                            QTimer::singleShot(0, &view, [enterName] {
+                                if (enterName) {
+                                    if (auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                                        dialog->setTextValue(QStringLiteral("Compact"));
+                                        dialog->accept();
+                                    }
+                                } else if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                                    dialog->button(QMessageBox::Yes)->click();
+                                }
+                            });
+                            action->trigger();
+                            break;
+                        }
+                    }
+                }
+                menu->close();
+            });
+            QMetaObject::invokeMethod(header, "customContextMenuRequested", Qt::DirectConnection, Q_ARG(QPoint, QPoint(10, 5)));
+            return found;
+        };
+        QVERIFY(trigger({}, QStringLiteral("saveColumnPreset"), true));
+        header->resizeSection(KDirModel::Size, 240);
+        view.setColumnVisible(KDirModel::Owner, false);
+        tree->sortByColumn(KDirModel::ModifiedTime, Qt::DescendingOrder);
+        QVERIFY(trigger(QStringLiteral("applyColumnPresetMenu"), QStringLiteral("Compact"), false));
+        QCOMPARE(header->sectionSize(KDirModel::Size), 145);
+        QVERIFY(!tree->isColumnHidden(KDirModel::Owner));
+        QCOMPARE(header->visualIndex(KDirModel::Owner), 1);
+        QCOMPARE(header->sortIndicatorSection(), int(KDirModel::ModifiedTime));
+        QCOMPARE(header->sortIndicatorOrder(), Qt::DescendingOrder);
+        QVERIFY(trigger(QStringLiteral("deleteColumnPresetMenu"), QStringLiteral("Compact"), false));
+        QString error;
+        QVERIFY(ColumnPresets::load(KSharedConfig::openConfig()->group(QStringLiteral("DetailsColumnPresets")), &error).isEmpty());
+        QVERIFY(error.isEmpty());
+        KSharedConfig::openConfig()->deleteGroup(QStringLiteral("DetailsColumnPresets"));
     }
 
     void selectionMarkersAndModeToggleWithoutActivation()
