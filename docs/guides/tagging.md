@@ -126,6 +126,15 @@ the first time a window opens. **Assign Tags…**, in the Tags menu and the
 context menu of items in a library, shows the panel and moves the keyboard focus
 to its search field.
 
+The panel's **Metadata** tab shows searchable general and embedded properties
+for the selected items, including files outside a tag library. A value shown as
+**Varies** differs or is missing in at least one selected item. Embedded
+properties are read in the background from local regular files using the
+installed KDE readers; unavailable properties are omitted, and disabled embedded
+metadata properties remain hidden. Symbolic links and remote files show general
+information but are not opened for embedded metadata. This view is read-only; it
+does not change file metadata.
+
 The panel lists the tags of the library that contains the selected items. Each
 tag's check box shows whether it is assigned to all of them, some of them
 (partly checked) or none:
