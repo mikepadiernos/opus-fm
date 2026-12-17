@@ -141,6 +141,8 @@ add_library(opusfm_core STATIC
     kwinscript.h
     mediabackend.cpp
     mediabackend.h
+    mediacolumns.cpp
+    mediacolumns.h
     motion.cpp
     motion.h
     mounttable.cpp

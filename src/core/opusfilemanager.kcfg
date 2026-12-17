@@ -441,6 +441,9 @@
     <entry name="ShowSeconds" type="Bool"><default>false</default></entry>
     <entry name="IconNameLines" type="Int"><default>2</default><min>1</min><max>5</max></entry>
     <entry name="IconInformation" type="StringList"><default></default></entry>
+    <entry name="AudioFolderColumns" type="StringList"><default>meta:artist,meta:album,meta:trackNumber,meta:duration</default></entry>
+    <entry name="VideoFolderColumns" type="StringList"><default>meta:duration,meta:width,meta:height,meta:frameRate</default></entry>
+    <entry name="ImageFolderColumns" type="StringList"><default>meta:width,meta:height,meta:imageDateTime</default></entry>
   </group>
   <group name="Previews">
     <entry name="PreviewPlacement" type="Enum">
