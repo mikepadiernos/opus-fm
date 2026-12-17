@@ -7929,6 +7929,26 @@ private Q_SLOTS:
         QVERIFY(!view->selectionMode());
     }
 
+    void cutAndPasteMovesSelectionToTheNextItem()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        view->selectUrls({file});
+        window.actionCollection()->action(QStringLiteral("cut"))->trigger();
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
+        window.actionCollection()->action(QStringLiteral("paste"))->trigger();
+
+        QTRY_COMPARE(view->itemCount(), 1);
+        QTRY_VERIFY(view->selectedItems().size() == 1);
+        QCOMPARE(view->selectedItems().constFirst().name(), QStringLiteral("sub"));
+    }
+
     void tabAppearanceSettingsApplyToBothPanes()
     {
         KConfigGroup tabs = KSharedConfig::openConfig()->group(QStringLiteral("Tabs"));
