@@ -30,6 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![No][no]   | ![Development][development] |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
@@ -102,6 +103,22 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Lower pane tab is blank in stacked layout
+
+- **Issue:** [#925][issue-925] ![Development][development]
+- **Severity:** Low (tab display).
+- **Summary:** The lower pane's tab strip can appear blank in stacked layout.
+- **Evidence:** The report shows the upper tab and both new-tab buttons, but no
+  lower tab label or icon.
+- **Steps to reproduce:** The exact trigger is not yet known. The report shows
+  stacked panes with their tab bars together.
+- **Expected behaviour:** Both panes show their current tab.
+- **Actual behaviour:** The lower pane's tab is not visible.
+- **Resolution:** Not yet identified. See the
+  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
+
+[issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
 ### Local file KIO worker cannot be created
 
