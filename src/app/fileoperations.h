@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#pragma once
+
+#include "operationhistory.h"
+
+#include <KFileItem>
+
+#include <QList>
+#include <QUrl>
+
+class QDropEvent;
+class QWidget;
+class KJob;
+class TransferQueue;
+
+namespace KIO
+{
+class DropJob;
+}
+
+/**
+ * Thin wrappers around KIO jobs. Every job gets the main window as its
+ * UI delegate parent so confirmation and rename dialogs are modal to it,
+ * and every undoable job is recorded with KIO::FileUndoManager.
+ */
+namespace FileOperations
+{
+TransferQueue *transferQueue();
+/// The session's file operations that Tools › Operations… lists.
+OperationHistory *operationHistory();
+KJob *copy(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
+KJob *move(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
+/**
+ * Runs again the items of an operation that were not fully transferred,
+ * trashed or deleted. A copy or move writes into the folders the first run
+ * created, skips the files it already transferred and asks about any other
+ * conflict, whatever the conflict policy.
+ */
+KJob *retry(const OperationRecord::Retry &retry, QWidget *window);
+KJob *trash(const QList<QUrl> &urls, QWidget *window);
+KJob *deletePermanently(const QList<QUrl> &urls, QWidget *window);
+void rename(const KFileItemList &items, QWidget *window);
+KJob *createSymlink(const QUrl &target, const QUrl &folder, const QString &name, bool relative, QString &error, QWidget *window);
+
+void copyToClipboard(const QList<QUrl> &urls, bool cut);
+/// Returns false when the clipboard holds nothing pasteable.
+bool paste(const QUrl &destination, QWidget *window);
+/// The text KIO suggests for the paste action given the current clipboard.
+QString pasteActionText(const KFileItem &destination, bool *enabled);
+
+/**
+ * Opens an item in its application. A program is asked about, opened, run,
+ * or run in a terminal as the ExecutableAction setting says.
+ * @param item the file or folder to open
+ * @param window the parent of any dialog
+ */
+void open(const KFileItem &item, QWidget *window);
+
+/**
+ * Opens local media files in the separate mpv application.
+ * @param urls local media URLs to pass to mpv
+ * @returns an error message, or an empty string on success
+ */
+QString openWithMpv(const QList<QUrl> &urls);
+
+/**
+ * Starts a KIO drop. Without a modifier key held, the DropAction setting
+ * can copy or move without asking, as if Ctrl or Shift were held. When KIO
+ * shows its drop menu, Move into New Folder… is added to it and replaces
+ * the entry of KIO's local-only plugin of the same name.
+ * @param event the drop event
+ * @param destination the folder dropped on
+ * @param window the parent of the drop menu and dialogs
+ * @returns the started job
+ */
+KIO::DropJob *drop(const QDropEvent *event, const QUrl &destination, QWidget *window);
+
+/**
+ * Creates the folder @p name in @p destination, then moves @p sources into
+ * it. KIO's undo history records both steps. An existing folder is never
+ * reused or overwritten: if @p name already exists, nothing is created or
+ * moved.
+ * @param error set to the reason when nothing is started and no message was
+ *        shown; empty when the refusal was already reported
+ * @returns the folder's creation job, or nullptr when nothing is started
+ */
+KJob *moveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, const QString &name, QString &error, QWidget *window);
+
+/**
+ * Asks for a folder name in @p destination, then runs
+ * moveIntoNewFolder(). An unusable name is explained and asked for again.
+ */
+void askMoveIntoNewFolder(const QList<QUrl> &sources, const QUrl &destination, QWidget *window);
+void openTerminal(const QUrl &folder, QWidget *window);
+void showProperties(const KFileItemList &items, QWidget *window);
+}

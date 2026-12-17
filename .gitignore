@@ -1,4 +1,8 @@
 /build/
+/build-plasma/
+/build-container/
 /.cache/
 compile_commands.json
+/rust/*/target/
 *.user
+mise.local.toml

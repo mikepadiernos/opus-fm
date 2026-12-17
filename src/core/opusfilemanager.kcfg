@@ -1,0 +1,2175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <include>QDir</include>
+  <include>KIO/PreviewJob</include>
+  <include>ignorelist.h</include>
+  <include>limits</include>
+  <kcfgfile/>
+  <group name="Translation">
+    <entry name="InterfaceLanguage" type="String">
+      <label>Interface language; empty follows the system</label>
+      <default></default>
+    </entry>
+    <entry name="RegionalLocale" type="String">
+      <label>Regional format locale; empty follows the system</label>
+      <default></default>
+    </entry>
+    <entry name="TranslationDirection" type="Enum">
+      <label>Interface layout direction</label>
+      <choices>
+        <choice name="FollowLanguage"/>
+        <choice name="LeftToRight"/>
+        <choice name="RightToLeft"/>
+      </choices>
+      <default>FollowLanguage</default>
+    </entry>
+    <entry name="CalendarOverride" type="Enum">
+      <label>Calendar used for dates</label>
+      <choices>
+        <choice name="FollowRegionalLocale"/>
+        <choice name="GregorianCalendar"/>
+        <choice name="JalaliCalendar"/>
+      </choices>
+      <default>FollowRegionalLocale</default>
+    </entry>
+    <entry name="CustomDateFormat" type="String">
+      <label>Custom date format; empty uses the listing default</label>
+      <default></default>
+    </entry>
+    <entry name="CustomTimeFormat" type="String">
+      <label>Custom time format; empty uses the listing default</label>
+      <default></default>
+    </entry>
+    <entry name="NumeralStyle" type="Enum">
+      <label>Digit shapes</label>
+      <choices>
+        <choice name="LocaleDigits"/>
+        <choice name="WesternDigits"/>
+        <choice name="EasternArabicIndicDigits"/>
+        <choice name="CustomDigits"/>
+      </choices>
+      <default>LocaleDigits</default>
+    </entry>
+    <entry name="CustomNumerals" type="String">
+      <label>Ten custom digit symbols, in order from zero to nine</label>
+      <default>0123456789</default>
+    </entry>
+  </group>
+  <group name="Startup">
+    <entry name="StartupMode" type="Enum">
+      <label>What the window shows when Plasma Opus starts</label>
+      <choices>
+        <choice name="RestoreSession"/>
+        <choice name="HomeFolder"/>
+        <choice name="FixedFolders"/>
+      </choices>
+      <default>RestoreSession</default>
+    </entry>
+    <entry name="HomeUrl" type="Url">
+      <label>Folder opened by Go Home</label>
+      <default code="true">QUrl::fromLocalFile(QDir::homePath())</default>
+    </entry>
+    <entry name="LeftStartUrl" type="Url">
+      <label>Folder of the first pane when starting with fixed folders</label>
+      <default code="true">QUrl::fromLocalFile(QDir::homePath())</default>
+    </entry>
+    <entry name="RightStartUrl" type="Url">
+      <label>Folder of the second pane when starting with fixed folders</label>
+      <default code="true">QUrl::fromLocalFile(QDir::homePath())</default>
+    </entry>
+  </group>
+  <group name="Panes">
+    <entry name="DimInactivePane" type="Bool">
+      <label>Dim the inactive pane</label>
+      <default>false</default>
+    </entry>
+    <entry name="InactivePaneOpacity" type="Int">
+      <label>Opacity of the inactive pane in percent when dimmed</label>
+      <default>65</default>
+      <min>20</min>
+      <max>100</max>
+    </entry>
+    <entry name="DualPaneAtStartup" type="Enum">
+      <label>Whether the window starts with one or two panes</label>
+      <choices>
+        <choice name="AsLastUsed"/>
+        <choice name="Always"/>
+        <choice name="Never"/>
+      </choices>
+      <default>AsLastUsed</default>
+    </entry>
+    <entry name="AlwaysShowTabBar" type="Bool">
+      <label>Show the tab bars even when each pane has one tab</label>
+      <default>true</default>
+    </entry>
+    <entry name="TabSwitchesPanes" type="Bool">
+      <label>The Tab key switches between the panes</label>
+      <default>true</default>
+    </entry>
+    <entry name="NewTabsAfterCurrent" type="Bool">
+      <label>Open new tabs next to the current tab instead of at the end</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowNavigationBar" type="Bool">
+      <label>Show the navigation bar of each pane</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Navigation">
+    <entry name="FollowSymlinks" type="Bool">
+      <label>Show folders opened through a symbolic link at their real location</label>
+      <default>false</default>
+    </entry>
+    <entry name="RestoreHistorySelection" type="Bool"><default>true</default></entry>
+    <entry name="RestoreHistoryScroll" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="Keyboard">
+    <entry name="ExtraNavigationShortcuts" type="Bool">
+      <label>Give the pane, tab, selection, preview and terminal navigation actions extra default shortcuts that no other action uses</label>
+      <default>false</default>
+    </entry>
+    <entry name="VimNavigation" type="Bool">
+      <label>Move through the file views of panes that aren't in Yazi mode with Vim-style keys, such as j, k, gg and /</label>
+      <default>false</default>
+    </entry>
+    <entry name="CommandPaletteSavedCommands" type="Bool">
+      <label>List saved commands in the command palette; choosing one opens its preview rather than running it</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShortcutHints" type="Bool">
+      <label>While a key sequence waits for its next key, show a popup that lists the keys that can follow it</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShortcutHintDelay" type="Int">
+      <label>How long a key sequence waits before its shortcut hints show, in milliseconds</label>
+      <default>500</default>
+      <min>0</min>
+      <max>5000</max>
+    </entry>
+    <entry name="KeySequenceTimeout" type="Int">
+      <label>How long a partly typed key sequence waits for its next key before it is cancelled, in milliseconds; 0 waits until Escape or another key</label>
+      <default>1000</default>
+      <min>0</min>
+      <max>10000</max>
+    </entry>
+    <entry name="KeyboardHintKeys" type="Enum">
+      <label>Keyboard layout whose home-row keys label the targets of keyboard hints</label>
+      <choices>
+        <choice name="Qwerty"/>
+        <choice name="Azerty"/>
+        <choice name="Dvorak"/>
+        <choice name="Colemak"/>
+      </choices>
+      <default>Qwerty</default>
+    </entry>
+    <entry name="KeyboardHintItemAction" type="Enum">
+      <label>What typing the label of a file or folder does; holding Shift on the last key does the other</label>
+      <choices>
+        <choice name="Select"/>
+        <choice name="Open"/>
+      </choices>
+      <default>Select</default>
+    </entry>
+  </group>
+  <group name="FolderSizes">
+    <entry name="AutomaticLocalFolderSizes" key="AutomaticLocal" type="Bool"><default>false</default></entry>
+    <entry name="AutomaticRemoteFolderSizes" key="AutomaticRemote" type="Bool"><default>false</default></entry>
+    <entry name="FolderSizeRefreshInterval" type="Int">
+      <label>Refresh calculated folder sizes periodically, in seconds; zero disables refresh</label>
+      <default>0</default>
+      <min>0</min>
+      <max>86400</max>
+    </entry>
+  </group>
+  <group name="Views">
+    <entry name="DefaultViewMode" type="Enum">
+      <label>View mode of the panes in a new window</label>
+      <choices>
+        <choice name="Details"/>
+        <choice name="Icons"/>
+        <choice name="Compact"/>
+        <choice name="Cards"/>
+      </choices>
+      <default>Details</default>
+    </entry>
+    <entry name="DetailsIconSize" type="Int">
+      <label>Icon size in the details view</label>
+      <default>24</default>
+      <min>16</min>
+      <max>64</max>
+    </entry>
+    <entry name="IconsIconSize" type="Int">
+      <label>Icon and preview size in the icons view</label>
+      <default>64</default>
+      <min>32</min>
+      <max>256</max>
+    </entry>
+    <entry name="SortColumn" type="Enum">
+      <label>Sort key of the panes in a new window</label>
+      <choices>
+        <choice name="Name"/>
+        <choice name="Size"/>
+        <choice name="ModifiedTime"/>
+        <choice name="Permissions"/>
+        <choice name="Owner"/>
+        <choice name="Group"/>
+        <choice name="Type"/>
+      </choices>
+      <default>Name</default>
+    </entry>
+    <entry name="SortDescending" type="Bool">
+      <label>Sort in descending order in a new window</label>
+      <default>false</default>
+    </entry>
+    <entry name="FoldersFirst" type="Bool">
+      <label>Sort folders before files</label>
+      <default>true</default>
+    </entry>
+    <entry name="HiddenLast" type="Bool">
+      <label>Sort shown hidden files and folders after visible ones</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowHiddenFiles" type="Bool">
+      <label>Show hidden files in a new window</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowToolTips" type="Bool">
+      <label>Show the full name of shortened items in a tooltip</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowFileListMinimap" type="Bool">
+      <label>Show a file-list minimap in each pane</label>
+      <default>false</default>
+    </entry>
+    <entry name="FileListMinimapWidth" type="Int">
+      <label>Width of the file-list minimap in pixels</label>
+      <default>50</default>
+      <min>8</min>
+      <max>64</max>
+    </entry>
+    <entry name="ShowSizeColumn" type="Bool">
+      <label>Show the Size column</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowModifiedColumn" type="Bool">
+      <label>Show the Modified column</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowPermissionsColumn" type="Bool">
+      <label>Show the Permissions column</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowOwnerColumn" type="Bool">
+      <label>Show the Owner column</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowGroupColumn" type="Bool">
+      <label>Show the Group column</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowRatingColumn" type="Bool">
+      <label>Show Rating instead of the Group column</label>
+      <default>false</default>
+    </entry>
+    <entry name="DetailsDensity" type="Enum">
+      <label>Space around items in the details view</label>
+      <choices>
+        <choice name="Normal"/>
+        <choice name="Compact"/>
+        <choice name="VeryCompact"/>
+        <choice name="Custom"/>
+      </choices>
+      <default>Normal</default>
+    </entry>
+    <entry name="DetailsCustomSpace" type="Int">
+      <label>Pixels above and below each item in the details view with custom density</label>
+      <default>2</default>
+      <min>0</min>
+      <max>10</max>
+    </entry>
+    <entry name="IconsDensity" type="Enum">
+      <label>Space around items in the icons view</label>
+      <choices>
+        <choice name="Normal"/>
+        <choice name="Compact"/>
+        <choice name="VeryCompact"/>
+        <choice name="Custom"/>
+      </choices>
+      <default>Normal</default>
+    </entry>
+    <entry name="IconsCustomSpace" type="Int">
+      <label>Pixels around each item in the icons view with custom density</label>
+      <default>2</default>
+      <min>0</min>
+      <max>10</max>
+    </entry>
+    <entry name="BarDensity" type="Enum">
+      <label>Height of the toolbars, location bars and status bar</label>
+      <choices>
+        <choice name="Normal"/>
+        <choice name="Compact"/>
+        <choice name="VeryCompact"/>
+        <choice name="Custom"/>
+      </choices>
+      <default>Normal</default>
+    </entry>
+    <entry name="BarCustomSpacing" type="Int">
+      <label>Custom bar spacing in pixels</label>
+      <default>4</default><min>0</min><max>32</max>
+    </entry>
+    <entry name="ToolbarButtonStyle" type="Enum">
+      <label>Default style of toolbar buttons</label>
+      <choices>
+        <choice name="IconOnly"/>
+        <choice name="TextOnly"/>
+        <choice name="TextBesideIcon"/>
+        <choice name="TextUnderIcon"/>
+      </choices>
+      <default>IconOnly</default>
+    </entry>
+    <entry name="ToolbarIconSize" type="Int">
+      <label>Toolbar icon size in pixels; zero uses each toolbar's default</label>
+      <default>0</default>
+      <min>0</min>
+      <max>64</max>
+    </entry>
+    <entry name="LockToolbars" type="Bool">
+      <label>Lock toolbar positions and editing</label>
+      <default>false</default>
+    </entry>
+    <entry name="PaneMoveDestination" type="Enum">
+      <label>Default destination for a moved second pane</label>
+      <choices>
+        <choice name="Tab"/>
+        <choice name="Window"/>
+      </choices>
+      <default>Tab</default>
+    </entry>
+    <entry name="PaneMoveDisplayStyle" type="Enum">
+      <label>Display style to use when moving the second pane</label>
+      <choices>
+        <choice name="Keep"/>
+        <choice name="ResetToDefault"/>
+      </choices>
+      <default>Keep</default>
+    </entry>
+    <entry name="PaneSwapMode" type="Enum">
+      <label>Default pane swapping operation</label>
+      <choices>
+        <choice name="CurrentTabs"/>
+        <choice name="WholeSides"/>
+      </choices>
+      <default>CurrentTabs</default>
+    </entry>
+    <entry name="DragFromAnywhere" type="Bool">
+      <label>Drag files and folders from anywhere in a details row</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowTypeColumn" type="Bool">
+      <label>Show the Type column</label>
+      <default>true</default>
+    </entry>
+    <entry name="InlineFolderExpansion" type="Bool"><default>true</default></entry>
+    <entry name="DetailsColumnWidth" type="Enum">
+      <choices><choice name="StretchName"/><choice name="Automatic"/><choice name="Manual"/></choices>
+      <default>StretchName</default>
+    </entry>
+    <entry name="DefaultSelectionMarkers" type="Bool"><default>false</default></entry>
+    <entry name="DefaultSelectionMode" type="Bool"><default>false</default></entry>
+    <entry name="CompactIconSize" type="Int"><default>16</default><min>16</min><max>64</max></entry>
+    <entry name="CompactItemSpacing" type="Int"><default>0</default><min>0</min><max>20</max></entry>
+    <entry name="CompactInformation" type="StringList"><default></default></entry>
+    <entry name="CardPreviewSize" type="Int">
+      <label>Preview and icon size in the card view</label>
+      <default>96</default>
+      <min>48</min>
+      <max>256</max>
+    </entry>
+    <entry name="CardColumns" type="Int">
+      <label>Number of card columns; zero fits as many cards as the width allows</label>
+      <default>0</default>
+      <min>0</min>
+      <max>12</max>
+    </entry>
+    <entry name="CardsDensity" type="Enum">
+      <label>Space around cards in the card view</label>
+      <choices>
+        <choice name="Normal"/>
+        <choice name="Compact"/>
+        <choice name="VeryCompact"/>
+        <choice name="Custom"/>
+      </choices>
+      <default>Normal</default>
+    </entry>
+    <entry name="CardsCustomSpace" type="Int">
+      <label>Pixels around each card with custom density</label>
+      <default>2</default>
+      <min>0</min>
+      <max>10</max>
+    </entry>
+    <entry name="CardInformation" type="StringList">
+      <label>Metadata shown on each card, in display order</label>
+      <default>size,modificationTime,friendlyMimeType,tags,rating,label</default>
+    </entry>
+    <entry name="DefaultFilterScope" type="Enum">
+      <choices><choice name="Files"/><choice name="Folders"/><choice name="FilesAndFolders"/></choices>
+      <default>Files</default>
+    </entry>
+    <entry name="FilterTypeAhead" type="Bool"><default>true</default></entry>
+    <entry name="RetainFilterOnNavigation" type="Bool"><default>true</default></entry>
+    <entry name="HighlightFilterMatches" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="View">
+    <entry name="GroupBy" type="Enum">
+      <choices><choice name="none"/><choice name="name"/><choice name="Type" value="type"/><choice name="size"/><choice name="date"/><choice name="ext"/></choices>
+      <default>none</default>
+    </entry>
+    <entry name="SizeFormat" type="Enum">
+      <choices><choice name="human"/><choice name="bytes"/></choices>
+      <default>human</default>
+    </entry>
+    <entry name="DateFormat" type="Enum">
+      <choices><choice name="locale"/><choice name="iso"/></choices>
+      <default>locale</default>
+    </entry>
+    <entry name="ShowSeconds" type="Bool"><default>false</default></entry>
+    <entry name="IconNameLines" type="Int"><default>2</default><min>1</min><max>5</max></entry>
+    <entry name="IconInformation" type="StringList"><default></default></entry>
+  </group>
+  <group name="Previews">
+    <entry name="PreviewPlacement" type="Enum">
+      <choices><choice name="Pane"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
+      <default>Right</default>
+    </entry>
+    <entry name="PreviewMediaAutoplay" type="Bool"><default>false</default></entry>
+    <entry name="MediaBackend" type="Enum">
+      <label>Playback backend for audio and video in the preview panel and gallery</label>
+      <choices><choice name="QtMultimedia"/><choice name="Mpv"/></choices>
+      <default>QtMultimedia</default>
+    </entry>
+    <entry name="PreviewFormatted" type="Bool"><default>true</default></entry>
+    <entry name="PreviewLineNumbers" type="Bool"><default>true</default></entry>
+    <entry name="PreviewSyntaxHighlighting" type="Bool"><default>true</default></entry>
+    <entry name="PreviewEditing" type="Bool">
+      <label>Offer editing in text previews</label>
+      <default>true</default>
+    </entry>
+    <entry name="PreviewEditOnDoubleClick" type="Bool">
+      <label>Start editing when a text preview is double-clicked</label>
+      <default>false</default>
+    </entry>
+    <entry name="PreviewReturnAfterSave" type="Bool">
+      <label>Return to the preview after saving a file edited in the preview</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowPreviews" type="Bool">
+      <label>Show previews in a new window</label>
+      <default>false</default>
+    </entry>
+    <entry name="ShowRemotePreviews" type="Bool">
+      <label>Show previews in folders that are not on this computer</label>
+      <default>false</default>
+    </entry>
+    <entry name="TextPreviewLimitKiB" type="Int">
+      <label>Maximum text preview size in KiB</label>
+      <default>1024</default><min>1</min><max>16384</max>
+    </entry>
+    <entry name="EbookPreviews" type="Bool">
+      <label>Whether the preview panel shows ebooks and DjVu documents with an installed document viewer part</label>
+      <default>true</default>
+    </entry>
+    <entry name="ComicPreviews" type="Bool">
+      <label>Whether the preview panel shows comic book archives with an installed document viewer part</label>
+      <default>true</default>
+    </entry>
+    <entry name="HelpFilePreviews" type="Bool">
+      <label>Whether the preview panel shows compiled help files with an installed document viewer part</label>
+      <default>true</default>
+    </entry>
+    <entry name="FontPreviews" type="Bool">
+      <label>Whether the preview panel shows font files</label>
+      <default>true</default>
+    </entry>
+    <entry name="FontSampleText" type="String">
+      <label>Sample text of font previews; empty for the translated default</label>
+      <default></default>
+    </entry>
+  </group>
+  <group name="Terminal">
+    <entry name="TerminalFollowActiveFolder" type="Bool"><default>true</default></entry>
+    <entry name="TerminalPlacement" type="Enum">
+      <label>Position of the embedded terminal</label>
+      <choices>
+        <choice name="Automatic"/>
+        <choice name="Below"/>
+        <choice name="Right"/>
+      </choices>
+      <default>Automatic</default>
+    </entry>
+    <entry name="EmbeddedTerminal" type="Enum">
+      <label>Terminal component that new embedded terminal sessions load</label>
+      <choices>
+        <choice name="Konsole"/>
+        <choice name="Kwi"/>
+      </choices>
+      <default>Konsole</default>
+    </entry>
+    <entry name="SeparateTerminal" type="Enum">
+      <label>Terminal application that Open Terminal Here opens the active folder in</label>
+      <choices>
+        <choice name="SystemDefault"/>
+        <choice name="Konsole"/>
+        <choice name="Yakuake"/>
+        <choice name="Kwi"/>
+      </choices>
+      <default>SystemDefault</default>
+    </entry>
+    <entry name="AtuinHistory" type="Bool">
+      <label>Offer the Search Command History with Atuin action</label>
+      <default>true</default>
+    </entry>
+    <entry name="AtuinSession" type="Enum">
+      <label>Embedded terminal session that Atuin's history search opens in</label>
+      <choices>
+        <choice name="Current"/>
+        <choice name="NewWhenBusy"/>
+        <choice name="New"/>
+      </choices>
+      <default>Current</default>
+    </entry>
+  </group>
+  <group name="Search">
+    <entry name="DefaultSearchScope" type="Enum">
+      <label>Initial scope of the toolbar search field and search panel</label>
+      <choices>
+        <choice name="CurrentFolder"/>
+        <choice name="Indexed"/>
+        <choice name="SearchFolders"/>
+      </choices>
+      <default>CurrentFolder</default>
+    </entry>
+    <entry name="DefaultSearchField" type="Enum">
+      <label>Initial search field of the toolbar search field and search panel</label>
+      <choices>
+        <choice name="FileName"/>
+        <choice name="Contents"/>
+        <choice name="Query"/>
+      </choices>
+      <default>FileName</default>
+    </entry>
+    <entry name="DefaultSearchPathFilter" type="String">
+      <label>Name of the shared saved path filter applied to new searches</label>
+      <default></default>
+    </entry>
+    <entry name="SearchPanelPlacement" type="Enum">
+      <label>Position of the search panel</label>
+      <choices>
+        <choice name="WithTerminal"/>
+        <choice name="Below"/>
+        <choice name="Right"/>
+      </choices>
+      <default>WithTerminal</default>
+    </entry>
+    <entry name="RestoreSearchPanel" type="Bool">
+      <label>Show the search panel at startup when it was open when last used</label>
+      <default>false</default>
+    </entry>
+    <entry name="DefaultSearchResultPresentation" type="Enum">
+      <label>Initial presentation of search results and collection references</label>
+      <choices>
+        <choice name="FullPaths"/>
+        <choice name="NamesAndFolders"/>
+      </choices>
+      <default>FullPaths</default>
+    </entry>
+    <entry name="RetainSearchHistory" type="Bool">
+      <label>Remember recent search queries</label>
+      <default>true</default>
+    </entry>
+    <entry name="ToolbarSearchOpensPanel" type="Bool">
+      <label>Show the search panel when a query is submitted from the toolbar search field</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceSearchByDefault" type="Bool">
+      <label>Limit searches to the active workspace's locations by default</label>
+      <default>true</default>
+    </entry>
+    <entry name="SearchFolders" type="StringList">
+      <label>Local folders searched by the search folders scope</label>
+      <default></default>
+    </entry>
+    <entry name="SearchExclusions" type="StringList">
+      <label>Local folders that every search skips</label>
+      <default></default>
+    </entry>
+    <entry name="DoubleShiftSearch" type="Bool">
+      <label>Open search by pressing Shift twice</label>
+      <default>true</default>
+    </entry>
+    <entry name="SearchOfferRanking" type="Bool">
+      <label>Offer ranking search results by similarity in the search panel</label>
+      <default>true</default>
+    </entry>
+    <entry name="SearchOfferLiveFallback" type="Bool">
+      <label>Offer to repeat an indexed search live when it finishes</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="DuplicateFinder">
+    <entry name="DuplicateRequireSameFileName" type="Bool">
+      <label>Require identical file names when finding duplicates</label>
+      <default>false</default>
+    </entry>
+    <entry name="DuplicateSelectionPolicy" type="Enum">
+      <label>Default duplicate candidate selection policy</label>
+      <choices>
+        <choice name="KeepNewest"/>
+        <choice name="KeepOldest"/>
+        <choice name="InFolder"/>
+      </choices>
+      <default>KeepNewest</default>
+    </entry>
+  </group>
+  <group name="ContentChart">
+    <entry name="ContentChartShowTreemap" type="Bool">
+      <label>Show the treemap in content charts</label>
+      <default>true</default>
+    </entry>
+    <entry name="ContentChartSort" type="Enum">
+      <label>Initial content chart table sorting</label>
+      <choices>
+        <choice name="AsListed"/>
+        <choice name="Name"/>
+        <choice name="Size"/>
+        <choice name="Share"/>
+      </choices>
+      <default>AsListed</default>
+    </entry>
+    <entry name="ContentChartSortDescending" type="Bool">
+      <label>Sort content chart entries in descending order</label>
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="LinkedPanes">
+    <entry name="LinkPanesAtStartup" type="Bool">
+      <label>Link initial pane navigation at startup</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="FileDiff">
+    <entry name="FileDiffWrapLines" type="Bool">
+      <label>Wrap file comparison output</label>
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="PaneComparison">
+    <entry name="PaneComparisonShowLeftOnly" type="Bool"><default>true</default></entry>
+    <entry name="PaneComparisonShowRightOnly" type="Bool"><default>true</default></entry>
+    <entry name="PaneComparisonShowDifferent" type="Bool"><default>true</default></entry>
+    <entry name="PaneComparisonShowMatching" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="ToolDefaults">
+    <entry name="SymlinkSuffix" type="String"><default></default></entry>
+    <entry name="ChecksumFileName" type="String"><default>checksums.sha256</default></entry>
+    <entry name="SplitPartSizeMiB" type="Int"><default>100</default><min>1</min><max>2147483647</max></entry>
+  </group>
+  <group name="MetadataEditor">
+    <entry name="MetadataPlacement" type="Enum">
+      <choices><choice name="Window"/><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
+      <default>Window</default>
+    </entry>
+    <entry name="MetadataAudioTitle" type="Bool"><default>true</default></entry>
+    <entry name="MetadataAudioArtist" type="Bool"><default>true</default></entry>
+    <entry name="MetadataAudioAlbum" type="Bool"><default>true</default></entry>
+    <entry name="MetadataImageDescription" type="Bool"><default>true</default></entry>
+    <entry name="MetadataImageArtist" type="Bool"><default>true</default></entry>
+    <entry name="MetadataImageCopyright" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="FolderSync">
+    <entry name="FolderSyncRecursive" type="Bool"><default>true</default></entry>
+    <entry name="FolderSyncCompareContents" type="Bool"><default>false</default></entry>
+    <entry name="FolderSyncCompareLinks" type="Bool"><default>false</default></entry>
+    <entry name="FolderSyncCopyPolicy" type="Enum">
+      <choices><choice name="All"/><choice name="SkipExisting"/><choice name="NewerOnly"/></choices>
+      <default>All</default>
+    </entry>
+    <entry name="FolderSyncSpeedLimitKiB" type="Int"><default>0</default><min>0</min><max>1048576</max></entry>
+  </group>
+  <group name="Rsync">
+    <entry name="RsyncEnabled" type="Bool">
+      <label>Offer rsync for folder synchronization and SSH folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="RsyncForLocalFolders" type="Bool"><default>false</default></entry>
+    <entry name="RsyncProfile" type="String">
+      <label>Identifier of the comparison profile loaded when synchronizing with rsync</label>
+      <default></default>
+    </entry>
+    <entry name="RsyncCopyPolicy" type="Enum">
+      <choices><choice name="All"/><choice name="SkipExisting"/><choice name="NewerOnly"/></choices>
+      <default>NewerOnly</default>
+    </entry>
+    <entry name="RsyncAllowDeletions" type="Bool"><default>false</default></entry>
+  </group>
+  <group name="ListingExport">
+    <entry name="ListingExportFormat" type="Enum">
+      <choices><choice name="Csv"/><choice name="Pdf"/></choices>
+      <default>Csv</default>
+    </entry>
+    <entry name="ListingExportCustomColumns" type="Bool"><default>false</default></entry>
+    <entry name="ListingExportType" type="Bool"><default>true</default></entry>
+    <entry name="ListingExportSize" type="Bool"><default>true</default></entry>
+    <entry name="ListingExportModified" type="Bool"><default>true</default></entry>
+    <entry name="ListingExportPermissions" type="Bool"><default>false</default></entry>
+    <entry name="ListingExportOwner" type="Bool"><default>false</default></entry>
+    <entry name="ListingExportGroup" type="Bool"><default>false</default></entry>
+  </group>
+  <group name="TransferQueue">
+    <entry name="TransferQueueEnabled" type="Bool"><default>true</default></entry>
+    <entry name="TransferQueueConcurrency" type="Int"><default>1</default><min>1</min><max>16</max></entry>
+    <entry name="TransferConflictPolicy" type="Enum">
+      <choices><choice name="Ask"/><choice name="Skip"/><choice name="Rename"/><choice name="Overwrite"/></choices>
+      <default>Ask</default>
+    </entry>
+  </group>
+  <group name="Tray">
+    <entry name="ShowTrayIcon" type="Bool">
+      <label>Show a system tray icon while Plasma Opus runs</label>
+      <default>true</default>
+    </entry>
+    <entry name="MinimizeToTray" type="Bool">
+      <label>Hide the window in the system tray when it is minimized</label>
+      <default>false</default>
+    </entry>
+    <entry name="CloseToTray" type="Bool">
+      <label>Hide the window in the system tray when it is closed</label>
+      <default>false</default>
+    </entry>
+    <entry name="StartHiddenInTray" type="Bool">
+      <label>Start with the window hidden in the system tray</label>
+      <default>false</default>
+    </entry>
+    <entry name="GlobalShortcut" type="Bool">
+      <label>Register the global shortcut that shows or hides Plasma Opus</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Notifications">
+    <entry name="NotifyChecksums" type="Bool">
+      <label>Report checksum file creation and verification to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyFolderSync" type="Bool">
+      <label>Report folder synchronization to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyDuplicateFinder" type="Bool">
+      <label>Report duplicate file searches to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyFileSplit" type="Bool">
+      <label>Report file splitting and combining to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyBatchRename" type="Bool">
+      <label>Report batch renaming to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyImageConversion" type="Bool">
+      <label>Report image conversion to Plasma</label>
+      <default>true</default>
+    </entry>
+    <entry name="NotifyLibraryRefresh" type="Bool">
+      <label>Report tag library refreshes to Plasma</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Activities">
+    <entry name="ActivityAssociations" type="Bool">
+      <label>Associate workspaces and default folders with Plasma Activities</label>
+      <default>false</default>
+    </entry>
+    <entry name="OfferActivityAssociation" type="Bool">
+      <label>Offer to apply an Activity's association when the current Activity changes</label>
+      <default>true</default>
+    </entry>
+    <entry name="ReportActivityUsage" type="Bool">
+      <label>Report visited folders and opened files to Plasma Activities</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="KdeConnect">
+    <entry name="KdeConnectSharing" type="Bool">
+      <label>Offer File › Send and Share › Send to Device… to send files with KDE Connect</label>
+      <default>true</default>
+    </entry>
+    <entry name="KdeConnectRememberDevice" type="Bool">
+      <label>Choose the device the files were last sent to again</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="KRunner">
+    <entry name="RunnerEnabled" type="Bool">
+      <label>Offer saved workspaces and Favorites in KRunner and Plasma Search</label>
+      <default>true</default>
+    </entry>
+    <entry name="RunnerWorkspaces" type="Bool">
+      <label>Offer saved workspaces in KRunner and Plasma Search</label>
+      <default>true</default>
+    </entry>
+    <entry name="RunnerFavorites" type="Bool">
+      <label>Offer Favorites in KRunner and Plasma Search</label>
+      <default>true</default>
+    </entry>
+    <entry name="RunnerHiddenWorkspaces" type="StringList">
+      <label>The ids of the saved workspaces that KRunner does not offer</label>
+      <default></default>
+    </entry>
+    <entry name="RunnerHiddenFavorites" type="StringList">
+      <label>The KRunner ids of the Favorites that KRunner does not offer, which never contain their URLs</label>
+      <default></default>
+    </entry>
+  </group>
+  <group name="MountManager">
+    <entry name="MountRemovableOnly" type="Bool">
+      <label>List only removable devices in Go › Mount Points and when the Mount Manager opens</label>
+      <default>true</default>
+    </entry>
+    <entry name="MountHideSystem" type="Bool">
+      <label>Leave pseudo, snap, container and other system file systems out of the Mount Manager and Go › Mount Points</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="KWinScript">
+    <entry name="KWinRestoreWindows" key="RestoreWindows" type="Bool">
+      <label>Let the KWin script restore the main window's screen, size, tile and virtual desktops when a workspace is applied</label>
+      <default>true</default>
+    </entry>
+    <entry name="KWinTileCompanions" key="TileCompanions" type="Bool">
+      <label>Let the KWin script place detached Plasma Opus windows beside the main window</label>
+      <default>false</default>
+    </entry>
+    <entry name="KWinFollowDesktops" key="FollowDesktops" type="Bool">
+      <label>Apply the workspace assigned to a virtual desktop when it becomes current</label>
+      <default>false</default>
+    </entry>
+    <entry name="DropDownEnabled" type="Bool">
+      <label>Show and hide the main window as a drop-down window</label>
+      <default>false</default>
+    </entry>
+    <entry name="DropDownEdge" type="Enum">
+      <label>The screen edge the drop-down window slides in from</label>
+      <choices>
+        <choice name="Top" value="top"/>
+        <choice name="Bottom" value="bottom"/>
+        <choice name="Left" value="left"/>
+        <choice name="Right" value="right"/>
+      </choices>
+      <default>Top</default>
+    </entry>
+    <entry name="DropDownWidth" type="Int">
+      <label>The drop-down window's width, as a percentage of the screen</label>
+      <default>100</default>
+      <min>10</min>
+      <max>100</max>
+    </entry>
+    <entry name="DropDownHeight" type="Int">
+      <label>The drop-down window's height, as a percentage of the screen</label>
+      <default>50</default>
+      <min>10</min>
+      <max>100</max>
+    </entry>
+    <entry name="DropDownScreen" type="String">
+      <label>The screen the drop-down window opens on; empty for the active screen</label>
+      <default></default>
+    </entry>
+    <entry name="DropDownSlide" type="Bool">
+      <label>Slide the drop-down window in and out</label>
+      <default>true</default>
+    </entry>
+    <entry name="DropDownHideOnFocusLoss" type="Bool">
+      <label>Hide the drop-down window when another application is activated</label>
+      <default>false</default>
+    </entry>
+    <entry name="DropDownScreenEdge" type="Bool">
+      <label>Show or hide the drop-down window by pushing the pointer against its screen edge</label>
+      <default>false</default>
+    </entry>
+    <entry name="DropDownTouchEdge" type="Bool">
+      <label>Show or hide the drop-down window by swiping in from its screen edge</label>
+      <default>false</default>
+    </entry>
+    <entry name="DropDownWorkspace" type="String">
+      <label>The workspace applied when the drop-down window is shown; empty keeps the current layout</label>
+      <default></default>
+    </entry>
+  </group>
+  <group name="OnlineAccounts">
+    <entry name="OnlineAccountsEnabled" type="Bool">
+      <label>Show the folders of KDE Online Accounts in Plasma Opus</label>
+      <default>false</default>
+    </entry>
+    <entry name="OnlineAccountsHidden" type="StringList">
+      <label>The KDE Online Accounts ids of the accounts that Plasma Opus does not show, which only hides them in Plasma Opus</label>
+      <default></default>
+    </entry>
+  </group>
+  <!-- Nextcloud accounts stay in the NextcloudAccounts group; their app passwords are only kept by KDE's password server. -->
+  <group name="Nextcloud">
+    <entry name="NextcloudServerPreviews" key="ServerPreviews" type="Bool">
+      <label>Whether the preview panel shows the server's previews of Nextcloud files instead of downloading them</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudCheckPermissions" key="CheckPermissions" type="Bool">
+      <label>Whether the server's folder permissions are read to disable the actions they don't allow</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudServerMetadata" key="ServerMetadata" type="Bool">
+      <label>Whether the information panel shows the server's metadata of Nextcloud files</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudMetadataMaxAge" key="MetadataMaxAgeSeconds" type="Int">
+      <label>How long, in seconds, server metadata of Nextcloud files is used before it is read again</label>
+      <default>60</default>
+      <min>10</min>
+      <max>3600</max>
+    </entry>
+    <entry name="NextcloudResultLimit" key="ResultLimit" type="Int">
+      <label>The most results Search and Organize lists at once</label>
+      <default>500</default>
+      <min>50</min>
+      <max>5000</max>
+    </entry>
+    <entry name="NextcloudFavoritesAndTags" key="FavoritesAndTags" type="Bool">
+      <label>Whether the context menu of Nextcloud files offers the server's favourites and tags</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudShares" key="Shares" type="Bool">
+      <label>Whether Go › Nextcloud and the context menu of Nextcloud files offer Nextcloud shares</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudLinkExpiryDays" key="LinkExpiryDays" type="Int">
+      <label>The days after which new public links expire by default; 0 for no expiry</label>
+      <default>0</default>
+      <min>0</min>
+      <max>3650</max>
+    </entry>
+    <entry name="NextcloudDesktopClientMenu" key="DesktopClientMenu" type="Bool">
+      <label>Whether Go › Nextcloud offers the folders the Nextcloud desktop client synchronizes</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudDesktopStatus" key="DesktopStatus" type="Bool">
+      <label>Whether the Nextcloud desktop client is asked for the synchronization status of its folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudPhotosShowAlbums" key="PhotosShowAlbums" type="Bool">
+      <label>Whether Nextcloud Photos offers the user's own albums</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudPhotosShowSharedAlbums" key="PhotosShowSharedAlbums" type="Bool">
+      <label>Whether Nextcloud Photos offers the albums others share with the user</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudPhotosShowPlaces" key="PhotosShowPlaces" type="Bool">
+      <label>Whether Nextcloud Photos offers the places the server grouped photos by</label>
+      <default>true</default>
+    </entry>
+    <entry name="NextcloudPhotosGrouping" key="PhotosGrouping" type="Enum">
+      <label>How the Nextcloud Photos window groups photos when it opens</label>
+      <choices>
+        <choice name="LastUsed"/>
+        <choice name="NoGrouping"/>
+        <choice name="ByMonth"/>
+        <choice name="ByPlace"/>
+      </choices>
+      <default>LastUsed</default>
+    </entry>
+    <entry name="NextcloudPhotosConfirmChanges" key="PhotosConfirmChanges" type="Bool">
+      <label>Whether adding photos to or removing them from albums that aren't shared asks for confirmation first</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Editor">
+    <entry name="EditorOpening" type="Enum">
+      <choices><choice name="Panel"/><choice name="Embedded"/><choice name="Maximized"/><choice name="Window"/></choices>
+      <default>Panel</default>
+    </entry>
+    <entry name="EditorEmbeddedPlacement" type="Enum">
+      <choices><choice name="Below"/><choice name="Right"/><choice name="Left"/></choices>
+      <default>Below</default>
+    </entry>
+    <entry name="EditorFontSize" type="Int"><default>12</default><min>6</min><max>72</max></entry>
+    <entry name="EditorWordWrap" type="Bool"><default>false</default></entry>
+    <entry name="EditorShowButtonLabels" type="Bool">
+      <label>Show text beside icons on the built-in editor's header buttons</label>
+      <default>true</default>
+    </entry>
+    <entry name="EditorMarkdownMode" type="Enum">
+      <choices><choice name="Source"/><choice name="Visual"/></choices>
+      <default>Source</default>
+    </entry>
+    <entry name="EditorDraftsEnabled" type="Bool"><default>true</default></entry>
+    <entry name="EditorDraftIntervalMs" type="Int"><default>700</default><min>100</min><max>600000</max></entry>
+    <entry name="EditorDraftRetentionDays" type="Int"><default>0</default><min>0</min><max>3650</max></entry>
+    <entry name="EditorPdfPageSize" type="Enum">
+      <choices><choice name="A4"/><choice name="Letter"/><choice name="Legal"/></choices>
+      <default>A4</default>
+    </entry>
+    <entry name="EditorPdfMarginLeft" type="Int"><default>10</default><min>0</min><max>50</max></entry>
+    <entry name="EditorPdfMarginTop" type="Int"><default>10</default><min>0</min><max>50</max></entry>
+    <entry name="EditorPdfMarginRight" type="Int"><default>10</default><min>0</min><max>50</max></entry>
+    <entry name="EditorPdfMarginBottom" type="Int"><default>10</default><min>0</min><max>50</max></entry>
+    <entry name="TextEditorProvider" type="Enum">
+      <label>Editor that Edit opens text files in</label>
+      <choices>
+        <choice name="BuiltIn"/>
+        <choice name="KWrite"/>
+        <choice name="Kate"/>
+        <choice name="Neovim"/>
+        <choice name="Rune"/>
+        <choice name="Micro"/>
+        <choice name="Nano"/>
+      </choices>
+      <default>BuiltIn</default>
+    </entry>
+    <entry name="TerminalEditorSession" type="Enum">
+      <label>Where terminal editors, such as Neovim, run</label>
+      <choices><choice name="Embedded"/><choice name="Separate"/></choices>
+      <default>Embedded</default>
+    </entry>
+    <entry name="EditorVaultFolder" type="Url">
+      <label>The local folder of Markdown notes that wiki links, backlinks and tags use; empty for no vault</label>
+    </entry>
+    <entry name="EditorMarkdownDialect" type="Enum">
+      <label>The Markdown dialect that the built-in editor's preview renders</label>
+      <choices><choice name="GitHub"/><choice name="CommonMark"/></choices>
+      <default>GitHub</default>
+    </entry>
+    <entry name="EditorMarkdownPreviewOnOpen" type="Bool">
+      <label>Whether the built-in editor shows the Markdown preview when it opens a Markdown file</label>
+      <default>false</default>
+    </entry>
+    <entry name="EditorWikiLinks" type="Bool">
+      <label>Whether wiki links in vault notes open the notes they name</label>
+      <default>true</default>
+    </entry>
+    <entry name="EditorVaultBacklinks" type="Bool">
+      <label>Whether the vault panel lists the notes that link to the open note</label>
+      <default>true</default>
+    </entry>
+    <entry name="EditorVaultLinks" type="Bool">
+      <label>Whether the vault panel lists the open note's links</label>
+      <default>true</default>
+    </entry>
+    <entry name="EditorVaultTags" type="Bool">
+      <label>Whether the vault panel lists the open note's tags and the notes that share them</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Office">
+    <entry name="OfficeEditor" type="Enum">
+      <label>Office application that Edit opens documents in</label>
+      <choices>
+        <choice name="Automatic"/>
+        <choice name="LibreOffice"/>
+        <choice name="Calligra"/>
+        <choice name="OnlyOffice"/>
+      </choices>
+      <default>Automatic</default>
+    </entry>
+    <entry name="OfficePreviews" type="Bool">
+      <label>Whether the preview panel shows office documents with an installed document viewer part</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="ApplicationPackages">
+    <entry name="AppImageActions" type="Bool">
+      <label>Whether Application Package offers to run, update and add AppImages to the application menu</label>
+      <default>true</default>
+    </entry>
+    <entry name="FlatpakActions" type="Bool">
+      <label>Whether Application Package offers actions for Flatpak bundles, references, repositories and installed applications</label>
+      <default>true</default>
+    </entry>
+    <entry name="SnapActions" type="Bool">
+      <label>Whether Application Package offers actions for snap files and installed snaps</label>
+      <default>true</default>
+    </entry>
+    <entry name="AppImageMenuIntegration" type="Bool">
+      <label>Whether Application Package offers to add AppImages to the application menu</label>
+      <default>true</default>
+    </entry>
+    <entry name="AppImageReadDetails" type="Bool">
+      <label>Whether adding an AppImage to the application menu runs its runtime to read its own name, icon and categories</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Mail">
+    <entry name="SendByEmail" type="Bool">
+      <label>Whether Send by Email is offered for selected files</label>
+      <default>true</default>
+    </entry>
+    <entry name="MailRemoteFiles" type="Enum">
+      <label>Whether Send by Email offers private local copies of remote files, downloaded only after asking, or skips remote files</label>
+      <choices>
+        <choice name="Ask"/>
+        <choice name="Skip"/>
+      </choices>
+      <default>Ask</default>
+    </entry>
+    <entry name="MailPreviews" type="Bool">
+      <label>Whether the preview panel shows mail files (.eml) as messages, rather than as plain text</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Gallery">
+    <entry name="ImageBackground" type="Enum">
+      <label>Background for transparent images in preview and gallery</label>
+      <choices><choice name="Theme"/><choice name="Light"/><choice name="Dark"/><choice name="Checkerboard"/></choices>
+      <default>Theme</default>
+    </entry>
+    <entry name="GalleryInitialZoom" type="Enum">
+      <choices><choice name="Fit"/><choice name="ActualSize"/></choices>
+      <default>Fit</default>
+    </entry>
+    <entry name="GalleryShowThumbnails" type="Bool"><default>true</default></entry>
+    <entry name="GalleryShowInformation" type="Bool">
+      <label>Show image information in new gallery windows</label>
+      <default>true</default>
+    </entry>
+    <entry name="GallerySlideshowInterval" type="Int">
+      <label>Slideshow interval in seconds</label>
+      <default>3</default><min>1</min><max>3600</max>
+    </entry>
+    <entry name="GallerySlideshowLoop" type="Bool">
+      <label>Repeat the slideshow after the last item</label>
+      <default>true</default>
+    </entry>
+    <entry name="GalleryCopyFormat" type="Enum">
+      <label>Default format for saved image copies</label>
+      <choices><choice name="Png"/><choice name="Jpeg"/><choice name="Webp"/></choices>
+      <default>Png</default>
+    </entry>
+    <entry name="GalleryCopyQuality" type="Int">
+      <label>Default JPEG and WebP image copy quality</label>
+      <default>90</default><min>0</min><max>100</max>
+    </entry>
+    <entry name="GalleryBatchResize" type="Bool"><default>false</default></entry>
+    <entry name="GalleryBatchWidth" type="Int"><default>1024</default><min>1</min><max>20000</max></entry>
+    <entry name="GalleryBatchHeight" type="Int"><default>1024</default><min>1</min><max>20000</max></entry>
+    <entry name="GalleryBatchFormat" type="Enum">
+      <choices><choice name="Png"/><choice name="Jpeg"/><choice name="Webp"/></choices>
+      <default>Png</default>
+    </entry>
+    <entry name="GalleryBatchQuality" type="Int"><default>90</default><min>0</min><max>100</max></entry>
+    <entry name="GalleryBatchDestination" type="String"><default></default></entry>
+  </group>
+  <group name="Opening">
+    <entry name="FileActivationDestination" type="Enum">
+      <label>Where files activated in a pane open</label>
+      <choices><choice name="Application"/><choice name="Gallery"/><choice name="Preview"/></choices>
+      <default>Preview</default>
+    </entry>
+  </group>
+  <group name="PreviewSettings">
+    <entry name="PreviewPlugins" key="Plugins" type="StringList">
+      <label>Preview plugins that run, read by KIO</label>
+      <default code="true">KIO::PreviewJob::defaultPlugins()</default>
+    </entry>
+    <entry name="MaximumPreviewSize" key="MaximumSize" type="ULongLong">
+      <label>Largest file, in bytes, that gets a preview, read by KIO</label>
+      <default code="true">std::numeric_limits&lt;qulonglong&gt;::max()</default>
+    </entry>
+  </group>
+  <group name="Places">
+    <entry name="ShowPlaces" type="Bool">
+      <label>Show the Places panel</label>
+      <default>false</default>
+    </entry>
+    <entry name="FileTypeCategoriesHidden" type="StringList">
+      <label>The ids of the file-type categories, such as large-files, that Places does not list</label>
+      <default></default>
+    </entry>
+    <entry name="LargeFileSizeMiB" type="Int">
+      <label>The size in MiB above which the Large Files category in Places finds a file</label>
+      <default>100</default><min>1</min><max>1048576</max>
+    </entry>
+  </group>
+  <group name="PanelSettings">
+    <entry name="PanelsVisible" key="Visible" type="Bool"><default>true</default></entry>
+    <entry name="PanelPosition" key="Position" type="Enum">
+      <choices><choice name="left"/><choice name="right"/></choices>
+      <default>left</default>
+    </entry>
+    <entry name="PanelAutoFocus" key="AutoFocus" type="Bool"><default>true</default></entry>
+    <entry name="AutoFocusPaneAfterPanelNavigation" type="Bool">
+      <label>Focus the active pane after navigating from a panel</label>
+      <default>false</default>
+    </entry>
+    <entry name="PanelTitlesVisible" key="TitlesVisible" type="Bool"><default>false</default></entry>
+    <entry name="EmbeddedPanelTitlesVisible" type="Bool"><default>true</default></entry>
+    <entry name="FavoritesVisible" type="Bool"><default>true</default></entry>
+    <entry name="PlacesVisible" type="Bool"><default>true</default></entry>
+    <entry name="FoldersVisible" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="Tabs">
+    <entry name="TabIcons" key="ShowIcons" type="Bool"><default>true</default></entry>
+    <entry name="ExpandTabs" key="Expand" type="Bool"><default>true</default></entry>
+    <entry name="ShowTabColors" type="Bool"><default>true</default></entry>
+    <entry name="ShowTabCloseButtons" type="Bool"><default>true</default></entry>
+    <entry name="StackedTabBarsTogether" type="Bool"><default>true</default></entry>
+    <entry name="HorizontalFirstTabPosition" type="Int"><default>0</default><min>0</min><max>3</max></entry>
+    <entry name="HorizontalSecondTabPosition" type="Int"><default>0</default><min>0</min><max>3</max></entry>
+    <entry name="StackedFirstTabPosition" type="Int"><default>0</default><min>0</min><max>3</max></entry>
+    <entry name="StackedSecondTabPosition" type="Int"><default>0</default><min>0</min><max>3</max></entry>
+  </group>
+  <group name="Archives">
+    <entry name="DefaultArchiveFormat" key="DefaultFormat" type="Int">
+      <default>0</default><min>0</min><max>5</max>
+    </entry>
+    <entry name="ArchiveOtherPaneByDefault" type="Bool"><default>false</default></entry>
+    <entry name="ArchiveSplitByDefault" type="Bool">
+      <label>Whether Compress splits new archives into volumes by default</label>
+      <default>false</default>
+    </entry>
+    <entry name="ArchiveVolumeSizeMiB" type="Int">
+      <label>The volume size Compress offers for split archives, in mebibytes</label>
+      <default>100</default><min>1</min><max>1048576</max>
+    </entry>
+    <entry name="ArchivePromptForPassword" type="Bool">
+      <label>Whether Compress offers a password for ZIP archives</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Files">
+    <entry name="IgnoreList" type="StringList"><default code="true">IgnoreList::defaultEntries()</default></entry>
+    <entry name="ExtensionColors" type="StringList"><default></default></entry>
+    <entry name="ShowFileLabels" type="Bool"><default>true</default></entry>
+    <entry name="ShowFileColors" type="Bool"><default>true</default></entry>
+    <entry name="ShowFileRatings" type="Bool"><default>true</default></entry>
+    <entry name="ShowFilePins" type="Bool"><default>true</default></entry>
+    <entry name="PinnedItemsFirst" type="Bool"><default>true</default></entry>
+  </group>
+  <group name="StatusBar">
+    <entry name="StatusBarLayout" type="Enum">
+      <label>Whether status indicators are shared or shown separately in each pane</label>
+      <choices>
+        <choice name="Shared"/>
+        <choice name="PerPane"/>
+      </choices>
+      <default>Shared</default>
+    </entry>
+    <entry name="StatusBarIndicatorOrder" type="Enum">
+      <label>Order of item counts and the free-space indicator</label>
+      <choices>
+        <choice name="ItemsFirst"/>
+        <choice name="FreeSpaceFirst"/>
+      </choices>
+      <default>ItemsFirst</default>
+    </entry>
+    <entry name="ShowItemCounts" type="Bool">
+      <label>Show the number of items and selected items</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowSelectionSize" type="Bool">
+      <label>Show the total size of the selected files</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowFreeSpace" type="Bool">
+      <label>Show the free space of the current folder's disk</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="InformationPanel">
+    <entry name="InformationFields" type="StringList">
+      <label>Metadata fields to show in the Information panel, in display order</label>
+      <default code="true">QStringList{QStringLiteral("friendlyMimeType"),
+        QStringLiteral("size"), QStringLiteral("modificationTime"),
+        QStringLiteral("permissions"), QStringLiteral("localPathOrUrl")}</default>
+    </entry>
+    <entry name="InformationHover" type="Bool">
+      <label>Show information for the item under the pointer</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Confirmations">
+    <entry name="ConfirmClosingMultipleTabs" type="Bool">
+      <label>Ask before closing a window that has more than one tab in a pane</label>
+      <default>true</default>
+    </entry>
+    <entry name="ExecutableAction" type="Enum">
+      <label>What opening an executable file does</label>
+      <choices>
+        <choice name="Ask"/>
+        <choice name="Open"/>
+        <choice name="Run"/>
+        <choice name="RunInTerminal"/>
+        <choice name="RunInTerminalKeepOpen"/>
+      </choices>
+      <default>Ask</default>
+    </entry>
+    <entry name="DropAction" type="Enum">
+      <label>What dropping files without a modifier key does</label>
+      <choices>
+        <choice name="Ask"/>
+        <choice name="Copy"/>
+        <choice name="Move"/>
+      </choices>
+      <default>Ask</default>
+    </entry>
+  </group>
+  <group name="ContextMenu">
+    <entry name="ShowOpenInNewTab" type="Bool">
+      <label>Show Open in New Tab for folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowOpenInOtherPane" type="Bool">
+      <label>Show Open in Other Pane for folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowCopyToOtherPane" type="Bool">
+      <label>Show Copy to Other Pane</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowMoveToOtherPane" type="Bool">
+      <label>Show Move to Other Pane</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowDelete" type="Bool">
+      <label>Show Delete as well as Move to Trash</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowOpenTerminal" type="Bool">
+      <label>Show Open Terminal Here for folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowCopyPath" type="Bool">
+      <label>Show Copy Path</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowCopyMoveToMenus" type="Bool">
+      <label>Show the Copy To and Move To submenus</label>
+      <default>false</default>
+    </entry>
+    <entry name="CopyToSubmenu" type="Bool"><default>false</default></entry>
+    <entry name="MoveToSubmenu" type="Bool"><default>false</default></entry>
+    <entry name="HiddenContextActions" type="StringList"><default></default></entry>
+    <entry name="ContextMenuOrder" type="StringList">
+      <label>Order of the Plasma Opus context-menu entries; empty for the default order</label>
+      <default></default>
+    </entry>
+    <entry name="HiddenServiceActions" type="StringList"><default></default></entry>
+  </group>
+  <group name="SettingsDialog">
+    <entry name="SidebarTitlePosition" type="Enum">
+      <label>Where the settings sidebar shows each page's title</label>
+      <choices>
+        <choice name="Beside"/>
+        <choice name="Below"/>
+      </choices>
+      <default>Beside</default>
+    </entry>
+    <entry name="SidebarIconSize" type="Int">
+      <label>Size of the settings sidebar icons in pixels</label>
+      <default>16</default>
+      <min>16</min>
+      <max>64</max>
+    </entry>
+  </group>
+  <group name="WorkspaceSettings">
+    <entry name="StartupWorkspace" type="String">
+      <label>Workspace made active at startup: empty for the last used workspace, "none" for no workspace, or a workspace UUID</label>
+      <default></default>
+    </entry>
+    <entry name="WorkspaceRestorePaneArrangement" type="Bool">
+      <label>Restore single or dual panes, stacking, pane sizes and second-pane placement when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestoreViews" type="Bool">
+      <label>Restore each pane's view mode when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestoreToolbars" type="Bool">
+      <label>Restore main and pane toolbar entries when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestorePanels" type="Bool">
+      <label>Restore dock and toolbar positions and the preview, editor and terminal panels when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="ConfirmWorkspaceLayoutOverwrite" type="Bool">
+      <label>Ask before replacing a workspace's saved layout</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestoreTabs" type="Bool">
+      <label>Restore each pane's tabs, with their pins, locks and names, when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestoreActiveTabs" type="Bool">
+      <label>Restore each pane's current tab and the active pane when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceRestoreFilters" type="Bool">
+      <label>Restore each pane's name filter when switching workspaces</label>
+      <default>true</default>
+    </entry>
+    <entry name="ConfirmWorkspaceSwitch" type="Enum">
+      <label>When to ask before switching workspaces replaces the current layout, panes and tabs</label>
+      <choices>
+        <choice name="Always"/>
+        <choice name="WhenUnsaved"/>
+        <choice name="Never"/>
+      </choices>
+      <default>WhenUnsaved</default>
+    </entry>
+    <entry name="WorkspaceRecoveryPrompt" type="Bool">
+      <label>Offer to retry when a workspace's locations, providers or panels are unavailable when switching</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceSelectorPlacement" type="Enum">
+      <label>Where the active workspace selector appears; Workspaces stays in the View menu</label>
+      <choices>
+        <choice name="ViewMenu"/>
+        <choice name="StatusBar"/>
+        <choice name="ViewMenuAndStatusBar"/>
+      </choices>
+      <default>ViewMenu</default>
+    </entry>
+    <entry name="ShowWorkspaceUnsavedIndicator" type="Bool">
+      <label>Mark the active workspace when the window differs from its saved layout</label>
+      <default>true</default>
+    </entry>
+    <entry name="ConfirmWorkspaceLayoutRestore" type="Bool">
+      <label>Ask before returning to the active workspace's saved layout</label>
+      <default>true</default>
+    </entry>
+    <entry name="LeftLocationPresentation" type="Enum">
+      <label>How the left or top pane shows its location when no saved choice applies</label>
+      <choices>
+        <choice name="FullBreadcrumbs"/>
+        <choice name="AbbreviatedBreadcrumbs"/>
+        <choice name="EditablePath"/>
+      </choices>
+      <default>FullBreadcrumbs</default>
+    </entry>
+    <entry name="RightLocationPresentation" type="Enum">
+      <label>How the right or bottom pane shows its location when no saved choice applies</label>
+      <choices>
+        <choice name="FullBreadcrumbs"/>
+        <choice name="AbbreviatedBreadcrumbs"/>
+        <choice name="EditablePath"/>
+      </choices>
+      <default>FullBreadcrumbs</default>
+    </entry>
+    <entry name="WorkspaceDefaultBehaviorMode" type="Enum">
+      <label>Which behaviors new workspaces apply when switching to them</label>
+      <choices>
+        <choice name="All"/>
+        <choice name="Selected"/>
+        <choice name="None"/>
+      </choices>
+      <default>All</default>
+    </entry>
+    <entry name="WorkspaceDefaultLocationPresentation" type="Bool">
+      <label>Whether new workspaces with selected behaviors restore location presentation</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceDefaultSearchScope" type="Bool">
+      <label>Whether new workspaces with selected behaviors scope searches to their locations</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceDefaultLayout" type="Bool">
+      <label>Whether new workspaces with selected behaviors restore the window and panel layout</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceDefaultPaneTabRestoration" type="Bool">
+      <label>Whether new workspaces with selected behaviors restore panes and tabs</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceDefaultAppearance" type="Bool">
+      <label>Whether new workspaces with selected behaviors apply their attached theme profile and appearance options</label>
+      <default>true</default>
+    </entry>
+    <entry name="WorkspaceDefaultYaziMode" type="Bool">
+      <label>Whether new workspaces with selected behaviors restore each pane's Yazi mode, with its preview, parent column and column widths</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Themes">
+    <entry name="WidgetStyle" type="String">
+      <label>App-local widget style: empty follows the Plasma widget style, otherwise an installed Qt widget style</label>
+      <default></default>
+    </entry>
+    <entry name="ColorScheme" type="String">
+      <label>App-local colour scheme: empty follows Plasma, otherwise a bundled preset or an installed colour scheme</label>
+      <default></default>
+    </entry>
+    <entry name="AccentColor" type="String">
+      <label>App-local accent colour for selection, focus, progress and tab indicators as #rrggbb, or plasma for Plasma's accent colour over an app-local scheme; empty follows the colour scheme</label>
+      <default></default>
+    </entry>
+    <entry name="CustomColors" type="StringList">
+      <label>App-local palette role colours layered over the colour scheme, as Role=#rrggbb entries</label>
+      <default></default>
+    </entry>
+    <entry name="PaneTint" type="Enum">
+      <label>Which panes have a tinted folder view background</label>
+      <choices>
+        <choice name="None"/>
+        <choice name="AllPanes"/>
+        <choice name="ActivePane"/>
+        <choice name="InactivePane"/>
+      </choices>
+      <default>None</default>
+    </entry>
+    <entry name="PaneTintColor" type="Color">
+      <label>Colour mixed into the background of tinted panes</label>
+      <default>61,174,233</default>
+    </entry>
+    <entry name="PaneTintStrength" type="Int">
+      <label>Percentage of the tint colour mixed into the background of tinted panes, lowered when needed to keep text readable</label>
+      <default>10</default>
+      <min>1</min>
+      <max>50</max>
+    </entry>
+    <entry name="BackgroundBlur" type="Bool">
+      <label>Blur the desktop behind translucent backgrounds with KWin's blur effect</label>
+      <default>false</default>
+    </entry>
+    <entry name="WindowOpacity" type="Int">
+      <label>Opacity of the window background in percent, below the panes and panels</label>
+      <default>100</default>
+      <min>20</min>
+      <max>100</max>
+    </entry>
+    <entry name="PaneOpacity" type="Int">
+      <label>Opacity of the folder view background in each pane in percent, layered over the window background</label>
+      <default>100</default>
+      <min>20</min>
+      <max>100</max>
+    </entry>
+    <entry name="PanelOpacity" type="Int">
+      <label>Opacity of docked panel backgrounds in percent, layered over the window background</label>
+      <default>100</default>
+      <min>20</min>
+      <max>100</max>
+    </entry>
+    <entry name="CornerRadius" type="Enum">
+      <label>Corner radius of item highlights, input fields, tabs and tooltips</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="None"/>
+        <choice name="Small"/>
+        <choice name="Medium"/>
+        <choice name="Large"/>
+        <choice name="Custom"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="CustomCornerRadius" type="Int">
+      <label>Corner radius in logical pixels when the corner radius is custom</label>
+      <default>6</default>
+      <min>0</min>
+      <max>24</max>
+    </entry>
+    <entry name="Dividers" type="Enum">
+      <label>How splitter handles, panel and toolbar separators, header and grid lines and pane frames are drawn</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="Thin"/>
+        <choice name="Hidden"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="RevealDividersOnHover" type="Bool">
+      <label>Whether hidden splitter handles and panel separators appear while the pointer is over them</label>
+      <default>true</default>
+    </entry>
+    <entry name="TreeLines" type="Enum">
+      <label>Branch lines in the tree pane and inline folder expansion</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="Hidden"/>
+        <choice name="Solid"/>
+        <choice name="Dotted"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="TreeLineColors" type="Enum">
+      <label>How tree lines are coloured</label>
+      <choices>
+        <choice name="Neutral"/>
+        <choice name="Single"/>
+        <choice name="Depth"/>
+        <choice name="Folder"/>
+      </choices>
+      <default>Neutral</default>
+    </entry>
+    <entry name="TreeLineColor" type="Color">
+      <label>Colour of tree lines when they use a single colour</label>
+      <default>61,174,233</default>
+    </entry>
+    <entry name="TreeLinePalette" type="StringList">
+      <label>Tree line colours by nesting depth as #rrggbb, repeating after the last colour</label>
+      <default>#3daee9,#27ae60,#f67400,#da4453,#9b59b6,#fdbc4b</default>
+    </entry>
+    <entry name="StripeDetailsRows" type="Bool">
+      <label>Whether alternate rows in Details view have a slightly different background</label>
+      <default>false</default>
+    </entry>
+    <entry name="HoverHighlight" type="Bool">
+      <label>Whether items under the pointer are highlighted in file lists and other views</label>
+      <default>true</default>
+    </entry>
+    <entry name="SelectionStyle" type="Enum">
+      <label>How selected items are highlighted in file lists and other views</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="Filled"/>
+        <choice name="Outlined"/>
+        <choice name="Rounded"/>
+        <choice name="AccentBar"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="FolderColorStyle" type="Enum">
+      <label>How folder colours from Folder Appearance are shown on folder icons and names</label>
+      <choices>
+        <choice name="Icon"/>
+        <choice name="Badge"/>
+        <choice name="Name"/>
+        <choice name="Hidden"/>
+      </choices>
+      <default>Icon</default>
+    </entry>
+    <entry name="FolderColorRules" type="StringList">
+      <label>Rules that colour folders without their own colour by path, name pattern or tag, as JSON objects checked in order</label>
+      <default></default>
+    </entry>
+    <entry name="FileListFont" type="String">
+      <label>Font for file lists as stored by QFont::toString(), or empty to follow Plasma</label>
+      <default></default>
+    </entry>
+    <entry name="FolderTreeFont" type="String">
+      <label>Font for the folder tree as stored by QFont::toString(), or empty to follow Plasma</label>
+      <default></default>
+    </entry>
+    <entry name="TabFont" type="String">
+      <label>Font for pane tabs as stored by QFont::toString(), or empty to follow Plasma</label>
+      <default></default>
+    </entry>
+    <entry name="StatusBarFont" type="String">
+      <label>Font for the status bars as stored by QFont::toString(), or empty to follow Plasma</label>
+      <default></default>
+    </entry>
+    <entry name="SpacingScale" type="Int">
+      <label>Scale of the padding and spacing of toolbars, tabs, panels and status bars, in percent of Plasma's widget style</label>
+      <default>100</default>
+      <min>50</min>
+      <max>200</max>
+    </entry>
+    <entry name="TabShape" type="Enum">
+      <label>Shape of pane tabs</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="Rounded"/>
+        <choice name="Square"/>
+        <choice name="Flat"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="TabIndicator" type="Enum">
+      <label>Indicator on the active tab for tab shapes other than the widget style's</label>
+      <choices>
+        <choice name="Line"/>
+        <choice name="ThickLine"/>
+        <choice name="None"/>
+      </choices>
+      <default>Line</default>
+    </entry>
+    <entry name="TabColorStrength" type="Enum">
+      <label>How strongly folder-based tab colours show</label>
+      <choices>
+        <choice name="Text"/>
+        <choice name="Tint"/>
+        <choice name="Strong"/>
+      </choices>
+      <default>Text</default>
+    </entry>
+    <entry name="StatusBarStyle" type="Enum">
+      <label>How the window and pane status bars are drawn</label>
+      <choices>
+        <choice name="FollowStyle"/>
+        <choice name="Separated"/>
+        <choice name="Shaded"/>
+      </choices>
+      <default>FollowStyle</default>
+    </entry>
+    <entry name="Animations" type="Enum">
+      <label>Whether Plasma Opus transitions follow Plasma's animation speed, are shortened or are turned off</label>
+      <choices>
+        <choice name="FollowPlasma"/>
+        <choice name="Reduced"/>
+        <choice name="Off"/>
+      </choices>
+      <default>FollowPlasma</default>
+    </entry>
+    <entry name="UseCustomStyleSheet" type="Bool">
+      <label>Whether the app-local Qt Style Sheet is applied</label>
+      <default>false</default>
+    </entry>
+    <entry name="CustomStyleSheet" type="String">
+      <label>An app-local Qt Style Sheet applied over the other appearance options</label>
+      <default></default>
+    </entry>
+    <entry name="SuspendEffectsInHighContrast" type="Bool">
+      <label>Whether blur, translucency, tints, custom corner radii, tinted tabs and the custom stylesheet are suspended while high contrast is requested</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Branding">
+    <entry name="StartupPresentation" type="Bool">
+      <label>Whether a brief, non-blocking Plasma Opus presentation appears over the window at startup</label>
+      <default>false</default>
+    </entry>
+    <entry name="LogoVariant" type="Enum">
+      <label>Which logo the startup presentation shows: matching the colour scheme, with dark text on a light card or with light text on a dark card</label>
+      <choices>
+        <choice name="Automatic"/>
+        <choice name="DarkText"/>
+        <choice name="LightText"/>
+      </choices>
+      <default>Automatic</default>
+    </entry>
+  </group>
+  <group name="Tagging">
+    <entry name="NewLibraryStorage" type="Enum">
+      <label>Where new tag libraries keep their metadata: in the library folder or privately in Plasma Opus's data folder</label>
+      <choices>
+        <choice name="LibraryFolder"/>
+        <choice name="PrivateFolder"/>
+      </choices>
+      <default>LibraryFolder</default>
+    </entry>
+    <entry name="LibraryBackupFolder" type="Url">
+      <label>The folder that keeps copies of library documents replaced by a restore; empty for library-backups in Plasma Opus's data folder</label>
+    </entry>
+    <entry name="LibraryBackupLimit" type="Int">
+      <label>The most backups kept per library; 0 keeps all</label>
+      <default>20</default>
+      <min>0</min>
+      <max>1000</max>
+    </entry>
+    <entry name="AllowEmbeddedMetadataWrites" type="Bool">
+      <label>Whether library values may be written into files' embedded metadata, always after a preview and confirmation</label>
+      <default>false</default>
+    </entry>
+    <entry name="LibraryExclusions" type="StringList">
+      <label>Wildcard patterns of items that library refreshes don't index: names at any depth, or paths relative to the library folder when they contain /</label>
+      <default></default>
+    </entry>
+    <entry name="IndexHiddenItems" type="Bool">
+      <label>Whether library refreshes index hidden files and folders</label>
+      <default>true</default>
+    </entry>
+    <entry name="LibraryScanLimit" type="Int">
+      <label>The most items one library refresh indexes; 0 for no limit</label>
+      <default>0</default>
+      <min>0</min>
+      <max>10000000</max>
+    </entry>
+    <entry name="LibraryScanDepth" type="Int">
+      <label>How many folder levels below a library folder a refresh indexes, 1 for its direct contents only; 0 for no limit</label>
+      <default>0</default>
+      <min>0</min>
+      <max>1000</max>
+    </entry>
+    <entry name="AutomaticLibraryRefresh" type="Enum">
+      <label>When libraries are refreshed in the background: never, when Plasma Opus starts or when a folder in the library is opened</label>
+      <choices>
+        <choice name="Never"/>
+        <choice name="AtStartup"/>
+        <choice name="WhenOpened"/>
+      </choices>
+      <default>Never</default>
+    </entry>
+    <entry name="LibraryRefreshInterval" type="Int">
+      <label>The fewest minutes between automatic refreshes of the same library</label>
+      <default>60</default>
+      <min>1</min>
+      <max>10080</max>
+    </entry>
+    <entry name="TagPanelPlacement" type="Enum">
+      <label>Where the embedded tag panel docks in the window: on the right, below the panes or on the left</label>
+      <choices>
+        <choice name="Right"/>
+        <choice name="Below"/>
+        <choice name="Left"/>
+      </choices>
+      <default>Right</default>
+    </entry>
+    <entry name="ShowTagColors" type="Bool">
+      <label>Whether tag and tag group colours are shown as swatches; colours stay stored when hidden</label>
+      <default>true</default>
+    </entry>
+    <entry name="DefaultTagColor" type="String">
+      <label>The colour, as #rrggbb, given to newly created tags; empty for no colour</label>
+      <default></default>
+    </entry>
+    <entry name="ShowTagsInInformationPanel" type="Bool">
+      <label>Whether the information panel shows the tags of the selected item</label>
+      <default>true</default>
+    </entry>
+    <entry name="ShowInheritedTags" type="Bool">
+      <label>Whether the information panel lists tags inherited from parent tags after the direct tags, rather than only in its tooltip</label>
+      <default>false</default>
+    </entry>
+    <entry name="TagMatchesChildTags" type="Bool">
+      <label>Whether a tag: search term also matches items tagged with child tags of the named tag</label>
+      <default>true</default>
+    </entry>
+    <entry name="TagSearchScope" type="Enum">
+      <label>Where a search of the current folder with tag criteria starts: in the current folder or in the folder of the library that contains it</label>
+      <choices>
+        <choice name="CurrentFolder"/>
+        <choice name="LibraryRoot"/>
+      </choices>
+      <default>CurrentFolder</default>
+    </entry>
+    <entry name="TagMatchAliases" type="Bool">
+      <label>Whether tag: and tag= search terms also match tag aliases and shorthands, rather than only tag names</label>
+      <default>true</default>
+    </entry>
+    <entry name="UntaggedIncludesOutsideLibraries" type="Bool">
+      <label>Whether tagged:no also matches items outside every tag library</label>
+      <default>false</default>
+    </entry>
+    <entry name="NewLibraryFields" type="StringList">
+      <label>Fields added to the document of each newly created tag library, in order, as text:Name or date:Name</label>
+      <default></default>
+    </entry>
+    <entry name="DisabledEmbeddedMetadataKeys" type="StringList">
+      <label>The embedded metadata properties, by KFileMetaData property name, that are not read for search, display or import</label>
+      <default></default>
+    </entry>
+    <entry name="EmbeddedMetadataMappings" type="StringList">
+      <label>How embedded metadata properties are imported into tag libraries, as key=tags or key=field:Name</label>
+      <default></default>
+    </entry>
+    <entry name="EmbeddedMetadataConflicts" type="Enum">
+      <label>Whether imported embedded metadata keeps or replaces different existing field values</label>
+      <choices>
+        <choice name="Keep"/>
+        <choice name="Replace"/>
+      </choices>
+      <default>Keep</default>
+    </entry>
+    <entry name="ImportEmbeddedMetadataOnRefresh" type="Bool">
+      <label>Whether refreshing a tag library imports the embedded metadata of newly indexed items using the saved mappings</label>
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="YaziMode">
+    <entry name="YaziPreviewVisible" type="Bool">
+      <label>Whether panes in Yazi mode show the preview column unless the pane's session says otherwise</label>
+      <default>true</default>
+    </entry>
+    <entry name="YaziKeyPreset" type="Enum">
+      <label>The keys that navigate panes in Yazi mode: the standard keys, or Vim-style keys as well</label>
+      <choices>
+        <choice name="Standard"/>
+        <choice name="Vim"/>
+      </choices>
+      <default>Standard</default>
+    </entry>
+    <entry name="YaziPreviewContent" type="Enum">
+      <label>What the preview column of panes in Yazi mode shows unless the pane's session says otherwise: the preview of the focused item, or its file information</label>
+      <choices>
+        <choice name="Preview"/>
+        <choice name="Information"/>
+      </choices>
+      <default>Preview</default>
+    </entry>
+    <entry name="YaziParentColumnVisible" type="Bool">
+      <label>Whether panes in Yazi mode show the parent column unless the pane's session says otherwise</label>
+      <default>true</default>
+    </entry>
+    <entry name="YaziColumnRatios" type="IntList">
+      <label>The relative widths of the parent, current and preview columns of panes in Yazi mode unless the pane's session says otherwise; dragging a column's edge updates them</label>
+      <default>1,3,2</default>
+    </entry>
+    <entry name="YaziLeftPaneDefault" type="Bool">
+      <label>Whether the first pane starts in Yazi mode when a window opens without restoring the pane's previous choice</label>
+      <default>false</default>
+    </entry>
+    <entry name="YaziRightPaneDefault" type="Bool">
+      <label>Whether the second pane starts in Yazi mode when a window opens without restoring the pane's previous choice</label>
+      <default>false</default>
+    </entry>
+    <entry name="YaziLeftPaneRestore" type="Bool">
+      <label>Whether the first pane restores its Yazi mode from the last session when the window restores it</label>
+      <default>true</default>
+    </entry>
+    <entry name="YaziRightPaneRestore" type="Bool">
+      <label>Whether the second pane restores its Yazi mode from the last session when the window restores it</label>
+      <default>true</default>
+    </entry>
+    <entry name="YaziWorkspaceRestoreMode" type="Bool">
+      <label>Whether switching to a workspace whose behaviors include Yazi mode restores each pane's saved Yazi mode instead of keeping its current one</label>
+      <default>true</default>
+    </entry>
+    <entry name="YaziWorkspaceRestoreColumns" type="Bool">
+      <label>Whether switching to a workspace whose behaviors include Yazi mode restores each pane's saved Yazi preview column, preview content, parent column and column ratios instead of keeping its current ones</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Mcp">
+    <entry name="McpAccess" type="Enum">
+      <label>What the opus-file-manager-mcp server lets MCP clients do: nothing, read files and folders, or also change them</label>
+      <choices>
+        <choice name="Off"/>
+        <choice name="Read"/>
+        <choice name="Write"/>
+      </choices>
+      <default>Read</default>
+    </entry>
+    <entry name="McpFolders" type="StringList">
+      <label>Local folders MCP clients may use; empty for the home folder</label>
+      <default></default>
+    </entry>
+    <entry name="McpAuditLog" type="Bool">
+      <label>Whether the MCP server records each tool call, without file contents, in its audit log</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="PlasmaVault">
+    <entry name="PlasmaVaultMenu" type="Bool">
+      <label>Offer Go › Plasma Vaults, which lists Plasma Vault's encrypted vaults</label>
+      <default>true</default>
+    </entry>
+    <entry name="PlasmaVaultHidden" type="StringList">
+      <label>The encrypted data folders of the vaults that Go › Plasma Vaults leaves out</label>
+      <default></default>
+    </entry>
+    <entry name="PlasmaVaultShowState" type="Bool">
+      <label>Whether Go › Plasma Vaults shows whether each vault is open or closed</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Encryption">
+    <entry name="GnuPGActions" type="Bool">
+      <label>Offer the GnuPG and Kleopatra actions in File › Encryption</label>
+      <default>true</default>
+    </entry>
+    <entry name="AesCryptActions" type="Bool">
+      <label>Offer the AES Crypt actions in File › Encryption</label>
+      <default>true</default>
+    </entry>
+    <entry name="EncryptionArmor" type="Bool">
+      <label>Whether encrypting and signing with GnuPG start with text (.asc) output chosen</label>
+      <default>false</default>
+    </entry>
+    <entry name="EncryptedSuffix" type="Enum">
+      <label>Suffix added to files encrypted with GnuPG in binary form</label>
+      <choices>
+        <choice name="Gpg"/>
+        <choice name="Pgp"/>
+      </choices>
+      <default>Gpg</default>
+    </entry>
+    <entry name="DecryptedNames" type="Enum">
+      <label>How decrypted copies are named</label>
+      <choices>
+        <choice name="Original"/>
+        <choice name="Marked"/>
+      </choices>
+      <default>Original</default>
+    </entry>
+  </group>
+  <group name="FileChooser">
+    <entry name="FileChooserStartFolder" type="Enum">
+      <label>Folder the system file chooser starts in when the application suggests none</label>
+      <choices>
+        <choice name="Home"/>
+        <choice name="LastFolder"/>
+      </choices>
+      <default>Home</default>
+    </entry>
+  </group>
+  <group name="RemoteConnections">
+    <entry name="RemoteDefaultProtocol" type="Enum">
+      <label>The protocol that new saved remote connections start with</label>
+      <choices>
+        <choice name="Sftp" value="sftp"/>
+        <choice name="WebDavs" value="webdavs"/>
+        <choice name="WebDav" value="webdav"/>
+        <choice name="Smb" value="smb"/>
+        <choice name="Ftps" value="ftps"/>
+        <choice name="Ftp" value="ftp"/>
+      </choices>
+      <default>Sftp</default>
+    </entry>
+    <entry name="RemoteDefaultUser" type="String">
+      <label>The user name that new saved remote connections start with; empty for none</label>
+      <default></default>
+    </entry>
+    <entry name="RemoteDefaultAuthentication" type="Enum">
+      <label>How new saved SSH connections sign in: a password KIO asks for when needed, or an SSH key or agent</label>
+      <choices>
+        <choice name="Password" value="password"/>
+        <choice name="KeyOrAgent" value="key"/>
+      </choices>
+      <default>Password</default>
+    </entry>
+    <entry name="RemoteShowNetwork" type="Bool">
+      <label>Offer Go › Network, which lists the shares and services discovered on the local network</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="CloudStorage">
+    <entry name="RcloneEnabled" type="Bool">
+      <label>Offer Go › Cloud Storage, which opens the remotes configured in rclone</label>
+      <default>true</default>
+    </entry>
+    <entry name="RcloneHiddenRemotes" type="StringList">
+      <label>The rclone remotes that Go › Cloud Storage leaves out</label>
+      <default></default>
+    </entry>
+    <entry name="RcloneOpenMode" type="Enum">
+      <label>How Go › Cloud Storage opens a remote: by mounting it as a local folder, or by serving it over WebDAV on the loopback interface</label>
+      <choices>
+        <choice name="Mount" value="mount"/>
+        <choice name="WebDav" value="webdav"/>
+      </choices>
+      <default>Mount</default>
+    </entry>
+  </group>
+  <group name="RemoteDrives">
+    <entry name="RemoteDriveSftpBackend" type="Enum">
+      <label>How SFTP connections without mount options of their own are mounted: with KIO FUSE or sshfs</label>
+      <choices>
+        <choice name="KioFuse" value="kio-fuse"/>
+        <choice name="Sshfs" value="sshfs"/>
+      </choices>
+      <default>KioFuse</default>
+    </entry>
+    <entry name="RemoteDriveWebDavBackend" type="Enum">
+      <label>How WebDAV connections without mount options of their own are mounted: with KIO FUSE or davfs2</label>
+      <choices>
+        <choice name="KioFuse" value="kio-fuse"/>
+        <choice name="Davfs2" value="davfs2"/>
+      </choices>
+      <default>KioFuse</default>
+    </entry>
+    <entry name="RemoteDriveSmbBackend" type="Enum">
+      <label>How SMB connections without mount options of their own are mounted: with KIO FUSE or the kernel CIFS client</label>
+      <choices>
+        <choice name="KioFuse" value="kio-fuse"/>
+        <choice name="Cifs" value="cifs"/>
+      </choices>
+      <default>KioFuse</default>
+    </entry>
+    <entry name="RemoteDriveMountFolder" type="Url">
+      <label>The folder holding the mounts of connections without a folder of their own; empty for a private folder in the runtime directory</label>
+    </entry>
+    <entry name="RemoteDriveReadOnly" type="Bool">
+      <label>Whether connections without mount options of their own are mounted read-only, with the backends that can</label>
+      <default>false</default>
+    </entry>
+    <entry name="RemoteDriveMountAtLogin" type="Bool">
+      <label>Whether Plasma Opus starts in the system tray at login to mount the connections chosen to mount when it starts</label>
+      <default>false</default>
+    </entry>
+    <entry name="RemoteDriveMountOnWorkspace" type="Bool">
+      <label>Whether activating a workspace mounts the saved connections holding the locations assigned to it</label>
+      <default>false</default>
+    </entry>
+    <entry name="RemoteDriveUnmountOnExit" type="Bool">
+      <label>Whether sshfs, davfs2 and CIFS mounts started by Plasma Opus are unmounted when it quits</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="CloudSync">
+    <entry name="CloudSyncAtLogin" key="StartAtLogin" type="Bool">
+      <label>Whether Plasma Opus starts in the system tray at login to synchronize the cloud sync pairs in the background</label>
+      <default>false</default>
+    </entry>
+    <entry name="CloudSyncPauseOnMetered" key="PauseOnMeteredConnections" type="Bool">
+      <label>Whether background cloud sync runs wait while the network connection is metered</label>
+      <default>true</default>
+    </entry>
+    <entry name="CloudSyncCheckInterval" key="CheckIntervalMinutes" type="Int">
+      <label>How often, in minutes, cloud sync pairs that use the default interval are checked, for remotes that do not report changes</label>
+      <default>15</default>
+      <min>1</min>
+      <max>1440</max>
+    </entry>
+  </group>
+  <!-- The limit keys are also read and written by CloudActivity::loadLimits() and the Cloud Activity window. -->
+  <group name="CloudActivity">
+    <entry name="CloudBandwidthLimitKiB" key="BandwidthLimitKiB" type="Int">
+      <label>The bandwidth limit of rclone mounts and rclone sync pairs, in KiB/s, or 0 for no limit</label>
+      <default>0</default>
+      <min>0</min>
+      <max>1048576</max>
+    </entry>
+    <entry name="CloudParallelTransfers" key="ParallelTransfers" type="Int">
+      <label>The number of files rclone mounts and rclone sync pairs transfer at once</label>
+      <default>4</default>
+      <min>1</min>
+      <max>32</max>
+    </entry>
+    <entry name="CloudCacheSizeMiB" key="CacheSizeMiB" type="Int">
+      <label>The size limit of the cache that keeps opened files of mounted rclone remotes, in MiB, or 0 to cache only files being written</label>
+      <default>0</default>
+      <min>0</min>
+      <max>1048576</max>
+    </entry>
+    <entry name="CloudCacheMaxAgeHours" key="CacheMaxAgeHours" type="Int">
+      <label>How long, in hours, files not in use stay in the cache of mounted rclone remotes</label>
+      <default>1</default>
+      <min>1</min>
+      <max>8760</max>
+    </entry>
+    <entry name="CloudActivityInTray" key="ShowInTray" type="Bool">
+      <label>Whether the system tray menu offers Cloud Activity</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <!-- The starting choices of File › Send and Share › Share on Local Network…, read by LanShare::defaultsFromSettings(). -->
+  <group name="LanShare">
+    <entry name="LanShareProtocol" key="Protocol" type="Enum">
+      <label>Whether shares serve folder pages to browsers, WebDAV to file managers or both</label>
+      <choices><choice name="BrowsersAndWebDav"/><choice name="Browsers"/><choice name="WebDav"/></choices>
+      <default>BrowsersAndWebDav</default>
+    </entry>
+    <entry name="LanShareHttps" key="Https" type="Bool">
+      <label>Whether shares are encrypted with HTTPS when openssl is available</label>
+      <default>true</default>
+    </entry>
+    <entry name="LanShareExcludedInterfaces" key="ExcludedInterfaces" type="StringList">
+      <label>The network interfaces whose addresses aren't chosen when a share starts</label>
+    </entry>
+    <entry name="LanSharePort" key="Port" type="Int">
+      <label>The port that shares listen on, or 0 to choose one</label>
+      <default>0</default>
+      <min>0</min>
+      <max>65535</max>
+    </entry>
+    <entry name="LanShareTimeoutMinutes" key="TimeoutMinutes" type="Int">
+      <label>How many minutes a share lasts before it stops by itself</label>
+      <default>30</default>
+      <min>1</min>
+      <max>1440</max>
+    </entry>
+    <entry name="LanShareAllowUploads" key="AllowUploads" type="Bool">
+      <label>Whether shares start with uploads allowed</label>
+      <default>false</default>
+    </entry>
+    <entry name="LanShareUploadFolder" key="UploadFolder" type="Url">
+      <label>The folder that receives uploads; empty for Downloads</label>
+    </entry>
+  </group>
+</kcfg>
