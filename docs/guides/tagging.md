@@ -132,8 +132,8 @@ for the selected items, including files outside a tag library. A value shown as
 properties are read in the background from local regular files using the
 installed KDE readers; unavailable properties are omitted, and disabled embedded
 metadata properties remain hidden. Symbolic links and remote files show general
-information but are not opened for embedded metadata. This view is read-only; it
-does not change file metadata.
+information but are not opened for embedded metadata. **Edit Metadata…** opens
+the file editor for one supported local file; viewing metadata never changes it.
 
 The panel lists the tags of the library that contains the selected items. Each
 tag's check box shows whether it is assigned to all of them, some of them
@@ -438,12 +438,19 @@ preview:
 ### Writing metadata into files
 
 An import only changes the library document. To change the metadata stored in a
-file itself, use **File › Edit Metadata…**, or **Edit Embedded Metadata…** in
-the import dialog when a single JPEG, TIFF or MP3 file is selected. It previews
-the new values and writes the file only after you confirm.
+file itself, select one local JPEG, TIFF or MP3 file and use **Edit Metadata…**
+in the panel, **File › Edit Metadata…**, or **Edit Embedded Metadata…** in the
+import dialog. The editor supports image description, artist and copyright for
+JPEG and TIFF, and title, artist and album for MP3. Choose **Preview**, then
+**Save** and confirm before the file is written. Empty fields remove the
+corresponding metadata; back up files first because writes cannot be undone.
+ExifTool is required, as is a KDE metadata writer for MP3. Symbolic and hard
+links are rejected. The panel refreshes the current selection after a write
+attempt.
 
 The import dialog's button is disabled until you allow writing to files in the
-[Privacy tab](#privacy-tab); **File › Edit Metadata…** isn't affected.
+[Privacy tab](#privacy-tab); the panel and **File › Edit Metadata…** aren't
+affected.
 
 ## Managing libraries
 
@@ -923,14 +930,14 @@ The [Privacy tab](#privacy-tab) starts by explaining what Plasma Opus stores:
 
 Where this data lives:
 
-| Data                         | Location                                                                                                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library metadata             | `.opus-library.json` in the library folder, or a private document readable only by you. See [Where libraries are kept](#where-libraries-are-kept).          |
-| Registered library folders   | The `Tag Libraries` group of the Plasma Opus configuration.                                                                                                 |
-| Last automatic refresh times | The `LibraryRefresh` group of the state configuration.                                                                                                      |
-| Backups made by restores     | The backup folder, by default `library-backups` in Plasma Opus's data folder. See [Backups](#backups).                                                      |
-| Exports                      | Only where you save them. A private document's `root` key never reaches exports.                                                                            |
-| Embedded metadata in files   | Unchanged unless you write it with **File › Edit Metadata…**, or with **Edit Embedded Metadata…** after allowing writes in the [Privacy tab](#privacy-tab). |
+| Data                         | Location                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library metadata             | `.opus-library.json` in the library folder, or a private document readable only by you. See [Where libraries are kept](#where-libraries-are-kept).                             |
+| Registered library folders   | The `Tag Libraries` group of the Plasma Opus configuration.                                                                                                                    |
+| Last automatic refresh times | The `LibraryRefresh` group of the state configuration.                                                                                                                         |
+| Backups made by restores     | The backup folder, by default `library-backups` in Plasma Opus's data folder. See [Backups](#backups).                                                                         |
+| Exports                      | Only where you save them. A private document's `root` key never reaches exports.                                                                                               |
+| Embedded metadata in files   | Unchanged unless you write it with **Edit Metadata…** in the panel or File menu, or with **Edit Embedded Metadata…** after allowing writes in the [Privacy tab](#privacy-tab). |
 
 ## Known limitations
 

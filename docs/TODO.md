@@ -162,8 +162,9 @@ with more than one issue label the first field **Milestone and issues**.
   the earlier #964 build, without the metadata-panel changes.
 - **Steps to resume:** Run the full layout test in a working KDE environment. On
   Plasma, review the new tab with local and remote items, mixed selections,
-  narrow widths, keyboard focus, light and dark themes. Confirm the editor
-  placement failure separately before advancing the feature.
+  narrow widths, keyboard focus, light and dark themes. Exercise the edit,
+  preview and save flow, including a selection change while editing. Confirm the
+  editor placement failure separately before advancing the feature.
 
 [#968]: https://github.com/mikepadiernos/plasma-opus/issues/968
 
