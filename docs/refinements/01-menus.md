@@ -478,6 +478,9 @@ modes and Group or Rating choice under a name. Presets can be applied or deleted
 from the same menu; applying one leaves the current sort unchanged. Presets are
 shared between panes and stored in the application configuration.
 
+The column menu also offers supported embedded audio, video, and image metadata.
+Availability depends on the file and installed KDE metadata extractors.
+
 Column changes are also remembered per folder in application state, including
 for remote folders. Panes showing the same folder share its last saved layout.
 Existing per-folder format metadata continues to store the visible columns and
