@@ -465,12 +465,23 @@ Listing column header
 ├── Fit Column
 ├── Fill Remaining Space
 ├── Fit All Columns
+├── Column Presets
 └── Group By
 ```
 
 **Fill Remaining Space** makes the selected column stretch with the pane. Other
 visible columns retain their widths; fitting a column to its contents turns off
 stretching for that column.
+
+**Column Presets** saves the current column visibility, order, widths, sizing
+modes and Group or Rating choice under a name. Presets can be applied or deleted
+from the same menu; applying one leaves the current sort unchanged. Presets are
+shared between panes and stored in the application configuration.
+
+Column changes are also remembered per folder in application state, including
+for remote folders. Panes showing the same folder share its last saved layout.
+Existing per-folder format metadata continues to store the visible columns and
+order; the remembered layout supplies widths and sizing modes as well.
 
 ##### Pane tab
 
