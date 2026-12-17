@@ -102,6 +102,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_dimEffect->setOpacity(0.65);
     m_dimEffect->setEnabled(false);
     setGraphicsEffect(m_dimEffect);
+    m_tabBar->setObjectName(QStringLiteral("paneTabBar"));
     m_tabBar->setDocumentMode(true);
     m_tabBar->setExpanding(Settings::expandTabs());
     m_showTabIcons = Settings::tabIcons();
