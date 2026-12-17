@@ -51,6 +51,8 @@ public:
         Square,
         /// No fill for the active tab, only its indicator.
         Flat,
+        /// Black tabs with dark-accent hover and active backgrounds.
+        Accent,
     };
 
     /// The indicator on the edge of the active tab that faces its content.
@@ -198,6 +200,13 @@ private:
     void drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter) const;
     /// The colour of the tab drawn with @p tab, stored as a QColor in QTabBar::tabData(), when tab colours show as fills.
     QColor tabColor(const QStyleOptionTab &tab, const QWidget *widget) const;
+    /**
+     * Computes the default pane tab background for its state and optional folder colour.
+     * @param tab the tab palette and state
+     * @param color an optional folder colour
+     * @returns the opaque background colour
+     */
+    QColor accentTabBackground(const QStyleOptionTab &tab, const QColor &color) const;
     /// Paints the status bar style behind the contents of @p bar.
     void paintStatusBar(QWidget *bar) const;
     /// Whether @p metric is padding or spacing that the spacing scale applies to.

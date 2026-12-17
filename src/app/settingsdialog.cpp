@@ -1595,6 +1595,7 @@ QWidget *SettingsDialog::createWorkspaceLocationBarsPage()
     form->addRow(i18nc("@label:listbox", "Right or bottom pane:"), comboBox(QStringLiteral("RightLocationPresentation"), choices));
     layout->addLayout(form);
     auto *notice = new QLabel(i18nc("@info",
+                                    "Click the empty area of abbreviated breadcrumbs to edit the full path. "
                                     "Changing a choice applies it to that pane now. The Path button in each pane changes its location bar until "
                                     "the next change, and the session and workspace layouts remember it. Switching to a workspace that includes "
                                     "location presentation in its behaviors restores the location bars saved with its layout."),
@@ -3069,7 +3070,8 @@ QWidget *SettingsDialog::createBarStylePage()
                            {i18nc("@item:inlistbox tab shape", "Follow widget style"),
                             i18nc("@item:inlistbox tab shape", "Rounded"),
                             i18nc("@item:inlistbox tab shape", "Square"),
-                            i18nc("@item:inlistbox tab shape", "Flat")});
+                            i18nc("@item:inlistbox tab shape", "Flat"),
+                            i18nc("@item:inlistbox tab shape", "Dark accent")});
     auto *indicator = comboBox(QStringLiteral("TabIndicator"),
                                {i18nc("@item:inlistbox active tab indicator", "Line"),
                                 i18nc("@item:inlistbox active tab indicator", "Thick line"),
@@ -3078,11 +3080,12 @@ QWidget *SettingsDialog::createBarStylePage()
     // when the corner radius does not follow the widget style.
     QComboBox *corners = m_cornerRadius;
     const auto updateIndicator = [shape, indicator, corners] {
-        indicator->setEnabled(shape->currentIndex() != Settings::EnumTabShape::FollowStyle
-                              || (corners && corners->currentIndex() != Settings::EnumCornerRadius::FollowStyle));
+        indicator->setEnabled(shape->currentIndex() != Settings::EnumTabShape::Accent
+                              && (shape->currentIndex() != Settings::EnumTabShape::FollowStyle
+                                  || (corners && corners->currentIndex() != Settings::EnumCornerRadius::FollowStyle)));
     };
     connect(shape, &QComboBox::currentIndexChanged, page, updateIndicator);
-    explainUnavailable(indicator, i18nc("@info:tooltip", "Available when Tab shape or Corner radius doesn't follow the widget style"));
+    explainUnavailable(indicator, i18nc("@info:tooltip", "Available for custom tab shapes, except Dark accent, and when a custom corner radius is used"));
     if (corners) {
         connect(corners, &QComboBox::currentIndexChanged, page, updateIndicator);
     }
@@ -3102,7 +3105,8 @@ QWidget *SettingsDialog::createBarStylePage()
     layout->addLayout(form);
     auto *note = new QLabel(i18nc("@info",
                                   "Rounded tabs use the corner radius from Effects, and tabs that follow the widget style are drawn "
-                                  "rounded when that corner radius does not. Flat tabs always keep an indicator on the active tab. "
+                                  "rounded when that corner radius does not. Dark accent tabs use a filled active background, while "
+                                  "flat tabs always keep an indicator on the active tab. "
                                   "Tab colours are chosen from a tab's context menu and shown when folder-based tab colours are enabled "
                                   "in Interface settings; text on tinted and filled tabs is adjusted to stay readable."),
                             page);
@@ -3197,14 +3201,14 @@ QWidget *SettingsDialog::createMotionPage()
         layout->addWidget(active);
     }
     auto *resetRow = new QHBoxLayout;
-    auto *reset = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:button", "Reset Appearance to Plasma Defaults"), page);
+    auto *reset = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:button", "Reset Appearance to Defaults"), page);
     reset->setObjectName(QStringLiteral("resetAppearance"));
     reset->setToolTip(i18nc("@info:tooltip",
-                            "Sets every Themes option to follow Plasma. Folder colour rules are kept. Apply or OK saves the change; "
+                            "Sets every Themes option to its default. Folder colour rules are kept. Apply or OK saves the change; "
                             "Cancel discards it."));
     connect(reset, &QPushButton::clicked, this, [this] {
         if (m_confirm(i18nc("@info",
-                            "Reset every Themes option to follow Plasma? Folder colour rules and saved theme profiles are kept, "
+                            "Reset every Themes option to its default? Folder colour rules and saved theme profiles are kept, "
                             "and Cancel in this dialog still discards the change."))) {
             resetAppearanceToDefaults();
         }

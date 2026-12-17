@@ -169,8 +169,8 @@ Opus-specific visibility settings.
 
 Plasma Opus uses the active icon theme, Plasma styling, KXmlGui, KDE toolbar and
 shortcut facilities, and localized strings. Optional app-local themes from M17,
-configured through M18, follow Plasma's appearance by default and never change
-the desktop's global settings.
+configured through M18, follow Plasma's appearance by default except for the
+dark-accent pane tabs, and never change the desktop's global settings.
 
 ### Desktop services
 
