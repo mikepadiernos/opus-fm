@@ -149,27 +149,18 @@ with more than one issue label the first field **Milestone and issues**.
 ### Lower pane tab on Plasma (#925)
 
 - **Issue:** [#925], **Development**, confirmed on 2026-12-16.
-- **Blocker:** The screenshot shows a blank lower pane tab. The reporter says
-  this happens only with stacked tab bars together, but the remaining trigger
-  has not been reproduced in isolation.
-- **Confirmed state:** Both stacked tab labels rendered offscreen with the
-  Starkly style, square corners and tinted tab colours, including after a
-  session restore. A focused test also rendered both tab labels after switching
-  the bars together with one tab per pane, including on virtual KWin Wayland.
-  The screenshot came from an installed executable older than the uninstalled
-  toolbar fix in [#924].
-- **New observation:** The reporter says the missing tab appeared after
-  swapping panes. The default **Swap Panes** action swaps the current tabs and
-  refreshes their labels and icons; **Swap Pane Sides** moves the pane widgets
-  and reapplies tab-bar placement. Which operation was used is not confirmed.
+- **Blocker:** The fix needs confirmation in the affected Plasma session.
+- **Confirmed state:** A close-and-restore test reproduced a zero-height lower
+  tab bar with both `__ Records` and a plain folder name. Invalidating the
+  tab bar's layout size after synchronization fixes the test, including under
+  virtual KWin Wayland. The screenshot came from an installed executable older
+  than the uninstalled toolbar fix in [#924].
 - **Report:**
   [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
-- **Steps to resume:** Run the current build in the affected Plasma session
-  without overwriting the user's configuration. Compare the lower tab bar's
-  visibility, geometry, tab count and label before and after the swap with a
-  clean isolated session.
-  Capture only relevant settings and widget state; do not reset user data. Add a
-  failing regression test once the trigger is known, then fix and verify it.
+- **Steps to resume:** Run a build containing both this fix and [#924] in the
+  affected Plasma session without overwriting the user's configuration. Close
+  and reopen with `__ Records` in the lower pane and the tab bars together.
+  Confirm the lower tab remains visible. Do not reset user data.
 
 [#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 [#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
