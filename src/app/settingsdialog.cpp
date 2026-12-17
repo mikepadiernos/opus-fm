@@ -1595,6 +1595,7 @@ QWidget *SettingsDialog::createWorkspaceLocationBarsPage()
     form->addRow(i18nc("@label:listbox", "Right or bottom pane:"), comboBox(QStringLiteral("RightLocationPresentation"), choices));
     layout->addLayout(form);
     auto *notice = new QLabel(i18nc("@info",
+                                    "Click the empty area of abbreviated breadcrumbs to edit the full path. "
                                     "Changing a choice applies it to that pane now. The Path button in each pane changes its location bar until "
                                     "the next change, and the session and workspace layouts remember it. Switching to a workspace that includes "
                                     "location presentation in its behaviors restores the location bars saved with its layout."),
