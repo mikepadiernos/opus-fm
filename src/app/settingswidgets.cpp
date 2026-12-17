@@ -1764,9 +1764,9 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
     layout->addWidget(m_message);
 
     auto *resetRow = new QHBoxLayout;
-    auto *reset = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:button", "Reset to Plasma Defaults"), this);
+    auto *reset = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-reset")), i18nc("@action:button", "Reset to Defaults"), this);
     reset->setObjectName(QStringLiteral("resetThemeProfileAppearance"));
-    reset->setToolTip(i18nc("@info:tooltip", "Shows Plasma's defaults for every Themes option except folder colour rules. Saved profiles are kept."));
+    reset->setToolTip(i18nc("@info:tooltip", "Shows the defaults for every Themes option except folder colour rules. Saved profiles are kept."));
     resetRow->addWidget(reset);
     resetRow->addStretch();
     layout->addLayout(resetRow);
@@ -1823,13 +1823,13 @@ ThemeProfileManager::ThemeProfileManager(Callbacks callbacks, QWidget *parent)
     });
     connect(reset, &QPushButton::clicked, this, [this] {
         if (!m_confirm(i18nc("@info",
-                             "Reset every Themes option except folder colour rules to follow Plasma? Saved profiles are kept, "
+                             "Reset every Themes option except folder colour rules to its default? Saved profiles are kept, "
                              "and Cancel in this dialog still discards the change."))) {
             return;
         }
         m_callbacks.reset();
         showMessage(KMessageWidget::Information,
-                    i18nc("@info", "Plasma's defaults are shown in this dialog. Apply or OK uses them; Cancel keeps the current appearance."));
+                    i18nc("@info", "The defaults are shown in this dialog. Apply or OK uses them; Cancel keeps the current appearance."));
     });
     connect(m_list, &QListWidget::currentItemChanged, this, &ThemeProfileManager::updateButtons);
     reload();
