@@ -154,12 +154,12 @@ with more than one issue label the first field **Milestone and issues**.
   tab bar with both `__ Records` and a plain folder name. Invalidating the
   tab bar's layout size after synchronization fixes the test, including under
   virtual KWin Wayland. The screenshot came from an installed executable older
-  than the uninstalled toolbar fix in [#924].
+  than the toolbar fix in [#924]. A build containing both fixes is installed;
+  the previously running instance needs to be quit completely and reopened.
 - **Report:**
   [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
-- **Steps to resume:** Run a build containing both this fix and [#924] in the
-  affected Plasma session without overwriting the user's configuration. Close
-  and reopen with `__ Records` in the lower pane and the tab bars together.
+- **Steps to resume:** Quit the running instance completely and reopen the
+  installed build with `__ Records` in the lower pane and the tab bars together.
   Confirm the lower tab remains visible. Do not reset user data.
 
 [#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
