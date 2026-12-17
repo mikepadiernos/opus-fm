@@ -2736,7 +2736,7 @@ private Q_SLOTS:
         QStringList expected;
         {
             MainWindow window;
-            window.resize(1200, 700);
+            window.resize(1200, 1100);
             window.show();
             xmlPath = window.localXMLFile();
             QVERIFY(!xmlPath.isEmpty());
@@ -2830,6 +2830,11 @@ private Q_SLOTS:
             QVERIFY(newTab >= 0 && newTab + 2 < actions.size());
             QVERIFY(actions.at(newTab + 2)->property("toolbarSpacer").toBool());
             QTRY_VERIFY(toolbar->actionGeometry(actions.at(newTab + 2)).width() > 16);
+            window.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(actions.at(newTab + 2)).height() > 100);
+            window.addToolBar(Qt::TopToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
             QVERIFY(actions.contains(home));
             QVERIFY(actions.contains(paneZoom));
             QVERIFY(actions.contains(paneSort));
@@ -3613,6 +3618,46 @@ private Q_SLOTS:
         deletePalette(palette);
     }
 
+    void restoredSideToolbarSpacerFillsAvailableSpace()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        customization.copyTo(&saved);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            saved.copyTo(&customization);
+            config->sync();
+        });
+
+        for (const Qt::ToolBarArea area : {Qt::LeftToolBarArea, Qt::RightToolBarArea}) {
+            customization.deleteGroup();
+            customization.writeEntry("ToolbarArea", int(area));
+            customization.writeEntry("Actions",
+                                     QStringList{QStringLiteral("action:new_tab"), QStringLiteral("spacer"), QStringLiteral("action:search_folder")});
+            MainWindow window;
+            window.resize(1200, 1100);
+            window.show();
+            QToolBar *toolbar = window.toolBar();
+            QCOMPARE(window.toolBarArea(toolbar), area);
+            QCOMPARE(toolbar->orientation(), Qt::Vertical);
+            QAction *spacer = nullptr;
+            for (QAction *action : toolbar->actions()) {
+                if (action->property("toolbarSpacer").toBool()) {
+                    spacer = action;
+                }
+            }
+            QVERIFY(spacer);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+            QAction *after = window.actionCollection()->action(QStringLiteral("search_folder"));
+            QVERIFY(after);
+            QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
+        }
+    }
+
     void defaultToolbarSpacingSurvivesCustomization()
     {
         QTemporaryDir backupDir;
@@ -3630,8 +3675,23 @@ private Q_SLOTS:
         customization.deleteGroup();
         {
             MainWindow window;
-            window.resize(1200, 700);
+            window.resize(1200, 1100);
             window.show();
+            QToolBar *toolbar = window.toolBar();
+            QAction *spacer = nullptr;
+            for (QAction *action : toolbar->actions()) {
+                if (action->property("toolbarSpacer").toBool()) {
+                    spacer = action;
+                }
+            }
+            QVERIFY(spacer);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
+            window.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+            window.addToolBar(Qt::TopToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
             QAction *home = window.actionCollection()->action(QStringLiteral("go_home"));
             QVERIFY(home);
             window.toolBar()->addAction(home);
@@ -3643,7 +3703,7 @@ private Q_SLOTS:
         }
         {
             MainWindow restored;
-            restored.resize(1200, 700);
+            restored.resize(1200, 1100);
             restored.show();
             QToolBar *toolbar = restored.toolBar();
             QAction *spacer = nullptr;
@@ -3654,6 +3714,9 @@ private Q_SLOTS:
             }
             QVERIFY(spacer);
             QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
+            restored.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
             const auto actions = toolbar->actions();
             QCOMPARE(std::count_if(actions.cbegin(),
                                    actions.cend(),
@@ -3981,6 +4044,7 @@ private Q_SLOTS:
         paneCustomization.deleteGroup();
 
         MainWindow window;
+        window.resize(1200, 1100);
         window.show();
         auto *toolbar = window.toolBar();
         auto *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
@@ -4017,6 +4081,12 @@ private Q_SLOTS:
         QVERIFY(toolbar->actions().last()->isSeparator());
         QVERIFY(drop(toolbar, QStringLiteral("palette"), QStringLiteral("spacer"), {}, QPointF(toolbar->width(), toolbar->height() / 2.0)));
         QVERIFY(toolbar->actions().last()->property("toolbarSpacer").toBool());
+        QAction *addedSpacer = toolbar->actions().last();
+        window.addToolBar(Qt::LeftToolBarArea, toolbar);
+        QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+        QTRY_VERIFY(toolbar->actionGeometry(addedSpacer).height() > 100);
+        window.addToolBar(Qt::TopToolBarArea, toolbar);
+        QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
         QVERIFY(
             drop(toolbar, QStringLiteral("toolbar"), QStringLiteral("action"), QStringLiteral("go_home"), QPointF(toolbar->width(), toolbar->height() / 2.0)));
         QCOMPARE(toolbar->actions().last(), home);

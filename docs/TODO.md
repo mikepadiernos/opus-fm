@@ -25,8 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Development workflow](#development-workflow)                      | 1        | Reconciliation of the stale `develop` branch with the current project history                                                      | —                                                         |
-| [Native installation](#native-installation)                        | 1        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -38,9 +37,9 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
-| [Tab appearance promotion](#tab-appearance-promotion-927)                                    | Cross-cutting                                                                  | [#927]         | ![Development][development]         |
-| [Abbreviated path editing promotion](#abbreviated-path-editing-promotion-928)                 | Cross-cutting                                                                  | [#928]         | ![Development][development]         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
+| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
+| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -121,35 +120,6 @@ with more than one issue label the first field **Milestone and issues**.
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
 
-## Development workflow
-
-### Tab appearance promotion (#927)
-
-- **Issue:** [#927], **Development**, confirmed on 2026-12-16.
-- **Blocker:** `origin/develop` remains at the initial project commit, behind
-  `origin/main` by 2,235 commits. A pull request into it would include the
-  entire intervening project history, not just this feature.
-- **Confirmed state:** The implementation is on
-  `feature/GH927-tab-accent-default`, based on the current `origin/main`.
-- **Steps to resume:** Reconcile `develop` with the project history using the
-  repository's protected-branch process. Then update the feature branch as
-  needed, open and link its focused pull request into `develop`, and follow the
-  normal promotion and board workflow.
-
-[#927]: https://github.com/mikepadiernos/plasma-opus/issues/927
-
-### Abbreviated path editing promotion (#928)
-
-- **Issue:** [#928], **Development**, confirmed on 2026-12-16.
-- **Blocker:** The same `develop` reconciliation described in
-  [Tab appearance promotion](#tab-appearance-promotion-927) is required.
-- **Confirmed state:** The implementation is on
-  `feature/GH928-abbreviated-path-edit`, based on the unmerged #927 branch.
-- **Steps to resume:** Reconcile `develop`, land #927, rebase or update this
-  branch as needed, and open a focused pull request for #928.
-
-[#928]: https://github.com/mikepadiernos/plasma-opus/issues/928
-
 ## Native installation
 
 ### Native KIO worker discovery (#903)
@@ -176,6 +146,43 @@ with more than one issue label the first field **Milestone and issues**.
 [#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
 [development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+
+### Lower pane tab on Plasma (#925)
+
+- **Issue:** [#925], **Merged**, confirmed on 2026-12-16.
+- **Blocker:** The fix needs confirmation in the affected Plasma session.
+- **Confirmed state:** A close-and-restore test reproduced a zero-height lower
+  tab bar with both `__ Records` and a plain folder name. Invalidating the
+  tab bar's layout size after synchronization fixes the test, including under
+  virtual KWin Wayland. The screenshot came from an installed executable older
+  than the toolbar fix in [#924]. A build containing both fixes is installed;
+  the previously running instance needs to be quit completely and reopened.
+- **Report:**
+  [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
+- **Steps to resume:** Quit the running instance completely and reopen the
+  installed build with `__ Records` in the lower pane and the tab bars together.
+  Confirm the lower tab remains visible. Do not reset user data.
+
+[#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
+[#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
+
+### Vertical toolbar spacer on Plasma (#923)
+
+- **Issue:** [#923], **Merged**, confirmed on 2026-12-16.
+- **Blocker:** Visual validation in the affected Plasma session remains pending.
+- **Confirmed state:** The fix and toolbar regression tests pass offscreen with
+  Starkly, including restored and newly added spacers and startup with either
+  side selected. The reported running executable predates the fix. The full
+  window suite also has an Ark extraction test failure reproduced with the
+  original toolbar code. ExifTool's test passes with the system Perl first on
+  `PATH`.
+- **Report:**
+  [Main toolbar expanding spacer](BUGS.md#main-toolbar-expanding-spacer-does-not-expand-vertically).
+- **Steps to resume:** Run the fixed build on Plasma, dock the main toolbar at
+  each side and confirm that the spacer separates actions before and after
+  restarting. Also check the horizontal toolbar after moving it back.
+
+[#923]: https://github.com/mikepadiernos/plasma-opus/issues/923
 
 ## M27: Integrations
 
