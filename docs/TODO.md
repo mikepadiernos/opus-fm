@@ -149,12 +149,15 @@ with more than one issue label the first field **Milestone and issues**.
 ### Lower pane tab on Plasma (#925)
 
 - **Issue:** [#925], **Development**, confirmed on 2026-12-16.
-- **Blocker:** The screenshot shows a blank lower pane tab, but the trigger has
-  not been reproduced in the isolated offscreen test environment.
+- **Blocker:** The screenshot shows a blank lower pane tab. The reporter says
+  this happens only with stacked tab bars together, but the remaining trigger
+  has not been reproduced in isolation.
 - **Confirmed state:** Both stacked tab labels rendered offscreen with the
   Starkly style, square corners and tinted tab colours, including after a
-  session restore. The screenshot came from an installed executable older than
-  the uninstalled toolbar fix in [#924].
+  session restore. A focused test also rendered both tab labels after switching
+  the bars together with one tab per pane, including on virtual KWin Wayland.
+  The screenshot came from an installed executable older than the uninstalled
+  toolbar fix in [#924].
 - **Report:**
   [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
 - **Steps to resume:** Run the current build in the affected Plasma session
