@@ -158,11 +158,16 @@ with more than one issue label the first field **Milestone and issues**.
   the bars together with one tab per pane, including on virtual KWin Wayland.
   The screenshot came from an installed executable older than the uninstalled
   toolbar fix in [#924].
+- **New observation:** The reporter says the missing tab appeared after
+  swapping panes. The default **Swap Panes** action swaps the current tabs and
+  refreshes their labels and icons; **Swap Pane Sides** moves the pane widgets
+  and reapplies tab-bar placement. Which operation was used is not confirmed.
 - **Report:**
   [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
 - **Steps to resume:** Run the current build in the affected Plasma session
   without overwriting the user's configuration. Compare the lower tab bar's
-  visibility, geometry, tab count and label with a clean isolated session.
+  visibility, geometry, tab count and label before and after the swap with a
+  clean isolated session.
   Capture only relevant settings and widget state; do not reset user data. Add a
   failing regression test once the trigger is known, then fix and verify it.
 
