@@ -12,9 +12,11 @@ class QAction;
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QTabWidget;
 class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
+class SelectionMetadata;
 
 /**
  * The tag manager pane: a searchable, keyboard-accessible list of a
@@ -92,6 +94,8 @@ private:
     QAction *m_placeRight;
     QAction *m_placeBelow;
     QAction *m_placeLeft;
+    QTabWidget *m_tabs;
+    SelectionMetadata *m_metadata;
     QLineEdit *m_filter;
     QTreeWidget *m_list;
     QPushButton *m_create;
