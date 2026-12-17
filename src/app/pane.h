@@ -451,6 +451,8 @@ private:
     void updateBreadcrumbs(const QUrl &url);
     /// Applies the full-breadcrumb font relative to the location bar's inherited font.
     void updateLocationFont();
+    /// Matches the location field's toolbar spacing to its presentation and editing state.
+    void updateLocationSpacing();
     void updateGateBar(const QUrl &url);
     void updateTabStripVisibility();
     void updateNavigationLayout();

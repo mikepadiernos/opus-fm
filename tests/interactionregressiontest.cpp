@@ -19,6 +19,7 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <KToolBar>
+#include <KUrlNavigator>
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -27,6 +28,8 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QLayout>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -36,6 +39,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolBar>
 #include <QToolButton>
 
 using namespace Qt::StringLiterals;
@@ -49,6 +53,29 @@ QString describe(const QObject *object)
         path.prepend(o->objectName().isEmpty() ? QString::fromLatin1(o->metaObject()->className()) : o->objectName());
     }
     return path.join(u'/');
+}
+
+QWidget *previousVisibleToolbarWidget(QToolBar *toolbar, QAction *action)
+{
+    const QList<QAction *> actions = toolbar->actions();
+    for (int i = actions.indexOf(action) - 1; i >= 0; --i) {
+        QWidget *widget = toolbar->widgetForAction(actions.at(i));
+        if (widget && widget->isVisible()) {
+            return widget;
+        }
+    }
+    return nullptr;
+}
+
+QPair<int, int> locationGaps(const QToolBar *toolbar, const QWidget *navigator, const QWidget *previous, const QWidget *modeButton)
+{
+    const auto bounds = [toolbar](const QWidget *widget) {
+        return QRect(widget->mapTo(toolbar, QPoint()), widget->size());
+    };
+    const auto gap = [](const QRect &a, const QRect &b) {
+        return qMax(a.left(), b.left()) - qMin(a.right(), b.right()) - 1;
+    };
+    return qMakePair(gap(bounds(navigator), bounds(previous)), gap(bounds(navigator), bounds(modeButton)));
 }
 
 // Lists visible icon-only buttons that a screen reader could not name.
@@ -149,6 +176,50 @@ private Q_SLOTS:
     void cleanupTestCase()
     {
         QFile::remove(m_uiRc);
+    }
+
+    void abbreviatedPathEditingMatchesFullBreadcrumbSpacing()
+    {
+        MainWindow window;
+        window.resize(1600, 700);
+        showRoot(window);
+        Pane *const pane = window.activePane();
+        auto *toolbar = pane->findChild<QToolBar *>(u"paneToolbar"_s);
+        auto *navigator = pane->findChild<KUrlNavigator *>(u"paneLocationBar"_s);
+        auto *stack = pane->findChild<QWidget *>(u"paneLocationPresentation"_s);
+        auto *bar = pane->findChild<QWidget *>(u"paneAbbreviatedBreadcrumbs"_s);
+        auto *modeButton = pane->findChild<QToolButton *>(u"paneLocationPresentationButton"_s);
+        auto *locationAction = pane->findChild<QAction *>(u"paneLocation"_s);
+        QVERIFY(toolbar && navigator && stack && bar && modeButton && locationAction);
+        QWidget *previous = previousVisibleToolbarWidget(toolbar, locationAction);
+        QVERIFY(previous);
+        for (const Qt::LayoutDirection direction : {Qt::LeftToRight, Qt::RightToLeft}) {
+            pane->setLayoutDirection(direction);
+            pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+            pane->editUrl();
+            QTRY_VERIFY(navigator->isVisible() && navigator->isUrlEditable());
+            QCoreApplication::processEvents();
+            const QPair<int, int> fullGaps = locationGaps(toolbar, navigator, previous, modeButton);
+            QVERIFY(fullGaps.first >= 2 && fullGaps.second >= 2);
+
+            pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+            QCOMPARE(stack->parentWidget()->layout()->contentsMargins(), QMargins());
+            if (direction == Qt::LeftToRight) {
+                QTRY_VERIFY(bar->isVisible());
+                QTest::mouseClick(bar, Qt::LeftButton, Qt::NoModifier, QPoint(bar->width() - 3, bar->height() / 2));
+            } else {
+                pane->editUrl();
+            }
+            QTRY_VERIFY(navigator->isVisible() && navigator->isUrlEditable());
+            QTRY_COMPARE(locationGaps(toolbar, navigator, previous, modeButton), fullGaps);
+            auto *editor = navigator->findChild<QLineEdit *>();
+            QVERIFY(editor);
+            QTRY_VERIFY(editor->hasFocus());
+            QTest::keyClick(editor, Qt::Key_Escape);
+            QTRY_COMPARE(stack->parentWidget()->layout()->contentsMargins(), QMargins());
+            pane->setLocationPresentation(Pane::LocationPresentation::EditablePath);
+            QCOMPARE(stack->parentWidget()->layout()->contentsMargins(), QMargins());
+        }
     }
 
     void disabledActionsExplainTheirReason()
