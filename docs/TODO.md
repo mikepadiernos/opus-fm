@@ -38,7 +38,8 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
-| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Development][development]         |
+| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Development][development]         |
+| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -146,9 +147,28 @@ with more than one issue label the first field **Milestone and issues**.
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
 [development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
 
+### Lower pane tab on Plasma (#925)
+
+- **Issue:** [#925], **Development**, confirmed on 2026-12-16.
+- **Blocker:** The fix needs confirmation in the affected Plasma session.
+- **Confirmed state:** A close-and-restore test reproduced a zero-height lower
+  tab bar with both `__ Records` and a plain folder name. Invalidating the
+  tab bar's layout size after synchronization fixes the test, including under
+  virtual KWin Wayland. The screenshot came from an installed executable older
+  than the toolbar fix in [#924]. A build containing both fixes is installed;
+  the previously running instance needs to be quit completely and reopened.
+- **Report:**
+  [Lower pane tab is blank](BUGS.md#lower-pane-tab-is-blank-in-stacked-layout).
+- **Steps to resume:** Quit the running instance completely and reopen the
+  installed build with `__ Records` in the lower pane and the tab bars together.
+  Confirm the lower tab remains visible. Do not reset user data.
+
+[#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
+[#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
+
 ### Vertical toolbar spacer on Plasma (#923)
 
-- **Issue:** [#923], **Development**, confirmed on 2026-12-16.
+- **Issue:** [#923], **Merged**, confirmed on 2026-12-16.
 - **Blocker:** Visual validation in the affected Plasma session remains pending.
 - **Confirmed state:** The fix and toolbar regression tests pass offscreen with
   Starkly, including restored and newly added spacers and startup with either
