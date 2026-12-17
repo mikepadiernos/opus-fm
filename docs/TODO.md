@@ -150,10 +150,12 @@ with more than one issue label the first field **Milestone and issues**.
 
 - **Issue:** [#923], **Development**, confirmed on 2026-12-16.
 - **Blocker:** Visual validation in the affected Plasma session remains pending.
-- **Confirmed state:** The fix and toolbar regression tests pass offscreen,
-  including restored and newly added spacers. The full window suite also has an
-  Ark extraction test failure reproduced with the original toolbar code.
-  ExifTool's test passes with the system Perl first on `PATH`.
+- **Confirmed state:** The fix and toolbar regression tests pass offscreen with
+  Starkly, including restored and newly added spacers and startup with either
+  side selected. The reported running executable predates the fix. The full
+  window suite also has an Ark extraction test failure reproduced with the
+  original toolbar code. ExifTool's test passes with the system Perl first on
+  `PATH`.
 - **Report:**
   [Main toolbar expanding spacer](BUGS.md#main-toolbar-expanding-spacer-does-not-expand-vertically).
 - **Steps to resume:** Run the fixed build on Plasma, dock the main toolbar at

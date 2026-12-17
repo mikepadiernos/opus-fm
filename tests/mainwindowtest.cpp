@@ -3618,6 +3618,46 @@ private Q_SLOTS:
         deletePalette(palette);
     }
 
+    void restoredSideToolbarSpacerFillsAvailableSpace()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        customization.copyTo(&saved);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            saved.copyTo(&customization);
+            config->sync();
+        });
+
+        for (const Qt::ToolBarArea area : {Qt::LeftToolBarArea, Qt::RightToolBarArea}) {
+            customization.deleteGroup();
+            customization.writeEntry("ToolbarArea", int(area));
+            customization.writeEntry("Actions",
+                                     QStringList{QStringLiteral("action:new_tab"), QStringLiteral("spacer"), QStringLiteral("action:search_folder")});
+            MainWindow window;
+            window.resize(1200, 1100);
+            window.show();
+            QToolBar *toolbar = window.toolBar();
+            QCOMPARE(window.toolBarArea(toolbar), area);
+            QCOMPARE(toolbar->orientation(), Qt::Vertical);
+            QAction *spacer = nullptr;
+            for (QAction *action : toolbar->actions()) {
+                if (action->property("toolbarSpacer").toBool()) {
+                    spacer = action;
+                }
+            }
+            QVERIFY(spacer);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+            QAction *after = window.actionCollection()->action(QStringLiteral("search_folder"));
+            QVERIFY(after);
+            QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
+        }
+    }
+
     void defaultToolbarSpacingSurvivesCustomization()
     {
         QTemporaryDir backupDir;
