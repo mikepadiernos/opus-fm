@@ -30,7 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![No][no]   | ![Development][development] |
+| [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
@@ -104,25 +104,6 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
-
-### Lower pane tab is blank in stacked layout
-
-- **Issue:** [#925][issue-925] ![Development][development]
-- **Severity:** Low (tab display).
-- **Summary:** The lower pane's tab strip can appear blank in stacked layout.
-- **Evidence:** The report shows the upper tab and both new-tab buttons, but no
-  lower tab label or icon. The reporter says swapping panes made the tab appear.
-- **Steps to reproduce:** Restore a stacked session with the tab bars together
-  and a folder such as `__ Records` open in the lower pane. An automated
-  reproduction also failed with a folder name without underscores.
-- **Expected behaviour:** Both panes show their current tab.
-- **Actual behaviour:** The lower pane's tab is not visible.
-- **Resolution:** The tab bar now invalidates its cached layout size when tabs
-  are synchronized. The fix still needs verification in the affected desktop
-  session. See the
-  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
-
-[issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
 ### Local file KIO worker cannot be created
 
@@ -217,6 +198,25 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Lower pane tab is blank in stacked layout
+
+- **Issue:** [#925][issue-925] ![Merged][merged]
+- **Severity:** Low (tab display).
+- **Summary:** The lower pane's tab strip can appear blank in stacked layout.
+- **Evidence:** The report shows the upper tab and both new-tab buttons, but no
+  lower tab label or icon. The reporter says swapping panes made the tab appear.
+- **Steps to reproduce:** Restore a stacked session with the tab bars together
+  and a folder such as `__ Records` open in the lower pane. An automated
+  reproduction also failed with a folder name without underscores.
+- **Expected behaviour:** Both panes show their current tab.
+- **Actual behaviour:** The lower pane's tab is not visible.
+- **Resolution:** The tab bar now invalidates its cached layout size when tabs
+  are synchronized. The fix still needs verification in the affected desktop
+  session. See the
+  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
+
+[issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
 ### Main toolbar expanding spacer does not expand vertically
 

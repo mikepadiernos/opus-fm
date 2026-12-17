@@ -58,6 +58,10 @@ This contract is based on current implementation in both repositories.
 6. **Accessibility over effects:** readability wins when high contrast is
    requested.
 
+Plasma Opus intentionally uses dark-accent pane tabs by default. Choose **Follow
+widget style** for Plasma's tab appearance. When high-contrast effect suspension
+is enabled, Opus also follows the widget style for these tabs.
+
 ## Foundation tokens (shared)
 
 The token names below are canonical keys used in profile data.
@@ -123,12 +127,19 @@ Mail-specific typography tokens (Impresario-only):
 
 ### 6) Tabs and motion
 
-| Token              | Type   | Notes                                      |
-| ------------------ | ------ | ------------------------------------------ |
-| `TabShape`         | choice | `FollowStyle`, `Rounded`, `Square`, `Flat` |
-| `TabIndicator`     | choice | `Line`, `ThickLine`, `None`                |
-| `TabColorStrength` | choice | `Text`, `Tint`, `Strong`                   |
-| `Animations`       | choice | `FollowPlasma`, `Reduced`, `Off`           |
+| Token              | Type   | Notes                                                |
+| ------------------ | ------ | ---------------------------------------------------- |
+| `TabShape`         | choice | `FollowStyle`, `Rounded`, `Square`, `Flat`, `Accent` |
+| `TabIndicator`     | choice | `Line`, `ThickLine`, `None`                          |
+| `TabColorStrength` | choice | `Text`, `Tint`, `Strong`                             |
+| `Animations`       | choice | `FollowPlasma`, `Reduced`, `Off`                     |
+
+`Accent` is the Opus default: unselected pane tabs are black, while hover and
+active tabs use a darkened accent background. Text is adjusted for contrast,
+including folder-coloured text. Existing saved `TabShape` choices remain in
+effect. The separate active-tab indicator setting applies to the other custom
+shapes, not `Accent`. Other applications may not accept the `Accent` value in
+imported profiles; select `FollowStyle` for a shared profile when necessary.
 
 ### 7) Optional stylesheet
 
