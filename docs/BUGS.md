@@ -110,7 +110,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Severity:** Low (tab display).
 - **Summary:** The lower pane's tab strip can appear blank in stacked layout.
 - **Evidence:** The report shows the upper tab and both new-tab buttons, but no
-  lower tab label or icon.
+  lower tab label or icon. The reporter says swapping panes made the tab appear.
 - **Steps to reproduce:** The reporter sees the issue only when stacked pane tab
   bars are kept together, with the upper bar below its pane and the lower bar
   above its pane. The remaining trigger is not yet known.
