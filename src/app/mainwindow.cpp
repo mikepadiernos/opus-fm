@@ -518,10 +518,10 @@ public:
         }
         const QIcon icon = SymbolicIcon::wrap(value.value<QIcon>(), iconName, {});
         const FolderColors::Style style = FolderColors::configured();
-        if (style != FolderColors::Style::Icon && style != FolderColors::Style::Badge) {
-            return icon;
-        }
-        return FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style);
+        const QIcon colored = style == FolderColors::Style::Icon || style == FolderColors::Style::Badge
+            ? FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style)
+            : icon;
+        return FolderColors::shadeHidden(colored, url(index));
     }
 };
 

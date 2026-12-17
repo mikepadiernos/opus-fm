@@ -65,9 +65,15 @@ QIcon decorate(const QIcon &icon, const QString &iconName, const QStringList &ov
 QIcon dot(const QColor &color);
 
 /**
- * Decorates the icon of a local folder item with its colour in the
- * configured style.
- * @returns @p icon unchanged for files, remote folders and folders without a colour
+ * Subtly darkens a folder icon when the final component of @p url begins
+ * with a dot. The caller must ensure the URL identifies a folder.
+ * @returns the original icon for other URLs
+ */
+QIcon shadeHidden(const QIcon &icon, const QUrl &url);
+
+/**
+ * Applies the configured local folder colour and shades dot-prefixed folders.
+ * @returns @p icon unchanged for files and folders needing no decoration
  */
 QIcon decorate(const QIcon &icon, const KFileItem &item);
 

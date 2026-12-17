@@ -2701,6 +2701,7 @@ void Pane::updateTabText(int index)
         icon = SymbolicIcon::fromTheme(iconName);
         if (!pinned && !locked) {
             icon = FolderColors::decorate(icon, iconName, {}, folderColor, folderStyle);
+            icon = FolderColors::shadeHidden(icon, url);
         }
     }
     m_tabBar->setTabIcon(index, icon);

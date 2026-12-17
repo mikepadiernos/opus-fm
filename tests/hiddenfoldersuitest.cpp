@@ -5,6 +5,7 @@
 #include "foldertree.h"
 #include "folderview.h"
 #include "hiddenfolders.h"
+#include "testicontheme.h"
 #include "yazicolumns.h"
 
 #include <KDirModel>
@@ -13,6 +14,8 @@
 #include <QDir>
 #include <QFile>
 #include <QListView>
+#include <QListWidget>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -173,6 +176,69 @@ private Q_SLOTS:
         QTRY_COMPARE(preview.entryCount(), 2);
         QVERIFY(HiddenFolders::instance()->setHidden(m_flagged, false));
         QTRY_COMPARE(preview.entryCount(), 3);
+    }
+
+    void dotFolderIconsAreDarkerAcrossViews()
+    {
+        QTemporaryDir theme;
+        QVERIFY(theme.isValid());
+        const QString oldTheme = QIcon::themeName();
+        const QStringList oldPaths = QIcon::themeSearchPaths();
+        const auto restore = qScopeGuard([&] {
+            QIcon::setThemeSearchPaths(oldPaths);
+            QIcon::setThemeName(oldTheme);
+        });
+        QVERIFY(TestIconTheme::install(theme.path(), {QStringLiteral("inode-directory")}, {QStringLiteral("folder")}));
+        const auto iconFor = [](const QAbstractItemModel *model, const QModelIndex &parent, const QString &name) {
+            for (int row = 0; row < model->rowCount(parent); ++row) {
+                const QModelIndex index = model->index(row, 0, parent);
+                if (index.data().toString() == name) {
+                    return index.data(Qt::DecorationRole).value<QIcon>();
+                }
+            }
+            return QIcon();
+        };
+        const auto darker = [](const QIcon &hidden, const QIcon &visible) {
+            return !hidden.isNull() && !visible.isNull() && TestIconTheme::colorAt(hidden, 16).lightness() < TestIconTheme::colorAt(visible, 16).lightness();
+        };
+
+        FolderView view;
+        view.setUrl(url());
+        view.setShowHiddenFiles(true);
+        QTRY_COMPARE(view.itemCount(), 4);
+        QVERIFY(
+            darker(iconFor(view.currentView()->model(), {}, QStringLiteral(".dotted")), iconFor(view.currentView()->model(), {}, QStringLiteral("visible"))));
+
+        FolderTree tree({url()});
+        tree.setShowHiddenFolders(true);
+        tree.show();
+        auto *treeView = tree.findChild<QTreeView *>();
+        QTRY_COMPARE(treeView->model()->rowCount(), 1);
+        const QModelIndex root = treeView->model()->index(0, 0);
+        treeView->expand(root);
+        QTRY_COMPARE(treeView->model()->rowCount(root), 3);
+        QVERIFY(darker(iconFor(treeView->model(), root, QStringLiteral(".dotted")), iconFor(treeView->model(), root, QStringLiteral("visible"))));
+
+        YaziColumns columns;
+        auto *current = new FolderView;
+        current->setUrl(url(QStringLiteral("visible")));
+        columns.setCurrentView(current);
+        columns.setShowHiddenFiles(true);
+        columns.setUrl(url(QStringLiteral("visible")));
+        QTRY_COMPARE(columns.parentColumn()->model()->rowCount(), 4);
+        QVERIFY(darker(iconFor(columns.parentColumn()->model(), {}, QStringLiteral(".dotted")),
+                       iconFor(columns.parentColumn()->model(), {}, QStringLiteral("visible"))));
+
+        FolderPreview preview;
+        preview.setShowHiddenFiles(true);
+        preview.setFolder(KFileItem(url(), QStringLiteral("inode/directory"), S_IFDIR));
+        QTRY_VERIFY(!preview.isListing());
+        QTRY_COMPARE(preview.list()->count(), 4);
+        const auto hidden = preview.list()->findItems(QStringLiteral(".dotted"), Qt::MatchExactly);
+        const auto visible = preview.list()->findItems(QStringLiteral("visible"), Qt::MatchExactly);
+        QCOMPARE(hidden.size(), 1);
+        QCOMPARE(visible.size(), 1);
+        QVERIFY(darker(hidden.first()->icon(), visible.first()->icon()));
     }
 };
 
