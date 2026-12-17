@@ -1067,6 +1067,48 @@ private Q_SLOTS:
         QVERIFY(details->isColumnHidden(KDirModel::Owner));
     }
 
+    void columnMenuFillsSelectedColumn()
+    {
+        FolderView view;
+        view.setUrl(m_a);
+        view.resize(900, 400);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 3);
+        auto *details = qobject_cast<QTreeView *>(view.currentView());
+        QVERIFY(details);
+        auto *header = details->header();
+        QVERIFY(details->isColumnHidden(KDirModel::Owner));
+        const int column = KDirModel::Size;
+        const int otherWidth = header->sectionSize(KDirModel::Name);
+        bool found = false;
+        QTimer::singleShot(0, &view, [&found] {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu) {
+                return;
+            }
+            for (QAction *action : menu->actions()) {
+                if (action->text() == QLatin1String("Fill Remaining Space")) {
+                    found = true;
+                    action->trigger();
+                    break;
+                }
+            }
+            menu->close();
+        });
+        const QPoint pos(header->sectionViewportPosition(column) + 2, 5);
+        QVERIFY(QMetaObject::invokeMethod(header, "customContextMenuRequested", Qt::DirectConnection, Q_ARG(QPoint, pos)));
+        QVERIFY(found);
+        QCOMPARE(header->sectionResizeMode(column), QHeaderView::Stretch);
+        QCOMPARE(header->sectionSize(KDirModel::Name), otherWidth);
+        QTRY_COMPARE(header->length(), header->viewport()->width());
+        view.resize(1000, 400);
+        QTRY_COMPARE(header->length(), header->viewport()->width());
+        QCOMPARE(header->sectionSize(KDirModel::Name), otherWidth);
+        header->resizeSection(KDirModel::Name, header->viewport()->width() + 100);
+        QTRY_VERIFY(header->length() > header->viewport()->width());
+        QVERIFY(header->sectionSize(column) >= header->minimumSectionSize());
+    }
+
     void selectionMarkersAndModeToggleWithoutActivation()
     {
         FolderView view;
