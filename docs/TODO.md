@@ -39,6 +39,7 @@ Every handoff, in the order it appears:
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Development][development]         |
+| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
 | [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
 | [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
@@ -164,6 +165,24 @@ with more than one issue label the first field **Milestone and issues**.
 
 [#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 [#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
+
+### Vertical toolbar spacer on Plasma (#923)
+
+- **Issue:** [#923], **Merged**, confirmed on 2026-12-16.
+- **Blocker:** Visual validation in the affected Plasma session remains pending.
+- **Confirmed state:** The fix and toolbar regression tests pass offscreen with
+  Starkly, including restored and newly added spacers and startup with either
+  side selected. The reported running executable predates the fix. The full
+  window suite also has an Ark extraction test failure reproduced with the
+  original toolbar code. ExifTool's test passes with the system Perl first on
+  `PATH`.
+- **Report:**
+  [Main toolbar expanding spacer](BUGS.md#main-toolbar-expanding-spacer-does-not-expand-vertically).
+- **Steps to resume:** Run the fixed build on Plasma, dock the main toolbar at
+  each side and confirm that the spacer separates actions before and after
+  restarting. Also check the horizontal toolbar after moving it back.
+
+[#923]: https://github.com/mikepadiernos/plasma-opus/issues/923
 
 ## M27: Integrations
 
