@@ -514,7 +514,7 @@ public:
         }
         const QString iconName = KFilePlacesModel::data(index, IconNameRole).toString();
         if (isDevice(index)) {
-            return SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems());
+            return FolderColors::shadeHidden(SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems()), url(index));
         }
         const QIcon icon = SymbolicIcon::wrap(value.value<QIcon>(), iconName, {});
         const FolderColors::Style style = FolderColors::configured();

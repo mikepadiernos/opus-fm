@@ -312,7 +312,7 @@ public:
         if (!pixmap.isNull()) {
             QPainter painter(&pixmap);
             painter.setCompositionMode(QPainter::CompositionMode_SourceAtop);
-            painter.setOpacity(0.12);
+            painter.setOpacity(0.25);
             painter.fillRect(QRectF(QPointF(), pixmap.deviceIndependentSize()), Qt::black);
             painter.end();
             QPixmapCache::insert(key, pixmap);
