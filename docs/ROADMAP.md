@@ -2758,7 +2758,9 @@ blank lower-pane tab has a
 [Plasma investigation handoff](TODO.md#lower-pane-tab-on-plasma-925), and the
 vertical toolbar spacer has a
 [Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
-The requested multi-pane customization awaits a
+The missing global menu has a
+[Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
+multi-pane customization awaits a
 [complete reference](TODO.md#multi-pane-customization-966).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
