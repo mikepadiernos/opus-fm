@@ -152,7 +152,9 @@ private Q_SLOTS:
         QVERIFY(details);
         QVERIFY(grid);
         QVERIFY(yazi);
-        QCOMPARE(details->geometry().top(), search->geometry().top());
+        QCOMPARE(details->geometry().center().y(), search->geometry().center().y());
+        QCOMPARE(grid->geometry().center().y(), search->geometry().center().y());
+        QCOMPARE(yazi->geometry().center().y(), search->geometry().center().y());
         QVERIFY(details->geometry().left() > search->geometry().right());
         QVERIFY(grid->geometry().left() > details->geometry().right());
         QVERIFY(yazi->geometry().left() > grid->geometry().right());
