@@ -11,8 +11,9 @@
 
 How to build, test and contribute to Plasma Opus File Manager: build and test
 commands, the headless dev container, optional mise tasks, formatting, code
-conventions and the project workflow from issue to merge. To install Plasma Opus
-for everyday use, see [Install](../../README.md#install) in the project README.
+conventions and the project workflow from issue to merge. To install the
+application for everyday use, see [Install](../../README.md#install) in the
+project README.
 
 > [!NOTE] The [project instructions](../../CLAUDE.md) are the authoritative
 > rules; this guide summarizes them. If the two disagree, follow the project
@@ -33,7 +34,7 @@ for everyday use, see [Install](../../README.md#install) in the project README.
 
 ## Requirements
 
-Plasma Opus builds on Linux with:
+Plasma Opus File Manager builds on Linux with:
 
 - a C++20 compiler, CMake 3.25+ and Ninja;
 - Qt 6.8+ with Jalali calendar support;
@@ -51,6 +52,14 @@ dependencies such as Konsole and ExifTool, see
 [Optional integrations](../../README.md#optional-integrations).
 
 ## Build and test
+
+The project folder is named `opus-fm`. To clone the existing GitHub repository
+under that name:
+
+```bash
+git clone https://github.com/mikepadiernos/plasma-opus.git opus-fm
+cd opus-fm
+```
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
@@ -151,8 +160,9 @@ mise run container:test              # the same in the dev container
 
 mise installs only CMake and Ninja. The compiler, Qt, KDE Frameworks, Extra
 CMake Modules, clang-format and the other libraries come from the system or the
-dev container, because they must match the libraries Plasma Opus links against.
-Builds are reproduced and tested with the dev container's Fedora 44 packages:
+dev container, because they must match the libraries the application links
+against. Builds are reproduced and tested with the dev container's Fedora 44
+packages:
 
 | Dependency                             | Required               | Dev container |
 | -------------------------------------- | ---------------------- | ------------- |

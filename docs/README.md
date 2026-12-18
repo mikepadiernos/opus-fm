@@ -1,4 +1,4 @@
-# Plasma Opus documentation
+# Plasma Opus File Manager documentation
 
 [![Project README](https://img.shields.io/badge/project-README-3daee9?style=flat-square)](../README.md)
 [![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
@@ -11,7 +11,8 @@
 ![Caveats and open checks](https://img.shields.io/badge/limitations-bf8700?style=flat-square)
 
 Find the right guide for using, building, planning and contributing to Plasma
-Opus. Every document under `docs/` and the translation guide is listed here.
+Opus File Manager (`opus-fm`). Every document under `docs/` and the translation
+guide is listed here.
 
 > [!NOTE] M01–M32 are merged into `main`. The latest published version remains
 > v0.2.0; use the [roadmap](ROADMAP.md) for merged scope and the
@@ -31,7 +32,7 @@ Opus. Every document under `docs/` and the translation guide is listed here.
 
 ## User guides
 
-How Plasma Opus works today and how to set it up.
+How Plasma Opus File Manager works today and how to set it up.
 
 | Guide                                    | What it covers                                                  | Milestones                                                                                      |
 | ---------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -123,8 +124,9 @@ Plasma Impresario workflows are still planned.
 ## Behaviour references
 
 These inventories describe a reviewed Max File Manager checkout, not current
-Plasma Opus behaviour or necessarily the latest upstream version. Plasma Opus
-adapts the reference to KDE; use the roadmap for implementation status.
+Plasma Opus File Manager behaviour or necessarily the latest upstream version.
+The application adapts the reference to KDE; use the roadmap for implementation
+status.
 
 | Reference                                        | What it covers                                                                   |
 | ------------------------------------------------ | -------------------------------------------------------------------------------- |
