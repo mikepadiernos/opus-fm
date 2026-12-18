@@ -1070,10 +1070,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   expand arrow on the right and makes the Places groups expandable sections.
   `tests/combinedpaneltest.cpp` covers the sections.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
-[completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
-[review]: https://img.shields.io/badge/Review-bf8700?style=flat-square
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2da44e?style=flat-square
+[review]: https://img.shields.io/badge/Review-2f81f7?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [backlog]: https://img.shields.io/badge/Backlog-6e7781?style=flat-square
 [untriaged]: https://img.shields.io/badge/Untriaged-cf222e?style=flat-square
 [yes]: https://img.shields.io/badge/Yes-2ea44f?style=flat-square
