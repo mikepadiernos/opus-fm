@@ -9,6 +9,7 @@
 #include "filecolorrules.h"
 #include "foldersyncprofiles.h"
 #include "ignorelist.h"
+#include "mediacolumns.h"
 #include "motioneffects.h"
 #include "savedpathfilters.h"
 #include "settings.h"
@@ -21,6 +22,7 @@
 #include "yazimode.h"
 
 #include <KColorButton>
+#include <KFileMetaData/PropertyInfo>
 #include <KFontRequester>
 #include <KIO/PreviewJob>
 #include <KLanguageName>
@@ -2050,7 +2052,7 @@ bool ThemeProfileManager::removeProfile(const QString &id)
     return true;
 }
 
-IconInformationList::IconInformationList(QWidget *parent, bool cardFields)
+IconInformationList::IconInformationList(QWidget *parent, bool cardFields, bool mediaFields)
     : QListWidget(parent)
 {
     setDragDropMode(QAbstractItemView::InternalMove);
@@ -2071,7 +2073,12 @@ IconInformationList::IconInformationList(QWidget *parent, bool cardFields)
         {QStringLiteral("localPathOrUrl"), i18nc("@option:check", "Path or URL")},
         {QStringLiteral("comment"), i18nc("@option:check", "Comment")},
     };
-    if (cardFields) {
+    if (mediaFields) {
+        options.clear();
+        for (const auto &column : MediaColumns::columns()) {
+            options.append({column.key, KFileMetaData::PropertyInfo(column.property).displayName()});
+        }
+    } else if (cardFields) {
         options.append({QStringLiteral("tags"), i18nc("@option:check", "Tags")});
         options.append({QStringLiteral("rating"), i18nc("@option:check", "Rating")});
         options.append({QStringLiteral("label"), i18nc("@option:check", "Colour label")});

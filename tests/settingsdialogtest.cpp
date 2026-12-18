@@ -1258,6 +1258,45 @@ private Q_SLOTS:
         QVERIFY(!dialog.isVisible());
     }
 
+    void folderTypeColumnsPersistAndCancel()
+    {
+        const QStringList previous = Settings::imageFolderColumns();
+        const auto restore = qScopeGuard([previous] {
+            Settings::self()->setImageFolderColumns(previous);
+            Settings::self()->save();
+        });
+        Settings::self()->setImageFolderColumns({QStringLiteral("meta:width"), QStringLiteral("meta:height")});
+        KFilePlacesModel places;
+        {
+            SettingsDialog dialog(&places, nullptr);
+            auto *image = dialog.findChild<IconInformationList *>(QStringLiteral("kcfg_ImageFolderColumns"));
+            QVERIFY(image);
+            QListWidgetItem *width = nullptr;
+            for (int row = 0; row < image->count(); ++row) {
+                if (image->item(row)->data(Qt::UserRole).toString() == QLatin1String("meta:width")) {
+                    width = image->item(row);
+                }
+            }
+            QVERIFY(width);
+            width->setCheckState(Qt::Unchecked);
+            dialog.button(QDialogButtonBox::Ok)->click();
+        }
+        QVERIFY(!Settings::imageFolderColumns().contains(QStringLiteral("meta:width")));
+        {
+            SettingsDialog dialog(&places, nullptr);
+            auto *image = dialog.findChild<IconInformationList *>(QStringLiteral("kcfg_ImageFolderColumns"));
+            QVERIFY(image);
+            QVERIFY(!image->information().contains(QStringLiteral("meta:width")));
+            for (int row = 0; row < image->count(); ++row) {
+                if (image->item(row)->data(Qt::UserRole).toString() == QLatin1String("meta:width")) {
+                    image->item(row)->setCheckState(Qt::Checked);
+                }
+            }
+            dialog.reject();
+        }
+        QVERIFY(!Settings::imageFolderColumns().contains(QStringLiteral("meta:width")));
+    }
+
     void fileToolDefaultsPersistAndCancel()
     {
         KFilePlacesModel places;

@@ -59,6 +59,8 @@ add_library(opusfm_app STATIC
     fieldeditdialog.h
     metadataimportdialog.cpp
     metadataimportdialog.h
+    mediadirmodel.cpp
+    mediadirmodel.h
     filelistminimap.cpp
     filelistminimap.h
     editorpanel.cpp

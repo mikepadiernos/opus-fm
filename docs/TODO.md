@@ -7,8 +7,8 @@
 
 These handoffs record work that couldn't be finished or verified in the
 available test environments, and how to resume it. M27–M32 are merged into
-`main`. Remaining handoffs cover specific platform, service and hardware checks;
-they are not open milestone work.
+`main`. Remaining handoffs cover verification, platform, service and hardware
+checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
 > project status before acting, and never move an item backward. A handoff is
@@ -25,6 +25,7 @@ are grouped by milestone or cross-cutting installation work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Verification](#verification)                                      | 1        | A consistent Linux Qt/KDE toolchain and a working private D-Bus session                                                             | —                                                         |
 | [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
@@ -67,6 +68,7 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
+| [Media column full-suite verification](#media-column-full-suite-verification-964)             | Cross-cutting                                                                  | [#964]         | Check board                         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
@@ -149,6 +151,27 @@ with more than one issue label the first field **Milestone and issues**.
 > the caveat the entry links to. Then remove the entry, its row in Contents and
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
+
+## Verification
+
+### Media column full-suite verification (#964)
+
+On 2026-12-17 the five focused media, folder-format, and settings suites passed.
+The full suite did not finish: the private D-Bus file-manager-service test
+stalled, and 14 other tests failed, timed out, or crashed. The host mixes a
+Homebrew Qt build with system KDE plugins; its ExifTool also failed to load its
+Perl module. The main-window crash was reproduced with an existing older build.
+The other failures have not all been attributed. The documented container build
+also failed because Docker could not create the bridge's veth pair
+(`operation not supported`).
+
+Resume in the documented development container with matching Qt and KDE
+dependencies. Rebuild and run the complete CTest suite, investigate any
+remaining failures against the base branch, and verify the media columns and
+settings visually on Plasma. Check [#964] and the board before updating this
+handoff.
+
+[#964]: https://github.com/mikepadiernos/plasma-opus/issues/964
 
 ## Native installation
 
