@@ -25,6 +25,8 @@
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "mailhandoff.h"
+#include "mediacolumns.h"
+#include "mediadirmodel.h"
 #include "mounttable.h"
 #include "removalselection.h"
 #include "searchquery.h"
@@ -43,6 +45,7 @@
 #include <KDirSortFilterProxyModel>
 #include <KFileItemDelegate>
 #include <KFileItemListProperties>
+#include <KFileMetaData/PropertyInfo>
 #include <KFileMetaData/UserMetaData>
 #include <KFilePreviewGenerator>
 #include <KIO/DirectorySizeJob>
@@ -109,14 +112,21 @@ QString describedState(const QString &description, const QString &state)
     return description.isEmpty() ? spoken : description + QLatin1Char(' ') + spoken;
 }
 
-const QList<QPair<int, QString>> OptionalColumns{
-    {KDirModel::Type, QStringLiteral("type")},
-    {KDirModel::Size, QStringLiteral("size")},
-    {KDirModel::ModifiedTime, QStringLiteral("date")},
-    {KDirModel::Permissions, QStringLiteral("mode")},
-    {KDirModel::Owner, QStringLiteral("owner")},
-    {KDirModel::Group, QStringLiteral("group")},
-};
+const QList<QPair<int, QString>> OptionalColumns = [] {
+    QList<QPair<int, QString>> columns{
+        {KDirModel::Type, QStringLiteral("type")},
+        {KDirModel::Size, QStringLiteral("size")},
+        {KDirModel::ModifiedTime, QStringLiteral("date")},
+        {KDirModel::Permissions, QStringLiteral("mode")},
+        {KDirModel::Owner, QStringLiteral("owner")},
+        {KDirModel::Group, QStringLiteral("group")},
+    };
+    const auto &media = MediaColumns::columns();
+    for (int i = 0; i < media.size(); ++i) {
+        columns.append({KDirModel::ColumnCount + i, media[i].key});
+    }
+    return columns;
+}();
 
 int columnForSortKey(const QString &key)
 {
@@ -140,6 +150,11 @@ int columnForSortKey(const QString &key)
     }
     if (key == QLatin1String("rating")) {
         return KDirModel::Group;
+    }
+    for (const auto &[column, candidate] : OptionalColumns) {
+        if (key == candidate) {
+            return column;
+        }
     }
     return KDirModel::Name;
 }
@@ -922,7 +937,7 @@ private:
 FolderView::FolderView(QWidget *parent)
     : QWidget(parent)
     , m_lister(new KDirLister(this))
-    , m_model(new KDirModel(this))
+    , m_model(new MediaDirModel(this))
     , m_proxy(new NameFilterProxyModel(this))
     , m_loadingMessageDelay(new QTimer(this))
     , m_sizeRefreshTimer(new QTimer(this))
@@ -1137,6 +1152,7 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_rootItemsPending = false;
+            applyMediaFolderDefaults();
         }
         if (m_loading && url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = false;
@@ -1367,11 +1383,13 @@ void FolderView::setUrl(const QUrl &url)
     }
     cancelFolderSizeJobs();
     m_folder = url;
+    m_mediaDefaultsApplied = false;
     updateRemoteFolder();
     if (m_flat) {
         m_proxy->setFlatBase(url);
     }
     loadFolderFormat();
+    m_mediaDefaultsPending = m_folder.isLocalFile() && !m_flat && !hasFolderFormat();
     openListing();
     updatePreviews();
     Q_EMIT urlChanged(url);
@@ -2599,6 +2617,8 @@ void FolderView::applyGroupBy(const QString &group)
 void FolderView::reloadSettings()
 {
     loadFolderFormat();
+    m_mediaDefaultsApplied = false;
+    refreshMediaFolderDefaults();
 }
 
 void FolderView::reloadListingSettings()
@@ -2630,6 +2650,7 @@ void FolderView::reloadListingSettings()
     setIconSizes(Settings::detailsIconSize(), Settings::iconsIconSize());
     m_icons->doItemsLayout();
     reloadMetadata();
+    refreshMediaFolderDefaults();
     m_details->viewport()->update();
     m_icons->viewport()->update();
     m_compact->viewport()->update();
@@ -2774,6 +2795,9 @@ void FolderView::loadFolderFormat()
         QHeaderView *header = m_details->header();
         for (int column = 0; column < header->count(); ++column) {
             header->moveSection(header->visualIndex(column), column);
+            if (column >= KDirModel::ColumnCount) {
+                m_details->setColumnHidden(column, true);
+            }
         }
         applyGroupBy(settings.groupBy);
         m_proxy->setRatingColumn(Settings::showRatingColumn());
@@ -2910,7 +2934,11 @@ void FolderView::showColumnMenu(const QPoint &pos)
             text = i18nc("@option:check", "Group");
             break;
         default:
-            continue;
+            if (column < KDirModel::ColumnCount || column - KDirModel::ColumnCount >= MediaColumns::columns().size()) {
+                continue;
+            }
+            text = KFileMetaData::PropertyInfo(MediaColumns::columns()[column - KDirModel::ColumnCount].property).displayName();
+            break;
         }
         QAction *action = menu.addAction(text);
         action->setCheckable(true);

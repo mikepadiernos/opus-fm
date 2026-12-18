@@ -780,6 +780,20 @@ late, out of order, after the menu is turned off and with an error. Some
 statuses are still read on the GUI thread; see
 [Preferences responsive status](../CAVEATS.md#preferences-responsive-status).
 
+## Folder type columns
+
+**Preferences › View › Folder Type Columns** chooses and orders the additional
+Details columns for audio, video, and image folders. The usual Details settings
+provide the general columns. On opening a local folder, Opus identifies a media
+type when at least 80% of its non-directory items have that MIME type; empty and
+mixed folders use the general columns. A locked, local, or inherited folder
+format takes precedence. Detection does not create a folder format.
+
+The columns use metadata supplied by installed KDE extractors, so unavailable
+properties stay blank. Embedded metadata is read asynchronously for local
+regular files, not symbolic links or remote URLs. Changes to the defaults apply
+to open folders without an explicit format.
+
 ## Remote folders
 
 [#748](https://github.com/mikepadiernos/plasma-opus/issues/748) applies the
@@ -1082,6 +1096,7 @@ Settings
 │   │   ├── Cards (tab)
 │   │   ├── Listing Selection and Filters (tab)
 │   │   ├── Folder Formats (tab)
+│   │   ├── Folder Type Columns (tab)
 │   │   └── Listing Previews (tab)
 │   └── Operations (subpage)
 │       ├── Confirmations (tab)
