@@ -57,7 +57,55 @@ printf 'ID=unknown\n' > "$tmpdir/os-release"
 output="$(run --deps)"
 [[ "$output" == *'libarchive'* && "$output" == *'Network, Qml, Xml'* && "$output" == *'colorscheme'* ]]
 
+verify_identity() (
+    prefix="$tmpdir/install-prefix"
+    DESKTOP_ID=org.kde.opusfilemanager.desktop
+    APP_NAME='Plasma Opus File Manager'
+    die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+    source <(sed -n '/^verify_installed_identity() {/,/^}/p' "$tmpdir/install.sh")
+    verify_installed_identity
+)
+
+mkdir -p "$tmpdir/install-prefix/bin" "$tmpdir/install-prefix/share/applications"
+printf '#!/bin/sh\nexit 0\n' > "$tmpdir/install-prefix/bin/opus-file-manager"
+chmod +x "$tmpdir/install-prefix/bin/opus-file-manager"
+ln -s opus-file-manager "$tmpdir/install-prefix/bin/opus-fm"
+desktop="$tmpdir/install-prefix/share/applications/org.kde.opusfilemanager.desktop"
+printf '[Desktop Entry]\nName=Plasma Opus\n' > "$desktop"
+if output="$(verify_identity 2>&1)"; then
+    echo 'Installer accepted the obsolete launcher name' >&2
+    exit 1
+fi
+[[ "$output" == *'launcher name'* ]]
+printf '[Desktop Entry]\nName=Plasma Opus File Manager\n' > "$desktop"
+verify_identity
+rm "$tmpdir/install-prefix/bin/opus-fm"
+if output="$(verify_identity 2>&1)"; then exit 1; fi
+[[ "$output" == *'opus-fm'* ]]
+ln -s opus-file-manager "$tmpdir/install-prefix/bin/opus-fm"
+rm "$tmpdir/install-prefix/bin/opus-file-manager"
+if output="$(verify_identity 2>&1)"; then exit 1; fi
+[[ "$output" == *'opus-file-manager'* ]]
+
+refresh_caches() (
+    prefix="$tmpdir/install-prefix"
+    warn() { printf 'warning: %s\n' "$*" >&2; }
+    source <(sed -n '/^refresh_desktop_db() {/,/^}/p' "$tmpdir/install.sh")
+    PATH="$tmpdir/cache-tools:$PATH" refresh_desktop_db
+)
+mkdir -p "$tmpdir/cache-tools"
+printf '#!/bin/sh\nexit 1\n' > "$tmpdir/cache-tools/update-desktop-database"
+cp "$tmpdir/cache-tools/update-desktop-database" "$tmpdir/cache-tools/kbuildsycoca6"
+chmod +x "$tmpdir/cache-tools/update-desktop-database" "$tmpdir/cache-tools/kbuildsycoca6"
+output="$(refresh_caches 2>&1)"
+if [[ "$output" != *'desktop application database'* || "$output" != *'kbuildsycoca6 --noincremental'* ]]; then
+    echo 'Installer hid a failed launcher cache refresh' >&2
+    exit 1
+fi
+
 help="$(run --help)"
+[[ "$help" == *'Plasma Opus File Manager'* ]]
+[[ "$help" == *'opus-fm'* && "$help" == *'opus-file-manager'* ]]
 [[ "$help" == *'--file-chooser'* && "$help" == *'./install.sh --file-chooser'* ]]
 [[ "$help" == *'--check'* && "$help" == *'--clean'* && "$help" == *'OPUSFM_BUILD_DIR'* ]]
 
@@ -96,7 +144,7 @@ printf 'CMAKE_INSTALL_PREFIX:PATH=/opt/opus\nCMAKE_HOME_DIRECTORY:INTERNAL=%s\nC
     "$tmpdir" > "$tmpdir/build/CMakeCache.txt"
 touch "$tmpdir/build/install_manifest.txt"
 if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/build" run 2>&1)"; then exit 1; fi
-[[ "$output" == *'installed Plasma Opus under /opt/opus'* ]]
+[[ "$output" == *'installed Plasma Opus File Manager under /opt/opus'* ]]
 
 # A custom build tree is not deleted when it isn't a CMake build tree.
 mkdir -p "$tmpdir/notbuild"

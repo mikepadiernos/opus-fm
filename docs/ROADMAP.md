@@ -2762,7 +2762,7 @@ The missing global menu has a
 [Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
 multi-pane customization awaits a
 [complete reference](TODO.md#multi-pane-customization-966). The media-column,
-selection-metadata and naming PRs retain an
+selection-metadata PRs retain an
 [application verification handoff](TODO.md#open-application-pr-verification).
 
 Each feature item ends with a link to its board issue, such as [#44]. When

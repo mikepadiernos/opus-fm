@@ -100,7 +100,7 @@ private Q_SLOTS:
     {
         const KAboutData about = AppIdentity::aboutData(QStringLiteral(OPUSFM_PROJECT_VERSION));
         QCOMPARE(about.componentName(), QStringLiteral("opus-file-manager"));
-        QCOMPARE(about.displayName(), QStringLiteral("Plasma Opus"));
+        QCOMPARE(about.displayName(), QStringLiteral("Plasma Opus File Manager"));
         QCOMPARE(about.shortDescription(), QStringLiteral("Dual-pane file manager for KDE Plasma"));
         QCOMPARE(about.version(), QStringLiteral(OPUSFM_PROJECT_VERSION));
         QCOMPARE(about.desktopFileName(), AppIdentity::desktopFileName());
@@ -126,13 +126,14 @@ private Q_SLOTS:
         QCOMPARE(entry.value(QStringLiteral("Icon")), AppIdentity::desktopFileName());
         QCOMPARE(entry.value(QStringLiteral("StartupWMClass")), AppIdentity::componentName());
         QCOMPARE(entry.value(QStringLiteral("X-DBUS-ServiceName")), AppIdentity::dbusServiceName());
-        QVERIFY(entry.value(QStringLiteral("Exec")).endsWith(QLatin1Char('/') + AppIdentity::componentName() + QStringLiteral(" %U")));
+        QVERIFY(entry.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm %U")));
+        QVERIFY(entry.value(QStringLiteral("TryExec")).endsWith(QStringLiteral("/opus-fm")));
     }
 
     void desktopEntryIsTranslated()
     {
         const QHash<QString, QString> entry = desktopEntry(QStringLiteral(OPUSFM_DESKTOP_FILE));
-        QCOMPARE(entry.value(QStringLiteral("Name[fa]")), QString::fromUtf8("پلاسما اوپوس"));
+        QCOMPARE(entry.value(QStringLiteral("Name[fa]")), QString::fromUtf8("مدیر پروندهٔ پلاسما اوپوس"));
         QCOMPARE(entry.value(QStringLiteral("GenericName[fa]")), QString::fromUtf8("مدیر پروندهٔ دو قسمتی"));
         QCOMPARE(entry.value(QStringLiteral("Comment[fa]")),
                  QString::fromUtf8("مدیر پروندهٔ دو قسمتی برای کی‌دی‌ای پلاسما"));
@@ -148,7 +149,7 @@ private Q_SLOTS:
         QCOMPARE(values.value(QStringLiteral("launchable[desktop-id]")), AppIdentity::desktopFileName() + QStringLiteral(".desktop"));
         QCOMPARE(values.value(QStringLiteral("url[homepage]")), AppIdentity::homepage());
         QCOMPARE(values.value(QStringLiteral("url[bugtracker]")), AppIdentity::bugAddress());
-        QCOMPARE(values.value(QStringLiteral("binary")), AppIdentity::componentName());
+        QCOMPARE(values.value(QStringLiteral("binary")), QStringLiteral("opus-fm"));
         QCOMPARE(values.value(QStringLiteral("project_license")), QStringLiteral("GPL-3.0-or-later"));
         // Add a release entry when the project version changes.
         QCOMPARE(values.value(QStringLiteral("release")), QStringLiteral(OPUSFM_PROJECT_VERSION));
@@ -157,7 +158,7 @@ private Q_SLOTS:
     void metainfoIsTranslated()
     {
         const QHash<QString, QString> values = metainfo(QStringLiteral(OPUSFM_METAINFO_FILE));
-        QCOMPARE(values.value(QStringLiteral("name[fa]")), QString::fromUtf8("پلاسما اوپوس"));
+        QCOMPARE(values.value(QStringLiteral("name[fa]")), QString::fromUtf8("مدیر پروندهٔ پلاسما اوپوس"));
         QCOMPARE(values.value(QStringLiteral("summary[fa]")),
                  QString::fromUtf8("مدیر پروندهٔ دو قسمتی برای کی‌دی‌ای پلاسما"));
     }
