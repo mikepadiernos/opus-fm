@@ -41,6 +41,8 @@ add_library(opusfm_core STATIC
     cloudsyncrunner.h
     colorschemes.cpp
     colorschemes.h
+    columnpresets.cpp
+    columnpresets.h
     commandpalette.cpp
     commandpalette.h
     compressedfile.cpp

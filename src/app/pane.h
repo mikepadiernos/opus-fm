@@ -14,6 +14,7 @@
 #include <QKeySequence>
 #include <QPair>
 #include <QPointer>
+#include <QSizePolicy>
 #include <QStringList>
 #include <QUrl>
 #include <QWidget>
@@ -448,6 +449,10 @@ private:
     void selectShownItem();
     void syncTabBar();
     void updateBreadcrumbs(const QUrl &url);
+    /// Applies the full-breadcrumb font relative to the location bar's inherited font.
+    void updateLocationFont();
+    /// Matches the location field's toolbar spacing to its presentation and editing state.
+    void updateLocationSpacing();
     void updateGateBar(const QUrl &url);
     void updateTabStripVisibility();
     void updateNavigationLayout();
@@ -489,7 +494,12 @@ private:
     bool m_locationPrioritized = false;
     QWidget *m_statusBarWidget = nullptr;
     KUrlNavigator *m_navigator = nullptr;
+    QSizePolicy m_navigatorDefaultSizePolicy;
+    int m_navigatorDefaultMinimumWidth = 0;
     QStackedWidget *m_locationStack = nullptr;
+    QWidget *m_navigatorPage = nullptr;
+    QHBoxLayout *m_navigatorLayout = nullptr;
+    QHBoxLayout *m_locationLayout = nullptr;
     QWidget *m_breadcrumbBar = nullptr;
     QHBoxLayout *m_breadcrumbLayout = nullptr;
     QToolButton *m_locationModeButton = nullptr;

@@ -3403,6 +3403,8 @@ QWidget *SettingsDialog::createDetailsPage()
     form->addRow(QString(), checkBox(QStringLiteral("ShowGroupColumn"), i18nc("@option:check", "Group")));
     form->addRow(QString(), checkBox(QStringLiteral("ShowRatingColumn"), i18nc("@option:check", "Rating (replaces Group)")));
     addDensityRows(form, QStringLiteral("DetailsDensity"), QStringLiteral("DetailsCustomSpace"));
+    form->addRow(i18nc("@title:group", "Opening:"),
+                 checkBox(QStringLiteral("OpenFromAnywhere"), i18nc("@option:check", "Open files and folders from anywhere in their row")));
     form->addRow(i18nc("@title:group", "Dragging:"),
                  checkBox(QStringLiteral("DragFromAnywhere"), i18nc("@option:check", "Drag files and folders from anywhere in their row")));
     return page;

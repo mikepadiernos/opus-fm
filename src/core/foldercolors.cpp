@@ -268,6 +268,76 @@ private:
     bool m_symbolic;
     bool m_emblems;
 };
+
+class HiddenFolderEngine : public QIconEngine
+{
+public:
+    explicit HiddenFolderEngine(const QIcon &icon)
+        : m_icon(icon)
+    {
+    }
+
+    void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override
+    {
+        const qreal scale = painter->device() ? painter->device()->devicePixelRatioF() : 1.0;
+        painter->drawPixmap(rect, scaledPixmap(rect.size(), mode, state, scale));
+    }
+
+    QSize actualSize(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        return m_icon.actualSize(size, mode, state);
+    }
+
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        return scaledPixmap(size, mode, state, 1.0);
+    }
+
+    QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal scale) override
+    {
+        const QString key = QStringLiteral("opusfm-hidden-folder:%1:%2:%3:%4x%5@%6:%7:%8")
+                                .arg(m_icon.cacheKey())
+                                .arg(QGuiApplication::palette().cacheKey())
+                                .arg(QIcon::themeName())
+                                .arg(size.width())
+                                .arg(size.height())
+                                .arg(scale)
+                                .arg(int(mode))
+                                .arg(int(state));
+        QPixmap cached;
+        if (QPixmapCache::find(key, &cached)) {
+            return cached;
+        }
+        QPixmap pixmap = m_icon.pixmap(size, scale, mode, state);
+        if (!pixmap.isNull()) {
+            QPainter painter(&pixmap);
+            painter.setCompositionMode(QPainter::CompositionMode_SourceAtop);
+            painter.setOpacity(0.45);
+            painter.fillRect(QRectF(QPointF(), pixmap.deviceIndependentSize()), Qt::black);
+            painter.end();
+            QPixmapCache::insert(key, pixmap);
+        }
+        return pixmap;
+    }
+
+    QList<QSize> availableSizes(QIcon::Mode mode, QIcon::State state) override
+    {
+        return m_icon.availableSizes(mode, state);
+    }
+
+    QString iconName() override
+    {
+        return m_icon.name();
+    }
+
+    QIconEngine *clone() const override
+    {
+        return new HiddenFolderEngine(m_icon);
+    }
+
+private:
+    QIcon m_icon;
+};
 }
 
 FolderColors::Style FolderColors::configured()
@@ -347,13 +417,24 @@ QIcon FolderColors::dot(const QColor &color)
     return QIcon(new FolderColorEngine(QIcon(), QIcon(), QStringLiteral("dot"), color, Style::Badge, false, false));
 }
 
-QIcon FolderColors::decorate(const QIcon &icon, const KFileItem &item)
+QIcon FolderColors::shadeHidden(const QIcon &icon, const QUrl &url)
 {
-    const Style style = configured();
-    if ((style != Style::Icon && style != Style::Badge) || !item.isDir() || item.localPath().isEmpty()) {
+    const QString name = url.adjusted(QUrl::StripTrailingSlash).fileName();
+    if (icon.isNull() || !name.startsWith(u'.') || name == QLatin1String(".") || name == QLatin1String("..")) {
         return icon;
     }
-    return decorate(icon, item.iconName(), item.overlays(), color(item.localPath()), style);
+    return QIcon(new HiddenFolderEngine(icon));
+}
+
+QIcon FolderColors::decorate(const QIcon &icon, const KFileItem &item)
+{
+    if (!item.isDir()) {
+        return icon;
+    }
+    const Style style = configured();
+    const QIcon colored =
+        style == Style::Icon || style == Style::Badge ? decorate(icon, item.iconName(), item.overlays(), color(item.localPath()), style) : icon;
+    return shadeHidden(colored, item.url());
 }
 
 QColor FolderColors::nameColor(const KFileItem &item, const QColor &background)
