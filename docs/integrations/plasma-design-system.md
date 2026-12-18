@@ -134,12 +134,15 @@ Mail-specific typography tokens (Impresario-only):
 | `TabColorStrength` | choice | `Text`, `Tint`, `Strong`                             |
 | `Animations`       | choice | `FollowPlasma`, `Reduced`, `Off`                     |
 
-`Accent` is the Opus default: unselected pane tabs are black, while hover and
-active tabs use a darkened accent background. Text is adjusted for contrast,
-including folder-coloured text. Existing saved `TabShape` choices remain in
-effect. The separate active-tab indicator setting applies to the other custom
-shapes, not `Accent`. Other applications may not accept the `Accent` value in
-imported profiles; select `FollowStyle` for a shared profile when necessary.
+`Accent` is the Opus default: idle, unselected pane tabs match the toolbar's
+palette-derived grey surface in light schemes and remain black in dark schemes.
+Hover and active tabs use distinct darkened accent backgrounds in both schemes.
+Text is adjusted for contrast, including folder-coloured text. Explicit folder
+colour fills and saved `TabShape` choices remain in effect; no settings
+migration is needed. The separate active-tab indicator setting applies to the
+other custom shapes, not `Accent`. Other applications may not accept the
+`Accent` value in imported profiles; select `FollowStyle` for a shared profile
+when necessary.
 
 ### 7) Optional stylesheet
 

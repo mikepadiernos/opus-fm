@@ -11,6 +11,7 @@
 #include <QFrame>
 #include <QImage>
 #include <QLayout>
+#include <QMainWindow>
 #include <QPainter>
 #include <QPainterPath>
 #include <QProxyStyle>
@@ -22,6 +23,7 @@
 #include <QStyleOptionFrame>
 #include <QTabBar>
 #include <QTest>
+#include <QToolBar>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -161,17 +163,26 @@ class AppearanceStyleTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
-    void accentTabsPaintBlackAndDarkAccentStates_data()
+    void accentTabsFollowPaletteAndKeepDarkAccentStates_data()
     {
         QTest::addColumn<QColor>("accent");
-        QTest::newRow("blue") << QColor(QStringLiteral("#3daee9"));
-        QTest::newRow("black") << QColor(Qt::black);
-        QTest::newRow("light") << QColor(Qt::white);
+        QTest::addColumn<QColor>("window");
+        QTest::addColumn<QColor>("inactive");
+        const QColor grey(QStringLiteral("#eff0f1"));
+        const QColor dark(QStringLiteral("#232629"));
+        QTest::newRow("light-blue") << QColor(QStringLiteral("#3daee9")) << grey << grey;
+        QTest::newRow("light-black") << QColor(Qt::black) << grey << grey;
+        QTest::newRow("light-white") << QColor(Qt::white) << grey << grey;
+        QTest::newRow("dark-blue") << QColor(QStringLiteral("#3daee9")) << dark << QColor(Qt::black);
+        QTest::newRow("dark-black") << QColor(Qt::black) << dark << QColor(Qt::black);
+        QTest::newRow("dark-white") << QColor(Qt::white) << dark << QColor(Qt::black);
     }
 
-    void accentTabsPaintBlackAndDarkAccentStates()
+    void accentTabsFollowPaletteAndKeepDarkAccentStates()
     {
         QFETCH(QColor, accent);
+        QFETCH(QColor, window);
+        QFETCH(QColor, inactive);
         AppearanceStyle style(QStyleFactory::create(QStringLiteral("Fusion")));
         AppearanceStyle::Options options;
         options.tabShape = AppearanceStyle::TabShape::Accent;
@@ -183,6 +194,7 @@ private Q_SLOTS:
         QStyleOptionTab tab;
         tab.rect = QRect(0, 0, 80, 30);
         tab.tabIndex = 0;
+        tab.palette.setColor(QPalette::Window, window);
         tab.palette.setColor(QPalette::Highlight, accent);
         const auto background = [&](QStyle::State state) {
             tab.state = state | QStyle::State_Enabled | QStyle::State_Active;
@@ -195,12 +207,49 @@ private Q_SLOTS:
         const QColor normal = background({});
         const QColor hovered = background(QStyle::State_MouseOver);
         const QColor selected = background(QStyle::State_Selected);
-        QCOMPARE(normal, QColor(Qt::black));
+        QCOMPARE(normal, inactive);
         QVERIFY(hovered != normal);
         QVERIFY(selected != normal);
         QVERIFY(selected != hovered);
+        QCOMPARE(background(QStyle::State_Selected | QStyle::State_MouseOver), selected);
+        QVERIFY(hovered.lightnessF() < 0.5);
+        QVERIFY(selected.lightnessF() < 0.5);
         QVERIFY(ColorSchemes::contrastRatio(Qt::white, hovered) >= 4.5);
         QVERIFY(ColorSchemes::contrastRatio(Qt::white, selected) >= 4.5);
+    }
+
+    void lightAccentTabsUseMainToolbarPalette()
+    {
+        AppearanceStyle style(QStyleFactory::create(QStringLiteral("Fusion")));
+        AppearanceStyle::Options options;
+        options.tabShape = AppearanceStyle::TabShape::Accent;
+        style.setOptions(options);
+        QMainWindow window;
+        window.resize(240, 80);
+        QToolBar toolbar(&window);
+        toolbar.setObjectName(QStringLiteral("mainToolBar"));
+        window.addToolBar(&toolbar);
+        toolbar.addAction(QStringLiteral("Action"));
+        toolbar.setStyle(&style);
+        QPalette palette = toolbar.palette();
+        const QColor grey(QStringLiteral("#e1e4e8"));
+        palette.setColor(QPalette::Window, grey);
+        palette.setColor(QPalette::Button, grey);
+        toolbar.setPalette(palette);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        const QColor toolbarFill = toolbar.palette().color(QPalette::Active, QPalette::Window);
+        QTabBar bar(&window);
+        bar.setObjectName(QStringLiteral("paneTabBar"));
+        QStyleOptionTab tab;
+        tab.rect = QRect(0, 0, 80, 30);
+        tab.palette.setColor(QPalette::Window, QColor(QStringLiteral("#eff0f1")));
+        tab.state = QStyle::State_Enabled | QStyle::State_Active;
+        QImage image(tab.rect.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        style.drawControl(QStyle::CE_TabBarTabShape, &tab, &painter, &bar);
+        QCOMPARE(image.pixelColor(40, 15), toolbarFill);
     }
 
     void accentTabLabelsContrastWithTheirActualBackground_data()
@@ -260,13 +309,21 @@ private Q_SLOTS:
     void accentStylePaintsRealPaneTabs_data()
     {
         QTest::addColumn<QString>("widgetStyle");
-        QTest::newRow("fusion") << QStringLiteral("Fusion");
-        QTest::newRow("starkly") << QStringLiteral("Starkly");
+        QTest::addColumn<QColor>("window");
+        QTest::addColumn<QColor>("inactive");
+        const QColor grey(QStringLiteral("#eff0f1"));
+        const QColor dark(QStringLiteral("#232629"));
+        QTest::newRow("fusion-light") << QStringLiteral("Fusion") << grey << grey;
+        QTest::newRow("fusion-dark") << QStringLiteral("Fusion") << dark << QColor(Qt::black);
+        QTest::newRow("starkly-light") << QStringLiteral("Starkly") << grey << grey;
+        QTest::newRow("starkly-dark") << QStringLiteral("Starkly") << dark << QColor(Qt::black);
     }
 
     void accentStylePaintsRealPaneTabs()
     {
         QFETCH(QString, widgetStyle);
+        QFETCH(QColor, window);
+        QFETCH(QColor, inactive);
         QStyle *widgetBase = QStyleFactory::create(widgetStyle);
         if (!widgetBase) {
             QSKIP("Widget style is not installed");
@@ -282,6 +339,7 @@ private Q_SLOTS:
         bar.addTab(QStringLiteral("MMMMMMMM"));
         bar.addTab(QStringLiteral("Other"));
         QPalette palette = bar.palette();
+        palette.setColor(QPalette::Window, window);
         palette.setColor(QPalette::WindowText, Qt::black);
         palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#3daee9")));
         bar.setPalette(palette);
@@ -294,7 +352,7 @@ private Q_SLOTS:
             return image.pixelColor(qRound(x * image.devicePixelRatio()), qRound(y * image.devicePixelRatio()));
         };
         const QRect other = bar.tabRect(1);
-        QCOMPARE(pixel(other.left() + 3, other.center().y()), QColor(Qt::black));
+        QCOMPARE(pixel(other.left() + 3, other.center().y()), inactive);
         const QRect active = bar.tabRect(0);
         const QColor background = pixel(active.left() + 3, active.top() + 3);
         int readablePixels = 0;
