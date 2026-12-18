@@ -422,6 +422,7 @@ for possible scenarios that are not confirmed bugs.
 | Integrate | [Plasma Impresario](docs/integrations/plasma-impresario.md)        | Shared conventions and handoffs with the companion app        |
 | Planning  | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features           |
 | Planning  | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                           |
+| Planning  | [Status legend](legend.md)                                         | Board badge meanings and colors                               |
 | Planning  | [Pending tasks](docs/TODO.md)                                      | Blocked work and handoffs                                     |
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |
