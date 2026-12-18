@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "folderpreview.h"
+#include "foldercolors.h"
 #include "foldergates.h"
 #include "hiddenfolders.h"
+#include "symbolicicon.h"
 
 #include <KDirLister>
 #include <KDirModel>
@@ -240,7 +242,11 @@ void FolderPreview::refresh()
     m_list->clear();
     for (int row = 0; row < shown; ++row) {
         const QModelIndex index = m_proxy->index(row, KDirModel::Name);
-        new QListWidgetItem(index.data(Qt::DecorationRole).value<QIcon>(), index.data(Qt::DisplayRole).toString(), m_list);
+        const KFileItem item = index.data(KDirModel::FileItemRole).value<KFileItem>();
+        const QIcon icon = index.data(Qt::DecorationRole).value<QIcon>();
+        new QListWidgetItem(FolderColors::decorate(SymbolicIcon::wrap(icon, item.iconName(), item.overlays()), item),
+                            index.data(Qt::DisplayRole).toString(),
+                            m_list);
     }
     m_list->verticalScrollBar()->setValue(scroll);
     m_list->setUpdatesEnabled(true);

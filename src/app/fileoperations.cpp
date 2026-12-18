@@ -358,27 +358,39 @@ void FileOperations::copyToClipboard(const QList<QUrl> &urls, bool cut)
     QApplication::clipboard()->setMimeData(mimeData);
 }
 
-bool FileOperations::paste(const QUrl &destination, QWidget *window)
+KJob *FileOperations::paste(const QUrl &destination, QWidget *window)
 {
     const QMimeData *mimeData = QApplication::clipboard()->mimeData();
     if (!mimeData || !destination.isValid()) {
-        return false;
+        return nullptr;
     }
     bool enabled = false;
     KIO::pasteActionText(mimeData, &enabled, KFileItem(destination));
     if (!enabled) {
-        return false;
+        return nullptr;
     }
     if (refusedByGates(mimeData->urls(), destination, window)) {
         // The refusal is reported, so callers do not report it again.
-        return true;
+        return nullptr;
     }
     KIO::PasteJob *job = KIO::paste(mimeData, destination);
     attachWindow(job, window);
     QObject::connect(job, &KIO::PasteJob::copyJobStarted, LibraryMoveTracker::instance(), &LibraryMoveTracker::trackCopyJob);
     QObject::connect(job, &KIO::PasteJob::copyJobStarted, FolderGates::instance(), &trackGateMoves);
     QObject::connect(job, &KIO::PasteJob::copyJobStarted, operationHistory(), &OperationHistory::trackCopyJob);
-    return true;
+    return job;
+}
+
+bool FileOperations::clipboardDataIsCut()
+{
+    const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+    return mimeData && KIO::isClipboardDataCut(mimeData);
+}
+
+QList<QUrl> FileOperations::clipboardUrls()
+{
+    const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+    return mimeData ? mimeData->urls() : QList<QUrl>();
 }
 
 QString FileOperations::pasteActionText(const KFileItem &destination, bool *enabled)

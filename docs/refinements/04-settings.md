@@ -5,18 +5,22 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.05 Settings](https://img.shields.io/badge/M32.05-Settings-8957e5?style=flat-square)
-![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
+
+In **View › Details**, **Open files and folders from anywhere in their row** is
+off by default. When enabled, it follows the desktop's single- or double-click
+policy; dragging from an empty part of a row still selects with a rectangle
+unless **Drag files and folders from anywhere in their row** is on.
 
 **M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
 [2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
 [4. Interaction](03-interaction.md) → **5. Settings** →
 [6. Performance](05-performance.md) → [7. Testing](06-testing.md)
 
-> [!NOTE]
-> **Status:** in development.
+> [!NOTE] **Status:** merged.
 > [Persistence and save failures](#persistence-and-save-failures)
 > ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) and
 > [dismissal with pending changes](#dismissal-with-pending-changes)
@@ -95,17 +99,16 @@ without promising rollback of changes owned by other components.
 
 The Preferences dialog (`src/app/settingsdialog.cpp`) has a sidebar of 21
 groups, each with one or more tabs: **General**, **Translation**, **Backup**,
-**Interface**, **Themes**, **Branding**, **View**, **Yazi Mode**,
-**Keyboard**, **Context Menu**, **Archives**, **Files**, **Tagging**,
-**Workspaces**, **Gallery**, **Editor**, **Tools**, **KDE Plasma**,
-**Applications**, **Remote and Cloud** and **Security**. Several groups hold
-many tabs (**Tools** has 15, **Themes** 12, **KDE Plasma** 11 and
-**Workspaces** 10), and related settings are spread across groups: the
-embedded terminal and search defaults sit under **Tools** while the terminal
-component sits under **Applications › Terminal**, and previews appear under
-**Interface** and **Yazi Mode**, with office document previews under
-**Applications › Office**. There is no settings search or list of favourite
-pages.
+**Interface**, **Themes**, **Branding**, **View**, **Yazi Mode**, **Keyboard**,
+**Context Menu**, **Archives**, **Files**, **Tagging**, **Workspaces**,
+**Gallery**, **Editor**, **Tools**, **KDE Plasma**, **Applications**, **Remote
+and Cloud** and **Security**. Several groups hold many tabs (**Tools** has 15,
+**Themes** 12, **KDE Plasma** 11 and **Workspaces** 10), and related settings
+are spread across groups: the embedded terminal and search defaults sit under
+**Tools** while the terminal component sits under **Applications › Terminal**,
+and previews appear under **Interface** and **Yazi Mode**, with office document
+previews under **Applications › Office**. There is no settings search or list of
+favourite pages.
 
 | Groups added since the tree below was drafted | Tabs                                                                                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -133,27 +136,25 @@ M32.05 asks to:
 ## Persistence and save failures
 
 [#397](https://github.com/mikepadiernos/plasma-opus/issues/397) checks that
-**Apply** and **OK** reach the settings files and handles changes made to
-those files by something else, such as a text editor, a file sync tool or a
-settings restore from another program, while Preferences is open.
+**Apply** and **OK** reach the settings files and handles changes made to those
+files by something else, such as a text editor, a file sync tool or a settings
+restore from another program, while Preferences is open.
 
 - **Saved when applied:** **Apply** and **OK** write the settings to
-  `opus-file-managerrc` and the shared KIO settings to `kiorc` at once,
-  rather than when Plasma Opus quits. All windows belong to one process, so
-  they take the new values together, and the next start reads them from the
-  file.
+  `opus-file-managerrc` and the shared KIO settings to `kiorc` at once, rather
+  than when Plasma Opus quits. All windows belong to one process, so they take
+  the new values together, and the next start reads them from the file.
 - **Save failures:** When a file can't be written, for example because its
   folder is read-only or the disk is full, a message at the bottom of
   Preferences names the file. The new values stay in effect until Plasma Opus
-  quits, and **OK** keeps Preferences open so the failure isn't missed.
-  **Try Again** saves again once the problem is fixed and says when the
-  preferences are saved.
+  quits, and **OK** keeps Preferences open so the failure isn't missed. **Try
+  Again** saves again once the problem is fixed and says when the preferences
+  are saved.
 - **Changes made elsewhere:** When **Apply** or **OK** is pressed, Preferences
   compares the settings file with how it was when Preferences opened or last
   saved.
-  - A setting changed elsewhere but not in Preferences keeps the other
-    program's value: Plasma Opus loads it, Preferences shows it and a message
-    lists it.
+  - A setting changed elsewhere but not in Preferences keeps the other program's
+    value: Plasma Opus loads it, Preferences shows it and a message lists it.
   - A setting changed both elsewhere and in Preferences keeps the value set in
     Preferences, which replaces the other one. A warning lists these settings,
     and **OK** keeps Preferences open to show it; pressing **OK** again closes
@@ -162,21 +163,21 @@ settings restore from another program, while Preferences is open.
 `SettingsPersistence` in `src/core/` reads the stored entries, finds changes
 made elsewhere and reports files that couldn't be written;
 `SettingsPersistenceTest` covers it. `SettingsPersistenceUiTest` covers
-reopening Preferences and reloading the file as on a restart, a file that
-can't be written followed by **Try Again**, and both kinds of external change.
-Only the Plasma Opus settings file is checked for external changes, and only
-when **Apply** or **OK** is pressed; see
+reopening Preferences and reloading the file as on a restart, a file that can't
+be written followed by **Try Again**, and both kinds of external change. Only
+the Plasma Opus settings file is checked for external changes, and only when
+**Apply** or **OK** is pressed; see
 [preferences saving](../CAVEATS.md#preferences-saving).
 
 ## Dismissal with pending changes
 
 [#490](https://github.com/mikepadiernos/plasma-opus/issues/490) makes closing
-Preferences safe while changes aren't applied or couldn't be saved.
-**Cancel**, **Esc**, the window's close button and closing the main window
-that Preferences was opened from all ask first.
+Preferences safe while changes aren't applied or couldn't be saved. **Cancel**,
+**Esc**, the window's close button and closing the main window that Preferences
+was opened from all ask first.
 
-- **Changes not applied:** When **Apply** is enabled, Preferences asks
-  whether to apply or discard the changes.
+- **Changes not applied:** When **Apply** is enabled, Preferences asks whether
+  to apply or discard the changes.
   - **Apply** saves them as **OK** does and closes Preferences. If the save
     fails, Preferences stays open and shows the failure.
   - **Discard** closes Preferences, and the next time it opens it shows the
@@ -184,26 +185,25 @@ that Preferences was opened from all ask first.
   - **Keep Editing** leaves Preferences open with the edits in place.
 - **Preferences not saved:** After a save failure, Preferences says that the
   applied changes are lost when Plasma Opus quits.
-  - **Try Again** saves again. Preferences stays open while saving still
-    fails; once it succeeds, Preferences asks about any changes made since.
-  - **Close Anyway** closes Preferences. The applied values stay in effect
-    until Plasma Opus quits.
+  - **Try Again** saves again. Preferences stays open while saving still fails;
+    once it succeeds, Preferences asks about any changes made since.
+  - **Close Anyway** closes Preferences. The applied values stay in effect until
+    Plasma Opus quits.
   - **Keep Editing** leaves Preferences open.
 - **Nothing pending:** With nothing to apply and nothing unsaved, Preferences
   closes without asking.
-- **Immediate actions stay:** Actions that take effect at once, such as
-  adding a library, aren't part of the question, and the message says that
-  they stay either way.
+- **Immediate actions stay:** Actions that take effect at once, such as adding a
+  library, aren't part of the question, and the message says that they stay
+  either way.
 
-The edited settings are shown again only once Preferences is sure to close,
-not as soon as **Cancel** is pressed, so **Keep Editing** loses nothing.
+The edited settings are shown again only once Preferences is sure to close, not
+as soon as **Cancel** is pressed, so **Keep Editing** loses nothing.
 
-While this was built, **Apply** turned out to be enabled as soon as
-Preferences opened. The list of preview plugins gave the installed plugins
-in display order, which differs from the stored order, and dropped stored
-plugins that aren't installed, so it always looked edited. It now keeps the
-stored order and those plugins, and **Apply** stays disabled until something
-is edited.
+While this was built, **Apply** turned out to be enabled as soon as Preferences
+opened. The list of preview plugins gave the installed plugins in display order,
+which differs from the stored order, and dropped stored plugins that aren't
+installed, so it always looked edited. It now keeps the stored order and those
+plugins, and **Apply** stays disabled until something is edited.
 
 `SettingsDismissalTest` covers each answer, the failed-save question, closing
 the main window and **Apply** being disabled when Preferences opens; see
@@ -212,8 +212,8 @@ the main window and **Apply** being disabled when Preferences opens; see
 ## Apply, OK and Cancel
 
 [#222](https://github.com/mikepadiernos/plasma-opus/issues/222) explains what
-the buttons at the bottom of Preferences do. Each has a tooltip, also shown
-by **What's This?**, that says it acts on every page, not only the one shown.
+the buttons at the bottom of Preferences do. Each has a tooltip, also shown by
+**What's This?**, that says it acts on every page, not only the one shown.
 
 | Button       | What it does                                                                                                                                                           |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -222,26 +222,26 @@ by **What's This?**, that says it acts on every page, not only the one shown.
 | **Cancel**   | Closes Preferences without applying the changes, asking first while there are any. Actions that take effect immediately, such as adding a library, stay.               |
 | **Defaults** | Asks whether to show the defaults of the tab shown or of every page. Nothing changes until **Apply** or **OK** is pressed, and **Cancel** asks before discarding them. |
 
-- **Pending changes:** While changes aren't applied, **Changes not applied**
-  is shown to the left of the buttons, so it's visible on every page. It goes
-  once the changes are applied or discarded.
-- **Input that can't be applied:** An
-  [inline error](#inline-validation) disables **OK** and **Apply**, but the
-  changes still count as pending, so **Cancel** still asks. Choosing **Apply**
-  in the question shows the page with the first field in error focused, and
-  Preferences stays open until the input is corrected or discarded.
-- **Live previews:** Previews before **Apply** happen only inside
-  Preferences: the sidebar style, the colour editor, the stylesheet sample
-  and the theme options. They follow the edited values, so **Cancel** and
-  **Discard** show the saved settings again. Nothing outside Preferences, such
-  as the file manager window or its palette, changes before **Apply**.
+- **Pending changes:** While changes aren't applied, **Changes not applied** is
+  shown to the left of the buttons, so it's visible on every page. It goes once
+  the changes are applied or discarded.
+- **Input that can't be applied:** An [inline error](#inline-validation)
+  disables **OK** and **Apply**, but the changes still count as pending, so
+  **Cancel** still asks. Choosing **Apply** in the question shows the page with
+  the first field in error focused, and Preferences stays open until the input
+  is corrected or discarded.
+- **Live previews:** Previews before **Apply** happen only inside Preferences:
+  the sidebar style, the colour editor, the stylesheet sample and the theme
+  options. They follow the edited values, so **Cancel** and **Discard** show the
+  saved settings again. Nothing outside Preferences, such as the file manager
+  window or its palette, changes before **Apply**.
 
 **Defaults** asks which settings it acts on; see
 [page and all-page defaults](#page-and-all-page-defaults).
-`SettingsDismissalTest` covers the tooltips, the note following pending
-changes, invalid input still asking and showing the field, **Defaults**
-reaching a page that isn't shown, and **Discard** restoring the sidebar
-preview; see [Preferences dismissal](../CAVEATS.md#preferences-dismissal).
+`SettingsDismissalTest` covers the tooltips, the note following pending changes,
+invalid input still asking and showing the field, **Defaults** reaching a page
+that isn't shown, and **Discard** restoring the sidebar preview; see
+[Preferences dismissal](../CAVEATS.md#preferences-dismissal).
 
 ## Inline validation
 
@@ -261,12 +261,12 @@ reader reads it with the field.
 | **Gallery › Image Conversion:** Default batch destination             | Empty for the source folder, or a full path starting with `/`. A file is an error and a missing folder is a warning.                   |
 | **Tagging › Privacy:** Library backup folder                          | Empty for the default, or a full path. A file is an error; a missing folder is a warning that says it's created when first needed.     |
 
-- **Errors and warnings:** An error, shown in the colour scheme's negative
-  text colour, disables **OK** and **Apply** until it's corrected. A warning,
-  in the neutral text colour, only informs; the setting can still be applied.
+- **Errors and warnings:** An error, shown in the colour scheme's negative text
+  colour, disables **OK** and **Apply** until it's corrected. A warning, in the
+  neutral text colour, only informs; the setting can still be applied.
 - **Finding the error:** While there's an error, the note beside the buttons
-  reads **A setting needs correcting** with a **Show** link, reachable from
-  the keyboard, that opens the page and tab with the first field in error and
+  reads **A setting needs correcting** with a **Show** link, reachable from the
+  keyboard, that opens the page and tab with the first field in error and
   focuses it. Choosing **Apply** when closing does the same.
 - **Unavailable fields:** A field that's disabled, such as the left and right
   folders unless **On startup** is **Open fixed folders**, isn't checked and
@@ -277,22 +277,21 @@ reader reads it with the field.
 Options that depend on another setting say why they're unavailable. While
 disabled, the option's tooltip and accessible description read, for example,
 **Available when Density is Custom** or **Available when Show an icon in the
-system tray is on**; its own tooltip returns once it's enabled. This covers
-the options that another setting disables on the Interface, Themes,
-Branding, View, Archives, Tagging, Workspaces, Editor, Tools and Translation
-pages and on **KDE Plasma › System Tray**.
+system tray is on**; its own tooltip returns once it's enabled. This covers the
+options that another setting disables on the Interface, Themes, Branding, View,
+Archives, Tagging, Workspaces, Editor, Tools and Translation pages and on **KDE
+Plasma › System Tray**.
 
-`SettingsValidationTest` covers the rules, and `SettingsValidationUiTest`
-covers the message placement, **Apply** being blocked, **Show** focusing the
-field, warnings, unchecked unavailable fields and the unavailable-option
-tooltips; see
+`SettingsValidationTest` covers the rules, and `SettingsValidationUiTest` covers
+the message placement, **Apply** being blocked, **Show** focusing the field,
+warnings, unchecked unavailable fields and the unavailable-option tooltips; see
 [Preferences validation](../CAVEATS.md#preferences-validation).
 
 ## Page and all-page defaults
 
 [#223](https://github.com/mikepadiernos/plasma-opus/issues/223) makes
-**Defaults** ask which settings to restore, rather than restoring every page
-at once.
+**Defaults** ask which settings to restore, rather than restoring every page at
+once.
 
 | Choice                | What it does                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------ |
@@ -300,33 +299,31 @@ at once.
 | **All Pages**         | Shows the defaults of every setting on every page, as **Defaults** did before.       |
 | **Cancel**            | Leaves every setting as it is.                                                       |
 
-- **Named by page and tab:** The question and the **Only** button name the
-  page and tab, or only the page when it has a single tab.
+- **Named by page and tab:** The question and the **Only** button name the page
+  and tab, or only the page when it has a single tab.
 - **Replaced edits:** The question says when changes that aren't applied would
-  be replaced: those on the tab shown by either choice, and those on other
-  pages by **All Pages**.
+  be replaced: those on the tab shown by either choice, and those on other pages
+  by **All Pages**.
 - **Shown, not saved:** Either choice only shows the defaults. **Apply** or
   **OK** saves them, and **Cancel** asks before showing the saved settings
   again.
 - **Settings without entries:** Settings that Preferences keeps itself follow
   the choice too: the selection filters, the shared KIO options, the global
-  shortcut on **KDE Plasma › System Tray** and the drop-down terminal
-  shortcut.
+  shortcut on **KDE Plasma › System Tray** and the drop-down terminal shortcut.
 
 `SettingsWidgetValues` in `src/app/settingsdefaults.cpp` shows the defaults of
 the settings bound to the tab, using the same value conversions as
-`KConfigDialogManager`. `SettingsDefaultsTest` covers the question, each
-choice, the replaced-edits wording, the settings without entries and
-**Cancel** afterwards; see
-[Preferences defaults](../CAVEATS.md#preferences-defaults).
+`KConfigDialogManager`. `SettingsDefaultsTest` covers the question, each choice,
+the replaced-edits wording, the settings without entries and **Cancel**
+afterwards; see [Preferences defaults](../CAVEATS.md#preferences-defaults).
 
 ## Immediate and shared effects
 
-[#396](https://github.com/mikepadiernos/plasma-opus/issues/396) says, before
-a button is pressed, when it acts outside **Apply**, **OK** and **Cancel**:
-when it changes something at once, or opens a window that saves its own
-changes. The explanation follows the button's tooltip, so it's shown on
-hover, by **What's This?** and as the button's accessible description.
+[#396](https://github.com/mikepadiernos/plasma-opus/issues/396) says, before a
+button is pressed, when it acts outside **Apply**, **OK** and **Cancel**: when
+it changes something at once, or opens a window that saves its own changes. The
+explanation follows the button's tooltip, so it's shown on hover, by **What's
+This?** and as the button's accessible description.
 
 | Kind                  | Explanation                                                                                               | Examples                                                                                                                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -339,163 +336,160 @@ hover, by **What's This?** and as the button's accessible description.
 - **Partly at once:** **Import…** on **Keyboard › Shortcuts** says that the
   shortcuts take effect as soon as the import is accepted, while the keyboard
   settings it changes wait for **Apply** or **OK**.
-- **Editors after Preferences:** The toolbar and combined panel editors used
-  to close Preferences without applying or asking about changes that weren't
-  applied. They now close it as **Cancel** does: Preferences asks first, and
-  the editor opens only once Preferences has closed. **Keep Editing** leaves
+- **Editors after Preferences:** The toolbar and combined panel editors used to
+  close Preferences without applying or asking about changes that weren't
+  applied. They now close it as **Cancel** does: Preferences asks first, and the
+  editor opens only once Preferences has closed. **Keep Editing** leaves
   Preferences open without opening the editor, and a failed save keeps
   Preferences open.
-- **Pages with notes:** Pages whose every list changes at once, such as
-  **Remote and Cloud › Connections** and **Sync**, keep the note on the page
-  rather than on each button.
+- **Pages with notes:** Pages whose every list changes at once, such as **Remote
+  and Cloud › Connections** and **Sync**, keep the note on the page rather than
+  on each button.
 
-`SettingsEffect` in `src/app/settingseffect.h` is the convention for new
-pages: `SettingsEffect::mark()` stores the kind in the button's
-`settingsEffect` property and adds the explanation. `SettingsEffectTest`
-covers the explanation following later tooltip changes, the kind of each
-button, a check that buttons starting with words such as **Open**,
-**Configure**, **Manage** or **Clear** are marked, and each answer when an
-editor is opened with changes pending; see
+`SettingsEffect` in `src/app/settingseffect.h` is the convention for new pages:
+`SettingsEffect::mark()` stores the kind in the button's `settingsEffect`
+property and adds the explanation. `SettingsEffectTest` covers the explanation
+following later tooltip changes, the kind of each button, a check that buttons
+starting with words such as **Open**, **Configure**, **Manage** or **Clear** are
+marked, and each answer when an editor is opened with changes pending; see
 [Preferences effects](../CAVEATS.md#preferences-effects).
 
 ## Reset, backup and restore boundaries
 
 [#398](https://github.com/mikepadiernos/plasma-opus/issues/398) says what
-**Defaults**, **Create Backup…** and **Restore Backup…** change, and what
-they leave as it is.
+**Defaults**, **Create Backup…** and **Restore Backup…** change, and what they
+leave as it is.
 
 - **Restore preview:** **Restore Backup…** on **General › Backup** no longer
   asks with a message box. After a backup is chosen, a window lists what it
   replaces before anything changes:
   - **Replaced from the Backup:** each group of `opus-file-managerrc`
-    (**Settings**) or `opus-file-managerstaterc` (**Layouts**) that differs
-    from the saved settings, with how many settings change, are added or are
-    removed. The summary counts the groups, or says the backup matches the
-    saved settings.
-  - **In the Backup:** the size and number of groups of the settings and
-    layouts it holds.
-  - **Kept as They Are Now:** the data every backup leaves out, which a
-    restore keeps: current tabs and folder locations, saved custom commands
-    and credentials.
+    (**Settings**) or `opus-file-managerstaterc` (**Layouts**) that differs from
+    the saved settings, with how many settings change, are added or are removed.
+    The summary counts the groups, or says the backup matches the saved
+    settings.
+  - **In the Backup:** the size and number of groups of the settings and layouts
+    it holds.
+  - **Kept as They Are Now:** the data every backup leaves out, which a restore
+    keeps: current tabs and folder locations, saved custom commands and
+    credentials.
   - **Not in the Backup and Not Changed:** data shared with KDE or other
     applications: the KIO settings, Places and its sections, service menu
     actions, global shortcuts and KDE Wallet passwords.
-- **Compared as restored:** The comparison merges the backup with the
-  current kept data, as the restore does, so kept data isn't listed as
-  replaced. Changes in Preferences that aren't applied aren't compared; a note
-  says that the restore replaces them too if they're applied first.
-- **Staged for the next launch:** **Restore on Next Launch** stages the
-  restore, which waits until Plasma Opus starts again, and then offers to
-  quit. **Cancel**, the default button, changes nothing. The button is marked
-  as acting [at once](#immediate-and-shared-effects): **Cancel** in
-  Preferences doesn't undo a staged restore.
-- **Backup page:** The page says what a backup holds, lists the kept and
-  shared data, and says that **Defaults** leaves saved lists as they are while
-  **Restore Default Toolbars…** and **Reset All Shortcuts…** reset the
-  toolbars and shortcuts.
-- **Defaults:** The [Defaults](#page-and-all-page-defaults) question adds
-  that saved lists such as workspaces, searches and commands stay as they are.
-  When the tab shown has settings shared with other KDE applications, such as
-  KIO confirmations, it says their defaults apply there too once saved;
-  otherwise, when other pages have them, it says **All Pages** restores them.
+- **Compared as restored:** The comparison merges the backup with the current
+  kept data, as the restore does, so kept data isn't listed as replaced. Changes
+  in Preferences that aren't applied aren't compared; a note says that the
+  restore replaces them too if they're applied first.
+- **Staged for the next launch:** **Restore on Next Launch** stages the restore,
+  which waits until Plasma Opus starts again, and then offers to quit.
+  **Cancel**, the default button, changes nothing. The button is marked as
+  acting [at once](#immediate-and-shared-effects): **Cancel** in Preferences
+  doesn't undo a staged restore.
+- **Backup page:** The page says what a backup holds, lists the kept and shared
+  data, and says that **Defaults** leaves saved lists as they are while
+  **Restore Default Toolbars…** and **Reset All Shortcuts…** reset the toolbars
+  and shortcuts.
+- **Defaults:** The [Defaults](#page-and-all-page-defaults) question adds that
+  saved lists such as workspaces, searches and commands stay as they are. When
+  the tab shown has settings shared with other KDE applications, such as KIO
+  confirmations, it says their defaults apply there too once saved; otherwise,
+  when other pages have them, it says **All Pages** restores them.
 
-`SettingsBackup::inspect()` in `src/core/settingsbackup.cpp` compares the
-backup with the saved settings, and `SettingsBackup::keptData()` and
-`sharedData()` give the lists shown by the Backup page and the preview.
-`SettingsRestoreDialog` in `src/app/settingsrestoredialog.cpp` shows the
-preview. `SettingsBackupTest` covers the comparison and lists,
-`SettingsRestoreTest` covers the preview, staging, the note about changes
-that aren't applied and the Backup page, and `SettingsDefaultsTest` covers
-the added **Defaults** sentences; see
+`SettingsBackup::inspect()` in `src/core/settingsbackup.cpp` compares the backup
+with the saved settings, and `SettingsBackup::keptData()` and `sharedData()`
+give the lists shown by the Backup page and the preview. `SettingsRestoreDialog`
+in `src/app/settingsrestoredialog.cpp` shows the preview. `SettingsBackupTest`
+covers the comparison and lists, `SettingsRestoreTest` covers the preview,
+staging, the note about changes that aren't applied and the Backup page, and
+`SettingsDefaultsTest` covers the added **Defaults** sentences; see
 [Preferences defaults](../CAVEATS.md#preferences-defaults) and
 [settings restore preview](../CAVEATS.md#settings-restore-preview).
 
 ## Keyboard and screen readers
 
-[#225](https://github.com/mikepadiernos/plasma-opus/issues/225) makes every
-page of Preferences usable from the keyboard and with a screen reader.
+[#225](https://github.com/mikepadiernos/plasma-opus/issues/225) makes every page
+of Preferences usable from the keyboard and with a screen reader.
 
 - **Pages and tabs:** <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
   <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>, and any other keys set for KDE's
-  **Activate Next Tab** and **Activate Previous Tab**, show the next or
-  previous tab. After a page's last tab comes the next page's first, wrapping
-  around at the end. Focus moves to the tab, so a screen reader reads its
-  name, unless it's in the sidebar, which keeps it. <kbd>Tab</kbd> and
-  <kbd>Shift</kbd>+<kbd>Tab</kbd> still move between the sidebar, the page
-  and the buttons.
+  **Activate Next Tab** and **Activate Previous Tab**, show the next or previous
+  tab. After a page's last tab comes the next page's first, wrapping around at
+  the end. Focus moves to the tab, so a screen reader reads its name, unless
+  it's in the sidebar, which keeps it. <kbd>Tab</kbd> and
+  <kbd>Shift</kbd>+<kbd>Tab</kbd> still move between the sidebar, the page and
+  the buttons.
 - **Names:** Every control has an accessible name.
-  - The parts of a field, such as the text field and button of a folder
-    field or the button of a font field, take the field's label, as in **Home
-    folder** and **Home folder, Open file dialog**.
+  - The parts of a field, such as the text field and button of a folder field or
+    the button of a font field, take the field's label, as in **Home folder**
+    and **Home folder, Open file dialog**.
   - A form label whose row holds several controls names the first, as in
     **Gallery › Image Conversion**.
   - Lists inside a group or a list editor take its title, the
-    [search field](#settings-search) is **Search settings**, and the sidebar
-    is **Preferences pages**.
-- **Errors and reasons:** An [inline error](#inline-validation), and the
-  reason an option is unavailable, are now also the description of the text
-  field inside a folder field, which is what has focus; before, only the
-  field around it had them. A new error is announced once when it appears,
-  without moving focus, and typing on with the same error doesn't repeat it.
-  A message at the bottom of Preferences, such as a save failure, is
-  announced too, interrupting other speech for a failure or conflict.
-- **Focus:** Every control is in the <kbd>Tab</kbd> order and shows focus
-  as the widget style draws it. The colour and stylesheet previews are
-  samples only, so their controls are left out, as the stylesheet preview's
-  already were.
+    [search field](#settings-search) is **Search settings**, and the sidebar is
+    **Preferences pages**.
+- **Errors and reasons:** An [inline error](#inline-validation), and the reason
+  an option is unavailable, are now also the description of the text field
+  inside a folder field, which is what has focus; before, only the field around
+  it had them. A new error is announced once when it appears, without moving
+  focus, and typing on with the same error doesn't repeat it. A message at the
+  bottom of Preferences, such as a save failure, is announced too, interrupting
+  other speech for a failure or conflict.
+- **Focus:** Every control is in the <kbd>Tab</kbd> order and shows focus as the
+  widget style draws it. The colour and stylesheet previews are samples only, so
+  their controls are left out, as the stylesheet preview's already were.
 
-`SettingsAccessibility` in `src/app/settingsaccessibility.h` is the
-convention for new pages: `nameControls()` runs once Preferences is built,
+`SettingsAccessibility` in `src/app/settingsaccessibility.h` is the convention
+for new pages: `nameControls()` runs once Preferences is built,
 `setDescription()` reaches a field's focus proxy and `announce()` sends a
 screen-reader announcement. `SettingsAccessibilityTest` checks that every
-control on every page has a name and is in the <kbd>Tab</kbd> order, and
-covers the naming rules, errors and reasons on folder fields, announcements
-and the page and tab keys; see
+control on every page has a name and is in the <kbd>Tab</kbd> order, and covers
+the naming rules, errors and reasons on folder fields, announcements and the
+page and tab keys; see
 [Preferences accessibility](../CAVEATS.md#preferences-accessibility).
 
 ## Small windows and long translations
 
 [#226](https://github.com/mikepadiernos/plasma-opus/issues/226) checks every
-page and tab of Preferences at the dialog's smallest size and fixes what was
-cut off. [Small windows, large text and right-to-left](02-layouts.md#small-windows-large-text-and-right-to-left)
+page and tab of Preferences at the dialog's smallest size and fixes what was cut
+off.
+[Small windows, large text and right-to-left](02-layouts.md#small-windows-large-text-and-right-to-left)
 already made the pages scroll.
 
-- **One scroll area per page:** KDE Frameworks wraps each page in a scroll
-  area of its own, which let the dialog shrink below the smallest useful page,
-  40 characters by 10 lines, and scrolled each page inside a second scroll
-  area. Each page's own scroll area now takes the wrapper's place, so a page
-  scrolls once, in both directions, and the dialog stops at that size. This
-  also drops the minimum page height newer KDE Frameworks versions set.
+- **One scroll area per page:** KDE Frameworks wraps each page in a scroll area
+  of its own, which let the dialog shrink below the smallest useful page, 40
+  characters by 10 lines, and scrolled each page inside a second scroll area.
+  Each page's own scroll area now takes the wrapper's place, so a page scrolls
+  once, in both directions, and the dialog stops at that size. This also drops
+  the minimum page height newer KDE Frameworks versions set.
 - **Wrapped text:** A page with tabs didn't get the height its wrapped text
-  needs at the width it's given, so the bottom lines of long descriptions,
-  and the controls below them, were squeezed or cut off, as on **Translation**,
+  needs at the width it's given, so the bottom lines of long descriptions, and
+  the controls below them, were squeezed or cut off, as on **Translation**,
   **Backup** and **Keyboard**. A page now grows to fit and scrolls instead.
 - **Messages:** A wrapped message, such as the contrast warning beside the
   colour palette, now shows all its lines in a narrow column; KDE Frameworks
   keeps its text at the height it would have at its preferred width.
-- **Tabs:** A page's tabs always scroll with arrow buttons when they don't
-  fit, whatever the widget style prefers, so a long translation of a page
-  with many tabs, such as **Tools**, doesn't widen the dialog.
+- **Tabs:** A page's tabs always scroll with arrow buttons when they don't fit,
+  whatever the widget style prefers, so a long translation of a page with many
+  tabs, such as **Tools**, doesn't widen the dialog.
 
 The smallest size is now 594 × 255 with the default font, in a right-to-left
-layout and with every text half as long again, and 714 × 344 with text 1.5
-times larger. `SettingsLayoutTest` opens Preferences at that size with the
-default font, text 1.5 times larger, a right-to-left layout and a
-pseudo-translation that lengthens every label, button, group, tab, list item
-and page name by half, in both directions. On every page and tab it checks
-that the page gets at least its minimum size, that no control is cut off by
-its parent or squeezed below the size its layout gives it, that the current
-tab is shown in full and that the page names fit the sidebar. CTest runs it
-again at scale factors of 1.5 and 2. See
-[Preferences small windows](../CAVEATS.md#preferences-small-windows).
+layout and with every text half as long again, and 714 × 344 with text 1.5 times
+larger. `SettingsLayoutTest` opens Preferences at that size with the default
+font, text 1.5 times larger, a right-to-left layout and a pseudo-translation
+that lengthens every label, button, group, tab, list item and page name by half,
+in both directions. On every page and tab it checks that the page gets at least
+its minimum size, that no control is cut off by its parent or squeezed below the
+size its layout gives it, that the current tab is shown in full and that the
+page names fit the sidebar. CTest runs it again at scale factors of 1.5 and 2.
+See [Preferences small windows](../CAVEATS.md#preferences-small-windows).
 
 ## Settings search
 
-[#220](https://github.com/mikepadiernos/plasma-opus/issues/220) finds
-settings by what they're called and what they do, and opens the one found.
-The field above the sidebar, which KDE Frameworks provides, now runs this
-search instead of its own; <kbd>Ctrl</kbd>+<kbd>F</kbd>, or any other key set
-for KDE's **Find**, moves focus to it and selects its text.
+[#220](https://github.com/mikepadiernos/plasma-opus/issues/220) finds settings
+by what they're called and what they do, and opens the one found. The field
+above the sidebar, which KDE Frameworks provides, now runs this search instead
+of its own; <kbd>Ctrl</kbd>+<kbd>F</kbd>, or any other key set for KDE's
+**Find**, moves focus to it and selects its text.
 
 - **What it searches:** The names of pages and tabs, group titles, notes and
   every control, as a screen reader names it. A control's tooltip, What's This
@@ -503,31 +497,30 @@ for KDE's **Find**, moves focus to it and selects its text.
   hidden for other reasons than being on another tab, such as the Wayland note
   on X11, aren't found, nor are disabled pages and tabs.
 - **How it matches:** Every word must match, ignoring case and accents, so
-  `fólders` finds **folders**. A word at the start of a word in a control's
-  name counts most, then anywhere in its name, its group, tab and page, and
-  last its description. A name that starts with the search ranks higher, and
-  so does a search of several words found together in a name or description.
+  `fólders` finds **folders**. A word at the start of a word in a control's name
+  counts most, then anywhere in its name, its group, tab and page, and last its
+  description. A name that starts with the search ranks higher, and so does a
+  search of several words found together in a name or description.
 - **Results:** The sidebar lists only the pages with a match, or says that
-  nothing matches, and the best match's page and tab open as you type. A
-  frame marks each control, group or note that matches, and each tab holding
-  one; one that matches only by its page or tab isn't marked. Choosing a
-  listed page opens the tab of its best match. A screen reader hears how many
-  pages match once typing pauses.
-- **Keys:** <kbd>Return</kbd> moves focus to the best match on the current
-  page, scrolling it into view, and never presses **OK**. A page or tab takes
-  focus on its tab. <kbd>Down</kbd> moves to the listed pages, and
-  <kbd>Esc</kbd> clears the search, then closes Preferences as before.
-- **Edits stay:** Searching only hides sidebar rows and switches pages and
-  tabs, so unsaved edits stay pending. Clearing the search lists every page
-  again and leaves the current one open.
+  nothing matches, and the best match's page and tab open as you type. A frame
+  marks each control, group or note that matches, and each tab holding one; one
+  that matches only by its page or tab isn't marked. Choosing a listed page
+  opens the tab of its best match. A screen reader hears how many pages match
+  once typing pauses.
+- **Keys:** <kbd>Return</kbd> moves focus to the best match on the current page,
+  scrolling it into view, and never presses **OK**. A page or tab takes focus on
+  its tab. <kbd>Down</kbd> moves to the listed pages, and <kbd>Esc</kbd> clears
+  the search, then closes Preferences as before.
+- **Edits stay:** Searching only hides sidebar rows and switches pages and tabs,
+  so unsaved edits stay pending. Clearing the search lists every page again and
+  leaves the current one open.
 
 `SettingsSearch` in `src/core/settingssearch.h` scores the entries, and
 `SettingsSearchField` in `src/app/settingssearchfield.h` indexes the pages and
-shows the results; `TextMatch` in `src/core/textmatch.h` folds case and
-accents for it and for the toolbar reference. `SettingsSearchTest` covers the
-scoring and `SettingsSearchUiTest` the field, the keys and a sidebar replaced
-when its page titles move. See
-[Preferences search](../CAVEATS.md#preferences-search).
+shows the results; `TextMatch` in `src/core/textmatch.h` folds case and accents
+for it and for the toolbar reference. `SettingsSearchTest` covers the scoring
+and `SettingsSearchUiTest` the field, the keys and a sidebar replaced when its
+page titles move. See [Preferences search](../CAVEATS.md#preferences-search).
 
 ## List filters
 
@@ -546,25 +539,24 @@ field above the long lists of Preferences that people search through:
   ignoring case and accents, as in the settings search. A heading that matches
   shows all its rows, and a heading holding a match stays shown and expands to
   show it.
-- **Results:** When nothing matches, the list says so, and a screen reader
-  hears how many entries match once typing pauses. A list that is filled
-  again, such as the preset keys after choosing another preset or the
-  customized shortcuts after **Configure Keyboard Shortcuts** saves, is
-  filtered again.
+- **Results:** When nothing matches, the list says so, and a screen reader hears
+  how many entries match once typing pauses. A list that is filled again, such
+  as the preset keys after choosing another preset or the customized shortcuts
+  after **Configure Keyboard Shortcuts** saves, is filtered again.
 - **Keys:** <kbd>Down</kbd> and <kbd>Return</kbd> move focus to the list, onto
   the first match when the current row is hidden, without changing the
   selection; <kbd>Return</kbd> never presses **OK**. <kbd>Esc</kbd> clears the
   filter, then closes Preferences as before.
 - **Edits stay:** Filtering only hides rows, so checks and import targets
   changed while a list is filtered are kept, stay pending and are listed again
-  when the filter is cleared. A property that isn't read stays out of the
-  import list whatever the filter, and a mapping filtered out of view still
-  lets new items' metadata be imported when a library is refreshed.
+  when the filter is cleared. A property that isn't read stays out of the import
+  list whatever the filter, and a mapping filtered out of view still lets new
+  items' metadata be imported when a library is refreshed.
 
 `ListFilter` in `src/core/listfilter.h` decides which rows are shown, and
-`ListFilterField` in `src/app/listfilterfield.h` is the field; the lists add
-one each. `ListFilterTest` covers the matching and `SettingsListFilterTest` the
-five fields, their keys and edits made while filtering. See
+`ListFilterField` in `src/app/listfilterfield.h` is the field; the lists add one
+each. `ListFilterTest` covers the matching and `SettingsListFilterTest` the five
+fields, their keys and edits made while filtering. See
 [Preferences list filters](../CAVEATS.md#preferences-list-filters).
 
 ## Scope and precedence
@@ -593,13 +585,13 @@ Nothing about the rules changes; Preferences only describes them.
 - **Order:** A workspace's appearance comes after a folder's own format and
   colour, as the window applies it, so a locked or saved folder format still
   wins over a workspace's view mode.
-- **What applies now:** While the active workspace overrides appearance,
-  each overridden control also says, by name, that the workspace overrides it
-  now, that it shows the saved default and that the window uses the
-  workspace's value. A notice at the top of each tab holding one says how many
-  it overrides there, and that changing them changes the defaults, not the
-  workspace. They follow the workspace when the catalog changes and go when it
-  no longer overrides appearance.
+- **What applies now:** While the active workspace overrides appearance, each
+  overridden control also says, by name, that the workspace overrides it now,
+  that it shows the saved default and that the window uses the workspace's
+  value. A notice at the top of each tab holding one says how many it overrides
+  there, and that changing them changes the defaults, not the workspace. They
+  follow the workspace when the catalog changes and go when it no longer
+  overrides appearance.
 - **Unavailable controls:** A control that is unavailable keeps the reason
   first, then the notes, and its own tooltip again when available.
 
@@ -616,11 +608,11 @@ unavailable controls. See
 ## Consistency and later effects
 
 [#221](https://github.com/mikepadiernos/plasma-opus/issues/221) says on each
-setting that doesn't take effect at once in every window, or that is saved
-where other applications read it, when it takes effect or where it is saved.
-The note follows the control's tooltip, so it's shown on hover, by **What's
-This?** and as the control's accessible description, and the settings search
-finds controls by it too.
+setting that doesn't take effect at once in every window, or that is saved where
+other applications read it, when it takes effect or where it is saved. The note
+follows the control's tooltip, so it's shown on hover, by **What's This?** and
+as the control's accessible description, and the settings search finds controls
+by it too.
 
 | Note                                                                                               | Settings                                                                         |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -636,43 +628,43 @@ finds controls by it too.
 
 - **Restore Defaults:** **Restore Defaults** says that a tab holds settings
   shared with other KDE applications only when it holds one that they read:
-  KIO's settings, service menus or the Places sections. The toolbar search
-  field and the Mount Points menu, which only change Plasma Opus's toolbar,
-  no longer count, and the preview size limit now does.
+  KIO's settings, service menus or the Places sections. The toolbar search field
+  and the Mount Points menu, which only change Plasma Opus's toolbar, no longer
+  count, and the preview size limit now does.
 - **KWin:** The note on **KDE Plasma › KWin** said that Plasma Opus never
   changes KWin's settings, though **Install and Enable**, **Enable** and
   **Disable** turn its script on or off in KWin's plugins. It now says so.
 - **Style:** Form labels end with a colon, options don't end with a full stop,
   group and tab titles use title case without punctuation, and labels write
   "file name" and an ellipsis character. "Checksum filename:" and "filename
-  patterns" now read "file name". UI names such as "behaviors" and
-  "Favorites" keep their spelling.
+  patterns" now read "file name". UI names such as "behaviors" and "Favorites"
+  keep their spelling.
 - **Grouping:** The sidebar groups and tabs keep their places; the
   [proposed settings layout](#proposed-settings-layout) remains a proposal.
 
 `SettingsImpact` in `src/core/settingsimpact.h` lists the settings and their
 notes, keeping only those the settings have, and
 `SettingsScopeNotes::explainImpact()` adds them to their controls.
-`SettingsScopeNotes::noteImpact()` marks controls kept outside the settings,
-and `addSharedToggle()` takes where its setting is saved, or none for a
-setting only Plasma Opus uses. `SettingsImpactTest` covers the list,
-`SettingsConsistencyTest` the style rules and the notes on every listed
-control, and `SettingsDefaultsTest` the **Restore Defaults** wording. See
+`SettingsScopeNotes::noteImpact()` marks controls kept outside the settings, and
+`addSharedToggle()` takes where its setting is saved, or none for a setting only
+Plasma Opus uses. `SettingsImpactTest` covers the list,
+`SettingsConsistencyTest` the style rules and the notes on every listed control,
+and `SettingsDefaultsTest` the **Restore Defaults** wording. See
 [Preferences consistency](../CAVEATS.md#preferences-consistency).
 
 ## Contextual help
 
 [#227](https://github.com/mikepadiernos/plasma-opus/issues/227) gives settings
-whose effect their label and options don't make obvious one or two sentences
-of help, written from the code that reads them. The help comes first in the
-control's tooltip, before any precedence or later-effect note, so it's shown
-on hover, by **What's This?** and as the control's accessible description,
-and the settings search finds controls by it too.
+whose effect their label and options don't make obvious one or two sentences of
+help, written from the code that reads them. The help comes first in the
+control's tooltip, before any precedence or later-effect note, so it's shown on
+hover, by **What's This?** and as the control's accessible description, and the
+settings search finds controls by it too.
 
 | Area                 | Settings with help                                                                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dates and names      | Calendar, symbolic link name suffix                                                                                                                |
-| Listings             | Default column widths, inline folder expansion, dragging from anywhere, pinned items first, ignored names, previews in remote folders              |
+| Listings             | Default column widths, inline folder expansion, opening or dragging from anywhere, pinned items first, ignored names, previews in remote folders   |
 | Navigation           | Following symbolic links, restoring the selection, focusing the pane after panel navigation, following the folder in the tree, Tab switching panes |
 | Filters              | Default filter scope, keeping filters, highlighting matches                                                                                        |
 | Tabs                 | Keeping stacked pane tab bars together                                                                                                             |
@@ -681,20 +673,19 @@ and the settings search finds controls by it too.
 | Tagging              | Indexing hidden items, matching child tags, writing embedded metadata                                                                              |
 | Plasma               | Reporting usage to Plasma Activities                                                                                                               |
 
-- **Corrections in help:** **Allow writing library values into files'
-  embedded metadata** only turns on **Edit Embedded Metadata…** in the
-  **Import Embedded Metadata** window, and its help says so; the label is
-  unchanged.
+- **Corrections in help:** **Allow writing library values into files' embedded
+  metadata** only turns on **Edit Embedded Metadata…** in the **Import Embedded
+  Metadata** window, and its help says so; the label is unchanged.
 - **No help:** Settings whose label says enough, and those whose page already
-  has a note, such as the system tray, the terminal panel and digit shapes,
-  have none.
+  has a note, such as the system tray, the terminal panel and digit shapes, have
+  none.
 
 `SettingsHelp` in `src/core/settingshelp.h` lists the settings and their help,
 keeping only those the settings have, and `SettingsScopeNotes::explainHelp()`
-adds it to their controls before the other notes. `SettingsHelpTest` covers
-the list, its length and a few facts against the code,
-`SettingsConsistencyTest` the help on every listed control and its order, and
-`SettingsSearchUiTest` a search by help text. See
+adds it to their controls before the other notes. `SettingsHelpTest` covers the
+list, its length and a few facts against the code, `SettingsConsistencyTest` the
+help on every listed control and its order, and `SettingsSearchUiTest` a search
+by help text. See
 [Preferences contextual help](../CAVEATS.md#preferences-contextual-help).
 
 ## Favourite pages
@@ -711,12 +702,12 @@ setting, and none of it is a change to apply.
 | Settings menu           | **Settings › Favorite Preferences Pages** opens Preferences at a favourite, or shows it in the open Preferences                                      |
 | Reopening               | Preferences opens at the page and tab where it last closed, unless it is opened for a tab, as **Toolbar Settings…** opens Interface › Toolbars       |
 
-- **Stable references:** A favourite is a page and tab, stored as
-  `page/tab`: the page's id, its icon name, as the help topics use, and the
-  tab's key, from its English title, such as `window/previews`. Neither
-  changes with the language or the order of pages and tabs.
-- **Session state:** The favourites, their titles and the last page are kept
-  in the `[PreferencesPages]` group of `opus-file-managerstaterc`, not in the
+- **Stable references:** A favourite is a page and tab, stored as `page/tab`:
+  the page's id, its icon name, as the help topics use, and the tab's key, from
+  its English title, such as `window/previews`. Neither changes with the
+  language or the order of pages and tabs.
+- **Session state:** The favourites, their titles and the last page are kept in
+  the `[PreferencesPages]` group of `opus-file-managerstaterc`, not in the
   settings, so **Restore Defaults** leaves them as they are. A settings backup
   saves them with the rest of the window state, and restoring it brings them
   back.
@@ -725,29 +716,27 @@ setting, and none of it is a change to apply.
 - **Missing tabs:** A favourite whose tab no longer exists isn't offered but
   stays stored. Opening one, or a last page that no longer exists, leaves
   Preferences at its first page.
-- **During a search:** Opening a favourite clears the settings search first,
-  so the page and tab are shown whatever was searched for.
-- **Titles in the main window:** Preferences stores the titles of the
-  favourites it has a tab for when it opens and when they change, and the
-  Settings menu lists those titles, so it doesn't need to build Preferences.
+- **During a search:** Opening a favourite clears the settings search first, so
+  the page and tab are shown whatever was searched for.
+- **Titles in the main window:** Preferences stores the titles of the favourites
+  it has a tab for when it opens and when they change, and the Settings menu
+  lists those titles, so it doesn't need to build Preferences.
 
 `SettingsPages` in `src/core/settingspages.h` reads, cleans and stores the
 references, favourites, titles and last page. `SettingsDialog` gives each tab
-its key, adds the star and the shortcut, and saves the last page when it
-closes; `MainWindow` fills the Settings menu. `SettingsPagesTest` covers the
-references and their storage, and `SettingsFavoritesTest` the keys of every
-tab, marking without changing settings, the shortcut, both menus, a search
-and the last page. See
-[Preferences favourite pages](../CAVEATS.md#preferences-favourite-pages).
+its key, adds the star and the shortcut, and saves the last page when it closes;
+`MainWindow` fills the Settings menu. `SettingsPagesTest` covers the references
+and their storage, and `SettingsFavoritesTest` the keys of every tab, marking
+without changing settings, the shortcut, both menus, a search and the last page.
+See [Preferences favourite pages](../CAVEATS.md#preferences-favourite-pages).
 
 ## Responsive status
 
 [#399](https://github.com/mikepadiernos/plasma-opus/issues/399) keeps
-Preferences responsive while a page reads a status that can be slow, such as
-a D-Bus service that doesn't answer or a folder on a disconnected drive. The
-status is read off the GUI thread, so the dialog keeps redrawing and
-responding to input, and the label says what is being checked until the
-answer arrives.
+Preferences responsive while a page reads a status that can be slow, such as a
+D-Bus service that doesn't answer or a folder on a disconnected drive. The
+status is read off the GUI thread, so the dialog keeps redrawing and responding
+to input, and the label says what is being checked until the answer arrives.
 
 | Page › tab                             | Status                                | How it is read                                                                                   |
 | -------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -757,42 +746,41 @@ answer arrives.
 | Applications › Editor                  | Whether the vault folder can be read  | On a worker thread, 250 ms after the folder stops changing                                       |
 | Security › Encryption                  | Plasma Vault's vaults                 | With an asynchronous D-Bus call when the list is shown or **Refresh List** is clicked            |
 
-- **Latest answer only:** Each new check drops the answers of earlier ones
-  still running, so a slow answer for a folder typed earlier never replaces
-  the status of the folder typed now. A vault list requested before the menu
-  was turned off, or before a later **Refresh List**, is dropped too.
-- **While checking:** The first check of a status, and of each new folder,
-  says so, for example "Checking the vault folder …". Checking the same
-  status again, as showing the group does, keeps the last answer until the
-  new one arrives.
-- **Failures:** A service that doesn't answer is reported in the same label
-  as before, such as "Plasma Vault is not available", and a vault list that
-  fails keeps the vaults it last showed.
-- **Saved choices:** Checking never changes a setting. A missing provider
-  is still listed as "(not installed)", and hidden vaults or interfaces that
-  aren't listed now stay hidden, as before.
-- **Closing:** Answers that arrive after Preferences closes are discarded.
-  A check still running finishes in the background: a D-Bus check within
-  its timeout, and a folder check when the drive answers.
+- **Latest answer only:** Each new check drops the answers of earlier ones still
+  running, so a slow answer for a folder typed earlier never replaces the status
+  of the folder typed now. A vault list requested before the menu was turned
+  off, or before a later **Refresh List**, is dropped too.
+- **While checking:** The first check of a status, and of each new folder, says
+  so, for example "Checking the vault folder …". Checking the same status again,
+  as showing the group does, keeps the last answer until the new one arrives.
+- **Failures:** A service that doesn't answer is reported in the same label as
+  before, such as "Plasma Vault is not available", and a vault list that fails
+  keeps the vaults it last showed.
+- **Saved choices:** Checking never changes a setting. A missing provider is
+  still listed as "(not installed)", and hidden vaults or interfaces that aren't
+  listed now stay hidden, as before.
+- **Closing:** Answers that arrive after Preferences closes are discarded. A
+  check still running finishes in the background: a D-Bus check within its
+  timeout, and a folder check when the drive answers.
 
 `StatusReader` in `src/core/statusreader.h` runs a read on Qt's thread pool,
 applies only the latest result on the GUI thread, and can wait for input to
-settle first. `VaultClient::fetchVaults` asks Plasma Vault without waiting,
-and `SystemIndexBackend::readService` reads the indexer from any thread.
+settle first. `VaultClient::fetchVaults` asks Plasma Vault without waiting, and
+`SystemIndexBackend::readService` reads the indexer from any thread.
 `StatusReaderTest` covers a read that doesn't block, stale and cancelled
 results, the delay and destroying the reader during a read;
-`IntegrationSettingsTest` covers the folder checks and vault replies that
-arrive late, out of order, after the menu is turned off and with an error.
-Some statuses are still read on the GUI thread; see
+`IntegrationSettingsTest` covers the folder checks and vault replies that arrive
+late, out of order, after the menu is turned off and with an error. Some
+statuses are still read on the GUI thread; see
 [Preferences responsive status](../CAVEATS.md#preferences-responsive-status).
 
 ## Remote folders
 
 [#748](https://github.com/mikepadiernos/plasma-opus/issues/748) applies the
 remote-folder settings to local folders that read like remote ones, because
-making previews or adding up folder sizes there means reading over a network
-or through a slow FUSE file system. A note under each setting says which
-folders count as remote.
+making previews or adding up folder sizes there means reading over a network or
+through a slow FUSE file system. A note under each setting says which folders
+count as remote.
 
 | Setting                                                    | Where                                |
 | ---------------------------------------------------------- | ------------------------------------ |
@@ -808,32 +796,31 @@ folders count as remote.
 | A local folder on a FUSE file system on a disk, such as NTFS-3G                                             | Local     |
 | Any other local folder, including system mounts such as the document portal                                 | Local     |
 
-- **Which mount:** The folder belongs to the mount with the longest mount
-  point containing its path, compared after removing `.` and `..`, so
+- **Which mount:** The folder belongs to the mount with the longest mount point
+  containing its path, compared after removing `.` and `..`, so
   `/home/user/cloudy` isn't on a mount at `/home/user/cloud`.
 - **When:** The folder is classified from `/proc/self/mountinfo` when it is
   opened or redirected. The kernel lists the mounts without asking their file
   systems, so a remote drive that doesn't answer doesn't delay it.
-- **Precedence:** A locked folder format and a folder rule's folder-size
-  policy still decide folder sizes before the local or remote default, as
-  before.
+- **Precedence:** A locked folder format and a folder rule's folder-size policy
+  still decide folder sizes before the local or remote default, as before.
 
 `MountTable::isRemote`, `mountOf`, `isRemotePath` and `currentMounts` in
 `src/core/mounttable.h` classify the mounts, and `FolderView::isRemoteFolder`
-applies them. `MountTableTest` covers network, FUSE, disk-backed FUSE, local
-and system mounts, mount-point prefixes and the table set for tests, and
-`SettingsTest` a folder on an rclone mount, the settings applied to it and
-both notes. See
+applies them. `MountTableTest` covers network, FUSE, disk-backed FUSE, local and
+system mounts, mount-point prefixes and the table set for tests, and
+`SettingsTest` a folder on an rclone mount, the settings applied to it and both
+notes. See
 [Remote folder classification](../CAVEATS.md#remote-folder-classification).
 
 ## Thumbnail cache
 
-[#749](https://github.com/mikepadiernos/plasma-opus/issues/749) shows how
-much space the thumbnail cache uses on **Interface › Previews** and offers to
-clear it. The cache is the freedesktop.org one in `$XDG_CACHE_HOME/thumbnails`,
-usually `~/.cache/thumbnails`, which Dolphin and other applications share, and
-a note under the size says so and that thumbnails are made again as folders
-are viewed.
+[#749](https://github.com/mikepadiernos/plasma-opus/issues/749) shows how much
+space the thumbnail cache uses on **Interface › Previews** and offers to clear
+it. The cache is the freedesktop.org one in `$XDG_CACHE_HOME/thumbnails`,
+usually `~/.cache/thumbnails`, which Dolphin and other applications share, and a
+note under the size says so and that thumbnails are made again as folders are
+viewed.
 
 | State     | Shown                                                                      |
 | --------- | -------------------------------------------------------------------------- |
@@ -842,25 +829,25 @@ are viewed.
 | Clearing  | "Clearing the thumbnail cache…", with **Clear Cache…** unavailable         |
 | Cleared   | How much was freed, and how many files couldn't be removed, if any         |
 
-- **Measuring:** The cache is measured off the GUI thread each time the tab
-  is shown. Measuring again keeps the last size until the new one arrives.
-- **Clearing:** **Clear Cache…** is available when the cache has files. It
-  asks first, giving the number of thumbnails and their size, then removes
-  the files off the GUI thread and measures the cache again.
+- **Measuring:** The cache is measured off the GUI thread each time the tab is
+  shown. Measuring again keeps the last size until the new one arrives.
+- **Clearing:** **Clear Cache…** is available when the cache has files. It asks
+  first, giving the number of thumbnails and their size, then removes the files
+  off the GUI thread and measures the cache again.
 - **What is removed:** Every file under the folder, at any depth, including
-  failed-thumbnail markers. The folders stay, so applications writing
-  thumbnails still find them. Symbolic links are removed, not followed.
-- **Not a setting:** Clearing happens at once, so **Apply** stays as it was
-  and **Cancel** doesn't undo it; the button says so in its tooltip, as other
+  failed-thumbnail markers. The folders stay, so applications writing thumbnails
+  still find them. Symbolic links are removed, not followed.
+- **Not a setting:** Clearing happens at once, so **Apply** stays as it was and
+  **Cancel** doesn't undo it; the button says so in its tooltip, as other
   buttons that act at once do.
 
-`ThumbnailCache` in `src/core/thumbnailcache.h` finds, measures and clears
-the cache, and `ThumbnailCacheWidget` in `src/app/thumbnailcachewidget.h`
-shows it with `StatusReader`. `ThumbnailCacheTest` covers the folder,
-missing and empty caches, every size folder, symbolic links and files that
-can't be removed; `ThumbnailCacheWidgetTest` measuring when shown, declining,
-clearing and an empty cache; and `SettingsTest` the row on **Interface ›
-Previews** and that clearing doesn't enable **Apply**. See
+`ThumbnailCache` in `src/core/thumbnailcache.h` finds, measures and clears the
+cache, and `ThumbnailCacheWidget` in `src/app/thumbnailcachewidget.h` shows it
+with `StatusReader`. `ThumbnailCacheTest` covers the folder, missing and empty
+caches, every size folder, symbolic links and files that can't be removed;
+`ThumbnailCacheWidgetTest` measuring when shown, declining, clearing and an
+empty cache; and `SettingsTest` the row on **Interface › Previews** and that
+clearing doesn't enable **Apply**. See
 [Thumbnail cache](../CAVEATS.md#thumbnail-cache).
 
 ## Page conventions
@@ -868,13 +855,13 @@ Previews** and that clearing doesn't enable **Apply**. See
 [#400](https://github.com/mikepadiernos/plasma-opus/issues/400) gathers the
 conventions above into a contributor guide,
 [Settings pages](../development/settings-pages.md). It lists each convention,
-the helper that applies it and the test that enforces it across the dialog.
-New pages follow it, and pages for features that aren't available yet follow
-it when they ship.
+the helper that applies it and the test that enforces it across the dialog. New
+pages follow it, and pages for features that aren't available yet follow it when
+they ship.
 
-Reviewing the pages against the guide found one gap: controls that other
-options turn off didn't always say why. 35 settings and three **Refresh
-List** buttons gained a reason, such as "Available when Allow uploads is on".
+Reviewing the pages against the guide found one gap: controls that other options
+turn off didn't always say why. 35 settings and three **Refresh List** buttons
+gained a reason, such as "Available when Allow uploads is on".
 
 | Area         | Pages reviewed                                                       | Change                                                                                                        |
 | ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -885,28 +872,28 @@ List** buttons gained a reason, such as "Available when Allow uploads is on".
 | Themes       | **Themes**                                                           | None needed; tint, corner, line and tab options already gave reasons                                          |
 | Branding     | **Branding › Presentation**                                          | None needed; the presentation variant already gave its reason                                                 |
 
-- **Reasons:** "Available when *option* is on" names the option as it's
+- **Reasons:** "Available when _option_ is on" names the option as it's
   labelled, shortened to its first clause when long. A list that needs two
   options names the nearer one.
 - **Shortcut field:** The drop-down window's shortcut field gives no reason,
   since its status already says when the shortcut can't be changed from
   Preferences.
-- **Fallbacks:** A field whose value has a safe fallback, such as
-  **Mount in** on **Remote Drives**, explains the fallback in its status
-  rather than blocking **Apply**.
+- **Fallbacks:** A field whose value has a safe fallback, such as **Mount in**
+  on **Remote Drives**, explains the fallback in its status rather than blocking
+  **Apply**.
 
-`SettingsValidationUiTest::everyUnavailableFieldSaysWhy` checks the fields
-that are unavailable when the dialog opens, then toggles each option and
-checks the fields it turns off. See
+`SettingsValidationUiTest::everyUnavailableFieldSaysWhy` checks the fields that
+are unavailable when the dialog opens, then toggles each option and checks the
+fields it turns off. See
 [Unavailable-reason coverage](../CAVEATS.md#unavailable-reason-coverage).
 
 ## Focused tests
 
-[#401](https://github.com/mikepadiernos/plasma-opus/issues/401) follows
-single settings through every step on representative tabs, one or two from
-each area. The tests above check each convention across the whole dialog;
-`SettingsRepresentativePagesTest` checks that the steps work together on
-pages of different kinds.
+[#401](https://github.com/mikepadiernos/plasma-opus/issues/401) follows single
+settings through every step on representative tabs, one or two from each area.
+The tests above check each convention across the whole dialog;
+`SettingsRepresentativePagesTest` checks that the steps work together on pages
+of different kinds.
 
 | Step       | Check boxes                                                         | Checked text and folder fields                                  |
 | ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -932,34 +919,32 @@ pages of different kinds.
 
 - **Save failures:** The test replaces the settings file with a folder, so
   writing it fails, then removes the folder before Retry.
-- **Notes:** Three of the check boxes must carry a note and the rest must
-  not: **Show previews in new windows** and **Show hidden files in new
-  windows**, which apply later and, for hidden files, can be overridden by a
-  folder's saved format, and **Start Plasma Opus in the system tray at login…**, which applies
+- **Notes:** Three of the check boxes must carry a note and the rest must not:
+  **Show previews in new windows** and **Show hidden files in new windows**,
+  which apply later and, for hidden files, can be overridden by a folder's saved
+  format, and **Start Plasma Opus in the system tray at login…**, which applies
   at the next login.
 - **Later pages:** A new page adds a row for one of its settings. The
   [settings pages guide](../development/settings-pages.md#checklist-for-a-new-page)
   says so.
 
-Shared settings that aren't check boxes, such as KIO's, the Places panel's
-and global shortcuts, are covered by `SettingsConsistencyTest` and the tests
-of their own sections above. See
+Shared settings that aren't check boxes, such as KIO's, the Places panel's and
+global shortcuts, are covered by `SettingsConsistencyTest` and the tests of
+their own sections above. See
 [Representative settings coverage](../CAVEATS.md#representative-settings-coverage).
 
 ## Proposal
 
 ### Proposed settings layout
 
-> [!NOTE]
-> This tree is a design proposal, not the current dialog. The current
+> [!NOTE] This tree is a design proposal, not the current dialog. The current
 > dialog has sidebar groups with tabs; see
-> [Mapping and behaviour](#mapping-and-behaviour). The tree predates the
-> **KDE Plasma**, **Applications**, **Remote and Cloud**, **Security** and
-> **Keyboard** groups. It reserves places for some of their settings, now
-> marked as merged, but tabs such as **KWin**, **Mount Manager**,
-> **Command Palette**, **Keyboard Hints**, **Office**, **Media**,
-> **rclone**, **Remote Drives**, **LAN Sharing** and **Encryption** still
-> need mapping.
+> [Mapping and behaviour](#mapping-and-behaviour). The tree predates the **KDE
+> Plasma**, **Applications**, **Remote and Cloud**, **Security** and
+> **Keyboard** groups. It reserves places for some of their settings, now marked
+> as merged, but tabs such as **KWin**, **Mount Manager**, **Command Palette**,
+> **Keyboard Hints**, **Office**, **Media**, **rclone**, **Remote Drives**,
+> **LAN Sharing** and **Encryption** still need mapping.
 
 Inspired by KDE System Settings, add a second navigation column while retaining
 Plasma Opus's existing visual style, theme icons and sidebar customization. This
@@ -1288,21 +1273,20 @@ Settings
   Menus; **Context Menu › Service Menus** moves to Integrations › KDE Plasma.
   Service-menu settings stay under **Context Menu › Service Menus** until this
   reorganization lands. **Archives** and **Files** tabs move to File ›
-  Operations. **Gallery** tabs move to Modes ›
-  Gallery. The **Editor** and **KTextEditor** tabs move to Panels › Text
-  Editor, and **Tools › Embedded Terminal** moves to Panels › Terminal.
-  **Tools › Search** becomes its own Search category below Tools. **Tools ›
-  Linked Panes** moves to Panels; remaining tools are grouped by scope under
-  Tools, except Automation, Applications and Transfer Queue, which move as
-  shown above.
+  Operations. **Gallery** tabs move to Modes › Gallery. The **Editor** and
+  **KTextEditor** tabs move to Panels › Text Editor, and **Tools › Embedded
+  Terminal** moves to Panels › Terminal. **Tools › Search** becomes its own
+  Search category below Tools. **Tools › Linked Panes** moves to Panels;
+  remaining tools are grouped by scope under Tools, except Automation,
+  Applications and Transfer Queue, which move as shown above.
 - **Themes**, **Branding**, **Yazi Mode**, **Tagging** and **Workspaces** are
   merged groups whose current tabs differ from the tree. For example, **Yazi
   Mode** has Activation, Columns, Keyboard, Preview and Workspace Layouts tabs,
   and **Themes** has 12 tabs, including **Motion and Accessibility**,
   **Stylesheet** and **Profiles**. Map each current tab into the proposed
   destinations before adopting the tree. The proposed Appearance › Motion
-  subpage partly duplicates **Themes › Motion and Accessibility**, which
-  already offers Animations: Follow Plasma, Reduced or Off.
+  subpage partly duplicates **Themes › Motion and Accessibility**, which already
+  offers Animations: Follow Plasma, Reduced or Off.
 - Favourites are a proposed General subpage. Language and Dates share a subpage,
   as do Folders and Tabs behaviour and appearance. Modes groups normal browsing,
   Gallery and Yazi settings; Default links to the authoritative view and startup
@@ -1325,15 +1309,15 @@ Settings
   placement controls with the [interface design](../philosophy/designs.md).
 - Listing filters and saved selection filters serve different purposes and stay
   distinct. Advanced Search links to the shared search defaults instead of
-  creating a second copy. The integration shortcut arrived with M28 under
-  **KDE Plasma › Shortcuts**; keyboard pages link to it rather than adding a
+  creating a second copy. The integration shortcut arrived with M28 under **KDE
+  Plasma › Shortcuts**; keyboard pages link to it rather than adding a
   conflicting binding.
-- Integration, keyboard, workspace and tagging pages reuse shared settings
-  where applicable. Link to the authoritative controls instead of creating
-  conflicting values. Workspace profiles can select features, layout and
-  theme, with optional Activity associations and per-Activity choices, which
-  M27 and M28 provide under **KDE Plasma › Activities**; keep KDE-owned
-  accounts, credentials and desktop settings under KDE's control.
+- Integration, keyboard, workspace and tagging pages reuse shared settings where
+  applicable. Link to the authoritative controls instead of creating conflicting
+  values. Workspace profiles can select features, layout and theme, with
+  optional Activity associations and per-Activity choices, which M27 and M28
+  provide under **KDE Plasma › Activities**; keep KDE-owned accounts,
+  credentials and desktop settings under KDE's control.
 - Until M28, the M27 integrations had interim tabs: **General › System Tray**
   held the tray icon and hiding choices, **Workspaces › Activities** turned
   Activity associations and their offers on, while the associations themselves
@@ -1355,8 +1339,8 @@ Settings
 - Integrations › KDE Plasma groups desktop-specific controls; provider choices
   shared with non-KDE applications remain separate. Password-gated folders are
   placed under Workspaces › Management in this tree; today they are the M28
-  **Security › Password-Gated Folders** tab. The gate applies only inside
-  Plasma Opus, not as filesystem security.
+  **Security › Password-Gated Folders** tab. The gate applies only inside Plasma
+  Opus, not as filesystem security.
 - Search and favourites navigate to the same underlying pages, not duplicate
   settings. The sidebar search entry point and Search › Results use the same
   preference-search results, separately from file search. A result opens its
@@ -1390,8 +1374,7 @@ These are options for review, not changes to the tree above:
    and conventions for existing and future pages. Implement the category
    sidebar, scoped subcolumn and content tabs while preserving the existing
    visual styling, settings and navigation state; test narrow and accessible
-   layouts.
-   ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221),
+   layouts. ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221),
    [#400](https://github.com/mikepadiernos/plasma-opus/issues/400))
 2. Add settings search by name and description, direct navigation to a matching
    control, favourite pages and clearable keyboard-accessible filters for
@@ -1423,10 +1406,10 @@ These are options for review, not changes to the tree above:
    [performance](05-performance.md).
    ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397),
    [#399](https://github.com/mikepadiernos/plasma-opus/issues/399))
-7. Make previews on mounted locations predictable: classify FUSE mounts
-   without a local disk, such as sshfs and rclone, as remote for remote
-   previews and automatic folder sizes, and show and clear the shared
-   thumbnail cache after confirmation, as in
+7. Make previews on mounted locations predictable: classify FUSE mounts without
+   a local disk, such as sshfs and rclone, as remote for remote previews and
+   automatic folder sizes, and show and clear the shared thumbnail cache after
+   confirmation, as in
    [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
    ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748),
    [#749](https://github.com/mikepadiernos/plasma-opus/issues/749))
@@ -1449,9 +1432,9 @@ These are options for review, not changes to the tree above:
 - Which future categories should be visible only once their features ship?
 - Should the merged Themes, Yazi Mode, Tagging and Workspaces groups keep their
   current tabs inside the new structure rather than the regrouped tabs above?
-- Where should the M27 to M31 groups (**KDE Plasma**, **Applications**,
-  **Remote and Cloud**, **Security** and **Keyboard**) and their unmapped tabs
-  go in the tree?
+- Where should the M27 to M31 groups (**KDE Plasma**, **Applications**, **Remote
+  and Cloud**, **Security** and **Keyboard**) and their unmapped tabs go in the
+  tree?
 
 ---
 

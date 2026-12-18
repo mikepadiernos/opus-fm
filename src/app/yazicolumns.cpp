@@ -3,6 +3,7 @@
 #include "yazicolumns.h"
 
 #include "filenamedisplay.h"
+#include "foldercolors.h"
 #include "foldergates.h"
 #include "folderview.h"
 #include "hiddenfolders.h"
@@ -70,6 +71,11 @@ public:
         if (role == Qt::ToolTipRole) {
             const QString tip = FileNameDisplay::toolTip(value.toString());
             return tip.isEmpty() ? value : QVariant(tip);
+        }
+        if (role == Qt::DecorationRole && value.typeId() == QMetaType::QIcon) {
+            const KFileItem item = index.data(KDirModel::FileItemRole).value<KFileItem>();
+            const QIcon icon = SymbolicIcon::wrap(value.value<QIcon>(), item.iconName(), item.overlays());
+            return FolderColors::decorate(icon, item);
         }
         return value;
     }

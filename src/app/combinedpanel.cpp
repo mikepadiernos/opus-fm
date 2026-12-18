@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "workspacelocations.h"
 
+#include <KColorUtils>
 #include <KConfigGroup>
 #include <KFilePlacesModel>
 #include <KFilePlacesView>
@@ -137,7 +138,9 @@ protected:
         // Dim at paint time so the title follows palette and colour scheme changes.
         QPalette dimmed = palette();
         dimmed.setColor(QPalette::ButtonText, dimmed.color(QPalette::Disabled, QPalette::WindowText));
-        painter.setPen(dimmed.color(QPalette::ButtonText));
+        const QColor titleColor = isEnabled() ? KColorUtils::mix(dimmed.color(QPalette::ButtonText), palette().color(QPalette::WindowText), 0.35)
+                                              : dimmed.color(QPalette::ButtonText);
+        painter.setPen(titleColor);
         textLayout.draw(&painter, textRect.topLeft());
         QStyleOption arrow;
         arrow.initFrom(this);

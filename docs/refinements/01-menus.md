@@ -5,23 +5,22 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
-![Completed](https://img.shields.io/badge/Completed-2ea44f?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
-**Goal:** make actions easy to find and accurately scoped without replacing
-KDE integration or user-customized menus and toolbars.
+**Goal:** make actions easy to find and accurately scoped without replacing KDE
+integration or user-customized menus and toolbars.
 
-**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
-**2. Menus** → [3. Layouts](02-layouts.md) → [4. Interaction](03-interaction.md)
-→ [5. Settings](04-settings.md) → [6. Performance](05-performance.md) →
+**M32 refinement plans:** [1. Review](00-review-and-acceptance.md) → **2.
+Menus** → [3. Layouts](02-layouts.md) → [4. Interaction](03-interaction.md) →
+[5. Settings](04-settings.md) → [6. Performance](05-performance.md) →
 [7. Testing](06-testing.md)
 
-> [!NOTE]
-> **Status:** completed. Action-state synchronization
+> [!NOTE] **Status:** merged. Action-state synchronization
 > ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
-> reorganization ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)),
-> toolbar discovery
-> ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460)) and
-> context-menu customization
+> reorganization
+> ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)), toolbar
+> discovery ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460))
+> and context-menu customization
 > ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673)) are
 > implemented; see [Implemented menu layout](#implemented-menu-layout),
 > [Toolbar and pane actions](#toolbar-and-pane-actions) and
@@ -94,9 +93,9 @@ action collection is reachable from a menu, except these:
 - `manage_remote_connections`, `manage_online_accounts` and
   `manage_nextcloud_accounts`: entries of the lazily populated **Go** submenus.
 
-The test also fixes the menu order and limits each menu to 36 top-level
-entries, so a new action has to be placed in a group rather than appended to a
-long flat list. Top-level entries, counting each submenu once:
+The test also fixes the menu order and limits each menu to 36 top-level entries,
+so a new action has to be placed in a group rather than appended to a long flat
+list. Top-level entries, counting each submenu once:
 
 | Menu         | Top level | Actions | Submenus                                                                              |
 | ------------ | --------- | ------- | ------------------------------------------------------------------------------------- |
@@ -225,8 +224,8 @@ pixels:
 
 `MainWindowTest` covers these in `paneToolbarsNameTheirPaneAndShortcuts`,
 `narrowWindowsOverflowToolbarActions` and `viewTogglesFollowTheActivePane`.
-Toolbar placement, per-region toolbars and reset are part of the [layouts
-plan](02-layouts.md).
+Toolbar placement, per-region toolbars and reset are part of the
+[layouts plan](02-layouts.md).
 
 ## Context-menu customization
 
@@ -236,60 +235,59 @@ is now in menu order:
 
 - **Show or hide:** check an entry to show it. Hidden entries are stored in
   `HiddenContextActions`, as before, so existing choices are kept.
-- **Reorder:** drag an entry, or select it and use **Move Up** or **Move
-  Down**. The order is stored in `ContextMenuOrder`; an empty value is the
-  default order, so later releases can change the default for users who have
-  not customized it.
+- **Reorder:** drag an entry, or select it and use **Move Up** or **Move Down**.
+  The order is stored in `ContextMenuOrder`; an empty value is the default
+  order, so later releases can change the default for users who have not
+  customized it.
 - **Reset:** restores the default order and shows every entry. **Defaults** in
   the dialog also resets them, together with the rest of the page.
 
-One order serves both file-listing menus. Each menu shows the entries that
-apply to it, such as **Create New** and **Reload** on empty space or **Cut** and
+One order serves both file-listing menus. Each menu shows the entries that apply
+to it, such as **Create New** and **Reload** on empty space or **Cut** and
 **Rename** for selected items, in the saved order. Entries keep their group, and
-a separator is shown wherever consecutive entries belong to different groups,
-so moving **Properties** to the top gives it a separator of its own. The other
+a separator is shown wherever consecutive entries belong to different groups, so
+moving **Properties** to the top gives it a separator of its own. The other
 options on the page, such as **Delete Permanently** or the **Copy To** and
 **Move To** menus, still decide whether an entry has anything to show.
 
 Boundaries:
 
-- **KDE service menus move as one block.** The **KDE Service Menus and
-  Plugins** entry can be moved but not hidden here. Its contents keep the order
-  KDE gives them, and the **Service Menus** tab keeps choosing which of them
-  Plasma Opus shows, separately from Dolphin's settings.
+- **KDE service menus move as one block.** The **KDE Service Menus and Plugins**
+  entry can be moved but not hidden here. Its contents keep the order KDE gives
+  them, and the **Service Menus** tab keeps choosing which of them Plasma Opus
+  shows, separately from Dolphin's settings.
 - **Entries are groups of related actions** where those actions always appear
   together: **Open Terminal Here** with **Open Terminal With**, the archive
   actions, and the password-protection actions, for example. Each KDE-provided
   section, such as **Open With** or the **Metadata** submenu, stays intact.
-- **Edit is now its own entry.** **Edit** and **Edit With** were shown or
-  hidden with **Open With**; they now have an entry of their own, so a saved
-  choice to hide **Open With** no longer hides them.
+- **Edit is now its own entry.** **Edit** and **Edit With** were shown or hidden
+  with **Open With**; they now have an entry of their own, so a saved choice to
+  hide **Open With** no longer hides them.
 - **The locked-folder menu is fixed.** A password-gated folder that is locked
-  shows only its unlock and password actions, plus **Rename** and
-  **Properties** when they are shown, in a fixed order.
+  shows only its unlock and password actions, plus **Rename** and **Properties**
+  when they are shown, in a fixed order.
 - **Other context menus are unchanged.** Tab, header, panel, toolbar, terminal
   and editor menus are not customized here.
 
 `ContextMenuLayout` in `src/core/` owns the entry ids, their groups and the
 handling of saved orders: unknown or repeated ids are dropped, and an entry
-added by a later release appears next to its default neighbour. It is covered
-by `ContextMenuLayoutTest`. `SettingsTest::contextMenuOrderAndVisibilityApply`
-checks both menus, and `SettingsTest::contextMenuEditorReordersAndResets`
-checks the editor, Reset and **Defaults**.
+added by a later release appears next to its default neighbour. It is covered by
+`ContextMenuLayoutTest`. `SettingsTest::contextMenuOrderAndVisibilityApply`
+checks both menus, and `SettingsTest::contextMenuEditorReordersAndResets` checks
+the editor, Reset and **Defaults**.
 
 ## Proposal
 
 ### Proposed menu layout
 
-> [!NOTE]
-> This is the original proposal, not the current menu order; see
-> [Implemented menu layout](#implemented-menu-layout). Branches labelled
-> _group_ organize actions visually and do not necessarily require nested
-> submenus. Names and order can change; offer only actions supported by the
-> current location, selection and provider. Future features are not required.
-> The tree predates the **Tags** menu, the workspace and Yazi mode actions in
-> **View**, the search and tag panel toggles, and the M27 integration actions
-> in **File**; see [Open questions](#open-questions).
+> [!NOTE] This is the original proposal, not the current menu order; see
+> [Implemented menu layout](#implemented-menu-layout). Branches labelled _group_
+> organize actions visually and do not necessarily require nested submenus.
+> Names and order can change; offer only actions supported by the current
+> location, selection and provider. Future features are not required. The tree
+> predates the **Tags** menu, the workspace and Yazi mode actions in **View**,
+> the search and tag panel toggles, and the M27 integration actions in **File**;
+> see [Open questions](#open-questions).
 
 #### Main menus
 
@@ -465,9 +463,25 @@ Listing column header
 ├── Visible Columns
 ├── Group Column
 ├── Fit Column
+├── Fill Remaining Space
 ├── Fit All Columns
+├── Column Presets
 └── Group By
 ```
+
+**Fill Remaining Space** makes the selected column stretch with the pane. Other
+visible columns retain their widths; fitting a column to its contents turns off
+stretching for that column.
+
+**Column Presets** saves the current column visibility, order, widths, sizing
+modes and Group or Rating choice under a name. Presets can be applied or deleted
+from the same menu; applying one leaves the current sort unchanged. Presets are
+shared between panes and stored in the application configuration.
+
+Column changes are also remembered per folder in application state, including
+for remote folders. Panes showing the same folder share its last saved layout.
+Existing per-folder format metadata continues to store the visible columns and
+order; the remembered layout supplies widths and sizing modes as well.
 
 ##### Pane tab
 
@@ -547,42 +561,42 @@ Text editor content
 - See the [layouts plan](02-layouts.md#proposed-toolbar-layouts) for toolbar
   order, customization and overflow.
 - Make actions discoverable from the menu bar and hamburger menu without
-  duplicating command implementations or overriding their customized
-  contents. Keep KDE/KXmlGui actions, Open With, service menus and Places
-  device actions under their existing providers.
+  duplicating command implementations or overriding their customized contents.
+  Keep KDE/KXmlGui actions, Open With, service menus and Places device actions
+  under their existing providers.
 - File-item context menus target the items for which the menu opened; empty
   space actions target that pane's location. Apply selection, locality,
   capability and user-visibility rules, and preserve KIO error and conflict
   handling, confirmation policies and pinned or locked tab protections.
-- Preserve provider-owned editor and terminal menus. Review whether other
-  panel headers need context actions without assuming a menu already exists.
+- Preserve provider-owned editor and terminal menus. Review whether other panel
+  headers need context actions without assuming a menu already exists.
   Customization, hiding a panel and destructive actions must remain
   distinguishable and accessible.
 
 ## Execution order
 
-1. Inventory main, pane and context menus, toolbar actions and shortcuts;
-   record duplicate labels, confusing groups and actions supplied by KDE.
-   Include customized layouts and both pane orientations.
-2. Propose consistent names, grouping and placement for existing actions.
-   Review menu changes against keyboard access, translations, active-pane
-   context and destructive-action confirmations before implementing them.
+1. Inventory main, pane and context menus, toolbar actions and shortcuts; record
+   duplicate labels, confusing groups and actions supplied by KDE. Include
+   customized layouts and both pane orientations.
+2. Propose consistent names, grouping and placement for existing actions. Review
+   menu changes against keyboard access, translations, active-pane context and
+   destructive-action confirmations before implementing them.
    ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458))
 3. Improve toolbar and pane-action discovery and narrow-window overflow.
    Preserve shortcut bindings, current toolbar configuration and an obvious
    indication of which pane an action affects.
    ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460))
 4. Synchronize enabled, checked and visible action state after selection,
-   navigation and tab changes. Keep an open context menu tied to the
-   selection for which it was invoked.
+   navigation and tab changes. Keep an open context menu tied to the selection
+   for which it was invoked.
    ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482))
 5. Let users reorder, hide and restore Plasma Opus actions in context menus,
    extending the M02 action choices, with a reset to defaults. Keep KDE
    service-menu order and Dolphin-shared visibility separate. (MiXplorer)
    ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673))
 6. Exercise mouse and keyboard menu use, empty and mixed selections, remote
-   locations, pane changes while a menu is open and restored customizations.
-   Add focused regression tests alongside the changes.
+   locations, pane changes while a menu is open and restored customizations. Add
+   focused regression tests alongside the changes.
 
 ## Open questions
 

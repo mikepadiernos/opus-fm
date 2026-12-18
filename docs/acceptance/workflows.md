@@ -6,8 +6,8 @@
 [![Issue #805](https://img.shields.io/badge/issue-%23805-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/805)
 ![M32.01 Workflow review](https://img.shields.io/badge/M32.01-Workflow%20review-8957e5?style=flat-square)
 
-**Goal:** review the end-to-end file-management workflows merged in M01 to
-M31, rank the remaining friction by frequency and severity with reproducible
+**Goal:** review the end-to-end file-management workflows merged in M01 to M31,
+rank the remaining friction by frequency and severity with reproducible
 examples, and route each finding to the M32 subsection that owns it
 ([#805][issue-805]).
 
@@ -21,46 +21,44 @@ examples, and route each finding to the M32 subsection that owns it
 
 ## Scope and method
 
-The review covers browsing, file operations, search, tagging, Yazi mode,
-preview and editing, remote locations, cloud sync, Nextcloud and Plasma
-integrations, together with the settings, workspace, keyboard, terminal,
-archive, comparison and security workflows that support them. It reads the
-documented limits in the [caveats](../CAVEATS.md), the open report in the
-[bug list](../BUGS.md), the blocked handoffs in the [pending tasks](../TODO.md)
-and the scenarios in the [edge cases](../EDGE.md), then checks the relevant
-code in `src/` and the tests in `tests/`.
+The review covers browsing, file operations, search, tagging, Yazi mode, preview
+and editing, remote locations, cloud sync, Nextcloud and Plasma integrations,
+together with the settings, workspace, keyboard, terminal, archive, comparison
+and security workflows that support them. It reads the documented limits in the
+[caveats](../CAVEATS.md), the open report in the [bug list](../BUGS.md), the
+blocked handoffs in the [pending tasks](../TODO.md) and the scenarios in the
+[edge cases](../EDGE.md), then checks the relevant code in `src/` and the tests
+in `tests/`.
 
-> [!NOTE]
-> This is a document-and-code review backed by the automated test suite in
-> the headless dev container (Fedora 44, Qt 6.11.2, KDE Frameworks 6.32,
+> [!NOTE] This is a document-and-code review backed by the automated test suite
+> in the headless dev container (Fedora 44, Qt 6.11.2, KDE Frameworks 6.32,
 > offscreen platform; 213 CTest tests pass on `feature/M32-refinements` on
-> 2026-11-30, including the regression tests added in M32.01). It is
-> not a walkthrough on a Plasma session. Visual, KWin, portal and other
-> Plasma-only checks were not exercised; they are listed under
+> 2026-11-30, including the regression tests added in M32.01). It is not a
+> walkthrough on a Plasma session. Visual, KWin, portal and other Plasma-only
+> checks were not exercised; they are listed under
 > [Not exercised](#not-exercised).
 
-Each finding's reproducible example describes the steps and the behaviour
-that the caveats or the code document; the steps were not run on a Plasma
-session for this review. Frequency is an inference from how often the
-workflow is likely used, because Plasma Opus collects no usage data:
+Each finding's reproducible example describes the steps and the behaviour that
+the caveats or the code document; the steps were not run on a Plasma session for
+this review. Frequency is an inference from how often the workflow is likely
+used, because Plasma Opus collects no usage data:
 
 - **Common:** part of everyday browsing, copying or a feature's main path.
 - **Occasional:** a regular but secondary path, or one limited to users of a
   specific integration.
-- **Rare:** needs a non-default setting, unusual data or a specific
-  environment.
+- **Rare:** needs a non-default setting, unusual data or a specific environment.
 
-Severity is **High** for possible data loss, an unresponsive window or a
-blocked workflow; **Medium** for a hidden failure, inconsistent behaviour or
-a workaround the user must know; and **Low** for discoverability or
-convenience. Findings are ranked by score, frequency (3, 2, 1) times severity
-(3, 2, 1), then by severity.
+Severity is **High** for possible data loss, an unresponsive window or a blocked
+workflow; **Medium** for a hidden failure, inconsistent behaviour or a
+workaround the user must know; and **Low** for discoverability or convenience.
+Findings are ranked by score, frequency (3, 2, 1) times severity (3, 2, 1), then
+by severity.
 
 ## Workflow inventory
 
 The inventory lists each workflow area's main entry points, verified against
-`src/app/opus-file-managerui.rc` and the action names in `src/app/*.cpp`,
-and the main tests that exercise it. It feeds the M32.07 coverage matrix
+`src/app/opus-file-managerui.rc` and the action names in `src/app/*.cpp`, and
+the main tests that exercise it. It feeds the M32.07 coverage matrix
 ([#470][issue-470]) and does not replace it: it names test files, not the
 behaviours or edge cases each one covers.
 
@@ -88,10 +86,10 @@ behaviours or edge cases each one covers.
 
 The table ranks 27 findings. Caveats are summarized and linked rather than
 repeated; the linked caveat holds the full limitation and its recommendation.
-"Routing" names the M32 subsection and, where a roadmap item already covers
-the finding, its issue. Findings that no M32 roadmap item covered were
-filed as new issues. F14, F27 and the first-listing part of F16 are fixed;
-see [Resolved in M32.01](#resolved-in-m3201).
+"Routing" names the M32 subsection and, where a roadmap item already covers the
+finding, its issue. Findings that no M32 roadmap item covered were filed as new
+issues. F14, F27 and the first-listing part of F16 are fixed; see
+[Resolved in M32.01](#resolved-in-m3201).
 
 | ID  | Workflow                | Finding                                                                                                                                                                                                                             | Frequency (basis)                                        | Severity | Reproducible example                                                                                                                                                                                                                           | Source                                                                                                                             | Routing                                                                    |
 | --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -120,7 +118,7 @@ see [Resolved in M32.01](#resolved-in-m3201).
 | F23 | Yazi mode settings      | Panes that keep their own column widths ignore new default widths, so **Apply** on **Preferences › Yazi Mode › Columns** can seem to do nothing.                                                                                    | Occasional (after dragging columns)                      | Low      | In Yazi mode drag a column divider › change the default widths on the Columns tab › **Apply**: the pane keeps its dragged widths.                                                                                                              | [Yazi mode settings](../CAVEATS.md#yazi-mode-settings), [#725][issue-725]                                                          | M32.05, [#395][issue-395]                                                  |
 | F24 | Plasma integration      | Only some long operations report to Plasma's job notifications; library refreshes, previews, gallery loads, searches and archive tools don't.                                                                                       | Occasional (long operations in the background)           | Low      | **Tags › Refresh Library** on a large library on Plasma › minimize the window: no job entry appears in Plasma's notifications.                                                                                                                 | [Plasma services](../CAVEATS.md#plasma-services), [#388][issue-388]                                                                | M32.04, [#744][issue-744]                                                  |
 | F25 | Browsing                | Flat view disables Create New, New Folder and Paste and refuses drops; the reason is documented, not shown.                                                                                                                         | Occasional (flat view users)                             | Low      | **View › Show Flat (No Folders)** › drag a file onto the pane: the drop is refused.                                                                                                                                                            | [Folder metadata and listings](../CAVEATS.md#folder-metadata-and-listings), [#261][issue-261]                                      | M32.04, [#465][issue-465]                                                  |
-| F26 | Testing                 | `treeFollowsTheActivePane` in `combinedpaneltest` times out under load; it is the only open bug report.                                                                                                                             | Occasional (parallel CTest runs)                         | Low      | Run the test suite with `-j4` or more on a loaded machine: `combinedpaneltest` intermittently times out.                                                                                                                                       | [Bugs](../BUGS.md), [#797][issue-797]                                                                                              | M32.07, [#679][issue-679]                                                  |
+| F26 | Testing                 | At the time of this review, `treeFollowsTheActivePane` in `combinedpaneltest` was the only open bug report and timed out under load.                                                                                                | Occasional (parallel CTest runs)                         | Low      | Run the test suite with `-j4` or more on a loaded machine: `combinedpaneltest` intermittently times out.                                                                                                                                       | [Bugs](../BUGS.md), [#797][issue-797]                                                                                              | M32.07, [#679][issue-679]                                                  |
 | F27 | Browsing                | When a saved session has an invalid tab before the active one, restoring selects a different tab.                                                                                                                                   | Rare (needs an invalid saved URL)                        | Low      | Save a session whose tabs are [invalid URL, A, B, C] with A current › restore: B is selected. See [Resolved in M32.01](#resolved-in-m3201).                                                                                                    | [EDGE #494][issue-494]; `src/core/session.cpp`                                                                                     | **Fixed in M32.01**; see [Resolved](#resolved-in-m3201)                    |
 
 ### Resolved in M32.01
@@ -128,24 +126,24 @@ see [Resolved in M32.01](#resolved-in-m3201).
 The review found three findings with local causes and fixed them, each with a
 regression test. The [workload record](workloads.md) has the measurements.
 
-- **F14:** `MainWindow::compress()` in `src/app/mainwindow.cpp` kept only
-  items with a local path and returned silently when none remained. It now
-  refuses a selection with remote items and shows "Select local files or
-  folders to compress.", as **Add to Archive…** does, rather than making an
-  incomplete archive. M32.02 ([#482][issue-482]) also disables both actions
-  for such selections. Test:
+- **F14:** `MainWindow::compress()` in `src/app/mainwindow.cpp` kept only items
+  with a local path and returned silently when none remained. It now refuses a
+  selection with remote items and shows "Select local files or folders to
+  compress.", as **Add to Archive…** does, rather than making an incomplete
+  archive. M32.02 ([#482][issue-482]) also disables both actions for such
+  selections. Test:
   `mainwindowtest::actionStateRefreshesAfterListingAndTabChanges`.
-- **F16:** the first listing of 20,000 files took 38 to 69 seconds because
-  the details view used per-row heights, which made listing quadratic.
+- **F16:** the first listing of 20,000 files took 38 to 69 seconds because the
+  details view used per-row heights, which made listing quadratic.
   `FolderView::applyGroupBy` now keeps uniform row heights unless the view is
   grouped, and the listing takes about 1.1 seconds; see
   [the fix](workloads.md#fixed-quadratic-listing-in-the-details-view). Test:
   `filtertest::onlyGroupedDetailsUseVariableRowHeights`. Switching to the
   Compact view is still slow ([#821][issue-821]).
-- **F27:** `sanitizePane()` in `src/core/session.cpp` removed invalid tabs
-  and then clamped the original `currentTab` against the shortened list, as
-  noted in [EDGE #494][issue-494]. It now remaps the current tab, and if that
-  tab was dropped, selects the next kept one. Test:
+- **F27:** `sanitizePane()` in `src/core/session.cpp` removed invalid tabs and
+  then clamped the original `currentTab` against the shortened list, as noted in
+  [EDGE #494][issue-494]. It now remaps the current tab, and if that tab was
+  dropped, selects the next kept one. Test:
   `sessiontest::sanitizedKeepsTheCurrentTabWhenEarlierTabsAreDropped`.
 
 The [integration record](integrations.md#gaps-and-findings) lists the

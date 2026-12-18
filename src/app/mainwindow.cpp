@@ -514,14 +514,14 @@ public:
         }
         const QString iconName = KFilePlacesModel::data(index, IconNameRole).toString();
         if (isDevice(index)) {
-            return SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems());
+            return FolderColors::shadeHidden(SymbolicIcon::wrap(value.value<QIcon>(), iconName, deviceForIndex(index).emblems()), url(index));
         }
         const QIcon icon = SymbolicIcon::wrap(value.value<QIcon>(), iconName, {});
         const FolderColors::Style style = FolderColors::configured();
-        if (style != FolderColors::Style::Icon && style != FolderColors::Style::Badge) {
-            return icon;
-        }
-        return FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style);
+        const QIcon colored = style == FolderColors::Style::Icon || style == FolderColors::Style::Badge
+            ? FolderColors::decorate(icon, iconName, {}, FolderColors::color(url(index)), style)
+            : icon;
+        return FolderColors::shadeHidden(colored, url(index));
     }
 };
 
@@ -944,7 +944,7 @@ bool suspendableEffectsConfigured()
 {
     return EffectiveAppearance::backgroundBlur() || EffectiveAppearance::windowOpacity() < 100 || EffectiveAppearance::paneOpacity() < 100
         || EffectiveAppearance::panelOpacity() < 100 || EffectiveAppearance::paneTint() != Settings::EnumPaneTint::None
-        || EffectiveAppearance::cornerRadius() != Settings::EnumCornerRadius::FollowStyle
+        || EffectiveAppearance::cornerRadius() != Settings::EnumCornerRadius::FollowStyle || EffectiveAppearance::tabShape() == Settings::EnumTabShape::Accent
         || EffectiveAppearance::tabColorStrength() != Settings::EnumTabColorStrength::Text
         || (EffectiveAppearance::useCustomStyleSheet() && !EffectiveAppearance::customStyleSheet().trimmed().isEmpty());
 }
@@ -963,7 +963,7 @@ void MainWindow::applyColorScheme()
     } else if (highContrast && customScheme && effectsSuspended) {
         statusBar()->showMessage(i18nc("@info:status",
                                        "High contrast is requested, so Plasma Opus follows the Plasma colour scheme and suspends blur, "
-                                       "translucency, tints, custom corners and the custom stylesheet."));
+                                       "translucency, tints, custom corners, dark accent tabs and the custom stylesheet."));
     } else if (highContrast && customScheme) {
         statusBar()->showMessage(
             i18nc("@info:status", "High contrast is requested, so Plasma Opus follows the Plasma colour scheme instead of its own colours."));
@@ -996,7 +996,7 @@ void MainWindow::applyPaneBackgrounds()
 void MainWindow::resetAppearance()
 {
     if (AppearanceDefaults::reset(Settings::self()).isEmpty()) {
-        statusBar()->showMessage(i18nc("@info:status", "The appearance options already follow Plasma."));
+        statusBar()->showMessage(i18nc("@info:status", "The appearance options are already at their defaults."));
         return;
     }
     Settings::self()->save();
@@ -1005,7 +1005,7 @@ void MainWindow::resetAppearance()
         dialog->resetAppearanceToDefaults();
     }
     applySettings();
-    statusBar()->showMessage(i18nc("@info:status", "The appearance options were reset to follow Plasma."));
+    statusBar()->showMessage(i18nc("@info:status", "The appearance options were reset to their defaults."));
 }
 
 void MainWindow::applyWindowEffects()
@@ -9026,7 +9026,22 @@ void MainWindow::paste()
 {
     const KFileItemList selected = actionItems();
     const QUrl destination = selected.size() == 1 && selected.first().isDir() ? selected.first().targetUrl() : activePane()->url();
-    FileOperations::paste(destination, this);
+    const bool cut = FileOperations::clipboardDataIsCut();
+    const QList<QUrl> sources = cut ? FileOperations::clipboardUrls() : QList<QUrl>();
+    Pane *sourcePane = activePane();
+    if (cut) {
+        for (const QUrl &source : sources) {
+            const QUrl sourceFolder = source.adjusted(QUrl::RemoveFilename);
+            if (sourceFolder.adjusted(QUrl::StripTrailingSlash) == inactivePane()->url().adjusted(QUrl::StripTrailingSlash)) {
+                sourcePane = inactivePane();
+                break;
+            }
+        }
+    }
+    KJob *job = FileOperations::paste(destination, this);
+    if (cut && job) {
+        sourcePane->view()->followRemoval(sources, job);
+    }
 }
 
 void MainWindow::rename()
@@ -9342,8 +9357,17 @@ void MainWindow::runYaziFileCommand(Pane *pane, YaziMode::Command command)
             pane->reportYaziMessage(i18nc("@info:status", "The clipboard has nothing to paste. Copy or cut items first."));
         } else if (readOnly && !pane->view()->isFlat()) {
             pane->reportYaziMessage(folderReadOnly);
-        } else if (!m_pasteAction->isEnabled() || !FileOperations::paste(pane->url(), this)) {
+        } else if (!m_pasteAction->isEnabled()) {
             pane->reportYaziMessage(i18nc("@info:status %1 is an action such as Move to Trash", "%1 is not available here.", i18nc("@action", "Paste")));
+        } else {
+            const bool cut = FileOperations::clipboardDataIsCut();
+            const QList<QUrl> sources = cut ? FileOperations::clipboardUrls() : QList<QUrl>();
+            KJob *job = FileOperations::paste(pane->url(), this);
+            if (cut && job) {
+                pane->view()->followRemoval(sources, job);
+            } else if (!job) {
+                pane->reportYaziMessage(i18nc("@info:status %1 is an action such as Move to Trash", "%1 is not available here.", i18nc("@action", "Paste")));
+            }
         }
         return;
     }
@@ -10207,6 +10231,7 @@ void MainWindow::applySettings()
         view->reloadSortHiddenLast();
         view->setShowToolTips(Settings::showToolTips());
         view->setDragFromAnywhere(Settings::dragFromAnywhere());
+        view->setOpenFromAnywhere(Settings::openFromAnywhere());
         view->setItemSpacing(Density::itemSpace(itemDensity<Settings::EnumDetailsDensity>(Settings::detailsDensity()), Settings::detailsCustomSpace()),
                              Density::itemSpace(itemDensity<Settings::EnumIconsDensity>(Settings::iconsDensity()), Settings::iconsCustomSpace()));
         view->setPreviewPlugins(Settings::previewPlugins());

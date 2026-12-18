@@ -9,6 +9,7 @@
 #include "tabcolors.h"
 #include "tabmodel.h"
 
+#include <KActionCollection>
 #include <KSharedConfig>
 
 #include <QAbstractItemView>
@@ -16,6 +17,7 @@
 #include <QFile>
 #include <QScopeGuard>
 #include <QScrollBar>
+#include <QSplitter>
 #include <QStandardPaths>
 #include <QStyle>
 #include <QTabBar>
@@ -189,6 +191,69 @@ private Q_SLOTS:
         QCOMPARE(tabs->pinnedCount(), 1);
         QVERIFY(tabs->isLocked(1));
         QCOMPARE(tabs->nameAt(2), QStringLiteral("Bee"));
+    }
+
+    void restoredStackedTabRemainsVisible_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::newRow("underscores") << QStringLiteral("__ Records");
+        QTest::newRow("plain") << QStringLiteral("Records");
+    }
+
+    void restoredStackedTabRemainsVisible()
+    {
+        QFETCH(QString, name);
+        QVERIFY(QDir(m_root.path()).mkdir(name));
+        const QUrl records = QUrl::fromLocalFile(m_root.filePath(name));
+        const bool originalTogether = Settings::stackedTabBarsTogether();
+        const bool originalAlways = Settings::alwaysShowTabBar();
+        const auto originalStartup = Settings::startupMode();
+        const auto restore = qScopeGuard([=] {
+            Settings::setStackedTabBarsTogether(originalTogether);
+            Settings::setAlwaysShowTabBar(originalAlways);
+            Settings::setStartupMode(originalStartup);
+        });
+        Settings::setStackedTabBarsTogether(true);
+        Settings::setAlwaysShowTabBar(true);
+        Settings::setStartupMode(Settings::EnumStartupMode::RestoreSession);
+        {
+            MainWindow window;
+            window.setAttribute(Qt::WA_DeleteOnClose, false);
+            window.openUrls({m_a});
+            window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(true);
+            window.setStackedLayout(true);
+            auto *splitter = window.findChild<QSplitter *>(QStringLiteral("paneSplitter"));
+            QVERIFY(splitter);
+            auto *second = qobject_cast<Pane *>(splitter->widget(1));
+            QVERIFY(second);
+            second->setUrl(records);
+            window.resize(1280, 900);
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            QVERIFY(window.close());
+        }
+        MainWindow restored;
+        restored.openUrls({});
+        restored.resize(1280, 900);
+        restored.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&restored));
+        auto *splitter = restored.findChild<QSplitter *>(QStringLiteral("paneSplitter"));
+        QVERIFY(splitter);
+        auto *second = qobject_cast<Pane *>(splitter->widget(1));
+        QVERIFY(second);
+        QCOMPARE(second->url(), records);
+        QTabBar *bar = tabBarOf(second);
+        QVERIFY(bar);
+        QCOMPARE(bar->count(), 1);
+        QCOMPARE(bar->tabText(0), name);
+        QTRY_VERIFY(bar->isVisible());
+        QTRY_VERIFY(bar->width() > 0 && bar->height() > 0);
+        QTRY_VERIFY(bar->rect().intersects(bar->tabRect(0)));
+        const QRect tabArea(bar->mapTo(&restored, bar->tabRect(0).topLeft()), bar->tabRect(0).size());
+        const QImage withLabel = restored.grab(tabArea).toImage();
+        bar->setTabText(0, QString());
+        const QImage withoutLabel = restored.grab(tabArea).toImage();
+        QVERIFY(withLabel != withoutLabel);
     }
 
     void historyRestoresSelectionAndScroll()

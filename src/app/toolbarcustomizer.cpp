@@ -3,6 +3,7 @@
 #include "toolbarcustomizer.h"
 #include "customtoolbaritem.h"
 #include "pane.h"
+#include "searchtoolbaraction.h"
 #include "settings.h"
 #include "toolbaritems.h"
 #include "toolbaritemseditor.h"
@@ -49,6 +50,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <tuple>
 
 namespace
 {
@@ -201,6 +203,16 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
         pane->setCustomItemResolver([collection = QPointer<KActionCollection>(m_actions)](const QString &name) -> QAction * {
             return collection ? collection->action(name) : nullptr;
         });
+        auto *search = qobject_cast<SearchToolbarAction *>(pane->toolbarAction(QStringLiteral("search_toolbar")));
+        if (!search) {
+            if (auto *source = qobject_cast<SearchToolbarAction *>(m_actions->action(QStringLiteral("search_toolbar")))) {
+                search = source->createCopy(pane);
+                search->setProperty("toolbarTransferId", QStringLiteral("pane:%1:search_toolbar").arg(pane->toolbarConfigId()));
+            }
+        }
+        if (search && pane->toolbarActions().contains(QLatin1String("search_toolbar"))) {
+            pane->restoreToolbarConfiguration();
+        }
     }
     for (QToolBar *candidate : toolbars()) {
         candidate->setAcceptDrops(false);
@@ -219,6 +231,7 @@ ToolbarCustomizer::ToolbarCustomizer(KToolBar *toolbar, KActionCollection *actio
 
     restoreMenuCustomizations();
     restoreToolbar();
+    applyToolbarLayout();
     populateActions();
     populateToolbarItems();
     // Remember the actions of a first run once the window has added them, so a later update's actions can be marked new.
@@ -297,7 +310,10 @@ void ToolbarCustomizer::applyAppearanceSettings()
 
     const int iconSize = Settings::toolbarIconSize();
     for (QToolBar *toolbar : toolbars()) {
-        toolbar->setToolButtonStyle(style);
+        const int chosen = toolbar == m_toolbar ? toolbarGroup(toolbar).readEntry("ToolbarButtonStyle", -1) : -1;
+        const Qt::ToolButtonStyle toolbarStyle =
+            chosen == Qt::ToolButtonIconOnly || chosen == Qt::ToolButtonTextBesideIcon ? static_cast<Qt::ToolButtonStyle>(chosen) : style;
+        toolbar->setToolButtonStyle(toolbarStyle);
         if (iconSize > 0) {
             toolbar->setIconSize(QSize(iconSize, iconSize));
         } else {
@@ -450,6 +466,7 @@ void ToolbarCustomizer::toolbarRebuilt(KToolBar *toolbar)
         menu->installEventFilter(this);
     }
     restoreMenuCustomizations();
+    applyToolbarLayout();
     installButtonFilter(nullptr);
     m_restoring = false;
     saveToolbar();
@@ -471,6 +488,7 @@ void ToolbarCustomizer::resetToDefaults()
     }
 
     rebuildDefaultToolbar();
+    m_window->addToolBar(Qt::TopToolBarArea, m_toolbar);
 
     for (const MenuSnapshot &snapshot : std::as_const(m_defaultMenus)) {
         if (snapshot.menu) {
@@ -512,7 +530,7 @@ void ToolbarCustomizer::rebuildDefaultToolbar()
             action->setProperty("toolbarCustomizerOwned", true);
         } else if (snapshot.kind == QLatin1String("spacer")) {
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             QAction *action = m_toolbar->addWidget(widget);
             action->setProperty("toolbarSpacer", true);
@@ -671,6 +689,11 @@ void ToolbarCustomizer::restoreMainToolbar(const ToolbarItems::Snapshot *snapsho
     } else {
         rebuildDefaultToolbar();
     }
+    if (group.hasKey("ToolbarArea")) {
+        applyToolbarLayout();
+    } else {
+        m_window->addToolBar(Qt::TopToolBarArea, m_toolbar);
+    }
     // Pane buttons that leave the main toolbar go back to their pane toolbars.
     for (const auto &[pane, action] : std::as_const(paneButtons)) {
         if (!m_toolbar->actions().contains(action)) {
@@ -721,6 +744,15 @@ void ToolbarCustomizer::restorePaneToolbar(Pane *pane, const ToolbarItems::Snaps
 
 bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
 {
+    if (event->type() == QEvent::FocusIn) {
+        for (Pane *pane : m_panes) {
+            QAction *search = pane->toolbarAction(QStringLiteral("search_toolbar"));
+            if (search && pane->toolBar()->widgetForAction(search) == watched) {
+                Q_EMIT pane->activated();
+                break;
+            }
+        }
+    }
     if (auto *menu = qobject_cast<QMenu *>(watched)) {
         if (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove) {
             auto *drop = static_cast<QDropEvent *>(event);
@@ -767,6 +799,19 @@ bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
     }
     auto *targetToolbar = qobject_cast<QToolBar *>(watched);
     if (targetToolbar && toolbars().contains(targetToolbar)) {
+        if (targetToolbar == m_toolbar && !m_restoring && event->type() == QEvent::Move && m_window->isVisible()) {
+            QTimer::singleShot(0, this, [this] {
+                if (!m_toolbar || m_restoring || m_toolbar->isFloating()) {
+                    return;
+                }
+                const Qt::ToolBarArea area = m_window->toolBarArea(m_toolbar);
+                if (area != Qt::NoToolBarArea) {
+                    KConfigGroup group = toolbarGroup(m_toolbar);
+                    group.writeEntry("ToolbarArea", int(area));
+                    group.sync();
+                }
+            });
+        }
         if (event->type() == QEvent::ContextMenu) {
             if (m_forwardingNativeMenu) {
                 m_forwardingNativeMenu = false;
@@ -893,6 +938,56 @@ bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
     return QObject::eventFilter(watched, event);
 }
 
+void ToolbarCustomizer::addToolbarLayoutMenu(QMenu *menu)
+{
+    QMenu *position = menu->addMenu(i18nc("@title:menu", "Toolbar Position"));
+    position->setEnabled(!Settings::lockToolbars());
+    for (const auto &[name, label, area] : {std::tuple{QStringLiteral("toolbarPositionTop"), i18nc("@action:inmenu", "Top"), Qt::TopToolBarArea},
+                                            std::tuple{QStringLiteral("toolbarPositionBottom"), i18nc("@action:inmenu", "Bottom"), Qt::BottomToolBarArea},
+                                            std::tuple{QStringLiteral("toolbarPositionLeft"), i18nc("@action:inmenu", "Left Edge"), Qt::LeftToolBarArea},
+                                            std::tuple{QStringLiteral("toolbarPositionRight"), i18nc("@action:inmenu", "Right Edge"), Qt::RightToolBarArea}}) {
+        QAction *choice = position->addAction(label);
+        choice->setObjectName(name);
+        choice->setCheckable(true);
+        choice->setChecked(m_window->toolBarArea(m_toolbar) == area);
+        connect(choice, &QAction::triggered, this, [this, area] {
+            KConfigGroup group = toolbarGroup(m_toolbar);
+            group.writeEntry("ToolbarArea", int(area));
+            group.sync();
+            m_window->addToolBar(area, m_toolbar);
+        });
+    }
+    QMenu *labels = menu->addMenu(i18nc("@title:menu", "Toolbar Labels"));
+    const int chosen = toolbarGroup(m_toolbar).readEntry("ToolbarButtonStyle", -1);
+    for (const auto &[name, label, style] :
+         {std::tuple{QStringLiteral("toolbarStyleDefault"), i18nc("@action:inmenu", "Use Global Setting"), -1},
+          std::tuple{QStringLiteral("toolbarStyleIcons"), i18nc("@action:inmenu", "Icons Only"), int(Qt::ToolButtonIconOnly)},
+          std::tuple{QStringLiteral("toolbarStyleTextBeside"), i18nc("@action:inmenu", "Labels Beside Icons"), int(Qt::ToolButtonTextBesideIcon)}}) {
+        QAction *choice = labels->addAction(label);
+        choice->setObjectName(name);
+        choice->setCheckable(true);
+        choice->setChecked(chosen == style);
+        connect(choice, &QAction::triggered, this, [this, style] {
+            KConfigGroup group = toolbarGroup(m_toolbar);
+            if (style < 0) {
+                group.deleteEntry("ToolbarButtonStyle");
+            } else {
+                group.writeEntry("ToolbarButtonStyle", style);
+            }
+            group.sync();
+            applyAppearanceSettings();
+        });
+    }
+}
+
+void ToolbarCustomizer::applyToolbarLayout()
+{
+    const int area = toolbarGroup(m_toolbar).readEntry("ToolbarArea", 0);
+    if (area == Qt::LeftToolBarArea || area == Qt::RightToolBarArea || area == Qt::TopToolBarArea || area == Qt::BottomToolBarArea) {
+        m_window->addToolBar(static_cast<Qt::ToolBarArea>(area), m_toolbar);
+    }
+}
+
 void ToolbarCustomizer::showToolbarMenu(QToolBar *toolbar, const QPoint &globalPosition)
 {
     QMenu menu(m_window);
@@ -907,6 +1002,7 @@ void ToolbarCustomizer::showToolbarMenu(QToolBar *toolbar, const QPoint &globalP
         }
         nativeMenu = menu.addAction(i18nc("@action:inmenu", "KDE Toolbar Options…"));
         nativeMenu->setObjectName(QStringLiteral("nativeToolbarOptions"));
+        addToolbarLayoutMenu(&menu);
     } else {
         for (Pane *pane : m_panes) {
             if (pane->toolBar() == toolbar) {
@@ -958,9 +1054,10 @@ void ToolbarCustomizer::populateActions()
     for (QAction *action : m_actions->actions()) {
         const QString name = action->objectName();
         if (name.isEmpty() || action->text().isEmpty() || action->isSeparator() || name == QLatin1String("customize_main_toolbar")
-            || std::any_of(availableToolbars.cbegin(), availableToolbars.cend(), [action](QToolBar *toolbar) {
-                   return toolbar->actions().contains(action);
-               })) {
+            || (name != QLatin1String("search_toolbar") && !ToolbarItems::isCustomItem(name)
+                && std::any_of(availableToolbars.cbegin(), availableToolbars.cend(), [action](QToolBar *toolbar) {
+                       return toolbar->actions().contains(action);
+                   }))) {
             continue;
         }
         ToolbarReference::Entry entry;
@@ -973,6 +1070,17 @@ void ToolbarCustomizer::populateActions()
         entry.isNew = m_newActions.contains(name);
         entries.append(entry);
         actionsByName.insert(name, action);
+    }
+    for (Pane *pane : m_panes) {
+        QAction *location = pane->toolbarAction(QStringLiteral("paneLocation"));
+        if (!location) {
+            continue;
+        }
+        ToolbarReference::Entry entry;
+        entry.name = persistenceName(location);
+        entry.label = i18nc("@item:inlistbox %1 is a pane name", "%1 Location Bar", pane->displayName());
+        entries.append(entry);
+        actionsByName.insert(entry.name, location);
     }
     ToolbarReference::sort(entries);
     int newCount = 0;
@@ -1077,12 +1185,22 @@ bool ToolbarCustomizer::canAddItem(QListWidgetItem *item, QToolBar *toolbar) con
     const QString kind = item->data(Qt::UserRole).toString();
     const QString name = item->data(Qt::UserRole + 1).toString();
     Pane *pane = paneFor(toolbar);
+    if (name.startsWith(QLatin1String("pane:")) && name.endsWith(QLatin1String(":paneLocation"))) {
+        QAction *location = actionForPersistenceName(name);
+        if (!location || (pane && pane != paneOwning(location))) {
+            return false;
+        }
+        return !toolbar->actions().contains(location);
+    }
     if (!pane) {
-        return toolbar == m_toolbar;
+        return toolbar == m_toolbar && (kind != QLatin1String("action") || !toolbar->actions().contains(m_actions->action(name)));
     }
     if (kind != QLatin1String("action")) {
         // Pane toolbars have no separators or expanding spaces.
         return false;
+    }
+    if (name == QLatin1String("search_toolbar")) {
+        return !toolbar->actions().contains(pane->toolbarAction(name));
     }
     if (ToolbarItems::isCustomItem(name)) {
         QAction *existing = pane->toolbarAction(name);
@@ -1214,7 +1332,10 @@ void ToolbarCustomizer::scheduleToolbarItems()
 
 void ToolbarCustomizer::moveToolbarItem(QAction *action, int offset)
 {
-    QToolBar *toolbar = toolbarFor(action);
+    QToolBar *toolbar = toolbarForKey(m_itemsEditor->currentToolbar());
+    if (!toolbar || !toolbar->actions().contains(action)) {
+        toolbar = toolbarFor(action);
+    }
     if (!m_editing || !toolbar || (offset != -1 && offset != 1)) {
         return;
     }
@@ -1247,7 +1368,10 @@ void ToolbarCustomizer::moveToolbarItem(QAction *action, int offset)
 
 void ToolbarCustomizer::removeFromToolbar(QAction *action)
 {
-    QToolBar *toolbar = toolbarFor(action);
+    QToolBar *toolbar = toolbarForKey(m_itemsEditor->currentToolbar());
+    if (!toolbar || !toolbar->actions().contains(action)) {
+        toolbar = toolbarFor(action);
+    }
     if (!m_editing || !toolbar) {
         return;
     }
@@ -1734,7 +1858,7 @@ void ToolbarCustomizer::restoreToolbar()
             spacer->setProperty("toolbarSpacer", true);
             spacer->setProperty("toolbarCustomizerOwned", true);
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             spacer->setDefaultWidget(widget);
             m_toolbar->addAction(spacer);
@@ -1793,6 +1917,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
     }
     Pane *sourcePane = nullptr;
     QMenu *sourceMenu = nullptr;
+    QToolBar *paletteLocationSource = nullptr;
     QAction *sourceAction = nullptr;
     QAction *action = nullptr;
     if (kind == QLatin1String("action")) {
@@ -1822,6 +1947,15 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
         if (!sourceAction) {
             return;
         }
+        if (sourceAction->objectName() == QLatin1String("paneLocation")) {
+            if (targetPane && targetPane != paneOwning(sourceAction)) {
+                return;
+            }
+            if (source == QLatin1String("palette")) {
+                paletteLocationSource = toolbarFor(sourceAction);
+                sourcePane = paneFor(paletteLocationSource);
+            }
+        }
         if (source == QLatin1String("toolbar") && !m_toolbar->actions().contains(sourceAction)) {
             return;
         }
@@ -1847,6 +1981,11 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
                 }
             } else {
                 action = customItem && customItem->source() ? customItem->source() : mainToolbarCustomItem(customName);
+            }
+        } else if (sourceAction->objectName() == QLatin1String("search_toolbar")) {
+            action = targetPane ? targetPane->toolbarAction(QStringLiteral("search_toolbar")) : m_actions->action(QStringLiteral("search_toolbar"));
+            if (!action) {
+                return;
             }
         } else if (targetPane) {
             if (sourcePane) {
@@ -1878,9 +2017,12 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
             action = sourceAction;
         }
         const QList<QToolBar *> availableToolbars = toolbars();
-        if (source == QLatin1String("palette") && std::any_of(availableToolbars.cbegin(), availableToolbars.cend(), [action](QToolBar *toolbar) {
-                return toolbar->actions().contains(action);
-            })) {
+        if (source == QLatin1String("palette")
+            && (sourceAction->objectName() == QLatin1String("search_toolbar") || sourceAction->objectName() == QLatin1String("paneLocation")
+                    ? target->actions().contains(action)
+                    : std::any_of(availableToolbars.cbegin(), availableToolbars.cend(), [action](QToolBar *toolbar) {
+                          return toolbar->actions().contains(action);
+                      }))) {
             return;
         }
     } else if (kind == QLatin1String("separator")) {
@@ -1925,7 +2067,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
             spacer->setProperty("toolbarSpacer", true);
             spacer->setProperty("toolbarCustomizerOwned", true);
             auto *widget = new QWidget;
-            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            widget->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
             widget->setMinimumWidth(16);
             spacer->setDefaultWidget(widget);
             action = spacer;
@@ -1948,6 +2090,13 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
         }
     }
 
+    const bool transferWidget = sourceAction && sourceAction == action && qobject_cast<QWidgetAction *>(action)
+        && action->objectName() != QLatin1String("search_toolbar") && sourcePane != targetPane;
+    if (transferWidget && sourcePane) {
+        sourcePane->removeToolbarAction(sourceAction);
+    } else if (transferWidget && (source == QLatin1String("toolbar") || paletteLocationSource == m_toolbar)) {
+        m_toolbar->removeAction(sourceAction);
+    }
     if (targetPane) {
         if (append) {
             targetPane->appendToolbarAction(action);
@@ -1965,7 +2114,7 @@ void ToolbarCustomizer::handleToolbarDrop(const QMimeData *mimeData, const QPoin
         }
     } else if (sourcePane && sourcePane != targetPane && sourceAction != action) {
         sourcePane->removeToolbarAction(sourceAction);
-    } else if (sourcePane && targetPane != sourcePane && sourceAction == action) {
+    } else if (!transferWidget && sourcePane && targetPane != sourcePane && sourceAction == action) {
         sourcePane->removeToolbarAction(sourceAction);
     }
     if (sourceMenu) {

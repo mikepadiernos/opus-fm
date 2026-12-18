@@ -281,6 +281,112 @@ private Q_SLOTS:
         QCOMPARE(view->selectedItems().urlList(), QList<QUrl>{url(QStringLiteral("sub"))});
     }
 
+    void yaziEnterConfirmsTheSelectedFolder_data()
+    {
+        QTest::addColumn<int>("key");
+        QTest::addColumn<bool>("saveFiles");
+        QTest::addColumn<bool>("vim");
+        QTest::newRow("return-folder") << int(Qt::Key_Return) << false << false;
+        QTest::newRow("keypad-folder") << int(Qt::Key_Enter) << false << false;
+        QTest::newRow("vim-folder") << int(Qt::Key_Return) << false << true;
+        QTest::newRow("return-save-files") << int(Qt::Key_Return) << true << false;
+    }
+
+    void yaziEnterConfirmsTheSelectedFolder()
+    {
+        QFETCH(int, key);
+        QFETCH(bool, saveFiles);
+        QFETCH(bool, vim);
+        const auto preset = Settings::yaziKeyPreset();
+        const auto restore = qScopeGuard([preset] {
+            Settings::setYaziKeyPreset(preset);
+        });
+        Settings::setYaziKeyPreset(vim ? Settings::EnumYaziKeyPreset::Vim : Settings::EnumYaziKeyPreset::Standard);
+        Request folders = request(saveFiles ? Mode::SaveFiles : Mode::Open);
+        folders.directory = !saveFiles;
+        folders.files = {QStringLiteral("new.txt")};
+        ChooserDialog dialog(folders);
+        dialog.show();
+        dialog.activateWindow();
+        QTRY_VERIFY(!dialog.view()->isLoading());
+        dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"))->trigger();
+        dialog.view()->selectUrls({url(QStringLiteral("sub"))});
+        dialog.view()->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(dialog.view()->currentView(), static_cast<Qt::Key>(key), key == Qt::Key_Enter ? Qt::KeypadModifier : Qt::NoModifier);
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{url(saveFiles ? QStringLiteral("sub/new.txt") : QStringLiteral("sub"))});
+        QCOMPARE(dialog.folder(), url());
+    }
+
+    void yaziEnterStillNavigatesInFileDialogs()
+    {
+        ChooserDialog dialog(request(Mode::Open));
+        dialog.show();
+        dialog.activateWindow();
+        waitForItems(dialog, 4);
+        dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"))->trigger();
+        dialog.view()->selectUrls({url(QStringLiteral("sub"))});
+        dialog.view()->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(dialog.view()->currentView(), Qt::Key_Return);
+        QTRY_COMPARE(dialog.folder(), url(QStringLiteral("sub")));
+        QVERIFY(dialog.isVisible());
+        QVERIFY(dialog.chooserResult().urls.isEmpty());
+    }
+
+    void yaziFolderPickingKeepsRightAndParentColumnNavigation()
+    {
+        Request folders = request(Mode::Open);
+        folders.directory = true;
+        ChooserDialog dialog(folders);
+        dialog.show();
+        dialog.activateWindow();
+        waitForItems(dialog, 1);
+        dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"))->trigger();
+        dialog.view()->selectUrls({url(QStringLiteral("sub"))});
+        dialog.view()->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(dialog.view()->currentView(), Qt::Key_Right);
+        QTRY_COMPARE(dialog.folder(), url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QVERIFY(dialog.isVisible());
+        auto *columns = dialog.findChild<YaziColumns *>();
+        QVERIFY(columns);
+        QTRY_COMPARE(columns->parentColumn()->model()->rowCount(), 4);
+        columns->focusColumn(YaziColumns::Column::Parent);
+        QTest::keyClick(columns->parentColumn(), Qt::Key_Return);
+        QCOMPARE(dialog.result(), int(QDialog::Rejected));
+        QVERIFY(dialog.isVisible());
+        columns->focusColumn(YaziColumns::Column::Current);
+        QTest::keyClick(dialog.view()->currentView(), Qt::Key_Return);
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{url(QStringLiteral("sub"))});
+    }
+
+    void yaziEnterKeepsSaveFolderNavigationAndTypedNames()
+    {
+        Request save = request(Mode::Save);
+        save.currentName = QStringLiteral("new.txt");
+        ChooserDialog dialog(save);
+        dialog.show();
+        dialog.activateWindow();
+        waitForItems(dialog, 4);
+        dialog.findChild<QAction *>(QStringLiteral("fileChooserYazi"))->trigger();
+        dialog.view()->selectUrls({url(QStringLiteral("sub"))});
+        dialog.view()->currentView()->setFocus();
+        QTRY_VERIFY(dialog.isActiveWindow());
+        QTest::keyClick(dialog.view()->currentView(), Qt::Key_Return);
+        QTRY_COMPARE(dialog.folder(), url(QStringLiteral("sub")));
+        waitForItems(dialog, 0);
+        QVERIFY(dialog.isVisible());
+        QCOMPARE(dialog.nameEdit()->text(), QStringLiteral("new.txt"));
+        dialog.nameEdit()->setFocus();
+        QTest::keyClick(dialog.nameEdit(), Qt::Key_Return);
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        QCOMPARE(dialog.chooserResult().urls, QList<QUrl>{url(QStringLiteral("sub/new.txt"))});
+    }
+
     void createsAFolderFromTheMenu()
     {
         QTemporaryDir directory;

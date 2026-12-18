@@ -6,7 +6,7 @@
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.01 Review and acceptance](https://img.shields.io/badge/M32.01-Review%20and%20acceptance-8957e5?style=flat-square)
 [![Acceptance records](https://img.shields.io/badge/acceptance-records-3daee9?style=flat-square)](../acceptance/README.md)
-![Implemented](https://img.shields.io/badge/Implemented-2ea44f?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 **Goal:** review implemented workflows as a whole, prioritize the remaining
 friction and record reproducible acceptance results for every refinement area.
@@ -16,12 +16,11 @@ friction and record reproducible acceptance results for every refinement area.
 [5. Settings](04-settings.md) → [6. Performance](05-performance.md) →
 [7. Testing](06-testing.md)
 
-> [!NOTE]
-> **Status:** implemented. The review, its findings and the acceptance
-> results are recorded in the [acceptance records](../acceptance/README.md).
-> The [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
-> issues and the project board track status. This plan is kept as the
-> original proposal.
+> [!NOTE] **Status:** merged. The review, its findings and the acceptance
+> results are recorded in the [acceptance records](../acceptance/README.md). The
+> [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.01; its
+> issues and the project board track status. This plan is kept as the original
+> proposal.
 
 ## Contents
 
@@ -32,25 +31,24 @@ friction and record reproducible acceptance results for every refinement area.
 
 ## Problem
 
-Plasma Opus now spans dual-pane browsing, file operations, previews and
-editing, search, tagging, Yazi mode, remote locations, mounts, cloud sync,
-Nextcloud and Plasma integrations. Each milestone was verified on its own, but
-no pass yet reviews how these workflows behave together, under realistic
-workloads, or against the principles that inspired them. Several features also
-await checks on a Plasma session or a real Nextcloud server, recorded in
+Plasma Opus now spans dual-pane browsing, file operations, previews and editing,
+search, tagging, Yazi mode, remote locations, mounts, cloud sync, Nextcloud and
+Plasma integrations. Each milestone was verified on its own, but no pass yet
+reviews how these workflows behave together, under realistic workloads, or
+against the principles that inspired them. Several features also await checks on
+a Plasma session or a real Nextcloud server, recorded in
 [pending tasks](../TODO.md).
 
 The other M32 subsections refine specific areas, and M32.06 and M32.07 already
-plan the startup baseline, workflow inventory, end-to-end exercise,
-environment matrix and static analysis. Without a coordinating pass, their
-results stay scattered and remaining limitations are easy to lose.
+plan the startup baseline, workflow inventory, end-to-end exercise, environment
+matrix and static analysis. Without a coordinating pass, their results stay
+scattered and remaining limitations are easy to lose.
 
 M32.01 asks to:
 
-- review end-to-end file-management workflows and prioritize remaining
-  friction;
-- refine cross-feature usability, accessibility, keyboard navigation and
-  visual consistency;
+- review end-to-end file-management workflows and prioritize remaining friction;
+- refine cross-feature usability, accessibility, keyboard navigation and visual
+  consistency;
 - tune performance, reliability and resource use across realistic workloads;
 - validate KIO, mounts, Plasma, the file chooser portal, Nextcloud, cloud sync
   and any available Plasma Impresario handoff together;
@@ -80,9 +78,9 @@ test results of the other subsections and does not repeat them.
 - Use isolated test data, configuration, home and trash locations and synthetic
   credentials; never use real user data or accounts.
 - Record the environment of every result: build type, Qt and KDE Frameworks
-  versions, Plasma session or headless container, display scaling and
-  available optional dependencies. Report environments that could not be
-  exercised rather than treating them as passing.
+  versions, Plasma session or headless container, display scaling and available
+  optional dependencies. Report environments that could not be exercised rather
+  than treating them as passing.
 - Compare with inspirations by principle, such as discoverability, keyboard
   reach or cloud transparency, and adapt gaps to KDE facilities instead of
   copying other interfaces.
@@ -100,8 +98,8 @@ test results of the other subsections and does not repeat them.
 2. Review consistency of labels, shortcuts, focus, states and visuals across
    features, coordinating with the menus, layouts, interaction and settings
    plans. ([#806][issue-806])
-3. Exercise realistic workloads, such as large and deep folders, many tabs,
-   slow or disconnected remote locations, long transfers, thumbnail-heavy views,
+3. Exercise realistic workloads, such as large and deep folders, many tabs, slow
+   or disconnected remote locations, long transfers, thumbnail-heavy views,
    search indexes and cloud sync. Measure resource use against the baseline.
    ([#807][issue-807])
 4. Validate integrations together, including missing, disabled and failing
@@ -119,8 +117,7 @@ test results of the other subsections and does not repeat them.
 ## Open questions
 
 - Which workflows and workloads are representative enough to accept M32?
-- Which Plasma and Nextcloud environments are available for combined
-  validation?
+- Which Plasma and Nextcloud environments are available for combined validation?
 - Is PVS-Studio's licensing and host support suitable for this project?
 
 ---

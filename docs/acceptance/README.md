@@ -9,12 +9,11 @@ These records hold the results of the M32.01 review and acceptance pass: what
 was reviewed, how to reproduce it, what was fixed, and what remains open or
 could not be exercised ([#810][issue-810]).
 
-> [!IMPORTANT]
-> Every result here comes from the headless dev container. Nothing was
-> exercised on a Plasma session, with KWin, xdg-desktop-portal, Baloo, a real
-> server or a real Plasma Impresario install. Each record lists what it could
-> not exercise, the [pending tasks](../TODO.md#m32-refinements) hold the
-> handoffs, and none of it is counted as passing.
+> [!IMPORTANT] This M32.01 record covers the headless review only; it does not
+> claim that Plasma, KWin, the portal, Baloo, real servers or Plasma Impresario
+> were exercised. Later M32.07 checks are recorded in
+> [testing records](../testing/README.md). Remaining platform gaps are listed in
+> [pending tasks](../TODO.md#m32-refinements).
 
 ## Records
 
@@ -52,8 +51,8 @@ tools/dev-container/run.sh tools/analysis/run.sh all build-container
 The test suite ran with 213 of 213 tests passing. A passing CTest test can
 contain skipped functions; the
 [integration record](integrations.md#container-results) lists every skip and
-why. `cloudsyncrunnertest::unreachableRemoteEndsOffline`
-is an expected failure that tracks bug [#817][issue-817].
+why. `cloudsyncrunnertest::unreachableRemoteEndsOffline` is an expected failure
+that tracks bug [#817][issue-817].
 
 ## Results by area
 
@@ -82,8 +81,9 @@ is an expected failure that tracks bug [#817][issue-817].
 
 ### Linked M32 work
 
-M32.01 links these items instead of repeating them. None is complete yet, so
-their results are not part of this acceptance pass.
+M32.01 links these follow-on tasks instead of repeating them. They have since
+been merged; their later results are recorded in M32.06 and M32.07 testing
+records, not retroactively included in this M32.01 snapshot.
 
 | Item                                         | Issue             | Plan                                                   |
 | -------------------------------------------- | ----------------- | ------------------------------------------------------ |

@@ -11,15 +11,13 @@ An inventory of the main process, preload bridge and shared code of a reviewed
 Max File Manager checkout, with suggested KDE/Qt replacements for each module.
 Source: `max-file-manager/src/main`, `src/preload` and `src/shared` (Electron).
 
-**Behaviour references:** [1. UI inventory](ui.md) →
-**2. Backend inventory**
+**Behaviour references:** [1. UI inventory](ui.md) → **2. Backend inventory**
 
-> [!IMPORTANT]
-> This page describes upstream Max File Manager, not Plasma Opus. This reviewed
-> upstream snapshot is not current Plasma Opus behaviour or necessarily the
-> latest upstream version. KDE/Qt replacement notes are design suggestions, not
-> implementation status; see the [roadmap](../ROADMAP.md) for Plasma Opus
-> feature status.
+> [!IMPORTANT] This page describes upstream Max File Manager, not Plasma Opus.
+> This reviewed upstream snapshot is not current Plasma Opus behaviour or
+> necessarily the latest upstream version. KDE/Qt replacement notes are design
+> suggestions, not implementation status; see the [roadmap](../ROADMAP.md) for
+> Plasma Opus feature status.
 
 ## Contents
 
@@ -36,8 +34,8 @@ Source: `max-file-manager/src/main`, `src/preload` and `src/shared` (Electron).
   [editor drafts](#editor-drafts), [search index](#search-index),
   [apps and desktop](#apps-and-desktop), [clipboard](#clipboard),
   [drives](#drives), [app, window and state](#app-window-and-state),
-  [updates](#updates), [MCP](#mcp), [portal](#portal),
-  [non-IPC](#non-ipc), [events](#events-main--renderer)
+  [updates](#updates), [MCP](#mcp), [portal](#portal), [non-IPC](#non-ipc),
+  [events](#events-main--renderer)
 - [Bugs and quirks to note (do not replicate unknowingly)](#bugs-and-quirks-to-note-do-not-replicate-unknowingly)
 - [Main files](#main-files)
 
@@ -112,8 +110,8 @@ bare prefs object.
 
 ## Modules
 
-Each module lists its capabilities, what its tests pin down (where it has
-tests) and a suggested KDE/Qt replacement.
+Each module lists its capabilities, what its tests pin down (where it has tests)
+and a suggested KDE/Qt replacement.
 
 | Module                                                              | Area                                                     | Tests                        |
 | ------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------- |
@@ -203,8 +201,8 @@ Main process: windows, IPC and protocols. No tests.
   - Standalone gallery and editor windows (`?gallery=1&path=` /
     `?editor=1&path=`) are tracked and closed on quit.
 - **Tray**: optional minimize-to-tray and close-to-tray with a **Show**/**Quit**
-  menu. Only active when single-instance is on. If no tray host exists, both
-  are turned off so the window can never be hidden with no way back.
+  menu. Only active when single-instance is on. If no tray host exists, both are
+  turned off so the window can never be hidden with no way back.
 - **Single instance**: the lock is taken before `ready`; a second instance calls
   `process.exit(0)`.
   - A second launch restores and focuses the window and sends `app:open-path`
@@ -741,9 +739,9 @@ Terminal, reveal, drag-out and custom commands. No tests.
 
 #### KDE/Qt replacement
 
-KTerminalLauncherJob; KIO::highlightInFileManager (here that is the app
-itself); QDrag with `QMimeData::setUrls` / KUrlMimeData;
-KIO::CommandLauncherJob or QProcess::startDetached.
+KTerminalLauncherJob; KIO::highlightInFileManager (here that is the app itself);
+QDrag with `QMimeData::setUrls` / KUrlMimeData; KIO::CommandLauncherJob or
+QProcess::startDetached.
 
 ### `fileclip.ts` and `wayland-clip/`
 
@@ -777,8 +775,8 @@ is unfocused.
 
 #### KDE/Qt replacement
 
-QClipboard + QMimeData::setUrls + `KIO::setClipboardDataCut` / `KUrlMimeData`.
-A native, focused Qt window can write the clipboard directly, so the helper is
+QClipboard + QMimeData::setUrls + `KIO::setClipboardDataCut` / `KUrlMimeData`. A
+native, focused Qt window can write the clipboard directly, so the helper is
 unnecessary. Klipper keeps the data after the app exits.
 
 ### `portal.ts` and friends
@@ -1265,9 +1263,9 @@ Agent API, off by default. No tests.
   drive_unmount.
 - **Forwarded to the UI** (`mcp:ui`): command, goto, select, filter, tab (new,
   close, next, prev, reopen, select, rename, lock, color), bookmark (list is
-  answered in main), open_editor, open_gallery, open_preview,
-  properties_dialog, note. `window` (minimize, maximize, close, show,
-  fullscreen, chrome) is handled in main.
+  answered in main), open_editor, open_gallery, open_preview, properties_dialog,
+  note. `window` (minimize, maximize, close, show, fullscreen, chrome) is
+  handled in main.
 
 </details>
 
@@ -1404,14 +1402,13 @@ All calls are `invoke` unless marked otherwise.
 
 ### Non-IPC
 
-- `pathForFile(File)` uses `webUtils.getPathForFile` to turn a dropped file
-  into a path.
+- `pathForFile(File)` uses `webUtils.getPathForFile` to turn a dropped file into
+  a path.
 
 ### Events (main → renderer)
 
 - `fs:changed(dir)`, `job:update(job)`, `search:progress(status)`.
-- `mcp:ui({tool, args, …})` (buffered in preload until the renderer
-  subscribes).
+- `mcp:ui({tool, args, …})` (buffered in preload until the renderer subscribes).
 - `app:open-path(p)`, `window:maximized(bool)`.
 - `state:prefs-patch(patch)`, `state:marks(marks[])`.
 

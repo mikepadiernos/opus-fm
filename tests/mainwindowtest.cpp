@@ -85,6 +85,7 @@
 #include <KSharedConfig>
 #include <KTextEditor/Document>
 #include <KToolBar>
+#include <KUrlNavigator>
 #include <KXMLGUIFactory>
 
 #include <QAbstractItemModel>
@@ -2735,7 +2736,7 @@ private Q_SLOTS:
         QStringList expected;
         {
             MainWindow window;
-            window.resize(1200, 700);
+            window.resize(1200, 1100);
             window.show();
             xmlPath = window.localXMLFile();
             QVERIFY(!xmlPath.isEmpty());
@@ -2829,6 +2830,11 @@ private Q_SLOTS:
             QVERIFY(newTab >= 0 && newTab + 2 < actions.size());
             QVERIFY(actions.at(newTab + 2)->property("toolbarSpacer").toBool());
             QTRY_VERIFY(toolbar->actionGeometry(actions.at(newTab + 2)).width() > 16);
+            window.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(actions.at(newTab + 2)).height() > 100);
+            window.addToolBar(Qt::TopToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
             QVERIFY(actions.contains(home));
             QVERIFY(actions.contains(paneZoom));
             QVERIFY(actions.contains(paneSort));
@@ -3612,6 +3618,46 @@ private Q_SLOTS:
         deletePalette(palette);
     }
 
+    void restoredSideToolbarSpacerFillsAvailableSpace()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        customization.copyTo(&saved);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            saved.copyTo(&customization);
+            config->sync();
+        });
+
+        for (const Qt::ToolBarArea area : {Qt::LeftToolBarArea, Qt::RightToolBarArea}) {
+            customization.deleteGroup();
+            customization.writeEntry("ToolbarArea", int(area));
+            customization.writeEntry("Actions",
+                                     QStringList{QStringLiteral("action:new_tab"), QStringLiteral("spacer"), QStringLiteral("action:search_folder")});
+            MainWindow window;
+            window.resize(1200, 1100);
+            window.show();
+            QToolBar *toolbar = window.toolBar();
+            QCOMPARE(window.toolBarArea(toolbar), area);
+            QCOMPARE(toolbar->orientation(), Qt::Vertical);
+            QAction *spacer = nullptr;
+            for (QAction *action : toolbar->actions()) {
+                if (action->property("toolbarSpacer").toBool()) {
+                    spacer = action;
+                }
+            }
+            QVERIFY(spacer);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+            QAction *after = window.actionCollection()->action(QStringLiteral("search_folder"));
+            QVERIFY(after);
+            QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
+        }
+    }
+
     void defaultToolbarSpacingSurvivesCustomization()
     {
         QTemporaryDir backupDir;
@@ -3629,8 +3675,23 @@ private Q_SLOTS:
         customization.deleteGroup();
         {
             MainWindow window;
-            window.resize(1200, 700);
+            window.resize(1200, 1100);
             window.show();
+            QToolBar *toolbar = window.toolBar();
+            QAction *spacer = nullptr;
+            for (QAction *action : toolbar->actions()) {
+                if (action->property("toolbarSpacer").toBool()) {
+                    spacer = action;
+                }
+            }
+            QVERIFY(spacer);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
+            window.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+            window.addToolBar(Qt::TopToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
             QAction *home = window.actionCollection()->action(QStringLiteral("go_home"));
             QVERIFY(home);
             window.toolBar()->addAction(home);
@@ -3642,7 +3703,7 @@ private Q_SLOTS:
         }
         {
             MainWindow restored;
-            restored.resize(1200, 700);
+            restored.resize(1200, 1100);
             restored.show();
             QToolBar *toolbar = restored.toolBar();
             QAction *spacer = nullptr;
@@ -3653,6 +3714,9 @@ private Q_SLOTS:
             }
             QVERIFY(spacer);
             QTRY_VERIFY(toolbar->actionGeometry(spacer).width() > 16);
+            restored.addToolBar(Qt::LeftToolBarArea, toolbar);
+            QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+            QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
             const auto actions = toolbar->actions();
             QCOMPARE(std::count_if(actions.cbegin(),
                                    actions.cend(),
@@ -3980,6 +4044,7 @@ private Q_SLOTS:
         paneCustomization.deleteGroup();
 
         MainWindow window;
+        window.resize(1200, 1100);
         window.show();
         auto *toolbar = window.toolBar();
         auto *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
@@ -4016,6 +4081,12 @@ private Q_SLOTS:
         QVERIFY(toolbar->actions().last()->isSeparator());
         QVERIFY(drop(toolbar, QStringLiteral("palette"), QStringLiteral("spacer"), {}, QPointF(toolbar->width(), toolbar->height() / 2.0)));
         QVERIFY(toolbar->actions().last()->property("toolbarSpacer").toBool());
+        QAction *addedSpacer = toolbar->actions().last();
+        window.addToolBar(Qt::LeftToolBarArea, toolbar);
+        QTRY_COMPARE(toolbar->orientation(), Qt::Vertical);
+        QTRY_VERIFY(toolbar->actionGeometry(addedSpacer).height() > 100);
+        window.addToolBar(Qt::TopToolBarArea, toolbar);
+        QTRY_COMPARE(toolbar->orientation(), Qt::Horizontal);
         QVERIFY(
             drop(toolbar, QStringLiteral("toolbar"), QStringLiteral("action"), QStringLiteral("go_home"), QPointF(toolbar->width(), toolbar->height() / 2.0)));
         QCOMPARE(toolbar->actions().last(), home);
@@ -4112,6 +4183,286 @@ private Q_SLOTS:
         QCOMPARE(terminalButton->toolButtonStyle(), Qt::ToolButtonTextOnly);
         QCOMPARE(terminalButton->icon().name(), customIconName);
         QCOMPARE(terminal->icon().name(), terminalIconName);
+    }
+
+    void mainToolbarPositionAndLabelsPersist()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        config->group(QStringLiteral("ToolbarCustomization")).copyTo(&saved);
+        config->deleteGroup(QStringLiteral("ToolbarCustomization"));
+        const auto cleanup = qScopeGuard([&] {
+            config->deleteGroup(QStringLiteral("ToolbarCustomization"));
+            KConfigGroup restored = config->group(QStringLiteral("ToolbarCustomization"));
+            saved.copyTo(&restored);
+            config->sync();
+        });
+        const auto choose = [](QToolBar *toolbar, const QString &name) {
+            QTimer::singleShot(0, [name] {
+                auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                QVERIFY(menu);
+                QAction *choice = menu->findChild<QAction *>(name);
+                QVERIFY(choice);
+                choice->trigger();
+                menu->close();
+            });
+            QTimer::singleShot(1000, [] {
+                if (auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                    menu->close();
+                }
+            });
+            QContextMenuEvent event(QContextMenuEvent::Mouse, QPoint(1, 1), toolbar->mapToGlobal(QPoint(1, 1)));
+            QApplication::sendEvent(toolbar, &event);
+        };
+        {
+            MainWindow window;
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            QToolBar *toolbar = window.toolBar();
+            choose(toolbar, QStringLiteral("toolbarPositionLeft"));
+            QCOMPARE(window.toolBarArea(toolbar), Qt::LeftToolBarArea);
+            QCOMPARE(toolbar->orientation(), Qt::Vertical);
+            choose(toolbar, QStringLiteral("toolbarStyleTextBeside"));
+            QCOMPARE(toolbar->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+            choose(toolbar, QStringLiteral("toolbarPositionRight"));
+            QCOMPARE(window.toolBarArea(toolbar), Qt::RightToolBarArea);
+        }
+        {
+            MainWindow window;
+            QToolBar *toolbar = window.toolBar();
+            QCOMPARE(window.toolBarArea(toolbar), Qt::RightToolBarArea);
+            QCOMPARE(toolbar->orientation(), Qt::Vertical);
+            QCOMPARE(toolbar->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+            window.show();
+            choose(toolbar, QStringLiteral("toolbarStyleIcons"));
+            QCOMPARE(toolbar->toolButtonStyle(), Qt::ToolButtonIconOnly);
+            choose(toolbar, QStringLiteral("toolbarPositionTop"));
+            QCOMPARE(window.toolBarArea(toolbar), Qt::TopToolBarArea);
+            window.addToolBar(Qt::BottomToolBarArea, toolbar);
+            QTRY_COMPARE(config->group(QStringLiteral("ToolbarCustomization")).readEntry("ToolbarArea", 0), int(Qt::BottomToolBarArea));
+            auto *customizer = window.findChild<ToolbarCustomizer *>();
+            QVERIFY(customizer);
+            customizer->resetToolbar(toolbar);
+            QCOMPARE(window.toolBarArea(toolbar), Qt::TopToolBarArea);
+        }
+    }
+
+    void searchFieldCanBeAddedToMultipleToolbars()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        const QStringList groups{QStringLiteral("ToolbarCustomization"), QStringLiteral("PaneToolbars")};
+        for (const QString &name : groups) {
+            KConfigGroup saved = backup->group(name);
+            config->group(name).copyTo(&saved);
+            config->deleteGroup(name);
+        }
+        const auto cleanup = qScopeGuard([&] {
+            for (const QString &name : groups) {
+                config->deleteGroup(name);
+                KConfigGroup restored = config->group(name);
+                backup->group(name).copyTo(&restored);
+            }
+            config->sync();
+        });
+        QString paneId;
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.resize(1600, 900);
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(true);
+            Pane *pane = window.inactivePane();
+            paneId = pane->toolbarConfigId();
+            QAction *search = window.actionCollection()->action(QStringLiteral("search_toolbar"));
+            QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+            QVERIFY(search && customize);
+            customize->trigger();
+            auto *list = window.findChild<QListWidget *>(QStringLiteral("toolbarActionList"));
+            auto *menu = window.findChild<QMenu *>(QStringLiteral("toolbarAddMenu"));
+            QVERIFY(list && menu);
+            QListWidgetItem *entry = nullptr;
+            for (int row = 0; row < list->count(); ++row) {
+                if (list->item(row)->data(Qt::UserRole + 1).toString() == QLatin1String("search_toolbar")) {
+                    entry = list->item(row);
+                    break;
+                }
+            }
+            QVERIFY(entry);
+            list->setCurrentItem(entry);
+            Q_EMIT menu->aboutToShow();
+            QAction *add = menu->findChild<QAction *>(QStringLiteral("add:pane:") + paneId);
+            QVERIFY(add && add->isEnabled());
+            add->trigger();
+            QAction *paneSearch = pane->toolbarAction(QStringLiteral("search_toolbar"));
+            QVERIFY(paneSearch && paneSearch != search);
+            QVERIFY(pane->toolBar()->actions().contains(paneSearch));
+            pane->moveToolbarAction(paneSearch, pane->toolBar()->actions().first());
+            auto *field = qobject_cast<QLineEdit *>(pane->toolBar()->widgetForAction(paneSearch));
+            QVERIFY(field);
+            customize->trigger();
+            QTRY_VERIFY(pane->isVisible());
+            QTRY_VERIFY(field->isVisible());
+            field->setFocus();
+            QTRY_COMPARE(window.activePane(), pane);
+            field->setText(QStringLiteral("example"));
+            QCOMPARE(field->text(), QStringLiteral("example"));
+            auto *searchPanel = window.findChild<SearchWidget *>();
+            QVERIFY(searchPanel);
+            QTest::keyClick(field, Qt::Key_Return);
+            QCOMPARE(searchPanel->folder(), pane->url());
+            QTRY_VERIFY(!searchPanel->isRunning());
+            QStringList visible = pane->visibleToolbarActions();
+            visible.removeAll(QStringLiteral("search_toolbar"));
+            pane->setToolbarConfiguration(pane->toolbarActions(), visible, {});
+            QVERIFY2(search->isVisible(), "Hiding the pane search field must not hide the main toolbar field");
+            visible.append(QStringLiteral("search_toolbar"));
+            pane->setToolbarConfiguration(pane->toolbarActions(), visible, {});
+        }
+        {
+            MainWindow window;
+            Pane *pane = window.activePane()->toolbarConfigId() == paneId ? window.activePane() : window.inactivePane();
+            QAction *search = pane->toolbarAction(QStringLiteral("search_toolbar"));
+            QVERIFY(search);
+            QVERIFY(pane->toolBar()->actions().contains(search));
+            QVERIFY(qobject_cast<QLineEdit *>(pane->toolBar()->widgetForAction(search)));
+            const QStringList order = pane->toolbarActions();
+            const QStringList visible = pane->visibleToolbarActions();
+            pane->removeToolbarAction(search);
+            QVERIFY(!pane->toolBar()->actions().contains(search));
+            pane->setToolbarConfiguration(order, visible, {});
+            QVERIFY(pane->toolBar()->actions().contains(search));
+            QVERIFY(qobject_cast<QLineEdit *>(pane->toolBar()->widgetForAction(search)));
+        }
+    }
+
+    void paneLocationCanBeReorderedAndRestored()
+    {
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto config = KSharedConfig::openConfig();
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("PaneToolbars"));
+        config->group(QStringLiteral("PaneToolbars")).copyTo(&saved);
+        config->deleteGroup(QStringLiteral("PaneToolbars"));
+        KConfigGroup savedMain = backup->group(QStringLiteral("ToolbarCustomization"));
+        config->group(QStringLiteral("ToolbarCustomization")).copyTo(&savedMain);
+        config->deleteGroup(QStringLiteral("ToolbarCustomization"));
+        const auto cleanup = qScopeGuard([&] {
+            config->deleteGroup(QStringLiteral("PaneToolbars"));
+            KConfigGroup restored = config->group(QStringLiteral("PaneToolbars"));
+            saved.copyTo(&restored);
+            config->deleteGroup(QStringLiteral("ToolbarCustomization"));
+            KConfigGroup restoredMain = config->group(QStringLiteral("ToolbarCustomization"));
+            savedMain.copyTo(&restoredMain);
+            config->sync();
+        });
+        QString paneId;
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            Pane *pane = window.activePane();
+            paneId = pane->toolbarConfigId();
+            QAction *location = pane->toolbarAction(QStringLiteral("paneLocation"));
+            QVERIFY(location);
+            QVERIFY(pane->toolBar()->actions().contains(location));
+            QAction *back = pane->toolbarAction(QStringLiteral("paneBack"));
+            QVERIFY(back);
+            pane->moveToolbarAction(location, back);
+            QVERIFY(pane->toolBar()->actions().indexOf(location) < pane->toolBar()->actions().indexOf(back));
+            QVERIFY(pane->toolbarActions().contains(location->objectName()));
+        }
+        {
+            MainWindow window;
+            Pane *pane = window.activePane();
+            QCOMPARE(pane->toolbarConfigId(), paneId);
+            QAction *location = pane->toolbarAction(QStringLiteral("paneLocation"));
+            QAction *back = pane->toolbarAction(QStringLiteral("paneBack"));
+            auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+            QVERIFY(location && back && navigator);
+            QVERIFY(pane->toolBar()->actions().indexOf(location) < pane->toolBar()->actions().indexOf(back));
+            const QStringList order = pane->toolbarActions();
+            const QStringList visible = pane->visibleToolbarActions();
+            pane->removeToolbarAction(location);
+            pane->setToolbarConfiguration(order, visible, {});
+            QVERIFY(pane->toolBar()->actions().contains(location));
+            pane->removeToolbarAction(location);
+            QVERIFY(!pane->toolBar()->actions().contains(location));
+            QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+            QVERIFY(customize);
+            customize->trigger();
+            auto *actionList = window.findChild<QListWidget *>(QStringLiteral("toolbarActionList"));
+            auto *addMenu = window.findChild<QMenu *>(QStringLiteral("toolbarAddMenu"));
+            QVERIFY(actionList && addMenu);
+            QListWidgetItem *listedLocation = nullptr;
+            const QString locationId = QStringLiteral("pane:%1:paneLocation").arg(paneId);
+            for (int row = 0; row < actionList->count(); ++row) {
+                if (actionList->item(row)->data(Qt::UserRole + 1).toString() == locationId) {
+                    listedLocation = actionList->item(row);
+                    break;
+                }
+            }
+            QVERIFY(listedLocation);
+            actionList->setCurrentItem(listedLocation);
+            Q_EMIT addMenu->aboutToShow();
+            QAction *addToPane = addMenu->findChild<QAction *>(QStringLiteral("add:pane:") + paneId);
+            QVERIFY(addToPane && addToPane->isEnabled());
+            addToPane->trigger();
+            QVERIFY(pane->toolBar()->actions().contains(location));
+            for (int row = 0; row < actionList->count(); ++row) {
+                if (actionList->item(row)->data(Qt::UserRole + 1).toString() == locationId) {
+                    actionList->setCurrentRow(row);
+                    break;
+                }
+            }
+            Q_EMIT addMenu->aboutToShow();
+            QAction *addToMain = addMenu->findChild<QAction *>(QStringLiteral("add:main"));
+            QVERIFY(addToMain && addToMain->isEnabled());
+            addToMain->trigger();
+            QVERIFY(window.toolBar()->actions().contains(location));
+            QVERIFY(!pane->toolBar()->actions().contains(location));
+            QVERIFY(window.toolBar()->widgetForAction(location)->isAncestorOf(navigator));
+            for (int row = 0; row < actionList->count(); ++row) {
+                if (actionList->item(row)->data(Qt::UserRole + 1).toString() == locationId) {
+                    actionList->setCurrentRow(row);
+                    break;
+                }
+            }
+            Q_EMIT addMenu->aboutToShow();
+            addToPane = addMenu->findChild<QAction *>(QStringLiteral("add:pane:") + paneId);
+            QVERIFY(addToPane && addToPane->isEnabled());
+            addToPane->trigger();
+            QVERIFY(pane->toolBar()->actions().contains(location));
+            QVERIFY(!window.toolBar()->actions().contains(location));
+            QMimeData mime;
+            mime.setData(QStringLiteral("application/x-opus-toolbar-item"), (QStringLiteral("pane\naction\n") + locationId).toUtf8());
+            QDragEnterEvent enter(QPoint(0, 0), Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(window.toolBar(), &enter);
+            QDropEvent drop(QPointF(0, 0), Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(window.toolBar(), &drop);
+            QVERIFY(drop.isAccepted());
+            QVERIFY(window.toolBar()->actions().contains(location));
+            QVERIFY(!pane->toolBar()->actions().contains(location));
+            QWidget *moved = window.toolBar()->widgetForAction(location);
+            QVERIFY2(moved && navigator && moved->isAncestorOf(navigator), "The moved location bar must remain usable");
+            customize->trigger();
+        }
+        {
+            MainWindow window;
+            Pane *pane = window.activePane()->toolbarConfigId() == paneId ? window.activePane() : window.inactivePane();
+            QAction *location = pane->toolbarAction(QStringLiteral("paneLocation"));
+            QVERIFY(location);
+            QWidget *moved = window.toolBar()->widgetForAction(location);
+            QVERIFY2(moved && moved->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar")),
+                     "The moved location bar must be restored with its navigator");
+            QVERIFY(!pane->toolBar()->actions().contains(location));
+        }
     }
 
     void paneToolbarEntriesCanCustomizeAppearance()
@@ -4264,7 +4615,40 @@ private Q_SLOTS:
             // A saved command can be added to the main toolbar and to a pane toolbar.
             QVERIFY(drop(window.toolBar(), QStringLiteral("palette"), name, QPointF(0, 0)));
             QCOMPARE(mainItem(window), saved);
-            QVERIFY(drop(pane->toolBar(), QStringLiteral("palette"), name, QPointF(0, 0)));
+            QListWidgetItem *listedCommand = nullptr;
+            for (int row = 0; row < actionList->count(); ++row) {
+                QListWidgetItem *candidate = actionList->item(row);
+                if (candidate->data(Qt::UserRole + 1).toString() == name) {
+                    listedCommand = candidate;
+                    break;
+                }
+            }
+            QVERIFY2(listedCommand, "The saved command must remain available for other toolbars");
+            actionList->setCurrentItem(listedCommand);
+            auto *addMenu = window.findChild<QMenu *>(QStringLiteral("toolbarAddMenu"));
+            QVERIFY(addMenu);
+            Q_EMIT addMenu->aboutToShow();
+            QAction *addToPane = addMenu->findChild<QAction *>(QStringLiteral("add:pane:") + pane->toolbarConfigId());
+            QVERIFY(addToPane);
+            QVERIFY(addToPane->isEnabled());
+            addToPane->trigger();
+            QVERIFY(paneItem(pane));
+            listedCommand = nullptr;
+            for (int row = 0; row < actionList->count(); ++row) {
+                QListWidgetItem *candidate = actionList->item(row);
+                if (candidate->data(Qt::UserRole + 1).toString() == name) {
+                    listedCommand = candidate;
+                    break;
+                }
+            }
+            QVERIFY(listedCommand);
+            actionList->setCurrentItem(listedCommand);
+            Q_EMIT addMenu->aboutToShow();
+            Pane *otherPane = window.inactivePane();
+            auto *addToOtherPane = addMenu->findChild<QAction *>(QStringLiteral("add:pane:") + otherPane->toolbarConfigId());
+            QVERIFY(addToOtherPane && addToOtherPane->isEnabled());
+            addToOtherPane->trigger();
+            QVERIFY(paneItem(otherPane));
             CustomToolbarItem *item = paneItem(pane);
             QVERIFY(item);
             QCOMPARE(item->source(), saved);
@@ -6058,6 +6442,127 @@ private Q_SLOTS:
         QTRY_COMPARE(pane->url(), QUrl::fromLocalFile(QStringLiteral("/tmp/__path")));
     }
 
+    void editsFullPathFromAbbreviatedBreadcrumbs()
+    {
+        MainWindow window;
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        auto *bar = pane->findChild<QWidget *>(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        QVERIFY(bar && navigator);
+        QTest::mouseClick(bar, Qt::RightButton, Qt::NoModifier, QPoint(bar->width() - 3, bar->height() / 2));
+        QVERIFY(bar->isVisible());
+        QTest::mouseClick(bar, Qt::LeftButton, Qt::NoModifier, QPoint(bar->width() - 3, bar->height() / 2));
+        QTRY_VERIFY(navigator->isVisible());
+        QVERIFY(navigator->isUrlEditable());
+        auto *editor = navigator->findChild<QLineEdit *>();
+        QVERIFY(editor);
+        QTRY_VERIFY(editor->hasFocus());
+        QCOMPARE(QDir::cleanPath(editor->text()), m_a.toLocalFile());
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+
+        QTest::keyClick(editor, Qt::Key_Escape);
+        QTRY_VERIFY(bar->isVisible());
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+
+        pane->editUrl();
+        QTRY_VERIFY(navigator->isVisible());
+        QVERIFY(navigator->isUrlEditable());
+        editor->setText(m_b.toLocalFile());
+        QTest::keyClick(editor, Qt::Key_Return);
+        QTRY_COMPARE(pane->url(), m_b);
+        QCOMPARE(pane->locationPresentation(), Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        editor->setFocus();
+        QTest::keyClick(editor, Qt::Key_Escape);
+        QTRY_VERIFY(bar->isVisible());
+    }
+
+    void fullBreadcrumbToolbarAlignment()
+    {
+        MainWindow window;
+        QFont font = window.font();
+        font.setPointSizeF(14);
+        window.setFont(font);
+        window.resize(1600, 700);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        auto *toolbar = pane->findChild<QToolBar *>(QStringLiteral("paneToolbar"));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        auto *modeButton = pane->findChild<QToolButton *>(QStringLiteral("paneLocationPresentationButton"));
+        auto *locationAction = pane->findChild<QAction *>(QStringLiteral("paneLocation"));
+        auto *configure = pane->findChild<QAction *>(QStringLiteral("paneCustomizeToolbar"));
+        QVERIFY(toolbar && navigator && modeButton && locationAction && configure);
+        QTRY_VERIFY(modeButton->mapTo(toolbar, QPoint()).x() - navigator->mapTo(toolbar, QPoint()).x() - navigator->width() >= 2);
+        const QList<QAction *> actions = toolbar->actions();
+        const int locationIndex = actions.indexOf(locationAction);
+        QVERIFY(locationIndex > 0);
+        QWidget *left = nullptr;
+        for (int i = locationIndex - 1; i >= 0; --i) {
+            QWidget *widget = toolbar->widgetForAction(actions.at(i));
+            if (widget && widget->isVisible()) {
+                left = widget;
+                break;
+            }
+        }
+        QVERIFY(left);
+        const QRect bar(navigator->mapTo(toolbar, QPoint()), navigator->size());
+        const QRect leftBounds(left->mapTo(toolbar, QPoint()), left->size());
+        const QRect rightBounds(modeButton->mapTo(toolbar, QPoint()), modeButton->size());
+        QWidget *rightIcon = toolbar->widgetForAction(configure);
+        QVERIFY(rightIcon && rightIcon->isVisible());
+        const QRect rightIconBounds(rightIcon->mapTo(toolbar, QPoint()), rightIcon->size());
+        QVERIFY(qAbs(leftBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(qAbs(rightBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(qAbs(rightIconBounds.center().y() - bar.center().y()) <= 1);
+        QVERIFY(bar.left() - leftBounds.right() - 1 >= 2);
+        QVERIFY2(rightBounds.left() - bar.right() - 1 >= 2,
+                 qPrintable(QStringLiteral("bar %1-%2, button %3-%4").arg(bar.left()).arg(bar.right()).arg(rightBounds.left()).arg(rightBounds.right())));
+    }
+
+    void fullBreadcrumbFontFollowsApplicationFont()
+    {
+        MainWindow window;
+        QFont font = window.font();
+        font.setPointSizeF(14);
+        window.setFont(font);
+        window.openUrls({m_a, m_b});
+        Pane *const pane = window.activePane();
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *navigator = pane->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        QVERIFY(navigator);
+        QVERIFY(navigator->font().pointSizeF() < font.pointSizeF());
+        const auto buttons = navigator->findChildren<QAbstractButton *>();
+        const auto segment = std::find_if(buttons.cbegin(), buttons.cend(), [](const QAbstractButton *button) {
+            return button->isVisible() && !button->text().isEmpty();
+        });
+        QVERIFY(segment != buttons.cend());
+        QCOMPARE((*segment)->font().pointSizeF(), navigator->font().pointSizeF());
+
+        font.setPointSizeF(18);
+        window.setFont(font);
+        QTRY_VERIFY(navigator->font().pointSizeF() < font.pointSizeF());
+        QVERIFY(navigator->font().pointSizeF() > 14 * 0.9);
+        pane->setLocationPresentation(Pane::LocationPresentation::EditablePath);
+        QCOMPARE(navigator->font().pointSizeF(), font.pointSizeF());
+        pane->setLocationPresentation(Pane::LocationPresentation::AbbreviatedBreadcrumbs);
+        QCOMPARE(navigator->font().pointSizeF(), font.pointSizeF());
+        font.setPixelSize(20);
+        window.setFont(font);
+        pane->setLocationPresentation(Pane::LocationPresentation::FullBreadcrumbs);
+        QCOMPARE(navigator->font().pixelSize(), 18);
+    }
+
     void keepsAbbreviatedBreadcrumbsTogether()
     {
         MainWindow window;
@@ -7505,6 +8010,26 @@ private Q_SLOTS:
         QVERIFY(!view->selectionMode());
     }
 
+    void cutAndPasteMovesSelectionToTheNextItem()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+
+        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        view->selectUrls({file});
+        window.actionCollection()->action(QStringLiteral("cut"))->trigger();
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
+        window.actionCollection()->action(QStringLiteral("paste"))->trigger();
+
+        QTRY_COMPARE(view->itemCount(), 1);
+        QTRY_VERIFY(view->selectedItems().size() == 1);
+        QCOMPARE(view->selectedItems().constFirst().name(), QStringLiteral("sub"));
+    }
+
     void tabAppearanceSettingsApplyToBothPanes()
     {
         KConfigGroup tabs = KSharedConfig::openConfig()->group(QStringLiteral("Tabs"));
@@ -7688,11 +8213,23 @@ private Q_SLOTS:
         QToolButton *mainOverflow = ToolbarOverflow::button(window.toolBar());
         QToolButton *paneOverflow = ToolbarOverflow::button(window.activePane()->toolBar());
         QVERIFY(mainOverflow && paneOverflow);
+        const QStringList savedOrder = window.activePane()->toolbarActions();
         QTRY_VERIFY(!mainOverflow->isVisible());
         QTRY_VERIFY(!paneOverflow->isVisible());
 
         window.resize(420, 500);
         QTRY_VERIFY(mainOverflow->isVisible());
+        QTRY_VERIFY(paneOverflow->isVisible());
+        auto *navigator = window.activePane()->findChild<KUrlNavigator *>(QStringLiteral("paneLocationBar"));
+        QVERIFY(navigator);
+        QTRY_VERIFY2(navigator->isVisible(), "The location bar must remain usable in a narrow pane");
+        QTRY_VERIFY(navigator->width() > 0);
+        QCOMPARE(window.activePane()->toolbarActions(), savedOrder);
+        window.resize(1100, 500);
+        QTRY_VERIFY(!paneOverflow->isVisible());
+        QTRY_VERIFY(navigator->width() >= 80);
+        QCOMPARE(window.activePane()->toolbarActions(), savedOrder);
+        window.resize(420, 500);
         QTRY_VERIFY(paneOverflow->isVisible());
         for (QToolButton *overflow : {mainOverflow, paneOverflow}) {
             QVERIFY(!overflow->toolTip().isEmpty());

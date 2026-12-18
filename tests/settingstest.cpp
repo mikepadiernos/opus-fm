@@ -242,6 +242,7 @@ private Q_SLOTS:
 
     void defaultAppearanceAndBehavior()
     {
+        QVERIFY(!Settings::openFromAnywhere());
         QVERIFY(Settings::alwaysShowTabBar());
         QVERIFY(Settings::newTabsAfterCurrent());
         QCOMPARE(Settings::detailsIconSize(), 24);
@@ -465,7 +466,12 @@ private Q_SLOTS:
 
     void applicationWidgetStyleIsLocalAndFallsBackSafely()
     {
-        const QString originalName = QApplication::style()->name();
+        const auto *installed = AppearanceStyle::installed();
+        const QString originalName = installed ? installed->baseStyle()->name() : QApplication::style()->name();
+        if (installed) {
+            QApplication::setStyle(QStyleFactory::create(originalName));
+        }
+        Settings::setTabShape(Settings::EnumTabShape::FollowStyle);
         auto restore = qScopeGuard([originalName] {
             Settings::self()->setDefaults();
             Settings::self()->save();
@@ -741,7 +747,12 @@ private Q_SLOTS:
 
     void cornerRadiusRoundsHighlightsTabsAndFields()
     {
-        const QString originalName = QApplication::style()->name();
+        const auto *installed = AppearanceStyle::installed();
+        const QString originalName = installed ? installed->baseStyle()->name() : QApplication::style()->name();
+        if (installed) {
+            QApplication::setStyle(QStyleFactory::create(originalName));
+        }
+        Settings::setTabShape(Settings::EnumTabShape::FollowStyle);
         auto restore = qScopeGuard([originalName] {
             Settings::self()->setDefaults();
             Settings::self()->save();
@@ -968,7 +979,12 @@ private Q_SLOTS:
 
     void selectionStylesKeepFocusAndSelectionDistinct()
     {
-        const QString originalName = QApplication::style()->name();
+        const auto *installed = AppearanceStyle::installed();
+        const QString originalName = installed ? installed->baseStyle()->name() : QApplication::style()->name();
+        if (installed) {
+            QApplication::setStyle(QStyleFactory::create(originalName));
+        }
+        Settings::setTabShape(Settings::EnumTabShape::FollowStyle);
         auto restore = qScopeGuard([originalName] {
             Settings::self()->setDefaults();
             Settings::self()->save();
@@ -1564,6 +1580,7 @@ private Q_SLOTS:
         QCOMPARE(tabOf(QStringLiteral("ShowFilePins")), QStringLiteral("Metadata"));
         QCOMPARE(tabOf(QStringLiteral("ShowSizeColumn")), QStringLiteral("Details"));
         QCOMPARE(tabOf(QStringLiteral("DragFromAnywhere")), QStringLiteral("Details"));
+        QCOMPARE(tabOf(QStringLiteral("OpenFromAnywhere")), QStringLiteral("Details"));
         for (const QString &entry : {QStringLiteral("YaziLeftPaneDefault"),
                                      QStringLiteral("YaziRightPaneDefault"),
                                      QStringLiteral("YaziLeftPaneRestore"),
@@ -2437,6 +2454,12 @@ private Q_SLOTS:
         send(QEvent::MouseButtonPress, to, Qt::LeftButton);
         send(QEvent::MouseButtonRelease, to, Qt::NoButton);
         QCOMPARE(view.selectedItems().size(), 1);
+
+        view.setOpenFromAnywhere(true);
+        send(QEvent::MouseButtonPress, from, Qt::LeftButton);
+        send(QEvent::MouseMove, to, Qt::LeftButton);
+        send(QEvent::MouseButtonRelease, to, Qt::NoButton);
+        QCOMPARE(view.selectedItems().size(), 3);
     }
 
     void itemDensityChangesRowHeightAndIconSpacing()
@@ -2645,8 +2668,25 @@ private Q_SLOTS:
         QCOMPARE(navigation->contentsMargins(), navigationMargins * 2);
     }
 
+    void defaultPaneTabsUseAccentWithHighContrastFallback()
+    {
+        QCOMPARE(int(Settings::tabShape()), int(Settings::EnumTabShape::Accent));
+        ColorSchemes::setHighContrastPreferredForTesting(false);
+        const auto restore = qScopeGuard([] {
+            ColorSchemes::setHighContrastPreferredForTesting(std::nullopt);
+        });
+        QCOMPARE(AppearanceStyle::configured().tabShape, AppearanceStyle::TabShape::Accent);
+        ColorSchemes::setHighContrastPreferredForTesting(true);
+        Settings::setSuspendEffectsInHighContrast(true);
+        QCOMPARE(AppearanceStyle::configured().tabShape, AppearanceStyle::TabShape::FollowStyle);
+        ColorSchemes::setHighContrastPreferredForTesting(false);
+        Settings::setTabShape(Settings::EnumTabShape::FollowStyle);
+        QCOMPARE(AppearanceStyle::configured().tabShape, AppearanceStyle::TabShape::FollowStyle);
+    }
+
     void tabShapesColoursAndStatusBarStylesApply()
     {
+        Settings::setTabShape(Settings::EnumTabShape::FollowStyle);
         const QString originalName = QApplication::style()->name();
         MainWindow window;
         auto *colors = window.findChild<TabColors *>();
@@ -2940,7 +2980,7 @@ private Q_SLOTS:
         QVERIFY(!KSharedConfig::openConfig()->group(QStringLiteral("Themes")).hasKey("SpacingScale"));
         QCOMPARE(Settings::folderColorRules(), rules);
         window.resetAppearance();
-        QCOMPARE(window.statusBar()->currentMessage(), QStringLiteral("The appearance options already follow Plasma."));
+        QCOMPARE(window.statusBar()->currentMessage(), QStringLiteral("The appearance options are already at their defaults."));
     }
 
     void themeProfilesSaveLoadImportAndExport()
@@ -3005,7 +3045,7 @@ private Q_SLOTS:
         dialog.findChild<QPushButton *>(QStringLiteral("resetThemeProfileAppearance"))->click();
         confirm = false;
         QCOMPARE(spacing->value(), 100);
-        QCOMPARE(tabShape->currentIndex(), int(Settings::EnumTabShape::FollowStyle));
+        QCOMPARE(tabShape->currentIndex(), int(Settings::EnumTabShape::Accent));
         QVERIFY(manager->loadProfile(id));
         QCOMPARE(spacing->value(), 175);
         QCOMPARE(tabShape->currentIndex(), int(Settings::EnumTabShape::Flat));
