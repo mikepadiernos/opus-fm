@@ -130,7 +130,7 @@ private Q_SLOTS:
         QVERIFY(source.open(QIODevice::ReadOnly));
         const QByteArray svg = source.readAll();
         QVERIFY(svg.contains("SPDX-License-Identifier: GPL-3.0-or-later"));
-        QVERIFY(svg.contains("<title>Plasma Opus</title>"));
+        QVERIFY(svg.contains("<title>Plasma Opus File Manager</title>"));
         // The wordmark is outlined, so it renders without the font installed.
         QVERIFY(!svg.contains("<text"));
 
@@ -139,12 +139,14 @@ private Q_SLOTS:
         const QImage image = reader.read();
         QVERIFY2(!image.isNull(), qPrintable(reader.errorString()));
 
-        // Average the wordmark "Plasma", which uses the variant's text colour.
+        // "Plasma" and "File Manager" use the variant's text colour.
         qreal lightness = 0;
         int count = 0;
-        for (int y = 30; y < 120; ++y) {
+        int qualifierPixels = 0;
+        for (int y = 30; y < 151; ++y) {
             for (int x = 180; x < 495; ++x) {
                 const QColor c = image.pixelColor(x, y);
+                qualifierPixels += y >= 120 && c.alpha() > 128;
                 if (c.alpha() == 255) {
                     lightness += c.lightnessF();
                     ++count;
@@ -152,6 +154,7 @@ private Q_SLOTS:
             }
         }
         QVERIFY(count > 1000);
+        QVERIFY(qualifierPixels > 250);
         lightness /= count;
         QVERIFY2(dark ? lightness > 0.9 : lightness < 0.2, qPrintable(QString::number(lightness)));
     }
