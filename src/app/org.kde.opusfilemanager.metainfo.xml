@@ -23,9 +23,9 @@
     </ul>
   </description>
   <launchable type="desktop-id">org.kde.opusfilemanager.desktop</launchable>
-  <url type="homepage">https://github.com/mikepadiernos/plasma-opus</url>
-  <url type="bugtracker">https://github.com/mikepadiernos/plasma-opus/issues</url>
-  <url type="vcs-browser">https://github.com/mikepadiernos/plasma-opus</url>
+  <url type="homepage">https://github.com/mikepadiernos/opus-fm</url>
+  <url type="bugtracker">https://github.com/mikepadiernos/opus-fm/issues</url>
+  <url type="vcs-browser">https://github.com/mikepadiernos/opus-fm</url>
   <provides>
     <binary>opus-fm</binary>
   </provides>
