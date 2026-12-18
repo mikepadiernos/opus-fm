@@ -1318,6 +1318,94 @@ private Q_SLOTS:
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("DetailsColumnPresets"));
     }
 
+    void cardSelectionMarkersCanBeEnabledAndDisabled()
+    {
+        const bool previous = Settings::cardSelectionMarkers();
+        const auto restore = qScopeGuard([previous] {
+            Settings::setCardSelectionMarkers(previous);
+        });
+        Settings::setCardSelectionMarkers(false);
+        FolderView view;
+        view.resize(600, 400);
+        view.setPreviewsEnabled(false);
+        view.setUrl(m_a);
+        view.setSelectionMarkersVisible(false);
+        view.setSelectionMode(false);
+        view.setViewMode(FolderView::ViewMode::Cards);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 3);
+        QSignalSpy activated(&view, &FolderView::itemActivated);
+        auto *listing = view.currentView();
+        auto *delegate = qobject_cast<CardDelegate *>(listing->itemDelegate());
+        QVERIFY(delegate);
+        const QModelIndex index = listing->model()->index(0, 0);
+        QTRY_VERIFY(!listing->visualRect(index).isEmpty());
+        const QRect marker = CardDelegate::markerRect(CardDelegate::cardRect(listing->visualRect(index), delegate->itemSpace()), listing->layoutDirection());
+        const QImage withoutMarker = listing->viewport()->grab(marker).toImage();
+
+        Settings::setCardSelectionMarkers(true);
+        view.reloadListingSettings();
+        QTRY_VERIFY(listing->viewport()->grab(marker).toImage() != withoutMarker);
+        QVERIFY(!view.selectionMarkersVisible());
+        const QImage withMarker = listing->viewport()->grab(marker).toImage();
+        Settings::setCardSelectionMarkers(false);
+        view.reloadListingSettings();
+        QTRY_VERIFY(listing->viewport()->grab(marker).toImage() != withMarker);
+        Settings::setCardSelectionMarkers(true);
+        view.reloadListingSettings();
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker.center());
+        QCOMPARE(view.selectedItems().size(), 1);
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker.center());
+        QVERIFY(view.selectedItems().isEmpty());
+        listing->setLayoutDirection(Qt::RightToLeft);
+        const QRect rtlMarker = CardDelegate::markerRect(CardDelegate::cardRect(listing->visualRect(index), delegate->itemSpace()), Qt::RightToLeft);
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, rtlMarker.center());
+        QCOMPARE(view.selectedItems().size(), 1);
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, rtlMarker.center());
+        QVERIFY(view.selectedItems().isEmpty());
+        QTest::mouseDClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, rtlMarker.center());
+        QTest::mouseRelease(listing->viewport(), Qt::LeftButton, Qt::NoModifier, rtlMarker.center());
+        QCOMPARE(activated.size(), 0);
+    }
+
+    void cardSelectionMarkersDoNotAffectOtherViews()
+    {
+        const bool previous = Settings::cardSelectionMarkers();
+        const auto restore = qScopeGuard([previous] {
+            Settings::setCardSelectionMarkers(previous);
+        });
+        Settings::setCardSelectionMarkers(true);
+        FolderView view;
+        view.resize(600, 400);
+        view.setUrl(m_a);
+        view.setSelectionMarkersVisible(false);
+        view.setSelectionMode(false);
+        view.show();
+        QTRY_COMPARE(view.itemCount(), 3);
+        for (const auto mode : {FolderView::ViewMode::Details, FolderView::ViewMode::Icons, FolderView::ViewMode::Compact}) {
+            view.setViewMode(mode);
+            view.clearSelection();
+            auto *listing = view.currentView();
+            const QModelIndex row = listing->model()->index(0, 0);
+            QTRY_VERIFY(!listing->visualRect(row).isEmpty());
+            const QRect rect = listing->visualRect(row);
+            const QPoint position(rect.left() + 8, rect.bottom() - 8);
+            QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, position);
+            QCOMPARE(view.selectedItems().size(), 1);
+            QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, position);
+            QCOMPARE(view.selectedItems().size(), 1);
+        }
+        view.setViewMode(FolderView::ViewMode::Cards);
+        view.clearSelection();
+        auto *listing = view.currentView();
+        const QModelIndex index = listing->model()->index(0, 0);
+        QTRY_VERIFY(!listing->visualRect(index).isEmpty());
+        const QPoint marker = listing->visualRect(index).topLeft() + QPoint(10, 10);
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker);
+        QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker);
+        QVERIFY(view.selectedItems().isEmpty());
+    }
+
     void selectionMarkersAndModeToggleWithoutActivation()
     {
         FolderView view;
