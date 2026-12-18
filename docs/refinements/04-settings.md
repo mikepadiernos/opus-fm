@@ -15,6 +15,12 @@ off by default. When enabled, it follows the desktop's single- or double-click
 policy; dragging from an empty part of a row still selects with a rectangle
 unless **Drag files and folders from anywhere in their row** is on.
 
+In **View › Cards**, **Show selection markers in Cards view** is off by default.
+It applies to Cards in both panes without enabling markers in other views. The
+pane's selection-marker action and selection mode can still show markers in all
+view modes. The setting is saved as `Views/CardSelectionMarkers` and applies
+when preferences are applied.
+
 **M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
 [2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
 [4. Interaction](03-interaction.md) → **5. Settings** →

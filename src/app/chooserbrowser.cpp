@@ -185,13 +185,6 @@ QWidget *ChooserBrowser::createControls()
     auto *controls = new QWidget(this);
     auto *row = new QHBoxLayout(controls);
     row->setContentsMargins(0, 0, 0, 0);
-    for (QAction *mode : m_viewActions->actions()) {
-        auto *button = new QToolButton(controls);
-        button->setAutoRaise(true);
-        button->setDefaultAction(mode);
-        button->setAccessibleName(mode->text());
-        row->addWidget(button);
-    }
     row->addStretch(1);
     auto *options = new QToolButton(controls);
     UiConventions::setupPanelOptionsButton(options, i18nc("@info:tooltip", "File chooser options"));
@@ -251,4 +244,9 @@ void ChooserBrowser::updateActions()
 FolderView *ChooserBrowser::view() const
 {
     return m_view;
+}
+
+QList<QAction *> ChooserBrowser::viewActions() const
+{
+    return m_viewActions->actions();
 }
