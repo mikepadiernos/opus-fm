@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Plasma Opus
+Name=Plasma Opus File Manager
 GenericName=Dual-Pane File Manager
 Comment=Dual-pane file manager for KDE Plasma
-Exec=@KDE_INSTALL_FULL_BINDIR@/opus-file-manager %U
-TryExec=@KDE_INSTALL_FULL_BINDIR@/opus-file-manager
+Exec=@KDE_INSTALL_FULL_BINDIR@/opus-fm %U
+TryExec=@KDE_INSTALL_FULL_BINDIR@/opus-fm
 Icon=org.kde.opusfilemanager
 Terminal=false
 Categories=Qt;KDE;System;FileTools;FileManager;
