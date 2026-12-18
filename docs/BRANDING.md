@@ -20,15 +20,16 @@ only the application's own identity is drawn here.
 
 ## Identity
 
-| Item          | Value                                                         |
-| ------------- | ------------------------------------------------------------- |
-| Name          | Plasma Opus File Manager                                      |
-| Short name    | `opus-fm`                                                     |
-| Summary       | Dual-pane file manager for KDE Plasma                         |
-| Desktop entry | `org.kde.opusfilemanager.desktop`                             |
-| Icon name     | `org.kde.opusfilemanager`, `org.kde.opusfilemanager-symbolic` |
-| Executable    | `opus-fm` (`opus-file-manager` remains available)             |
-| D-Bus service | `org.kde.opus-file-manager`                                   |
+| Item           | Value                                                         |
+| -------------- | ------------------------------------------------------------- |
+| Name           | Plasma Opus File Manager                                      |
+| Short name     | `opus-fm`                                                     |
+| Project folder | `opus-fm`                                                     |
+| Summary        | Dual-pane file manager for KDE Plasma                         |
+| Desktop entry  | `org.kde.opusfilemanager.desktop`                             |
+| Icon name      | `org.kde.opusfilemanager`, `org.kde.opusfilemanager-symbolic` |
+| Executable     | `opus-fm` (`opus-file-manager` remains available)             |
+| D-Bus service  | `org.kde.opus-file-manager`                                   |
 
 `src/core/appidentity.cpp` defines the name, summary, desktop file name and
 D-Bus service once. The name and summary are translated through the application
@@ -75,7 +76,7 @@ with `prefers-color-scheme` (paths relative to the repository root):
   />
   <img
     src="src/app/branding/plasma-opus-logo.svg"
-    alt="Plasma Opus"
+    alt="Plasma Opus File Manager"
     width="384"
     height="80"
   />
@@ -120,7 +121,7 @@ The startup presentation embeds the light-background logo
 
 ## Licence
 
-All Plasma Opus branding assets are original work, licensed under
+All Plasma Opus File Manager branding assets are original work, licensed under
 GPL-3.0-or-later like the rest of the project, and carry SPDX headers.
 
 The wordmark was set in

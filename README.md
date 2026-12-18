@@ -218,12 +218,12 @@ decorations, blur and the Plasma theme are absent. See the
 
 ### Requirements
 
-Plasma Opus runs on Linux with KDE Plasma. Building it needs a C++20 compiler,
-CMake 3.25+, Ninja, Qt 6.8+ and KDE Frameworks 6.20+. Run `./install.sh --deps`
-to print the build and optional feature packages for your distribution; it does
-not install them. Run `./install.sh --check` to configure without building: it
-reports the toolchain and which optional features the build will include, and
-names the packages to install when something is missing.
+Plasma Opus File Manager runs on Linux with KDE Plasma. Building it needs a
+C++20 compiler, CMake 3.25+, Ninja, Qt 6.8+ and KDE Frameworks 6.20+. Run
+`./install.sh --deps` to print the build and optional feature packages for your
+distribution; it does not install them. Run `./install.sh --check` to configure
+without building: it reports the toolchain and which optional features the build
+will include, and names the packages to install when something is missing.
 
 > [!TIP] To build for development, run the tests, use the headless dev container
 > on other hosts such as macOS, run the optional mise tasks or contribute, see
@@ -235,7 +235,8 @@ names the packages to install when something is missing.
 Pass folders or URLs as arguments: the first opens in the active pane, the
 second in the other pane, and additional arguments in tabs in the active pane.
 Without arguments, the configured startup or restored session is used. When
-Plasma Opus is already running, the arguments open in the existing window.
+Plasma Opus File Manager is already running, the arguments open in the existing
+window.
 
 ### Install
 
@@ -251,9 +252,9 @@ Run `./install.sh` to build a release and install it for the current user under
 Two opt-in flags change desktop defaults; see
 [KDE Plasma integration](docs/integrations/kde-plasma.md):
 
-- `--default` makes Plasma Opus the default folder handler and lets it answer
-  **Show in folder** requests through `org.freedesktop.FileManager1`.
-- `--file-chooser` lets Plasma Opus answer the Open and Save dialogs that
+- `--default` makes the application the default folder handler and lets it
+  answer **Show in folder** requests through `org.freedesktop.FileManager1`.
+- `--file-chooser` lets the application answer the Open and Save dialogs that
   Flatpak, Snap and other portal-enabled applications request through the XDG
   file chooser portal, keeping KDE's chooser as the fallback. Run
   `opus-file-manager --install-portal` or `--uninstall-portal` to switch it on
@@ -274,13 +275,13 @@ path to include in a bug report.
 | Rebuild from a fresh build tree | `./install.sh --clean`                |
 | Use another compiler            | `./install.sh -DCMAKE_CXX_COMPILER=…` |
 | Install system-wide             | `./install.sh --system`               |
-| Remove Plasma Opus              | `./install.sh --uninstall`            |
+| Remove the application          | `./install.sh --uninstall`            |
 
 `./install.sh --uninstall` uses the prefix of the last install from the same
 build tree, so run it with the same `OPUSFM_BUILD_DIR`. It restores the previous
 file chooser, removes the installed files, and removes the D-Bus activation
-file, KWin script and autostart entries Plasma Opus added; settings and session
-state are kept. If Plasma Opus is the folder handler, it hands folders back to
+file, KWin script and autostart entries the application added; settings and
+session state are kept. If it is the folder handler, it hands folders back to
 Dolphin when Dolphin is installed.
 
 The app icon, desktop entry and AppStream metadata are installed with the
