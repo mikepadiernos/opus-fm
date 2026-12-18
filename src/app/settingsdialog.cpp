@@ -3455,6 +3455,7 @@ QWidget *SettingsDialog::createCardsPage()
     columns->setSpecialValueText(i18nc("@item:inrange card columns", "Automatic"));
     columns->setToolTip(i18nc("@info:tooltip", "Automatic fits as many cards as the pane is wide."));
     form->addRow(i18nc("@label:spinbox", "Columns:"), columns);
+    form->addRow({}, checkBox(QStringLiteral("CardSelectionMarkers"), i18nc("@option:check", "Show selection markers in Cards view")));
     addDensityRows(form, QStringLiteral("CardsDensity"), QStringLiteral("CardsCustomSpace"));
     form->addRow(i18nc("@label", "Metadata shown:"), bound(new IconInformationList(nullptr, true), QStringLiteral("CardInformation"), "information"));
     return page;

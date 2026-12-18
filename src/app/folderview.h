@@ -322,6 +322,8 @@ private:
     KFileItem itemAt(QAbstractItemView *view, const QPoint &viewportPos) const;
     /// Updates the selection for items removed by a job passed to followRemoval().
     void applyRemovalSelection();
+    /// Returns whether selection markers are enabled for the given listing view.
+    bool selectionMarkersVisibleFor(const QAbstractItemView *view) const;
     /// Shows why the view is empty over each view's items, and in its accessible description.
     void updateListingState();
 
