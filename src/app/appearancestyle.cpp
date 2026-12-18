@@ -786,7 +786,7 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
     if (element == CE_TabBarTabLabel && m_options.tabShape == TabShape::Accent && isPaneTabBar(widget)) {
         if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
             const auto *bar = qobject_cast<const QTabBar *>(widget);
-            const QColor background = accentTabBackground(*tab, tabColor(*tab, widget));
+            const QColor background = accentTabBackground(*tab, tabColor(*tab, widget), widget);
             const QColor specified = tab->tabIndex >= 0 && tab->tabIndex < bar->count() && m_options.tabColorStrength == TabColorStrength::Text
                 ? bar->tabTextColor(tab->tabIndex)
                 : QColor();
@@ -814,7 +814,7 @@ void AppearanceStyle::drawControl(ControlElement element, const QStyleOption *op
             }
             const QColor color = tabColor(*tab, widget);
             if (shape != TabShape::FollowStyle) {
-                drawTabShape(*tab, shape, color, painter);
+                drawTabShape(*tab, shape, color, painter, widget);
                 return;
             }
             QProxyStyle::drawControl(element, option, painter, widget);
@@ -871,10 +871,17 @@ QColor AppearanceStyle::tabColor(const QStyleOptionTab &tab, const QWidget *widg
     return data.typeId() == QMetaType::QColor ? data.value<QColor>() : QColor();
 }
 
-QColor AppearanceStyle::accentTabBackground(const QStyleOptionTab &tab, const QColor &color) const
+QColor AppearanceStyle::accentTabBackground(const QStyleOptionTab &tab, const QColor &color, const QWidget *widget) const
 {
     const bool selected = tab.state & State_Selected;
     const bool hovered = (tab.state & State_MouseOver) && (tab.state & State_Enabled);
+    const QColor window = tab.palette.color(colorGroup(&tab), QPalette::Window);
+    if (window.lightness() >= 128 && !selected && !hovered && !color.isValid()) {
+        // Breeze's header palette can differ from the tab bar's window palette.
+        const auto *mainWindow = widget ? qobject_cast<const QMainWindow *>(widget->window()) : nullptr;
+        const auto *toolbar = mainWindow ? mainWindow->findChild<QToolBar *>(QStringLiteral("mainToolBar"), Qt::FindDirectChildrenOnly) : nullptr;
+        return toolbar ? toolbar->palette().color(colorGroup(&tab), QPalette::Window) : window;
+    }
     QColor background = color.isValid() ? tabColorFill(Qt::black, color, m_options.tabColorStrength, selected) : QColor(Qt::black);
     if (selected || hovered) {
         const QColor accent = ColorSchemes::readable(tab.palette.color(colorGroup(&tab), QPalette::Highlight), Qt::black, 3.0);
@@ -883,7 +890,7 @@ QColor AppearanceStyle::accentTabBackground(const QStyleOptionTab &tab, const QC
     return background;
 }
 
-void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter) const
+void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter, const QWidget *widget) const
 {
     const bool selected = tab.state & State_Selected;
     const bool hovered = (tab.state & State_MouseOver) && (tab.state & State_Enabled);
@@ -896,7 +903,7 @@ void AppearanceStyle::drawTabShape(const QStyleOptionTab &tab, TabShape shape, c
     const QRectF rect = shape == TabShape::Accent ? QRectF(tab.rect) : QRectF(tab.rect).adjusted(1, 1, -1, -1);
     QColor fill;
     if (shape == TabShape::Accent) {
-        fill = accentTabBackground(tab, tabColor);
+        fill = accentTabBackground(tab, tabColor, widget);
     } else if (tabColor.isValid()) {
         fill = tabColorFill(tab.palette.color(group, QPalette::Window), tabColor, m_options.tabColorStrength, selected);
         if (hovered && !selected) {
