@@ -26,7 +26,7 @@ are grouped by milestone or cross-cutting work:
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Verification](#verification)                                      | 1        | A consistent Linux Qt/KDE toolchain and a working private D-Bus session                                                             | —                                                         |
 | [Selection metadata panel](#selection-metadata-panel-968)          | 1        | A Plasma session and investigation of the editor layout test crash                                                                  | —                                                         |
-| [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -70,6 +70,7 @@ Every handoff, in the order it appears:
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Media column full-suite verification](#media-column-full-suite-verification-964)             | Cross-cutting                                                                  | [#964]         | Check board                         |
 | [Selection metadata panel](#selection-metadata-panel-968)                                     | Cross-cutting                                                                  | [#968]         | Development                         |
+| [Application name verification](#application-name-verification-972)                           | Cross-cutting                                                                  | [#972]         | ![Development][development]         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
@@ -192,6 +193,27 @@ handoff.
 [#968]: https://github.com/mikepadiernos/plasma-opus/issues/968
 
 ## Native installation
+
+### Application name verification (#972)
+
+- **Issue:** [#972], **Development**, confirmed on 2026-12-17.
+- **Blocker:** The full offscreen suite did not complete on the native host:
+  private-session services repeatedly restarted, and some UI tests failed or
+  crashed. The causes and whether they reproduce on the unchanged base have not
+  been established.
+- **Confirmed state:** The build, identity, tray, KRunner, desktop and AppStream
+  checks passed. Both command names worked in a staged install. The full run
+  reported failures in `settingsconsistencytest` and
+  `nextcloudaccountsdialogtest`, and crashes in `previeweditingtest`,
+  `mainwindowtest` and `fiveregionlayouttest`. `searchwidgettest`,
+  `filemanagerservice-dbus` and `startup-check` did not finish before their runs
+  were stopped.
+- **Steps to resume:** Run the full suite in an isolated supported environment
+  on both the unchanged base and the issue branch. Investigate any differences,
+  resolve regressions and complete the full verification before advancing the
+  issue to Review. Do not replace the installed preview with the branch build.
+
+[#972]: https://github.com/mikepadiernos/plasma-opus/issues/972
 
 ### Native KIO worker discovery (#903)
 

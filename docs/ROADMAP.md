@@ -2762,6 +2762,8 @@ vertical toolbar spacer has a
 [Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
 The selection metadata panel has a
 [verification handoff](TODO.md#selection-metadata-panel-968).
+Application naming has a
+[test-suite verification handoff](TODO.md#application-name-verification-972).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at
