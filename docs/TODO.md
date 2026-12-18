@@ -192,7 +192,7 @@ with more than one issue label the first field **Milestone and issues**.
 
 [#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 
 ### Lower pane tab on Plasma (#925)
 
@@ -2363,7 +2363,7 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 3. Repeat the listing workloads on a slow USB disk and a network share, and an
    indexed search with Baloo enabled.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
 [#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
 [#228]: https://github.com/mikepadiernos/plasma-opus/issues/228
