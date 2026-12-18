@@ -6,6 +6,7 @@
 
 #include <QHash>
 #include <QKeySequence>
+#include <QList>
 #include <QUrl>
 #include <QWidget>
 
@@ -37,6 +38,8 @@ public:
     explicit ChooserBrowser(KUrlNavigator *navigator, bool multiple, QWidget *parent = nullptr);
     /// The folder listing shared by all three presentations.
     FolderView *view() const;
+    /// The actions for Details, Grid and Yazi presentation.
+    QList<QAction *> viewActions() const;
 
 Q_SIGNALS:
     /// Requests confirmation of the selection in the middle Yazi column.
