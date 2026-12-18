@@ -2,7 +2,7 @@
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
 [![Milestones M19–M20](https://img.shields.io/badge/milestones-M19%E2%80%93M20-8957e5?style=flat-square)](ROADMAP.md#m19-branding)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 [![Caveats](https://img.shields.io/badge/caveats-branding-bf8700?style=flat-square)](CAVEATS.md#branding)
 [![Release notes template](https://img.shields.io/badge/release-template-6e7781?style=flat-square)](releases/TEMPLATE.md)
 
