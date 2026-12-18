@@ -51,7 +51,7 @@ public:
         Square,
         /// No fill for the active tab, only its indicator.
         Flat,
-        /// Black tabs with dark-accent hover and active backgrounds.
+        /// Toolbar-surface light tabs or black dark tabs, with dark-accent hover and active backgrounds.
         Accent,
     };
 
@@ -197,16 +197,17 @@ private:
     bool customSelection() const;
     bool isRestyledFrame(const QWidget *widget) const;
     /// Draws a tab shape that Plasma Opus styles itself.
-    void drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter) const;
+    void drawTabShape(const QStyleOptionTab &tab, TabShape shape, const QColor &tabColor, QPainter *painter, const QWidget *widget) const;
     /// The colour of the tab drawn with @p tab, stored as a QColor in QTabBar::tabData(), when tab colours show as fills.
     QColor tabColor(const QStyleOptionTab &tab, const QWidget *widget) const;
     /**
      * Computes the default pane tab background for its state and optional folder colour.
      * @param tab the tab palette and state
      * @param color an optional folder colour
-     * @returns the opaque background colour
+     * @param widget the tab bar used to find the main toolbar's light-mode surface
+     * @returns the background colour
      */
-    QColor accentTabBackground(const QStyleOptionTab &tab, const QColor &color) const;
+    QColor accentTabBackground(const QStyleOptionTab &tab, const QColor &color, const QWidget *widget) const;
     /// Paints the status bar style behind the contents of @p bar.
     void paintStatusBar(QWidget *bar) const;
     /// Whether @p metric is padding or spacing that the spacing scale applies to.
