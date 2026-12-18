@@ -141,8 +141,12 @@ private Q_SLOTS:
         QVERIFY(button(&panel, QStringLiteral("previewEditClose"))->isVisible());
         auto *editor = panel.findChild<EditorPanel *>(QStringLiteral("previewEditor"));
         QVERIFY(editor);
-        QVERIFY(!editor->findChild<QPushButton *>(QStringLiteral("editorOpen"))->isVisible());
-        QVERIFY(!editor->findChild<QPushButton *>(QStringLiteral("editorHide"))->isVisible());
+        auto *open = editor->findChild<QAbstractButton *>(QStringLiteral("editorOpen"));
+        auto *hide = editor->findChild<QAbstractButton *>(QStringLiteral("editorHide"));
+        QVERIFY(open);
+        QVERIFY(hide);
+        QVERIFY(!open->isVisible());
+        QVERIFY(!hide->isVisible());
         QVERIFY(!editor->findChild<QWidget *>(QStringLiteral("editorPlacement"))->isVisible());
         KTextEditor::Document *doc = document(panel);
         QCOMPARE(doc->text().toUtf8(), contents);
