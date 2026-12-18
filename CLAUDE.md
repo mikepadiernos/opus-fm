@@ -36,8 +36,8 @@ Canonical shared contract: `~/Library/.projects/.personal/CLAUDE.md`.
 - `docs/BUGS.md`: reported bugs and completion status.
 - `docs/CAVEATS.md`: limitations of implemented features and recommendations.
 - `docs/EDGE.md`: potential edge cases and test scenarios.
-- `docs/parity/`: upstream behaviour references, not necessarily current Plasma
-  Opus behaviour.
+- `docs/parity/`: upstream behaviour references, not necessarily current
+  application behaviour.
 
 ## Commands
 
