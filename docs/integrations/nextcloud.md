@@ -589,7 +589,7 @@ older app versions, read-only shares and shared albums, expired credentials,
 offline servers, concurrent edits and cancellation. File workflows must keep
 working when no optional Nextcloud app is installed.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [proposal]: https://img.shields.io/badge/Proposal-6e7781?style=flat-square
 [rejected]: https://img.shields.io/badge/Rejected-cf222e?style=flat-square
 [m27]: ../ROADMAP.md#m27-integrations
