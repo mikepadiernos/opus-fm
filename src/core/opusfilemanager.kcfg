@@ -397,6 +397,10 @@
       <min>0</min>
       <max>12</max>
     </entry>
+    <entry name="CardSelectionMarkers" type="Bool">
+      <label>Show selection markers in Cards view</label>
+      <default>false</default>
+    </entry>
     <entry name="CardsDensity" type="Enum">
       <label>Space around cards in the card view</label>
       <choices>
