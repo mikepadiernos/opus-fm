@@ -9,10 +9,11 @@
 ![Qt 6.8+](https://img.shields.io/badge/Qt-6.8%2B-41CD52?style=flat-square&logo=qt&logoColor=white)
 ![KDE Frameworks 6.20+](https://img.shields.io/badge/KDE%20Frameworks-6.20%2B-1D99F3?style=flat-square&logo=kde&logoColor=white)
 
-How to build, test and contribute to Plasma Opus: build and test commands, the
-headless dev container, optional mise tasks, formatting, code conventions and
-the project workflow from issue to merge. To install Plasma Opus for everyday
-use, see [Install](../../README.md#install) in the project README.
+How to build, test and contribute to Plasma Opus File Manager: build and test
+commands, the headless dev container, optional mise tasks, formatting, code
+conventions and the project workflow from issue to merge. To install the
+application for everyday use, see [Install](../../README.md#install) in the
+project README.
 
 > [!NOTE] The [project instructions](../../CLAUDE.md) are the authoritative
 > rules; this guide summarizes them. If the two disagree, follow the project
@@ -33,7 +34,7 @@ use, see [Install](../../README.md#install) in the project README.
 
 ## Requirements
 
-Plasma Opus builds on Linux with:
+Plasma Opus File Manager builds on Linux with:
 
 - a C++20 compiler, CMake 3.25+ and Ninja;
 - Qt 6.8+ with Jalali calendar support;
@@ -52,11 +53,19 @@ dependencies such as Konsole and ExifTool, see
 
 ## Build and test
 
+The project folder is named `opus-fm`. To clone the existing GitHub repository
+under that name:
+
+```bash
+git clone https://github.com/mikepadiernos/opus-fm.git
+cd opus-fm
+```
+
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
-./build/bin/opus-file-manager [path...]
+./build/bin/opus-fm [path...]
 ```
 
 Folders or URLs passed to the binary open as described in
@@ -158,8 +167,9 @@ mise run container:test              # the same in the dev container
 
 mise installs only CMake and Ninja. The compiler, Qt, KDE Frameworks, Extra
 CMake Modules, clang-format and the other libraries come from the system or the
-dev container, because they must match the libraries Plasma Opus links against.
-Builds are reproduced and tested with the dev container's Fedora 44 packages:
+dev container, because they must match the libraries the application links
+against. Builds are reproduced and tested with the dev container's Fedora 44
+packages:
 
 | Dependency                             | Required               | Dev container |
 | -------------------------------------- | ---------------------- | ------------- |
