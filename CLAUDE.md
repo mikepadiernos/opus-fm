@@ -1,7 +1,12 @@
-# Plasma Opus
+# Plasma Opus File Manager
 
-Plasma Opus is a Linux-only, dual-pane file manager for KDE Plasma, built with
-C++20, Qt 6 Widgets and KDE Frameworks 6.
+The application is **Plasma Opus File Manager**; its short name is `opus-fm`.
+The local project folder is `opus-fm`; the GitHub repository remains
+`mikepadiernos/plasma-opus`. Preserve existing configuration, D-Bus and desktop
+identifiers, and the `opus-file-manager` command, for compatibility.
+
+Plasma Opus File Manager is a Linux-only, dual-pane file manager for KDE Plasma,
+built with C++20, Qt 6 Widgets and KDE Frameworks 6.
 
 Apply the shared instructions in `~/Library/Projects/CLAUDE.md` or
 `~/Library/.projects/CLAUDE.md` first. These project instructions supplement
@@ -30,8 +35,8 @@ Canonical shared contract: `~/Library/.projects/.personal/CLAUDE.md`.
 - `docs/BUGS.md`: reported bugs and completion status.
 - `docs/CAVEATS.md`: limitations of implemented features and recommendations.
 - `docs/EDGE.md`: potential edge cases and test scenarios.
-- `docs/parity/`: upstream behaviour references, not necessarily current Plasma
-  Opus behaviour.
+- `docs/parity/`: upstream behaviour references, not necessarily current
+  application behaviour.
 
 ## Commands
 
@@ -42,6 +47,10 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 cmake --build build --target clang-format   # format all C++ sources
 ./build/bin/opus-file-manager [path...]
 ```
+
+The `opus-fm` command is introduced by the naming change in
+[#973](https://github.com/mikepadiernos/plasma-opus/pull/973); use it when that
+change is present in the checkout.
 
 On hosts without the Linux build dependencies, such as macOS, build and test in
 the headless dev container. It extends Plasma Impresario's

@@ -4,7 +4,7 @@
 [![Roadmap: M31 Keyboard shortcut settings](https://img.shields.io/badge/roadmap-M31%20Keyboard%20shortcut%20settings-8957e5?style=flat-square)](../ROADMAP.md#m31-keyboard-shortcut-settings)
 [![Caveats: Keyboard shortcuts](https://img.shields.io/badge/caveats-Keyboard%20shortcuts-bf8700?style=flat-square)](../CAVEATS.md#keyboard-shortcuts)
 ![Milestone M31](https://img.shields.io/badge/milestone-M31-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 Plasma Opus can be driven entirely from the keyboard. Every window action can
 have its own shortcuts, changed in KDE's standard shortcut editor, and the M31

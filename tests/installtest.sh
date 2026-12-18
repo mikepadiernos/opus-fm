@@ -6,7 +6,8 @@ set -euo pipefail
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf -- "$tmpdir"' EXIT
-sed "s|/etc/os-release|$tmpdir/os-release|g" "$1" > "$tmpdir/install.sh"
+sed -e "s|/etc/os-release|$tmpdir/os-release|g" \
+    -e "s|/usr/bin/pkg-config|$tmpdir/native/bin/pkg-config|g" "$1" > "$tmpdir/install.sh"
 # The installer reads the Qt and KDE Frameworks minimums from CMakeLists.txt.
 cp "$(dirname "$1")/CMakeLists.txt" "$tmpdir/CMakeLists.txt"
 
@@ -22,7 +23,7 @@ check() {
     local id="$1" like="$2" required="$3" optional="$4" output line
     printf 'ID=%s\nID_LIKE="%s"\n' "$id" "$like" > "$tmpdir/os-release"
     output="$(run --deps)"
-    line="$(printf '%s\n' "$output" | grep -Fm1 "$required")" || return 1
+    line="$(grep -Fm1 "$required" <<<"$output")" || return 1
     [[ "$output" == *"$optional"* ]] || return 1
     [[ "$output" == *"Package versions must meet the minimums above"* ]] || return 1
         [[ "$output" == *"Qt $qt_min+"* && "$output" == *"KDE Frameworks $kf_min+"* ]] || return 1
@@ -106,3 +107,94 @@ if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/notbuild" run --
 # Uninstalling needs the build tree's record of installed files.
 if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/notbuild" run --uninstall 2>&1)"; then exit 1; fi
 [[ "$output" == *'nothing to uninstall'* ]]
+
+# A PATH-selected pkg-config may miss system mpv and select an incompatible Qt.
+unset CMAKE_PREFIX_PATH CMAKE_TOOLCHAIN_FILE Qt6_DIR Qt6_ROOT KF6CoreAddons_DIR ECM_DIR
+unset PKG_CONFIG PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
+unset FAKE_PATH_HAS_MPV FAKE_NO_SYSTEM_MPV FAKE_OLD_SYSTEM_QT
+mkdir -p "$tmpdir/native/bin" "$tmpdir/native/lib/cmake/Qt6" "$tmpdir/native/lib/cmake/KF6CoreAddons"
+touch "$tmpdir/native/lib/cmake/Qt6/Qt6Config.cmake"
+touch "$tmpdir/native/lib/cmake/KF6CoreAddons/KF6CoreAddonsConfig.cmake"
+cat > "$tmpdir/bin/pkg-config" <<'EOF'
+#!/bin/sh
+[ "${FAKE_PATH_HAS_MPV:-0}" = 1 ]
+EOF
+cat > "$tmpdir/native/bin/pkg-config" <<'EOF'
+#!/bin/sh
+case "$1" in
+    --exists) [ "${FAKE_NO_SYSTEM_MPV:-0}" != 1 ] ;;
+    --atleast-version=*) [ "${FAKE_OLD_SYSTEM_QT:-0}" != 1 ] ;;
+    --variable=libdir) printf '%s\n' "$FAKE_NATIVE_LIBDIR" ;;
+    *) exit 1 ;;
+esac
+EOF
+cat > "$tmpdir/bin/cmake" <<'EOF'
+#!/usr/bin/env bash
+if [ "$1" = --version ]; then echo "cmake version 3.30.0"; exit 0; fi
+printf '%s\n' "$@" > "$FAKE_CMAKE_ARGS"
+build=""
+native=0
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -B) shift; build="$1" ;;
+        -DPKG_CONFIG_EXECUTABLE="$FAKE_NATIVE_PKGCONFIG") native=1 ;;
+    esac
+    shift
+done
+printf 'CMAKE_CXX_COMPILER:FILEPATH=%s\nMPV_FOUND:INTERNAL=%s\nQt6OpenGLWidgets_DIR:PATH=%s\n' \
+    "$FAKE_COMPILER" "$native" "$FAKE_NATIVE_LIBDIR/cmake/Qt6OpenGLWidgets" > "$build/CMakeCache.txt"
+EOF
+chmod +x "$tmpdir/bin/cmake" "$tmpdir/bin/pkg-config" "$tmpdir/native/bin/pkg-config"
+export FAKE_NATIVE_LIBDIR="$tmpdir/native/lib"
+export FAKE_NATIVE_PKGCONFIG="$tmpdir/native/bin/pkg-config"
+export FAKE_COMPILER="$tmpdir/bin/c++"
+export FAKE_CMAKE_ARGS="$tmpdir/cmake-args"
+
+output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/fresh" run --check)"
+grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"
+grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"
+[[ "$output" == *'✓ Embedded mpv playback'* ]]
+
+output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/explicit" run --check \
+    "-DPKG_CONFIG_EXECUTABLE:FILEPATH=$tmpdir/bin/pkg-config" 2>&1)"
+grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE:FILEPATH=$tmpdir/bin/pkg-config" "$FAKE_CMAKE_ARGS"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+[[ "$output" == *'system pkg-config can find mpv'* ]]
+
+output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/explicit-qt" run --check \
+    '-DQt6_ROOT=/custom/qt' 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+
+output="$(PATH="$tmpdir/bin:$PATH" CMAKE_PREFIX_PATH=/custom \
+    OPUSFM_BUILD_DIR="$tmpdir/environment" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+
+mkdir -p "$tmpdir/cached"
+printf 'CMAKE_HOME_DIRECTORY:INTERNAL=%s\nCMAKE_GENERATOR:INTERNAL=Ninja\n' "$tmpdir" > "$tmpdir/cached/CMakeCache.txt"
+output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/cached" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+[[ "$output" == *'system pkg-config can find mpv'* ]]
+
+output="$(PATH="$tmpdir/bin:$PATH" FAKE_OLD_SYSTEM_QT=1 \
+    OPUSFM_BUILD_DIR="$tmpdir/old-qt" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+[[ "$output" == *'system pkg-config can find mpv'* ]]
+
+output="$(PATH="$tmpdir/bin:$PATH" FAKE_NO_SYSTEM_MPV=1 \
+    OPUSFM_BUILD_DIR="$tmpdir/no-mpv" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+[[ "$output" != *'system pkg-config can find mpv'* ]]
+
+output="$(PATH="$tmpdir/bin:$PATH" FAKE_PATH_HAS_MPV=1 \
+    OPUSFM_BUILD_DIR="$tmpdir/path-mpv" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+
+rm "$tmpdir/native/lib/cmake/Qt6/Qt6Config.cmake"
+output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/no-native-qt" run --check 2>&1)"
+if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
+[[ "$output" == *'system pkg-config can find mpv'* ]]

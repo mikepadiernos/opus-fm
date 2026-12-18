@@ -6,7 +6,7 @@
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 ![Milestone M32](https://img.shields.io/badge/milestone-M32-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 Design and execution records for the merged
 [M32 Refinements](../ROADMAP.md#m32-refinements): review and acceptance, menus,
@@ -39,13 +39,13 @@ order** (with issue references) and **Open questions**.
 
 | #   | Plan                                                 | Covers                                                                   | Roadmap                                 | Status                                                                  |
 | --- | ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | [Review and acceptance](00-review-and-acceptance.md) | Cross-workflow review, integrations, acceptance results and analyzers    | [M32.01](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 2   | [Menus](01-menus.md)                                 | Menu organization, action state, toolbar discovery, context-menu editing | [M32.02](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 3   | [Layouts](02-layouts.md)                             | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.03](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
-| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) |
+| 1   | [Review and acceptance](00-review-and-acceptance.md) | Cross-workflow review, integrations, acceptance results and analyzers    | [M32.01](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 2   | [Menus](01-menus.md)                                 | Menu organization, action state, toolbar discovery, context-menu editing | [M32.02](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 3   | [Layouts](02-layouts.md)                             | Five-region layout, defaults, toolbar customization, restore and scaling | [M32.03](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 4   | [Interaction](03-interaction.md)                     | Accessibility, pane context, states, confirmations, help and motion      | [M32.04](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 5   | [Settings](04-settings.md)                           | Settings navigation, search, validation, defaults and persistence        | [M32.05](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 6   | [Performance and startup](05-performance.md)         | Startup, settings and build-time measurement; Rust evaluation            | [M32.06](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| 7   | [Functional and security testing](06-testing.md)     | Coverage matrix, end-to-end, accessibility, security, sanitizers and CI  | [M32.07](../ROADMAP.md#m32-refinements) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
 
 ## Cross-cutting plans
 
