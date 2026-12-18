@@ -3814,6 +3814,84 @@ private Q_SLOTS:
         }
     }
 
+    void toolbarVisibilityKeepsItsSettingsMenuGroup()
+    {
+        MainWindow window;
+        const ShortcutFilesGuard guard(window.localXMLFile());
+        window.show();
+        for (int rebuild = 0; rebuild < 3; ++rebuild) {
+            auto *menu = qobject_cast<QMenu *>(window.guiFactory()->container(QStringLiteral("settings"), &window));
+            QVERIFY(menu);
+            Q_EMIT menu->aboutToShow();
+            QAction *toggle = window.toolBarMenuAction();
+            QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
+            QAction *status = window.actionCollection()->action(KStandardAction::name(KStandardAction::ShowStatusbar));
+            QAction *configure = window.actionCollection()->action(QStringLiteral("options_configure"));
+            QVERIFY(toggle && customize && status && configure);
+            const auto actions = menu->actions();
+            QCOMPARE(actions.count(toggle), 1);
+            QVERIFY(actions.contains(customize));
+            QVERIFY(actions.indexOf(customize) < actions.indexOf(toggle));
+            QVERIFY(actions.indexOf(toggle) < actions.indexOf(status));
+            QVERIFY(actions.indexOf(status) < actions.indexOf(configure));
+            window.toolBar()->show();
+            QVERIFY(toggle->isChecked());
+            toggle->trigger();
+            QVERIFY(window.toolBar()->isHidden());
+            toggle->trigger();
+            QVERIFY(!window.toolBar()->isHidden());
+            window.guiFactory()->removeClient(&window);
+            window.setXMLGUIBuildDocument(QDomDocument());
+            window.guiFactory()->addClient(&window);
+        }
+    }
+
+    void legacyUiLayoutKeepsToolbarVisibilityInItsGroup()
+    {
+        const QString path = WindowShortcuts::uiRcPath(QStringLiteral("opus-file-manager"), QStringLiteral("opus-file-managerui.rc"));
+        const ShortcutFilesGuard guard(path);
+        QFile resource(QStringLiteral(":/kxmlgui5/opus-file-manager/opus-file-managerui.rc"));
+        QVERIFY(resource.open(QIODevice::ReadOnly));
+        QDomDocument legacy;
+        QVERIFY(legacy.setContent(&resource));
+        legacy.documentElement().setAttribute(QStringLiteral("version"), 87);
+        const QDomNodeList merges = legacy.elementsByTagName(QStringLiteral("Merge"));
+        for (int i = merges.size() - 1; i >= 0; --i) {
+            QDomNode merge = merges.at(i);
+            if (merge.toElement().attribute(QStringLiteral("name")) == QLatin1String("StandardToolBarMenuHandler")) {
+                merge.parentNode().removeChild(merge);
+            }
+        }
+        const QDomNodeList menus = legacy.elementsByTagName(QStringLiteral("Menu"));
+        for (int i = 0; i < menus.size(); ++i) {
+            QDomElement menu = menus.at(i).toElement();
+            if (menu.attribute(QStringLiteral("name")) == QLatin1String("settings")) {
+                QDomElement configure = legacy.createElement(QStringLiteral("Action"));
+                configure.setAttribute(QStringLiteral("name"), QStringLiteral("options_configure"));
+                menu.insertAfter(configure, menu.firstChildElement(QStringLiteral("text")));
+                break;
+            }
+        }
+        QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+        QFile saved(path);
+        QVERIFY(saved.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        const QByteArray contents = legacy.toByteArray();
+        QCOMPARE(saved.write(contents), contents.size());
+        saved.close();
+
+        MainWindow window;
+        QCOMPARE(window.localXMLFile(), path);
+        auto *menu = qobject_cast<QMenu *>(window.guiFactory()->container(QStringLiteral("settings"), &window));
+        QVERIFY(menu);
+        Q_EMIT menu->aboutToShow();
+        const auto actions = menu->actions();
+        QAction *toggle = window.toolBarMenuAction();
+        QAction *status = window.actionCollection()->action(KStandardAction::name(KStandardAction::ShowStatusbar));
+        QVERIFY(toggle && status);
+        QCOMPARE(actions.count(toggle), 1);
+        QVERIFY(actions.indexOf(toggle) < actions.indexOf(status));
+    }
+
     void navigationActionsMoveBetweenPanesTabsAndPanels()
     {
         MainWindow window;
