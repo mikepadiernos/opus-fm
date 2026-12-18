@@ -57,7 +57,7 @@ The project folder is named `opus-fm`. To clone the existing GitHub repository
 under that name:
 
 ```bash
-git clone https://github.com/mikepadiernos/plasma-opus.git opus-fm
+git clone https://github.com/mikepadiernos/opus-fm.git
 cd opus-fm
 ```
 

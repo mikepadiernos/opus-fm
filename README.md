@@ -242,7 +242,12 @@ window.
 
 Run `./install.sh` to build a release and install it for the current user under
 `~/.local`; `./install.sh --help` lists every option, such as `--system` and
-`--prefix`. Besides the application, an install adds:
+`--prefix`. The launcher and About dialog use **Plasma Opus File Manager**;
+`opus-fm` is the preferred command, and `opus-file-manager` remains compatible.
+The installer checks the installed launcher name and both commands before
+reporting success.
+
+Besides the application, an install adds:
 
 - the KRunner plugin and its `opus-file-manager-krunner` helper, which offer
   saved workspaces and Favorites in KRunner and Plasma Search;
@@ -257,8 +262,8 @@ Two opt-in flags change desktop defaults; see
 - `--file-chooser` lets the application answer the Open and Save dialogs that
   Flatpak, Snap and other portal-enabled applications request through the XDG
   file chooser portal, keeping KDE's chooser as the fallback. Run
-  `opus-file-manager --install-portal` or `--uninstall-portal` to switch it on
-  or off for an existing install.
+  `opus-fm --install-portal` or `--uninstall-portal` to switch it on or off for
+  an existing install.
 
 The installer uses `build-plasma` with tests disabled; set `OPUSFM_BUILD_DIR` to
 choose another build tree, or pass `--clean` to rebuild it from scratch, for
@@ -287,6 +292,12 @@ Dolphin when Dolphin is installed.
 The app icon, desktop entry and AppStream metadata are installed with the
 application; file and action icons follow the active desktop theme. See
 [branding](docs/BRANDING.md) for the logo and icon assets.
+
+When updating an older **Plasma Opus** installation, rerun the installer and
+restart the application. The installer refreshes Plasma's application cache and
+warns if that fails. If the launcher still shows the old name after an update,
+run `kbuildsycoca6 --noincremental`. Configuration, shortcuts, desktop
+identifiers and existing folder/file-chooser associations are preserved.
 
 ### Optional integrations
 
