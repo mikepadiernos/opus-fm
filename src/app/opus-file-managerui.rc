@@ -191,6 +191,7 @@
       <Separator/>
       <Action name="edit_location"/>
       <Action name="add_to_favorites"/>
+      <Action name="add_to_places"/>
       <Separator/>
       <Action name="switch_pane"/>
       <Action name="focus_first_pane"/>
