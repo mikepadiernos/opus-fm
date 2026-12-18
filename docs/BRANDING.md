@@ -37,6 +37,19 @@ catalogue, which also translates the desktop entry (generated from
 `src/app/org.kde.opusfilemanager.desktop.in`) and the AppStream metadata; see
 the [translation guide](../po/README.md).
 
+The installed launcher, About dialog, tray and KRunner use the full application
+name. `opus-fm` is a relative symlink to `opus-file-manager`, so either command
+starts the same application. Existing desktop and D-Bus identifiers, settings
+paths and helper names remain unchanged; the short command does not create a
+second application or a new configuration.
+
+The installer rejects an obsolete launcher name or a missing command instead of
+reporting a successful update. It refreshes the desktop and KDE application
+caches and reports refresh failures. After upgrading an older **Plasma Opus**
+installation, restart the application; if Plasma still caches the old launcher
+name, run `kbuildsycoca6 --noincremental`. Do not delete configuration or
+recreate default-application associations to rename it.
+
 ## Mark
 
 The mark is a folder carrying a golden spiral of nested circles: many documents,
