@@ -126,7 +126,7 @@ const QList<RunnerMatches::Target> &OpusRunner::targets()
 RemoteMatches OpusRunner::Match(const QString &query)
 {
     RemoteMatches result;
-    const QString category = i18nc("@title KRunner category", "Plasma Opus");
+    const QString category = i18nc("@title KRunner category", "Plasma Opus File Manager");
     for (const RunnerMatches::Match &match : RunnerMatches::match(targets(), query)) {
         const RunnerMatches::Target &target = match.target;
         RemoteMatch remote;
@@ -138,7 +138,7 @@ RemoteMatches OpusRunner::Match(const QString &query)
         remote.properties.insert(QStringLiteral("actions"), QStringList());
         if (target.kind == RunnerMatches::Kind::Workspace) {
             remote.iconName = QStringLiteral("view-grid");
-            remote.properties.insert(QStringLiteral("subtext"), i18nc("@info KRunner match", "Plasma Opus workspace"));
+            remote.properties.insert(QStringLiteral("subtext"), i18nc("@info KRunner match", "Plasma Opus File Manager workspace"));
         } else {
             remote.iconName = KIO::iconNameForUrl(target.url);
             remote.properties.insert(QStringLiteral("subtext"), RunnerMatches::subtext(target));

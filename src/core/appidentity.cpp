@@ -33,7 +33,7 @@ QString AppIdentity::bugAddress()
 
 QString AppIdentity::displayName()
 {
-    return i18n("Plasma Opus");
+    return i18n("Plasma Opus File Manager");
 }
 
 QString AppIdentity::summary()
