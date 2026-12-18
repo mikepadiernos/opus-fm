@@ -29,7 +29,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#998][issue-998] | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
-| [#972][issue-972] | [Installed application still uses the old name][report-972]                                                            | ![No][no]   | ![Review][review]           |
+| [#972][issue-972] | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
 | [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
@@ -107,37 +107,6 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
-
-### Installed application still uses the old Plasma Opus name
-
-- **Issue:** [#972][issue-972] ![Review][review]
-- **Severity:** Medium (installed application identity).
-- **Summary:** The installed application appears as **Plasma Opus** instead of
-  **Plasma Opus File Manager**, and the installer does not advertise `opus-fm`.
-- **Evidence:** The installed `org.kde.opusfilemanager.desktop` has
-  `Name=Plasma Opus`; the application identity and installer on `main` use the
-  same obsolete name.
-- **Steps to reproduce:** Install from `main`, inspect the application launcher
-  or About dialog, and run `./install.sh --help`.
-- **Expected behaviour:** Installed application surfaces use **Plasma Opus File
-  Manager**, with `opus-fm` as the preferred command and `opus-file-manager`
-  retained for compatibility.
-- **Actual behaviour:** The naming implementation remained in draft
-  [#973](https://github.com/mikepadiernos/opus-fm/pull/973), so stable installs
-  still used the old identity. The installer also hid application-cache refresh
-  failures.
-- **Resolution:** [#973](https://github.com/mikepadiernos/opus-fm/pull/973)
-  finishes the existing naming change and updates installer messages and
-  documentation. The installer verifies the installed launcher and both command
-  names, and reports cache refresh failures. Native identity, tray, KRunner,
-  installer and customization checks pass, as do staged installation, translated
-  metadata and both command names. The full main-window suite has the same 142
-  passing cases and two failures on both the unchanged base and naming branch:
-  archive launching and narrow-window toolbar width. No settings are deleted;
-  desktop, D-Bus and configuration identifiers remain unchanged.
-
-[issue-972]: https://github.com/mikepadiernos/opus-fm/issues/972
-[report-972]: #installed-application-still-uses-the-old-plasma-opus-name
 
 ### Global menu is absent for the running window
 
@@ -339,6 +308,38 @@ In the same order as the [tracking table](#current-tracked-issues).
   detection.
 
 [issue-974]: https://github.com/mikepadiernos/plasma-opus/issues/974
+
+### Installed application still uses the old Plasma Opus name
+
+- **Issue:** [#972][issue-972] ![Merged][merged]
+- **Severity:** Medium (installed application identity).
+- **Summary:** The installed application appeared as **Plasma Opus** instead of
+  **Plasma Opus File Manager**, and the installer did not advertise `opus-fm`.
+- **Evidence:** When reported, the installed `org.kde.opusfilemanager.desktop`
+  had `Name=Plasma Opus`; the application identity and installer on `main` used
+  the same obsolete name.
+- **Steps to reproduce:** Install a version predating
+  [#973](https://github.com/mikepadiernos/opus-fm/pull/973), inspect the
+  application launcher or About dialog, and run `./install.sh --help`.
+- **Expected behaviour:** Installed application surfaces use **Plasma Opus File
+  Manager**, with `opus-fm` as the preferred command and `opus-file-manager`
+  retained for compatibility.
+- **Actual behaviour:** The naming implementation remained in draft #973, so
+  stable installs still used the old identity. The installer also hid
+  application-cache refresh failures.
+- **Resolution:** #973, published through
+  [#1006](https://github.com/mikepadiernos/opus-fm/pull/1006), finishes the
+  naming change and updates installer messages and documentation. The installer
+  verifies the installed launcher and both command names, and reports cache
+  refresh failures. Native identity, tray, KRunner, installer and customization
+  checks pass, as do staged installation, translated metadata and both command
+  names. The full main-window suite has the same 142 passing cases and two
+  failures on both the unchanged base and naming branch: archive launching and
+  narrow-window toolbar width. No settings are deleted; desktop, D-Bus and
+  configuration identifiers remain unchanged.
+
+[issue-972]: https://github.com/mikepadiernos/opus-fm/issues/972
+[report-972]: #installed-application-still-uses-the-old-plasma-opus-name
 
 ### Lower pane tab is blank in stacked layout
 
