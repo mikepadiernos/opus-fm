@@ -5,10 +5,9 @@
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
-These handoffs record work that couldn't be finished or verified in the
-available test environments, and how to resume it. M27–M32 are merged into
-`main`. Remaining handoffs cover specific platform, service and hardware checks;
-they are not open milestone work.
+These handoffs record work that couldn't be finished or verified, and how to
+resume it. M27–M32 are merged into `main`. Remaining handoffs include specific
+platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
 > project status before acting, and never move an item backward. A handoff is
@@ -21,10 +20,11 @@ were rechecked on 2026-12-15 and are **Merged**; confirm other issue statuses
 before resuming their handoffs.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
-are grouped by milestone or cross-cutting installation work:
+are grouped by milestone or cross-cutting work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
 | [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
@@ -67,6 +67,7 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
+| [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]         | Backlog                             |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
@@ -149,6 +150,22 @@ with more than one issue label the first field **Milestone and issues**.
 > the caveat the entry links to. Then remove the entry, its row in Contents and
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
+
+## Multi-pane customization (#966)
+
+- **Issue:** [#966](https://github.com/mikepadiernos/plasma-opus/issues/966),
+  **Backlog**, confirmed on 2026-12-17.
+- **Blocker:** The supplied reference shows only a cropped field-selection
+  dialog, not the requested pane arrangement or customization interactions.
+- **Confirmed state:** The current window creates two file panes, and workspace
+  restore describes single- and dual-pane arrangements. Unlimited panes are not
+  implemented.
+- **Steps to resume:** Obtain the complete reference and clarify the intended
+  customization interactions. Design the pane model and migration of saved
+  layouts, then implement and verify multi-pane navigation, operations, focus,
+  session and workspace restore without regressing existing two-pane behavior.
+
+[#966]: https://github.com/mikepadiernos/plasma-opus/issues/966
 
 ## Native installation
 
