@@ -30,12 +30,13 @@ what each one shows and how they were captured.
 
 The hero image in the [project README](../../README.md) is
 [`preview.png`](../../preview.png): stacked Details and Icons panes with a live
-image preview. Refreshed on 2026-12-18, it is a 1600 × 960 capture of the
-current native Linux build using Qt's offscreen platform, Breeze Light colours,
-and Breeze widgets and icons. Its demo folders contain sample documents and
-generated Mandelbrot images. The capture used an isolated temporary home and
-private D-Bus session; it does not show personal files or the running user
-session. Like the gallery, it does not include KWin decorations or effects.
+image preview, toolbar-matched inactive tabs and dark-accent active tabs.
+Refreshed on 2026-12-18, it is a 1600 × 960 capture of the current native Linux
+build using Qt's offscreen platform, Breeze Light colours, and Breeze widgets
+and icons. Its demo folders contain sample documents and generated Mandelbrot
+images. The capture used an isolated temporary home and private D-Bus session;
+it does not show personal files or the running user session. Like the gallery,
+it does not include KWin decorations or effects.
 
 There are no screenshots yet of features added from M21 onwards, such as
 advanced search, native tagging and Yazi mode (M21–M26).
