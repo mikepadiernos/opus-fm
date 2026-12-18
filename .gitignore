@@ -1,6 +1,5 @@
 /build/
-/build-plasma/
-/build-container/
+/build-*/
 /.cache/
 compile_commands.json
 /rust/*/target/

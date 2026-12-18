@@ -1,9 +1,9 @@
-# Plasma Opus
+# Plasma Opus File Manager
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/app/branding/plasma-opus-logo-dark.svg">
-    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="480" height="100">
+    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus File Manager" width="480" height="100">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@
   <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
-![Plasma Opus with stacked panes and an image preview](preview.png)
+![Plasma Opus File Manager with stacked panes and an image preview](preview.png)
 
 > [!NOTE] The latest published MVP is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
@@ -418,6 +418,7 @@ for possible scenarios that are not confirmed bugs.
 | Integrate | [Plasma Impresario](docs/integrations/plasma-impresario.md)        | Shared conventions and handoffs with the companion app        |
 | Planning  | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features           |
 | Planning  | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                           |
+| Planning  | [Status legend](legend.md)                                         | Board badge meanings and colors                               |
 | Planning  | [Pending tasks](docs/TODO.md)                                      | Blocked work and handoffs                                     |
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |

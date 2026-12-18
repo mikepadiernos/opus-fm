@@ -12,12 +12,14 @@
 
 Find the right guide for using, building, planning and contributing to Plasma
 Opus. Every document under `docs/` and the translation guide is listed here.
+Start with the [project README](../README.md) for installation and everyday use,
+or the [development guide](development/README.md) to build and contribute.
 
 > [!NOTE] M01–M32 are merged into `main`. The latest published version remains
 > v0.2.0; use the [roadmap](ROADMAP.md) for merged scope and the
 > [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
 > published versions. Badges use the project palette as a visual aid; status is
-> also stated in text.
+> also stated in text. See the [status legend](../legend.md) for board badges.
 
 ## Contents
 
@@ -90,6 +92,7 @@ Related proposals:
 | Document                                                           | What it tracks                                              |
 | ------------------------------------------------------------------ | ----------------------------------------------------------- |
 | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                         |
+| [Status legend](../legend.md)                                      | Shared badge meanings and colors                            |
 | [Pending tasks](TODO.md)                                           | Blocked work and handoffs                                   |
 | [Reported bugs](BUGS.md)                                           | Bug reports and completion status                           |
 | [Caveats and limitations](CAVEATS.md)                              | Restrictions, dependencies and workarounds                  |
