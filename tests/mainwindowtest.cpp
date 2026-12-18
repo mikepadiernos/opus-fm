@@ -8013,21 +8013,28 @@ private Q_SLOTS:
 
     void cutAndPasteMovesSelectionToTheNextItem()
     {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QVERIFY(QDir(directory.path()).mkdir(QStringLiteral("sub")));
+        QFile source(directory.filePath(QStringLiteral("file.txt")));
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("text"), 4);
+        source.close();
         MainWindow window;
-        window.openUrls({m_a, m_b});
+        window.openUrls({QUrl::fromLocalFile(directory.path()), m_b});
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         FolderView *view = window.activePane()->view();
         QTRY_COMPARE(view->itemCount(), 2);
 
-        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        const QUrl file = QUrl::fromLocalFile(source.fileName());
         view->selectUrls({file});
-        QAction *cut = window.actionCollection()->action(QString::fromLatin1(KStandardAction::name(KStandardAction::Cut)));
-        QAction *paste = window.actionCollection()->action(QString::fromLatin1(KStandardAction::name(KStandardAction::Paste)));
+        QAction *cut = window.actionCollection()->action(KStandardAction::name(KStandardAction::Cut));
+        QAction *paste = window.actionCollection()->action(KStandardAction::name(KStandardAction::Paste));
         QVERIFY(cut);
         QVERIFY(paste);
         cut->trigger();
-        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
+        view->selectUrls({QUrl::fromLocalFile(directory.filePath(QStringLiteral("sub")))});
         paste->trigger();
 
         QTRY_COMPARE(view->itemCount(), 1);
