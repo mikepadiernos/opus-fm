@@ -5,10 +5,9 @@
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
-These handoffs record work that couldn't be finished or verified in the
-available test environments, and how to resume it. M27–M32 are merged into
-`main`. Remaining handoffs cover verification, platform, service and hardware
-checks; they are not open milestone work.
+These handoffs record work that couldn't be finished or verified, and how to
+resume it. M27–M32 are merged into `main`. Remaining handoffs include specific
+platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
 > project status before acting, and never move an item backward. A handoff is
@@ -21,11 +20,12 @@ were rechecked on 2026-12-15 and are **Merged**; confirm other issue statuses
 before resuming their handoffs.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
-are grouped by milestone or cross-cutting installation work:
+are grouped by milestone or cross-cutting work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Verification](#verification)                                      | 1        | A consistent Linux Qt/KDE toolchain and a working private D-Bus session                                                             | —                                                         |
+| [Selection metadata panel](#selection-metadata-panel-968)          | 1        | A Plasma session and investigation of the editor layout test crash                                                                  | —                                                         |
 | [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
@@ -69,6 +69,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Media column full-suite verification](#media-column-full-suite-verification-964)             | Cross-cutting                                                                  | [#964]         | Check board                         |
+| [Selection metadata panel](#selection-metadata-panel-968)                                     | Cross-cutting                                                                  | [#968]         | Development                         |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
@@ -172,6 +173,23 @@ settings visually on Plasma. Check [#964] and the board before updating this
 handoff.
 
 [#964]: https://github.com/mikepadiernos/plasma-opus/issues/964
+
+## Selection metadata panel (#968)
+
+- **Issue:** [#968], **Development**, confirmed on 2026-12-17.
+- **Blocker:** The full five-region layout test crashes in the editor placement
+  case on this host. A real Plasma visual and keyboard review remains pending.
+- **Confirmed state:** The tag panel's metadata view, mixed-selection handling,
+  search, embedded-property filtering and existing tag assignment pass focused
+  tests. Both tag-panel placement tests pass. The editor case also crashes in
+  the earlier #964 build, without the metadata-panel changes.
+- **Steps to resume:** Run the full layout test in a working KDE environment. On
+  Plasma, review the new tab with local and remote items, mixed selections,
+  narrow widths, keyboard focus, light and dark themes. Exercise the edit,
+  preview and save flow, including a selection change while editing. Confirm the
+  editor placement failure separately before advancing the feature.
+
+[#968]: https://github.com/mikepadiernos/plasma-opus/issues/968
 
 ## Native installation
 

@@ -2204,6 +2204,7 @@ void MainWindow::setupPanels()
     m_tagPanel->setPlacement(tagPlacement);
     m_tagDock->hide();
     connect(m_tagPanel, &TagPanel::placementRequested, this, &MainWindow::setTagPanelPlacement);
+    connect(m_tagPanel, &TagPanel::metadataEditRequested, this, &MainWindow::openMetadataEditor);
     connect(m_tagPanel, &TagPanel::closeRequested, m_tagDock, &QDockWidget::hide);
     connect(m_tagDock, &QDockWidget::dockLocationChanged, this, [this](Qt::DockWidgetArea area) {
         if (LayoutRegions::dockAreas(LayoutRegions::Pane::Tags).testFlag(area)) {
@@ -9091,6 +9092,7 @@ void MainWindow::editMetadata()
 void MainWindow::openMetadataEditor(const QString &path)
 {
     auto *dialog = new MetadataEditDialog(path, this);
+    connect(dialog, &MetadataEditDialog::metadataWriteFinished, m_tagPanel, &TagPanel::refreshMetadata);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     auto *dock = new MetadataDock(dialog, this);
     dock->setObjectName(QStringLiteral("metadataEditorDock%1").arg(++m_metadataDockSerial));
