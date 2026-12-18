@@ -102,6 +102,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_dimEffect->setOpacity(0.65);
     m_dimEffect->setEnabled(false);
     setGraphicsEffect(m_dimEffect);
+    m_tabBar->setObjectName(QStringLiteral("paneTabBar"));
     m_tabBar->setDocumentMode(true);
     m_tabBar->setExpanding(Settings::expandTabs());
     m_showTabIcons = Settings::tabIcons();
@@ -308,18 +309,21 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     configure->setObjectName(QStringLiteral("paneCustomizeToolbar"));
     configure->setToolTip(i18nc("@info:tooltip", "Choose and order the buttons on this pane's toolbar"));
     connect(configure, &QAction::triggered, this, &Pane::configureToolbar);
-    for (QAction *action : m_toolBar->actions()) {
-        m_defaultToolbarActions.append({action, action->isVisible()});
-    }
-    restoreToolbarConfiguration();
-
     m_navigator->setPlacesSelectorVisible(false);
     m_navigator->setObjectName(QStringLiteral("paneLocationBar"));
+    m_navigatorDefaultSizePolicy = m_navigator->sizePolicy();
+    m_navigatorDefaultMinimumWidth = m_navigator->minimumWidth();
     m_locationStack = new QStackedWidget(this);
     m_locationStack->setObjectName(QStringLiteral("paneLocationPresentation"));
-    m_locationStack->addWidget(m_navigator);
+    m_locationStack->installEventFilter(this);
+    m_navigatorPage = new QWidget(m_locationStack);
+    m_navigatorLayout = new QHBoxLayout(m_navigatorPage);
+    m_navigatorLayout->setContentsMargins(0, 0, 0, 0);
+    m_navigatorLayout->addWidget(m_navigator);
+    m_locationStack->addWidget(m_navigatorPage);
     m_breadcrumbBar = new QWidget(this);
     m_breadcrumbBar->setObjectName(QStringLiteral("paneAbbreviatedBreadcrumbs"));
+    m_breadcrumbBar->installEventFilter(this);
     m_breadcrumbLayout = new QHBoxLayout(m_breadcrumbBar);
     m_breadcrumbLayout->setContentsMargins(UiConventions::TinySpacing, 0, UiConventions::TinySpacing, 0);
     m_breadcrumbLayout->setSpacing(0);
@@ -354,9 +358,26 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     m_navigationLayout = new QBoxLayout(QBoxLayout::LeftToRight, m_navigationBar);
     m_navigationLayout->setContentsMargins(0, 0, 0, 0);
     m_navigationLayout->setSpacing(0);
-    m_navigationLayout->addWidget(m_toolBar);
-    m_navigationLayout->addWidget(m_locationStack, 1);
-    m_navigationLayout->addWidget(m_locationModeButton);
+    auto *location = new QWidget(this);
+    m_locationLayout = new QHBoxLayout(location);
+    m_locationLayout->setContentsMargins(0, 0, 0, 0);
+    m_locationLayout->setSpacing(0);
+    m_locationLayout->addWidget(m_locationStack, 1);
+    m_locationLayout->addWidget(m_locationModeButton);
+    location->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    location->setMinimumWidth(0);
+    QAction *locationAction = m_toolBar->addWidget(location);
+    locationAction->setObjectName(QStringLiteral("paneLocation"));
+    locationAction->setText(i18nc("@action", "Location Bar"));
+    locationAction->setIcon(SymbolicIcon::fromTheme(QStringLiteral("document-open-folder")));
+    m_toolBar->removeAction(configure);
+    m_toolBar->addAction(configure);
+    for (QAction *action : m_toolBar->actions()) {
+        m_defaultToolbarActions.append({action, action->isVisible()});
+    }
+    restoreToolbarConfiguration();
+    m_navigationLayout->addWidget(m_toolBar, 1);
+    m_toolBar->installEventFilter(this);
 
     m_outerLayout = new QHBoxLayout(this);
     m_outerLayout->setContentsMargins(0, 0, 0, 0);
@@ -584,6 +605,12 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         openInNewTab(url);
     });
     connect(m_navigator, &KUrlNavigator::activated, this, &Pane::activated);
+    connect(m_navigator, &KUrlNavigator::editableStateChanged, this, [this](bool editable) {
+        if (!editable && m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
+            m_locationStack->setCurrentWidget(m_breadcrumbBar);
+        }
+        updateLocationSpacing();
+    });
     connect(m_navigator, &KUrlNavigator::returnPressed, this, [this] {
         m_view->currentView()->setFocus();
     });
@@ -855,6 +882,7 @@ void Pane::appendToolbarAction(QAction *action)
     if (!action || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
         return;
     }
+    restoreNavigationOrder();
     m_toolBar->removeAction(action);
     const QList<QAction *> actions = m_toolBar->actions();
     const auto configure = std::find_if(actions.cbegin(), actions.cend(), [](QAction *candidate) {
@@ -871,6 +899,7 @@ void Pane::moveToolbarAction(QAction *action, QAction *before)
     if (!action || action == before || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
         return;
     }
+    restoreNavigationOrder();
     if (!before || !m_toolBar->actions().contains(before)) {
         appendToolbarAction(action);
         return;
@@ -885,6 +914,7 @@ void Pane::removeToolbarAction(QAction *action)
     if (!action || !m_toolBar->actions().contains(action) || action->objectName() == QLatin1String("paneCustomizeToolbar")) {
         return;
     }
+    restoreNavigationOrder();
     if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
         // A removed custom item is gone rather than hidden, so it isn't listed as a hidden built-in entry.
         discardCustomToolbarItem(item);
@@ -1103,6 +1133,15 @@ bool Pane::isNavigationBarVisible() const
 void Pane::setLocationPresentation(LocationPresentation presentation)
 {
     m_locationPresentation = presentation;
+    const bool fullBreadcrumbs = presentation == LocationPresentation::FullBreadcrumbs;
+    QSizePolicy navigatorPolicy = m_navigatorDefaultSizePolicy;
+    if (fullBreadcrumbs) {
+        navigatorPolicy.setHorizontalPolicy(QSizePolicy::Ignored);
+    }
+    m_navigator->setMinimumWidth(fullBreadcrumbs ? 0 : m_navigatorDefaultMinimumWidth);
+    m_navigator->setSizePolicy(navigatorPolicy);
+    m_navigatorLayout->setAlignment(m_navigator, fullBreadcrumbs ? Qt::AlignVCenter : Qt::AlignTop);
+    updateLocationFont();
     for (QAction *action : m_locationModeButton->menu()->actions()) {
         action->setChecked(action->data().toInt() == int(presentation));
     }
@@ -1111,11 +1150,36 @@ void Pane::setLocationPresentation(LocationPresentation presentation)
         m_locationStack->setCurrentWidget(m_breadcrumbBar);
         updateBreadcrumbs(m_tabs->currentUrl());
     } else {
-        m_locationStack->setCurrentWidget(m_navigator);
+        m_locationStack->setCurrentWidget(m_navigatorPage);
         m_navigator->setShowFullPath(true);
         m_navigator->setUrlEditable(presentation == LocationPresentation::EditablePath);
     }
+    updateLocationSpacing();
     Q_EMIT workspaceLayoutChanged();
+}
+
+void Pane::updateLocationFont()
+{
+    if (m_locationPresentation != LocationPresentation::FullBreadcrumbs) {
+        m_navigator->setFont(QFont());
+        return;
+    }
+    QFont font = m_locationStack->font();
+    if (font.pointSizeF() > 0) {
+        font.setPointSizeF(qMax(6.0, font.pointSizeF() * 0.9));
+    } else if (font.pixelSize() > 0) {
+        font.setPixelSize(qMax(8, qRound(font.pixelSize() * 0.9)));
+    }
+    m_navigator->setFont(font);
+}
+
+void Pane::updateLocationSpacing()
+{
+    const bool padded = m_locationPresentation == LocationPresentation::FullBreadcrumbs
+        || (m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs && m_navigator->isUrlEditable());
+    const int spacing = padded ? UiConventions::TinySpacing : 0;
+    m_locationLayout->setContentsMargins(spacing, 0, spacing, 0);
+    m_locationLayout->setSpacing(spacing);
 }
 
 Pane::LocationPresentation Pane::locationPresentation() const
@@ -1268,6 +1332,7 @@ void Pane::setFollowSymlinks(bool follow)
 
 void Pane::resetToolbarConfiguration()
 {
+    restoreNavigationOrder();
     KSharedConfig::openConfig()->group(QStringLiteral("PaneToolbars")).group(m_toolbarConfigId).deleteGroup();
     for (QAction *action : m_toolBar->actions()) {
         if (auto *item = qobject_cast<CustomToolbarItem *>(action)) {
@@ -1771,7 +1836,7 @@ QTabBar *Pane::tabBar() const
 
 QWidget *Pane::locationBar() const
 {
-    return m_locationStack->currentWidget();
+    return m_locationStack->currentWidget() == m_navigatorPage ? static_cast<QWidget *>(m_navigator) : m_breadcrumbBar;
 }
 
 YaziKeys *Pane::pendingSequenceKeys() const
@@ -2148,13 +2213,22 @@ void Pane::reload()
 
 void Pane::editUrl()
 {
+    if (m_locationPresentation == LocationPresentation::AbbreviatedBreadcrumbs) {
+        m_locationStack->setCurrentWidget(m_navigatorPage);
+    }
     m_navigator->setUrlEditable(true);
     m_navigator->setFocus();
 }
 
 bool Pane::eventFilter(QObject *watched, QEvent *event)
 {
-    if (watched == m_navigationBar && event->type() == QEvent::Resize) {
+    if (watched == m_locationStack && event->type() == QEvent::FontChange) {
+        updateLocationFont();
+    } else if (watched == m_breadcrumbBar && event->type() == QEvent::MouseButtonPress && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+        Q_EMIT activated();
+        editUrl();
+        return true;
+    } else if ((watched == m_navigationBar && event->type() == QEvent::Resize) || (watched == m_toolBar && event->type() == QEvent::AcceptDropsChange)) {
         updateNavigationLayout();
     } else if (watched == m_tabBar && event->type() == QEvent::MouseButtonPress) {
         auto *mouseEvent = static_cast<QMouseEvent *>(event);
@@ -2213,11 +2287,55 @@ void Pane::resizeEvent(QResizeEvent *event)
 
 void Pane::updateNavigationLayout()
 {
-    const int minimumInlineWidth = m_toolBar->sizeHint().width() + 180;
-    const auto direction = m_navigationBar->width() < minimumInlineWidth ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
-    if (m_navigationLayout->direction() != direction) {
-        m_navigationLayout->setDirection(direction);
+    const auto direction = m_navigationBar->width() < m_toolBar->sizeHint().width() + 180 ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    m_navigationLayout->setDirection(direction);
+    QAction *location = toolbarAction(QStringLiteral("paneLocation"));
+    if (!location || !m_toolBar->actions().contains(location)) {
+        m_locationPrioritized = false;
+        return;
     }
+    const bool prioritize = !m_toolBar->acceptDrops() && m_navigationBar->width() < m_toolBar->sizeHint().width();
+    if (prioritize == m_locationPrioritized) {
+        return;
+    }
+    const QList<QAction *> actions = m_toolBar->actions();
+    if (prioritize) {
+        const int index = actions.indexOf(location);
+        m_locationNextAction = index + 1 < actions.size() ? actions.at(index + 1) : nullptr;
+        m_toolBar->insertAction(actions.first(), location);
+    } else {
+        m_toolBar->insertAction(m_locationNextAction, location);
+    }
+    if (QWidget *widget = m_toolBar->widgetForAction(location)) {
+        widget->setMinimumWidth(prioritize ? 80 : 0);
+    }
+    m_locationPrioritized = prioritize;
+}
+
+QList<QAction *> Pane::orderedToolbarActions() const
+{
+    QList<QAction *> actions = m_toolBar->actions();
+    QAction *location = toolbarAction(QStringLiteral("paneLocation"));
+    if (m_locationPrioritized && actions.removeOne(location)) {
+        const int next = actions.indexOf(m_locationNextAction);
+        actions.insert(next < 0 ? actions.size() : next, location);
+    }
+    return actions;
+}
+
+void Pane::restoreNavigationOrder()
+{
+    if (!m_locationPrioritized) {
+        return;
+    }
+    QAction *location = toolbarAction(QStringLiteral("paneLocation"));
+    if (location && m_toolBar->actions().contains(location)) {
+        m_toolBar->insertAction(m_locationNextAction, location);
+        if (QWidget *widget = m_toolBar->widgetForAction(location)) {
+            widget->setMinimumWidth(0);
+        }
+    }
+    m_locationPrioritized = false;
 }
 
 void Pane::configureToolbar()
@@ -2233,7 +2351,7 @@ void Pane::configureToolbar()
     list->setObjectName(QStringLiteral("paneToolbarEntries"));
     list->setDragDropMode(QAbstractItemView::InternalMove);
     list->setDefaultDropAction(Qt::MoveAction);
-    for (QAction *action : m_toolBar->actions()) {
+    for (QAction *action : orderedToolbarActions()) {
         if (action->objectName() == QLatin1String("paneCustomizeToolbar")) {
             continue;
         }
@@ -2267,6 +2385,7 @@ void Pane::configureToolbar()
 
 void Pane::restoreToolbarConfiguration()
 {
+    restoreNavigationOrder();
     const KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("PaneToolbars")).group(m_toolbarConfigId);
     if (!group.hasKey(QStringLiteral("Actions"))) {
         return;
@@ -2275,17 +2394,23 @@ void Pane::restoreToolbarConfiguration()
     const QStringList visible = group.readEntry(QStringLiteral("Visible"), QStringList());
     const QStringList hidden = group.readEntry(QStringLiteral("Hidden"), QStringList());
     const bool hasVisibility = group.hasKey(QStringLiteral("Visible"));
-    QAction *configure = m_toolBar->actions().constLast();
+    QAction *configure = toolbarAction(QStringLiteral("paneCustomizeToolbar"));
     // Custom items follow the saved order: unlisted ones go, and listed ones are
     // kept even while their command is missing, so the toolbar doesn't lose them.
     for (QAction *action : m_toolBar->actions()) {
         if (auto *item = qobject_cast<CustomToolbarItem *>(action); item && !order.contains(item->objectName())) {
             discardCustomToolbarItem(item);
+        } else if (action->objectName() == QLatin1String("search_toolbar") && !order.contains(action->objectName())) {
+            m_toolBar->removeAction(action);
         }
     }
     for (const QString &name : order) {
         if (ToolbarItems::isCustomItem(name) && !toolbarAction(name)) {
             m_toolBar->insertAction(configure, addCustomToolbarItem(name));
+        } else if (name == QLatin1String("search_toolbar") || name == QLatin1String("paneLocation")) {
+            if (QAction *widgetAction = toolbarAction(name); widgetAction && !m_toolBar->actions().contains(widgetAction)) {
+                m_toolBar->insertAction(configure, widgetAction);
+            }
         }
     }
     QHash<QString, QAction *> actions;
@@ -2314,7 +2439,7 @@ QStringList Pane::toolbarActions() const
         return group.readEntry(QStringLiteral("Actions"), QStringList());
     }
     QStringList actions;
-    for (QAction *action : m_toolBar->actions()) {
+    for (QAction *action : orderedToolbarActions()) {
         if (!action->objectName().isEmpty() && action->objectName() != QLatin1String("paneCustomizeToolbar")) {
             actions.append(action->objectName());
         }
@@ -2370,7 +2495,7 @@ void Pane::saveCurrentToolbarConfiguration()
     QStringList order;
     QStringList visible;
     KConfigGroup customization = KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization"));
-    for (QAction *action : m_toolBar->actions()) {
+    for (QAction *action : orderedToolbarActions()) {
         const QString name = action->objectName();
         if (name.isEmpty() || name == QLatin1String("paneCustomizeToolbar")) {
             continue;
@@ -2401,6 +2526,8 @@ void Pane::syncTabBar()
     m_tabBar->setCurrentIndex(m_tabs->currentIndex());
     m_updatingTabBar = false;
 
+    // A tab restored before the bar is shown can leave its layout's empty size cached.
+    m_tabBar->updateGeometry();
     updateTabStripVisibility();
     if (m_lastTabCount != m_tabs->count()) {
         m_lastTabCount = m_tabs->count();
@@ -2618,6 +2745,7 @@ void Pane::updateTabText(int index)
         icon = SymbolicIcon::fromTheme(iconName);
         if (!pinned && !locked) {
             icon = FolderColors::decorate(icon, iconName, {}, folderColor, folderStyle);
+            icon = FolderColors::shadeHidden(icon, url);
         }
     }
     m_tabBar->setTabIcon(index, icon);

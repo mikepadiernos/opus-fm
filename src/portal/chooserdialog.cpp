@@ -120,6 +120,13 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     }
     m_view = browser->view();
     m_view->setObjectName(QStringLiteral("fileChooserView"));
+    connect(browser, &ChooserBrowser::selectionConfirmed, this, [this] {
+        if ((m_request.mode == Mode::Open && m_request.directory) || m_request.mode == Mode::SaveFiles) {
+            accept();
+        } else {
+            m_view->activateCurrentItem();
+        }
+    });
     splitter->addWidget(browser);
     splitter->setStretchFactor(1, 1);
     splitter->setSizes({fontMetrics().averageCharWidth() * 24, fontMetrics().averageCharWidth() * 80});

@@ -8,19 +8,19 @@
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 This is the authoritative milestone and architecture plan for Plasma Opus, a
-Linux-only, dual-pane file manager for KDE Plasma built with C++20, Qt 6
-Widgets and KDE Frameworks 6. It lists every planned feature in its intended
-order and marks the completed ones. The
+Linux-only, dual-pane file manager for KDE Plasma built with C++20, Qt 6 Widgets
+and KDE Frameworks 6. It lists every planned feature in its intended order and
+marks the completed ones. The
 [upstream inventories](README.md#behaviour-references) record the Max File
 Manager behaviour that informs its parity goals.
 
-> [!NOTE]
-> The latest release is
+> [!NOTE] The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
-> the MVP published after M14. M15–M31 have since been merged into `main`.
-> M32 is in development: its M32.01 review and acceptance pass is complete,
-> with results in the [acceptance records](acceptance/README.md). Blocked
-> work and verification handoffs are recorded in [pending tasks](TODO.md).
+> the MVP published after M14. M15–M32 have since been merged into `main`. M32
+> closeout is recorded in its merged roadmap items and the
+> [testing records](testing/README.md). Remaining platform-specific checks and
+> limitations are documented in [pending tasks](TODO.md) and
+> [caveats](CAVEATS.md); they do not reopen the merged milestone.
 
 ## At a glance
 
@@ -28,22 +28,22 @@ Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
 `main`; ![Planned][planned] means the group has not started. Some merged
-features in M27–M31 still await checks on a Plasma session or a real
-Nextcloud server, recorded in [pending tasks](TODO.md).
+features in M27–M31 still await checks on a Plasma session or a real Nextcloud
+server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status                      | Jump to                         |
-| ---------- | -------------------------------------------- | --------------------------- | ------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)      |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery) |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)               |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)          |
-| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)              |
-| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)            |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)     |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)      |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)           |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
-| M32        | Refinements                                  | ![Development][development] | [M32](#m32-refinements)         |
+| Milestones | Focus                                        | Status            | Jump to                         |
+| ---------- | -------------------------------------------- | ----------------- | ------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged] | [M01](#m01-core-dual-pane)      |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged] | [M05](#m05-preview-and-gallery) |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged] | [M09](#m09-tools)               |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged] | [M15](#m15-workspaces)          |
+| M17–M18    | Themes and their settings                    | ![Merged][merged] | [M17](#m17-themes)              |
+| M19–M20    | Branding and its settings                    | ![Merged][merged] | [M19](#m19-branding)            |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged] | [M21](#m21-advanced-search)     |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged] | [M23](#m23-native-tagging)      |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged] | [M25](#m25-yazi-mode)           |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged] | [M27](#m27-integrations)        |
+| M32        | Refinements                                  | ![Merged][merged] | [M32](#m32-refinements)         |
 
 ## Contents
 
@@ -66,8 +66,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
   - Branding: [M19](#m19-branding) · [M20](#m20-branding-settings)
   - Advanced search: [M21](#m21-advanced-search) ·
     [M22](#m22-advanced-search-settings)
-  - Native tagging: [M23](#m23-native-tagging) ·
-    [M24](#m24-tagging-settings)
+  - Native tagging: [M23](#m23-native-tagging) · [M24](#m24-tagging-settings)
   - Yazi mode: [M25](#m25-yazi-mode) · [M26](#m26-yazi-mode-settings)
   - Integrations, Nextcloud and shortcuts: [M27](#m27-integrations) ·
     [M28](#m28-integration-settings) · [M29](#m29-nextcloud-integration) ·
@@ -77,10 +76,9 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
 
 ## Architecture
 
-Non-widget logic lives in `src/core/` with QtTest coverage in `tests/`;
-widgets live in `src/app/`. The portal, runner and MCP helpers are each a
-small static library plus an executable, so their logic is tested like the
-rest of the app.
+Non-widget logic lives in `src/core/` with QtTest coverage in `tests/`; widgets
+live in `src/app/`. The portal, runner and MCP helpers are each a small static
+library plus an executable, so their logic is tested like the rest of the app.
 
 | Path                | Contents                                                                                                   |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -95,12 +93,12 @@ rest of the app.
 | `rust/searchquery/` | The M21 Rust query-parser pilot, built only with the `OPUSFM_RUST_PROTOTYPE` CMake option (off by default) |
 
 Rust is a candidate for self-contained core logic, including measured
-performance hotspots, not a wholesale rewrite of C++ features. Widgets,
-settings and file operations stay in Qt and KDE, including KIO for local and
-remote operations. The M21 pilot set the criteria for later Rust components;
-M23 applied them and kept the tagging core in C++. Later work, such as
-duplicate detection, rename or sync planning and the M32 performance work, can
-reuse the same criteria without changing KIO's role. See the
+performance hotspots, not a wholesale rewrite of C++ features. Widgets, settings
+and file operations stay in Qt and KDE, including KIO for local and remote
+operations. The M21 pilot set the criteria for later Rust components; M23
+applied them and kept the tagging core in C++. Later work, such as duplicate
+detection, rename or sync planning and the M32 performance work, can reuse the
+same criteria without changing KIO's role. See the
 [pilot evaluation](development/rust-prototype.md) and its
 [M23 tagging evaluation](development/rust-prototype.md#m23-tagging-evaluation).
 
@@ -108,8 +106,8 @@ Qt Widgets is the user interface toolkit. Qt Quick may be embedded only for a
 self-contained, optional component that Widgets cannot reasonably provide,
 hosted in a `QQuickWidget` with a Widgets fallback. No Qt Quick code ships
 today: embedded mpv playback (M27) draws into a `QOpenGLWidget` instead. See
-[Qt Widgets and Qt Quick](development/qt-quick.md) for the decision, the embedding rules
-and the criteria for new candidates.
+[Qt Widgets and Qt Quick](development/qt-quick.md) for the decision, the
+embedding rules and the criteria for new candidates.
 
 ## Plasma-native decisions
 
@@ -136,11 +134,11 @@ for limitations on writes and unsupported behaviour.
 ## Milestones
 
 Each milestone follows the same layout: a link to its parent issue on the
-project board, a scope paragraph, the features, and links to any known
-caveats. Where applicable, a feature milestone is followed by a settings
-milestone whose options are stored in KConfig. Milestones appear in the
-intended work order; within M15–M32, features are ordered by priority, effort
-and dependencies within their groups.
+project board, a scope paragraph, the features, and links to any known caveats.
+Where applicable, a feature milestone is followed by a settings milestone whose
+options are stored in KConfig. Milestones appear in the intended work order;
+within M15–M32, features are ordered by priority, effort and dependencies within
+their groups.
 
 A checked box marks a feature whose issue is Completed or Merged. An unchecked
 box marks a feature that is not started, in progress, or implemented but still
@@ -241,12 +239,12 @@ Krusader and Orcinus.
 - [x] Folder look dialog (icon and colour) [#73]
 - [x] Ignore list [#74]
 - [x] Tree pane [#75]
-- [x] Show Flat (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): list every file below the current folder in one
-      list without folders. Navigation, tabs and history remain rooted at that
-      folder; sorting, filtering, previews and file operations continue to work.
-      In details view, Type becomes Relative Path. The mode is remembered per
-      folder; Create New, New Folder and Paste are disabled, and dropping files
-      is refused. [#76]
+- [x] Show Flat (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>): list every file
+      below the current folder in one list without folders. Navigation, tabs and
+      history remain rooted at that folder; sorting, filtering, previews and
+      file operations continue to work. In details view, Type becomes Relative
+      Path. The mode is remembered per folder; Create New, New Folder and Paste
+      are disabled, and dropping files is refused. [#76]
 - [x] Browse archives and extract files [#77]
 - [x] Compress local files: choose an archive name, format and destination (this
       folder or the other pane); never overwrite an existing file. Run in the
@@ -343,16 +341,16 @@ Settings for M03 listing depth, stored in KConfig.
         [#112]
 
 **Caveats:**
-[Folder metadata and listings](CAVEATS.md#folder-metadata-and-listings),
-tracked in [#262] and [#263].
+[Folder metadata and listings](CAVEATS.md#folder-metadata-and-listings), tracked
+in [#262] and [#263].
 
 ### M05: Preview and gallery
 
 **Project:**
 [M05 milestone](https://github.com/mikepadiernos/plasma-opus/issues/16)
 
-Preview files in a panel that follows the selection, browse images and videos
-in a local gallery, and edit or convert images without leaving Plasma Opus.
+Preview files in a panel that follows the selection, browse images and videos in
+a local gallery, and edit or convert images without leaving Plasma Opus.
 
 - [x] Preview panel: images (up to 8 MiB and 40 megapixels) and UTF-8 text
       (first 1 MiB by default), PDF and office documents with an installed
@@ -391,11 +389,11 @@ in a local gallery, and edit or convert images without leaving Plasma Opus.
 **Project:**
 [M06 milestone](https://github.com/mikepadiernos/plasma-opus/issues/17)
 
-Settings for M05 preview and gallery, stored in KConfig. File activation
-follows the desktop's single- or double-click setting and also applies to
-keyboard activation. Gallery mode opens local images and videos; other files
-open in their default application. Folders and executable handling are
-unchanged, and the preview panel's Open button opens the application.
+Settings for M05 preview and gallery, stored in KConfig. File activation follows
+the desktop's single- or double-click setting and also applies to keyboard
+activation. Gallery mode opens local images and videos; other files open in
+their default application. Folders and executable handling are unchanged, and
+the preview panel's Open button opens the application.
 
 - **Opening**
 
@@ -714,8 +712,7 @@ app-owned settings and layouts.
       available. Bound rendering work for large or remote listings and do not
       read file contents or trigger additional remote downloads. [#334]
 
-**Caveats:** [Settings backups](CAVEATS.md#settings-backups), tracked in
-[#433].
+**Caveats:** [Settings backups](CAVEATS.md#settings-backups), tracked in [#433].
 
 ### M12: UI Customization settings
 
@@ -784,8 +781,7 @@ Settings for M11 UI customizations, stored in KConfig.
         preview and confirmation, excluding recognized credentials and shared
         KDE settings [#199]
 
-**Caveats:** [Settings backups](CAVEATS.md#settings-backups), tracked in
-[#433].
+**Caveats:** [Settings backups](CAVEATS.md#settings-backups), tracked in [#433].
 
 ### M13: Translations
 
@@ -951,8 +947,8 @@ profile and can be attached to a workspace; see the
 
 - **M17.01: Colour schemes**
 
-  - [x] Follow the active Plasma colour scheme by default. Offer app-local
-        light and dark presets and installed KDE schemes without changing the
+  - [x] Follow the active Plasma colour scheme by default. Offer app-local light
+        and dark presets and installed KDE schemes without changing the
         desktop's global appearance, widget style or window decorations. [#342]
   - [x] Apply app-local colours consistently across supported Plasma Opus
         windows, panes and dialogs, respecting accessibility settings, native
@@ -976,9 +972,9 @@ profile and can be attached to a workspace; see the
         KWin's effect settings. Without KWin compositing, report blur as
         unavailable and keep an opaque background. If translucency cannot be
         changed live, apply it when the window next opens. [#613]
-  - [x] Adjust background opacity separately for windows, panes and panels,
-        with or without blur, while keeping text, icons and selection fully
-        opaque. [#614]
+  - [x] Adjust background opacity separately for windows, panes and panels, with
+        or without blur, while keeping text, icons and selection fully opaque.
+        [#614]
   - [x] Choose a corner radius (none, small, medium, large or a custom value
         scaled with the display) for item highlights, cards, panels, input
         fields, tabs and tooltips, using custom delegates and app-local style
@@ -989,9 +985,8 @@ profile and can be attached to a workspace; see the
 
   - [x] Show, thin or hide visible dividers, including splitter handles, panel
         and toolbar separators, header and grid lines and pane frames. Hidden
-        splitters keep a resize area, cursor feedback, keyboard resizing and
-        the M11 size reset, and can optionally reveal themselves on hover.
-        [#616]
+        splitters keep a resize area, cursor feedback, keyboard resizing and the
+        M11 size reset, and can optionally reveal themselves on hover. [#616]
   - [x] Show or hide tree lines in the tree pane and M03 inline folder
         expansion, and choose solid or dotted lines. Draw the lines in Plasma
         Opus when the widget style does not provide the chosen style. [#617]
@@ -1002,12 +997,11 @@ profile and can be attached to a workspace; see the
 - **M17.04: Views**
 
   - [x] Add a Card view mode alongside Details, Icons and Compact. Show each
-        item as a card with a preview or icon, its name and chosen metadata
-        such as size, modification date, type, tags, rating and colour label.
-        Support card size, columns and density, selection markers, inline
-        renaming, drag and drop and keyboard navigation, and remember the mode
-        wherever other view modes are remembered, including workspace layouts.
-        [#619]
+        item as a card with a preview or icon, its name and chosen metadata such
+        as size, modification date, type, tags, rating and colour label. Support
+        card size, columns and density, selection markers, inline renaming, drag
+        and drop and keyboard navigation, and remember the mode wherever other
+        view modes are remembered, including workspace layouts. [#619]
   - [x] Choose row striping in Details view, hover highlighting and a selection
         style such as filled, outlined, rounded or an accent bar. Keep focus and
         selection distinguishable for keyboard users. [#620]
@@ -1015,14 +1009,14 @@ profile and can be attached to a workspace; see the
 - **M17.05: Folder colours**
 
   - [x] Extend M03 folder colours to tint folder icons consistently across
-        views, the tree pane, places, breadcrumbs and tabs. Use the icon
-        theme's coloured folder icons, such as Breeze's `folder-red`, when
-        available and tint them otherwise; alternatively show a colour badge
-        or coloured name. [#621]
+        views, the tree pane, places, breadcrumbs and tabs. Use the icon theme's
+        coloured folder icons, such as Breeze's `folder-red`, when available and
+        tint them otherwise; alternatively show a colour badge or coloured name.
+        [#621]
   - [x] Colour folders by rules that match a path, name pattern or tag, with
         optional inheritance by subfolders. Explicit folder colours take
-        precedence over rules, and rules never modify folders or their
-        contents. [#622]
+        precedence over rules, and rules never modify folders or their contents.
+        [#622]
 
 - **M17.06: Text and spacing**
 
@@ -1037,27 +1031,26 @@ profile and can be attached to a workspace; see the
 - **M17.07: Motion and accessibility**
 
   - [x] Follow Plasma's animation speed by default, or reduce or disable Plasma
-        Opus transitions such as view changes, hover fades and panel
-        animations. [#626]
+        Opus transitions such as view changes, hover fades and panel animations.
+        [#626]
   - [x] Offer to suspend blur, translucency, tints and custom corner radii with
         high-contrast colour schemes, and validate contrast for every custom
         colour. Provide a one-step reset of global appearance options to Plasma
-        defaults from settings and the command line, and a way to start
-        without workspace appearance overrides. [#627]
+        defaults from settings and the command line, and a way to start without
+        workspace appearance overrides. [#627]
 
 - **M17.08: Profiles and stylesheets**
 
-  - [x] Save, import and export versioned app-owned theme profiles with
-        palette choices, the appearance options in this milestone and optional
-        stylesheets. Validate them, confirm overwrites and offer a safe reset
-        to system appearance; do not execute code from theme files. Report
+  - [x] Save, import and export versioned app-owned theme profiles with palette
+        choices, the appearance options in this milestone and optional
+        stylesheets. Validate them, confirm overwrites and offer a safe reset to
+        system appearance; do not execute code from theme files. Report
         unavailable themes and preserve saved references for retry. [#344]
   - [x] Support an optional app-local Qt Style Sheet (QSS, a CSS-like subset
-        rather than full web CSS) entered in a text box or imported from a
-        file. Allow preview, application, disabling, reversion and export
-        separately or with a theme profile. Report invalid or unsupported
-        input, bound resource use and prevent unapproved external resource
-        loading. [#351]
+        rather than full web CSS) entered in a text box or imported from a file.
+        Allow preview, application, disabling, reversion and export separately
+        or with a theme profile. Report invalid or unsupported input, bound
+        resource use and prevent unapproved external resource loading. [#351]
 
 - **M17.09: Workspaces**
 
@@ -1066,10 +1059,10 @@ profile and can be attached to a workspace; see the
         to a workspace. Choose all, selected or none of them as M15 workspace
         behaviours and apply them live when switching workspaces. Layer them in
         a documented order from Plasma defaults through the theme profile and
-        workspace overrides to the custom stylesheet. Preserve unselected
-        global state, report unavailable themes or effects, such as blur
-        without KWin, and keep saved references for retry; M27 can apply
-        separate choices per Activity. [#628]
+        workspace overrides to the custom stylesheet. Preserve unselected global
+        state, report unavailable themes or effects, such as blur without KWin,
+        and keep saved references for retry; M27 can apply separate choices per
+        Activity. [#628]
 
 **Caveats:** [Themes](CAVEATS.md#themes), tracked in [#680].
 
@@ -1301,8 +1294,7 @@ Settings for M23 tagging, stored in KConfig.
 - [x] **Embedded metadata:** select EXIF and ID3 fields to read or map to
       library metadata, and control refresh and conflict handling [#276]
 
-**Caveats:** [Tagging settings](CAVEATS.md#tagging-settings), tracked in
-[#716].
+**Caveats:** [Tagging settings](CAVEATS.md#tagging-settings), tracked in [#716].
 
 ### M25: Yazi mode
 
@@ -1441,10 +1433,10 @@ for some features are recorded in [pending tasks](TODO.md).
         `org.freedesktop.impl.portal.FileChooser` (`OpenFile`, `SaveFile` and
         `SaveFiles`) as a D-Bus-activated backend with a compact chooser that
         reuses Plasma Opus views, places and search. Honour multiple and folder
-        selection, filters, choices, suggested names and folders, parent
-        windows and request cancellation, and confirm overwrites when saving.
-        Nothing changes without explicit opt-in through the M28 **File
-        manager** settings, `install.sh --file-chooser` or
+        selection, filters, choices, suggested names and folders, parent windows
+        and request cancellation, and confirm overwrites when saving. Nothing
+        changes without explicit opt-in through the M28 **File manager**
+        settings, `install.sh --file-chooser` or
         `opus-file-manager --install-portal`. Restore the previous chooser from
         the same settings row, `install.sh --uninstall` or
         `opus-file-manager --uninstall-portal`. Setup installs per-user portal
@@ -1464,57 +1456,55 @@ for some features are recorded in [pending tasks](TODO.md).
   - [x] Mount manager, like Krusader's
         [MountMan](https://docs.kde.org/trunk_kf6/en/krusader/krusader/mount-man.html):
         list mounted and fstab-defined file systems with their device, type,
-        mount point, size, free space and a usage chart, optionally showing
-        only removable devices. Open a file system in the active pane, and
-        mount, unmount or eject it through Solid and UDisks2 with KDE's
-        authorization prompts where required. Offer a toolbar quick-mount menu
-        that shows each mount point's current state, and include network and
-        FUSE mounts such as remote drives. Leave partitioning, formatting and
-        fstab editing to KDE Partition Manager. Report busy devices, denied
-        authorization and failed operations. (Krusader) Plasma-session
-        verification is a
+        mount point, size, free space and a usage chart, optionally showing only
+        removable devices. Open a file system in the active pane, and mount,
+        unmount or eject it through Solid and UDisks2 with KDE's authorization
+        prompts where required. Offer a toolbar quick-mount menu that shows each
+        mount point's current state, and include network and FUSE mounts such as
+        remote drives. Leave partitioning, formatting and fstab editing to KDE
+        Partition Manager. Report busy devices, denied authorization and failed
+        operations. (Krusader) Plasma-session verification is a
         [pending handoff](TODO.md#mount-manager-on-plasma-703). [#703]
   - [x] Optional KWin script for window management that Wayland applications
         cannot perform themselves: install, enable, update and remove a Plasma
         Opus KWin script package only through explicit action, using KPackage
         and KWin's scripting D-Bus interface. When applying an M15 workspace or
-        Activity association, restore each Plasma Opus window's screen,
-        virtual desktop, size, tile and keep-above state. Optionally place
-        windows opened from Plasma Opus, such as terminals, editors and
-        detached previews, beside the file manager using KWin's tiles, and
-        apply an assigned workspace when the virtual desktop changes. Act only
-        on Plasma Opus windows and communicate through a versioned D-Bus
-        interface, checking the installed script version. Prefer
-        KWindowSystem, XDG activation and window rules where they suffice, and
-        open KWin's settings instead of editing window rules, other scripts or
-        global KWin settings. Report when KWin or scripting is unavailable,
-        such as on other compositors, without affecting file management.
-        Plasma-session verification is a
+        Activity association, restore each Plasma Opus window's screen, virtual
+        desktop, size, tile and keep-above state. Optionally place windows
+        opened from Plasma Opus, such as terminals, editors and detached
+        previews, beside the file manager using KWin's tiles, and apply an
+        assigned workspace when the virtual desktop changes. Act only on Plasma
+        Opus windows and communicate through a versioned D-Bus interface,
+        checking the installed script version. Prefer KWindowSystem, XDG
+        activation and window rules where they suffice, and open KWin's settings
+        instead of editing window rules, other scripts or global KWin settings.
+        Report when KWin or scripting is unavailable, such as on other
+        compositors, without affecting file management. Plasma-session
+        verification is a
         [pending handoff](TODO.md#kwin-script-on-plasma-707-708). [#707]
-  - [x] Drop-down window, like Yakuake: optionally slide a Plasma Opus window
-        in from a chosen screen edge and hide it again, toggled by a KDE global
-        shortcut or by a screen edge or touch-screen edge registered by the
-        KWin script. Keep it above other windows and out of the taskbar and
-        pager, open it on the active screen and optionally hide it when it
-        loses focus, but not while a dialog or confirmation needs attention.
-        Restore its own layout or an assigned workspace, and fall back to a
-        regular window when KWin or the script is unavailable. (Yakuake)
-        Plasma-session verification is a
-        [pending handoff](TODO.md#kwin-script-on-plasma-707-708). [#708]
+  - [x] Drop-down window, like Yakuake: optionally slide a Plasma Opus window in
+        from a chosen screen edge and hide it again, toggled by a KDE global
+        shortcut or by a screen edge or touch-screen edge registered by the KWin
+        script. Keep it above other windows and out of the taskbar and pager,
+        open it on the active screen and optionally hide it when it loses focus,
+        but not while a dialog or confirmation needs attention. Restore its own
+        layout or an assigned workspace, and fall back to a regular window when
+        KWin or the script is unavailable. (Yakuake) Plasma-session verification
+        is a [pending handoff](TODO.md#kwin-script-on-plasma-707-708). [#708]
 
 - **M27.02: Archives and application packages**
 
   - [x] Integrate deeply with ARK [#280]
   - [x] Extend archive creation through Ark: create 7z, password-protected and
-        split archives, encrypting file names where the format supports it,
-        and add, rename or remove entries in existing archives. Keep M03's
+        split archives, encrypting file names where the format supports it, and
+        add, rename or remove entries in existing archives. Keep M03's
         non-overwriting behaviour, confirm changes to existing archives and
         report formats that installed Ark backends can only extract, such as
         RAR. (MiXplorer) [#647]
-  - [x] Mount and unmount ISO and other disk images through the Mount ISO
-        action from Dolphin's plugins when installed, and show mounted images
-        in Places through Solid. Report a missing plugin or denied
-        authorization. (MiXplorer) [#648]
+  - [x] Mount and unmount ISO and other disk images through the Mount ISO action
+        from Dolphin's plugins when installed, and show mounted images in Places
+        through Solid. Report a missing plugin or denied authorization.
+        (MiXplorer) [#648]
   - [x] Integrate deeply with AppImage, Flatpak and Snap: identify packages and
         show available application details and actions. Support AppImage
         launching and optional desktop integration, and use the respective
@@ -1541,26 +1531,25 @@ for some features are recorded in [pending tasks](TODO.md).
   - [x] Show file-type categories in Places, such as documents, images, audio,
         video, archives, ebooks, application packages and large files, as Baloo
         searches alongside KDE's existing **Search For** entries. Explain when
-        indexing is off or incomplete and offer a live search of a chosen
-        folder instead. (MiXplorer) [#649]
+        indexing is off or incomplete and offer a live search of a chosen folder
+        instead. (MiXplorer) [#649]
   - [x] Run indexed searches inside Baloo where possible: translate the M21
         query, scope and filters into one Baloo query using its AND, OR and
         property terms and its folder, file-type and date filters, rather than
-        fetching one name or content term from the whole index and filtering
-        up to 200,000 matches in Plasma Opus. Filter in Plasma Opus only for
-        criteria Baloo cannot express, such as depth, exclusions, path
-        selection and Plasma Opus tags, and check results against the full
-        query. Return the same matches as the current search, apart from those
-        previously lost to its limits; report when limits still apply, and use
-        newer Baloo search scopes only when the installed version supports
-        them. [#733]
+        fetching one name or content term from the whole index and filtering up
+        to 200,000 matches in Plasma Opus. Filter in Plasma Opus only for
+        criteria Baloo cannot express, such as depth, exclusions, path selection
+        and Plasma Opus tags, and check results against the full query. Return
+        the same matches as the current search, apart from those previously lost
+        to its limits; report when limits still apply, and use newer Baloo
+        search scopes only when the installed version supports them. [#733]
   - [x] Share saved searches with KDE: offer to add a saved search that Baloo
         can represent to KDE's shared places as a search location, so Dolphin
         and file dialogs can reuse it. Explain which criteria, such as depth,
         exclusions or Plasma Opus tags, cannot be carried over, and add the
         entry only after the user confirms. Keep Plasma Opus saved searches as
-        the source of truth, and do not update or remove shared entries
-        without explicit action. [#734]
+        the source of truth, and do not update or remove shared entries without
+        explicit action. [#734]
 
 - **M27.04: Terminals and command history**
 
@@ -1604,17 +1593,17 @@ for some features are recorded in [pending tasks](TODO.md).
   - [x] Edit text in the preview panel: when the preview panel shows a text
         file, offer an explicit Edit action that switches the preview in place
         to the built-in KTextEditor editor for that file, without opening the
-        separate editor panel or changing the M08 opening choice. Load the
-        whole file rather than the truncated preview, reuse M07 drafts,
-        Markdown preview and KTextEditor settings, and return to the read-only
-        preview after saving or closing. While changes are unsaved, keep the
-        file open when the selection or active pane changes, and ask whether
-        to save, discard or keep editing before switching files, closing the
-        panel or quitting. Offer to move the session to the editor panel
-        without losing changes. Keep previews read-only until editing is
-        requested, never save the truncated preview text, and report
-        read-only files, remote locations, size limits, binary content or
-        unsupported encodings, and save failures. [#729]
+        separate editor panel or changing the M08 opening choice. Load the whole
+        file rather than the truncated preview, reuse M07 drafts, Markdown
+        preview and KTextEditor settings, and return to the read-only preview
+        after saving or closing. While changes are unsaved, keep the file open
+        when the selection or active pane changes, and ask whether to save,
+        discard or keep editing before switching files, closing the panel or
+        quitting. Offer to move the session to the editor panel without losing
+        changes. Keep previews read-only until editing is requested, never save
+        the truncated preview text, and report read-only files, remote
+        locations, size limits, binary content or unsupported encodings, and
+        save failures. [#729]
   - [x] Extend the built-in editor with CommonMark and Obsidian-like wiki links
         and backlinks within a user-selected local vault. Preserve source and
         drafts, respect vault boundaries, and report ambiguous, missing or
@@ -1637,10 +1626,9 @@ for some features are recorded in [pending tasks](TODO.md).
         [pending handoff](TODO.md#mpv-integration-563). [#563]
   - [x] Preview ebooks, comics and help files, such as EPUB, MOBI, FictionBook,
         CBZ, DjVu and CHM, with Okular's KPart when installed, within the M05
-        preview limits. Preview fonts with editable sample text through
-        Plasma's font viewer part where available, and offer installation
-        through KDE's font management. Report missing providers. (MiXplorer)
-        [#650]
+        preview limits. Preview fonts with editable sample text through Plasma's
+        font viewer part where available, and offer installation through KDE's
+        font management. Report missing providers. (MiXplorer) [#650]
 
 - **M27.06: Accounts, remote access and synchronization**
 
@@ -1652,44 +1640,44 @@ for some features are recorded in [pending tasks](TODO.md).
         respect SSH host-key and WebDAV TLS certificate verification. Report
         connection, authentication and unsupported-operation errors explicitly.
         [#282]
-  - [x] Extend remote profiles to SMB and FTP or FTPS through KDE's KIO
-        workers, and show services discovered on the local network through
-        KIO's `network:/` location. Warn that plain FTP sends credentials
-        unencrypted, and use KDE credential facilities. (MiXplorer) [#651]
+  - [x] Extend remote profiles to SMB and FTP or FTPS through KDE's KIO workers,
+        and show services discovered on the local network through KIO's
+        `network:/` location. Warn that plain FTP sends credentials unencrypted,
+        and use KDE credential facilities. (MiXplorer) [#651]
   - [x] Optional [rclone](https://rclone.org/) integration for cloud providers
         without KDE support, such as Dropbox, OneDrive, Box, MEGA and pCloud.
-        List the user's configured remotes through rclone and open one in
-        either pane by serving it over WebDAV on the loopback interface or by
-        mounting it on request. Never read, store or change rclone credentials
-        or configuration; report missing tools, failed mounts and unsupported
+        List the user's configured remotes through rclone and open one in either
+        pane by serving it over WebDAV on the loopback interface or by mounting
+        it on request. Never read, store or change rclone credentials or
+        configuration; report missing tools, failed mounts and unsupported
         operations, and stop processes that Plasma Opus started. (MiXplorer)
         [#652]
   - [x] Mount remote storage as local folders, like
         [RaiDrive](https://www.raidrive.com/) drives, so applications without
         KIO support can open, edit and save files in place. Mount saved SSH,
         SFTP, WebDAV, FTP or FTPS and SMB profiles, Nextcloud and KDE Online
-        Accounts locations in an empty folder under the user's runtime
-        directory or a chosen location, and show them in Places until
-        unmounted. Prefer KDE's KIO FUSE, and offer installed backends as
-        alternatives to rclone: sshfs for SFTP, davfs2 for WebDAV with its file
-        locks and the kernel CIFS client for SMB. S3-compatible storage is
-        reached through an rclone remote under **Cloud Storage** instead. Offer
-        read-only mounts, mounting at login or when a workspace is activated,
-        and unmounting on exit; stream media from a mount where the backend
-        reads ranges rather than whole files. Never write credentials into
-        fstab, backend configuration or Plasma Opus settings without explicit
-        consent, and use KDE credential facilities where the backend accepts
-        them. Report missing FUSE support or tools, mounts that need an fstab
-        entry or administrator authorization, stale or busy mounts and failed
-        unmounts; unmount only what Plasma Opus mounted. (RaiDrive) [#702]
+        Accounts locations in an empty folder under the user's runtime directory
+        or a chosen location, and show them in Places until unmounted. Prefer
+        KDE's KIO FUSE, and offer installed backends as alternatives to rclone:
+        sshfs for SFTP, davfs2 for WebDAV with its file locks and the kernel
+        CIFS client for SMB. S3-compatible storage is reached through an rclone
+        remote under **Cloud Storage** instead. Offer read-only mounts, mounting
+        at login or when a workspace is activated, and unmounting on exit;
+        stream media from a mount where the backend reads ranges rather than
+        whole files. Never write credentials into fstab, backend configuration
+        or Plasma Opus settings without explicit consent, and use KDE credential
+        facilities where the backend accepts them. Report missing FUSE support
+        or tools, mounts that need an fstab entry or administrator
+        authorization, stale or busy mounts and failed unmounts; unmount only
+        what Plasma Opus mounted. (RaiDrive) [#702]
   - [x] Temporary LAN sharing: serve selected files or a folder over HTTP or
-        WebDAV to devices on the local network, with optional TLS, a QR code,
-        a random access token, read-only access by default and an optional
-        upload folder with conflict handling. Bind only to chosen interfaces,
-        show active sessions and transfers, stop after a timeout or on exit,
-        and never open firewall ports. Warn that transfers without TLS can be
-        observed on the network, and point to KDE Connect and Samba sharing
-        for paired devices and persistent shares. (MiXplorer) [#653]
+        WebDAV to devices on the local network, with optional TLS, a QR code, a
+        random access token, read-only access by default and an optional upload
+        folder with conflict handling. Bind only to chosen interfaces, show
+        active sessions and transfers, stop after a timeout or on exit, and
+        never open firewall ports. Warn that transfers without TLS can be
+        observed on the network, and point to KDE Connect and Samba sharing for
+        paired devices and persistent shares. (MiXplorer) [#653]
   - [x] Integrate with KDE Online Accounts: discover available accounts and
         their supported file services, let users explicitly connect or open them
         in either pane through the appropriate KDE provider or KIO worker, and
@@ -1720,15 +1708,15 @@ for some features are recorded in [pending tasks](TODO.md).
         and profiles for exclusions, and ask how to handle a pair nested in
         another. Keep a per-pair state snapshot to tell renames and deletions
         from new files. Never overwrite a file changed on both sides: let the
-        user keep the local, remote or both copies, per file or for all.
-        Preview the first sync and large deletions before applying them. Sync
-        in the background while Plasma Opus or its tray icon runs, optionally
-        from login, with pause and resume per pair or account and an option to
-        pause on metered connections. Use KIO, or rclone bisync for rclone
-        remotes, and keep credentials in KDE's facilities. Refuse pairs that
-        overlap folders managed by the Nextcloud desktop client or another
-        sync engine. Report quota, offline remotes, permission errors and
-        partial runs. (Syncative) [#718]
+        user keep the local, remote or both copies, per file or for all. Preview
+        the first sync and large deletions before applying them. Sync in the
+        background while Plasma Opus or its tray icon runs, optionally from
+        login, with pause and resume per pair or account and an option to pause
+        on metered connections. Use KIO, or rclone bisync for rclone remotes,
+        and keep credentials in KDE's facilities. Refuse pairs that overlap
+        folders managed by the Nextcloud desktop client or another sync engine.
+        Report quota, offline remotes, permission errors and partial runs.
+        (Syncative) [#718]
   - [x] Cloud activity panel, like
         [SDrive](https://github.com/TitanniOpen/SDrive) and
         [DucksDrive](https://patopatetico2-lab.github.io/ducksdrive/): for
@@ -1738,9 +1726,9 @@ for some features are recorded in [pending tasks](TODO.md).
         existing transfer queue and an optional tray panel. Offer pause and
         resume, a bandwidth limit, the number of parallel transfers, and a size
         limit for the local cache of mounted remotes that keeps recently opened
-        files available offline. Before unmounting, exiting or logging out,
-        wait for pending uploads with progress and an option to cancel, and
-        report uploads that need recovery after a crash. Export connection and
+        files available offline. Before unmounting, exiting or logging out, wait
+        for pending uploads with progress and an option to cancel, and report
+        uploads that need recovery after a crash. Export connection and
         sync-pair definitions without credentials, and ask the user to sign in
         again after importing them. (SDrive, DucksDrive) [#719]
 
@@ -1770,11 +1758,10 @@ for some features are recorded in [pending tasks](TODO.md).
         [#654]
   - [x] File encryption: offer encrypt, decrypt, sign and verify actions for
         selected files through GnuPG, reusing Kleopatra's file actions when
-        installed, and write new files without replacing the originals.
-        Identify encrypted and signed files. Support AES Crypt (`.aes`) files,
-        as used by MiXplorer, only through an installed `aescrypt` tool and
-        without exposing passwords in command lines. Plasma-session
-        verification is a
+        installed, and write new files without replacing the originals. Identify
+        encrypted and signed files. Support AES Crypt (`.aes`) files, as used by
+        MiXplorer, only through an installed `aescrypt` tool and without
+        exposing passwords in command lines. Plasma-session verification is a
         [pending handoff](TODO.md#file-encryption-on-plasma-655). (MiXplorer)
         [#655]
 
@@ -1792,39 +1779,38 @@ for some features are recorded in [pending tasks](TODO.md).
         user's preferred mail client, such as
         [Plasma Impresario](https://github.com/mikepadiernos/plasma-impresario),
         through KIO's `KEMailClientLauncherJob` or the XDG Email portal when
-        sandboxed. Show the selected files, offer private local copies of
-        remote files through KIO with consent, and never send mail. Report
-        missing clients and clients that cannot accept attachments; Plasma
-        Impresario currently ignores `mailto:` attachments. See the
+        sandboxed. Show the selected files, offer private local copies of remote
+        files through KIO with consent, and never send mail. Report missing
+        clients and clients that cannot accept attachments; Plasma Impresario
+        currently ignores `mailto:` attachments. See the
         [companion workflows](integrations/plasma-impresario.md#compose-with-selected-files).
         Plasma-session verification is a
         [pending handoff](TODO.md#send-by-email-on-plasma-656). [#656]
   - [x] Mail attachments: verify dragging local files into Plasma Impresario's
-        composer and offer private local copies for remote items. Recognize
-        its private attachment drag format and explain that the attachment
-        must be saved from the mail client instead of saving the reference as
-        a file; accept real file content or URLs through the existing KIO drop
-        and conflict handling when provided. Never contact a mail server.
+        composer and offer private local copies for remote items. Recognize its
+        private attachment drag format and explain that the attachment must be
+        saved from the mail client instead of saving the reference as a file;
+        accept real file content or URLs through the existing KIO drop and
+        conflict handling when provided. Never contact a mail server.
         Plasma-session verification is a
         [pending handoff](TODO.md#mail-attachments-on-plasma-657). [#657]
   - [x] Mail file preview: show local `.eml` (`message/rfc822`) headers,
-        plain-text body and attachment list in the preview panel without
-        loading remote content, running scripts or decrypting messages. Offer
-        explicit attachment extraction with normal conflict handling and
-        opening through the registered application; never import messages.
-        Plasma-session verification is a
+        plain-text body and attachment list in the preview panel without loading
+        remote content, running scripts or decrypting messages. Offer explicit
+        attachment extraction with normal conflict handling and opening through
+        the registered application; never import messages. Plasma-session
+        verification is a
         [pending handoff](TODO.md#mail-file-preview-on-plasma-658). [#658]
   - [x] Shared context with Plasma Impresario: use Plasma Activities, not a
         private API, as the only shared context with its planned
         account-to-workspace associations. Each application follows Activity
         changes with its own associations; do not read or change the other
-        application's workspace, account or mail data.
-        Plasma-session verification is a
+        application's workspace, account or mail data. Plasma-session
+        verification is a
         [pending handoff](TODO.md#shared-activity-context-on-plasma-659). [#659]
 
-**Caveats:**
-[Desktop integration](CAVEATS.md#desktop-integration), tracked in [#728];
-[Password-gated folders](CAVEATS.md#password-gated-folders), tracked in
+**Caveats:** [Desktop integration](CAVEATS.md#desktop-integration), tracked in
+[#728]; [Password-gated folders](CAVEATS.md#password-gated-folders), tracked in
 [#406].
 
 ### M28: Integration settings
@@ -1849,16 +1835,14 @@ Settings for M27 integrations, stored in KConfig.
         choice. Remember the last folder per application where the portal
         identifies it, in session state rather than settings. (Luciole)
         Plasma-session verification is a
-        [pending handoff](TODO.md#chooser-start-folder-on-plasma-750).
-        [#750]
+        [pending handoff](TODO.md#chooser-start-folder-on-plasma-750). [#750]
 
 - **Plasma notifications**
 
   - [x] **Operations:** choose which Plasma Opus-owned operation events produce
         notifications; use KDE's notification settings for shared controls.
         Plasma-session verification is a
-        [pending handoff](TODO.md#operation-notifications-on-plasma-392).
-        [#392]
+        [pending handoff](TODO.md#operation-notifications-on-plasma-392). [#392]
 
 - **Mount manager**
 
@@ -1869,18 +1853,16 @@ Settings for M27 integrations, stored in KConfig.
 - **KWin scripts**
 
   - [x] **Window management:** show whether the Plasma Opus KWin script is
-        installed and enabled, with explicit actions to install, update,
-        disable or remove it; choose which behaviours it applies, such as
-        workspace window restoration, tiling opened windows and following
-        virtual desktops, and open KWin's settings for shared window rules.
+        installed and enabled, with explicit actions to install, update, disable
+        or remove it; choose which behaviours it applies, such as workspace
+        window restoration, tiling opened windows and following virtual
+        desktops, and open KWin's settings for shared window rules.
         Plasma-session verification is a
-        [pending handoff](TODO.md#kwin-script-settings-on-plasma-709).
-        [#709]
+        [pending handoff](TODO.md#kwin-script-settings-on-plasma-709). [#709]
   - [x] **Drop-down window:** enable it and choose its screen edge, width,
         height, screen, animation and trigger, and whether it hides when it
         loses focus. Plasma-session verification is a
-        [pending handoff](TODO.md#drop-down-settings-on-plasma-710).
-        [#710]
+        [pending handoff](TODO.md#drop-down-settings-on-plasma-710). [#710]
 
 - **Baloo**
 
@@ -1888,8 +1870,7 @@ Settings for M27 integrations, stored in KConfig.
         fallback; reuse M10 and M22 settings and open KDE's shared indexing
         controls rather than duplicating or silently changing them.
         Plasma-session verification is a
-        [pending handoff](TODO.md#baloo-search-settings-on-plasma-443).
-        [#443]
+        [pending handoff](TODO.md#baloo-search-settings-on-plasma-443). [#443]
   - [x] **Categories:** choose which file-type categories appear in Places and
         their criteria, such as the large-file size [#660]
 
@@ -1912,17 +1893,16 @@ Settings for M27 integrations, stored in KConfig.
         Preserve drafts and notes and report unavailable roots or features and
         incomplete indexing. See the
         [pending handoff](TODO.md#workspace-vault-editing-565). [#566]
-  - [x] **Preview editing:** choose whether text previews offer editing,
-        whether double-clicking the preview starts editing, and whether to
-        return to the preview after saving [#730]
+  - [x] **Preview editing:** choose whether text previews offer editing, whether
+        double-clicking the preview starts editing, and whether to return to the
+        preview after saving [#730]
 
 - **Office documents**
 
   - [x] **Provider:** choose an available office application for editing and use
         installed preview providers where supported; report unavailable choices.
         Plasma-session verification is a
-        [pending handoff](TODO.md#office-settings-on-plasma-676).
-        [#676]
+        [pending handoff](TODO.md#office-settings-on-plasma-676). [#676]
 
 - **Ebooks and fonts**
 
@@ -1933,8 +1913,7 @@ Settings for M27 integrations, stored in KConfig.
 
   - [x] **Backend:** choose Qt Multimedia or the optional embedded mpv backend
         for preview and gallery playback. Plasma-session verification is a
-        [pending handoff](TODO.md#mpv-integration-563).
-        [#578]
+        [pending handoff](TODO.md#mpv-integration-563). [#578]
 
 - **System tray**
 
@@ -1967,9 +1946,9 @@ Settings for M27 integrations, stored in KConfig.
         verification is a
         [pending handoff](TODO.md#rclone-settings-on-plasma-663). [#663]
   - [x] **Remote drives:** choose the mount backend for each protocol from KIO
-        FUSE and installed alternatives, the mount folder, read-only by
-        default, and whether to mount at login or workspace activation and
-        unmount on exit. Plasma-session verification is a
+        FUSE and installed alternatives, the mount folder, read-only by default,
+        and whether to mount at login or workspace activation and unmount on
+        exit. Plasma-session verification is a
         [pending handoff](TODO.md#remote-drive-settings-on-plasma-704). [#704]
   - [x] **Sync pairs:** manage two-way sync pairs and their mode, filters,
         deletion handling and default conflict choice; choose whether to sync
@@ -1993,8 +1972,7 @@ Settings for M27 integrations, stored in KConfig.
   - [x] **Access:** opt in and choose which supported accounts to show in Plasma
         Opus; manage accounts in KDE without deleting shared accounts when
         removing them from Plasma Opus. Plasma-session verification is a
-        [pending handoff](TODO.md#online-account-settings-on-plasma-371).
-        [#371]
+        [pending handoff](TODO.md#online-account-settings-on-plasma-371). [#371]
 
 - **Application packages**
 
@@ -2030,10 +2008,9 @@ Settings for M27 integrations, stored in KConfig.
 - **Mail**
 
   - [x] **Client:** show the current default mail client and open Plasma's
-        Default Applications settings to change it; enable or disable the
-        Send by Email action. Plasma-session verification is a
-        [pending handoff](TODO.md#mail-client-settings-on-plasma-666).
-        [#666]
+        Default Applications settings to change it; enable or disable the Send
+        by Email action. Plasma-session verification is a
+        [pending handoff](TODO.md#mail-client-settings-on-plasma-666). [#666]
   - [x] **Remote files:** choose whether Send by Email asks before preparing
         local copies of remote files, without allowing silent downloads [#667]
   - [x] **Mail file preview:** enable or disable `.eml` previews, within the
@@ -2042,16 +2019,15 @@ Settings for M27 integrations, stored in KConfig.
 - **KDE Connect**
 
   - [x] **Sharing:** enable the sharing action and choose whether to remember a
-        device without changing pairing or KDE Connect settings.
-        Plasma-session verification is a
+        device without changing pairing or KDE Connect settings. Plasma-session
+        verification is a
         [pending handoff](TODO.md#kde-connect-settings-on-plasma-393). [#393]
 
 - **KRunner**
 
   - [x] **Discovery:** enable the optional runner and choose which saved
-        workspaces and locations it can expose. Plasma-session verification
-        is a [pending handoff](TODO.md#krunner-settings-on-plasma-394).
-        [#394]
+        workspaces and locations it can expose. Plasma-session verification is a
+        [pending handoff](TODO.md#krunner-settings-on-plasma-394). [#394]
 
 - **MCP**
 
@@ -2073,8 +2049,8 @@ Settings for M27 integrations, stored in KConfig.
         [pending handoff](TODO.md#file-encryption-settings-on-plasma-670).
         [#670]
 
-**Caveats:** [Integration settings](CAVEATS.md#integration-settings), tracked
-in [#759].
+**Caveats:** [Integration settings](CAVEATS.md#integration-settings), tracked in
+[#759].
 
 ### M29: Nextcloud integration
 
@@ -2089,50 +2065,43 @@ considered Calendar, Maps, Deck and Notes workflows.
 
 - [x] Connect supported accounts through KDE Online Accounts or an explicit
       Nextcloud login. Use KDE credential facilities, verify TLS and report
-      expired access, unavailable providers and server capabilities.
-      Real-server verification is a
-      [pending handoff](TODO.md#nextcloud-accounts-on-a-real-server-588).
-      [#588]
+      expired access, unavailable providers and server capabilities. Real-server
+      verification is a
+      [pending handoff](TODO.md#nextcloud-accounts-on-a-real-server-588). [#588]
 - [x] Browse Nextcloud files in either pane and reuse supported KIO operations,
       confirmations, cancellation and error reporting. Respect server
       permissions and report unsupported operations and partial failures.
       Real-server verification is a
-      [pending handoff](TODO.md#nextcloud-browsing-on-a-real-server-365).
-      [#365]
+      [pending handoff](TODO.md#nextcloud-browsing-on-a-real-server-365). [#365]
 - [x] Preview supported remote digital assets and inspect available server
       metadata, respecting existing preview limits and remote-download policy.
       Real-server verification is a
-      [pending handoff](TODO.md#nextcloud-previews-on-a-real-server-589).
-      [#589]
+      [pending handoff](TODO.md#nextcloud-previews-on-a-real-server-589). [#589]
 - [x] Search and organize assets using supported server metadata, tags and
       favorites. Keep server tags distinct from native local tags; identify
-      unavailable features and incomplete results. Real-server verification
-      is a
+      unavailable features and incomplete results. Real-server verification is a
       [pending handoff](TODO.md#nextcloud-asset-search-on-a-real-server-590).
       [#590]
 - [x] Browse Nextcloud Photos albums, shared albums and places as virtual
-      folders, sorting and grouping by server capture date and location
-      without downloading files. Add photos to albums or remove them with
-      confirmation; removing a photo from an album never deletes the file.
-      Respect shared-album permissions and report when Photos is unavailable.
+      folders, sorting and grouping by server capture date and location without
+      downloading files. Add photos to albums or remove them with confirmation;
+      removing a photo from an album never deletes the file. Respect
+      shared-album permissions and report when Photos is unavailable.
       Real-server verification is a
-      [pending handoff](TODO.md#nextcloud-photos-on-a-real-server-671).
-      [#671]
+      [pending handoff](TODO.md#nextcloud-photos-on-a-real-server-671). [#671]
 - [x] View and manage supported Nextcloud shares with explicit authorization and
-      confirmation before broadening access or revoking a share. Offer to send
-      a reviewed share link through the M27 Send by Email action.
-      Real-server verification is a
-      [pending handoff](TODO.md#nextcloud-shares-on-a-real-server-591).
-      [#591]
+      confirmation before broadening access or revoking a share. Offer to send a
+      reviewed share link through the M27 Send by Email action. Real-server
+      verification is a
+      [pending handoff](TODO.md#nextcloud-shares-on-a-real-server-591). [#591]
 - [x] Open configured local sync folders and the existing desktop client,
       showing available status and distinguishing remote, local, offline and
       unknown state. Never start a second sync engine or change the client's
       configuration. Plasma verification is a
-      [pending handoff](TODO.md#nextcloud-desktop-client-on-plasma-592).
-      [#592]
+      [pending handoff](TODO.md#nextcloud-desktop-client-on-plasma-592). [#592]
 
-**Caveats:** [Nextcloud integration](CAVEATS.md#nextcloud-integration),
-tracked in [#767].
+**Caveats:** [Nextcloud integration](CAVEATS.md#nextcloud-integration), tracked
+in [#767].
 
 ### M30: Nextcloud settings
 
@@ -2145,12 +2114,11 @@ Settings for M29 Nextcloud integration, stored in KConfig without credentials.
       asset metadata and search options, sharing controls and desktop-client
       integration. Reuse KDE Online Accounts, existing WebDAV profiles, remote
       preview policy and KDE credential facilities; explain unavailable server
-      features and retain safe defaults. Real-server and Plasma verification
-      is a [pending handoff](TODO.md#nextcloud-settings-on-plasma-368).
-      [#368]
-- [x] Show or hide Photos albums, shared albums and places, choose their
-      default grouping and whether to confirm album changes. Real-server
-      verification is a
+      features and retain safe defaults. Real-server and Plasma verification is
+      a [pending handoff](TODO.md#nextcloud-settings-on-plasma-368). [#368]
+- [x] Show or hide Photos albums, shared albums and places, choose their default
+      grouping and whether to confirm album changes. Real-server verification is
+      a
       [pending handoff](TODO.md#nextcloud-photos-settings-on-a-real-server-672).
       [#672]
 
@@ -2170,9 +2138,8 @@ using KDE shortcut facilities where supported.
       conflict detection, clear feedback and reset to defaults; use KDE shortcut
       facilities where supported. Integrate advanced-search shortcuts, Yazi
       navigation and presets, and the integration global shortcut with these
-      controls without overriding existing bindings. Plasma-session
-      verification is a
-      [pending handoff](TODO.md#keyboard-shortcuts-on-plasma-230). [#230]
+      controls without overriding existing bindings. Plasma-session verification
+      is a [pending handoff](TODO.md#keyboard-shortcuts-on-plasma-230). [#230]
 - [x] Scope bindings to the applicable view, folder tree, viewer or application;
       detect conflicts between overlapping contexts and preserve typing and
       accessibility keys in input controls. Plasma-session verification is a
@@ -2192,24 +2159,23 @@ using KDE shortcut facilities where supported.
       [pending handoff](TODO.md#keyboard-map-on-plasma-232). [#232]
 - [x] Provide shortcuts for pane and tab navigation, selection, filtering,
       preview and terminal focus as features become available, without
-      overriding existing bindings by default. Plasma-session verification is
-      a [pending handoff](TODO.md#navigation-shortcuts-on-plasma-236). [#236]
+      overriding existing bindings by default. Plasma-session verification is a
+      [pending handoff](TODO.md#navigation-shortcuts-on-plasma-236). [#236]
 - [x] Offer optional Vim-style navigation in listings and panes with a
       discoverable shortcut reference. Keep it off by default and do not
-      intercept typing in text fields or the embedded terminal.
-      Plasma-session verification is a
+      intercept typing in text fields or the embedded terminal. Plasma-session
+      verification is a
       [pending handoff](TODO.md#vim-style-navigation-on-plasma-228). [#228]
 - [x] Show the active Vim-style mode and provide a clear way to enter filtering
       or text without conflicting with navigation keys. Plasma-session
       verification is a
-      [pending handoff](TODO.md#vim-style-mode-indicator-on-plasma-229).
-      [#229]
+      [pending handoff](TODO.md#vim-style-mode-indicator-on-plasma-229). [#229]
 - [x] Provide a native sliding or floating shortcut hint pane inspired by
       [which-key.nvim](https://github.com/folke/which-key.nvim). Show pending
       key sequences and context-appropriate continuations grouped with action
       descriptions; support keyboard navigation and dismissal. Plasma-session
-      verification is a
-      [pending handoff](TODO.md#shortcut-hints-on-plasma-234). [#234]
+      verification is a [pending handoff](TODO.md#shortcut-hints-on-plasma-234).
+      [#234]
 - [x] Configure the hint panel's enablement and display delay, and offer an
       on-demand shortcut reference. Cancel or time out incomplete sequences
       without unexpectedly running a conflicting action. Plasma-session
@@ -2217,15 +2183,15 @@ using KDE shortcut facilities where supported.
       [pending handoff](TODO.md#shortcut-hint-settings-on-plasma-235). [#235]
 - [x] Offer a command palette through KDE's `KCommandBar`, as in Dolphin and
       Kate: search menu, toolbar and custom command actions by name and run
-      them, showing each action's shortcut and recently used actions first.
-      Skip disabled actions, apply pane actions to the active pane and leave
+      them, showing each action's shortcut and recently used actions first. Skip
+      disabled actions, apply pane actions to the active pane and leave
       shortcuts unchanged. (Lektra) Plasma-session verification is a
       [pending handoff](TODO.md#command-palette-on-plasma-761). [#761]
 - [x] Offer keyboard hints: on a shortcut, label the visible items, breadcrumb
-      segments, places and tabs of the active pane with short key sequences,
-      and open or select a target when its keys are typed. Cancel with Escape,
-      give labels accessible names and do not intercept typing in text fields
-      or the embedded terminal. (Lektra) Plasma-session verification is a
+      segments, places and tabs of the active pane with short key sequences, and
+      open or select a target when its keys are typed. Cancel with Escape, give
+      labels accessible names and do not intercept typing in text fields or the
+      embedded terminal. (Lektra) Plasma-session verification is a
       [pending handoff](TODO.md#keyboard-hints-on-plasma-762). [#762]
 - [x] Import and export shortcut bindings with conflict preview; do not execute
       commands from imported files. Plasma-session verification is a
@@ -2239,12 +2205,10 @@ using KDE shortcut facilities where supported.
 **Project:**
 [M32 milestone](https://github.com/mikepadiernos/plasma-opus/issues/28)
 
-Polish the existing interface across menus, settings, layouts and workflows,
-starting with a coordinated review and acceptance pass. Preserve user
-customizations and use KDE facilities; review future pages as they become
-available without blocking this milestone on unimplemented work. See the
-[editable M32 plans](refinements/README.md) for proposed sequencing and
-subsection details.
+M32 polished the existing interface across menus, settings, layouts and
+workflows, preserving user customizations and using KDE facilities. The
+[M32 refinement records](refinements/README.md) preserve the proposals,
+implementation details and original execution sequence.
 
 - **M32.01: Review and acceptance**
 
@@ -2282,19 +2246,17 @@ subsection details.
         Directory Opus, Krusader, MiXplorer and Yazi, and prioritize gaps
         without assuming feature parity. Keep adaptations consistent with KDE
         conventions. [#809]
-  - [x] Record reproducible acceptance results and regression coverage for
-        each refinement area. Link the coverage matrix, end-to-end runs,
-        environment matrix and startup baseline rather than repeating them.
-        [#810]
+  - [x] Record reproducible acceptance results and regression coverage for each
+        refinement area. Link the coverage matrix, end-to-end runs, environment
+        matrix and startup baseline rather than repeating them. [#810]
   - [x] Use the C++ Core Guidelines and project-specific KDE/Qt conventions to
         classify static-analysis findings. Evaluate open analyzers such as
         clang-tidy, Clazy and Cppcheck, and PVS-Studio only where licensing and
-        host support allow. Report every analyzer limitation explicitly.
-        [#811]
+        host support allow. Report every analyzer limitation explicitly. [#811]
   - [x] Resolve refinement findings or triage them as issues, then document
-        remaining limitations in the [caveats](CAVEATS.md) and record
-        acceptance results. Do not treat unexercised environments or open
-        findings as passing. [#812]
+        remaining limitations in the [caveats](CAVEATS.md) and record acceptance
+        results. Do not treat unexercised environments or open findings as
+        passing. [#812]
 
 - **M32.02: Menus**
 
@@ -2422,56 +2384,53 @@ subsection details.
         visible ones in every view; folders first applies within each group.
         Remember it with the other sort settings, including folder formats.
         (Luciole) [#739]
-  - [x] Add **Move into New Folder…** to the drop menu: ask for a folder name
-        in the drop target, create the folder and move the dropped items into
-        it. Extend KIO's drop menu rather than replacing it, never overwrite
-        an existing folder, and record both steps in KIO's undo history.
-        (Luciole) [#740]
-  - [x] Open an item's Properties by holding <kbd>Alt</kbd> with the usual
-        open gesture: double-click, or a single click in single-click mode.
-        Keep Alt-modified drag and drop and selection unchanged. (Luciole)
-        [#741]
+  - [x] Add **Move into New Folder…** to the drop menu: ask for a folder name in
+        the drop target, create the folder and move the dropped items into it.
+        Extend KIO's drop menu rather than replacing it, never overwrite an
+        existing folder, and record both steps in KIO's undo history. (Luciole)
+        [#740]
+  - [x] Open an item's Properties by holding <kbd>Alt</kbd> with the usual open
+        gesture: double-click, or a single click in single-click mode. Keep
+        Alt-modified drag and drop and selection unchanged. (Luciole) [#741]
   - [x] Drag a tab out of the tab bar to open it in a new window, keeping its
         location, history, view settings, name and pin, and close the original
         tab. Leave the last tab of a pane in place and keep the existing
         reopen-closed-tab history accurate. (Luciole) [#742]
   - [x] Mark recursive folder sizes that are incomplete, for example because
         some subfolders could not be read, with ≥ in the Size column and a
-        tooltip explaining why, so a partial total is not mistaken for the
-        final size. (Luciole) [#743]
+        tooltip explaining why, so a partial total is not mistaken for the final
+        size. (Luciole) [#743]
   - [x] Add an operations panel that lists running and recently finished file
-        operations with Cancel, Details, Copy Report and Retry Failed for
-        items that failed or were skipped. Build on KIO jobs and the existing
-        transfer queue, keep Plasma's job notifications, keep the history for
-        the current session only and let users clear finished entries.
-        (Luciole) [#744]
+        operations with Cancel, Details, Copy Report and Retry Failed for items
+        that failed or were skipped. Build on KIO jobs and the existing transfer
+        queue, keep Plasma's job notifications, keep the history for the current
+        session only and let users clear finished entries. (Luciole) [#744]
   - [x] Before extracting an archive, estimate the space needed in the
-        destination and any temporary folder, and warn when it may not fit,
-        with a choice to continue. Explain that the check is an estimate and
-        still report write errors, including for formats that do not record
-        sizes. (Luciole) [#745]
+        destination and any temporary folder, and warn when it may not fit, with
+        a choice to continue. Explain that the check is an estimate and still
+        report write errors, including for formats that do not record sizes.
+        (Luciole) [#745]
   - [x] Browse and extract single compressed files that are not tar archives,
         such as `dump.sql.gz`, `.bz2`, `.xz` and `.zst`, as one file named
-        without the suffix. Reuse KArchive's compression devices, show the
-        size as unknown until extracted and never overwrite an existing file.
+        without the suffix. Reuse KArchive's compression devices, show the size
+        as unknown until extracted and never overwrite an existing file.
         (Luciole) [#746]
-  - [x] Evaluate redo for undone file operations. KIO's undo manager added
-        redo in KDE Frameworks 6.17; offer it only if it repeats an undone
-        operation after checking that the affected items have not changed
-        since, and refuses otherwise. Ship it only if a prototype proves
-        reliable with KIO's undo history and remote locations. (Luciole)
-        [#747]
+  - [x] Evaluate redo for undone file operations. KIO's undo manager added redo
+        in KDE Frameworks 6.17; offer it only if it repeats an undone operation
+        after checking that the affected items have not changed since, and
+        refuses otherwise. Ship it only if a prototype proves reliable with
+        KIO's undo history and remote locations. (Luciole) [#747]
   - [x] Compare two selected images side by side in the gallery with linked
-        zoom, pan and rotation, and step through either side independently.
-        Keep the comparison local like the gallery, never modify the images
-        and show a single image when only one is selected. (Lektra) [#763]
+        zoom, pan and rotation, and step through either side independently. Keep
+        the comparison local like the gallery, never modify the images and show
+        a single image when only one is selected. (Lektra) [#763]
   - [x] Open the document shown in the preview panel in an external viewer at
         the previewed page, and open two selected documents side by side, with
         viewers that support these on the command line, such as Okular and
-        Lektra. Pass paths as arguments without a shell, use the page only
-        where the preview provider reports it, and report a missing viewer,
-        unsupported location or launch failure. Launch Lektra only as a
-        separate application, because it is AGPL-licensed. (Lektra) [#764]
+        Lektra. Pass paths as arguments without a shell, use the page only where
+        the preview provider reports it, and report a missing viewer,
+        unsupported location or launch failure. Launch Lektra only as a separate
+        application, because it is AGPL-licensed. (Lektra) [#764]
   - [x] Add focused interaction tests for menu actions, default and restored
         layouts, keyboard and accessible navigation, responsive controls and
         error states; preserve existing user customizations in regression cases.
@@ -2529,11 +2488,11 @@ subsection details.
   - [x] Keep settings pages responsive when loading large lists, profiles or
         provider data. Explain missing dependencies and permission failures
         without blocking the dialog or silently replacing saved choices. [#399]
-  - [x] Classify FUSE mounts without a local disk device, such as sshfs,
-        rclone and gocryptfs, as remote for **Show remote previews** and
-        automatic remote folder sizes, while FUSE file systems on a local
-        disk, such as NTFS-3G, stay local. Explain the classification next to
-        those settings. (Luciole) [#748]
+  - [x] Classify FUSE mounts without a local disk device, such as sshfs, rclone
+        and gocryptfs, as remote for **Show remote previews** and automatic
+        remote folder sizes, while FUSE file systems on a local disk, such as
+        NTFS-3G, stay local. Explain the classification next to those settings.
+        (Luciole) [#748]
   - [x] Show the size of the thumbnail cache and offer to clear it after
         confirmation. Explain that the cache is shared with Dolphin and other
         applications and is rebuilt as folders are viewed. (Luciole) [#749]
@@ -2576,10 +2535,10 @@ subsection details.
 
 - **M32.07: Extensive functional and security testing**
 
-  See the [testing plan](refinements/06-testing.md).
-  Representative results and explicit gaps are in the
-  [testing records](testing/README.md); residual environment checks are in
-  the [M32.07 handoff](TODO.md#m3207-residual-verification).
+  See the [testing plan](refinements/06-testing.md). Representative results and
+  explicit gaps are in the [testing records](testing/README.md); residual
+  environment checks are in the
+  [M32.07 handoff](TODO.md#m3207-residual-verification).
 
   Use the [edge-case inventory](EDGE.md) as input; its scenarios are not
   confirmed bugs and may overlap existing tests.
@@ -2629,9 +2588,8 @@ subsection details.
         Track confusing steps and regressions with reproducible examples and
         resolve or triage them. [#491]
 
-**Caveats:**
-[KArchive 7z header bytes](CAVEATS.md#karchive-7z-header-bytes), tracked in
-[#894](https://github.com/mikepadiernos/plasma-opus/issues/894);
+**Caveats:** [KArchive 7z header bytes](CAVEATS.md#karchive-7z-header-bytes),
+tracked in [#894](https://github.com/mikepadiernos/plasma-opus/issues/894);
 [Delayed KDE Wallet unlock](CAVEATS.md#delayed-kde-wallet-unlock), tracked in
 [#897](https://github.com/mikepadiernos/plasma-opus/issues/897);
 [Small windows and large text](CAVEATS.md#small-windows-and-large-text), tracked
@@ -2669,41 +2627,36 @@ in [#855]; [Redo for file operations](CAVEATS.md#redo-for-file-operations),
 tracked in [#856];
 [Gallery image comparison](CAVEATS.md#gallery-image-comparison), tracked in
 [#857]; [External document viewers](CAVEATS.md#external-document-viewers),
-tracked in [#858]; [Preferences saving](CAVEATS.md#preferences-saving),
-tracked in [#859];
-[Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in [#860];
-[Preferences validation](CAVEATS.md#preferences-validation), tracked in
+tracked in [#858]; [Preferences saving](CAVEATS.md#preferences-saving), tracked
+in [#859]; [Preferences dismissal](CAVEATS.md#preferences-dismissal), tracked in
+[#860]; [Preferences validation](CAVEATS.md#preferences-validation), tracked in
 [#861]; [Preferences defaults](CAVEATS.md#preferences-defaults), tracked in
 [#862]; [Preferences effects](CAVEATS.md#preferences-effects), tracked in
-[#865]; [Settings restore preview](CAVEATS.md#settings-restore-preview),
-tracked in [#866];
-[Preferences accessibility](CAVEATS.md#preferences-accessibility), tracked in
-[#867]; [Preferences small windows](CAVEATS.md#preferences-small-windows),
-tracked in [#868]; [Preferences search](CAVEATS.md#preferences-search),
-tracked in [#869];
+[#865]; [Settings restore preview](CAVEATS.md#settings-restore-preview), tracked
+in [#866]; [Preferences accessibility](CAVEATS.md#preferences-accessibility),
+tracked in [#867];
+[Preferences small windows](CAVEATS.md#preferences-small-windows), tracked in
+[#868]; [Preferences search](CAVEATS.md#preferences-search), tracked in [#869];
 [Preferences list filters](CAVEATS.md#preferences-list-filters), tracked in
 [#870];
 [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
 tracked in [#871];
 [Preferences consistency](CAVEATS.md#preferences-consistency), tracked in
-[#872];
-[Preferences contextual help](CAVEATS.md#preferences-contextual-help),
+[#872]; [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
 tracked in [#873];
 [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages), tracked
 in [#874];
 [Preferences responsive status](CAVEATS.md#preferences-responsive-status),
 tracked in [#875];
-[Remote folder classification](CAVEATS.md#remote-folder-classification),
-tracked in [#876]; [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked
-in [#877];
-[Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage),
-tracked in [#878];
+[Remote folder classification](CAVEATS.md#remote-folder-classification), tracked
+in [#876]; [Thumbnail cache](CAVEATS.md#thumbnail-cache), tracked in [#877];
+[Unavailable-reason coverage](CAVEATS.md#unavailable-reason-coverage), tracked
+in [#878];
 [Representative settings coverage](CAVEATS.md#representative-settings-coverage),
 tracked in [#879];
-[Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked
-in [#880];
-[Preferences opening time](CAVEATS.md#preferences-opening-time), tracked in
-[#881]; [Test relinking](CAVEATS.md#test-relinking), tracked in [#882];
+[Startup profiling coverage](CAVEATS.md#startup-profiling-coverage), tracked in
+[#880]; [Preferences opening time](CAVEATS.md#preferences-opening-time), tracked
+in [#881]; [Test relinking](CAVEATS.md#test-relinking), tracked in [#882];
 [Imported settings and profiles](CAVEATS.md#imported-settings-and-profiles),
 tracked in [#883]; and
 [Terminal folder names](CAVEATS.md#terminal-folder-names), tracked in [#884].
@@ -2755,14 +2708,14 @@ interfaces. The additions above draw on these sources:
   servers, cloud providers, archive editing, file-type categories and menu
   customization are adapted to KDE facilities.
 - [Luciole](https://github.com/noctalia-dev/luciole), a Wayland file manager
-  whose small workflow details, archive checks, operations panel and
-  thumbnail policy inform M32 interaction and settings refinements and the
-  file chooser's start folder.
-- [Lektra](https://github.com/dheerajshenoy/lektra), a keyboard-driven
-  document and image viewer whose command palette, link hints, synchronized
-  views and page-aware command line inform M31 keyboard work and M32
-  comparison and viewer handoff. Plasma Opus launches it only as a separate
-  application, because it is AGPL-licensed.
+  whose small workflow details, archive checks, operations panel and thumbnail
+  policy inform M32 interaction and settings refinements and the file chooser's
+  start folder.
+- [Lektra](https://github.com/dheerajshenoy/lektra), a keyboard-driven document
+  and image viewer whose command palette, link hints, synchronized views and
+  page-aware command line inform M31 keyboard work and M32 comparison and viewer
+  handoff. Plasma Opus launches it only as a separate application, because it is
+  AGPL-licensed.
 - [Plasma Impresario](https://github.com/mikepadiernos/plasma-impresario), the
   companion KDE mail client, and its
   [Plasma Opus integration notes](https://github.com/mikepadiernos/plasma-impresario/blob/main/docs/integrations/plasma-opus.md).
@@ -2798,9 +2751,17 @@ Follow the [project instructions](../CLAUDE.md) for issue tracking, completion,
 branching and merging. Record blocked work in [pending tasks](TODO.md) and
 document feature limitations in [caveats and limitations](CAVEATS.md). Native
 dock and column-header spacing follows the
-[active widget style](CAVEATS.md#native-title-and-header-padding) ([#560]).
-The reported native KIO worker failure has a
-[separate verification handoff](TODO.md#native-kio-worker-discovery-903).
+[active widget style](CAVEATS.md#native-title-and-header-padding) ([#560]). The
+reported native KIO worker failure has a
+[separate verification handoff](TODO.md#native-kio-worker-discovery-903). The
+blank lower-pane tab has a
+[Plasma investigation handoff](TODO.md#lower-pane-tab-on-plasma-925), and the
+vertical toolbar spacer has a
+[Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
+The missing global menu has a
+[Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
+multi-pane customization awaits a
+[complete reference](TODO.md#multi-pane-customization-966).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at
@@ -3350,8 +3311,7 @@ the end of this file.
 [#767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
 [#806]: https://github.com/mikepadiernos/plasma-opus/issues/806

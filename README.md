@@ -1,9 +1,9 @@
-# Plasma Opus
+# Plasma Opus File Manager
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/app/branding/plasma-opus-logo-dark.svg">
-    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="480" height="100">
+    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus File Manager" width="480" height="100">
   </picture>
 </p>
 
@@ -32,43 +32,44 @@
   <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
-![Plasma Opus with stacked panes and an image preview](preview.png)
+![Plasma Opus File Manager with stacked panes and an image preview](preview.png)
 
-> [!NOTE]
-> The latest published MVP is
+> [!NOTE] The latest published MVP is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
-> released after M14. Since then, `main` has gained M15–M31: workspaces
+> released after M14. Since then, `main` has gained M15–M32: workspaces
 > (M15–M16), themes (M17–M18), branding (M19–M20), advanced search (M21–M22),
-> native tagging (M23–M24), Yazi mode (M25–M26), desktop integrations
-> (M27–M28) and Nextcloud integration (M29–M30), each followed by a settings
-> milestone, and keyboard shortcut settings (M31). Features marked with a
-> milestone badge below are on `main` but not in v0.2.0. See the
-> [roadmap](docs/ROADMAP.md#at-a-glance) for status and the M32 refinements
-> in development.
+> native tagging (M23–M24), Yazi mode (M25–M26), desktop integrations (M27–M28)
+> and Nextcloud integration (M29–M30), each followed by a settings milestone,
+> keyboard shortcut settings (M31) and refinements (M32). All planned milestones
+> through M32 are merged into `main`; the milestone badges below are not
+> included in v0.2.0. See the [roadmap](docs/ROADMAP.md#at-a-glance) for project
+> status and the
+> [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
+> published versions.
 
 ## Features
 
 New windows start with stacked panes, visible tab bars and a preview on the
-right. Pane navigation starts linked, and activating most files opens a
-preview. Both behaviours can be changed in Preferences.
+right. Pane navigation starts linked, and activating most files opens a preview.
+Both behaviours can be changed in Preferences.
 
 ### Browse and preview
 
 - **Panes and tabs:** side-by-side or stacked panes with tabs, history and
   session restoration.
 - **Views:** Details, Icons, Compact, Card or flat views, with filtering and
-  per-folder formats.
-- **Preview and edit:** preview documents and media, use the image gallery,
-  edit text with drafts and edit supported media metadata. Preview, text and
-  metadata panels can be placed in the left or right column or below the
-  panes.
+  per-folder formats. Folder icons for dot-prefixed directories are darker when
+  shown, independently of folder colour settings.
+- **Preview and edit:** preview documents and media, use the image gallery, edit
+  text with drafts and edit supported media metadata. Preview, text and metadata
+  panels can be placed in the left or right column or below the panes.
 - **Editor buttons:** the editor header uses theme icons. Turn off **Preferences
   › Editor › Show labels on editor buttons** for icon-only controls. Labels are
   enabled by default; **Apply** updates open editors without restarting.
 - **Yazi mode**
   [![M25–M26](https://img.shields.io/badge/M25%E2%80%93M26-8957e5?style=flat-square)](docs/ROADMAP.md#m25-yazi-mode):
-  an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by the Yazi
-  terminal file manager, with parent, current and preview columns and
+  an optional, per-pane [column layout](docs/guides/yazi-mode.md) inspired by
+  the Yazi terminal file manager, with parent, current and preview columns and
   keyboard-first navigation, including optional Vim-style keys. Toggle it with
   **View › Yazi Mode** and configure it on the **Yazi Mode** page in
   Preferences.
@@ -78,20 +79,19 @@ preview. Both behaviours can be changed in Preferences.
 - **File operations:** KDE file actions, queued transfers, undo, batch rename,
   duplicate finding and listing export. **Tools › Operations…** lists the
   session's copies, moves, trash and deletes with reports and Retry Failed.
-  **File › Create Symbolic Link…** names
-  the link and places it beside its target, in the other pane's folder or in
-  another folder, with an absolute or relative target path. Links can also be
-  created on remote hosts whose KIO worker supports them, such as SFTP, when
-  the link and its target are on the same host.
+  **File › Create Symbolic Link…** names the link and places it beside its
+  target, in the other pane's folder or in another folder, with an absolute or
+  relative target path. Links can also be created on remote hosts whose KIO
+  worker supports them, such as SFTP, when the link and its target are on the
+  same host.
 - **Archives and file tools:** browse and manage archives, including
   AES-encrypted ZIP creation and protected extraction. Extraction checks the
   space it needs first and asks when it may not fit. Single compressed files
-  such as `dump.sql.gz` open like a folder holding the decompressed file.
-  Create and verify SHA-256 checksum files, and split and combine files.
+  such as `dump.sql.gz` open like a folder holding the decompressed file. Create
+  and verify SHA-256 checksum files, and split and combine files.
 - **Compare and sync:** compare files or folders and preview per-item actions
   before synchronizing local folders.
-- **Automate:** save scripts and commands, and preview them before running
-  them.
+- **Automate:** save scripts and commands, and preview them before running them.
 - **Terminal:** embed Konsole below or beside the panes, with optional
   active-folder following. Hiding the panel retains its sessions.
 
@@ -107,13 +107,13 @@ preview. Both behaviours can be changed in Preferences.
   opt-in [tag libraries](docs/guides/tagging.md) in existing folders, with
   hierarchical tags, groups, text and date fields, a tag panel, tag and
   embedded-metadata search criteria, and metadata import, export and restore.
-  Use the **Tags** menu and the **Tagging** page in Preferences. Files are
-  never moved or renamed.
+  Use the **Tags** menu and the **Tagging** page in Preferences. Files are never
+  moved or renamed.
 - **Workspaces**
   [![M15–M16](https://img.shields.io/badge/M15%E2%80%93M16-8957e5?style=flat-square)](docs/ROADMAP.md#m15-workspaces):
-  named workspaces with assigned locations, saved layouts, explicit pane and
-  tab snapshots, workspace-scoped search, a startup choice, recovery options
-  and profile import or export.
+  named workspaces with assigned locations, saved layouts, explicit pane and tab
+  snapshots, workspace-scoped search, a startup choice, recovery options and
+  profile import or export.
 
 ### Integrate with Plasma
 
@@ -122,8 +122,8 @@ preview. Both behaviours can be changed in Preferences.
   register as the default file manager, report progress through Plasma
   notifications, and offer a system tray icon, a global shortcut, a drop-down
   window, KRunner, KDE Connect, Activities and an optional system file chooser.
-  Configure each integration on the **KDE Plasma**, **Applications**,
-  **Remote and Cloud** and **Security** pages of Preferences.
+  Configure each integration on the **KDE Plasma**, **Applications**, **Remote
+  and Cloud** and **Security** pages of Preferences.
 - **Files and applications:** Ark archives, disk images, AppImage, Flatpak and
   Snap packages, Baloo search, office and ebook previews, editing in suitable
   applications, Markdown vaults with wiki links and tags, and optional embedded
@@ -132,14 +132,14 @@ preview. Both behaviours can be changed in Preferences.
   [![M29–M30](https://img.shields.io/badge/M29%E2%80%93M30-8957e5?style=flat-square)](docs/integrations/nextcloud.md):
   sign in to Nextcloud accounts with Login Flow, browse with the server's
   permissions, see server previews and metadata, search, favourite and tag on
-  the server, open Photos albums and places sorted by capture date, manage
-  links and shares with confirmation, and find the desktop client's folders
-  with their sync status under **Go › Nextcloud**, configured under
-  **Preferences › Remote and Cloud › Nextcloud**.
-- **Remote and cloud:** named SSH, SFTP, WebDAV, SMB and FTP connections,
-  rclone and KDE Online Accounts, remote drives mounted as local folders
-  through KIO FUSE, sshfs, davfs2 or CIFS, two-way cloud sync pairs and
-  temporary LAN sharing.
+  the server, open Photos albums and places sorted by capture date, manage links
+  and shares with confirmation, and find the desktop client's folders with their
+  sync status under **Go › Nextcloud**, configured under **Preferences › Remote
+  and Cloud › Nextcloud**.
+- **Remote and cloud:** named SSH, SFTP, WebDAV, SMB and FTP connections, rclone
+  and KDE Online Accounts, remote drives mounted as local folders through KIO
+  FUSE, sshfs, davfs2 or CIFS, two-way cloud sync pairs and temporary LAN
+  sharing.
 - **Security:** administrator mode, Plasma Vault, GnuPG and AES Crypt file
   encryption, and password-gated folders.
 
@@ -150,30 +150,30 @@ preview. Both behaviours can be changed in Preferences.
   app-local colour schemes, accents and pane tints, blur, opacity and corner
   radius, dividers and coloured tree lines, folder colour rules, fonts, spacing
   and motion. Save them as theme profiles with an optional stylesheet, or let
-  each workspace apply its own appearance. Plasma's appearance remains the
-  default, and short transitions follow Plasma's animation settings, with an
-  option to reduce or turn them off.
+  each workspace apply its own appearance. Pane tabs use a dark accent by
+  default; other styling and short transitions follow Plasma, with options to
+  customize them.
 - **Branding**
   [![M19–M20](https://img.shields.io/badge/M19%E2%80%93M20-8957e5?style=flat-square)](docs/ROADMAP.md#m19-branding):
   an original [name, logo and application icon](docs/BRANDING.md), and an
   optional startup presentation that never blocks use.
-- **Languages:** translation catalogues, right-to-left layouts, Jalali dates
-  and regional format overrides; see the [translation guide](po/README.md).
+- **Languages:** translation catalogues, right-to-left layouts, Jalali dates and
+  regional format overrides; see the [translation guide](po/README.md).
 - **Keyboard**
   [![M31](https://img.shields.io/badge/M31-8957e5?style=flat-square)](docs/ROADMAP.md#m31-keyboard-shortcut-settings):
-  change any action's [shortcuts](docs/guides/keyboard.md), including key sequences
-  and alternates, in KDE's shortcut editor; **Preferences › Keyboard** lists
-  changed and conflicting shortcuts and resets them. Shortcuts are shared by
-  every window, and text fields keep their typing keys.
-  - **Find and run:** **Help › Keyboard Map…** finds an action by name or by
-    its keys and exports a printable reference; **Help › Command Palette…**
-    runs menu, toolbar and saved command actions by name.
+  change any action's [shortcuts](docs/guides/keyboard.md), including key
+  sequences and alternates, in KDE's shortcut editor; **Preferences › Keyboard**
+  lists changed and conflicting shortcuts and resets them. Shortcuts are shared
+  by every window, and text fields keep their typing keys.
+  - **Find and run:** **Help › Keyboard Map…** finds an action by name or by its
+    keys and exports a printable reference; **Help › Command Palette…** runs
+    menu, toolbar and saved command actions by name.
   - **Navigate:** optional Vim-style keys (`j`, `k`, `gg`, counts) with a
-    NORMAL, FILTER or INSERT mode per pane, and **Go › Keyboard Hints**,
-    which labels visible files, segments, tabs and places with home-row keys.
+    NORMAL, FILTER or INSERT mode per pane, and **Go › Keyboard Hints**, which
+    labels visible files, segments, tabs and places with home-row keys.
   - **Learn:** a which-key style popup lists what can follow an unfinished
-    sequence, and **Help › Shortcut Hints** shows the keys for the focused
-    part of the window.
+    sequence, and **Help › Shortcut Hints** shows the keys for the focused part
+    of the window.
   - **Share:** export shortcuts to a keymap file, and preview changes and
     conflicts before importing one.
   - **Focus:** closing a panel that has the keyboard focus returns it to the
@@ -217,16 +217,15 @@ decorations, blur and the Plasma theme are absent. See the
 
 Plasma Opus runs on Linux with KDE Plasma. Building it needs a C++20 compiler,
 CMake 3.25+, Ninja, Qt 6.8+ and KDE Frameworks 6.20+. Run `./install.sh --deps`
-to print the build and optional feature packages for your distribution; it
-does not install them. Run `./install.sh --check` to configure without
-building: it reports the toolchain and which optional features the build will
-include, and names the packages to install when something is missing.
+to print the build and optional feature packages for your distribution; it does
+not install them. Run `./install.sh --check` to configure without building: it
+reports the toolchain and which optional features the build will include, and
+names the packages to install when something is missing.
 
-> [!TIP]
-> To build for development, run the tests, use the headless dev container on
-> other hosts such as macOS, run the optional mise tasks or contribute, see
-> the [development guide](docs/development/README.md). It also describes the project
-> workflow from issue to merge.
+> [!TIP] To build for development, run the tests, use the headless dev container
+> on other hosts such as macOS, run the optional mise tasks or contribute, see
+> the [development guide](docs/development/README.md). It also describes the
+> project workflow from issue to merge.
 
 ### Arguments
 
@@ -237,9 +236,9 @@ Plasma Opus is already running, the arguments open in the existing window.
 
 ### Install
 
-Run `./install.sh` to build a release and install it for the current user
-under `~/.local`; `./install.sh --help` lists every option, such as
-`--system` and `--prefix`. Besides the application, an install adds:
+Run `./install.sh` to build a release and install it for the current user under
+`~/.local`; `./install.sh --help` lists every option, such as `--system` and
+`--prefix`. Besides the application, an install adds:
 
 - the KRunner plugin and its `opus-file-manager-krunner` helper, which offer
   saved workspaces and Favorites in KRunner and Plasma Search;
@@ -257,11 +256,11 @@ Two opt-in flags change desktop defaults; see
   `opus-file-manager --install-portal` or `--uninstall-portal` to switch it on
   or off for an existing install.
 
-The installer uses `build-plasma` with tests disabled; set `OPUSFM_BUILD_DIR`
-to choose another build tree, or pass `--clean` to rebuild it from scratch,
-for example after changing the compiler. It runs one compile job per CPU core,
-capped by available memory, and retries with one job if the compiler runs out
-of memory; use `--jobs N` to choose. Logs are saved in
+The installer uses `build-plasma` with tests disabled; set `OPUSFM_BUILD_DIR` to
+choose another build tree, or pass `--clean` to rebuild it from scratch, for
+example after changing the compiler. It runs one compile job per CPU core,
+capped by available memory, and retries with one job if the compiler runs out of
+memory; use `--jobs N` to choose. Logs are saved in
 `build-plasma/install-logs/`. When the build fails, the installer prints the
 first errors, the compiler, CMake, Qt and KDE Frameworks versions, and the log
 path to include in a bug report.
@@ -275,11 +274,11 @@ path to include in a bug report.
 | Remove Plasma Opus              | `./install.sh --uninstall`            |
 
 `./install.sh --uninstall` uses the prefix of the last install from the same
-build tree, so run it with the same `OPUSFM_BUILD_DIR`. It restores the
-previous file chooser, removes the installed files, and removes the D-Bus
-activation file, KWin script and autostart entries Plasma Opus added; settings
-and session state are kept. If Plasma Opus is the folder handler, it hands
-folders back to Dolphin when Dolphin is installed.
+build tree, so run it with the same `OPUSFM_BUILD_DIR`. It restores the previous
+file chooser, removes the installed files, and removes the D-Bus activation
+file, KWin script and autostart entries Plasma Opus added; settings and session
+state are kept. If Plasma Opus is the folder handler, it hands folders back to
+Dolphin when Dolphin is installed.
 
 The app icon, desktop entry and AppStream metadata are installed with the
 application; file and action icons follow the active desktop theme. See
@@ -287,13 +286,12 @@ application; file and action icons follow the active desktop theme. See
 
 ### Optional integrations
 
-Baloo provides indexed search, Konsole provides the embedded terminal,
-ExifTool supports media metadata editing, and libmpv offers embedded mpv
-playback in previews and the gallery. libmpv is loaded the first time media
-plays rather than at startup, so packages built with it must depend on the
-libmpv runtime explicitly. See the [caveats](docs/CAVEATS.md) for
-requirements and restrictions and the [translation guide](po/README.md) for
-language setup.
+Baloo provides indexed search, Konsole provides the embedded terminal, ExifTool
+supports media metadata editing, and libmpv offers embedded mpv playback in
+previews and the gallery. libmpv is loaded the first time media plays rather
+than at startup, so packages built with it must depend on the libmpv runtime
+explicitly. See the [caveats](docs/CAVEATS.md) for requirements and restrictions
+and the [translation guide](po/README.md) for language setup.
 
 ## Customize the interface
 
@@ -301,41 +299,39 @@ language setup.
   footer: the file panes fill the middle column, navigation and Information
   panels dock in either side column, and the preview, editor, metadata and tag
   panels move to either side column or the footer from their placement menus.
-  Swap current tabs or whole pane sides, dim the
-  inactive pane, and save or reset splitter sizes by orientation. Double-click
-  a divider to rebalance the panes or panels beside it; docked panels regain
-  their size when a maximized window is restored and maximized again. Change
-  combined panel section order, visibility and titles; embedded panel titles
-  can be hidden separately from navigation-panel titles. Both panes stay side
-  by side in small windows, and **Preferences** and other large dialogs scroll
-  rather than outgrow small screens, large text or long translations.
+  Swap current tabs or whole pane sides, dim the inactive pane, and save or
+  reset splitter sizes by orientation. Double-click a divider to rebalance the
+  panes or panels beside it; docked panels regain their size when a maximized
+  window is restored and maximized again. Change combined panel section order,
+  visibility and titles; embedded panel titles can be hidden separately from
+  navigation-panel titles. Both panes stay side by side in small windows, and
+  **Preferences** and other large dialogs scroll rather than outgrow small
+  screens, large text or long translations.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
   button appearance and lock editing. Toolbar context menus provide editing and
   settings access; the main toolbar also retains KDE's toolbar options. Saved
   scripts and commands can become buttons on the main toolbar and either pane
   toolbar, each with its own label, icon and button style; running them still
   requires preview and confirmation. A deleted command stays in place as an
-  unavailable item until you remove it. **Revert Changes** undoes one
-  toolbar's edits from the current customization session, and **Reset This
-  Toolbar…** restores one toolbar's defaults after confirmation without
-  changing the others or the menus. The **Toolbar Actions** panel is a
-  searchable reference that shows each action's menu and shortcut, marks
-  actions added since the last customization as **New** and adds the selected
-  action with **Add to Toolbar** without dragging. Its **Items on This
-  Toolbar** list moves, removes and changes any toolbar's entries from the
-  keyboard, and removing an item never deletes its saved command. A pane
-  toolbar's command runs in that pane's folder and selection. Buttons that do
-  not fit a narrow window or pane move to the toolbar's **More Toolbar
-  Actions** button. Pane toolbar tooltips name the pane they affect and the
-  matching shortcut, while main toolbar and **View** menu actions apply to the
-  active pane.
+  unavailable item until you remove it. **Revert Changes** undoes one toolbar's
+  edits from the current customization session, and **Reset This Toolbar…**
+  restores one toolbar's defaults after confirmation without changing the others
+  or the menus. The **Toolbar Actions** panel is a searchable reference that
+  shows each action's menu and shortcut, marks actions added since the last
+  customization as **New** and adds the selected action with **Add to Toolbar**
+  without dragging. Its **Items on This Toolbar** list moves, removes and
+  changes any toolbar's entries from the keyboard, and removing an item never
+  deletes its saved command. A pane toolbar's command runs in that pane's folder
+  and selection. Buttons that do not fit a narrow window or pane move to the
+  toolbar's **More Toolbar Actions** button. Pane toolbar tooltips name the pane
+  they affect and the matching shortcut, while main toolbar and **View** menu
+  actions apply to the active pane.
 - **Tabs and status:** position tab bars per pane and layout, or keep them
   together between stacked panes. Show or hide close buttons and configure
   status-bar indicators and their order.
 - **Views:** enable the file-list minimap, which covers every shown item,
   including expanded folders, and follows compact view's columns, and set its
-  width.
-  Choose Information panel fields and their order, with optional hover
+  width. Choose Information panel fields and their order, with optional hover
   information. Set a theme, light, dark or checkerboard background for
   transparent images without changing the image.
 - **Appearance:** the **Themes** page sets app-local colours, effects, lines,
@@ -345,16 +341,15 @@ language setup.
   optional startup presentation on and chooses its logo
   ([M20](docs/ROADMAP.md#m20-branding-settings)). Edit a workspace's theme
   profile and appearance overrides in **View › Workspaces › Manage
-  Workspaces…**. Panels and dialogs share KDE's spacing units, bold headings
-  and flat header buttons, and new tag and folder colours start from the
-  accent colour.
+  Workspaces…**. Panels and dialogs share KDE's spacing units, bold headings and
+  flat header buttons, and new tag and folder colours start from the accent
+  colour.
 - **Backup:** back up settings and window and panel layouts, or preview a
   restore that applies on the next launch. Review the
   [backup limitations](docs/CAVEATS.md#settings-backups) before sharing or
   relying on an archive.
 
-Preferences also include
-[tool defaults](docs/ROADMAP.md#m10-tools-settings),
+Preferences also include [tool defaults](docs/ROADMAP.md#m10-tools-settings),
 [language and regional formats](docs/ROADMAP.md#m14-translation-settings),
 [workspace settings](docs/ROADMAP.md#m16-workspace-settings),
 [advanced search settings](docs/ROADMAP.md#m22-advanced-search-settings),
@@ -364,46 +359,43 @@ Preferences also include
 **Applications**, **Remote and Cloud** and **Security** pages
 ([M28](docs/ROADMAP.md#m28-integration-settings)).
 
-> [!IMPORTANT]
-> Path-filter, saved-search, collection, rename-preset, automation, remote
-> connection, cloud sync pair and password-protected folder management changes
-> take effect immediately, even if Preferences is cancelled. KDE File
+> [!IMPORTANT] Path-filter, saved-search, collection, rename-preset, automation,
+> remote connection, cloud sync pair and password-protected folder management
+> changes take effect immediately, even if Preferences is cancelled. KDE File
 > Associations changes shared desktop settings.
 
 ## Safety and limitations
 
-> [!WARNING]
-> Synchronization is not undoable and can leave partial results; automatic
-> transfer overwrite can replace files without asking.
+> [!WARNING] Synchronization is not undoable and can leave partial results;
+> automatic transfer overwrite can replace files without asking.
 
 Prompts before deleting, replacing or discarding something name what they
 affect, state the action on their button and default to **Cancel**. Deleting
 files and moving them to the trash follow the **Confirmations** options in
 System Settings › File Management; see
-[destructive confirmations](docs/CAVEATS.md#destructive-confirmations).
-**Copy to Other Pane** and **Move to Other Pane** name their source and
-destination folders in their tooltips and in the status bar; see
+[destructive confirmations](docs/CAVEATS.md#destructive-confirmations). **Copy
+to Other Pane** and **Move to Other Pane** name their source and destination
+folders in their tooltips and in the status bar; see
 [operation source and destination](docs/CAVEATS.md#operation-source-and-destination).
 Stopping a batch, such as a synchronization, transfer, rename or encryption,
 keeps the work already done and says which items were not attempted; see
-[batch outcomes](docs/CAVEATS.md#batch-outcomes).
-A folder list that shows no items says why, such as loading, an error, an
-empty folder or a filter, and disabled file actions say what they need; see
-[application states](docs/CAVEATS.md#application-states).
-An active name filter shows its scope and how many items it shows, in the
-filter bar and the status bar; see
-[filter visibility](docs/CAVEATS.md#filter-visibility).
-Names with direction, control or invisible characters, or a space at either
-end, show those characters as visible marks and explain them in a tooltip, and
-long names keep their extension visible; see
-[difficult filenames](docs/CAVEATS.md#difficult-filenames).
-**Help › What's This?** (<kbd>Shift</kbd>+<kbd>F1</kbd>) explains pane
-actions, view modes, customization and the parts of a pane, with their current
-shortcuts; see [contextual help](docs/CAVEATS.md#contextual-help).
-**Help › Plasma Opus Handbook** (<kbd>F1</kbd>), the Preferences **Help**
-button and the **Help** buttons of the keyboard map, keymap import and
-Nextcloud accounts dialogs open the installed documentation at the part that
-matches the window, page or tab, with the online page as a fallback; see
+[batch outcomes](docs/CAVEATS.md#batch-outcomes). A folder list that shows no
+items says why, such as loading, an error, an empty folder or a filter, and
+disabled file actions say what they need; see
+[application states](docs/CAVEATS.md#application-states). An active name filter
+shows its scope and how many items it shows, in the filter bar and the status
+bar; see [filter visibility](docs/CAVEATS.md#filter-visibility). Names with
+direction, control or invisible characters, or a space at either end, show those
+characters as visible marks and explain them in a tooltip, and long names keep
+their extension visible; see
+[difficult filenames](docs/CAVEATS.md#difficult-filenames). **Help › What's
+This?** (<kbd>Shift</kbd>+<kbd>F1</kbd>) explains pane actions, view modes,
+customization and the parts of a pane, with their current shortcuts; see
+[contextual help](docs/CAVEATS.md#contextual-help). **Help › Plasma Opus
+Handbook** (<kbd>F1</kbd>), the Preferences **Help** button and the **Help**
+buttons of the keyboard map, keymap import and Nextcloud accounts dialogs open
+the installed documentation at the part that matches the window, page or tab,
+with the online page as a fallback; see
 [context-sensitive help](docs/CAVEATS.md#context-sensitive-help).
 
 See [caveats and limitations](docs/CAVEATS.md) for restrictions and workarounds,
@@ -426,6 +418,7 @@ for possible scenarios that are not confirmed bugs.
 | Integrate | [Plasma Impresario](docs/integrations/plasma-impresario.md)        | Shared conventions and handoffs with the companion app        |
 | Planning  | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features           |
 | Planning  | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                           |
+| Planning  | [Status legend](legend.md)                                         | Board badge meanings and colors                               |
 | Planning  | [Pending tasks](docs/TODO.md)                                      | Blocked work and handoffs                                     |
 | Tracking  | [Caveats](docs/CAVEATS.md)                                         | Limitations, dependencies and workarounds                     |
 | Tracking  | [Reported bugs](docs/BUGS.md)                                      | Bug reports and their status                                  |

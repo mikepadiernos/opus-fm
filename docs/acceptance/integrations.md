@@ -7,17 +7,15 @@
 ![M32.01 Integration validation](https://img.shields.io/badge/M32.01-Integration%20validation-8957e5?style=flat-square)
 ![Acceptance record](https://img.shields.io/badge/acceptance-record-6e7781?style=flat-square)
 
-**Goal:** validate KIO and remote locations, mounts, Plasma and KWin, the
-system file chooser portal, Nextcloud, cloud sync and the Plasma Impresario
-handoff together, including missing, disabled and failing components, and
-record the combinations that could not be exercised ([#808][issue-808]).
+**Goal:** validate KIO and remote locations, mounts, Plasma and KWin, the system
+file chooser portal, Nextcloud, cloud sync and the Plasma Impresario handoff
+together, including missing, disabled and failing components, and record the
+combinations that could not be exercised ([#808][issue-808]).
 
-> [!NOTE]
-> This record maps code paths to automated tests. Results of the run in the
-> headless container are under [Container results](#container-results).
-> Checks that need a Plasma session,
-> KWin, xdg-desktop-portal, a real server or a real Plasma Impresario install
-> stay in [pending tasks][todo].
+> [!NOTE] This record maps code paths to automated tests. Results of the run in
+> the headless container are under [Container results](#container-results).
+> Checks that need a Plasma session, KWin, xdg-desktop-portal, a real server or
+> a real Plasma Impresario install stay in [pending tasks][todo].
 
 ## Contents
 
@@ -49,26 +47,25 @@ Each integration is reviewed in four states:
 | Disabled  | The component is present but turned off by a Plasma Opus setting or the system.     |
 | Failing   | The component is present and enabled, but a request fails, times out or is refused. |
 
-- Tests are written as `file::function`, where `file` is `tests/file.cpp`.
-  "Not covered" means no automated test exercises that state.
-- Code references point to the current checkout of `feature/M32-refinements`
-  and were read, not run. Statements marked _inference_ were not confirmed by
-  a test.
+- Tests are written as `file::function`, where `file` is `tests/file.cpp`. "Not
+  covered" means no automated test exercises that state.
+- Code references point to the current checkout of `feature/M32-refinements` and
+  were read, not run. Statements marked _inference_ were not confirmed by a
+  test.
 - The container runs Fedora 44 with Qt 6.11.2 and KDE Frameworks 6.32 under
   `QT_QPA_PLATFORM=offscreen`. It has no Plasma session, KWin,
-  xdg-desktop-portal or Baloo, and a session D-Bus only where a test starts
-  one. Most tests replace Plasma services with fakes, so they exercise Plasma
-  Opus's handling of each state rather than the service itself.
+  xdg-desktop-portal or Baloo, and a session D-Bus only where a test starts one.
+  Most tests replace Plasma services with fakes, so they exercise Plasma Opus's
+  handling of each state rather than the service itself.
 
 ## Integration coverage
 
 Integration designs: [KDE Plasma](../integrations/kde-plasma.md),
 [Nextcloud](../integrations/nextcloud.md) and
 [Plasma Impresario](../integrations/plasma-impresario.md). Known limitations:
-[Remote and cloud access][cav-remote], [Plasma services][cav-plasma],
-[Devices, packages and KWin][cav-kwin], [Mail and Plasma
-Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
-[Integration settings][cav-settings].
+[Remote and cloud access][cav-remote], [Plasma services][cav-plasma], [Devices,
+packages and KWin][cav-kwin], [Mail and Plasma Impresario][cav-mail], [Nextcloud
+integration][cav-nextcloud] and [Integration settings][cav-settings].
 
 ### KIO and remote locations
 
@@ -81,11 +78,11 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 - **Missing:** the connection dialog reports the missing worker. A restored
   workspace tab whose worker is missing is labelled "(no _protocol_ provider)"
   (`mainwindow.cpp:1495`).
-- **Disabled:** network discovery can be turned off in the settings, which
-  hides the network entry.
+- **Disabled:** network discovery can be turned off in the settings, which hides
+  the network entry.
 - **Failing:** `folderview.cpp:847` turns off KIO's automatic error dialogs;
-  listing errors are emitted as `listingFailed` (`folderview.cpp:1033-1036`)
-  and shown in the pane's status line (`pane.cpp:592`).
+  listing errors are emitted as `listingFailed` (`folderview.cpp:1033-1036`) and
+  shown in the pane's status line (`pane.cpp:592`).
 
 | Component         | Available                                                                                                                                                                    | Missing                                                                                                                                                                                         | Disabled                                                          | Failing                                                                                                                         |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,16 +107,16 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 ### Mounts
 
 - **rclone:** `src/core/rclone.cpp` reports "rclone is not installed"
-  (`rclone.cpp:331,377,402`), mount and serve failures, timeouts, and stops
-  its mounts at quit.
+  (`rclone.cpp:331,377,402`), mount and serve failures, timeouts, and stops its
+  mounts at quit.
 - **Remote drives:** `src/core/remotemounts.cpp` mounts through KIO FUSE,
   `sshfs`, `davfs2` or CIFS. `unavailableReason` checks each program with
   `findExecutable`; `defaultKioFuseMount` (`remotemounts.cpp:117-126`) checks
   for the `org.kde.KIOFuse` D-Bus service and reports "KIO FUSE is not
   installed".
-- **Mount manager:** `src/app/mountbackend.cpp` (`SystemMountBackend`, Solid
-  and UDisks2) and `src/core/mounttable.cpp`. Missing `mount`, `fusermount`
-  or `umount` programs give "The mount tools are not installed"
+- **Mount manager:** `src/app/mountbackend.cpp` (`SystemMountBackend`, Solid and
+  UDisks2) and `src/core/mounttable.cpp`. Missing `mount`, `fusermount` or
+  `umount` programs give "The mount tools are not installed"
   (`mountbackend.cpp:374-390`); a vanished device is reported as no longer
   available (`mountbackend.cpp:305`).
 
@@ -135,24 +132,24 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 
 ### Plasma services
 
-- **Activities:** `src/app/activitycontroller.cpp:18-27` treats the service
-  as available only when `KActivities::Consumer` reports `Running`; otherwise
-  it shows "The Plasma Activities service is not running." (`:217`) and keeps
+- **Activities:** `src/app/activitycontroller.cpp:18-27` treats the service as
+  available only when `KActivities::Consumer` reports `Running`; otherwise it
+  shows "The Plasma Activities service is not running." (`:217`) and keeps
   existing associations. `activityreporting.cpp:40-54` reports usage only when
   `reportActivityUsage` is on.
 - **Tray and global shortcut:** `src/app/desktoptray.cpp:34-44` asks
-  `org.kde.StatusNotifierWatcher` whether a host is registered and
-  `:126-127` checks `org.kde.kglobalaccel`; `src/core/traypolicy.cpp` decides
-  whether closing or starting hidden is safe.
-- **KRunner:** `src/runner/opusrunner.cpp` rereads the settings on each run
-  and leaves out disabled or vanished targets. `launchOpus` (`:51-71`) only
-  logs a warning when `opus-file-manager` is not found.
+  `org.kde.StatusNotifierWatcher` whether a host is registered and `:126-127`
+  checks `org.kde.kglobalaccel`; `src/core/traypolicy.cpp` decides whether
+  closing or starting hidden is safe.
+- **KRunner:** `src/runner/opusrunner.cpp` rereads the settings on each run and
+  leaves out disabled or vanished targets. `launchOpus` (`:51-71`) only logs a
+  warning when `opus-file-manager` is not found.
 - **Notifications:** `main.cpp:142` uses `KUiServerV2JobTracker` for file
   operations.
-- **Default file manager:** `FileManager1` service, default-handler request
-  and settings.
-- **KDE Connect, Plasma Vault and Baloo:** each reports a missing service;
-  Baloo also reports disabled indexing and a missing `baloosearch`
+- **Default file manager:** `FileManager1` service, default-handler request and
+  settings.
+- **KDE Connect, Plasma Vault and Baloo:** each reports a missing service; Baloo
+  also reports disabled indexing and a missing `baloosearch`
   (`mainwindow.cpp:2744-2753`).
 
 | Service              | Available                                                                                                                         | Missing                                                                                                                                                                                                                                                                                                         | Disabled                                                                                                                                                                                                        | Failing                                                                                                           |
@@ -169,14 +166,14 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 
 ### KWin
 
-- **Entry points:** `src/app/kwinintegration.cpp`, the bundled KWin script
-  and the drop-down window.
+- **Entry points:** `src/app/kwinintegration.cpp`, the bundled KWin script and
+  the drop-down window.
 - **Detection:** `kwinintegration.cpp:56` checks that `org.kde.KWin` is
   registered. `:202-220` maps the result to `KWinUnavailable`,
   `ScriptingUnavailable`, `NotInstalled`, `Disabled` and `NotRunning`.
 - **Failing:** package installation and D-Bus failures produce messages at
-  `kwinintegration.cpp:49` and `:339`. The script stays passive when Plasma
-  Opus is not running.
+  `kwinintegration.cpp:49` and `:339`. The script stays passive when Plasma Opus
+  is not running.
 
 | Component   | Available                                                                                                                   | Missing                                                                                                                                                                                    | Disabled                                                                                                                             | Failing                                                                                                                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -193,14 +190,14 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
   the KDE configuration is read only on Plasma.
 - **Missing:** a missing helper or portal service is reported and setup is
   completed or restored without it.
-- **Start folder:** `filechooser.cpp:265-275` falls back to the home folder
-  when the remembered folder is remote or no longer exists. A folder
-  suggested by the application is used without that check (_inference_: an
-  application that suggests a deleted folder gets an empty view).
-- **Failing:** `chooserdialog.cpp:336-352` refuses a remote selection with
-  "not a local file". A folder that cannot be listed shows "This location
-  could not be listed." with the reason, and the message is hidden again on
-  navigation (fixed in M32.01, see [Gaps and findings](#gaps-and-findings)).
+- **Start folder:** `filechooser.cpp:265-275` falls back to the home folder when
+  the remembered folder is remote or no longer exists. A folder suggested by the
+  application is used without that check (_inference_: an application that
+  suggests a deleted folder gets an empty view).
+- **Failing:** `chooserdialog.cpp:336-352` refuses a remote selection with "not
+  a local file". A folder that cannot be listed shows "This location could not
+  be listed." with the reason, and the message is hidden again on navigation
+  (fixed in M32.01, see [Gaps and findings](#gaps-and-findings)).
 
 | Component    | Available                                                                                                                   | Missing                                                                                                                                                                                                                         | Disabled                                                                                                                                                          | Failing                                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,25 +208,24 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 ### Nextcloud
 
 - **Entry points:** `src/core/nextcloudclient.cpp`, `nextcloudaccount`,
-  `nextcloudassets`, `nextcloudphotos`, `nextcloudshares`,
-  `nextcloudorganize` and `nextclouddesktop`; the main window gates each
-  feature on its setting (`mainwindow.cpp:6689-7311`).
+  `nextcloudassets`, `nextcloudphotos`, `nextcloudshares`, `nextcloudorganize`
+  and `nextclouddesktop`; the main window gates each feature on its setting
+  (`mainwindow.cpp:6689-7311`).
 - **Detection:** credentials come from `KPasswdServerClient`
-  (`nextcloudclient.cpp:439-457`); server capabilities decide which features
-  are offered. `nextclouddesktop.cpp:64-102` reads the desktop client's
+  (`nextcloudclient.cpp:439-457`); server capabilities decide which features are
+  offered. `nextclouddesktop.cpp:64-102` reads the desktop client's
   configuration and socket without changing them.
-- **Missing:** `errorMessage` (`nextcloudclient.cpp:348-381`) explains a
-  missing WebDAV worker (`:377`), missing sign-in, and missing server apps
-  such as Photos or sharing. The desktop client reports "isn't running"
+- **Missing:** `errorMessage` (`nextcloudclient.cpp:348-381`) explains a missing
+  WebDAV worker (`:377`), missing sign-in, and missing server apps such as
+  Photos or sharing. The desktop client reports "isn't running"
   (`nextclouddesktop.cpp:228`).
-- **Disabled:** settings turn off server previews, permission checks,
-  metadata, favourites and tags, shares, the desktop client menu and status,
-  and Photos.
-- **Failing:** unreachable servers, expired access and HTTP errors are mapped
-  to messages. If the permission check fails, nothing is disabled and the
-  server decides (`mainwindow.cpp:7310`).
-- **Not implemented:** Calendar, Maps, Deck and Notes are only considered in
-  the design, so they have no states to validate.
+- **Disabled:** settings turn off server previews, permission checks, metadata,
+  favourites and tags, shares, the desktop client menu and status, and Photos.
+- **Failing:** unreachable servers, expired access and HTTP errors are mapped to
+  messages. If the permission check fails, nothing is disabled and the server
+  decides (`mainwindow.cpp:7310`).
+- **Not implemented:** Calendar, Maps, Deck and Notes are only considered in the
+  design, so they have no states to validate.
 
 | Component             | Available                                                                                                                                                                              | Missing                                                                                                                                                                                             | Disabled                                                                                                                              | Failing                                                                                                                                                                                                                                                                                                                                                                        |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -246,18 +242,16 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 - **Entry points:** `src/core/cloudsync.cpp` (pairs, engines, error
   classification), `src/core/cloudsyncrunner.cpp` (runs and scheduling) and
   `src/app/cloudsyncdialog.cpp`.
-- **Detection:** `managingEngine` recognises folders managed by the
-  Nextcloud, ownCloud, Syncthing and Dropbox clients
-  (`cloudsync.cpp:449,719-739`); the dialog warns about them
-  (`cloudsyncdialog.cpp:356,429`).
+- **Detection:** `managingEngine` recognises folders managed by the Nextcloud,
+  ownCloud, Syncthing and Dropbox clients (`cloudsync.cpp:449,719-739`); the
+  dialog warns about them (`cloudsyncdialog.cpp:356,429`).
 - **Missing:** a run fails when `rclone` is missing
   (`cloudsyncrunner.cpp:795-796`) or a local or remote folder disappears
   (`:313,379`); a missing remote folder is created on the first run.
 - **Disabled:** pairs can be paused and background runs turned off.
-- **Failing:** `classifyError` maps `ERR_CANNOT_CONNECT` and
-  `ERR_UNKNOWN_HOST` to the Offline outcome (`cloudsyncrunner.cpp:373-384,
-510`). The runner refuses a folder managed by another client
-  (`:300-302`).
+- **Failing:** `classifyError` maps `ERR_CANNOT_CONNECT` and `ERR_UNKNOWN_HOST`
+  to the Offline outcome (`cloudsyncrunner.cpp:373-384, 510`). The runner
+  refuses a folder managed by another client (`:300-302`).
 
 | Component         | Available                                                                                                | Missing                                                           | Disabled                                                                                               | Failing                                                                                                                                                                                             |
 | ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -269,13 +263,13 @@ Impresario][cav-mail], [Nextcloud integration][cav-nextcloud] and
 ### Plasma Impresario handoff
 
 Plasma Impresario has no file handoff API
-([design](../integrations/plasma-impresario.md)). Plasma Opus integrates with
-it through `mailto:` and the default mail client, the `FileManager1` service
-and Plasma Activities.
+([design](../integrations/plasma-impresario.md)). Plasma Opus integrates with it
+through `mailto:` and the default mail client, the `FileManager1` service and
+Plasma Activities.
 
 - **Entry points:** `src/core/mailhandoff.cpp` (`preferredClient`,
-  `ignoresAttachments`, `classifyDrop`), `src/app/sendbyemaildialog.cpp`,
-  the drop handler in `folderview.cpp:2617-2632` and `mailpreview.cpp`.
+  `ignoresAttachments`, `classifyDrop`), `src/app/sendbyemaildialog.cpp`, the
+  drop handler in `folderview.cpp:2617-2632` and `mailpreview.cpp`.
 - **Detection:** the default mail client's desktop file;
   `io.github.mikepadiernos.plasma_impresario.desktop` is flagged as a client
   that ignores attachments.
@@ -297,8 +291,8 @@ and Plasma Activities.
 
 ### Conditional skips
 
-Some tests skip when the container lacks, or unexpectedly has, a component.
-A skip leaves the cell above unverified for that run.
+Some tests skip when the container lacks, or unexpectedly has, a component. A
+skip leaves the cell above unverified for that run.
 
 | Test or group                                                                           | Skips when                                           |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -351,8 +345,8 @@ otherwise.
 ## Container results
 
 The full suite passed 213 of 213 tests in the headless container (Fedora 44,
-arm64, Qt 6.11.2, KDE Frameworks 6.32, `QT_QPA_PLATFORM=offscreen`, Debug
-build, running as root). Skipped functions, by cause:
+arm64, Qt 6.11.2, KDE Frameworks 6.32, `QT_QPA_PLATFORM=offscreen`, Debug build,
+running as root). Skipped functions, by cause:
 
 | Cause                   | Skipped functions                                                                                                                |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -373,46 +367,43 @@ pending task; existing [pending tasks][todo] already record related handoffs.
 
 - **Plasma session:** real Activities, StatusNotifier host, KGlobalAccel,
   KRunner, job notifications and default file manager (C15, C18, C24). See
-  [Activity associations][todo-391], [Start hidden in tray][todo-290],
-  [Global shortcut][todo-291], [KRunner settings][todo-394],
-  [Operation notifications][todo-392] and
-  [Default file manager][todo-293].
+  [Activity associations][todo-391], [Start hidden in tray][todo-290], [Global
+  shortcut][todo-291], [KRunner settings][todo-394], [Operation
+  notifications][todo-392] and [Default file manager][todo-293].
 - **KWin:** installing, enabling and syncing the script and the drop-down
   window. See [KWin script][todo-707], [KWin script settings][todo-709] and
   [Drop-down settings][todo-710].
-- **xdg-desktop-portal:** the system chooser end to end, including C19 and
-  C20 on a real request. See [System file chooser][todo-286],
-  [File chooser settings][todo-292] and [Chooser start folder][todo-750].
-- **Real remote server:** remote panes, copies and sync pairs against SFTP,
-  SMB or WebDAV (C17, C18), and Nextcloud unreachable during sync (C16). See
-  [Remote connection settings][todo-297] and
-  [Cloud sync settings][todo-720].
+- **xdg-desktop-portal:** the system chooser end to end, including C19 and C20
+  on a real request. See [System file chooser][todo-286], [File chooser
+  settings][todo-292] and [Chooser start folder][todo-750].
+- **Real remote server:** remote panes, copies and sync pairs against SFTP, SMB
+  or WebDAV (C17, C18), and Nextcloud unreachable during sync (C16). See [Remote
+  connection settings][todo-297] and [Cloud sync settings][todo-720].
 - **Network mounts with privileges:** KIO FUSE, `sshfs`, `davfs2`, CIFS,
   `rclone mount` and UDisks2 mounts (C22). See [Mount manager][todo-703],
   [Remote drive settings][todo-704] and [rclone settings][todo-663].
-- **Real Nextcloud server and desktop client:** sign-in, browsing,
-  previews, search, Photos, shares and the client menu (C25). See
-  [Nextcloud accounts][todo-588], [Nextcloud browsing][todo-365],
-  [Nextcloud previews][todo-589], [Nextcloud asset search][todo-590],
-  [Nextcloud Photos][todo-671], [Nextcloud shares][todo-591],
-  [Nextcloud desktop client][todo-592] and
-  [Nextcloud settings][todo-368].
-- **Online Accounts and KWallet:** accounts from a real KAccounts database
-  and stored credentials. See [Online account settings][todo-371].
+- **Real Nextcloud server and desktop client:** sign-in, browsing, previews,
+  search, Photos, shares and the client menu (C25). See [Nextcloud
+  accounts][todo-588], [Nextcloud browsing][todo-365], [Nextcloud
+  previews][todo-589], [Nextcloud asset search][todo-590], [Nextcloud
+  Photos][todo-671], [Nextcloud shares][todo-591], [Nextcloud desktop
+  client][todo-592] and [Nextcloud settings][todo-368].
+- **Online Accounts and KWallet:** accounts from a real KAccounts database and
+  stored credentials. See [Online account settings][todo-371].
 - **Real Plasma Impresario install:** Send by Email, attachments, the
-  `FileManager1` reveal and shared Activity context (C7 with a real client,
-  C23, C24). See [Send by Email][todo-656], [Mail attachments][todo-657],
-  [Shared Activity context][todo-659] and
-  [Mail client settings][todo-666]. [Combined integrations on
-  Plasma][todo-808] covers Impresario on its own and the combinations above.
-- **Other Plasma services:** KDE Connect, Plasma Vault and Baloo. See
-  [KDE Connect settings][todo-393], [Plasma Vault][todo-654] and
-  [Baloo search settings][todo-443].
+  `FileManager1` reveal and shared Activity context (C7 with a real client, C23,
+  C24). See [Send by Email][todo-656], [Mail attachments][todo-657], [Shared
+  Activity context][todo-659] and [Mail client settings][todo-666]. [Combined
+  integrations on Plasma][todo-808] covers Impresario on its own and the
+  combinations above.
+- **Other Plasma services:** KDE Connect, Plasma Vault and Baloo. See [KDE
+  Connect settings][todo-393], [Plasma Vault][todo-654] and [Baloo search
+  settings][todo-443].
 
 ## Gaps and findings
 
-Missing, disabled or failing states found without a test, in order of risk.
-G1, G3 and G5 now have tests:
+Missing, disabled or failing states found without a test, in order of risk. G1,
+G3 and G5 now have tests:
 
 | #   | Gap                                                     | Code                                       | Cheap headless test or status                                                                         |
 | --- | ------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
@@ -432,18 +423,18 @@ G1, G3 and G5 now have tests:
 Findings:
 
 - **Fixed:** the portal chooser did not connect `FolderView::listingFailed`
-  (`src/portal/chooserdialog.cpp`), while `folderview.cpp` turns off KIO's
-  own error dialogs, so a failing, unmounted or remote location listed as an
-  empty folder with no explanation. The chooser now shows the reason
+  (`src/portal/chooserdialog.cpp`), while `folderview.cpp` turns off KIO's own
+  error dialogs, so a failing, unmounted or remote location listed as an empty
+  folder with no explanation. The chooser now shows the reason
   (`chooserdialogtest::reportsALocationThatCannotBeListed`).
 - **Defect:** the WebDAV worker reports a refused connection as "does not
-  exist", so a sync run against an unreachable remote ends with a missing
-  remote folder instead of Offline ([#817][issue-817]).
-  `cloudsyncrunnertest::unreachableRemoteEndsOffline` records it as an
-  expected failure.
+  exist", so a sync run against an unreachable remote ends with a missing remote
+  folder instead of Offline ([#817][issue-817]).
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline` records it as an expected
+  failure.
 - **Minor:** when KRunner cannot find `opus-file-manager`,
-  `opusrunner.cpp:57-59` only logs a warning, so activating a match does
-  nothing visible (_inference:_ the runner API offers no error feedback).
+  `opusrunner.cpp:57-59` only logs a warning, so activating a match does nothing
+  visible (_inference:_ the runner API offers no error feedback).
 - **Inference:** `filechooser.cpp:267-270` uses a folder suggested by the
   application without checking that it exists, unlike the remembered folder.
 

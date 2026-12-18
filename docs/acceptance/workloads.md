@@ -7,14 +7,13 @@
 ![M32.01 Realistic workloads](https://img.shields.io/badge/M32.01-Realistic%20workloads-8957e5?style=flat-square)
 
 **Goal:** measure performance, reliability and resource use across realistic
-workloads, fix what the measurements expose and record the environment, so
-later runs can be compared ([#807][issue-807]).
+workloads, fix what the measurements expose and record the environment, so later
+runs can be compared ([#807][issue-807]).
 
-> [!IMPORTANT]
-> There is no startup baseline from [#477][issue-477] yet, so these numbers
-> are compared only with the same benchmark run before the fixes. They come
-> from a headless container, not a Plasma session, and from one machine. Read
-> them as relative measurements, not as targets.
+> [!IMPORTANT] There is no startup baseline from [#477][issue-477] yet, so these
+> numbers are compared only with the same benchmark run before the fixes. They
+> come from a headless container, not a Plasma session, and from one machine.
+> Read them as relative measurements, not as targets.
 
 ## Contents
 
@@ -28,8 +27,8 @@ later runs can be compared ([#807][issue-807]).
 ## Running the benchmark
 
 The measurements are `tests/workloadbenchmark.cpp`. CTest runs it as
-`opusfm-workloadbenchmark`, which skips unless `OPUSFM_WORKLOADS=1` is set,
-so the normal suite stays fast. Run it directly to see the results:
+`opusfm-workloadbenchmark`, which skips unless `OPUSFM_WORKLOADS=1` is set, so
+the normal suite stays fast. Run it directly to see the results:
 
 ```bash
 OPUSFM_WORKLOADS=1 build/bin/workloadbenchmark
@@ -44,17 +43,15 @@ OPUSFM_WORKLOADS=1 OPUSFM_WORKLOADS_OUT=results.md build/bin/workloadbenchmark
 | `OPUSFM_WORKLOADS_OUT`  | Also writes the results table, in Markdown, to the given file   |
 
 - Fixtures are created in a `QTemporaryDir` with
-  `QStandardPaths::setTestModeEnabled(true)`, so the benchmark never touches
-  the real home folder, trash or configuration.
-- The WebDAV workloads use a local `QTcpServer` that refuses or never
-  answers, not a real server; they skip when the `webdav` KIO worker is
-  missing.
-- A **window stall** is the longest gap between ticks of a 5 ms timer while
-  the workload runs, which approximates how long the interface stops
-  responding.
-- Values are reported, not compared with thresholds, because they depend on
-  the hardware. Functional checks, such as every item being listed or the
-  sync plan stopping for review, still fail the test.
+  `QStandardPaths::setTestModeEnabled(true)`, so the benchmark never touches the
+  real home folder, trash or configuration.
+- The WebDAV workloads use a local `QTcpServer` that refuses or never answers,
+  not a real server; they skip when the `webdav` KIO worker is missing.
+- A **window stall** is the longest gap between ticks of a 5 ms timer while the
+  workload runs, which approximates how long the interface stops responding.
+- Values are reported, not compared with thresholds, because they depend on the
+  hardware. Functional checks, such as every item being listed or the sync plan
+  stopping for review, still fail the test.
 
 In the dev container:
 
@@ -77,8 +74,8 @@ tools/dev-container/run.sh sh -c 'OPUSFM_WORKLOADS=1 QT_QPA_PLATFORM=offscreen b
 
 ## Results
 
-Times are wall-clock milliseconds measured inside the test process after the
-fix described below.
+Times are wall-clock milliseconds measured inside the test process after the fix
+described below.
 
 | Workload                         | Measure                                  | Result                       |
 | -------------------------------- | ---------------------------------------- | ---------------------------- |
@@ -119,16 +116,15 @@ The first run, before the fix, on the same container:
 
 **Symptom:** the first listing of a folder with 20,000 files took 38 to 69
 seconds, with the window frozen for up to 2.7 seconds at a time. This matched
-the Yazi mode caveat's "first listing of very large folders is slow" and
-finding F16 in the [workflow review](workflows.md).
+the Yazi mode caveat's "first listing of very large folders is slow" and finding
+F16 in the [workflow review](workflows.md).
 
 **Cause:** profiling with gdb showed that `FolderView` set
 `setUniformRowHeights(false)` on its details view so group headers could be
 taller. `KFilePreviewGenerator::orderItems` calls `visualRect` for each new
-batch of items, and without uniform row heights `QTreeView` asks the
-delegate's `sizeHint` for every row above it. Each `newItems` batch therefore
-cost time proportional to the rows already listed, making the listing
-quadratic.
+batch of items, and without uniform row heights `QTreeView` asks the delegate's
+`sizeHint` for every row above it. Each `newItems` batch therefore cost time
+proportional to the rows already listed, making the listing quadratic.
 
 **Fix:** `FolderView::applyGroupBy` in `src/app/folderview.cpp` now sets the
 grouping and turns uniform row heights on unless the view is grouped. Every
@@ -149,9 +145,9 @@ per-row heights, so grouping a very large folder remains slower.
 
 ## Not measured
 
-- Cold start of the process, startup modes and settings readiness on a
-  Plasma session belong to the startup baseline ([#477][issue-477]); the
-  window and **Preferences** times above are measured warm, in process.
+- Cold start of the process, startup modes and settings readiness on a Plasma
+  session belong to the startup baseline ([#477][issue-477]); the window and
+  **Preferences** times above are measured warm, in process.
 - Real network latency and bandwidth, SFTP, SMB and Nextcloud servers, and
   `rclone` remotes; the WebDAV workloads use a local socket.
 - Baloo indexed search; the container has no Baloo daemon, so only unindexed
@@ -161,9 +157,9 @@ per-row heights, so grouping a very large folder remains slower.
 - Long transfers over slow disks; the 256 MB copy runs on the container's
   overlay file system.
 
-See [Not exercised](workflows.md#not-exercised) in the workflow review and
-the [pending tasks](../TODO.md#m32-refinements) for the checks that need a
-Plasma session.
+See [Not exercised](workflows.md#not-exercised) in the workflow review and the
+[pending tasks](../TODO.md#m32-refinements) for the checks that need a Plasma
+session.
 
 ---
 

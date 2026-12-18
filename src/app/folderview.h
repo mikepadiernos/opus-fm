@@ -30,6 +30,7 @@ class QHeaderView;
 class QLabel;
 class QAbstractItemView;
 class QListView;
+class QMenu;
 class QStackedWidget;
 class QTimer;
 namespace SearchQuery
@@ -107,6 +108,8 @@ public:
     /// Sets the font of every view mode and its headers; a default QFont follows the window's font.
     void setListFont(const QFont &font);
     void setDragFromAnywhere(bool enabled);
+    /// Enables opening an item from any part of its Details row when @p enabled.
+    void setOpenFromAnywhere(bool enabled);
     void setColumnVisible(int column, bool visible);
     bool isColumnVisible(int column) const;
     void setRatingColumn(bool enabled);
@@ -282,6 +285,17 @@ private:
     void onViewActivated(const QModelIndex &index);
     void onContextMenu(const QPoint &pos);
     void showColumnMenu(const QPoint &pos);
+    /// Persists the current column layout for the displayed folder.
+    void saveColumnLayout();
+    /// Restores the saved column layout for the displayed folder, if present.
+    void restoreColumnLayout();
+    /// Schedules persistence after an interactive column change.
+    void scheduleColumnLayoutSave();
+    /// Applies a validated header state without changing the current sort.
+    bool applyColumnLayout(const QByteArray &state, bool rating);
+    /// Adds saved-layout actions to @p menu.
+    void addColumnPresetMenu(QMenu *menu);
+    bool ratingColumn() const;
     /// Groups the list and keeps the details view's row-height mode in step.
     void applyGroupBy(const QString &group);
     void loadFolderFormat();
@@ -328,6 +342,7 @@ private:
     quint64 m_historyExpansionGeneration = 0;
     QSet<QUrl> m_historyListingJobs;
     bool m_applyingFolderFormat = false;
+    QTimer *m_columnLayoutSaveTimer = nullptr;
     bool m_formatLocked = false;
     bool m_lockedAutomaticFolderSizes = false;
     QString m_formatRuleSource;

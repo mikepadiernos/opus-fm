@@ -5,16 +5,14 @@
 [![M32.07 Testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)](../refinements/06-testing.md)
 [![Issue #470](https://img.shields.io/badge/issue-%23470-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/470)
 
-An inventory of what Plasma Opus implements, how each part is reached, and
-which automated tests or documented manual checks cover it. Line coverage
-shows where tests never run; the gaps are listed explicitly so later work can
-fill them.
+An inventory of what Plasma Opus implements, how each part is reached, and which
+automated tests or documented manual checks cover it. Line coverage shows where
+tests never run; the gaps are listed explicitly so later work can fill them.
 
-> [!IMPORTANT]
-> Coverage shows code that ran during the tests, not code whose behaviour was
-> checked. A covered line can still be wrong, and an uncovered one can be
-> covered by a [manual check](#manual-records). Treat low coverage as a lead,
-> not a verdict.
+> [!IMPORTANT] Coverage shows code that ran during the tests, not code whose
+> behaviour was checked. A covered line can still be wrong, and an uncovered one
+> can be covered by a [manual check](#manual-records). Treat low coverage as a
+> lead, not a verdict.
 
 ## Contents
 
@@ -29,11 +27,11 @@ fill them.
 
 ## Measuring coverage
 
-`tools/testing/coverage.sh` configures a Debug build with the
-`OPUSFM_COVERAGE` CMake option, which compiles and links with `--coverage`,
-runs the whole suite headlessly and writes a per-file report with
-[gcovr](https://gcovr.com/). `tools/testing/coverage-areas.py` groups that
-report into the feature areas below:
+`tools/testing/coverage.sh` configures a Debug build with the `OPUSFM_COVERAGE`
+CMake option, which compiles and links with `--coverage`, runs the whole suite
+headlessly and writes a per-file report with [gcovr](https://gcovr.com/).
+`tools/testing/coverage-areas.py` groups that report into the feature areas
+below:
 
 ```bash
 tools/dev-container/run.sh tools/testing/coverage.sh build-container/coverage
@@ -41,16 +39,17 @@ python3 tools/testing/coverage-areas.py build-container/coverage/coverage/summar
 ```
 
 The report covers `src/`, without generated moc and uic code. Pass ctest
-arguments after the build folder, such as `-R archives`, to measure some
-tests only. `COVERAGE_JOBS` sets how many tests run at once (default 2).
+arguments after the build folder, such as `-R archives`, to measure some tests
+only. `COVERAGE_JOBS` sets how many tests run at once (default 2).
 
 ## Implemented features
 
-The [roadmap](../ROADMAP.md) checks every feature item of M01 to M31 and of
-M32.01 to M32.06: 299 of its 309 items. The other ten are the M32.07 testing
-items, this one included. Each item links its issue, and recent work names
-the issue in its commit messages, so `git log --grep=GH<issue>` finds a
-feature's changes and the tests they added.
+The [roadmap](../ROADMAP.md) now records all planned feature work through M32 as
+merged. This coverage snapshot was measured on 2026-12-02, before the final
+M32.07 verification; its percentages below are historical measurements, not a
+claim that coverage was recomputed at closeout. Each roadmap item links its
+issue, and recent work names it in commit messages, so
+`git log --grep=GH<issue>` finds a feature's changes and the tests they added.
 
 Some features build or run only when their dependencies are present:
 
@@ -145,35 +144,33 @@ Files that tests barely reach, why, and where each gap is followed up:
 | `app/fileoperations.cpp`                           |      69% | Retrying a failed operation and renames in password-gated folders     | Failure recovery in [#471]; gates in [#473]                                             |
 | `core/cloudsyncrunner.cpp`, `app/cloud*.cpp`       |   73–74% | Sync clients and remote servers                                       | G3 and G4 in [integrations](../acceptance/integrations.md#gaps-and-findings)            |
 
-The [archive tests](../../tests/archivestest.cpp) added for this inventory
-cover tar integrity through KArchive, truncated and unsupported archives,
-passwords containing a NUL character and password-protected 7z extraction.
-They raise `core/archives.cpp` from 46% to 80%, measured with the archive,
-compressed-file and extraction tests alone.
-Other gaps are tracked where they were found: the integration gaps G2 and
-G4 to G12 in the
-[integration acceptance](../acceptance/integrations.md#gaps-and-findings),
-and environments the container lacks under
+The [archive tests](../../tests/archivestest.cpp) added for this inventory cover
+tar integrity through KArchive, truncated and unsupported archives, passwords
+containing a NUL character and password-protected 7z extraction. They raise
+`core/archives.cpp` from 46% to 80%, measured with the archive, compressed-file
+and extraction tests alone. Other gaps are tracked where they were found: the
+integration gaps G2 and G4 to G12 in the
+[integration acceptance](../acceptance/integrations.md#gaps-and-findings), and
+environments the container lacks under
 [Not exercised](../acceptance/integrations.md#not-exercised).
 
 ## Keeping the matrix current
 
-When a feature ships, add its tests, its edge cases and any manual check,
-then rerun the coverage script and update the area table. Extend the area
-rules in `tools/testing/coverage-areas.py` when new files land in no area;
-`--unmatched` lists them.
+When a feature ships, add its tests, its edge cases and any manual check, then
+rerun the coverage script and update the area table. Extend the area rules in
+`tools/testing/coverage-areas.py` when new files land in no area; `--unmatched`
+lists them.
 
 ## Limits
 
-- **Headless only:** the suite runs offscreen in the dev container, so code
-  that needs OpenGL, Plasma, KWin or real services shows as uncovered even
-  when it's checked by hand.
+- **Headless only:** the suite runs offscreen in the dev container, so code that
+  needs OpenGL, Plasma, KWin or real services shows as uncovered even when it's
+  checked by hand.
 - **Lines, not behaviour:** gcov counts executed lines; it says nothing about
   whether their results were checked.
-- **One run:** the figures come from one full run. `vimnavigationuitest`
-  failed once while another test ran alongside it in the slower instrumented
-  build, and passed twice on its own; a flaky test can lower the figures
-  slightly.
+- **One run:** the figures come from one full run. `vimnavigationuitest` failed
+  once while another test ran alongside it in the slower instrumented build, and
+  passed twice on its own; a flaky test can lower the figures slightly.
 
 [#470]: https://github.com/mikepadiernos/plasma-opus/issues/470
 [#471]: https://github.com/mikepadiernos/plasma-opus/issues/471
@@ -181,4 +178,5 @@ rules in `tools/testing/coverage-areas.py` when new files land in no area;
 
 ---
 
-[Testing records](README.md) · [M32.07 testing plan](../refinements/06-testing.md)
+[Testing records](README.md) ·
+[M32.07 testing plan](../refinements/06-testing.md)

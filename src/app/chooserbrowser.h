@@ -41,6 +41,14 @@ public:
     /// The actions for Details, Grid and Yazi presentation.
     QList<QAction *> viewActions() const;
 
+Q_SIGNALS:
+    /// Requests confirmation of the selection in the middle Yazi column.
+    void selectionConfirmed();
+
+protected:
+    /// Handles chooser confirmation keys sent to @p watched in @p event.
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     enum class ViewMode {
         Details,

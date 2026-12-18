@@ -14,15 +14,15 @@ status, issues, behaviour, settings and related caveats.
 **Integration plans:** **KDE Plasma** · [Nextcloud](nextcloud.md) ·
 [Plasma Impresario](plasma-impresario.md)
 
-> [!NOTE]
-> **Merged:** everything under [Existing foundations](#existing-foundations):
-> the KDE foundations from M01–M26, the M27 integrations and their M28
-> settings on the **KDE Plasma**, **Applications**, **Remote and Cloud**,
-> **Security**, **Archives** and **Context Menu** pages of **Preferences**.
-> **Planned:** only the M32 refinements under
-> [Planned features](#planned-features). **Proposal:** the ideas under
-> [Considered features](#considered-features), which are not on the roadmap.
-> The [roadmap](../ROADMAP.md) is authoritative for status.
+> [!NOTE] **Merged:** everything under
+> [Existing foundations](#existing-foundations): the KDE foundations from
+> M01–M26, the M27 integrations and their M28 settings on the **KDE Plasma**,
+> **Applications**, **Remote and Cloud**, **Security**, **Archives** and
+> **Context Menu** pages of **Preferences**. The M32 settings and remote-mount
+> refinements are also merged; see [M32 refinements](#m32-refinements).
+> **Proposal:** the ideas under [Considered features](#considered-features),
+> which are not on the roadmap. The [roadmap](../ROADMAP.md) is authoritative
+> for status.
 
 ## Contents
 
@@ -38,15 +38,15 @@ status, issues, behaviour, settings and related caveats.
   - [Editors, documents and media](#editors-documents-and-media)
   - [Accounts, remote access and synchronization](#accounts-remote-access-and-synchronization)
   - [Access control and automation](#access-control-and-automation)
-- [Planned features](#planned-features)
+- [M32 refinements](#m32-refinements)
 - [KWin scripts](#kwin-scripts)
 - [Considered features](#considered-features)
 - [Acceptance](#acceptance)
 
 ## Status at a glance
 
-Status badges use the project board's names. ![Merged][merged] means merged
-into `main`; ![Planned][planned] means on the roadmap but not started;
+Status badges use the project board's names. ![Merged][merged] means merged into
+`main`; ![Planned][planned] means on the roadmap but not started;
 ![Proposal][proposal] means considered but not on the roadmap;
 ![Rejected][rejected] means it will not be implemented. M27 issues add the
 feature and M28 issues add its settings.
@@ -110,25 +110,26 @@ feature and M28 issues add its settings.
 | [Password-gated folders](#password-gated-folders)                                              | ![Merged][merged]     | M27, M28      | [#402][issue-402], [#403][issue-403]                    |
 | [Plasma Vault](#plasma-vault)                                                                  | ![Merged][merged]     | M27, M28      | [#654][issue-654], [#669][issue-669]                    |
 | [File encryption](#file-encryption)                                                            | ![Merged][merged]     | M27, M28      | [#655][issue-655], [#670][issue-670]                    |
-| **[Planned features](#planned-features)**                                                      |                       |               |                                                         |
+| **[M29 Nextcloud](#m29-nextcloud)**                                                            |                       |               |                                                         |
 | [Nextcloud](#m29-nextcloud)                                                                    | ![Merged][merged]     | M29           | [#586][issue-586]                                       |
-| [Consistent settings pages](#planned-features)                                                 | ![Planned][planned]   | M32           | [#221][issue-221]                                       |
-| [FUSE mounts classified as remote](#planned-features)                                          | ![Planned][planned]   | M32           | [#748][issue-748]                                       |
+| **[M32 refinements](#m32-refinements)**                                                        |                       |               |                                                         |
+| [Consistent settings pages](#m32-refinements)                                                  | ![Merged][merged]     | M32           | [#221][issue-221]                                       |
+| [FUSE mounts classified as remote](#m32-refinements)                                           | ![Merged][merged]     | M32           | [#748][issue-748]                                       |
 | **[Considered features](#considered-features)**                                                |                       |               |                                                         |
 | KWin script ideas                                                                              | ![Proposal][proposal] | —             | —                                                       |
 | [Rejected approaches](#rejected-approaches)                                                    | ![Rejected][rejected] | —             | —                                                       |
 
 The development tooling of M27.08 is described in the
-[development guide](../development/README.md), and the mail features of M27.09 in the
-[Plasma Impresario integration plan](plasma-impresario.md). Several merged
-features still await verification on a Plasma session; their handoffs are in
-[pending tasks](../TODO.md).
+[development guide](../development/README.md), and the mail features of M27.09
+in the [Plasma Impresario integration plan](plasma-impresario.md). Several
+merged features still await verification on a Plasma session; their handoffs are
+in [pending tasks](../TODO.md).
 
 ## Goals
 
 Plasma Opus is KDE-native. It uses KDE Frameworks and the user's active Plasma
-configuration instead of reimplementing shared services, so that it behaves
-like the rest of the desktop and follows the user's choices.
+configuration instead of reimplementing shared services, so that it behaves like
+the rest of the desktop and follows the user's choices.
 
 ## Boundaries
 
@@ -142,8 +143,8 @@ like the rest of the desktop and follows the user's choices.
 
 ## Existing foundations
 
-Every feature in this section is ![Merged][merged]. Each entry gives its
-issues, what it does, its **Preferences** and related caveats.
+Every feature in this section is ![Merged][merged]. Each entry gives its issues,
+what it does, its **Preferences** and related caveats.
 
 ### KDE Frameworks foundations
 
@@ -158,18 +159,18 @@ file-operation confirmations for local and supported remote locations.
 
 ![Merged][merged] · M01–M26
 
-Plasma Opus uses `KFileItemActions`, KDE service menus, Open With and the
-active desktop's file associations, and preserves the user's choices and the
-Plasma Opus-specific visibility settings.
+Plasma Opus uses `KFileItemActions`, KDE service menus, Open With and the active
+desktop's file associations, and preserves the user's choices and the Plasma
+Opus-specific visibility settings.
 
 #### Appearance and controls
 
 ![Merged][merged] · [M17][m17], [M18][m18]
 
-Plasma Opus uses the active icon theme, Plasma styling, KXmlGui, KDE toolbar
-and shortcut facilities, and localized strings. Optional app-local themes from
-M17, configured through M18, follow Plasma's appearance by default and never
-change the desktop's global settings.
+Plasma Opus uses the active icon theme, Plasma styling, KXmlGui, KDE toolbar and
+shortcut facilities, and localized strings. Optional app-local themes from M17,
+configured through M18, follow Plasma's appearance by default except for the
+dark-accent pane tabs, and never change the desktop's global settings.
 
 ### Desktop services
 
@@ -186,8 +187,8 @@ handler.
 
 **Settings:** **Preferences › KDE Plasma › File Manager** shows the current
 default file manager. **Set Plasma Opus as Default** makes Plasma Opus the
-user's default for folders, as **System Settings › Default Applications**
-does, and reports failures, including a desktop-specific list such as
+user's default for folders, as **System Settings › Default Applications** does,
+and reports failures, including a desktop-specific list such as
 `kde-mimeapps.list` that overrides it.
 
 #### File-manager service
@@ -203,25 +204,25 @@ and mail clients:
 - `ShowItemProperties` opens KDE's properties dialog.
 
 It never replaces another owner of the service. `install.sh --default` also
-installs a per-user D-Bus activation file, so a request starts Plasma Opus
-when no file manager is running; uninstalling removes it.
+installs a per-user D-Bus activation file, so a request starts Plasma Opus when
+no file manager is running; uninstalling removes it.
 
-**Settings:** install, update or remove the activation file under
-**Preferences › KDE Plasma › File Manager**; a file that another application
-wrote stays unchanged. Setting Plasma Opus as the default there also claims the
-service at once when no other application owns it.
+**Settings:** install, update or remove the activation file under **Preferences
+› KDE Plasma › File Manager**; a file that another application wrote stays
+unchanged. Setting Plasma Opus as the default there also claims the service at
+once when no other application owns it.
 
 #### Language preferences
 
 ![Merged][merged] · [M27][m27] [#437][issue-437]
 
-With no interface language selected under **Preferences › Translation ›
-Language and Layout**, Plasma Opus follows Plasma's language list: the
-session's `LANGUAGE` variable, or the list saved in `plasma-localerc` when
-Plasma Opus starts without it. The tab shows which language is in effect,
-falls back to the original English text when no Plasma Opus catalogue matches,
-and opens Plasma's Region & Language settings on request. Plasma Opus never
-changes Plasma's settings itself.
+With no interface language selected under **Preferences › Translation › Language
+and Layout**, Plasma Opus follows Plasma's language list: the session's
+`LANGUAGE` variable, or the list saved in `plasma-localerc` when Plasma Opus
+starts without it. The tab shows which language is in effect, falls back to the
+original English text when no Plasma Opus catalogue matches, and opens Plasma's
+Region & Language settings on request. Plasma Opus never changes Plasma's
+settings itself.
 
 #### Notifications and jobs
 
@@ -231,44 +232,44 @@ Long-running Plasma Opus operations that KIO does not already report appear in
 Plasma's job progress, with a title, progress, cancellation and a failure
 notification: checksum creation and verification, folder synchronization,
 duplicate finding, splitting and combining files, batch renaming, batch image
-conversion and tag-library refreshes. The job shows file and folder names,
-never full paths; error details stay in the Plasma Opus dialog. File copies,
-moves and deletions keep using KIO's own reporting.
+conversion and tag-library refreshes. The job shows file and folder names, never
+full paths; error details stay in the Plasma Opus dialog. File copies, moves and
+deletions keep using KIO's own reporting.
 
 **Settings:** choose which of these operations report to Plasma under
 **Preferences › KDE Plasma › Notifications**; all do by default, and an
 operation that does not report still shows its progress and errors in its
 dialog. **Configure Plasma Notifications…** there opens Plasma's notification
-settings for Plasma Opus, which control how the reports appear, and reports
-when System Settings cannot open them.
+settings for Plasma Opus, which control how the reports appear, and reports when
+System Settings cannot open them.
 
 #### System tray and global shortcut
 
-![Merged][merged] · [M27][m27] [#285][issue-285] · [M28][m28]
-[#290][issue-290], [#291][issue-291]
+![Merged][merged] · [M27][m27] [#285][issue-285] · [M28][m28] [#290][issue-290],
+[#291][issue-291]
 
 While Plasma Opus runs, its icon sits in the system tray's hidden section.
 Clicking it shows or hides the window; its menu also opens the home folder or
-the transfer queue, and quits. While the window is hidden, the icon moves out
-of the hidden section until the window is shown again.
+the transfer queue, and quits. While the window is hidden, the icon moves out of
+the hidden section until the window is shown again.
 
 The **Show or Hide Plasma Opus** global shortcut,
-<kbd>Meta</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd> by default, brings the window to
-the front, or hides it when it is already in front. KDE leaves it unassigned
-when another application already uses the default.
+<kbd>Meta</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd> by default, brings the window to the
+front, or hides it when it is already in front. KDE leaves it unassigned when
+another application already uses the default.
 
 **Settings:**
 
 - **Preferences › KDE Plasma › Shortcuts** turns the global shortcut off or
-  chooses its key combination, and says when no key is assigned or KDE's
-  global shortcut service is not running. Plasma's Shortcuts settings can
-  change it too while it is on.
+  chooses its key combination, and says when no key is assigned or KDE's global
+  shortcut service is not running. Plasma's Shortcuts settings can change it too
+  while it is on.
 - **Preferences › KDE Plasma › System Tray** turns on minimizing or closing to
   the tray, both off by default, or removes the icon. The window hides to the
-  tray only while a tray can show the icon. Closing to the tray applies only
-  to the window's close button; **File › Quit** and the tray menu's **Quit**
-  still quit. On Wayland, KWin does not tell applications when they are
-  minimized, so the window hides in the tray only when it is closed.
+  tray only while a tray can show the icon. Closing to the tray applies only to
+  the window's close button; **File › Quit** and the tray menu's **Quit** still
+  quit. On Wayland, KWin does not tell applications when they are minimized, so
+  the window hides in the tray only when it is closed.
 - **Start with the window hidden in the system tray**, on the same tab, starts
   Plasma Opus with only its tray icon when it opens no folders or workspace and
   a tray can already show the icon; otherwise the window is shown as usual.
@@ -278,8 +279,8 @@ when another application already uses the default.
 
 #### Plasma Activities
 
-![Merged][merged] · [M27][m27] [#387][issue-387], [#659][issue-659] ·
-[M28][m28] [#391][issue-391]
+![Merged][merged] · [M27][m27] [#387][issue-387], [#659][issue-659] · [M28][m28]
+[#391][issue-391]
 
 Each Activity can name a workspace and a default folder for each pane. An
 association uses the workspace's own behaviours, or all, selected or none of
@@ -322,9 +323,9 @@ running or no device is paired, the dialog says so. KDE Connect's own
 notifications show each transfer's progress and result. Plasma Opus never pairs
 devices or changes KDE Connect settings.
 
-**Settings:** under **Preferences › KDE Plasma › KDE Connect**, turn the
-action off, or stop choosing the last device used again. **Configure KDE
-Connect…** there opens KDE Connect's own settings.
+**Settings:** under **Preferences › KDE Plasma › KDE Connect**, turn the action
+off, or stop choosing the last device used again. **Configure KDE Connect…**
+there opens KDE Connect's own settings.
 
 #### KRunner
 
@@ -341,30 +342,30 @@ not opened. D-Bus starts the `opus-file-manager-krunner` helper when KRunner
 first asks.
 
 **Settings:** under **Preferences › KDE Plasma › KRunner**, turn the results
-off, or choose which saved workspaces and Favorites are offered; workspaces
-and Favorites added later are offered until they are cleared there, and
-KRunner uses a change from its next search session. Turn the whole plugin off
-in **System Settings › Search › Plasma Search**, which **Configure Plasma
-Search…** there opens.
+off, or choose which saved workspaces and Favorites are offered; workspaces and
+Favorites added later are offered until they are cleared there, and KRunner uses
+a change from its next search session. Turn the whole plugin off in **System
+Settings › Search › Plasma Search**, which **Configure Plasma Search…** there
+opens.
 
 #### Service-menu downloads
 
 ![Merged][merged] · [M27][m27] [#369][issue-369]
 
-**Download New Services…** under **Preferences › Context Menu › Service
-Menus** opens KDE's download window for service menus, using the provider
-Dolphin installs, to browse, install, update and remove them. Nothing is
-installed until it is chosen there. The tab warns that downloaded service menus
-can run commands and are shared with Dolphin and other KDE applications. When
-the window closes, the tab summarizes what was installed, removed or failed,
-and lists the installed actions again while keeping unsaved changes to the
-Plasma Opus and Dolphin-shared visibility settings. Without Dolphin, the
-button is disabled and the tab explains why.
+**Download New Services…** under **Preferences › Context Menu › Service Menus**
+opens KDE's download window for service menus, using the provider Dolphin
+installs, to browse, install, update and remove them. Nothing is installed until
+it is chosen there. The tab warns that downloaded service menus can run commands
+and are shared with Dolphin and other KDE applications. When the window closes,
+the tab summarizes what was installed, removed or failed, and lists the
+installed actions again while keeping unsaved changes to the Plasma Opus and
+Dolphin-shared visibility settings. Without Dolphin, the button is disabled and
+the tab explains why.
 
 #### System file chooser
 
-![Merged][merged] · [M27][m27] [#286][issue-286] · [M28][m28]
-[#292][issue-292], [#750][issue-750]
+![Merged][merged] · [M27][m27] [#286][issue-286] · [M28][m28] [#292][issue-292],
+[#750][issue-750]
 
 As an explicit opt-in, Plasma Opus answers the Open and Save dialogs that
 applications request through the XDG file chooser portal, such as Flatpak and
@@ -374,9 +375,9 @@ native Qt and KDE applications keep Plasma's own dialog.
 - **Setup:** `opus-file-manager --install-portal`, or
   `./install.sh --file-chooser`, installs a per-user portal description and
   D-Bus activation file, puts Plasma Opus first for the file chooser in
-  `~/.config/xdg-desktop-portal/kde-portals.conf` with the previous chooser
-  next as the fallback, backs up that file and restarts xdg-desktop-portal.
-  Setup changes nothing when xdg-desktop-portal is not running.
+  `~/.config/xdg-desktop-portal/kde-portals.conf` with the previous chooser next
+  as the fallback, backs up that file and restarts xdg-desktop-portal. Setup
+  changes nothing when xdg-desktop-portal is not running.
 - **Removal:** `opus-file-manager --uninstall-portal`, or
   `./install.sh --uninstall`, restores the backup, or removes only the Plasma
   Opus entry when the file has changed since.
@@ -392,6 +393,10 @@ native Qt and KDE applications keep Plasma's own dialog.
   preview columns and uses the configured Standard or Vim navigation preset.
   View and sorting changes last for this dialog; they do not overwrite saved
   folder formats.
+- **Yazi keys:** in folder-picking and Save Files dialogs, Enter confirms the
+  middle-column selection, or the current folder if nothing is selected. Right
+  Arrow still opens folders; Enter in the parent column remains navigation.
+  Open-file and single-file Save dialogs keep normal folder navigation.
 - **Folder menu:** right-click the current folder list or open **File chooser
   options** for navigation, Refresh, View, Sort By, **Show Hidden Files**, **New
   Folder…**, **Select All** (for multiple-file requests) and **Properties**.
@@ -413,16 +418,16 @@ folder of that application's last accepted choice, kept in session state;
 ![Merged][merged] · [M27][m27] [#703][issue-703] · [M28][m28] [#705][issue-705]
 
 **Tools › Mount Manager…** lists mounted and fstab-defined file systems with
-their name, state, device, type, mount point, size, free space and a usage
-bar. Network and FUSE mounts, such as remote drives, are included. Activating
-an entry opens it in the active pane, mounting it first when needed. Mount,
-unmount and eject go through Solid and UDisks2, with Plasma's authorization
-prompts, and fall back to `mount`, `umount` and `fusermount` for fstab entries
-marked `user` or `users` and for FUSE mounts. Busy devices, denied
-authorization, cancelled prompts and failures are reported. **Go › Mount
-Points** lists each file system with a check mark when mounted and opens or
-mounts it. Partitioning, formatting and fstab editing are left to KDE
-Partition Manager, which the dialog opens when installed.
+their name, state, device, type, mount point, size, free space and a usage bar.
+Network and FUSE mounts, such as remote drives, are included. Activating an
+entry opens it in the active pane, mounting it first when needed. Mount, unmount
+and eject go through Solid and UDisks2, with Plasma's authorization prompts, and
+fall back to `mount`, `umount` and `fusermount` for fstab entries marked `user`
+or `users` and for FUSE mounts. Busy devices, denied authorization, cancelled
+prompts and failures are reported. **Go › Mount Points** lists each file system
+with a check mark when mounted and opens or mounts it. Partitioning, formatting
+and fstab editing are left to KDE Partition Manager, which the dialog opens when
+installed.
 
 **Settings:** under **Preferences › KDE Plasma › Mount Manager**:
 
@@ -431,8 +436,8 @@ Partition Manager, which the dialog opens when installed.
   it opens.
 - **Hide pseudo, snap and other system file systems**, also on by default, can
   be cleared to list them, though Plasma Opus never mounts or unmounts them.
-- **Show the Mount Points menu on the main toolbar** adds or removes the
-  toolbar menu.
+- **Show the Mount Points menu on the main toolbar** adds or removes the toolbar
+  menu.
 
 #### KWin script
 
@@ -451,32 +456,32 @@ See [KWin scripts](#kwin-scripts) for how the script works and its boundaries.
 
 **Settings:** the **KWin Script** group under **Preferences › KDE Plasma ›
 KWin** installs, updates, enables, disables or removes the script, only when
-asked, shows whether KWin, its scripting interface and the script are
-available and which version is running, and opens KWin's script settings. The
-**Window Management** group in the same tab chooses each of the behaviours
-above and opens KWin's window rules, which Plasma Opus never edits.
+asked, shows whether KWin, its scripting interface and the script are available
+and which version is running, and opens KWin's script settings. The **Window
+Management** group in the same tab chooses each of the behaviours above and
+opens KWin's window rules, which Plasma Opus never edits.
 
 #### Drop-down window
 
 ![Merged][merged] · [M27][m27] [#708][issue-708] · [M28][m28] [#710][issue-710]
 
 When turned on, the main window slides in from a chosen screen edge, like
-[Yakuake](https://apps.kde.org/yakuake/), with a width and height as
-percentages of the screen, on the active or a chosen screen. **View › Show or
-Hide Drop-Down Window** toggles it; its global shortcut is unassigned until one
-is chosen, and the script can also register a screen edge or a touch-screen
-edge. While shown, it stays above other windows and out of the taskbar, pager
-and task switcher. It can hide when another application is activated, but not
-while a dialog, menu or another Plasma Opus window is active, and it can
-switch to an assigned workspace when shown. Without the script it shows and
-hides as a regular window and says so once.
+[Yakuake](https://apps.kde.org/yakuake/), with a width and height as percentages
+of the screen, on the active or a chosen screen. **View › Show or Hide Drop-Down
+Window** toggles it; its global shortcut is unassigned until one is chosen, and
+the script can also register a screen edge or a touch-screen edge. While shown,
+it stays above other windows and out of the taskbar, pager and task switcher. It
+can hide when another application is activated, but not while a dialog, menu or
+another Plasma Opus window is active, and it can switch to an assigned workspace
+when shown. Without the script it shows and hides as a regular window and says
+so once.
 
-**Settings:** the **Drop-Down Window** group under **Preferences › KDE Plasma
-› KWin**, which **Settings › Configure KWin Integration…** also opens, turns
-the window on and chooses its edge, size, screen, slide animation, whether it
-hides on focus loss, its global shortcut, edge triggers and workspace. It also
-says whether the global shortcut works. The shortcut can also be chosen in
-System Settings.
+**Settings:** the **Drop-Down Window** group under **Preferences › KDE Plasma ›
+KWin**, which **Settings › Configure KWin Integration…** also opens, turns the
+window on and chooses its edge, size, screen, slide animation, whether it hides
+on focus loss, its global shortcut, edge triggers and workspace. It also says
+whether the global shortcut works. The shortcut can also be chosen in System
+Settings.
 
 ### Archives and application packages
 
@@ -557,11 +562,11 @@ Changes are confirmed first and never change sandbox permissions or snap
 confinement. Missing tools disable their actions with an explanation, and
 failures show the tool's output.
 
-**Settings:** turn AppImage, Flatpak and Snap actions on or off separately
-under **Preferences › Applications › Packages**, which reports the missing
-tools; other packages then open like any other file. The same tab turns off
-**Add to Application Menu**, while existing entries can still be removed, and
-can add AppImages without running their runtime to read their name and icon.
+**Settings:** turn AppImage, Flatpak and Snap actions on or off separately under
+**Preferences › Applications › Packages**, which reports the missing tools;
+other packages then open like any other file. The same tab turns off **Add to
+Application Menu**, while existing entries can still be removed, and can add
+AppImages without running their runtime to read their name and icon.
 
 **See also:** [Application packages](../CAVEATS.md#desktop-integration) and
 [Package settings](../CAVEATS.md#integration-settings).
@@ -579,17 +584,16 @@ Status…** button in the **Indexed locations (Baloo)** scope, shows the file
 indexer's state and progress, whether indexing is on and covers contents and
 metadata, the indexed and excluded folders and the exclusion patterns from KDE
 File Search settings. It explains whether the current folder is in the
-configured scope, and why not: an excluded folder, a pattern, a hidden item or
-a folder outside the indexed ones. **Check Index Coverage** looks up the
-folder's first 200 files in the index, confirming how many it contains, and
-names the file types that no installed KFileMetaData extractor handles.
+configured scope, and why not: an excluded folder, a pattern, a hidden item or a
+folder outside the indexed ones. **Check Index Coverage** looks up the folder's
+first 200 files in the index, confirming how many it contains, and names the
+file types that no installed KFileMetaData extractor handles.
 
-The search panel warns in the Baloo scope when indexing is off, suspended,
-busy, not running or limited to basic details, or when the current folder is
-excluded. **Suspend Indexing**, **Resume Indexing**, **Check for Unindexed
-Files…**, after a confirmation, and **Open KDE File Search Settings** use KDE's
-shared controls only when chosen; Plasma Opus never turns indexing on or
-changes its settings.
+The search panel warns in the Baloo scope when indexing is off, suspended, busy,
+not running or limited to basic details, or when the current folder is excluded.
+**Suspend Indexing**, **Resume Indexing**, **Check for Unindexed Files…**, after
+a confirmation, and **Open KDE File Search Settings** use KDE's shared controls
+only when chosen; Plasma Opus never turns indexing on or changes its settings.
 
 **See also:** [Index status](../CAVEATS.md#search).
 
@@ -597,25 +601,25 @@ changes its settings.
 
 ![Merged][merged] · [M27][m27] [#442][issue-442] · [M28][m28] [#443][issue-443]
 
-Indexed queries accept `meta:` terms, such as `meta:Canon type:jpg`. Baloo
-finds candidates whose indexed text or enabled text properties, such as camera
-maker, title or artist, contain the term; Plasma Opus then reads each
-candidate's metadata to confirm the whole query. Name and content terms are
-preferred as the starting term when a query has them. A query with only number
-or date metadata, no enabled text properties or Baloo limited to file names is
-refused with a suggestion.
+Indexed queries accept `meta:` terms, such as `meta:Canon type:jpg`. Baloo finds
+candidates whose indexed text or enabled text properties, such as camera maker,
+title or artist, contain the term; Plasma Opus then reads each candidate's
+metadata to confirm the whole query. Name and content terms are preferred as the
+starting term when a query has them. A query with only number or date metadata,
+no enabled text properties or Baloo limited to file names is refused with a
+suggestion.
 
-**Rank results by similarity** in the search panel lists exact names first,
-then prefixes, word starts, other matches, near spellings and scattered
-letters; the status explains that ranking only reorders the matches found.
-After an indexed search, **Search Current Folder Live** or **Search Workspace
-Locations Live** repeats it as a live search, with the usual limits, progress,
-cancellation and errors; the scope never changes on its own.
+**Rank results by similarity** in the search panel lists exact names first, then
+prefixes, word starts, other matches, near spellings and scattered letters; the
+status explains that ranking only reorders the matches found. After an indexed
+search, **Search Current Folder Live** or **Search Workspace Locations Live**
+repeats it as a live search, with the usual limits, progress, cancellation and
+errors; the scope never changes on its own.
 
-**Settings:** choose whether the search panel offers ranking and the live
-search under **Preferences › KDE Plasma › Baloo**, which also shows the
-indexer's state and opens KDE File Search settings. The search defaults stay
-under **Preferences › Tools › Search**.
+**Settings:** choose whether the search panel offers ranking and the live search
+under **Preferences › KDE Plasma › Baloo**, which also shows the indexer's state
+and opens KDE File Search settings. The search defaults stay under **Preferences
+› Tools › Search**.
 
 **See also:** [Indexed metadata and ranking](../CAVEATS.md#search).
 
@@ -624,11 +628,10 @@ under **Preferences › Tools › Search**.
 ![Merged][merged] · [M27][m27] [#733][issue-733]
 
 Indexed searches pass required content terms and alternatives, folder, image,
-audio and video types and modification dates to Baloo, so it returns fewer
-files for Plasma Opus to check. Searches limited in depth or to workspace
-locations ask Baloo about each location and fall back to the whole index for a
-location it hasn't indexed. Baloo 6.32 and later search metadata through its
-metadata scope.
+audio and video types and modification dates to Baloo, so it returns fewer files
+for Plasma Opus to check. Searches limited in depth or to workspace locations
+ask Baloo about each location and fall back to the whole index for a location it
+hasn't indexed. Baloo 6.32 and later search metadata through its metadata scope.
 
 **See also:** [Indexed search](../CAVEATS.md#search).
 
@@ -653,18 +656,17 @@ offers to replace a place of the same name when the search is shared again.
 
 Places lists **Documents**, **Images**, **Audio**, **Videos**, **Archives**,
 **Ebooks**, **Application Packages** and **Large Files** under **Search For**,
-beside any entries KDE already shows there. Plasma Opus adds them once, only
-for itself, so a removed or hidden entry stays that way. Opening a category
-shows Baloo's results for it through `baloosearch:/`, in the pane or a new tab.
+beside any entries KDE already shows there. Plasma Opus adds them once, only for
+itself, so a removed or hidden entry stays that way. Opening a category shows
+Baloo's results for it through `baloosearch:/`, in the pane or a new tab.
 
 - When indexing is off or unavailable, the category explains why and offers
-  **Search a Folder Live…**, and **Open KDE File Search Settings** when
-  indexing is merely turned off.
-- When the indexer is not running, suspended, busy or limited to basic
-  details, it asks first and offers **Show Indexed Results** or the live
-  search.
-- The live search runs in the search panel for the chosen folder by MIME type
-  or file extension, with the panel's usual limits, progress and cancellation.
+  **Search a Folder Live…**, and **Open KDE File Search Settings** when indexing
+  is merely turned off.
+- When the indexer is not running, suspended, busy or limited to basic details,
+  it asks first and offers **Show Indexed Results** or the live search.
+- The live search runs in the search panel for the chosen folder by MIME type or
+  file extension, with the panel's usual limits, progress and cancellation.
 - **Large Files**, over 100 MiB by default, always searches a chosen folder
   live, since Baloo doesn't index file sizes.
 
@@ -688,16 +690,16 @@ local folder in KDE's **Default Terminal**,
 [Yakuake](https://apps.kde.org/yakuake/) or Kwi. Konsole and Kwi start with
 `--workdir`; Yakuake receives a new session over D-Bus, starting Yakuake first
 when it isn't running, and the status bar notes that its window may need its
-shortcut. Providers that aren't installed are disabled with a tooltip saying
-so, and remote or missing folders are reported without starting anything. The
+shortcut. Providers that aren't installed are disabled with a tooltip saying so,
+and remote or missing folders are reported without starting anything. The
 embedded terminal panel's menu gains **Terminal Component**, which chooses the
 Konsole or Kwi component for new sessions; open sessions keep theirs, and a
 missing component is reported instead of replaced.
 
 **Settings:** choose the terminal that **Open Terminal Here** opens, KDE's
 default terminal unless changed, and the embedded terminal's component under
-**Preferences › Applications › Terminal**, which marks the terminals that
-aren't installed.
+**Preferences › Applications › Terminal**, which marks the terminals that aren't
+installed.
 
 **See also:** [Terminal providers](../CAVEATS.md#desktop-integration) and
 [Embedded terminal](../CAVEATS.md#embedded-terminal).
@@ -707,13 +709,13 @@ aren't installed.
 ![Merged][merged] · [M27][m27] [#364][issue-364] · [M28][m28] [#367][issue-367]
 
 **Tools › Search Command History with Atuin**, also in the terminal panel's
-menu, shows the embedded terminal and types
-[Atuin](https://docs.atuin.sh/)'s interactive search into the current session.
-Atuin shows the chosen command in the terminal instead of running it. Plasma
-Opus first checks that Atuin is installed, in `PATH` or the folders its
-installers use, and that its history exists, but never reads the history,
-changes shell configuration, or installs, initializes or syncs Atuin. A
-session running another program is reported instead of receiving the search.
+menu, shows the embedded terminal and types [Atuin](https://docs.atuin.sh/)'s
+interactive search into the current session. Atuin shows the chosen command in
+the terminal instead of running it. Plasma Opus first checks that Atuin is
+installed, in `PATH` or the folders its installers use, and that its history
+exists, but never reads the history, changes shell configuration, or installs,
+initializes or syncs Atuin. A session running another program is reported
+instead of receiving the search.
 
 **Settings:** hide the action, or choose whether the search uses the current
 session, a new one when it is busy or always a new one, under **Preferences ›
@@ -729,18 +731,18 @@ From [M27.05][m27], with settings from [M28][m28].
 
 ![Merged][merged] · [M27][m27] [#319][issue-319] · [M28][m28] [#320][issue-320]
 
-**Tools › Edit With**, also in the context menu of selected files, opens them
-in [KWrite](https://apps.kde.org/kwrite/) or [Kate](https://apps.kde.org/kate/)
-as separate applications, or in Neovim, Rune, micro or nano in a new embedded
+**Tools › Edit With**, also in the context menu of selected files, opens them in
+[KWrite](https://apps.kde.org/kwrite/) or [Kate](https://apps.kde.org/kate/) as
+separate applications, or in Neovim, Rune, micro or nano in a new embedded
 terminal tab. Editors that aren't installed are disabled with a tooltip saying
-so. Files are passed as absolute paths, without a shell; terminal editors
-start in the first file's folder and their tab closes when they exit. KWrite
-and Kate also open remote files, while terminal editors report them, as they
-do folders. **Open Editor** still opens the built-in editor.
+so. Files are passed as absolute paths, without a shell; terminal editors start
+in the first file's folder and their tab closes when they exit. KWrite and Kate
+also open remote files, while terminal editors report them, as they do folders.
+**Open Editor** still opens the built-in editor.
 
-**Settings:** choose whether terminal editors run in the embedded terminal or
-in a separate window of KDE's default terminal under **Preferences ›
-Applications › Editor**.
+**Settings:** choose whether terminal editors run in the embedded terminal or in
+a separate window of KDE's default terminal under **Preferences › Applications ›
+Editor**.
 
 **See also:** [Editor integrations](../CAVEATS.md#desktop-integration).
 
@@ -755,24 +757,24 @@ in the context menu when every selected file is an office document, opens them
 in [LibreOffice](https://www.libreoffice.org/),
 [Calligra](https://calligra.org/) or
 [ONLYOFFICE](https://www.onlyoffice.com/desktop.aspx). Applications that aren't
-installed are disabled with a tooltip saying so. LibreOffice and ONLYOFFICE
-open a mixed selection together; Calligra opens each kind in Calligra Words,
-Sheets or Stage. Only Calligra opens remote files. The application handles
-editing, saving and format conversion.
+installed are disabled with a tooltip saying so. LibreOffice and ONLYOFFICE open
+a mixed selection together; Calligra opens each kind in Calligra Words, Sheets
+or Stage. Only Calligra opens remote files. The application handles editing,
+saving and format conversion.
 
 **Settings:** choose the application that **Edit** opens office documents in,
 and whether the preview panel shows them, under **Preferences › Applications ›
 Office**, which marks the applications that aren't installed and lists the
-viewer component that previews each kind of document; a chosen application
-that isn't installed is reported rather than replaced.
+viewer component that previews each kind of document; a chosen application that
+isn't installed is reported rather than replaced.
 
 **See also:** [Office documents](../CAVEATS.md#desktop-integration) and
 [Office settings](../CAVEATS.md#integration-settings).
 
 #### Edit action
 
-![Merged][merged] · [M27][m27] [#675][issue-675] · [M28][m28]
-[#320][issue-320], [#676][issue-676]
+![Merged][merged] · [M27][m27] [#675][issue-675] · [M28][m28] [#320][issue-320],
+[#676][issue-676]
 
 **Tools › Edit**, <kbd>F4</kbd>, also in the context menu of a single editable
 file, opens the selected file in a suitable tool:
@@ -786,8 +788,8 @@ file, opens the selected file in a suitable tool:
 | Audio        | [Audacity](https://www.audacityteam.org/) or [Tenacity](https://tenacityaudio.org/)                            |
 
 It uses the first installed tool in that order, and its tooltip names the tool
-or the tools to install. Files that can be viewed but not edited, such as
-videos and PDF documents, leave it disabled.
+or the tools to install. Files that can be viewed but not edited, such as videos
+and PDF documents, leave it disabled.
 
 **Settings:** choose KWrite, Kate, Neovim, Rune, micro or nano for text files
 instead of the built-in editor under **Preferences › Applications › Editor**,
@@ -809,8 +811,7 @@ Editor** returns to the read-only preview. While changes are unsaved, the file
 stays open when the selection or folder changes, and **Preview Selection…**,
 hiding the panel or quitting asks to save, discard or keep editing. **Move to
 Editor** continues the session in the editor panel with its unsaved changes.
-Read-only, remote, binary and very large files are reported rather than
-opened.
+Read-only, remote, binary and very large files are reported rather than opened.
 
 **Settings:** under **Preferences › Applications › Editor**, the **Preview
 Editing** group chooses whether text previews offer **Edit**, whether
@@ -826,16 +827,15 @@ preview. Editing in the preview always uses the built-in editor.
 
 The built-in editor's **Vault** menu chooses a local folder of Markdown notes,
 such as an Obsidian vault, without changing its notes or configuration. In a
-note inside that folder, the Markdown preview turns `[[wiki links]]` into
-links that open the named note in the editor, keeping unsaved changes as a
-draft, and the **Backlinks** list shows the notes that link to the open one.
-Missing, ambiguous and out-of-vault links, and incomplete scans, are reported
-below the list.
+note inside that folder, the Markdown preview turns `[[wiki links]]` into links
+that open the named note in the editor, keeping unsaved changes as a draft, and
+the **Backlinks** list shows the notes that link to the open one. Missing,
+ambiguous and out-of-vault links, and incomplete scans, are reported below the
+list.
 
-**Settings:** choose the vault folder, the preview dialect, whether the
-preview shows when a Markdown file opens, whether wiki links open notes and
-which lists the vault panel shows under **Preferences › Applications ›
-Editor**.
+**Settings:** choose the vault folder, the preview dialect, whether the preview
+shows when a Markdown file opens, whether wiki links open notes and which lists
+the vault panel shows under **Preferences › Applications › Editor**.
 
 **See also:** [Markdown vault links](../CAVEATS.md#desktop-integration) and
 [Markdown settings](../CAVEATS.md#integration-settings).
@@ -853,33 +853,33 @@ share them; activating an entry opens the note.
 
 **Settings:** under **Preferences › Applications › Editor**, the **Workspace
 Vault** group turns each workspace's vault on or off, chooses its location and
-can give it its own Markdown mode, preview dialect, preview, wiki link and
-vault panel options, kept with the workspace. It reports a vault location that
-can't be found and how many notes the vault has.
+can give it its own Markdown mode, preview dialect, preview, wiki link and vault
+panel options, kept with the workspace. It reports a vault location that can't
+be found and how many notes the vault has.
 
-**See also:** [Workspace vaults and tags](../CAVEATS.md#desktop-integration)
-and [Workspace vault settings](../CAVEATS.md#integration-settings).
+**See also:** [Workspace vaults and tags](../CAVEATS.md#desktop-integration) and
+[Workspace vault settings](../CAVEATS.md#integration-settings).
 
 #### Embedded mpv playback
 
 ![Merged][merged] · [M27][m27] [#563][issue-563] · [M28][m28] [#578][issue-578]
 
 When Plasma Opus is built with libmpv, the preview panel and gallery can play
-audio and video through an embedded [mpv](https://mpv.io/) player instead of
-Qt Multimedia. Choose it with the backend button beside the playback controls.
+audio and video through an embedded [mpv](https://mpv.io/) player instead of Qt
+Multimedia. Choose it with the backend button beside the playback controls.
 Video needs OpenGL; when mpv is missing or can't draw, Qt Multimedia plays the
 file and a notice says why. The embedded player ignores your `mpv.conf` and
-scripts. **Open with mpv** in the context menu still opens local audio and
-video in the mpv application.
+scripts. **Open with mpv** in the context menu still opens local audio and video
+in the mpv application.
 
 libmpv is loaded the first time mpv plays something, not at startup, so it
 doesn't slow down starting Plasma Opus. If it was built with libmpv but the
 libmpv runtime has since been removed, the notice reports that it couldn't be
 loaded and Qt Multimedia plays the file.
 
-**Settings:** **Audio and video playback** under **Preferences › Applications
-› Media** chooses the backend and reports when this build has no mpv support
-or mpv can't show video, and whether the mpv application is installed; an open
+**Settings:** **Audio and video playback** under **Preferences › Applications ›
+Media** chooses the backend and reports when this build has no mpv support or
+mpv can't show video, and whether the mpv application is installed; an open
 preview follows the choice.
 
 **See also:** [Embedded mpv playback](../CAVEATS.md#desktop-integration) and
@@ -889,19 +889,19 @@ preview follows the choice.
 
 ![Merged][merged] · [M27][m27] [#650][issue-650] · [M28][m28] [#661][issue-661]
 
-The preview panel shows EPUB, MOBI, FictionBook, comic book archives such as
-CBZ and CBR, DjVu and CHM help files through
-[Okular](https://okular.kde.org/)'s viewer component when it is installed, and
-names what to install when it isn't. Remote files download first, within the
-128 MiB remote preview limit. Fonts show their family and style with editable
-sample text at several sizes. **Install Font…** opens Plasma's font installer,
-`kfontinst`, for TrueType, OpenType, Type 1 and bitmap fonts.
+The preview panel shows EPUB, MOBI, FictionBook, comic book archives such as CBZ
+and CBR, DjVu and CHM help files through [Okular](https://okular.kde.org/)'s
+viewer component when it is installed, and names what to install when it isn't.
+Remote files download first, within the 128 MiB remote preview limit. Fonts show
+their family and style with editable sample text at several sizes. **Install
+Font…** opens Plasma's font installer, `kfontinst`, for TrueType, OpenType, Type
+1 and bitmap fonts.
 
-**Settings:** turn previews of ebooks and DjVu documents, comics, help files
-and fonts on or off, and set the sample text that every font preview shows,
-under **Preferences › Applications › Ebooks and Fonts**, which lists the
-viewer component for each kind and reports when `kfontinst` is missing.
-Editing the text in a preview changes the same setting.
+**Settings:** turn previews of ebooks and DjVu documents, comics, help files and
+fonts on or off, and set the sample text that every font preview shows, under
+**Preferences › Applications › Ebooks and Fonts**, which lists the viewer
+component for each kind and reports when `kfontinst` is missing. Editing the
+text in a preview changes the same setting.
 
 **See also:** [Ebook and font previews](../CAVEATS.md#desktop-integration) and
 [Ebook and font settings](../CAVEATS.md#integration-settings).
@@ -915,20 +915,20 @@ From [M27.06][m27], with settings on **Preferences › Remote and Cloud** from
 
 ![Merged][merged] · [M27][m27] [#282][issue-282] · [M28][m28] [#297][issue-297]
 
-**Go › Remote Connections** lists saved SSH (SFTP), WebDAV and WebDAV over
-HTTPS connections. Each one opens in the active pane or the other pane through
-KDE's KIO workers, and SSH connections can also open an SSH session in the
-embedded terminal. **Manage Remote Connections…** adds, edits and removes
-them, with a name, host, port, user, starting folder and sign-in method: a
-password that KIO asks for when needed, or an SSH key or agent. Passwords are
-never saved with the connection; KIO keeps them in KWallet when you choose to.
-KIO and `ssh` verify SSH host keys and TLS certificates, and connection and
-sign-in errors appear in the pane. Unencrypted WebDAV shows a warning.
+**Go › Remote Connections** lists saved SSH (SFTP), WebDAV and WebDAV over HTTPS
+connections. Each one opens in the active pane or the other pane through KDE's
+KIO workers, and SSH connections can also open an SSH session in the embedded
+terminal. **Manage Remote Connections…** adds, edits and removes them, with a
+name, host, port, user, starting folder and sign-in method: a password that KIO
+asks for when needed, or an SSH key or agent. Passwords are never saved with the
+connection; KIO keeps them in KWallet when you choose to. KIO and `ssh` verify
+SSH host keys and TLS certificates, and connection and sign-in errors appear in
+the pane. Unencrypted WebDAV shows a warning.
 
-**Settings:** manage saved connections under **Preferences › Remote and Cloud
-› Connections** too, where changes take effect immediately; choose the
-protocol, user and SSH sign-in method that new connections start with; and
-open KDE Wallet Manager to review saved passwords.
+**Settings:** manage saved connections under **Preferences › Remote and Cloud ›
+Connections** too, where changes take effect immediately; choose the protocol,
+user and SSH sign-in method that new connections start with; and open KDE Wallet
+Manager to review saved passwords.
 
 **See also:** [Remote connections](../CAVEATS.md#desktop-integration) and
 [Remote connection settings](../CAVEATS.md#integration-settings).
@@ -937,14 +937,13 @@ open KDE Wallet Manager to review saved passwords.
 
 ![Merged][merged] · [M27][m27] [#651][issue-651] · [M28][m28] [#662][issue-662]
 
-Remote connections also cover Windows shares (SMB), FTP and FTP over TLS
-(FTPS) through KIO. An SMB user can include a domain as `DOMAIN;user`. Plain
-FTP shows a warning that it sends passwords and files unencrypted, and the
-dialog names the package to install when no KIO worker handles a protocol.
-**Go › Network**, also in the Remote Connections menu, opens KIO's
-`network:/` location to browse shares and services discovered on the local
-network, or Dolphin's `remote:/` Network folder when `network:/` isn't
-installed.
+Remote connections also cover Windows shares (SMB), FTP and FTP over TLS (FTPS)
+through KIO. An SMB user can include a domain as `DOMAIN;user`. Plain FTP shows
+a warning that it sends passwords and files unencrypted, and the dialog names
+the package to install when no KIO worker handles a protocol. **Go › Network**,
+also in the Remote Connections menu, opens KIO's `network:/` location to browse
+shares and services discovered on the local network, or Dolphin's `remote:/`
+Network folder when `network:/` isn't installed.
 
 **Settings:** show or hide **Go › Network** under **Preferences › Remote and
 Cloud › Connections**.
@@ -957,18 +956,17 @@ Cloud › Connections**.
 ![Merged][merged] · [M27][m27] [#652][issue-652] · [M28][m28] [#663][issue-663]
 
 **Go › Cloud Storage** lists the remotes configured in
-[rclone](https://rclone.org/), such as Dropbox, OneDrive, Box, MEGA and
-pCloud, with their types. Choosing one mounts it with `rclone mount` in a
-private folder under the user's runtime directory and opens it in the active
-pane; applications can open and save its files in place, as rclone caches
-writes. Mounted remotes are checked, and the menu's **Unmount** section stops
-a mount after moving either pane out of it. Plasma Opus stops the mounts it
-started when it quits.
+[rclone](https://rclone.org/), such as Dropbox, OneDrive, Box, MEGA and pCloud,
+with their types. Choosing one mounts it with `rclone mount` in a private folder
+under the user's runtime directory and opens it in the active pane; applications
+can open and save its files in place, as rclone caches writes. Mounted remotes
+are checked, and the menu's **Unmount** section stops a mount after moving
+either pane out of it. Plasma Opus stops the mounts it started when it quits.
 
-Plasma Opus only reads remote names and types: it never reads, stores or
-changes rclone's configuration or credentials, and rclone reports an error
-instead of asking for a configuration password. Missing rclone, listing and
-mount errors are reported.
+Plasma Opus only reads remote names and types: it never reads, stores or changes
+rclone's configuration or credentials, and rclone reports an error instead of
+asking for a configuration password. Missing rclone, listing and mount errors
+are reported.
 
 **Settings:** under **Preferences › Remote and Cloud › rclone**, turn the
 integration off to hide **Go › Cloud Storage** and its shortcut, clear the
@@ -976,10 +974,10 @@ remotes the menu leaves out, and choose to serve remotes over WebDAV instead of
 mounting them. A served remote runs `rclone serve webdav` on 127.0.0.1, at a
 port derived from its name, and opens through KIO's WebDAV worker; it needs no
 FUSE. Its password is created once, passed to rclone in its environment rather
-than on the command line, and kept by KDE's password server, in KDE Wallet
-when it's enabled, so KIO signs in without asking and the location shows no
-password. Served remotes are checked too, and the menu's **Stop Serving**
-section stops them.
+than on the command line, and kept by KDE's password server, in KDE Wallet when
+it's enabled, so KIO signs in without asking and the location shows no password.
+Served remotes are checked too, and the menu's **Stop Serving** section stops
+them.
 
 **See also:** [rclone cloud storage](../CAVEATS.md#desktop-integration) and
 [rclone settings](../CAVEATS.md#integration-settings).
@@ -988,10 +986,10 @@ section stops them.
 
 ![Merged][merged] · [M27][m27] [#702][issue-702] · [M28][m28] [#704][issue-704]
 
-Each saved connection in **Go › Remote Connections** offers **Mount as
-Folder**, which mounts it as a local folder that applications without KIO
-support can open and save in, opens it in the active pane and adds it to
-Places until it is unmounted. **Mount Options…** chooses how:
+Each saved connection in **Go › Remote Connections** offers **Mount as Folder**,
+which mounts it as a local folder that applications without KIO support can open
+and save in, opens it in the active pane and adds it to Places until it is
+unmounted. **Mount Options…** chooses how:
 
 | Backend                     | Protocols      | Credentials                                                              |
 | --------------------------- | -------------- | ------------------------------------------------------------------------ |
@@ -1000,28 +998,27 @@ Places until it is unmounted. **Mount Options…** chooses how:
 | davfs2                      | WebDAV         | A user-mountable fstab entry, for which the dialog shows an example line |
 | Kernel CIFS client          | Windows shares | A user-mountable fstab entry, for which the dialog shows an example line |
 
-sshfs, davfs2 and CIFS mounts can be read-only and use an empty folder under
-the user's runtime directory or a chosen empty folder; any connection can mount
-when Plasma Opus starts. A mounted connection offers **Open Mounted Folder**
-and **Unmount**, and by default Plasma Opus unmounts the sshfs, davfs2 and
-CIFS mounts it started when it quits. Credentials stay with KDE and the
-backends, and Plasma Opus never edits fstab or backend configuration. Missing
-tools, missing or unsuitable fstab entries, folders that aren't empty, stale
-mounts, busy folders and failed unmounts are reported.
+sshfs, davfs2 and CIFS mounts can be read-only and use an empty folder under the
+user's runtime directory or a chosen empty folder; any connection can mount when
+Plasma Opus starts. A mounted connection offers **Open Mounted Folder** and
+**Unmount**, and by default Plasma Opus unmounts the sshfs, davfs2 and CIFS
+mounts it started when it quits. Credentials stay with KDE and the backends, and
+Plasma Opus never edits fstab or backend configuration. Missing tools, missing
+or unsuitable fstab entries, folders that aren't empty, stale mounts, busy
+folders and failed unmounts are reported.
 
 **Settings:** under **Preferences › Remote and Cloud › Remote Drives**:
 
-- choose the backend each protocol mounts with, from KIO FUSE and the
-  installed alternatives, the folder that holds sshfs, davfs2 and CIFS mounts,
-  and whether they mount read-only, for connections without **Mount
-  Options…** of their own;
-- start Plasma Opus in the system tray at login, through an autostart entry,
-  to mount the connections chosen to mount at startup;
-- mount the connections holding the Favorites and Places assigned to a
-  workspace when it is activated;
+- choose the backend each protocol mounts with, from KIO FUSE and the installed
+  alternatives, the folder that holds sshfs, davfs2 and CIFS mounts, and whether
+  they mount read-only, for connections without **Mount Options…** of their own;
+- start Plasma Opus in the system tray at login, through an autostart entry, to
+  mount the connections chosen to mount at startup;
+- mount the connections holding the Favorites and Places assigned to a workspace
+  when it is activated;
 - choose whether sshfs, davfs2 and CIFS mounts stay after Plasma Opus quits.
-  sshfs then runs on its own, and the next session takes the mounts it finds
-  in place over, so that they can be opened and unmounted from the menu.
+  sshfs then runs on its own, and the next session takes the mounts it finds in
+  place over, so that they can be opened and unmounted from the menu.
 
 **See also:** [Remote drives](../CAVEATS.md#desktop-integration) and
 [Remote drive settings](../CAVEATS.md#integration-settings).
@@ -1036,44 +1033,43 @@ clients on the local network until the dialog closes, Plasma Opus quits or a
 time limit, 30 minutes by default, runs out. Each link contains a random token,
 and shared items are read-only.
 
-- **Choices:** the dialog offers the computer's network addresses, checking
-  only private ones, a port, HTTPS with a certificate made for the share, and
-  an optional upload folder, Downloads by default, where uploads never replace
+- **Choices:** the dialog offers the computer's network addresses, checking only
+  private ones, a port, HTTPS with a certificate made for the share, and an
+  optional upload folder, Downloads by default, where uploads never replace
   existing files.
 - **While sharing:** it shows each address's link with **Copy Link** and a QR
-  code, the certificate's fingerprint, the time left and each client's
-  requests and transfers.
-- **Clients:** browsers get a folder listing, with an upload form in the
-  upload folder; WebDAV clients can browse, download and upload. Hidden files
-  and symbolic links leading outside the shared items aren't served.
-- **Safety:** Plasma Opus never opens firewall ports, warns when the
-  connection isn't encrypted and points to KDE Connect and Samba sharing.
+  code, the certificate's fingerprint, the time left and each client's requests
+  and transfers.
+- **Clients:** browsers get a folder listing, with an upload form in the upload
+  folder; WebDAV clients can browse, download and upload. Hidden files and
+  symbolic links leading outside the shared items aren't served.
+- **Safety:** Plasma Opus never opens firewall ports, warns when the connection
+  isn't encrypted and points to KDE Connect and Samba sharing.
 
-**Settings:** **Preferences › Remote and Cloud › LAN Sharing** sets the
-dialog's starting choices: whether to serve browsers, WebDAV file managers or
-both, HTTPS, the network interfaces whose private addresses start checked, the
-port, the time limit, and whether uploads are allowed and to which folder. The
-dialog also offers **Serve to:**, and choices made in it apply to that share
-only.
+**Settings:** **Preferences › Remote and Cloud › LAN Sharing** sets the dialog's
+starting choices: whether to serve browsers, WebDAV file managers or both,
+HTTPS, the network interfaces whose private addresses start checked, the port,
+the time limit, and whether uploads are allowed and to which folder. The dialog
+also offers **Serve to:**, and choices made in it apply to that share only.
 
 **See also:** [Temporary LAN sharing](../CAVEATS.md#desktop-integration) and
 [LAN sharing settings](../CAVEATS.md#integration-settings).
 
 #### KDE Online Accounts
 
-![Merged][merged] · [M27][m27] [#370][issue-370] ·
-[M28][m28] [#371][issue-371] · [M29][m29] [#588][issue-588]
+![Merged][merged] · [M27][m27] [#370][issue-370] · [M28][m28] [#371][issue-371]
+· [M29][m29] [#588][issue-588]
 
 **Go › Online Accounts** lists the accounts set up in System Settings' Online
 Accounts page, each with the folders it gives access to: Google Drive through
 [kio-gdrive](https://apps.kde.org/kio_gdrive/), and Nextcloud and ownCloud
-storage through KIO's WebDAV worker. Each folder opens in the active pane or
-the other pane. Turned-off accounts and services, accounts without a server
-address and folders whose KIO worker isn't installed are disabled; the tooltip
-explains why and names what to install. Accounts without file storage aren't
-listed. **Manage Online Accounts…** opens the System Settings page to add,
-remove or sign in to accounts. The menu rereads the accounts each time it
-opens, so removed accounts disappear.
+storage through KIO's WebDAV worker. Each folder opens in the active pane or the
+other pane. Turned-off accounts and services, accounts without a server address
+and folders whose KIO worker isn't installed are disabled; the tooltip explains
+why and names what to install. Accounts without file storage aren't listed.
+**Manage Online Accounts…** opens the System Settings page to add, remove or
+sign in to accounts. The menu rereads the accounts each time it opens, so
+removed accounts disappear.
 
 Plasma Opus only reads account names, services and server addresses; it never
 reads or stores tokens or passwords, which stay with KDE's providers and KIO,
@@ -1084,9 +1080,9 @@ ownCloud accounts also appear under **Go › Nextcloud**; see
 **Settings:** Plasma Opus reads the accounts, and offers the menu and the
 accounts menu of cloud sync pairs, only after **Show the folders of KDE Online
 Accounts in Plasma Opus** is checked under **Preferences › KDE Plasma › Online
-Accounts**, where you also choose the accounts to show. Clearing an account
-only hides it in Plasma Opus, and **Manage Online Accounts…** there opens
-KDE's settings ([#371][issue-371]).
+Accounts**, where you also choose the accounts to show. Clearing an account only
+hides it in Plasma Opus, and **Manage Online Accounts…** there opens KDE's
+settings ([#371][issue-371]).
 
 **See also:** [KDE Online Accounts](../CAVEATS.md#desktop-integration).
 
@@ -1100,24 +1096,24 @@ also opens when one pane shows a folder on an SSH host through `sftp:/` or
 `fish:/`; rsync then compares the folders too, with the same filters, profiles
 and comparison options. Plans start with every item skipped.
 
-1. Before anything changes, Plasma Opus checks that rsync can carry out the
-   plan exactly: one direction per run, deleting only files missing from the
-   source, with every parent folder planned.
+1. Before anything changes, Plasma Opus checks that rsync can carry out the plan
+   exactly: one direction per run, deleting only files missing from the source,
+   with every parent folder planned.
 2. An rsync dry run then itemizes the new files, folders, overwrites and
    deletions for confirmation, and planned items rsync would skip are named.
-3. The run copies and deletes only the listed items, honours the copy policy
-   and speed limit, and reports progress and cancellation to Plasma's job
-   view; the report lists what rsync changed and any errors.
+3. The run copies and deletes only the listed items, honours the copy policy and
+   speed limit, and reports progress and cancellation to Plasma's job view; the
+   report lists what rsync changed and any errors.
 
 SSH keeps OpenSSH's host-key checks, and KDE's ksshaskpass asks for passwords;
 passwords never reach the command line.
 
 **Settings:** under **Preferences › Remote and Cloud › Sync**, the **rsync
-Backend** group turns rsync on or off, chooses whether local folders start
-with rsync, and sets the comparison profile and copy policy used when the
-dialog starts with rsync. It starts with safe defaults: rsync replaces only
-older files and doesn't delete files until deletions are allowed there, and the
-dry run and confirmation stay required either way.
+Backend** group turns rsync on or off, chooses whether local folders start with
+rsync, and sets the comparison profile and copy policy used when the dialog
+starts with rsync. It starts with safe defaults: rsync replaces only older files
+and doesn't delete files until deletions are allowed there, and the dry run and
+confirmation stay required either way.
 
 **See also:** [rsync backend](../CAVEATS.md#desktop-integration) and
 [rsync settings](../CAVEATS.md#integration-settings).
@@ -1130,26 +1126,25 @@ dry run and confirmation stay required either way.
 locations, such as Nextcloud, WebDAV, SFTP, SMB or S3 folders and KDE Online
 Accounts storage, or with rclone remotes.
 
-- **Pairs:** each pair runs as a two-way sync, a cloud backup or a local
-  backup, optionally mirroring deletions, with saved filters, include and
-  exclude patterns and an interval. Nested pairs can exclude each other.
-- **Changes and conflicts:** network-folder pairs keep a snapshot of both
-  sides, so a run tells edits, additions, deletions and renames on either side
-  apart. A file changed on both sides is a conflict that the review resolves
-  by keeping one or both versions, and nothing is overwritten silently. Each
-  pair chooses how conflicts are resolved: **Ask When Reviewing**, **Keep
-  Both**, **Keep Local Version** or **Keep Remote Version**; background and
-  **Sync Now** runs apply that choice, and reviews start from it.
-- **Safety:** local deletions go to the trash. The first run and large
-  deletions stop for review, and **Review…** previews any run. Folders owned by
-  Nextcloud, ownCloud, Syncthing or Dropbox clients are refused. Pairs store no
-  passwords.
+- **Pairs:** each pair runs as a two-way sync, a cloud backup or a local backup,
+  optionally mirroring deletions, with saved filters, include and exclude
+  patterns and an interval. Nested pairs can exclude each other.
+- **Changes and conflicts:** network-folder pairs keep a snapshot of both sides,
+  so a run tells edits, additions, deletions and renames on either side apart. A
+  file changed on both sides is a conflict that the review resolves by keeping
+  one or both versions, and nothing is overwritten silently. Each pair chooses
+  how conflicts are resolved: **Ask When Reviewing**, **Keep Both**, **Keep
+  Local Version** or **Keep Remote Version**; background and **Sync Now** runs
+  apply that choice, and reviews start from it.
+- **Safety:** local deletions go to the trash. The first run and large deletions
+  stop for review, and **Review…** previews any run. Folders owned by Nextcloud,
+  ownCloud, Syncthing or Dropbox clients are refused. Pairs store no passwords.
 - **rclone:** rclone pairs use `rclone bisync`, or `copy` and `sync` for
   backups.
 - **Background:** pairs can be paused one at a time or by account, and
-  background runs pause on metered connections. **Synchronize in the
-  background after login** starts Plasma Opus in the system tray, which asks
-  for attention when a run needs review.
+  background runs pause on metered connections. **Synchronize in the background
+  after login** starts Plasma Opus in the system tray, which asks for attention
+  when a run needs review.
 
 **Settings:** under **Preferences › Remote and Cloud › Sync**, manage the same
 pairs with the same editor, with changes taking effect immediately, and choose
@@ -1166,30 +1161,27 @@ don't report changes.
 ![Merged][merged] · [M27][m27] [#719][issue-719] · [M28][m28] [#721][issue-721]
 
 **Tools › Cloud Activity…** and the tray menu's **Cloud Activity…** open one
-window for cloud sync pairs and rclone mounts. It lists each connection with
-its state, free space and pending uploads, and each transfer with its speed and
+window for cloud sync pairs and rclone mounts. It lists each connection with its
+state, free space and pending uploads, and each transfer with its speed and
 remaining time, above a speed graph and a list of errors. **Pause All** pauses
-queued transfers and background sync runs until **Resume All**; mounted
-remotes keep uploading. rclone bandwidth, parallel transfer and cache size
-limits apply to mounts and sync runs. Unmounting a remote or quitting Plasma
-Opus waits for pending uploads, with **Continue Without Waiting** and
-**Cancel**. Connections can be exported and imported without passwords;
-imported pairs start paused.
+queued transfers and background sync runs until **Resume All**; mounted remotes
+keep uploading. rclone bandwidth, parallel transfer and cache size limits apply
+to mounts and sync runs. Unmounting a remote or quitting Plasma Opus waits for
+pending uploads, with **Continue Without Waiting** and **Cancel**. Connections
+can be exported and imported without passwords; imported pairs start paused.
 
-**Settings:** the same limits, and how long files not in use stay in the
-offline cache, are under **Preferences › Remote and Cloud › Transfers and
-Cache**, which also chooses whether the tray menu offers **Cloud Activity…**.
-They apply only to rclone; remote drives mounted with KIO FUSE, sshfs, davfs2
-or CIFS, and cloud sync pairs with network folders, ignore them, as the tab
-says.
+**Settings:** the same limits, and how long files not in use stay in the offline
+cache, are under **Preferences › Remote and Cloud › Transfers and Cache**, which
+also chooses whether the tray menu offers **Cloud Activity…**. They apply only
+to rclone; remote drives mounted with KIO FUSE, sshfs, davfs2 or CIFS, and cloud
+sync pairs with network folders, ignore them, as the tab says.
 
 **See also:** [Cloud activity](../CAVEATS.md#desktop-integration) and
 [Transfer and cache settings](../CAVEATS.md#integration-settings).
 
 ### Access control and automation
 
-From [M27.07][m27], with settings on **Preferences › Security** from
-[M28][m28].
+From [M27.07][m27], with settings on **Preferences › Security** from [M28][m28].
 
 #### Administrator mode
 
@@ -1220,9 +1212,9 @@ items, read UTF-8 text files, search by name and show a folder in Plasma Opus.
   access, clients can also create folders, save text files, copy, move and
   rename items and move them to the trash; nothing is deleted permanently, and
   an existing file is replaced only when the client asks to overwrite it.
-- **Confinement:** every path, and the target of every symbolic link
-  followed, must stay inside the allowed folders, and password-protected
-  folders are refused as if locked.
+- **Confinement:** every path, and the target of every symbolic link followed,
+  must stay inside the allowed folders, and password-protected folders are
+  refused as if locked.
 - **Audit:** each call is recorded, without file contents, in
   `~/.local/state/opus-file-manager/mcp-audit.log`.
 - **No token:** no access token is needed, because clients start the server
@@ -1249,15 +1241,14 @@ audit log. Running servers follow the settings from the next request.
 
 **File › Password Protection › Protect with Password…** asks for a password
 before Plasma Opus shows a local folder. A protected folder starts locked in
-each session: Plasma Opus shows it with a lock icon and an **Unlock…** bar,
-and does not list, preview, search, copy, move, trash or open a terminal in it
-or anything inside it until it is unlocked. **Lock Protected Folders** locks
-them again, and the same submenu changes or removes a password. Plasma Opus
-stores a salted PBKDF2-SHA256 verifier, never the password.
+each session: Plasma Opus shows it with a lock icon and an **Unlock…** bar, and
+does not list, preview, search, copy, move, trash or open a terminal in it or
+anything inside it until it is unlocked. **Lock Protected Folders** locks them
+again, and the same submenu changes or removes a password. Plasma Opus stores a
+salted PBKDF2-SHA256 verifier, never the password.
 
-> [!WARNING]
-> The gate applies only inside Plasma Opus and is not encryption; other
-> applications open the folder freely.
+> [!WARNING] The gate applies only inside Plasma Opus and is not encryption;
+> other applications open the folder freely.
 
 **Settings:** **Preferences › Security › Password-Gated Folders** lists the
 protected folders and whether each is locked, and protects, unlocks, locks,
@@ -1270,14 +1261,14 @@ if **Preferences** is cancelled.
 
 ![Merged][merged] · [M27][m27] [#654][issue-654] · [M28][m28] [#669][issue-669]
 
-**Go › Plasma Vaults** lists Plasma Vault's encrypted CryFS, gocryptfs and
-EncFS vaults with their state, read from its `org.kde.plasmavault` kded6
-module. **Open Vault…** asks Plasma Vault to open a vault with its own password
-prompt, then shows it in the active pane; **Show Vault Contents**, **Close
-Vault**, **Configure Vault…** and **Create Vault…** use the same service.
-Before closing, Plasma Opus lists the programs using files in the vault and
-asks first. Plasma Opus stores no vault passwords or vault configuration, and
-reports a missing Plasma Vault in the menu.
+**Go › Plasma Vaults** lists Plasma Vault's encrypted CryFS, gocryptfs and EncFS
+vaults with their state, read from its `org.kde.plasmavault` kded6 module.
+**Open Vault…** asks Plasma Vault to open a vault with its own password prompt,
+then shows it in the active pane; **Show Vault Contents**, **Close Vault**,
+**Configure Vault…** and **Create Vault…** use the same service. Before closing,
+Plasma Opus lists the programs using files in the vault and asks first. Plasma
+Opus stores no vault passwords or vault configuration, and reports a missing
+Plasma Vault in the menu.
 
 **Settings:** **Preferences › Security › Encryption** lists the vaults with
 their state, hides the menu and its shortcut, leaves chosen vaults and their
@@ -1297,28 +1288,28 @@ Encrypt with Kleopatra…** and **Decrypt and Verify with Kleopatra…** open it
 own file dialogs. AES Crypt (`.aes`) files are encrypted and decrypted through
 an installed `aescrypt` tool, which reads the password from a private file
 rather than the command line. Results are new files beside the originals, and
-the information panel names encrypted, signed and signature files. Keys and
-key passwords stay with GnuPG and Kleopatra.
+the information panel names encrypted, signed and signature files. Keys and key
+passwords stay with GnuPG and Kleopatra.
 
-**Settings:** **Preferences › Security › Encryption** offers or hides the
-GnuPG and Kleopatra actions and the AES Crypt actions, together with their
-shortcuts, and hides **File › Encryption** when both are off. It also chooses
-whether encrypting and signing start with text (`.asc`) output, whether binary
-encrypted files end in `.gpg` or `.pgp`, and whether decrypted copies take back
-their name before encryption or are marked, as in `report (decrypted).pdf`.
+**Settings:** **Preferences › Security › Encryption** offers or hides the GnuPG
+and Kleopatra actions and the AES Crypt actions, together with their shortcuts,
+and hides **File › Encryption** when both are off. It also chooses whether
+encrypting and signing start with text (`.asc`) output, whether binary encrypted
+files end in `.gpg` or `.pgp`, and whether decrypted copies take back their name
+before encryption or are marked, as in `report (decrypted).pdf`.
 
 **See also:** [File encryption](../CAVEATS.md#desktop-integration) and
 [File encryption settings](../CAVEATS.md#integration-settings).
 
-## Planned features
+## M32 refinements
 
-Grouped by the milestone that tracks them. No new KDE Plasma integration is
-planned; the remaining items refine the merged ones.
+These settings and remote-mount refinements were merged with M32. No further KDE
+Plasma integration is on the current roadmap.
 
-| Item                                                                                                                                                                                      | Status              | Milestone  | Issue             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------- | ----------------- |
-| Make **Preferences** page grouping, labels and terminology consistent. The [settings plan](../refinements/04-settings.md) proposes an **Integrations** category for the pages named here. | ![Planned][planned] | [M32][m32] | [#221][issue-221] |
-| Classify FUSE mounts without a local disk, such as sshfs, rclone and gocryptfs, as remote for previews and automatic folder sizes.                                                        | ![Planned][planned] | [M32][m32] | [#748][issue-748] |
+| Item                                                                                                                               | Status            | Milestone  | Issue             |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ---------- | ----------------- |
+| Use consistent grouping, labels and terminology across **Preferences** pages.                                                      | ![Merged][merged] | [M32][m32] | [#221][issue-221] |
+| Classify FUSE mounts without a local disk, such as sshfs, rclone and gocryptfs, as remote for previews and automatic folder sizes. | ![Merged][merged] | [M32][m32] | [#748][issue-748] |
 
 ### M29 Nextcloud
 
@@ -1330,8 +1321,8 @@ and leave sync ownership with the desktop client. See the
 
 ## KWin scripts
 
-![Merged][merged] · [M27][m27] [#707][issue-707], [#708][issue-708] ·
-[M28][m28] [#709][issue-709], [#710][issue-710]
+![Merged][merged] · [M27][m27] [#707][issue-707], [#708][issue-708] · [M28][m28]
+[#709][issue-709], [#710][issue-710]
 
 [KWin scripts](https://develop.kde.org/docs/plasma/kwin/) are JavaScript or QML
 packages that run inside KWin. On Wayland, applications cannot choose their own
@@ -1348,29 +1339,28 @@ features and their settings.
 - **Communication:** KWin scripts cannot export D-Bus methods, so the script
   calls Plasma Opus's versioned `org.kde.opusfilemanager.KWin1` interface at
   `/KWin`. Plasma Opus asks it to call by invoking the script's **Plasma Opus:
-  Process Window Requests** shortcut through KGlobalAccel. The reply carries
-  the interface version, the Plasma Opus process id, the options and any
-  pending commands; a script that receives another interface version stays
-  passive.
+  Process Window Requests** shortcut through KGlobalAccel. The reply carries the
+  interface version, the Plasma Opus process id, the options and any pending
+  commands; a script that receives another interface version stays passive.
 - **Versions:** the **KWin** tab compares the installed package's version with
   the bundled one and offers **Update**, and reports when KWin still runs an
   older version. Installing or updating reloads the script.
 - **Workspace windows:** the script reports the main window's screen, virtual
   desktops, geometry, tile and keep-above state after it is moved, resized,
   retiled or sent to another screen or desktop. Plasma Opus keeps the last
-  report for the current workspace in its state configuration and sends it
-  back when that workspace is applied. A tile is restored when a tile with the
-  same geometry still exists; otherwise the geometry is.
+  report for the current workspace in its state configuration and sends it back
+  when that workspace is applied. A tile is restored when a tile with the same
+  geometry still exists; otherwise the geometry is.
 - **Tiled companions:** Plasma Opus's own detached windows, such as the gallery
-  and the popped-out second pane, open in the half of the screen the main
-  window does not occupy, in a matching KWin tile when there is one.
+  and the popped-out second pane, open in the half of the screen the main window
+  does not occupy, in a matching KWin tile when there is one.
 - **Virtual desktops:** the script reports the virtual desktops, which the
   **KWin** tab lists for workspace assignment, and the desktop that becomes
   current.
-- **Drop-down window:** the script styles and places the main window whenever
-  it is mapped while the drop-down window is on, restores its previous
-  geometry and flags when it is turned off, and registers the chosen screen
-  and touch-screen edges.
+- **Drop-down window:** the script styles and places the main window whenever it
+  is mapped while the drop-down window is on, restores its previous geometry and
+  flags when it is turned off, and registers the chosen screen and touch-screen
+  edges.
 
 ### Script boundaries
 
@@ -1383,11 +1373,10 @@ features and their settings.
   Link to KWin's Window Rules and KWin Scripts settings instead of editing
   `kwinrulesrc`, other scripts or global KWin settings.
 - Version the D-Bus interface and check the installed script's version. KWin's
-  scripting API changes between Plasma releases, so test each supported
-  version.
-- Keep the script passive while Plasma Opus is not running. When KWin is not
-  the compositor or scripting is disabled, report the integration as
-  unavailable and keep ordinary window behaviour.
+  scripting API changes between Plasma releases, so test each supported version.
+- Keep the script passive while Plasma Opus is not running. When KWin is not the
+  compositor or scripting is disabled, report the integration as unavailable and
+  keep ordinary window behaviour.
 
 ## Considered features
 
@@ -1427,7 +1416,7 @@ failures and cancellation. Use temporary test configuration and synthetic
 credentials. Verify that disabling an optional integration preserves existing
 files, layouts, accounts, window rules and desktop settings.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [proposal]: https://img.shields.io/badge/Proposal-6e7781?style=flat-square
 [rejected]: https://img.shields.io/badge/Rejected-cf222e?style=flat-square

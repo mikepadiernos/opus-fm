@@ -32,6 +32,23 @@ void SearchToolbarAction::setHistoryProvider(HistoryProvider provider)
     m_history = std::move(provider);
 }
 
+SearchToolbarAction *SearchToolbarAction::createCopy(QObject *parent)
+{
+    auto *copy = new SearchToolbarAction(parent);
+    copy->setObjectName(objectName());
+    copy->setSavedSearchProvider([this] {
+        return m_savedSearches ? m_savedSearches() : QStringList();
+    });
+    copy->setHistoryProvider([this] {
+        return m_history ? m_history() : QStringList();
+    });
+    connect(copy, &SearchToolbarAction::searchRequested, this, &SearchToolbarAction::searchRequested);
+    connect(copy, &SearchToolbarAction::savedSearchRequested, this, &SearchToolbarAction::savedSearchRequested);
+    connect(copy, &SearchToolbarAction::resultsRequested, this, &SearchToolbarAction::resultsRequested);
+    connect(copy, &SearchToolbarAction::escapePressed, this, &SearchToolbarAction::escapePressed);
+    return copy;
+}
+
 bool SearchToolbarAction::refreshHistory(QLineEdit *field)
 {
     auto *model = qobject_cast<QStringListModel *>(field->completer() ? field->completer()->model() : nullptr);

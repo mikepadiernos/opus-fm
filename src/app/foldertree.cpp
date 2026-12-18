@@ -68,7 +68,9 @@ public:
         if (role == Qt::DecorationRole && value.typeId() == QMetaType::QIcon) {
             const KFileItem item = index.data(KDirModel::FileItemRole).value<KFileItem>();
             if (FolderGates::instance()->isLockedGateItem(item)) {
-                return SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                const QIcon locked =
+                    SymbolicIcon::wrap(QIcon::fromTheme(QStringLiteral("folder-locked"), value.value<QIcon>()), QStringLiteral("folder-locked"), {});
+                return FolderColors::shadeHidden(locked, item.url());
             }
             return FolderColors::decorate(SymbolicIcon::wrap(value.value<QIcon>(), item.iconName(), item.overlays()), item);
         }

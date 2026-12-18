@@ -367,6 +367,10 @@
       <label>Drag files and folders from anywhere in a details row</label>
       <default>false</default>
     </entry>
+    <entry name="OpenFromAnywhere" type="Bool">
+      <label>Open files and folders from anywhere in a details row</label>
+      <default>false</default>
+    </entry>
     <entry name="ShowTypeColumn" type="Bool">
       <label>Show the Type column</label>
       <default>true</default>
@@ -1677,8 +1681,9 @@
         <choice name="Rounded"/>
         <choice name="Square"/>
         <choice name="Flat"/>
+        <choice name="Accent"/>
       </choices>
-      <default>FollowStyle</default>
+      <default>Accent</default>
     </entry>
     <entry name="TabIndicator" type="Enum">
       <label>Indicator on the active tab for tab shapes other than the widget style's</label>

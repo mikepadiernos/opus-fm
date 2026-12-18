@@ -4,15 +4,18 @@
 [![Next: Inspirations](https://img.shields.io/badge/next-Inspirations-3daee9?style=flat-square)](inspirations.md)
 [![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](../ROADMAP.md)
 
-What Plasma Opus is for, who it serves and where its boundaries lie. The rest
-of the philosophy series builds on this scope.
+What Plasma Opus is for, who it serves and where its boundaries lie. The rest of
+the philosophy series builds on this scope.
 
 **Philosophy series:** **1. Scope** → [2. Inspirations](inspirations.md) →
 [3. Interface design](designs.md)
 
-> [!NOTE]
-> Milestones M01–M31 are merged into `main`; M32 is planned.
-> The [roadmap](../ROADMAP.md) is the source of truth for feature status.
+> [!NOTE] Milestones M01–M32 are merged into `main`. The latest published
+> release is still v0.2.0; see the [roadmap](../ROADMAP.md) for merged project
+> scope and the
+> [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
+> published versions. The [roadmap](../ROADMAP.md) is the source of truth for
+> feature status.
 
 ## Contents
 
