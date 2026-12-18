@@ -100,7 +100,7 @@ private Q_SLOTS:
     {
         const KAboutData about = AppIdentity::aboutData(QStringLiteral(OPUSFM_PROJECT_VERSION));
         QCOMPARE(about.componentName(), QStringLiteral("opus-file-manager"));
-        QCOMPARE(about.displayName(), QStringLiteral("Plasma Opus"));
+        QCOMPARE(about.displayName(), QStringLiteral("Plasma Opus File Manager"));
         QCOMPARE(about.shortDescription(), QStringLiteral("Dual-pane file manager for KDE Plasma"));
         QCOMPARE(about.version(), QStringLiteral(OPUSFM_PROJECT_VERSION));
         QCOMPARE(about.desktopFileName(), AppIdentity::desktopFileName());
