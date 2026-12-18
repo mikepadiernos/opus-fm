@@ -9,10 +9,10 @@
 ![Qt 6.8+](https://img.shields.io/badge/Qt-6.8%2B-41CD52?style=flat-square&logo=qt&logoColor=white)
 ![KDE Frameworks 6.20+](https://img.shields.io/badge/KDE%20Frameworks-6.20%2B-1D99F3?style=flat-square&logo=kde&logoColor=white)
 
-How to build, test and contribute to Plasma Opus: build and test commands, the
-headless dev container, optional mise tasks, formatting, code conventions and
-the project workflow from issue to merge. To install Plasma Opus for everyday
-use, see [Install](../../README.md#install) in the project README.
+How to build, test and contribute to Plasma Opus File Manager: build and test
+commands, the headless dev container, optional mise tasks, formatting, code
+conventions and the project workflow from issue to merge. To install Plasma Opus
+for everyday use, see [Install](../../README.md#install) in the project README.
 
 > [!NOTE] The [project instructions](../../CLAUDE.md) are the authoritative
 > rules; this guide summarizes them. If the two disagree, follow the project
@@ -56,7 +56,7 @@ dependencies such as Konsole and ExifTool, see
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
-./build/bin/opus-file-manager [path...]
+./build/bin/opus-fm [path...]
 ```
 
 Folders or URLs passed to the binary open as described in

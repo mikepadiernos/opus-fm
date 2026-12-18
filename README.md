@@ -1,9 +1,9 @@
-# Plasma Opus
+# Plasma Opus File Manager
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/app/branding/plasma-opus-logo-dark.svg">
-    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="480" height="100">
+    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus File Manager" width="480" height="100">
   </picture>
 </p>
 
@@ -11,6 +11,9 @@
   <strong>A dual-pane file manager for KDE Plasma</strong><br>
   Power-user workflows with native KDE file operations, Places and settings.
 </p>
+
+The short name and preferred command are `opus-fm`; `opus-file-manager` remains
+available for existing launchers and scripts.
 
 <p align="center">
   <a href="https://github.com/mikepadiernos/plasma-opus/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mikepadiernos/plasma-opus?style=flat-square&color=3daee9"></a>
@@ -32,7 +35,7 @@
   <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
-![Plasma Opus with stacked panes and an image preview](preview.png)
+![Plasma Opus File Manager with stacked panes and an image preview](preview.png)
 
 > [!NOTE] The latest published MVP is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
