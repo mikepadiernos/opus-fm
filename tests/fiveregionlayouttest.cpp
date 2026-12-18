@@ -13,10 +13,10 @@
 #include <KSharedConfig>
 #include <KToolBar>
 
+#include <QAbstractButton>
 #include <QDockWidget>
 #include <QImage>
 #include <QMenuBar>
-#include <QPushButton>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -260,7 +260,9 @@ private Q_SLOTS:
         // Hiding the docked editor keeps its left-column width.
         window.resizeDocks({dock}, {420}, Qt::Horizontal);
         QCoreApplication::processEvents();
-        editor->findChild<QPushButton *>(u"editorHide"_s)->click();
+        auto *hide = editor->findChild<QAbstractButton *>(u"editorHide"_s);
+        QVERIFY(hide);
+        hide->click();
         QVERIFY(dock->isHidden());
         QVERIFY(sizes().readEntry("EditorDockLeft", 0) > 0);
     }
