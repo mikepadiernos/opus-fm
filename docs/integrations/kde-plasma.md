@@ -1416,7 +1416,7 @@ failures and cancellation. Use temporary test configuration and synthetic
 credentials. Verify that disabling an optional integration preserves existing
 files, layouts, accounts, window rules and desktop settings.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [proposal]: https://img.shields.io/badge/Proposal-6e7781?style=flat-square
 [rejected]: https://img.shields.io/badge/Rejected-cf222e?style=flat-square
