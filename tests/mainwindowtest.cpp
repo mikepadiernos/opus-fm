@@ -3659,6 +3659,66 @@ private Q_SLOTS:
         }
     }
 
+    void reportedSideToolbarSpacerFillsAvailableSpace()
+    {
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        customization.copyTo(&saved);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            saved.copyTo(&customization);
+            config->sync();
+        });
+        customization.deleteGroup();
+        customization.writeEntry("ToolbarArea", int(Qt::LeftToolBarArea));
+        customization.writeEntry("Actions",
+                                 QStringList{QStringLiteral("action:hamburger_menu"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:new_menu"),
+                                             QStringLiteral("action:copy_to_other_pane"),
+                                             QStringLiteral("action:move_to_other_pane"),
+                                             QStringLiteral("action:rename"),
+                                             QStringLiteral("action:move_to_trash"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:edit_undo"),
+                                             QStringLiteral("action:new_tab"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:toggle_view_mode"),
+                                             QStringLiteral("action:compact_view"),
+                                             QStringLiteral("action:card_view"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:open_editor"),
+                                             QStringLiteral("action:show_preview_panel"),
+                                             QStringLiteral("action:mount_points"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("spacer"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:search_folder"),
+                                             QStringLiteral("action:show_filter_bar"),
+                                             QStringLiteral("action:dual_layout"),
+                                             QStringLiteral("action:stacked_layout")});
+        MainWindow window;
+        window.resize(1568, 980);
+        window.show();
+        QToolBar *toolbar = window.toolBar();
+        QCOMPARE(window.toolBarArea(toolbar), Qt::LeftToolBarArea);
+        QAction *spacer = nullptr;
+        for (QAction *action : toolbar->actions()) {
+            if (action->property("toolbarSpacer").toBool()) {
+                spacer = action;
+            }
+        }
+        QVERIFY(spacer);
+        QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+        QAction *after = window.actionCollection()->action(QStringLiteral("search_folder"));
+        QVERIFY(after);
+        QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
+    }
+
     void defaultToolbarSpacingSurvivesCustomization()
     {
         QTemporaryDir backupDir;
