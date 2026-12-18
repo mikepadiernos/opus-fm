@@ -6,7 +6,7 @@
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.01 Review and acceptance](https://img.shields.io/badge/M32.01-Review%20and%20acceptance-8957e5?style=flat-square)
 [![Acceptance records](https://img.shields.io/badge/acceptance-records-3daee9?style=flat-square)](../acceptance/README.md)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 **Goal:** review implemented workflows as a whole, prioritize the remaining
 friction and record reproducible acceptance results for every refinement area.

@@ -84,6 +84,7 @@
 #include <KProtocolInfo>
 #include <KSelectAction>
 #include <KSharedConfig>
+#include <KStandardAction>
 #include <KTextEditor/Document>
 #include <KToolBar>
 #include <KUrlNavigator>
@@ -3657,6 +3658,66 @@ private Q_SLOTS:
             QVERIFY(after);
             QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
         }
+    }
+
+    void reportedSideToolbarSpacerFillsAvailableSpace()
+    {
+        const auto config = KSharedConfig::openConfig();
+        KConfigGroup customization = config->group(QStringLiteral("ToolbarCustomization"));
+        QTemporaryDir backupDir;
+        QVERIFY(backupDir.isValid());
+        const auto backup = KSharedConfig::openConfig(backupDir.filePath(QStringLiteral("settings")));
+        KConfigGroup saved = backup->group(QStringLiteral("ToolbarCustomization"));
+        customization.copyTo(&saved);
+        const auto cleanup = qScopeGuard([&] {
+            customization.deleteGroup();
+            saved.copyTo(&customization);
+            config->sync();
+        });
+        customization.deleteGroup();
+        customization.writeEntry("ToolbarArea", int(Qt::LeftToolBarArea));
+        customization.writeEntry("Actions",
+                                 QStringList{QStringLiteral("action:hamburger_menu"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:new_menu"),
+                                             QStringLiteral("action:copy_to_other_pane"),
+                                             QStringLiteral("action:move_to_other_pane"),
+                                             QStringLiteral("action:rename"),
+                                             QStringLiteral("action:move_to_trash"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:edit_undo"),
+                                             QStringLiteral("action:new_tab"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:toggle_view_mode"),
+                                             QStringLiteral("action:compact_view"),
+                                             QStringLiteral("action:card_view"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:open_editor"),
+                                             QStringLiteral("action:show_preview_panel"),
+                                             QStringLiteral("action:mount_points"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("spacer"),
+                                             QStringLiteral("separator"),
+                                             QStringLiteral("action:search_folder"),
+                                             QStringLiteral("action:show_filter_bar"),
+                                             QStringLiteral("action:dual_layout"),
+                                             QStringLiteral("action:stacked_layout")});
+        MainWindow window;
+        window.resize(1568, 980);
+        window.show();
+        QToolBar *toolbar = window.toolBar();
+        QCOMPARE(window.toolBarArea(toolbar), Qt::LeftToolBarArea);
+        QAction *spacer = nullptr;
+        for (QAction *action : toolbar->actions()) {
+            if (action->property("toolbarSpacer").toBool()) {
+                spacer = action;
+            }
+        }
+        QVERIFY(spacer);
+        QTRY_VERIFY(toolbar->actionGeometry(spacer).height() > 100);
+        QAction *after = window.actionCollection()->action(QStringLiteral("search_folder"));
+        QVERIFY(after);
+        QTRY_VERIFY(toolbar->actionGeometry(after).top() >= toolbar->actionGeometry(spacer).bottom());
     }
 
     void defaultToolbarSpacingSurvivesCustomization()
@@ -8072,18 +8133,29 @@ private Q_SLOTS:
 
     void cutAndPasteMovesSelectionToTheNextItem()
     {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QVERIFY(QDir(directory.path()).mkdir(QStringLiteral("sub")));
+        QFile source(directory.filePath(QStringLiteral("file.txt")));
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write("text"), 4);
+        source.close();
         MainWindow window;
-        window.openUrls({m_a, m_b});
+        window.openUrls({QUrl::fromLocalFile(directory.path()), m_b});
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         FolderView *view = window.activePane()->view();
         QTRY_COMPARE(view->itemCount(), 2);
 
-        const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
+        const QUrl file = QUrl::fromLocalFile(source.fileName());
         view->selectUrls({file});
-        window.actionCollection()->action(QStringLiteral("cut"))->trigger();
-        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
-        window.actionCollection()->action(QStringLiteral("paste"))->trigger();
+        QAction *cut = window.actionCollection()->action(KStandardAction::name(KStandardAction::Cut));
+        QAction *paste = window.actionCollection()->action(KStandardAction::name(KStandardAction::Paste));
+        QVERIFY(cut);
+        QVERIFY(paste);
+        cut->trigger();
+        view->selectUrls({QUrl::fromLocalFile(directory.filePath(QStringLiteral("sub")))});
+        paste->trigger();
 
         QTRY_COMPARE(view->itemCount(), 1);
         QTRY_VERIFY(view->selectedItems().size() == 1);

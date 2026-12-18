@@ -412,12 +412,19 @@ private Q_SLOTS:
         dialog.findChild<KUrlRequester *>(QStringLiteral("kcfg_LeftStartUrl"))->setUrl(m_b);
         dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_FollowSymlinks"))->setChecked(true);
         dialog.findChild<QSpinBox *>(QStringLiteral("kcfg_FolderSizeRefreshInterval"))->setValue(60);
+        auto *cardMarkers = dialog.findChild<QCheckBox *>(QStringLiteral("kcfg_CardSelectionMarkers"));
+        QVERIFY(cardMarkers);
+        QVERIFY(!cardMarkers->isChecked());
+        cardMarkers->setChecked(true);
         dialog.button(QDialogButtonBox::Apply)->click();
 
         QCOMPARE(Settings::startupMode(), Settings::EnumStartupMode::FixedFolders);
         QCOMPARE(Settings::leftStartUrl(), m_b);
         QVERIFY(Settings::followSymlinks());
         QCOMPARE(Settings::folderSizeRefreshInterval(), 60);
+        QVERIFY(Settings::cardSelectionMarkers());
+        QVERIFY(!Settings::defaultSelectionMarkers());
+        QVERIFY(KSharedConfig::openConfig()->group(QStringLiteral("Views")).readEntry("CardSelectionMarkers", false));
     }
 
     void colorSchemesApplyOnlyToPlasmaOpus()
@@ -1574,6 +1581,7 @@ private Q_SLOTS:
         QCOMPARE(tabOf(QStringLiteral("CompactIconSize")), QStringLiteral("Compact"));
         QCOMPARE(tabOf(QStringLiteral("CardPreviewSize")), QStringLiteral("Cards"));
         QCOMPARE(tabOf(QStringLiteral("CardColumns")), QStringLiteral("Cards"));
+        QCOMPARE(tabOf(QStringLiteral("CardSelectionMarkers")), QStringLiteral("Cards"));
         QCOMPARE(tabOf(QStringLiteral("CardsDensity")), QStringLiteral("Cards"));
         QCOMPARE(tabOf(QStringLiteral("CardInformation")), QStringLiteral("Cards"));
         QCOMPARE(tabOf(QStringLiteral("AutomaticLocalFolderSizes")), QStringLiteral("Folder Formats"));

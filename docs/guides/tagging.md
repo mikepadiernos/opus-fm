@@ -6,7 +6,7 @@
 [![Caveats: native tagging](https://img.shields.io/badge/caveats-native%20tagging-bf8700?style=flat-square)](../CAVEATS.md#native-tagging)
 [![Caveats: tagging settings](https://img.shields.io/badge/caveats-tagging%20settings-bf8700?style=flat-square)](../CAVEATS.md#tagging-settings)
 ![Milestones M23–M24](https://img.shields.io/badge/milestones-M23%E2%80%93M24-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 Tag libraries let you organize the files in a folder with tags, tag groups and
 text or date fields, then find and select them with search queries. This guide
