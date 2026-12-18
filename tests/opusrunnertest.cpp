@@ -57,7 +57,8 @@ private Q_SLOTS:
         const RemoteMatches workspaces = runner.Match(QStringLiteral("photo"));
         QCOMPARE(workspaces.size(), 1);
         QCOMPARE(workspaces.first().text, QStringLiteral("Photo Edits"));
-        QVERIFY(!workspaces.first().properties.value(QStringLiteral("subtext")).toString().isEmpty());
+        QCOMPARE(workspaces.first().properties.value(QStringLiteral("category")).toString(), QStringLiteral("Plasma Opus File Manager"));
+        QCOMPARE(workspaces.first().properties.value(QStringLiteral("subtext")).toString(), QStringLiteral("Plasma Opus File Manager workspace"));
         QVERIFY(workspaces.first().properties.contains(QStringLiteral("actions")));
 
         const RemoteMatches folders = runner.Match(m_folderName);

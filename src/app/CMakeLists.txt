@@ -353,6 +353,15 @@ endif()
 
 add_executable(opus-file-manager main.cpp applicationicon.qrc)
 target_compile_definitions(opus-file-manager PRIVATE OPUSFM_PLUGIN_DIR="${KDE_INSTALL_FULL_PLUGINDIR}")
+add_custom_command(TARGET opus-file-manager POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE_NAME:opus-file-manager>" "$<TARGET_FILE_DIR:opus-file-manager>/opus-fm"
+    VERBATIM
+)
+add_custom_target(opus-fm-link ALL
+    COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE_NAME:opus-file-manager>" "$<TARGET_FILE_DIR:opus-file-manager>/opus-fm"
+    DEPENDS opus-file-manager
+    VERBATIM
+)
 
 target_link_libraries(opus-file-manager
     PRIVATE
@@ -404,6 +413,7 @@ add_custom_command(
 add_custom_target(opusfm-metadata ALL DEPENDS ${opusfm_desktop_file} ${opusfm_metainfo_file})
 
 install(TARGETS opus-file-manager ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(PROGRAMS "$<TARGET_FILE_DIR:opus-file-manager>/opus-fm" DESTINATION ${KDE_INSTALL_BINDIR})
 install(PROGRAMS ${opusfm_desktop_file} DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES ${opusfm_metainfo_file} DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES org.kde.opusfilemanager.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
