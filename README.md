@@ -35,7 +35,7 @@ available for existing launchers and scripts.
   <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
-![Plasma Opus File Manager with stacked panes and an image preview](preview.png)
+![Plasma Opus File Manager with stacked Details and Icons panes and an image preview](preview.png)
 
 > [!NOTE] The latest published MVP is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
