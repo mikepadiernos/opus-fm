@@ -12,9 +12,11 @@ class QAction;
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QTabWidget;
 class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
+class SelectionMetadata;
 
 /**
  * The tag manager pane: a searchable, keyboard-accessible list of a
@@ -40,6 +42,8 @@ public:
 
     /// Shows the library containing @p folder and how its tags are assigned to @p items.
     void setContext(const QUrl &folder, const KFileItemList &items);
+    /// Refreshes the current selection when it contains @p path.
+    void refreshMetadata(const QString &path);
     /// Reloads the tags and assignments, keeping the search and current tag.
     void reload();
     void setPlacement(Placement placement);
@@ -60,6 +64,8 @@ public:
     bool createAndAssign(const QString &name);
 
 Q_SIGNALS:
+    /// Requests the metadata editor for a selected local file.
+    void metadataEditRequested(const QString &path);
     /// Tags or assignments in the library at @p root were saved.
     void libraryChanged(const QString &root);
     void manageRequested(const QString &root);
@@ -92,6 +98,8 @@ private:
     QAction *m_placeRight;
     QAction *m_placeBelow;
     QAction *m_placeLeft;
+    QTabWidget *m_tabs;
+    SelectionMetadata *m_metadata;
     QLineEdit *m_filter;
     QTreeWidget *m_list;
     QPushButton *m_create;
