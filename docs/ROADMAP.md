@@ -2758,6 +2758,10 @@ blank lower-pane tab has a
 [Plasma investigation handoff](TODO.md#lower-pane-tab-on-plasma-925), and the
 vertical toolbar spacer has a
 [Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
+The missing global menu has a
+[Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
+multi-pane customization awaits a
+[complete reference](TODO.md#multi-pane-customization-966).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at
@@ -3307,7 +3311,7 @@ the end of this file.
 [#767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
 [#806]: https://github.com/mikepadiernos/plasma-opus/issues/806

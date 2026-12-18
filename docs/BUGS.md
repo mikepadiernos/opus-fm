@@ -28,6 +28,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
+| [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
@@ -103,6 +104,27 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Global menu is absent for the running window
+
+- **Issue:** [#970][issue-970] ![Development][development]
+- **Severity:** Medium (desktop menu integration).
+- **Summary:** The configured Plasma global menu is absent while the reported
+  Plasma Opus window is active.
+- **Evidence:** The screenshot shows no global menu. The running process exports
+  a populated D-Bus menu, and the Wayland session has loaded a custom
+  global-menu applet. The running binary matches a preserved pre-spacer-fix
+  executable.
+- **Steps to reproduce:** Activate the reported Opus window in the affected
+  Plasma session and inspect the configured global menu.
+- **Expected behaviour:** The global menu shows the active window's menus.
+- **Actual behaviour:** The menu is not visible in the screenshot; the cause has
+  not been established.
+- **Resolution:** Not fixed. Compare the updated preview and another KDE
+  application in the same session and follow the
+  [investigation handoff](TODO.md#global-menu-on-plasma-970).
+
+[issue-970]: https://github.com/mikepadiernos/plasma-opus/issues/970
 
 ### Abbreviated location editing spacing
 
@@ -1070,10 +1092,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   expand arrow on the right and makes the Places groups expandable sections.
   `tests/combinedpaneltest.cpp` covers the sections.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
-[completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
-[review]: https://img.shields.io/badge/Review-bf8700?style=flat-square
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2da44e?style=flat-square
+[review]: https://img.shields.io/badge/Review-2f81f7?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [backlog]: https://img.shields.io/badge/Backlog-6e7781?style=flat-square
 [untriaged]: https://img.shields.io/badge/Untriaged-cf222e?style=flat-square
 [yes]: https://img.shields.io/badge/Yes-2ea44f?style=flat-square
