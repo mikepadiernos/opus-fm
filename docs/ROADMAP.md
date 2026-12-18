@@ -3309,7 +3309,7 @@ the end of this file.
 [#767]: https://github.com/mikepadiernos/plasma-opus/issues/767
 [#769]: https://github.com/mikepadiernos/plasma-opus/issues/769
 [#771]: https://github.com/mikepadiernos/plasma-opus/issues/771
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/plasma-opus/issues/805
 [#806]: https://github.com/mikepadiernos/plasma-opus/issues/806
