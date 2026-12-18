@@ -194,6 +194,20 @@ lets users change it.
 
 ## Toolbar and pane actions
 
+**Settings** keeps **Show Toolbar** after **Customize Main Toolbar** and before
+**Show Statusbar**. The XMLGUI layout provides KDE's
+`StandardToolBarMenuHandler` merge point so the dynamically rebuilt toolbar
+action stays in that group. Standard configuration actions come from KDE's
+layout, without duplicating them in the application layout and shifting dynamic
+insertion positions. Layout version 88 upgrades older saved menu copies; toolbar
+customization and shortcuts remain intact.
+
+`MainWindowTest::toolbarVisibilityKeepsItsSettingsMenuGroup` checks placement
+and visibility toggling across menu rebuilds.
+`MainWindowTest::legacyUiLayoutKeepsToolbarVisibilityInItsGroup` checks
+migration from the previous layout, as tracked in
+[#998](https://github.com/mikepadiernos/opus-fm/issues/998).
+
 [#460](https://github.com/mikepadiernos/plasma-opus/issues/460) started from a
 review of the main and pane toolbars at window widths from 1,100 down to 300
 pixels:

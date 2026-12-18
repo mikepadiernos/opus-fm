@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#998][issue-998] | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![No][no]   | ![Review][review]           |
 | [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
@@ -105,6 +106,30 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Show Toolbar moves to the end of Settings
+
+- **Issue:** [#998][issue-998] ![Review][review]
+- **Severity:** Low (menu organization).
+- **Summary:** **Show Toolbar** appears after **Configure Plasma Opus…** instead
+  of beside the other visibility controls.
+- **Evidence:** The reported Settings-menu screenshot shows the toolbar toggle
+  as the final entry.
+- **Steps to reproduce:** Open **Settings**, rebuild the menus through toolbar
+  configuration or restart with an older saved UI layout, then inspect the
+  toolbar visibility action.
+- **Expected behaviour:** **Show Toolbar** stays after **Customize Main
+  Toolbar** and before **Show Statusbar**, including after menu rebuilds.
+- **Actual behaviour:** The layout duplicated KDE's standard Configure action,
+  shifting dynamic insertion positions, and omitted the named toolbar-handler
+  merge point.
+- **Resolution:** The native merge point anchors toolbar visibility, and KDE
+  supplies its standard configuration actions without duplication. Layout
+  version 88 migrates older saved menus. Regression checks cover ordering,
+  visibility toggling, repeated menu rebuilds and legacy-layout migration;
+  existing customization and shortcut checks also pass.
+
+[issue-998]: https://github.com/mikepadiernos/opus-fm/issues/998
 
 ### Global menu is absent for the running window
 
