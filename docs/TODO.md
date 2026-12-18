@@ -22,17 +22,17 @@ before resuming their handoffs.
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
 are grouped by milestone or cross-cutting work:
 
-| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
-| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Selection metadata panel](#selection-metadata-panel-968)          | 1        | A Plasma session for visual and keyboard review                                                                                     | —                                                         |
-| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
-| [Native installation](#native-installation)                        | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
-| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
-| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
-| [M32: Refinements](#m32-refinements)                               | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
+| Group                                                                 | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
+| --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Open application PR verification](#open-application-pr-verification) | 1        | Isolated base/branch comparison and affected-session Plasma review                                                                  | —                                                         |
+| [Multi-pane customization](#multi-pane-customization-966)             | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
+| [Native installation](#native-installation)                           | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [M27: Integrations](#m27-integrations)                                | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
+| [M28: Integration settings](#m28-integration-settings)                | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)              | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                    | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings)    | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| [M32: Refinements](#m32-refinements)                                  | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
 
 ## Caveat closure queue
 
@@ -66,75 +66,75 @@ rather than using a fixed post-job window.
 
 Every handoff, in the order it appears:
 
-| Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
-| [Selection metadata panel](#selection-metadata-panel-968)                                     | Cross-cutting                                                                  | [#968]         | Development                         |
-| [Global menu on Plasma](#global-menu-on-plasma-970)                                           | Cross-cutting                                                                  | [#970]         | ![Development][development]         |
-| [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]         | Backlog                             |
-| [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
-| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
-| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
-| [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578] | ![Merged][merged] ![Merged][merged] |
-| [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]         | ![Merged][merged]                   |
-| [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566] | ![Merged][merged] ![Merged][merged] |
-| [System file chooser on Plasma](#system-file-chooser-on-plasma-286)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#286]         | ![Merged][merged]                   |
-| [Mount manager on Plasma](#mount-manager-on-plasma-703)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#703]         | ![Merged][merged]                   |
-| [KWin script on Plasma](#kwin-script-on-plasma-707-708)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#707], [#708] | ![Merged][merged] ![Merged][merged] |
-| [Administrator mode on Plasma](#administrator-mode-on-plasma-288)                             | [M27](ROADMAP.md#m27-integrations)                                             | [#288]         | ![Merged][merged]                   |
-| [Plasma Vault on Plasma](#plasma-vault-on-plasma-654)                                         | [M27](ROADMAP.md#m27-integrations)                                             | [#654]         | ![Merged][merged]                   |
-| [File encryption on Plasma](#file-encryption-on-plasma-655)                                   | [M27](ROADMAP.md#m27-integrations)                                             | [#655]         | ![Merged][merged]                   |
-| [Send by Email on Plasma](#send-by-email-on-plasma-656)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#656]         | ![Merged][merged]                   |
-| [Mail attachments on Plasma](#mail-attachments-on-plasma-657)                                 | [M27](ROADMAP.md#m27-integrations)                                             | [#657]         | ![Merged][merged]                   |
-| [Mail file preview on Plasma](#mail-file-preview-on-plasma-658)                               | [M27](ROADMAP.md#m27-integrations)                                             | [#658]         | ![Merged][merged]                   |
-| [Shared Activity context on Plasma](#shared-activity-context-on-plasma-659)                   | [M27](ROADMAP.md#m27-integrations)                                             | [#659]         | ![Merged][merged]                   |
-| [Default file manager on Plasma](#default-file-manager-on-plasma-293)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#293]         | ![Merged][merged]                   |
-| [File chooser settings on Plasma](#file-chooser-settings-on-plasma-292)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#292]         | ![Merged][merged]                   |
-| [Chooser start folder on Plasma](#chooser-start-folder-on-plasma-750)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#750]         | ![Merged][merged]                   |
-| [Operation notifications on Plasma](#operation-notifications-on-plasma-392)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#392]         | ![Merged][merged]                   |
-| [Start hidden in tray on Plasma](#start-hidden-in-tray-on-plasma-290)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#290]         | ![Merged][merged]                   |
-| [Global shortcut on Plasma](#global-shortcut-on-plasma-291)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#291]         | ![Merged][merged]                   |
-| [Activity associations on Plasma](#activity-associations-on-plasma-391)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#391]         | ![Merged][merged]                   |
-| [KDE Connect settings on Plasma](#kde-connect-settings-on-plasma-393)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#393]         | ![Merged][merged]                   |
-| [KRunner settings on Plasma](#krunner-settings-on-plasma-394)                                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#394]         | ![Merged][merged]                   |
-| [Online account settings on Plasma](#online-account-settings-on-plasma-371)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#371]         | ![Merged][merged]                   |
-| [KWin script settings on Plasma](#kwin-script-settings-on-plasma-709)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#709]         | ![Merged][merged]                   |
-| [Drop-down settings on Plasma](#drop-down-settings-on-plasma-710)                             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#710]         | ![Merged][merged]                   |
-| [Baloo search settings on Plasma](#baloo-search-settings-on-plasma-443)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#443]         | ![Merged][merged]                   |
-| [Office settings on Plasma](#office-settings-on-plasma-676)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#676]         | ![Merged][merged]                   |
-| [Mail client settings on Plasma](#mail-client-settings-on-plasma-666)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#666]         | ![Merged][merged]                   |
-| [Remote connection settings on Plasma](#remote-connection-settings-on-plasma-297)             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#297]         | ![Merged][merged]                   |
-| [rclone settings on Plasma](#rclone-settings-on-plasma-663)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#663]         | ![Merged][merged]                   |
-| [Remote drive settings on Plasma](#remote-drive-settings-on-plasma-704)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#704]         | ![Merged][merged]                   |
-| [Cloud sync settings on Plasma](#cloud-sync-settings-on-plasma-720)                           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#720]         | ![Merged][merged]                   |
-| [rsync settings on Plasma](#rsync-settings-on-plasma-366)                                     | [M28](ROADMAP.md#m28-integration-settings)                                     | [#366]         | ![Merged][merged]                   |
-| [Transfer and cache settings on Plasma](#transfer-and-cache-settings-on-plasma-721)           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#721]         | ![Merged][merged]                   |
-| [LAN sharing settings on Plasma](#lan-sharing-settings-on-plasma-664)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#664]         | ![Merged][merged]                   |
-| [Plasma Vault settings on Plasma](#plasma-vault-settings-on-plasma-669)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#669]         | ![Merged][merged]                   |
-| [File encryption settings on Plasma](#file-encryption-settings-on-plasma-670)                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#670]         | ![Merged][merged]                   |
-| [Nextcloud accounts on a real server](#nextcloud-accounts-on-a-real-server-588)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#588]         | ![Merged][merged]                   |
-| [Nextcloud browsing on a real server](#nextcloud-browsing-on-a-real-server-365)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#365]         | ![Merged][merged]                   |
-| [Nextcloud previews on a real server](#nextcloud-previews-on-a-real-server-589)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#589]         | ![Merged][merged]                   |
-| [Nextcloud asset search on a real server](#nextcloud-asset-search-on-a-real-server-590)       | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#590]         | ![Merged][merged]                   |
-| [Nextcloud Photos on a real server](#nextcloud-photos-on-a-real-server-671)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#671]         | ![Merged][merged]                   |
-| [Nextcloud shares on a real server](#nextcloud-shares-on-a-real-server-591)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#591]         | ![Merged][merged]                   |
-| [Nextcloud desktop client on Plasma](#nextcloud-desktop-client-on-plasma-592)                 | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#592]         | ![Merged][merged]                   |
-| [Nextcloud settings on Plasma](#nextcloud-settings-on-plasma-368)                             | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#368]         | ![Merged][merged]                   |
-| [Nextcloud Photos settings on a real server](#nextcloud-photos-settings-on-a-real-server-672) | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#672]         | ![Merged][merged]                   |
-| [Keyboard shortcuts on Plasma](#keyboard-shortcuts-on-plasma-230)                             | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#230]         | ![Merged][merged]                   |
-| [Shortcut contexts on Plasma](#shortcut-contexts-on-plasma-233)                               | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#233]         | ![Merged][merged]                   |
-| [Shortcut storage on Plasma](#shortcut-storage-on-plasma-238)                                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#238]         | ![Merged][merged]                   |
-| [Alternate and command shortcuts on Plasma](#alternate-and-command-shortcuts-on-plasma-231)   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#231]         | ![Merged][merged]                   |
-| [Keyboard map on Plasma](#keyboard-map-on-plasma-232)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#232]         | ![Merged][merged]                   |
-| [Navigation shortcuts on Plasma](#navigation-shortcuts-on-plasma-236)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#236]         | ![Merged][merged]                   |
-| [Keymap files on Plasma](#keymap-files-on-plasma-237)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#237]         | ![Merged][merged]                   |
-| [Command palette on Plasma](#command-palette-on-plasma-761)                                   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#761]         | ![Merged][merged]                   |
-| [Vim-style navigation on Plasma](#vim-style-navigation-on-plasma-228)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#228]         | ![Merged][merged]                   |
-| [Vim-style mode indicator on Plasma](#vim-style-mode-indicator-on-plasma-229)                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#229]         | ![Merged][merged]                   |
-| [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]         | ![Merged][merged]                   |
-| [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]         | ![Merged][merged]                   |
-| [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]         | ![Merged][merged]                   |
-| [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]         | ![Merged][merged]                   |
-| [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]         | ![Merged][merged]                   |
+| Handoff                                                                                       | Milestone                                                                      | Issues                 | Board status                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------- | ----------------------------------- |
+| [Open application PR verification](#open-application-pr-verification)                         | Cross-cutting                                                                  | [#964], [#968], [#972] | Development                         |
+| [Global menu on Plasma](#global-menu-on-plasma-970)                                           | Cross-cutting                                                                  | [#970]                 | ![Development][development]         |
+| [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]                 | Backlog                             |
+| [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]                 | ![Development][development]         |
+| [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]                 | ![Merged][merged]                   |
+| [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]                 | ![Merged][merged]                   |
+| [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578]         | ![Merged][merged] ![Merged][merged] |
+| [Markdown editor and backlinks](#markdown-editor-and-backlinks-564)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#564]                 | ![Merged][merged]                   |
+| [Workspace vault editing](#workspace-vault-editing-565)                                       | [M27](ROADMAP.md#m27-integrations), [M28](ROADMAP.md#m28-integration-settings) | [#565], [#566]         | ![Merged][merged] ![Merged][merged] |
+| [System file chooser on Plasma](#system-file-chooser-on-plasma-286)                           | [M27](ROADMAP.md#m27-integrations)                                             | [#286]                 | ![Merged][merged]                   |
+| [Mount manager on Plasma](#mount-manager-on-plasma-703)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#703]                 | ![Merged][merged]                   |
+| [KWin script on Plasma](#kwin-script-on-plasma-707-708)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#707], [#708]         | ![Merged][merged] ![Merged][merged] |
+| [Administrator mode on Plasma](#administrator-mode-on-plasma-288)                             | [M27](ROADMAP.md#m27-integrations)                                             | [#288]                 | ![Merged][merged]                   |
+| [Plasma Vault on Plasma](#plasma-vault-on-plasma-654)                                         | [M27](ROADMAP.md#m27-integrations)                                             | [#654]                 | ![Merged][merged]                   |
+| [File encryption on Plasma](#file-encryption-on-plasma-655)                                   | [M27](ROADMAP.md#m27-integrations)                                             | [#655]                 | ![Merged][merged]                   |
+| [Send by Email on Plasma](#send-by-email-on-plasma-656)                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#656]                 | ![Merged][merged]                   |
+| [Mail attachments on Plasma](#mail-attachments-on-plasma-657)                                 | [M27](ROADMAP.md#m27-integrations)                                             | [#657]                 | ![Merged][merged]                   |
+| [Mail file preview on Plasma](#mail-file-preview-on-plasma-658)                               | [M27](ROADMAP.md#m27-integrations)                                             | [#658]                 | ![Merged][merged]                   |
+| [Shared Activity context on Plasma](#shared-activity-context-on-plasma-659)                   | [M27](ROADMAP.md#m27-integrations)                                             | [#659]                 | ![Merged][merged]                   |
+| [Default file manager on Plasma](#default-file-manager-on-plasma-293)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#293]                 | ![Merged][merged]                   |
+| [File chooser settings on Plasma](#file-chooser-settings-on-plasma-292)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#292]                 | ![Merged][merged]                   |
+| [Chooser start folder on Plasma](#chooser-start-folder-on-plasma-750)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#750]                 | ![Merged][merged]                   |
+| [Operation notifications on Plasma](#operation-notifications-on-plasma-392)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#392]                 | ![Merged][merged]                   |
+| [Start hidden in tray on Plasma](#start-hidden-in-tray-on-plasma-290)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#290]                 | ![Merged][merged]                   |
+| [Global shortcut on Plasma](#global-shortcut-on-plasma-291)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#291]                 | ![Merged][merged]                   |
+| [Activity associations on Plasma](#activity-associations-on-plasma-391)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#391]                 | ![Merged][merged]                   |
+| [KDE Connect settings on Plasma](#kde-connect-settings-on-plasma-393)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#393]                 | ![Merged][merged]                   |
+| [KRunner settings on Plasma](#krunner-settings-on-plasma-394)                                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#394]                 | ![Merged][merged]                   |
+| [Online account settings on Plasma](#online-account-settings-on-plasma-371)                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#371]                 | ![Merged][merged]                   |
+| [KWin script settings on Plasma](#kwin-script-settings-on-plasma-709)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#709]                 | ![Merged][merged]                   |
+| [Drop-down settings on Plasma](#drop-down-settings-on-plasma-710)                             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#710]                 | ![Merged][merged]                   |
+| [Baloo search settings on Plasma](#baloo-search-settings-on-plasma-443)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#443]                 | ![Merged][merged]                   |
+| [Office settings on Plasma](#office-settings-on-plasma-676)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#676]                 | ![Merged][merged]                   |
+| [Mail client settings on Plasma](#mail-client-settings-on-plasma-666)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#666]                 | ![Merged][merged]                   |
+| [Remote connection settings on Plasma](#remote-connection-settings-on-plasma-297)             | [M28](ROADMAP.md#m28-integration-settings)                                     | [#297]                 | ![Merged][merged]                   |
+| [rclone settings on Plasma](#rclone-settings-on-plasma-663)                                   | [M28](ROADMAP.md#m28-integration-settings)                                     | [#663]                 | ![Merged][merged]                   |
+| [Remote drive settings on Plasma](#remote-drive-settings-on-plasma-704)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#704]                 | ![Merged][merged]                   |
+| [Cloud sync settings on Plasma](#cloud-sync-settings-on-plasma-720)                           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#720]                 | ![Merged][merged]                   |
+| [rsync settings on Plasma](#rsync-settings-on-plasma-366)                                     | [M28](ROADMAP.md#m28-integration-settings)                                     | [#366]                 | ![Merged][merged]                   |
+| [Transfer and cache settings on Plasma](#transfer-and-cache-settings-on-plasma-721)           | [M28](ROADMAP.md#m28-integration-settings)                                     | [#721]                 | ![Merged][merged]                   |
+| [LAN sharing settings on Plasma](#lan-sharing-settings-on-plasma-664)                         | [M28](ROADMAP.md#m28-integration-settings)                                     | [#664]                 | ![Merged][merged]                   |
+| [Plasma Vault settings on Plasma](#plasma-vault-settings-on-plasma-669)                       | [M28](ROADMAP.md#m28-integration-settings)                                     | [#669]                 | ![Merged][merged]                   |
+| [File encryption settings on Plasma](#file-encryption-settings-on-plasma-670)                 | [M28](ROADMAP.md#m28-integration-settings)                                     | [#670]                 | ![Merged][merged]                   |
+| [Nextcloud accounts on a real server](#nextcloud-accounts-on-a-real-server-588)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#588]                 | ![Merged][merged]                   |
+| [Nextcloud browsing on a real server](#nextcloud-browsing-on-a-real-server-365)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#365]                 | ![Merged][merged]                   |
+| [Nextcloud previews on a real server](#nextcloud-previews-on-a-real-server-589)               | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#589]                 | ![Merged][merged]                   |
+| [Nextcloud asset search on a real server](#nextcloud-asset-search-on-a-real-server-590)       | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#590]                 | ![Merged][merged]                   |
+| [Nextcloud Photos on a real server](#nextcloud-photos-on-a-real-server-671)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#671]                 | ![Merged][merged]                   |
+| [Nextcloud shares on a real server](#nextcloud-shares-on-a-real-server-591)                   | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#591]                 | ![Merged][merged]                   |
+| [Nextcloud desktop client on Plasma](#nextcloud-desktop-client-on-plasma-592)                 | [M29](ROADMAP.md#m29-nextcloud-integration)                                    | [#592]                 | ![Merged][merged]                   |
+| [Nextcloud settings on Plasma](#nextcloud-settings-on-plasma-368)                             | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#368]                 | ![Merged][merged]                   |
+| [Nextcloud Photos settings on a real server](#nextcloud-photos-settings-on-a-real-server-672) | [M30](ROADMAP.md#m30-nextcloud-settings)                                       | [#672]                 | ![Merged][merged]                   |
+| [Keyboard shortcuts on Plasma](#keyboard-shortcuts-on-plasma-230)                             | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#230]                 | ![Merged][merged]                   |
+| [Shortcut contexts on Plasma](#shortcut-contexts-on-plasma-233)                               | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#233]                 | ![Merged][merged]                   |
+| [Shortcut storage on Plasma](#shortcut-storage-on-plasma-238)                                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#238]                 | ![Merged][merged]                   |
+| [Alternate and command shortcuts on Plasma](#alternate-and-command-shortcuts-on-plasma-231)   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#231]                 | ![Merged][merged]                   |
+| [Keyboard map on Plasma](#keyboard-map-on-plasma-232)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#232]                 | ![Merged][merged]                   |
+| [Navigation shortcuts on Plasma](#navigation-shortcuts-on-plasma-236)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#236]                 | ![Merged][merged]                   |
+| [Keymap files on Plasma](#keymap-files-on-plasma-237)                                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#237]                 | ![Merged][merged]                   |
+| [Command palette on Plasma](#command-palette-on-plasma-761)                                   | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#761]                 | ![Merged][merged]                   |
+| [Vim-style navigation on Plasma](#vim-style-navigation-on-plasma-228)                         | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#228]                 | ![Merged][merged]                   |
+| [Vim-style mode indicator on Plasma](#vim-style-mode-indicator-on-plasma-229)                 | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#229]                 | ![Merged][merged]                   |
+| [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]                 | ![Merged][merged]                   |
+| [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]                 | ![Merged][merged]                   |
+| [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]                 | ![Merged][merged]                   |
+| [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                 | ![Merged][merged]                   |
+| [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                 | ![Merged][merged]                   |
 
 ## How to use these handoffs
 
@@ -154,25 +154,55 @@ with more than one issue label the first field **Milestone and issues**.
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
 
-## Selection metadata panel (#968)
+## Open application PR verification
 
-- **Issue:** [#968], **Development**, confirmed on 2026-12-18.
-- **Blocker:** A real Plasma visual and keyboard review remains pending. The
-  complete main-window suite still has archive-launch and narrow-window
-  failures.
-- **Confirmed state:** The tag panel's metadata view, mixed-selection handling,
-  search, embedded-property filtering and existing tag assignment pass focused
-  tests. On 2026-12-18, native Qt/KDE verification passed the tag panel,
-  metadata edit dialog, preview editing and full five-region layout suites. PR
-  #991 repairs the unchanged stale editor-button lookup behind the earlier
-  crash. Real ExifTool saves and both main-window metadata edit/placement cases
-  pass with system Perl on PATH; no metadata cases were skipped.
-- **Steps to resume:** Investigate the remaining main-window failures against
-  the base. On Plasma, review the new tab with local and remote items, mixed
-  selections, narrow widths, keyboard focus, light and dark themes. Exercise the
-  edit, preview and save flow, including a selection change while editing.
+- **Issues and status:** Media columns
+  [#964](https://github.com/mikepadiernos/opus-fm/issues/964), selection
+  metadata [#968](https://github.com/mikepadiernos/opus-fm/issues/968) and
+  application naming [#972](https://github.com/mikepadiernos/opus-fm/issues/972)
+  remain **Development**, confirmed on 2026-12-18. PRs
+  [#965](https://github.com/mikepadiernos/opus-fm/pull/965),
+  [#969](https://github.com/mikepadiernos/opus-fm/pull/969) and
+  [#973](https://github.com/mikepadiernos/opus-fm/pull/973) remain draft.
+- **Confirmed state:** An integrated native Qt 6.12.1/Frameworks 6.33 build
+  passes media-column/model, folder-metadata, filter, settings, preferences,
+  identity, tray, KRunner, chooser, installer and mpv checks. Tag-panel metadata
+  and real ExifTool saves pass with system Perl. The metadata edit/placement
+  cases pass without skipped tests. PR #991 repairs stale editor-button and
+  clipboard-action test lookups; preview editing and the full five-region layout
+  suite now pass. The full main-window suite finishes with 141 passing and two
+  failing cases: archive launching and narrow-window toolbar width. Settings
+  consistency also finds third-party service-menu wording, and the Nextcloud
+  menu test sees an extra item.
+- **Blocker:** A complete isolated comparison against the unchanged base and the
+  required real Plasma visual/keyboard review remain unverified. Focused
+  integrated tests do not establish that each PR's complete suite passes.
+- **Steps to resume:** Use matching native Qt/KDE or the documented container;
+  run the complete suite on the unchanged base and each updated PR branch. On
+  this CachyOS host, put `/usr/bin` before Homebrew and retain
+  `/usr/bin/vendor_perl` on the test process's PATH so ExifTool uses system
+  Perl; do not change the user's global environment. Attribute the remaining
+  failures, resolve regressions, and perform each PR's documented Plasma review.
+  Update the branch handoffs and issue comments before advancing them. Do not
+  install the combined verification branch over the user's preview.
 
+[#964]: https://github.com/mikepadiernos/opus-fm/issues/964
 [#968]: https://github.com/mikepadiernos/opus-fm/issues/968
+[#972]: https://github.com/mikepadiernos/opus-fm/issues/972
+
+### Selection metadata panel (#968)
+
+Native tag-panel metadata, mixed-selection handling, search, property filtering
+and existing tag assignment pass focused checks. Real ExifTool saves and both
+main-window metadata edit/placement cases pass without skipped tests when using
+system Perl. Preview editing and five-region layout also pass after the
+unchanged stale editor-button lookup was repaired in #991.
+
+The remaining blocker is complete-suite attribution and a real Plasma visual and
+keyboard review. Review local and remote items, mixed selections, narrow widths,
+focus, light and dark themes. Exercise edit, preview and save, including a
+selection change while editing. Keep #968 in Development until those checks are
+complete.
 
 ## Multi-pane customization (#966)
 
