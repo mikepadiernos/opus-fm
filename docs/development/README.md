@@ -88,6 +88,13 @@ from a compatible installation. Selecting a native `pkg-config` executable does
 not select CMake's Qt packages or clear cached Qt package locations. Homebrew Qt
 can miss the distribution's KIO worker and widget-style plugins.
 
+For a fresh installer build, if the `pkg-config` on `PATH` cannot find mpv but
+the system one can, the installer selects system `pkg-config` and Qt when a
+supported system Qt and KDE Frameworks are present. It leaves existing build
+caches and explicitly selected dependency search paths unchanged. If system
+`pkg-config` can find mpv but the selected configuration cannot, it warns
+instead of changing those selections.
+
 To select distribution Qt in an existing installer build tree without deleting
 it, use the distribution's `pkg-config` and clear the cached Qt component
 locations:
