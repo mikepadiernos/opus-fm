@@ -1,8 +1,8 @@
 # Plasma Opus File Manager
 
 The application is **Plasma Opus File Manager**; its short name is `opus-fm`.
-The local project folder is `opus-fm`; the GitHub repository remains
-`mikepadiernos/plasma-opus`. Preserve existing configuration, D-Bus and desktop
+The local project folder is `opus-fm`; the GitHub repository is
+`mikepadiernos/opus-fm`. Preserve existing configuration, D-Bus and desktop
 identifiers, and the `opus-file-manager` command, for compatibility.
 
 Plasma Opus File Manager is a Linux-only, dual-pane file manager for KDE Plasma,
