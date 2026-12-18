@@ -7,6 +7,19 @@ Use this guide when adding or revising maintained project documentation. Page
 structure follows the document's purpose; status, evidence and limitations must
 remain easy to distinguish.
 
+## Starting a document
+
+Use the shared `project-rules/templates/project-readme.md` for a project README
+and `project-rules/templates/docs/README.md` plus the matching topic template
+for separate documentation. Adapt the templates to this project's existing
+organization: retain useful content, remove inapplicable prompts and links, and
+include only verified commands, requirements and destinations.
+
+Update the [documentation index](../README.md) and project README when adding or
+moving pages. Use the board for current issue status and record limitations,
+confirmed bugs, potential edge cases and pending handoffs in their respective
+tracking documents.
+
 ## Page structures
 
 Start with a clear title, a compact row of relevant navigation or status badges,
@@ -29,16 +42,20 @@ a confirmed bug.
 
 ## Badge palette
 
-Use the existing flat-square Shields.io palette for quick navigation and
-scanning:
+Use the [status legend](../../legend.md) for board-status badges. Its names and
+colors distinguish Backlog, Defined, Development, Review, Completed and Merged;
+copy relevant reference definitions into each file that uses them. Board status
+alone does not establish verification or release availability.
 
-| Use                                    | Color  | Hex       |
-| -------------------------------------- | ------ | --------- |
-| Guides and navigation                  | Blue   | `#3daee9` |
-| Roadmaps, milestones and merged status | Purple | `#8957e5` |
-| Completed or verified work             | Green  | `#2ea44f` |
-| Caveats or partial results             | Amber  | `#bf8700` |
-| Issues and neutral metadata            | Gray   | `#6e7781` |
+For navigation and categories, use the existing flat-square Shields.io palette:
+
+| Use                         | Color  | Hex       |
+| --------------------------- | ------ | --------- |
+| Guides and navigation       | Blue   | `#3daee9` |
+| Roadmaps and milestones     | Purple | `#8957e5` |
+| Verified evidence           | Green  | `#2ea44f` |
+| Caveats or partial results  | Amber  | `#bf8700` |
+| Issues and neutral metadata | Gray   | `#6e7781` |
 
 Badge text must name the status or category; color is supplementary, never the
 only status signal. Link badges to their destination and avoid repeating a large
