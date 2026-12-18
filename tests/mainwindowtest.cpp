@@ -83,6 +83,7 @@
 #include <KProtocolInfo>
 #include <KSelectAction>
 #include <KSharedConfig>
+#include <KStandardAction>
 #include <KTextEditor/Document>
 #include <KToolBar>
 #include <KUrlNavigator>
@@ -8021,9 +8022,13 @@ private Q_SLOTS:
 
         const QUrl file = QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")));
         view->selectUrls({file});
-        window.actionCollection()->action(QStringLiteral("cut"))->trigger();
+        QAction *cut = window.actionCollection()->action(QString::fromLatin1(KStandardAction::name(KStandardAction::Cut)));
+        QAction *paste = window.actionCollection()->action(QString::fromLatin1(KStandardAction::name(KStandardAction::Paste)));
+        QVERIFY(cut);
+        QVERIFY(paste);
+        cut->trigger();
         view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
-        window.actionCollection()->action(QStringLiteral("paste"))->trigger();
+        paste->trigger();
 
         QTRY_COMPARE(view->itemCount(), 1);
         QTRY_VERIFY(view->selectedItems().size() == 1);
