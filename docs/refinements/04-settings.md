@@ -5,7 +5,7 @@
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
 [![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
 ![M32.05 Settings](https://img.shields.io/badge/M32.05-Settings-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
@@ -14,6 +14,12 @@ In **View › Details**, **Open files and folders from anywhere in their row** i
 off by default. When enabled, it follows the desktop's single- or double-click
 policy; dragging from an empty part of a row still selects with a rectangle
 unless **Drag files and folders from anywhere in their row** is on.
+
+In **View › Cards**, **Show selection markers in Cards view** is off by default.
+It applies to Cards in both panes without enabling markers in other views. The
+pane's selection-marker action and selection mode can still show markers in all
+view modes. The setting is saved as `Views/CardSelectionMarkers` and applies
+when preferences are applied.
 
 **M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
 [2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →

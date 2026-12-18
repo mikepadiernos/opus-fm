@@ -79,6 +79,13 @@ from a compatible installation. Selecting a native `pkg-config` executable does
 not select CMake's Qt packages or clear cached Qt package locations. Homebrew Qt
 can miss the distribution's KIO worker and widget-style plugins.
 
+For a fresh installer build, if the `pkg-config` on `PATH` cannot find mpv but
+the system one can, the installer selects system `pkg-config` and Qt when a
+supported system Qt and KDE Frameworks are present. It leaves existing build
+caches and explicitly selected dependency search paths unchanged. If system
+`pkg-config` can find mpv but the selected configuration cannot, it warns
+instead of changing those selections.
+
 To select distribution Qt in an existing installer build tree without deleting
 it, use the distribution's `pkg-config` and clear the cached Qt component
 locations:
@@ -179,7 +186,7 @@ Builds are reproduced and tested with the dev container's Fedora 44 packages:
 | Area            | How                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | C++             | Run `cmake --build build --target clang-format`, or the same target on `build-container` through `tools/dev-container/run.sh`. Configuring adds a formatting pre-commit hook                                                                                                                                                                                                                                                                                |
-| Markdown        | Follow `.markdownlint-cli2.yaml`: lines of at most 80 columns, except tables and code blocks; see [documentation structure and style](documentation.md)                                                                                                                                                                                                                                                                                                     |
+| Markdown        | Run `prettier --prose-wrap always --write <file>` and `npx markdownlint-cli2 <file>`; follow [documentation structure and style](documentation.md)                                                                                                                                                                                                                                                                                                          |
 | Static analysis | Run `tools/dev-container/run.sh tools/analysis/run.sh all build-container` after configuring `build-container` with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Reports go to `build-container/analysis/`; see [static analysis](../acceptance/analysis.md) for the configuration and its limits                                                                                                                                                                  |
 | Coverage        | Run `tools/dev-container/run.sh tools/testing/coverage.sh build-container/coverage` for line coverage, and `tools/testing/coverage-areas.py` to group it by feature area; see [feature and test coverage](../testing/coverage.md)                                                                                                                                                                                                                           |
 | Performance     | Profile startup, opening Preferences and page switches with `tools/benchmark/startup.py`; see [startup and settings profiling](performance.md) for the marks, the baseline and the targets, and [checks](performance.md#checks) for `--check` and `--compare`. Time builds with `tools/benchmark/build.py`; see [build performance](build-performance.md). Time per-item core code with the `corebenchmark` test; see [core benchmarks](core-benchmarks.md) |
@@ -278,6 +285,17 @@ flowchart TD
   `docs(roadmap): add Luciole-inspired M28 and M32 items`. Reference issues as
   `GH752` or `(#752)`.
 
+For normal issue work, start from the latest `develop` in a dedicated issue
+branch or worktree. Push the branch and open a pull request into `develop`,
+using the shared pull request template sections and linking the issue with
+`Closes #<number>`. After required reviews and checks, promote `develop` to
+`review`, then `review` to `main`, through pull requests. The milestone, bug and
+caveat rules above still apply; their board items reach Merged only when their
+changes reach `main`. A production emergency may use a `hotfix/…` branch into
+`main` when `develop` cannot safely stage it, followed by propagation through
+`review` and `develop`. See the shared and
+[project instructions](../../CLAUDE.md) for the full workflow.
+
 ## Bugs, caveats and pending work
 
 | Kind         | Issue title and label        | Record in                   | Notes                                                                                     |
@@ -298,5 +316,5 @@ Published releases are listed on the
 
 ---
 
-[Documentation index](../README.md) · [Project README](../README.md) ·
+[Documentation index](../README.md) · [Project README](../../README.md) ·
 [Project instructions](../../CLAUDE.md)

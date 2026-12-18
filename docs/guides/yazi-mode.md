@@ -6,7 +6,7 @@
 [![Caveats: Yazi mode](https://img.shields.io/badge/caveats-Yazi%20mode-bf8700?style=flat-square)](../CAVEATS.md#yazi-mode)
 [![Caveats: Yazi mode settings](https://img.shields.io/badge/caveats-Yazi%20mode%20settings-bf8700?style=flat-square)](../CAVEATS.md#yazi-mode-settings)
 ![Milestones M25–M26](https://img.shields.io/badge/milestones-M25%E2%80%93M26-8957e5?style=flat-square)
-![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 Yazi mode is an optional, per-pane way to browse folders in columns, inspired by
 [Yazi](https://yazi-rs.github.io/docs/quick-start/), a terminal file manager:

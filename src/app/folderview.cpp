@@ -1327,7 +1327,7 @@ void FolderView::setupView(QAbstractItemView *view)
     } else if (view == m_cards) {
         m_cardDelegate = new CardDelegate(view);
         m_cardDelegate->setSelectionMarkersVisible([this] {
-            return m_selectionMarkers || m_selectionMode;
+            return selectionMarkersVisibleFor(m_cards) || m_selectionMode;
         });
         view->setItemDelegate(m_cardDelegate);
     } else {
@@ -1500,6 +1500,11 @@ FolderView::ViewMode FolderView::viewMode() const
 bool FolderView::selectionMarkersVisible() const
 {
     return m_selectionMarkers;
+}
+
+bool FolderView::selectionMarkersVisibleFor(const QAbstractItemView *view) const
+{
+    return m_selectionMarkers || (view == m_cards && Settings::cardSelectionMarkers());
 }
 
 void FolderView::setSelectionMarkersVisible(bool visible)
@@ -3214,7 +3219,7 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
             const QModelIndex index = view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint());
             const QModelIndex nameIndex = index.siblingAtColumn(0);
             if (mouse->button() == Qt::LeftButton && mouse->modifiers() == Qt::NoModifier && index.isValid()
-                && (m_selectionMode || (m_selectionMarkers && markerHit(nameIndex, mouse->position().toPoint())))) {
+                && (m_selectionMode || (selectionMarkersVisibleFor(view) && markerHit(nameIndex, mouse->position().toPoint())))) {
                 view->selectionModel()->setCurrentIndex(nameIndex, QItemSelectionModel::NoUpdate);
                 view->selectionModel()->select(nameIndex, QItemSelectionModel::Toggle | QItemSelectionModel::Rows);
                 m_markerPress = true;
@@ -3229,7 +3234,7 @@ bool FolderView::eventFilter(QObject *watched, QEvent *event)
         }
         break;
     case QEvent::MouseButtonDblClick:
-        if (watched == view->viewport() && (m_selectionMode || m_selectionMarkers)) {
+        if (watched == view->viewport() && (m_selectionMode || selectionMarkersVisibleFor(view))) {
             auto *mouse = static_cast<QMouseEvent *>(event);
             const QModelIndex index =
                 (view == m_details ? m_details->rowIndexAt(mouse->position().toPoint()) : view->indexAt(mouse->position().toPoint())).siblingAtColumn(0);
