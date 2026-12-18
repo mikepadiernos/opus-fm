@@ -2269,7 +2269,11 @@ real hardware. The results so far are in the
   large-text encryption settings layout fails at three scales. The encrypted
   7z extraction test failed initially but passed on rerun; caveat
   [#36](https://github.com/mikepadiernos/plasma-opus/issues/36) tracks
-  unreliable extraction. The full and rerun logs are in the guest
+  unreliable extraction. With the Places menu fix for
+  [#885](https://github.com/mikepadiernos/plasma-opus/issues/885), the
+  menu-action and add-to-Places checks passed in a separate guest build;
+  the full suite has not been rerun with that fix. The full and rerun logs
+  are in the guest
   as `~/opus-m32-full-ctest-20261215.log` and
   `~/opus-m32-retest-20261215.log`.
 - **Steps to resume:** Recheck the board and advance issues without moving
