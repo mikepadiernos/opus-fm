@@ -10,6 +10,11 @@
 **Goal:** make preferences searchable, understandable and safe to change,
 without promising rollback of changes owned by other components.
 
+In **View › Details**, **Open files and folders from anywhere in their row** is
+off by default. When enabled, it follows the desktop's single- or double-click
+policy; dragging from an empty part of a row still selects with a rectangle
+unless **Drag files and folders from anywhere in their row** is on.
+
 **M32 refinement plans:** [1. Review](00-review-and-acceptance.md) →
 [2. Menus](01-menus.md) → [3. Layouts](02-layouts.md) →
 [4. Interaction](03-interaction.md) → **5. Settings** →
@@ -659,7 +664,7 @@ settings search finds controls by it too.
 | Area                 | Settings with help                                                                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dates and names      | Calendar, symbolic link name suffix                                                                                                                |
-| Listings             | Default column widths, inline folder expansion, dragging from anywhere, pinned items first, ignored names, previews in remote folders              |
+| Listings             | Default column widths, inline folder expansion, opening or dragging from anywhere, pinned items first, ignored names, previews in remote folders   |
 | Navigation           | Following symbolic links, restoring the selection, focusing the pane after panel navigation, following the folder in the tree, Tab switching panes |
 | Filters              | Default filter scope, keeping filters, highlighting matches                                                                                        |
 | Tabs                 | Keeping stacked pane tab bars together                                                                                                             |

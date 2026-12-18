@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "favoritesmodel.h"
+#include "symbolicicon.h"
+#include "testicontheme.h"
 
 #include <KConfig>
+#include <KIO/Global>
 
+#include <QDir>
+#include <QFile>
 #include <QMimeData>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -64,6 +70,38 @@ private Q_SLOTS:
         QCOMPARE(FavoritesModel::defaultTitle(QUrl::fromLocalFile(QStringLiteral("/home/me/Music"))), QStringLiteral("Music"));
         QCOMPARE(FavoritesModel::defaultTitle(QUrl::fromLocalFile(QStringLiteral("/home/me/Music/"))), QStringLiteral("Music"));
         QCOMPARE(FavoritesModel::defaultTitle(QUrl::fromLocalFile(QStringLiteral("/"))), QStringLiteral("/"));
+    }
+
+    void shadesDotFoldersButNotFiles()
+    {
+        QTemporaryDir theme;
+        const QString hiddenPath = m_dir.filePath(QStringLiteral(".folder"));
+        const QString filePath = m_dir.filePath(QStringLiteral(".file.txt"));
+        QVERIFY(QDir().mkpath(hiddenPath));
+        QFile file(filePath);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        const QUrl hidden = QUrl::fromLocalFile(hiddenPath);
+        const QUrl fileUrl = QUrl::fromLocalFile(filePath);
+        const QString folderIcon = KIO::iconNameForUrl(hidden);
+        const QString fileIcon = KIO::iconNameForUrl(fileUrl);
+        const QString oldTheme = QIcon::themeName();
+        const QStringList oldPaths = QIcon::themeSearchPaths();
+        const auto restore = qScopeGuard([&] {
+            QIcon::setThemeSearchPaths(oldPaths);
+            QIcon::setThemeName(oldTheme);
+        });
+        QVERIFY(TestIconTheme::install(theme.path(), {folderIcon, fileIcon}, {}));
+        KConfig config(configPath(), KConfig::SimpleConfig);
+        FavoritesModel model(config.group(QStringLiteral("Favorites")));
+        QVERIFY(model.add(hidden));
+        QVERIFY(model.add(fileUrl));
+        const QIcon originalFolder = SymbolicIcon::fromTheme(folderIcon);
+        const QIcon originalFile = SymbolicIcon::fromTheme(fileIcon);
+        QVERIFY(!originalFolder.isNull());
+        QVERIFY(!originalFile.isNull());
+        QVERIFY(TestIconTheme::colorAt(model.index(0).data(Qt::DecorationRole).value<QIcon>(), 16).red() < TestIconTheme::colorAt(originalFolder, 16).red());
+        QCOMPARE(model.index(1).data(Qt::DecorationRole).value<QIcon>().pixmap(16).toImage(), originalFile.pixmap(16).toImage());
     }
 
     void renameAndRestoreDefaultTitle()
@@ -191,6 +229,6 @@ private Q_SLOTS:
     }
 };
 
-QTEST_GUILESS_MAIN(FavoritesModelTest)
+QTEST_MAIN(FavoritesModelTest)
 
 #include "favoritesmodeltest.moc"

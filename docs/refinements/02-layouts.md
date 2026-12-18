@@ -331,7 +331,8 @@ reorder it using **Add to Toolbar** and **Items on This Toolbar**, or drag it
 between its pane toolbar and the main toolbar. A location bar remains bound to
 its original pane. In narrow panes, it temporarily takes the first position so
 it remains reachable while navigation buttons overflow; the saved order is
-unchanged and is shown while customizing.
+unchanged and is shown while customizing. Full breadcrumbs are centered with the
+toolbar controls, with a small edge gap and slightly smaller text.
 
 **Search Field** and saved commands remain in the available-actions list after
 placement, so they can be added to the main toolbar and both pane toolbars. Each

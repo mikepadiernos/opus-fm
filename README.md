@@ -1,9 +1,9 @@
-# Plasma Opus
+# Plasma Opus File Manager
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/app/branding/plasma-opus-logo-dark.svg">
-    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="480" height="100">
+    <img src="src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus File Manager" width="480" height="100">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@
   <a href="docs/development/README.md"><img alt="Develop" src="https://img.shields.io/badge/Develop-2ea44f?style=flat-square"></a>
 </p>
 
-![Plasma Opus with stacked panes and an image preview](preview.png)
+![Plasma Opus File Manager with stacked panes and an image preview](preview.png)
 
 > [!NOTE] The latest published MVP is
 > [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
@@ -58,7 +58,8 @@ Both behaviours can be changed in Preferences.
 - **Panes and tabs:** side-by-side or stacked panes with tabs, history and
   session restoration.
 - **Views:** Details, Icons, Compact, Card or flat views, with filtering and
-  per-folder formats.
+  per-folder formats. Folder icons for dot-prefixed directories are darker when
+  shown, independently of folder colour settings.
 - **Preview and edit:** preview documents and media, use the image gallery, edit
   text with drafts and edit supported media metadata. Preview, text and metadata
   panels can be placed in the left or right column or below the panes.

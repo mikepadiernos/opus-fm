@@ -544,10 +544,40 @@ configure_failed() {
     exit 1
 }
 
+# Select native Qt and pkg-config for a fresh build when PATH hides system mpv.
+prefer_native_mpv_toolchain() {
+    local arg libdir module
+    [ ! -f "$BUILD_DIR/CMakeCache.txt" ] || return 0
+    [ -z "${CMAKE_PREFIX_PATH:-}${CMAKE_TOOLCHAIN_FILE:-}${Qt6_DIR:-}${Qt6_ROOT:-}${KF6CoreAddons_DIR:-}${ECM_DIR:-}${PKG_CONFIG:-}${PKG_CONFIG_PATH:-}${PKG_CONFIG_LIBDIR:-}${PKG_CONFIG_SYSROOT_DIR:-}" ] || return 0
+    for arg in "${cmake_args[@]}"; do
+        case "$arg" in
+            -DQt6*_DIR=*|-DQt6*_DIR:*|-DQt6*_ROOT=*|-DQt6*_ROOT:*|-DKF6*_DIR=*|-DKF6*_DIR:*|\
+            -DECM_DIR=*|-DECM_DIR:*|-DPKG_CONFIG_EXECUTABLE=*|-DPKG_CONFIG_EXECUTABLE:*|\
+            -DCMAKE_PREFIX_PATH=*|-DCMAKE_PREFIX_PATH:*|-DCMAKE_TOOLCHAIN_FILE=*|-DCMAKE_TOOLCHAIN_FILE:*|\
+            -DCMAKE_FIND_ROOT_PATH=*|-DCMAKE_FIND_ROOT_PATH:*|-DCMAKE_SYSROOT=*|-DCMAKE_SYSROOT:*)
+                return 0 ;;
+        esac
+    done
+    command -v pkg-config >/dev/null || return 0
+    pkg-config --exists mpv 2>/dev/null && return 0
+    [ -x /usr/bin/pkg-config ] || return 0
+    /usr/bin/pkg-config --exists mpv 2>/dev/null || return 0
+    for module in Qt6Core Qt6Concurrent Qt6Gui Qt6Widgets Qt6DBus Qt6Test Qt6Multimedia \
+        Qt6MultimediaWidgets Qt6Network Qt6Qml Qt6Xml Qt6OpenGL Qt6OpenGLWidgets; do
+        /usr/bin/pkg-config "--atleast-version=$QT_MIN_VERSION" "$module" 2>/dev/null || return 0
+    done
+    libdir="$(/usr/bin/pkg-config --variable=libdir Qt6Core)" || return 0
+    [ -f "$libdir/cmake/Qt6/Qt6Config.cmake" ] || return 0
+    [ -f "$libdir/cmake/KF6CoreAddons/KF6CoreAddonsConfig.cmake" ] || return 0
+    note "Using system Qt and pkg-config to discover the installed mpv library."
+    cmake_args+=("-DQt6_DIR=$libdir/cmake/Qt6" "-DPKG_CONFIG_EXECUTABLE=/usr/bin/pkg-config")
+}
+
 configure() {
     local log="$LOG_DIR/configure.log"
     say "Configuring a $build_type build for $prefix"
     : >"$log"
+    prefer_native_mpv_toolchain
     if ! cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
         -DCMAKE_BUILD_TYPE="$build_type" \
         -DCMAKE_INSTALL_PREFIX="$prefix" \
@@ -578,6 +608,10 @@ report_features() {
     feature_line $on "KDE Online Accounts folders" "needs AccountsQt6 development files"
     on=0; cache_found MPV_FOUND && cache_found Qt6OpenGLWidgets_DIR && on=1
     feature_line $on "Embedded mpv playback" "needs libmpv and Qt OpenGL Widgets development files"
+    if [ "$on" = 0 ] && ! cache_found MPV_FOUND && [ -x /usr/bin/pkg-config ] &&
+        /usr/bin/pkg-config --exists mpv 2>/dev/null; then
+        warn "system pkg-config can find mpv, but the selected build configuration cannot; see docs/development/README.md#native-qt-discovery"
+    fi
     on=0; cache_found GETTEXT_MSGFMT_EXECUTABLE && on=1
     feature_line $on "Translations" "needs gettext's msgfmt"
     for entry in "${RUNTIME_TOOLS[@]}"; do
