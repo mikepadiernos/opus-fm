@@ -190,6 +190,21 @@ with more than one issue label the first field **Milestone and issues**.
 [#968]: https://github.com/mikepadiernos/opus-fm/issues/968
 [#972]: https://github.com/mikepadiernos/opus-fm/issues/972
 
+### Application name verification (#972)
+
+The build, identity, tray, KRunner, desktop and AppStream checks pass with
+matching native Qt/KDE. Both command names worked in the earlier staged
+installation and report the same version in the integrated build tree.
+Configuration, D-Bus and desktop identifiers remain unchanged.
+
+The earlier complete run stalled in `searchwidgettest`,
+`filemanagerservice-dbus` and `startup-check`. The stale editor/clipboard test
+crashes are repaired by #991, but settings consistency, Nextcloud menu and two
+main-window cases remain unresolved. Run the complete isolated suite on both the
+unchanged base and this PR branch, attribute differences and resolve regressions
+before advancing #972. Do not replace the installed preview with the combined
+verification branch.
+
 ## Multi-pane customization (#966)
 
 - **Issue:** [#966](https://github.com/mikepadiernos/plasma-opus/issues/966),

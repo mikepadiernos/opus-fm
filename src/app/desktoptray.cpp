@@ -62,7 +62,7 @@ DesktopTray::DesktopTray(QWidget *window, KActionCollection *actions)
     , m_toggleAction(actions->addAction(QStringLiteral("toggle_window_visibility")))
     , m_hostProbe(trayHostRegistered)
 {
-    m_toggleAction->setText(i18nc("@action", "Show or Hide Plasma Opus"));
+    m_toggleAction->setText(i18nc("@action", "Show or Hide %1", AppIdentity::displayName()));
     m_toggleAction->setIcon(AppIdentity::applicationIcon());
     connect(m_toggleAction, &QAction::triggered, this, &DesktopTray::toggleWindow);
     applyGlobalShortcut();
@@ -408,5 +408,6 @@ void DesktopTray::updateMenu()
         return;
     }
     const bool shown = m_window->isVisible() && !m_window->isMinimized();
-    m_showHideAction->setText(shown ? i18nc("@action:inmenu", "Hide Plasma Opus") : i18nc("@action:inmenu", "Show Plasma Opus"));
+    m_showHideAction->setText(shown ? i18nc("@action:inmenu", "Hide %1", AppIdentity::displayName())
+                                    : i18nc("@action:inmenu", "Show %1", AppIdentity::displayName()));
 }

@@ -81,7 +81,7 @@ private Q_SLOTS:
         QAction *toggle = actions->action(QStringLiteral("toggle_window_visibility"));
         QVERIFY(toggle);
         QCOMPARE(toggle, fixture.tray->toggleAction());
-        QCOMPARE(toggle->text(), QStringLiteral("Show or Hide Plasma Opus"));
+        QCOMPARE(toggle->text(), QStringLiteral("Show or Hide Plasma Opus File Manager"));
         QVERIFY(fixture.tray->globalShortcutRegistered());
         QVERIFY(KGlobalAccel::self()->hasShortcut(toggle));
         QCOMPARE(KGlobalAccel::self()->defaultShortcut(toggle), QList<QKeySequence>{DesktopTray::defaultGlobalShortcut()});
@@ -251,11 +251,11 @@ private Q_SLOTS:
 
         QAction *showHide = menu->findChild<QAction *>(QStringLiteral("trayShowHide"));
         Q_EMIT menu->aboutToShow();
-        QCOMPARE(showHide->text(), QStringLiteral("Hide Plasma Opus"));
+        QCOMPARE(showHide->text(), QStringLiteral("Hide Plasma Opus File Manager"));
         showHide->trigger();
         QVERIFY(!fixture.window->isVisible());
         Q_EMIT menu->aboutToShow();
-        QCOMPARE(showHide->text(), QStringLiteral("Show Plasma Opus"));
+        QCOMPARE(showHide->text(), QStringLiteral("Show Plasma Opus File Manager"));
         showHide->trigger();
         QVERIFY(fixture.window->isVisible());
     }
