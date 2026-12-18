@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds and installs Plasma Opus with its file chooser, KRunner and MCP
-# helpers. Re-runnable: each run rebuilds only what changed, and --uninstall
+# Builds and installs Plasma Opus File Manager with its file chooser,
+# KRunner and MCP helpers. The preferred command is opus-fm; opus-file-manager
+# remains compatible. Each run rebuilds only what changed, and --uninstall
 # removes exactly what the install wrote.
 #
 #   ./install.sh                 build and install for the current user (~/.local)
-#   ./install.sh --default       ... and make Plasma Opus the default file manager
+#   ./install.sh --default       ... and make it the default file manager
 #   ./install.sh --file-chooser  ... and serve the system Open and Save dialogs
 #   ./install.sh --system        build and install under /usr/local (uses sudo)
 #   ./install.sh --check         check dependencies and optional features only
@@ -19,10 +20,11 @@ DEFAULT_BUILD_DIR="$SRC_DIR/build-plasma"
 BUILD_DIR="${OPUSFM_BUILD_DIR:-$DEFAULT_BUILD_DIR}"
 LOG_DIR="$BUILD_DIR/install-logs"
 APP_ID="org.kde.opusfilemanager"
+APP_NAME="Plasma Opus File Manager"
 DESKTOP_ID="$APP_ID.desktop"
 KWIN_SCRIPT_ID="opusfilemanager"
 MIME_TYPES=(inode/directory)
-ISSUES_URL="https://github.com/mikepadiernos/plasma-opus/issues"
+ISSUES_URL="https://github.com/mikepadiernos/opus-fm/issues"
 CMAKE_MIN_VERSION=3.25
 # Rough peak memory of one compile job, used to cap the default job count.
 JOB_MEMORY_KIB=$((1536 * 1024))
@@ -64,8 +66,8 @@ Where to install:
   --prefix DIR       under DIR, using sudo only when DIR is not writable
 
 Desktop integration:
-  --default          make Plasma Opus the default handler for folders and for
-                     "Show in folder" (FileManager1) requests
+  --default          make $APP_NAME the default handler
+                     for folders and "Show in folder" (FileManager1) requests
   --file-chooser     answer the Open and Save dialogs of portal applications,
                      such as Flatpak and Snap apps; KDE's chooser stays the
                      fallback (per user; undone by --uninstall)
@@ -84,7 +86,7 @@ Other:
   --deps             print the build and optional packages and exit
   --uninstall        remove what this build tree installed, restore the
                      previous file chooser and folder handler, and remove the
-                     KWin script and autostart entries Plasma Opus added;
+                     KWin script and autostart entries the application added;
                      settings are kept
   -h, --help         show this help
 
@@ -335,7 +337,7 @@ packages_for() {
     echo "${packages[*]-}"
 }
 
-# Optional tools Plasma Opus looks for when a feature is used.
+# Optional tools the application looks for when a feature is used.
 RUNTIME_TOOLS=(
     "konsole|embedded terminal|konsole|konsole-part|konsole|konsole"
     "exiftool|media metadata editing|perl-image-exiftool|perl-Image-ExifTool|libimage-exiftool-perl|exiftool"
@@ -431,7 +433,7 @@ check_tools() {
     fi
     version="$(cmake --version | sed -n 's/^cmake version \([0-9.]*\).*/\1/p')"
     if [ "$(printf '%s\n%s\n' "$CMAKE_MIN_VERSION" "$version" | sort -V | head -n 1)" != "$CMAKE_MIN_VERSION" ]; then
-        die "CMake $version is too old; Plasma Opus needs CMake $CMAKE_MIN_VERSION or later"
+        die "CMake $version is too old; $APP_NAME needs CMake $CMAKE_MIN_VERSION or later"
     fi
 }
 
@@ -468,7 +470,7 @@ prepare_build_tree() {
     old_prefix="$(cache_value CMAKE_INSTALL_PREFIX)"
     if [ "$mode" = install ] && [ -f "$BUILD_DIR/install_manifest.txt" ] &&
         [ -n "$old_prefix" ] && [ "$old_prefix" != "$prefix" ]; then
-        die "this build tree installed Plasma Opus under $old_prefix. Run './install.sh --uninstall' to remove that install first, or set OPUSFM_BUILD_DIR to a separate build tree to keep both."
+        die "this build tree installed $APP_NAME under $old_prefix. Run './install.sh --uninstall' to remove that install first, or set OPUSFM_BUILD_DIR to a separate build tree to keep both."
     fi
 
     home="$(cache_value CMAKE_HOME_DIRECTORY)"
@@ -697,6 +699,19 @@ install_files() {
     note "${count:-0} files installed or up to date"
 }
 
+# Checks the launcher's public name and both executable names under $prefix;
+# exits with a diagnostic when an installed artifact is missing or stale.
+verify_installed_identity() {
+    local executable desktop="$prefix/share/applications/$DESKTOP_ID"
+    for executable in opus-file-manager opus-fm; do
+        [ -x "$prefix/bin/$executable" ] ||
+            die "installed command $prefix/bin/$executable is missing or not executable"
+    done
+    [ -r "$desktop" ] || die "installed launcher $desktop is missing or unreadable"
+    grep -Fxq -- "Name=$APP_NAME" "$desktop" ||
+        die "installed launcher name is not $APP_NAME ($desktop)"
+}
+
 # ---------------------------------------------------------------------------
 # Desktop integration
 # ---------------------------------------------------------------------------
@@ -704,21 +719,23 @@ install_files() {
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 # A per-user D-Bus activation file, found before system ones, so requests such
-# as "Show in folder" start Plasma Opus when no file manager is running.
+# as "Show in folder" start the application when no file manager is running.
 FM1_SERVICE="$DATA_HOME/dbus-1/services/$APP_ID.FileManager1.service"
 
 refresh_desktop_db() {
     local applications="$prefix/share/applications"
-    if command -v update-desktop-database >/dev/null; then
-        update-desktop-database -q "$applications" 2>/dev/null || true
+    if command -v update-desktop-database >/dev/null &&
+        ! update-desktop-database -q "$applications" 2>/dev/null; then
+        warn "could not refresh the desktop application database for $applications"
     fi
     # Uninstalling can leave a cache that describes no applications.
     if [ -f "$applications/mimeinfo.cache" ] &&
         [ -z "$(find "$applications" -name '*.desktop' -print -quit 2>/dev/null)" ]; then
         as_owner rm -f -- "$applications/mimeinfo.cache"
     fi
-    if command -v kbuildsycoca6 >/dev/null; then
-        kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    if command -v kbuildsycoca6 >/dev/null &&
+        ! kbuildsycoca6 --noincremental >/dev/null 2>&1; then
+        warn "could not refresh KDE's application cache; run 'kbuildsycoca6 --noincremental' if the launcher still shows an old name"
     fi
 }
 
@@ -728,7 +745,7 @@ set_default_handler() {
         "$prefix" >"$FM1_SERVICE"
     note "file manager service: $FM1_SERVICE"
     if ! command -v xdg-mime >/dev/null; then
-        warn "xdg-mime not found; choose Plasma Opus in System Settings > Default Applications"
+        warn "xdg-mime not found; choose $APP_NAME in System Settings > Default Applications"
         return
     fi
     for mime in "${MIME_TYPES[@]}"; do xdg-mime default "$DESKTOP_ID" "$mime"; done
@@ -752,7 +769,7 @@ restore_default_handler() {
     done
 }
 
-# Removes per-user files Plasma Opus wrote at runtime that would point at the
+# Removes per-user files the application wrote at runtime that would point at the
 # removed install. Settings and session state are kept.
 remove_user_integrations() {
     local file
@@ -775,7 +792,7 @@ remove_user_integrations() {
         if command -v kwriteconfig6 >/dev/null; then
             kwriteconfig6 --file kwinrc --group Plugins --key "${KWIN_SCRIPT_ID}Enabled" --delete || true
         fi
-        note "removed the Plasma Opus KWin script"
+        note "removed the $APP_NAME KWin script"
     fi
 }
 
@@ -787,7 +804,7 @@ stop_helpers() {
 
 running_note() {
     if command -v pgrep >/dev/null && pgrep -x opus-file-manager >/dev/null 2>&1; then
-        note "${YELLOW}Plasma Opus is running; restart it to use this version.${RESET}"
+        note "${YELLOW}$APP_NAME is running; restart it to use this version.${RESET}"
     fi
 }
 
@@ -798,7 +815,7 @@ running_note() {
 uninstall() {
     local manifest="$BUILD_DIR/install_manifest.txt" count
     [ -f "$manifest" ] ||
-        die "nothing to uninstall: $manifest is missing. Use the build tree that installed Plasma Opus (OPUSFM_BUILD_DIR)."
+        die "nothing to uninstall: $manifest is missing. Use the build tree that installed $APP_NAME (OPUSFM_BUILD_DIR)."
 
     say "Restoring the previous file chooser"
     if [ -x "$prefix/bin/opus-file-manager" ]; then
@@ -819,7 +836,7 @@ uninstall() {
     refresh_desktop_db
     running_note
 
-    printf '\n%sPlasma Opus is uninstalled.%s Your settings are kept, and the build\n' "$GREEN$BOLD" "$RESET"
+    printf '\n%s%s is uninstalled.%s Your settings are kept, and the build\n' "$GREEN$BOLD" "$APP_NAME" "$RESET"
     echo "tree in $BUILD_DIR stays until you delete it."
 }
 
@@ -843,22 +860,24 @@ install_plasma_opus() {
     fi
 
     install_files
+    verify_installed_identity
     refresh_desktop_db
     stop_helpers
 
     if [ "$make_default" = 1 ]; then
-        say "Making Plasma Opus the default file manager"
+        say "Making $APP_NAME the default file manager"
         set_default_handler
     fi
     if [ "$file_chooser" = 1 ]; then
         say "Serving the system file chooser"
-        "$prefix/bin/opus-file-manager" --install-portal ||
+        "$prefix/bin/opus-fm" --install-portal ||
             warn "file chooser setup failed; applications keep their current chooser"
     fi
 
     version="$(project_version)"
-    printf '\n%sPlasma Opus %s is installed under %s%s\n' "$GREEN$BOLD" "$version" "$prefix" "$RESET"
-    note "opus-file-manager          the file manager"
+    printf '\n%s%s %s is installed under %s%s\n' "$GREEN$BOLD" "$APP_NAME" "$version" "$prefix" "$RESET"
+    note "opus-fm                    the file manager"
+    note "opus-file-manager          compatibility command for the same application"
     note "opus-file-manager-portal   the system file chooser backend"
     note "opus-file-manager-krunner  workspaces and Favorites in KRunner"
     note "opus-file-manager-mcp      the MCP server for AI assistants"
@@ -870,7 +889,7 @@ install_plasma_opus() {
         *":$prefix/bin:"*) ;;
         *) note "$prefix/bin is not on PATH; the launcher entry works regardless." ;;
     esac
-    [ "$make_default" = 1 ] || note "Run './install.sh --default' to open folders in Plasma Opus by default."
+    [ "$make_default" = 1 ] || note "Run './install.sh --default' to open folders in $APP_NAME by default."
     [ "$file_chooser" = 1 ] || note "Run './install.sh --file-chooser' to use it for Open and Save dialogs."
 }
 
