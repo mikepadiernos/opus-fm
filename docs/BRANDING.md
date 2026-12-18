@@ -1,4 +1,4 @@
-# Plasma Opus branding
+# Plasma Opus File Manager branding
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
 [![Milestones M19–M20](https://img.shields.io/badge/milestones-M19%E2%80%93M20-8957e5?style=flat-square)](ROADMAP.md#m19-branding)
@@ -6,9 +6,9 @@
 [![Caveats](https://img.shields.io/badge/caveats-branding-bf8700?style=flat-square)](CAVEATS.md#branding)
 [![Release notes template](https://img.shields.io/badge/release-template-6e7781?style=flat-square)](releases/TEMPLATE.md)
 
-Plasma Opus has its own name, logo and application icon. File, device, place and
-action icons always come from the active desktop icon theme; only the
-application's own identity is drawn here.
+Plasma Opus File Manager has its own name, logo and application icon. File,
+device, place and action icons always come from the active desktop icon theme;
+only the application's own identity is drawn here.
 
 ## Contents
 
@@ -20,20 +20,35 @@ application's own identity is drawn here.
 
 ## Identity
 
-| Item          | Value                                                         |
-| ------------- | ------------------------------------------------------------- |
-| Name          | Plasma Opus                                                   |
-| Summary       | Dual-pane file manager for KDE Plasma                         |
-| Desktop entry | `org.kde.opusfilemanager.desktop`                             |
-| Icon name     | `org.kde.opusfilemanager`, `org.kde.opusfilemanager-symbolic` |
-| Executable    | `opus-file-manager`                                           |
-| D-Bus service | `org.kde.opus-file-manager`                                   |
+| Item           | Value                                                         |
+| -------------- | ------------------------------------------------------------- |
+| Name           | Plasma Opus File Manager                                      |
+| Short name     | `opus-fm`                                                     |
+| Project folder | `opus-fm`                                                     |
+| Summary        | Dual-pane file manager for KDE Plasma                         |
+| Desktop entry  | `org.kde.opusfilemanager.desktop`                             |
+| Icon name      | `org.kde.opusfilemanager`, `org.kde.opusfilemanager-symbolic` |
+| Executable     | `opus-fm` (`opus-file-manager` remains available)             |
+| D-Bus service  | `org.kde.opus-file-manager`                                   |
 
 `src/core/appidentity.cpp` defines the name, summary, desktop file name and
 D-Bus service once. The name and summary are translated through the application
 catalogue, which also translates the desktop entry (generated from
 `src/app/org.kde.opusfilemanager.desktop.in`) and the AppStream metadata; see
 the [translation guide](../po/README.md).
+
+The installed launcher, About dialog, tray and KRunner use the full application
+name. `opus-fm` is a relative symlink to `opus-file-manager`, so either command
+starts the same application. Existing desktop and D-Bus identifiers, settings
+paths and helper names remain unchanged; the short command does not create a
+second application or a new configuration.
+
+The installer rejects an obsolete launcher name or a missing command instead of
+reporting a successful update. It refreshes the desktop and KDE application
+caches and reports refresh failures. After upgrading an older **Plasma Opus**
+installation, restart the application; if Plasma still caches the old launcher
+name, run `kbuildsycoca6 --noincremental`. Do not delete configuration or
+recreate default-application associations to rename it.
 
 ## Mark
 
@@ -74,7 +89,7 @@ with `prefers-color-scheme` (paths relative to the repository root):
   />
   <img
     src="src/app/branding/plasma-opus-logo.svg"
-    alt="Plasma Opus"
+    alt="Plasma Opus File Manager"
     width="384"
     height="80"
   />
@@ -90,8 +105,8 @@ The startup presentation embeds the light-background logo
 
 ## Presentation
 
-- **About:** **Help › About Plasma Opus** shows the application icon, name,
-  version and summary from the shared identity.
+- **About:** **Help › About Plasma Opus File Manager** shows the application
+  icon, name, version and summary from the shared identity.
 - **Startup presentation:** an optional card with the logo, version and summary
   appears over the window for two seconds at startup. It is off by default and
   never delays or blocks use: the window opens and accepts input as usual,
@@ -119,7 +134,7 @@ The startup presentation embeds the light-background logo
 
 ## Licence
 
-All Plasma Opus branding assets are original work, licensed under
+All Plasma Opus File Manager branding assets are original work, licensed under
 GPL-3.0-or-later like the rest of the project, and carry SPDX headers.
 
 The wordmark was set in
