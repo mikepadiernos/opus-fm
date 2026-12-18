@@ -24,8 +24,9 @@ are grouped by milestone or cross-cutting work:
 
 | Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Selection metadata panel](#selection-metadata-panel-968)          | 1        | A Plasma session and investigation of the editor layout test crash                                                                  | —                                                         |
-| [Native installation](#native-installation)                        | 3        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Selection metadata panel](#selection-metadata-panel-968)          | 1        | A Plasma session for visual and keyboard review                                                                                     | —                                                         |
+| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
+| [Native installation](#native-installation)                        | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -68,6 +69,8 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues         | Board status                        |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------- | ----------------------------------- |
 | [Selection metadata panel](#selection-metadata-panel-968)                                     | Cross-cutting                                                                  | [#968]         | Development                         |
+| [Global menu on Plasma](#global-menu-on-plasma-970)                                           | Cross-cutting                                                                  | [#970]         | ![Development][development]         |
+| [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]         | Backlog                             |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]         | ![Development][development]         |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]         | ![Merged][merged]                   |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]         | ![Merged][merged]                   |
@@ -153,22 +156,60 @@ with more than one issue label the first field **Milestone and issues**.
 
 ## Selection metadata panel (#968)
 
-- **Issue:** [#968], **Development**, confirmed on 2026-12-17.
-- **Blocker:** The full five-region layout test crashes in the editor placement
-  case on this host. A real Plasma visual and keyboard review remains pending.
+- **Issue:** [#968], **Development**, confirmed on 2026-12-18.
+- **Blocker:** A real Plasma visual and keyboard review remains pending. The
+  complete main-window suite still has archive-launch and narrow-window
+  failures.
 - **Confirmed state:** The tag panel's metadata view, mixed-selection handling,
   search, embedded-property filtering and existing tag assignment pass focused
-  tests. Both tag-panel placement tests pass. The editor case also crashes in
-  the earlier #964 build, without the metadata-panel changes.
-- **Steps to resume:** Run the full layout test in a working KDE environment. On
-  Plasma, review the new tab with local and remote items, mixed selections,
-  narrow widths, keyboard focus, light and dark themes. Exercise the edit,
-  preview and save flow, including a selection change while editing. Confirm the
-  editor placement failure separately before advancing the feature.
+  tests. On 2026-12-18, native Qt/KDE verification passed the tag panel,
+  metadata edit dialog, preview editing and full five-region layout suites. PR
+  #991 repairs the unchanged stale editor-button lookup behind the earlier
+  crash. Real ExifTool saves and both main-window metadata edit/placement cases
+  pass with system Perl on PATH; no metadata cases were skipped.
+- **Steps to resume:** Investigate the remaining main-window failures against
+  the base. On Plasma, review the new tab with local and remote items, mixed
+  selections, narrow widths, keyboard focus, light and dark themes. Exercise the
+  edit, preview and save flow, including a selection change while editing.
 
-[#968]: https://github.com/mikepadiernos/plasma-opus/issues/968
+[#968]: https://github.com/mikepadiernos/opus-fm/issues/968
+
+## Multi-pane customization (#966)
+
+- **Issue:** [#966](https://github.com/mikepadiernos/plasma-opus/issues/966),
+  **Backlog**, confirmed on 2026-12-17.
+- **Blocker:** The supplied reference shows only a cropped field-selection
+  dialog, not the requested pane arrangement or customization interactions.
+- **Confirmed state:** The current window creates two file panes, and workspace
+  restore describes single- and dual-pane arrangements. Unlimited panes are not
+  implemented.
+- **Steps to resume:** Obtain the complete reference and clarify the intended
+  customization interactions. Design the pane model and migration of saved
+  layouts, then implement and verify multi-pane navigation, operations, focus,
+  session and workspace restore without regressing existing two-pane behavior.
+
+[#966]: https://github.com/mikepadiernos/plasma-opus/issues/966
 
 ## Native installation
+
+### Global menu on Plasma (#970)
+
+- **Issue:** [#970], **Development**, confirmed on 2026-12-17.
+- **Blocker:** The screenshot shows no global menu; its cause and the updated
+  preview's behaviour in the affected session remain unverified.
+- **Confirmed state:** The running older Opus process exports a populated
+  `com.canonical.dbusmenu` tree. Plasma has loaded the configured custom
+  global-menu applet on Wayland. The normal launcher uses the preserved
+  pre-spacer-fix binary; a second launch activates the existing instance.
+- **Steps to resume:** Quit the older instance, start the updated preview and
+  verify the active process executable. Compare its global menu with another KDE
+  application, then inspect the active window's menu association in KWin and the
+  applet without changing the user's desktop configuration. Verify the saved
+  side-toolbar spacer after restart.
+- **Report:**
+  [Global menu is absent](BUGS.md#global-menu-is-absent-for-the-running-window).
+
+[#970]: https://github.com/mikepadiernos/plasma-opus/issues/970
 
 ### Native KIO worker discovery (#903)
 
@@ -193,7 +234,7 @@ with more than one issue label the first field **Milestone and issues**.
 
 [#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 
 ### Lower pane tab on Plasma (#925)
 
@@ -2364,7 +2405,7 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 3. Repeat the listing workloads on a slow USB disk and a network share, and an
    indexed search with Baloo enabled.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
 [#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
 [#228]: https://github.com/mikepadiernos/plasma-opus/issues/228

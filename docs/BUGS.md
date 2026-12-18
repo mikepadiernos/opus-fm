@@ -5,16 +5,13 @@
 [![Edge cases](https://img.shields.io/badge/edge-cases-6e7781?style=flat-square)](EDGE.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 
-This log records user-visible bugs and reliability issues with their project
-status. The [issue workflow](../CLAUDE.md#issues-and-caveats) sets the tracking
-rules.
+This log records user-visible bugs and reliability issues with their last
+verified project status. The [issue workflow](../CLAUDE.md#issues-and-caveats)
+sets the tracking rules.
 
 > [!IMPORTANT] A bug is complete only when its project status is **Completed**
 > or **Merged**. Completed does not necessarily mean merged into `main`.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
-
-> [!NOTE] This log records tracked reports and their last verified project
-> status.
 
 ## Contents
 
@@ -30,9 +27,12 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
+| [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
+| [#919][issue-919] | [File chooser view controls do not follow the name filter](#file-chooser-view-controls-do-not-follow-the-name-filter) | ![No][no]   | ![Development][development] |
 | [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
 | [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
 | [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
@@ -106,6 +106,27 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Global menu is absent for the running window
+
+- **Issue:** [#970][issue-970] ![Development][development]
+- **Severity:** Medium (desktop menu integration).
+- **Summary:** The configured Plasma global menu is absent while the reported
+  Plasma Opus window is active.
+- **Evidence:** The screenshot shows no global menu. The running process exports
+  a populated D-Bus menu, and the Wayland session has loaded a custom
+  global-menu applet. The running binary matches a preserved pre-spacer-fix
+  executable.
+- **Steps to reproduce:** Activate the reported Opus window in the affected
+  Plasma session and inspect the configured global menu.
+- **Expected behaviour:** The global menu shows the active window's menus.
+- **Actual behaviour:** The menu is not visible in the screenshot; the cause has
+  not been established.
+- **Resolution:** Not fixed. Compare the updated preview and another KDE
+  application in the same session and follow the
+  [investigation handoff](TODO.md#global-menu-on-plasma-970).
+
+[issue-970]: https://github.com/mikepadiernos/plasma-opus/issues/970
+
 ### Abbreviated location editing spacing
 
 - **Issue:** [#954][issue-954] ![Merged][merged]
@@ -124,6 +145,22 @@ In the same order as the [tracking table](#current-tracked-issues).
   edited, and restore its original spacing when editing ends.
 
 [issue-954]: https://github.com/mikepadiernos/plasma-opus/issues/954
+
+### File chooser view controls do not follow the name filter
+
+- **Issue:** [#919][issue-919] ![Development][development]
+- **Severity:** Low (file chooser layout).
+- **Summary:** The Details, Grid and Yazi controls are separated from the
+  name-filter field.
+- **Evidence:** The request places the three view controls to the right of
+  the file chooser's filter.
+- **Steps to reproduce:** Open the file chooser and look at the location row.
+- **Expected behaviour:** The three view controls appear immediately after
+  the name-filter field.
+- **Actual behaviour:** The controls remain in a separate row inside the
+  folder browser.
+- **Resolution:** Move the view controls into the location row and place
+  them after the name-filter field. Tests cover their order and geometry.
 
 ### Local file KIO worker cannot be created
 
@@ -219,6 +256,28 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Installer misses system mpv
+
+- **Issue:** [#974][issue-974] ![Merged][merged]
+- **Severity:** Medium (embedded playback).
+- **Summary:** A fresh installer build can fail to detect installed system mpv.
+- **Evidence:** On CachyOS, Homebrew `pkg-config` did not find the installed
+  system `mpv.pc`, and CMake selected Homebrew Qt with system KDE Frameworks.
+- **Steps to reproduce:** Put Homebrew `pkg-config` ahead of the system tool and
+  configure a fresh build with system Qt and mpv development packages installed.
+- **Expected behaviour:** Compatible system dependencies are detected without
+  replacing explicitly selected toolchains.
+- **Actual behaviour:** The installer reports mpv unavailable and can mix Qt and
+  KDE installations.
+- **Resolution:** [#975](https://github.com/mikepadiernos/plasma-opus/pull/975)
+  selects native Qt and `pkg-config` for fresh builds when the default tool
+  misses system mpv and matching system dependencies are available. It preserves
+  existing or explicitly selected configurations and warns if the selected
+  configuration misses mpv. Installer tests and a fresh native configure verify
+  detection.
+
+[issue-974]: https://github.com/mikepadiernos/plasma-opus/issues/974
+
 ### Lower pane tab is blank in stacked layout
 
 - **Issue:** [#925][issue-925] ![Merged][merged]
@@ -233,8 +292,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** The lower pane's tab is not visible.
 - **Resolution:** The tab bar now invalidates its cached layout size when tabs
   are synchronized. The fix still needs verification in the affected desktop
-  session. See the
-  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
+  session. See the [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
 
 [issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
@@ -1051,10 +1109,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   expand arrow on the right and makes the Places groups expandable sections.
   `tests/combinedpaneltest.cpp` covers the sections.
 
-[merged]: https://img.shields.io/badge/Merged-8957e5?style=flat-square
-[completed]: https://img.shields.io/badge/Completed-2ea44f?style=flat-square
-[review]: https://img.shields.io/badge/Review-bf8700?style=flat-square
-[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2da44e?style=flat-square
+[review]: https://img.shields.io/badge/Review-2f81f7?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [backlog]: https://img.shields.io/badge/Backlog-6e7781?style=flat-square
 [untriaged]: https://img.shields.io/badge/Untriaged-cf222e?style=flat-square
 [yes]: https://img.shields.io/badge/Yes-2ea44f?style=flat-square
@@ -1093,6 +1151,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 [issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
 [issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
 [issue-889]: https://github.com/mikepadiernos/plasma-opus/issues/889
+[issue-919]: https://github.com/mikepadiernos/plasma-opus/issues/919
 [pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
 [pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
 [pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
