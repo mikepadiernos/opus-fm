@@ -76,10 +76,13 @@ that stay legible on the pixel grid, because a scaled-down scalable icon would
 blur. The symbolic icon cuts the ring out of a monochrome folder and uses
 `ColorScheme-Text`, so it follows light and dark palettes.
 
-The logos combine the mark with a wordmark: "Plasma" in the text colour
-(`#232629` on light backgrounds, `#fcfcfc` on dark ones) and "Opus" in the
-accent colour. Use the variant that matches the background. On the web, pick it
-with `prefers-color-scheme` (paths relative to the repository root):
+The logos combine the mark with the full application name on two lines: "Plasma
+Opus" above "File Manager". "Plasma" and "File Manager" use the text colour
+(`#232629` on light backgrounds, `#fcfcfc` on dark ones); "Opus" uses the accent
+colour. Both lines are outlined, so they render without installed fonts. The
+existing asset paths and 768 × 160 proportions are preserved. Use the variant
+that matches the background. On the web, pick it with `prefers-color-scheme`
+(paths relative to the repository root):
 
 ```html
 <picture>
