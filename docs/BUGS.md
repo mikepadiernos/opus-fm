@@ -5,16 +5,13 @@
 [![Edge cases](https://img.shields.io/badge/edge-cases-6e7781?style=flat-square)](EDGE.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 
-This log records user-visible bugs and reliability issues with their project
-status. The [issue workflow](../CLAUDE.md#issues-and-caveats) sets the tracking
-rules.
+This log records user-visible bugs and reliability issues with their last
+verified project status. The [issue workflow](../CLAUDE.md#issues-and-caveats)
+sets the tracking rules.
 
 > [!IMPORTANT] A bug is complete only when its project status is **Completed**
 > or **Merged**. Completed does not necessarily mean merged into `main`.
 > [Edge cases](EDGE.md) are possible scenarios, not confirmed bugs.
-
-> [!NOTE] This log records tracked reports and their last verified project
-> status.
 
 ## Contents
 
@@ -30,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue             | Bug                                                                                                                    | Complete?   | Project status              |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![No][no]   | ![Review][review]           |
 | [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
@@ -105,6 +103,26 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Installer misses system mpv
+
+- **Issue:** [#974][issue-974] ![Review][review]
+- **Severity:** Medium (embedded playback).
+- **Summary:** A fresh installer build can fail to detect installed system mpv.
+- **Evidence:** On CachyOS, Homebrew `pkg-config` did not find the installed
+  system `mpv.pc`, and CMake selected Homebrew Qt with system KDE Frameworks.
+- **Steps to reproduce:** Put Homebrew `pkg-config` ahead of the system tool and
+  configure a fresh build with system Qt and mpv development packages installed.
+- **Expected behaviour:** Compatible system dependencies are detected without
+  replacing explicitly selected toolchains.
+- **Actual behaviour:** The installer reports mpv unavailable and can mix Qt and
+  KDE installations.
+- **Resolution:** For fresh builds, select native Qt and `pkg-config` when the
+  default tool misses system mpv and matching system dependencies are available.
+  Preserve existing or explicitly selected configurations and warn if the
+  selected configuration misses mpv.
+
+[issue-974]: https://github.com/mikepadiernos/plasma-opus/issues/974
 
 ### Abbreviated location editing spacing
 
@@ -233,8 +251,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** The lower pane's tab is not visible.
 - **Resolution:** The tab bar now invalidates its cached layout size when tabs
   are synchronized. The fix still needs verification in the affected desktop
-  session. See the
-  [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
+  session. See the [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
 
 [issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
 
