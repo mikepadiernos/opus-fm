@@ -23,12 +23,12 @@ QString AppIdentity::dbusServiceName()
 
 QString AppIdentity::homepage()
 {
-    return QStringLiteral("https://github.com/mikepadiernos/plasma-opus");
+    return QStringLiteral("https://github.com/mikepadiernos/opus-fm");
 }
 
 QString AppIdentity::bugAddress()
 {
-    return QStringLiteral("https://github.com/mikepadiernos/plasma-opus/issues");
+    return QStringLiteral("https://github.com/mikepadiernos/opus-fm/issues");
 }
 
 QString AppIdentity::displayName()

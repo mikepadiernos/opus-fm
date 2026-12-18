@@ -2,6 +2,7 @@
 
 #include "opusrunner.h"
 
+#include "appidentity.h"
 #include "favoritesmodel.h"
 #include "settings.h"
 
@@ -126,7 +127,7 @@ const QList<RunnerMatches::Target> &OpusRunner::targets()
 RemoteMatches OpusRunner::Match(const QString &query)
 {
     RemoteMatches result;
-    const QString category = i18nc("@title KRunner category", "Plasma Opus File Manager");
+    const QString category = AppIdentity::displayName();
     for (const RunnerMatches::Match &match : RunnerMatches::match(targets(), query)) {
         const RunnerMatches::Target &target = match.target;
         RemoteMatch remote;
@@ -138,7 +139,7 @@ RemoteMatches OpusRunner::Match(const QString &query)
         remote.properties.insert(QStringLiteral("actions"), QStringList());
         if (target.kind == RunnerMatches::Kind::Workspace) {
             remote.iconName = QStringLiteral("view-grid");
-            remote.properties.insert(QStringLiteral("subtext"), i18nc("@info KRunner match", "Plasma Opus File Manager workspace"));
+            remote.properties.insert(QStringLiteral("subtext"), i18nc("@info KRunner match", "%1 workspace", category));
         } else {
             remote.iconName = KIO::iconNameForUrl(target.url);
             remote.properties.insert(QStringLiteral("subtext"), RunnerMatches::subtext(target));
