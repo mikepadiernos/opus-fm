@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Backlog][backlog]         |
+| [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Review][review]           |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Review][review]           |
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Review][review]           |
 | [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Review][review]           |
@@ -117,7 +117,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Batch rename without RENAME_NOREPLACE
 
-- **Issue:** [#1029][issue-1029] ![Backlog][backlog]
+- **Issue:** [#1029][issue-1029] ![Review][review]
 - **Severity:** Medium (batch rename on FUSE, CIFS and older filesystems).
 - **Summary:** Batch rename fails with "Could not rename" on filesystems that
   reject `renameat2` with `RENAME_NOREPLACE`.
@@ -131,7 +131,14 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** The rename succeeds without replacing existing files,
   or the limitation is explained and recorded as a caveat.
 - **Actual behaviour:** The first rename fails with the filesystem error.
-- **Resolution:** Not fixed.
+- **Resolution:** Batch rename now uses `FilePublish::renameWithoutReplacing`: a
+  no-replace rename, then a hard link for files, then a checked plain rename,
+  which the [batch rename caveat](CAVEATS.md#batch-rename) records as not
+  atomic. On an rclone FUSE mount, where no-replace renames fail with `EINVAL`
+  and hard links with `EPERM`, `batchrenametest::renamesOnAFuseFolder` failed
+  with "Invalid argument" before the fix and passes after it; simulated
+  filesystems with and without hard links are covered by
+  `renamesWhereNoReplaceIsUnsupported`.
 
 [issue-1029]: https://github.com/mikepadiernos/opus-fm/issues/1029
 
