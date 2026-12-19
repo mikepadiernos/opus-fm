@@ -20,28 +20,33 @@ private Q_SLOTS:
         KIconTheme::forceThemeForTests(QStringLiteral("opusfm-accent-test"));
     }
 
-    void followsAccent()
+    void keepsBrandColour()
     {
         KIconLoader loader;
         QPalette palette;
         palette.setColor(QPalette::Accent, QColor(210, 45, 50));
         palette.setColor(QPalette::Highlight, QColor(210, 45, 50));
+        palette.setColor(QPalette::WindowText, QColor(210, 45, 50));
         loader.setCustomPalette(palette);
         const QImage red = loader.loadIcon(QStringLiteral("org.kde.opusfilemanager"), KIconLoader::NoGroup, 256).toImage();
         QVERIFY(!red.isNull());
 
         palette.setColor(QPalette::Accent, QColor(30, 180, 90));
         palette.setColor(QPalette::Highlight, QColor(30, 180, 90));
+        palette.setColor(QPalette::WindowText, QColor(30, 180, 90));
         loader.setCustomPalette(palette);
         const QImage green = loader.loadIcon(QStringLiteral("org.kde.opusfilemanager"), KIconLoader::NoGroup, 256).toImage();
         QVERIFY(!green.isNull());
 
-        const QColor redFolder = red.pixelColor(30, 145);
-        const QColor greenFolder = green.pixelColor(30, 145);
-        QVERIFY(redFolder.red() > redFolder.green());
-        QVERIFY(greenFolder.green() > greenFolder.red());
-        QCOMPARE(red.pixelColor(128, 110), green.pixelColor(128, 110));
-        QVERIFY(red.pixelColor(128, 110).red() > 240);
+        // The folder is the brand blue whatever the accent or text colour.
+        for (const QImage &image : {red, green}) {
+            QVERIFY(isBrandBlue(image.pixelColor(30, 145)));
+            // The lens: a ring cut out of the folder around a blue centre.
+            QVERIFY(image.pixelColor(128, 120).alpha() == 0);
+            QVERIFY(isBrandBlue(image.pixelColor(128, 160)));
+            // The gap between the tab and the folder body.
+            QVERIFY(image.pixelColor(128, 88).alpha() == 0);
+        }
     }
 
     void occupiesDesktopIconSize()
@@ -49,20 +54,12 @@ private Q_SLOTS:
         KIconLoader loader;
         const QImage image = loader.loadIcon(QStringLiteral("org.kde.opusfilemanager"), KIconLoader::NoGroup, 48).toImage();
         QVERIFY(!image.isNull());
-
-        QRect bounds;
-        for (int y = 0; y < image.height(); ++y) {
-            for (int x = 0; x < image.width(); ++x) {
-                if (image.pixelColor(x, y).alpha() > 0) {
-                    bounds |= QRect(x, y, 1, 1);
-                }
-            }
-        }
+        const QRect bounds = opaqueBounds(image);
         QVERIFY(bounds.width() >= 40);
         QVERIFY(bounds.height() >= 35);
     }
 
-    void smallSizesUseDedicatedArtwork_data()
+    void smallSizesUseTheScalableIcon_data()
     {
         QTest::addColumn<int>("size");
         QTest::newRow("16") << 16;
@@ -70,28 +67,28 @@ private Q_SLOTS:
         QTest::newRow("32") << 32;
     }
 
-    void smallSizesUseDedicatedArtwork()
+    void smallSizesUseTheScalableIcon()
     {
         QFETCH(int, size);
         KIconLoader loader;
         const QString path = loader.iconPath(QStringLiteral("org.kde.opusfilemanager"), -size);
-        QVERIFY2(path.endsWith(QStringLiteral("/%1x%1/apps/org.kde.opusfilemanager.svg").arg(size)), qPrintable(path));
+        QVERIFY2(path.endsWith(QStringLiteral("/scalable/apps/org.kde.opusfilemanager.svg")), qPrintable(path));
 
         const QImage image = loader.loadIcon(QStringLiteral("org.kde.opusfilemanager"), KIconLoader::NoGroup, size).toImage();
         QCOMPARE(image.size(), QSize(size, size));
         const QRect bounds = opaqueBounds(image);
         QVERIFY(bounds.width() >= size * 7 / 8);
         QVERIFY(bounds.height() >= size * 3 / 4);
+        QVERIFY(isBrandBlue(image.pixelColor(size * 2 / 16, size * 12 / 16)));
 
-        // The mark at the centre of the folder stays white whatever the accent.
-        bool hasWhite = false;
-        for (int y = size / 2; y < size; ++y) {
-            for (int x = size / 4; x < size * 3 / 4; ++x) {
-                const QColor c = image.pixelColor(x, y);
-                hasWhite |= c.alpha() == 255 && c.red() > 240 && c.green() > 240 && c.blue() > 240;
+        // The ring stays open at small sizes.
+        bool hasHole = false;
+        for (int y = size * 7 / 16; y < size * 13 / 16; ++y) {
+            for (int x = size * 5 / 16; x < size * 11 / 16; ++x) {
+                hasHole |= image.pixelColor(x, y).alpha() < 64;
             }
         }
-        QVERIFY(hasWhite);
+        QVERIFY(hasHole);
     }
 
     void symbolicIconFollowsTextColour()
@@ -106,11 +103,29 @@ private Q_SLOTS:
         loader.setCustomPalette(palette);
         const QImage image = loader.loadIcon(QStringLiteral("org.kde.opusfilemanager-symbolic"), KIconLoader::NoGroup, 16).toImage();
         QVERIFY(!image.isNull());
+        // The tray uses the symbolic icon, so it follows the panel's text colour
+        // rather than the blue of the application icon.
         const QColor body = image.pixelColor(2, 12);
         QCOMPARE(body.alpha(), 255);
         QVERIFY(body.red() > 180 && body.green() < 60);
         // The ring is cut out of the body, so the background shows through.
         QVERIFY(image.pixelColor(8, 7).alpha() < 128);
+    }
+
+    void logosDrawTheMarkInBrandBlue_data()
+    {
+        QTest::addColumn<QString>("file");
+        QTest::newRow("light") << QStringLiteral(":/branding/plasma-opus-logo.svg");
+        QTest::newRow("dark") << QStringLiteral(":/branding/plasma-opus-logo-dark.svg");
+    }
+
+    void logosDrawTheMarkInBrandBlue()
+    {
+        QFETCH(QString, file);
+        const QImage image = QImageReader(file).read();
+        QVERIFY(!image.isNull());
+        // The folder body beside the lens.
+        QVERIFY(isBrandBlue(image.pixelColor(20, 120)));
     }
 
     void logosSuitTheirBackgrounds_data()
@@ -160,6 +175,12 @@ private Q_SLOTS:
     }
 
 private:
+    static bool isBrandBlue(const QColor &c)
+    {
+        const QColor blue(0x3d, 0xae, 0xe9);
+        return c.alpha() == 255 && qAbs(c.red() - blue.red()) <= 2 && qAbs(c.green() - blue.green()) <= 2 && qAbs(c.blue() - blue.blue()) <= 2;
+    }
+
     static QRect opaqueBounds(const QImage &image)
     {
         QRect bounds;
