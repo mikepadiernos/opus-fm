@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "batchrename.h"
+#include "filepublish.h"
 
 #include <KLocalizedString>
 
@@ -13,9 +14,6 @@
 
 #include <cerrno>
 #include <cstring>
-#include <fcntl.h>
-#include <linux/fs.h>
-#include <stdio.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -336,15 +334,14 @@ BatchRename::Result BatchRename::apply(const Plan &plan, const std::function<boo
             continue;
         }
         const QByteArray source = QFile::encodeName(row.source);
-        const QByteArray destination = QFile::encodeName(row.destination);
         struct stat info;
         if (lstat(source.constData(), &info) != 0 || quint64(info.st_dev) != row.device || quint64(info.st_ino) != row.inode) {
             result.error = i18nc("@info", "The source changed since the preview: %1", row.source);
             result.failed = row.source;
             return result;
         }
-        if (::renameat2(AT_FDCWD, source.constData(), AT_FDCWD, destination.constData(), RENAME_NOREPLACE) != 0) {
-            result.error = i18nc("@info", "Could not rename %1: %2", row.source, QString::fromLocal8Bit(std::strerror(errno)));
+        if (const QString error = FilePublish::renameWithoutReplacing(row.source, row.destination); !error.isEmpty()) {
+            result.error = i18nc("@info", "Could not rename %1: %2", row.source, error);
             result.failed = row.source;
             return result;
         }

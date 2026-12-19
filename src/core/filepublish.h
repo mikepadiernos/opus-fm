@@ -68,6 +68,20 @@ struct Publication {
 /// it is left for the caller to remove.
 Publication publishNoReplace(int temporaryFd, const QString &temporary, const QString &destination);
 
+/// Renames @p source, which may be a file, a folder or a symbolic link, to
+/// @p destination on the same filesystem without replacing an existing entry:
+///
+/// 1. An atomic no-replace rename.
+/// 2. If the filesystem doesn't support that and @p source is not a folder, a
+///    hard link followed by removing @p source, which is also atomic.
+/// 3. Otherwise, as on FUSE filesystems such as rclone mounts, a plain rename
+///    after checking that @p destination doesn't exist. This is not atomic: an
+///    entry created at @p destination between the check and the rename can be
+///    replaced.
+///
+/// Returns an empty string on success, otherwise the system error message.
+QString renameWithoutReplacing(const QString &source, const QString &destination);
+
 /// Test hooks for simulating filesystems without no-replace renames or hard
 /// links. Not thread-safe; for tests only.
 namespace Testing
