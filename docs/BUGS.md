@@ -29,7 +29,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Backlog][backlog]         |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Backlog][backlog]         |
-| [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Backlog][backlog]         |
+| [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Review][review]           |
 | [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Review][review]           |
 | [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Review][review]           |
 | [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Review][review]           |
@@ -156,7 +156,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Compress can replace a new file
 
-- **Issue:** [#1027][issue-1027] ![Backlog][backlog]
+- **Issue:** [#1027][issue-1027] ![Review][review]
 - **Severity:** Medium (data safety, compression).
 - **Summary:** ZIP and tar output is opened with truncation, so a file created
   at the chosen archive path before the background write starts is replaced.
@@ -168,7 +168,11 @@ In the same order as the [tracking table](#current-tracked-issues).
   chooses the name and before it writes the archive.
 - **Expected behaviour:** Compressing fails instead of replacing the file.
 - **Actual behaviour:** The file is replaced by the archive.
-- **Resolution:** Not fixed.
+- **Resolution:** ZIP and tar output now claims the archive name with
+  `QIODevice::NewOnly` before KArchive writes it, as 7z output already did, so
+  an existing file is refused and left unchanged.
+  `archivewritertest::neverReplacesAnExistingFile` covers every format and
+  failed for ZIP before the fix.
 
 [issue-1027]: https://github.com/mikepadiernos/opus-fm/issues/1027
 
