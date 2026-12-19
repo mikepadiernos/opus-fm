@@ -182,22 +182,22 @@ records its verification:
 
 Still open from the plan:
 [#820](https://github.com/mikepadiernos/opus-fm/issues/820), which needs a new
-remote-preview setting shared by the preview panel and Yazi mode, and
-[#1030](https://github.com/mikepadiernos/opus-fm/issues/1030), whose workflow is
-in [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047). Its runs passed
-formatting and the build, and 291 of 292 test entries. Two `mainwindowtest`
+remote-preview setting shared by the preview panel and Yazi mode. The CI
+workflow of [#1030](https://github.com/mikepadiernos/opus-fm/issues/1030) is
+merged through [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047). It
+passes formatting, the build and 291 of 292 test entries; two `mainwindowtest`
 cases also fail on unchanged `main` in the CI image while passing on this
 CachyOS host ([#1053](https://github.com/mikepadiernos/opus-fm/issues/1053)), so
-the workflow is not merged yet.
+CI runs fail until that is fixed.
 
 ## Not quick
 
 - **Need a Plasma session or the reporter's system:**
   [#903](https://github.com/mikepadiernos/opus-fm/issues/903),
   [#970](https://github.com/mikepadiernos/opus-fm/issues/970), and the visual
-  checks for [#964](https://github.com/mikepadiernos/opus-fm/issues/964) (draft
-  [#965](https://github.com/mikepadiernos/opus-fm/pull/965)) and
-  [#968](https://github.com/mikepadiernos/opus-fm/issues/968) (draft
+  checks for [#964](https://github.com/mikepadiernos/opus-fm/issues/964) (closed
+  draft [#965](https://github.com/mikepadiernos/opus-fm/pull/965)) and
+  [#968](https://github.com/mikepadiernos/opus-fm/issues/968) (closed draft
   [#969](https://github.com/mikepadiernos/opus-fm/pull/969)).
 - **Feature or refactor work:**
   [#966](https://github.com/mikepadiernos/opus-fm/issues/966) needs a complete

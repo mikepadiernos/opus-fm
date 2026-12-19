@@ -161,7 +161,9 @@ with more than one issue label the first field **Milestone and issues**.
   metadata [#968](https://github.com/mikepadiernos/opus-fm/issues/968) remain
   **Development**, confirmed on 2026-12-18. PRs
   [#965](https://github.com/mikepadiernos/opus-fm/pull/965) and
-  [#969](https://github.com/mikepadiernos/opus-fm/pull/969) remain draft.
+  [#969](https://github.com/mikepadiernos/opus-fm/pull/969) were closed without
+  merging on 2026-12-19; their branches are unchanged. Reopen them once the
+  steps below pass.
 - **Confirmed state:** An integrated native Qt 6.12.1/Frameworks 6.33 build
   passes media-column/model, folder-metadata, filter, settings, preferences,
   identity, tray, KRunner, chooser, installer and mpv checks. Tag-panel metadata
