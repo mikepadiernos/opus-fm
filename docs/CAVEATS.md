@@ -3850,7 +3850,10 @@ improvements** for each topic; all of them link to the same issue comment.
   folders are recognized as owned by another client. There are no desktop
   notifications: runs that need review or found conflicts are shown in the tray
   and the status bar. Pausing on metered connections relies on Qt's network
-  information, usually from NetworkManager.
+  information, usually from NetworkManager. Saved pairs keep a remote's user
+  name but not its password, fragment or credential-like query parameters such
+  as `token`, so a server that needs a token in the address needs a saved
+  sign-in instead.
   ([#718](https://github.com/mikepadiernos/plasma-opus/issues/718))
 - **Cloud activity:** Speeds and remaining times are shown only for transfers in
   the transfer queue; rclone mounts and sync runs show their status, not their
