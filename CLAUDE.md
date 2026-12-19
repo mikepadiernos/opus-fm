@@ -49,11 +49,9 @@ cmake --build build --target clang-format   # format all C++ sources
 ```
 
 On hosts without the Linux build dependencies, such as macOS, build and test in
-the headless dev container. It extends Plasma Impresario's
-`plasma-impresario-dev` image, which `tools/dev-container/run.sh` builds from a
-sibling `plasma-impresario` checkout (or `IMPRESARIO_DIR`) when it is missing.
-Use the separate `build-container` tree so it does not collide with a host
-build:
+the headless dev container, a Fedora 44 image that `tools/dev-container/run.sh`
+builds from `tools/dev-container/Containerfile`. Use the separate
+`build-container` tree so it does not collide with a host build:
 
 ```bash
 tools/dev-container/run.sh sh -c 'cmake -S . -B build-container -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build build-container'

@@ -14,6 +14,7 @@
 #include <QMenu>
 #include <QMimeData>
 #include <QScopeGuard>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -88,15 +89,19 @@ private Q_SLOTS:
         QTRY_VERIFY(QFile::exists(path(QStringLiteral("target/Bundle/a.txt"))) && QFile::exists(path(QStringLiteral("target/Bundle/b.txt"))));
         QTRY_VERIFY(!QFile::exists(path(QStringLiteral("source/a.txt"))));
 
-        // Undo the move first, then the new folder.
+        // Undo the move first, then the new folder. Each undo finishes before
+        // the next starts, or removing the folder could fail and show an error.
         KIO::FileUndoManager *undo = KIO::FileUndoManager::self();
+        QSignalSpy finished(undo, &KIO::FileUndoManager::undoJobFinished);
         QTRY_VERIFY(undo->isUndoAvailable());
         undo->undo();
-        QTRY_VERIFY(QFile::exists(path(QStringLiteral("source/a.txt"))) && QFile::exists(path(QStringLiteral("source/b.txt"))));
+        QVERIFY(finished.wait());
+        QVERIFY(QFile::exists(path(QStringLiteral("source/a.txt"))) && QFile::exists(path(QStringLiteral("source/b.txt"))));
         QVERIFY(QFileInfo(path(QStringLiteral("target/Bundle"))).isDir());
         QTRY_VERIFY(undo->isUndoAvailable());
         undo->undo();
-        QTRY_VERIFY(!QFileInfo::exists(path(QStringLiteral("target/Bundle"))));
+        QVERIFY(finished.wait());
+        QVERIFY(!QFileInfo::exists(path(QStringLiteral("target/Bundle"))));
     }
 
     void neverUsesAnExistingFolder()
