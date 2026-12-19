@@ -3790,10 +3790,12 @@ improvements** for each topic; all of them link to the same issue comment.
   Uploads go only to the upload folder and its existing subfolders, and a
   leading dot is removed from their names. Special files aren't served. Each
   response closes its connection, so folders with many small files load more
-  slowly, and at most 32 connections are served at once. Shares aren't announced
-  on the network, the address list isn't refreshed when the network changes, and
-  sharing ends when the dialog closes. The starting choices are under
-  **Preferences › Remote and Cloud › LAN Sharing**, as described under
+  slowly, and at most 32 connections are served at once. The connected devices
+  list shows only devices whose requests include the link's token, and keeps the
+  64 most recently seen. Shares aren't announced on the network, the address
+  list isn't refreshed when the network changes, and sharing ends when the
+  dialog closes. The starting choices are under **Preferences › Remote and Cloud
+  › LAN Sharing**, as described under
   [LAN sharing settings](#remote-and-cloud-settings).
   ([#653](https://github.com/mikepadiernos/plasma-opus/issues/653))
 - **KDE Online Accounts:** Only Google Drive, through kio-gdrive, and Nextcloud
