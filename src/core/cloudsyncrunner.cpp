@@ -374,15 +374,12 @@ void Runner::listRemote()
             finish(Report::Outcome::Canceled);
             return;
         }
-        if (job->error() == KIO::ERR_DOES_NOT_EXIST && m_base.remote.isEmpty()) {
-            m_remoteMissing = true;
-            m_remote.clear();
-        } else if (job->error() == KIO::ERR_DOES_NOT_EXIST) {
-            finish(
-                Report::Outcome::Failed,
-                i18nc("@info", "The remote folder %1 is missing. Restore it, or remove the pair and add it again to start over.", remoteDisplayName(m_pair)));
+        if (job->error() == KIO::ERR_DOES_NOT_EXIST) {
+            // Some workers, such as WebDAV, report a server that refuses connections this way too.
+            checkRemoteAncestor(KIO::upUrl(m_pair.remote));
             return;
-        } else if (job->error()) {
+        }
+        if (job->error()) {
             const ErrorKind kind = classifyError(job->error());
             if (kind == ErrorKind::Offline) {
                 finish(Report::Outcome::Offline, job->errorString());
@@ -394,6 +391,42 @@ void Runner::listRemote()
         }
         planRun();
     });
+}
+
+void Runner::checkRemoteAncestor(const QUrl &folder)
+{
+    auto *job = KIO::stat(folder, KIO::StatJob::SourceSide, KIO::StatBasic, KIO::HideProgressInfo);
+    m_job = job;
+    connect(job, &KJob::result, this, [this, job, folder] {
+        m_job = nullptr;
+        if (m_canceled) {
+            finish(Report::Outcome::Canceled);
+            return;
+        }
+        const bool atRoot = folder.path().isEmpty() || folder.path() == QLatin1String("/");
+        if (job->error() == KIO::ERR_DOES_NOT_EXIST && !atRoot) {
+            checkRemoteAncestor(KIO::upUrl(folder));
+            return;
+        }
+        if ((job->error() == KIO::ERR_DOES_NOT_EXIST && atRoot) || classifyError(job->error()) == ErrorKind::Offline) {
+            finish(Report::Outcome::Offline, i18nc("@info", "The server of %1 can't be reached. Plasma Opus will try again later.", remoteDisplayName(m_pair)));
+            return;
+        }
+        // Any other answer, including a refusal, comes from a server that is reachable.
+        remoteFolderMissing();
+    });
+}
+
+void Runner::remoteFolderMissing()
+{
+    if (!m_base.remote.isEmpty()) {
+        finish(Report::Outcome::Failed,
+               i18nc("@info", "The remote folder %1 is missing. Restore it, or remove the pair and add it again to start over.", remoteDisplayName(m_pair)));
+        return;
+    }
+    m_remoteMissing = true;
+    m_remote.clear();
+    planRun();
 }
 
 void Runner::planRun()
