@@ -52,35 +52,46 @@ recreate default-application associations to rename it.
 
 ## Mark
 
-The mark is a folder carrying a golden spiral of nested circles: many documents,
-one composed whole. The folder takes the desktop accent colour through the
-`ColorScheme-Accent` class, so it follows the Plasma accent when the icon theme
-supports colour schemes and falls back to Breeze blue (`#3daee9`) elsewhere. The
-spiral is always white.
+The mark is a folder silhouette with a lens cut into it: a ring around a solid
+centre. It is the definitive application icon and replaces the earlier folder
+with a golden spiral of nested circles, which is no longer shipped or installed.
+Do not reintroduce the earlier artwork or add other variants of the icon.
+
+The application icon and the logos' mark draw it in Breeze blue
+(`#3daee9`) with no colour-scheme class, so it does not follow the Plasma accent
+or text colour and looks the same in Plasma, other desktops, software centres
+and on the web. The ring is transparent, so the background shows through.
+
+The symbolic icon is the same silhouette in the text colour. The system tray
+uses it, so the tray icon is monochrome (white on a dark panel) while launchers,
+the task manager, window decorations and **About** show the blue icon.
 
 ## Assets
 
-| Asset                      | File                                                            | Installed to                       | Use                                                       |
-| -------------------------- | --------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------- |
-| Application icon           | `src/app/org.kde.opusfilemanager.svg`                           | `hicolor/scalable/apps`            | Scalable, 48 px and larger; built-in fallback icon        |
-| Small application icons    | `src/app/icons/{16x16,22x22,32x32}/org.kde.opusfilemanager.svg` | `hicolor/{16x16,22x22,32x32}/apps` | Pixel-aligned artwork for small sizes                     |
-| Symbolic icon              | `src/app/icons/symbolic/org.kde.opusfilemanager-symbolic.svg`   | `hicolor/symbolic/apps`            | Monochrome, follows the text colour                       |
-| Logo for light backgrounds | `src/app/branding/plasma-opus-logo.svg`                         | Not installed; compiled in         | Documentation, release materials and startup presentation |
-| Logo for dark backgrounds  | `src/app/branding/plasma-opus-logo-dark.svg`                    | Not installed                      | Documentation and release materials                       |
+| Asset                      | File                                                          | Installed to               | Use                                                       |
+| -------------------------- | ------------------------------------------------------------- | -------------------------- | --------------------------------------------------------- |
+| Application icon           | `src/app/org.kde.opusfilemanager.svg`                         | `hicolor/scalable/apps`    | Blue, every size; built-in fallback icon                  |
+| Symbolic icon              | `src/app/icons/symbolic/org.kde.opusfilemanager-symbolic.svg` | `hicolor/symbolic/apps`    | Monochrome, follows the text colour; system tray          |
+| Logo for light backgrounds | `src/app/branding/plasma-opus-logo.svg`                       | Not installed; compiled in | Documentation, release materials and startup presentation |
+| Logo for dark backgrounds  | `src/app/branding/plasma-opus-logo-dark.svg`                  | Not installed              | Documentation and release materials                       |
 
 `src/app/CMakeLists.txt` installs the icons into the `hicolor` theme under the
 icon directory, so any icon theme can override them. The scalable icon is also
 compiled into the application (`src/app/applicationicon.qrc`), which uses it
-when the icon theme provides none. The small sizes simplify the spiral to rings
-that stay legible on the pixel grid, because a scaled-down scalable icon would
-blur. The symbolic icon cuts the ring out of a monochrome folder and uses
-`ColorScheme-Text`, so it follows light and dark palettes.
+when the icon theme provides none. Both icons are drawn on a 16 px grid, so the
+single scalable file stays sharp at small sizes and no fixed-size artwork is
+needed. The installer removes the 16, 22 and 32 px icons that earlier versions
+installed, which icon loaders would otherwise prefer at those sizes. The tray
+requests the symbolic name explicitly (`src/app/desktoptray.cpp`); small menu
+icons also use it.
 
-The logos combine the mark with the full application name on two lines: "Plasma
-Opus" above "File Manager". "Plasma" and "File Manager" use the text colour
-(`#232629` on light backgrounds, `#fcfcfc` on dark ones); "Opus" uses the accent
-colour. Both lines are outlined, so they render without installed fonts. The
-existing asset paths and 768 × 160 proportions are preserved. Use the variant
+The logos combine the mark (the application icon, in `#3daee9`) with the full
+application name on two lines: "Plasma Opus" above "File Manager". "Plasma" and
+"File Manager" use the text colour (`#232629` on light backgrounds, `#fcfcfc` on
+dark ones); "Opus" uses the accent colour. The two lines sit close together and
+are centred vertically on the mark. Both lines are outlined, so they render
+without installed fonts. The existing asset paths and 768 × 160 proportions are
+preserved. Use the variant
 that matches the background. On the web, pick it with `prefers-color-scheme`
 (paths relative to the repository root):
 
@@ -101,7 +112,8 @@ that matches the background. On the web, pick it with `prefers-color-scheme`
 
 The startup presentation embeds the light-background logo
 (`src/app/branding.qrc`) and replaces its `ColorScheme-Text` and
-`ColorScheme-Accent` colours at runtime to suit the card.
+`ColorScheme-Accent` colours at runtime to suit the card. Only the wordmark uses
+those classes; the folder mark stays blue.
 
 > [!IMPORTANT] Keep clear space of at least the folder tab's height around the
 > logo, and do not recolour, stretch or re-typeset the wordmark.
@@ -116,7 +128,7 @@ The startup presentation embeds the light-background logo
   clicks pass through the card, it never takes focus, and any key, click, scroll
   or touch dismisses it. It fades out only when animations are enabled. In high
   contrast it uses the colour scheme's own colours with a solid border. The
-  folder and "Opus" always follow the accent colour.
+  folder is always blue and "Opus" always follows the accent colour.
 
   Turn it on with **Show a brief presentation of the logo and version at
   startup** in **Preferences › Branding › Presentation**, and choose the

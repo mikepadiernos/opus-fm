@@ -2813,19 +2813,21 @@ The M19 branding and its M20 settings have these limits
 ([#689](https://github.com/mikepadiernos/plasma-opus/issues/689)):
 
 - **High contrast:** The startup presentation uses the colour scheme's window
-  and text colours with a solid border, but the folder and the word "Opus" keep
-  the accent colour, which can contrast less with the card than the text does.
+  and text colours with a solid border, but the folder keeps its blue and the
+  word "Opus" keeps the accent colour, which can contrast less with the card
+  than the text does.
   The version and description are always drawn in the text colour.
 - **Screen readers:** The presentation has an accessible name (name and version)
   and description, but it is not announced when it appears, so it doesn't
   interrupt reading.
 - **Duration:** The presentation stays for two seconds; the duration can't be
   changed.
-- **Icon themes and other desktops:** The small and symbolic icons install to
-  `hicolor`, so an icon theme that ships its own `org.kde.opusfilemanager` icon
-  takes precedence. The folder follows the Plasma accent and the symbolic icon
-  follows the text colour only where KDE's icon loader applies the colour
-  scheme; elsewhere they use their built-in Breeze colours.
+- **Icon themes and other desktops:** The application and symbolic icons
+  install to `hicolor`, so an icon theme that ships its own
+  `org.kde.opusfilemanager` icon takes precedence. The application icon is
+  always blue (`#3daee9`) and does not follow the Plasma accent. The tray uses
+  the symbolic icon, which follows the panel's text colour only where the tray
+  applies the colour scheme; elsewhere it uses its built-in dark grey.
 - **Release notes:** The v0.1.0 and v0.2.0 release notes predate the
   [release notes template](releases/TEMPLATE.md) and were not rewritten.
 - **Plasma session:** The presentation, its settings preview and the icons have
@@ -2843,7 +2845,7 @@ The M19 branding and its M20 settings have these limits
     **Preferences › Branding › Presentation**.
   - **Icon themes and other desktops:** To see the Plasma Opus icon under a
     theme that overrides it, remove the theme's `org.kde.opusfilemanager` icon
-    or choose another icon theme. Outside Plasma, expect the Breeze blue folder.
+    or choose another icon theme.
   - **Release notes:** Start new releases from the template.
   - **Plasma session:** Check the presentation's appearance on Plasma, including
     fractional scaling and Wayland, before relying on it in screenshots or
