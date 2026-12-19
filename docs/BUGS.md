@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![No][no]   | ![Review][review]           |
 | [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![No][no]   | ![Review][review]           |
 | [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![No][no]   | ![Review][review]           |
 | [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Review][review]           |
@@ -117,6 +118,28 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### moveintonewfolderuitest starts the second undo too early
+
+- **Issue:** [#1070][issue-1070] ![Review][review]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `createsTheFolderMovesTheItemsAndRecordsBothSteps` can hang until
+  its 300-second timeout.
+- **Evidence:** A CI run on `develop` logged "Could not remove folder
+  …/target/Bundle." and then timed out.
+- **Steps to reproduce:** Run `moveintonewfolderuitest` repeatedly under load;
+  the failure is intermittent and didn't reproduce locally.
+- **Expected behaviour:** Each undo finishes before the next starts.
+- **Actual behaviour:** The test started the second undo once the moved files
+  were back and undo was available, without waiting for the first undo job to
+  finish. Removing the new folder could then fail, and KIO's undo shows a modal
+  error that nothing closes, so the test hung. The cause is inferred from the
+  log.
+- **Resolution:** The test waits for `FileUndoManager::undoJobFinished` after
+  each undo, as `undoredotest` does. It passed 20 repeats beside four busy
+  processes. Test-only change.
+
+[issue-1070]: https://github.com/mikepadiernos/opus-fm/issues/1070
 
 ### Going up sometimes loses the folder just left
 
