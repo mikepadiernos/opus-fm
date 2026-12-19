@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "batchrename.h"
+#include "filepublish.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <cerrno>
 #include <unistd.h>
 
 class BatchRenameTest : public QObject
@@ -176,6 +179,37 @@ private Q_SLOTS:
         QVERIFY(!QFile::exists(plan.rows.first().destination));
     }
 
+    void renamesWhereNoReplaceIsUnsupported_data()
+    {
+        QTest::addColumn<bool>("hardLinks");
+        QTest::newRow("hard links") << true;
+        QTest::newRow("no hard links") << false;
+    }
+
+    void renamesWhereNoReplaceIsUnsupported()
+    {
+        QFETCH(bool, hardLinks);
+        simulateFilesystemWithoutNoReplace(hardLinks);
+        auto reset = qScopeGuard([] {
+            FilePublish::Testing::setSyscalls({});
+        });
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        renamesAndRefusesExistingNames(root.path());
+    }
+
+    void renamesOnAFuseFolder()
+    {
+        // Set OPUSFM_TEST_FUSE_DIR to a writable folder on a FUSE filesystem, such as an rclone mount.
+        const QString folder = qEnvironmentVariable("OPUSFM_TEST_FUSE_DIR");
+        if (folder.isEmpty()) {
+            QSKIP("OPUSFM_TEST_FUSE_DIR is not set");
+        }
+        QTemporaryDir root(folder + QStringLiteral("/batchrenametest-XXXXXX"));
+        QVERIFY(root.isValid());
+        renamesAndRefusesExistingNames(root.path());
+    }
+
     void doesNotOverwriteDanglingSymlinks()
     {
         QTemporaryDir root;
@@ -189,6 +223,58 @@ private Q_SLOTS:
         QVERIFY(!plan.valid());
         QVERIFY(QFileInfo(destination).isSymLink());
         QVERIFY(QFile::exists(source.fileName()));
+    }
+
+private:
+    static void simulateFilesystemWithoutNoReplace(bool hardLinks)
+    {
+        FilePublish::Testing::Syscalls hooks;
+        hooks.rename = [](const char *, const char *) {
+            errno = EINVAL;
+            return -1;
+        };
+        if (!hardLinks) {
+            hooks.link = [](const char *, const char *) {
+                errno = EPERM;
+                return -1;
+            };
+        }
+        FilePublish::Testing::setSyscalls(hooks);
+    }
+
+    /// Renames a file and a folder in @p folder, then checks that a name taken after the preview is refused.
+    static void renamesAndRefusesExistingNames(const QString &folder)
+    {
+        const QDir dir(folder);
+        QFile file(dir.filePath(QStringLiteral("file.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write("content"), 7);
+        file.close();
+        QVERIFY(dir.mkdir(QStringLiteral("folder")));
+        const auto plan = BatchRename::plan({{file.fileName(), {}}, {dir.filePath(QStringLiteral("folder")), {}}}, QStringLiteral("renamed-{nn}"), 1, 2);
+        QVERIFY(plan.valid());
+        const auto result = BatchRename::apply(plan);
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QCOMPARE(result.renamed.size(), 2);
+        QVERIFY(!QFile::exists(file.fileName()));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("folder"))));
+        QFile renamed(plan.rows.first().destination);
+        QVERIFY(renamed.open(QIODevice::ReadOnly));
+        QCOMPARE(renamed.readAll(), QByteArray("content"));
+        renamed.close();
+        QVERIFY(QFileInfo(plan.rows.last().destination).isDir());
+
+        const auto again = BatchRename::plan({{renamed.fileName(), {}}}, QStringLiteral("taken"), 1, 2);
+        QVERIFY(again.valid());
+        const auto refused = BatchRename::apply(again, [&again] {
+            QFile taken(again.rows.first().destination);
+            return !taken.open(QIODevice::WriteOnly) || taken.write("preserve") != 8;
+        });
+        QVERIFY(!refused.error.isEmpty());
+        QVERIFY(QFile::exists(renamed.fileName()));
+        QFile taken(again.rows.first().destination);
+        QVERIFY(taken.open(QIODevice::ReadOnly));
+        QCOMPARE(taken.readAll(), QByteArray("preserve"));
     }
 };
 
