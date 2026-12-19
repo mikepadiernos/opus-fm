@@ -220,6 +220,7 @@ ecm_add_tests(
     statusreadertest.cpp
     stylesheetstest.cpp
     symlinkstest.cpp
+    systemsettingsmoduletest.cpp
     symboliciconstest.cpp
     tabmodeltest.cpp
     taglibrarytest.cpp
