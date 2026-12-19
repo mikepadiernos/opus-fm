@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![No][no]   | ![Review][review]           |
 | [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![No][no]   | ![Review][review]           |
 | [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![No][no]   | ![Review][review]           |
 | [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![No][no]   | ![Review][review]           |
@@ -118,6 +119,29 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### settingslayouttest measures a tab before its layout settles
+
+- **Issue:** [#1072][issue-1072] ![Review][review]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `pagesFitTheMinimumSize(large text)` reported the Plasma Vault
+  group as 524 pixels high, below its 547-pixel minimum.
+- **Evidence:** A CI run on `develop` failed with that single problem; the test
+  passes locally.
+- **Steps to reproduce:** Run the `settingslayout` tests repeatedly under load;
+  the failure is intermittent.
+- **Expected behaviour:** Each tab is measured once its layout has settled, and
+  a layout that stays too small still fails.
+- **Actual behaviour:** The test measured each tab after five rounds of event
+  processing. The Plasma Vault group asks Plasma Vault for its vaults when shown
+  and fills its list when the reply arrives, so its content could grow after the
+  last round, before the layout was redone. The cause is inferred.
+- **Resolution:** A tab with problems is measured again every 50 milliseconds
+  for up to three seconds, and only problems that remain fail the test. The
+  three `settingslayout` entries passed three repeats under `ctest -j3`.
+  Test-only change.
+
+[issue-1072]: https://github.com/mikepadiernos/opus-fm/issues/1072
 
 ### moveintonewfolderuitest starts the second undo too early
 
