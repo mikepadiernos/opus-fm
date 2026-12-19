@@ -30,6 +30,7 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
+#include <QMenu>
 #include <QMimeData>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -1000,6 +1001,63 @@ private Q_SLOTS:
             }
         }
         QVERIFY(found);
+    }
+
+    // The Folders tree, alone or in the combined panel, offers Add to Places
+    // for the folder it was opened on, as the pane's folder menu does.
+    void folderTreeMenuAddsToPlaces()
+    {
+        MainWindow window;
+        window.openUrls({m_b});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        auto *places = window.findChild<KFilePlacesView *>();
+        QVERIFY(places);
+        auto *model = qobject_cast<KFilePlacesModel *>(places->model());
+        QVERIFY(model);
+        const auto placeRow = [model, this] {
+            for (int row = 0; row < model->rowCount(); ++row) {
+                if (model->url(model->index(row, 0)) == m_a) {
+                    return row;
+                }
+            }
+            return -1;
+        };
+        QCOMPARE(placeRow(), -1);
+        const auto cleanup = qScopeGuard([&] {
+            if (placeRow() >= 0) {
+                model->removePlace(model->index(placeRow(), 0));
+            }
+        });
+        // Chooses Add to Places from the menu, reporting whether it was offered
+        // and enabled.
+        const auto choose = [&window, this] {
+            int state = -1;
+            QTimer::singleShot(0, &window, [&state] {
+                auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                QVERIFY(popup);
+                QAction *add = nullptr;
+                for (QAction *entry : popup->actions()) {
+                    if (entry->text().remove(u'&') == QStringLiteral("Add to Places")) {
+                        add = entry;
+                    }
+                }
+                state = add ? int(add->isEnabled()) : -1;
+                if (add && add->isEnabled()) {
+                    popup->setActiveAction(add);
+                    QTest::keyClick(popup, Qt::Key_Return);
+                } else {
+                    popup->close();
+                }
+            });
+            Q_EMIT window.findChild<CombinedPanel *>()->folderContextMenuRequested(m_a, window.mapToGlobal(QPoint(10, 10)));
+            return state;
+        };
+        QCOMPARE(choose(), 1);
+        QVERIFY(placeRow() >= 0);
+        QCOMPARE(model->text(model->index(placeRow(), 0)), QFileInfo(m_a.toLocalFile()).fileName());
+        // A folder already in Places isn't added twice.
+        QCOMPARE(choose(), 0);
     }
 
     void treeFollowsTheActivePane()
