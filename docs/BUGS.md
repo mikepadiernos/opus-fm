@@ -27,12 +27,13 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Review][review]           |
-| [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Review][review]           |
-| [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Review][review]           |
-| [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Review][review]           |
-| [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Review][review]           |
-| [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Review][review]           |
+| [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Backlog][backlog]         |
+| [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![Yes][yes] | ![Merged][merged]           |
+| [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![Yes][yes] | ![Merged][merged]           |
+| [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![Yes][yes] | ![Merged][merged]           |
+| [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![Yes][yes] | ![Merged][merged]           |
+| [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![Yes][yes] | ![Merged][merged]           |
+| [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![Yes][yes] | ![Merged][merged]           |
 | [#998][issue-998]   | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#974][issue-974]   | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#972][issue-972]   | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
@@ -54,12 +55,12 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#863][issue-863]   | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847]   | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845]   | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
-| [#817][issue-817]   | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Review][review]           |
+| [#817][issue-817]   | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![Yes][yes] | ![Merged][merged]           |
 | [#803][issue-803]   | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802]   | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
 | [#800][issue-800]   | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
 | [#798][issue-798]   | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
-| [#797][issue-797]   | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Review][review]           |
+| [#797][issue-797]   | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#785][issue-785]   | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
 | [#756][issue-756]   | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]           |
 | [#752][issue-752]   | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]           |
@@ -115,155 +116,29 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Batch rename without RENAME_NOREPLACE
+### mainwindowtest cases fail in the CI image
 
-- **Issue:** [#1029][issue-1029] ![Review][review]
-- **Severity:** Medium (batch rename on FUSE, CIFS and older filesystems).
-- **Summary:** Batch rename fails with "Could not rename" on filesystems that
-  reject `renameat2` with `RENAME_NOREPLACE`.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `src/core/batchrename.cpp` calls `renameat2(..., RENAME_NOREPLACE)` directly,
-  while `src/core/filepublish.cpp` already treats `EINVAL`, `ENOSYS` and
-  `EOPNOTSUPP` as an unsupported flag.
-- **Steps to reproduce:** Batch rename files on a filesystem that rejects
-  `RENAME_NOREPLACE`, such as some FUSE mounts.
-- **Expected behaviour:** The rename succeeds without replacing existing files,
-  or the limitation is explained and recorded as a caveat.
-- **Actual behaviour:** The first rename fails with the filesystem error.
-- **Resolution:** Batch rename now uses `FilePublish::renameWithoutReplacing`: a
-  no-replace rename, then a hard link for files, then a checked plain rename,
-  which the [batch rename caveat](CAVEATS.md#batch-rename) records as not
-  atomic. On an rclone FUSE mount, where no-replace renames fail with `EINVAL`
-  and hard links with `EPERM`, `batchrenametest::renamesOnAFuseFolder` failed
-  with "Invalid argument" before the fix and passes after it; simulated
-  filesystems with and without hard links are covered by
-  `renamesWhereNoReplaceIsUnsupported`.
+- **Issue:** [#1053][issue-1053] ![Backlog][backlog]
+- **Severity:** Low (tests only; makes CI runs fail).
+- **Summary:** `keyboardHintsLabelAndActivateTargets` and
+  `narrowWindowsOverflowToolbarActions` fail in the Fedora 44 development image
+  that CI uses.
+- **Evidence:** The CI workflow of
+  [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047) on unchanged
+  `main` passed 291 of 292 CTest entries; `opusfm-mainwindowtest` failed with
+  these two cases, at `tests/mainwindowtest.cpp:3312` (no hint label for a
+  location segment) and `:8380` (`navigator->width() >= 80`). Both pass on a
+  CachyOS host with Qt 6.12.1.
+- **Steps to reproduce:** In the dev container, run `ctest` with
+  `-R opusfm-mainwindowtest --output-on-failure` on a `build-container` tree, or
+  run the CI workflow.
+- **Expected behaviour:** Both cases pass in the development image.
+- **Actual behaviour:** Both fail. The
+  [`install.sh` naming report](#installed-application-still-uses-the-old-plasma-opus-name)
+  already noted a narrow-window toolbar width failure.
+- **Resolution:** Not fixed.
 
-[issue-1029]: https://github.com/mikepadiernos/opus-fm/issues/1029
-
-### Commands without a timeout
-
-- **Issue:** [#1028][issue-1028] ![Review][review]
-- **Severity:** Medium (remote mounts, archives).
-- **Summary:** Two external commands can block without a time limit.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `RemoteMountManager::releaseFolder` runs `fusermount -u -z` with
-  `QProcess::execute` on the interface thread, and the 7z password test waits
-  for `7z t` with `waitForFinished(-1)` on a worker thread.
-- **Steps to reproduce:** Let sshfs exit without unmounting while `fusermount`
-  hangs, or test a password with a `7z` that never exits.
-- **Expected behaviour:** Neither command blocks the interface, and both end
-  after a bounded time with a clear error.
-- **Actual behaviour:** The window freezes, or a worker thread waits forever.
-- **Resolution:** The stale sshfs cleanup now runs `fusermount -u -z` in the
-  background and kills it after 5 seconds; the folder is removed and the
-  unmounted or failed signal is sent when it ends. When the application quits,
-  the cleanup waits for at most that time instead.
-  `remotemountstest::cleansUpStaleMountsWithoutBlocking`, with a `fusermount`
-  that hangs, measured a 30-second stall of the event loop before the fix. The
-  7z password test keeps no fixed limit: it reads every file, so large archives
-  legitimately take long, and its standard input is closed after the password,
-  so it can't wait for input. Making the test cancellable remains a possible
-  improvement.
-
-[issue-1028]: https://github.com/mikepadiernos/opus-fm/issues/1028
-
-### Compress can replace a new file
-
-- **Issue:** [#1027][issue-1027] ![Review][review]
-- **Severity:** Medium (data safety, compression).
-- **Summary:** ZIP and tar output is opened with truncation, so a file created
-  at the chosen archive path before the background write starts is replaced.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `ArchiveWriter::write` opens KArchive output with `QIODevice::WriteOnly`; the
-  7z path already uses `QIODevice::NewOnly` and refuses.
-- **Steps to reproduce:** Create a file at the archive path after Plasma Opus
-  chooses the name and before it writes the archive.
-- **Expected behaviour:** Compressing fails instead of replacing the file.
-- **Actual behaviour:** The file is replaced by the archive.
-- **Resolution:** ZIP and tar output now claims the archive name with
-  `QIODevice::NewOnly` before KArchive writes it, as 7z output already did, so
-  an existing file is refused and left unchanged.
-  `archivewritertest::neverReplacesAnExistingFile` covers every format and
-  failed for ZIP before the fix.
-
-[issue-1027]: https://github.com/mikepadiernos/opus-fm/issues/1027
-
-### Cloud sync stores URL credentials
-
-- **Issue:** [#1026][issue-1026] ![Review][review]
-- **Severity:** Medium (privacy, cloud sync configuration).
-- **Summary:** Sync pair remotes are stored with only the password removed, so
-  user names and credential-like query parameters reach the configuration.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `storedUrl` in `src/core/cloudsync.cpp` uses `QUrl::RemovePassword` and not
-  `UrlPrivacy::withoutCredentials`.
-- **Steps to reproduce:** Add a sync pair whose remote URL contains a user name
-  or a `token` query parameter, then inspect the configuration file.
-- **Expected behaviour:** Stored remotes contain no credentials.
-- **Actual behaviour:** The user name and query parameters are stored.
-- **Resolution:** A new `UrlPrivacy::withoutSecrets` removes the password,
-  fragment and credential-like query parameters but keeps the user name, which
-  identifies the account and the sign-in KIO saved for it. Cloud sync remotes
-  and the folders of activity associations, which kept query parameters the same
-  way, are stored through it; the
-  [cloud sync caveat](CAVEATS.md#remote-and-cloud-access) records the behaviour.
-  `cloudsynctest::storesRemotesWithoutCredentials` and
-  `activityassociationstest::storesFoldersWithoutSecrets` failed before the fix.
-
-[issue-1026]: https://github.com/mikepadiernos/opus-fm/issues/1026
-
-### LAN share sessions before token check
-
-- **Issue:** [#1025][issue-1025] ![Review][review]
-- **Severity:** Medium (security, LAN share).
-- **Summary:** Every parsed request creates a connected-device session before
-  the share token is checked, and the session list has no size limit.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `LanShareConnection` calls `session(m_peer)` after parsing headers; `target()`
-  compares the token later.
-- **Steps to reproduce:** Share a folder, then send a request without the token
-  from another device.
-- **Expected behaviour:** Only requests with the share token appear in
-  **Connected devices**, and retained sessions are bounded.
-- **Actual behaviour:** The device appears, and many source addresses can grow
-  the list without bound.
-- **Resolution:** Sessions are now recorded only for requests whose path starts
-  with the share token, and no longer when a connection is accepted. The server
-  keeps at most 64 sessions, forgetting the least recently seen idle one.
-  `lansharetest::recordsSessionsOnlyWithTheToken` and
-  `lansharetest::limitsTheNumberOfSessions`, which uses 70 loopback source
-  addresses, failed before the fix.
-
-[issue-1025]: https://github.com/mikepadiernos/opus-fm/issues/1025
-
-### LAN share upload size overflow
-
-- **Issue:** [#1024][issue-1024] ![Review][review]
-- **Severity:** Medium (security, LAN share uploads; needs the share token).
-- **Summary:** The upload free-space check adds a 16 MiB margin to the declared
-  length, which overflows for lengths close to the 64-bit maximum and skips the
-  507 response.
-- **Evidence:** Found in the
-  [December 2026 code review](refinements/09-code-review-2026-12.md).
-  `startUpload` in `src/core/lanshare.cpp` compares
-  `m_remaining + freeSpaceMargin` with the available space.
-- **Steps to reproduce:** Send an authenticated `PUT` with a `Content-Length`
-  close to the maximum `qint64`.
-- **Expected behaviour:** The upload is refused with 507.
-- **Actual behaviour:** The free-space check is skipped.
-- **Resolution:** The check now subtracts the margin from the available space
-  instead of adding it to the declared length, so any declared length larger
-  than the free space minus the margin gets 507.
-  `lansharetest::refusesUploadsLargerThanTheFreeSpace` sends the maximum
-  `qint64` length; it crashed with `std::bad_alloc` before the fix.
-
-[issue-1024]: https://github.com/mikepadiernos/opus-fm/issues/1024
+[issue-1053]: https://github.com/mikepadiernos/opus-fm/issues/1053
 
 ### Global menu is absent for the running window
 
@@ -364,62 +239,166 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-885]: https://github.com/mikepadiernos/opus-fm/issues/885
 
-### Unreachable sync remote reported missing
-
-- **Issue:** [#817][issue-817] ![Review][review]
-- **Severity:** Medium (cloud sync, WebDAV remotes)
-- **Summary:** A sync pair whose WebDAV server refuses connections is treated as
-  if its remote folder were missing, instead of ending with the Offline outcome.
-- **Evidence:** Found during the
-  [M32.01 integration validation](acceptance/integrations.md). In the dev
-  container, KIO's WebDAV worker reports a refused connection as
-  `ERR_DOES_NOT_EXIST`, not `ERR_CANNOT_CONNECT`.
-- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL on
-  a host and port that refuse connections.
-- **Expected behaviour:** The run ends Offline, changes nothing and is retried
-  later.
-- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST` before
-  it classifies errors. The first run plans to create the remote folder; later
-  runs fail with "The remote folder ... is missing", which advises removing the
-  pair.
-- **Resolution:** When listing the remote reports `ERR_DOES_NOT_EXIST`, the
-  runner now checks the remote's parent folders up to the server root. If one
-  exists, the folder is missing as before; if none does, or a check reports a
-  connection error, the run ends Offline and changes nothing.
-  `cloudsyncrunnertest::unreachableRemoteEndsOffline`, previously an expected
-  failure, now passes, and the missing-folder tests still pass. Checking against
-  real Nextcloud and plain WebDAV servers was not possible here.
-
-### Combined panel tree test timeout
-
-- **Issue:** [#797][issue-797] ![Review][review]
-- **Severity:** Low (tests only, possibly slow roots)
-- **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about 1 in 8
-  runs when the suite runs under load, and passes when run alone.
-- **Evidence:** Observed in the headless dev container with `ctest -j4` while
-  verifying [#752][issue-752] and [#696][issue-696]. The `QTRY_COMPARE` times
-  out before the Root tree's current index reaches the pane's folder.
-- **Steps to reproduce:** In the dev container, run
-  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R 'combinedpanel|mainwindow|settings'`.
-- **Expected behaviour:** The test passes regardless of machine load.
-- **Actual behaviour:** The folder is in a temporary folder several levels below
-  `/`, so the Root tree lists each ancestor before it can select it, which can
-  exceed `QTRY_COMPARE`'s default 5 s.
-- **Resolution:** Not reproduced. About 150 runs found no failure: the function
-  alone, the function with 6 to 8 CPU-bound processes and folder churn in
-  `/tmp`, the full binary, full `ctest -j4` runs and group repeats, with and
-  without the [#798][issue-798] fix. That fix also removes shared configuration
-  as a possible cause. Unconfirmed leads: `FolderTree::reveal` clears every
-  tree's selection, including the current index, so a reveal of the other pane's
-  folder would undo the Root tree's position; and the tree's `KDirModel` lacks
-  the relist that [#696][issue-696] added to `FolderView`. The test now waits up
-  to 20 seconds instead of the default 5 seconds, which covers listing every
-  ancestor under load. It passed alone and in five consecutive runs beside six
-  CPU-bound processes; the leads above remain unconfirmed.
-
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Batch rename without RENAME_NOREPLACE
+
+- **Issue:** [#1029][issue-1029] ![Merged][merged]
+- **Severity:** Medium (batch rename on FUSE, CIFS and older filesystems).
+- **Summary:** Batch rename fails with "Could not rename" on filesystems that
+  reject `renameat2` with `RENAME_NOREPLACE`.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `src/core/batchrename.cpp` calls `renameat2(..., RENAME_NOREPLACE)` directly,
+  while `src/core/filepublish.cpp` already treats `EINVAL`, `ENOSYS` and
+  `EOPNOTSUPP` as an unsupported flag.
+- **Steps to reproduce:** Batch rename files on a filesystem that rejects
+  `RENAME_NOREPLACE`, such as some FUSE mounts.
+- **Expected behaviour:** The rename succeeds without replacing existing files,
+  or the limitation is explained and recorded as a caveat.
+- **Actual behaviour:** The first rename fails with the filesystem error.
+- **Resolution:** Merged in
+  [#1049](https://github.com/mikepadiernos/opus-fm/pull/1049). Batch rename now
+  uses `FilePublish::renameWithoutReplacing`: a no-replace rename, then a hard
+  link for files, then a checked plain rename, which the
+  [batch rename caveat](CAVEATS.md#batch-rename) records as not atomic. On an
+  rclone FUSE mount, where no-replace renames fail with `EINVAL` and hard links
+  with `EPERM`, `batchrenametest::renamesOnAFuseFolder` failed with "Invalid
+  argument" before the fix and passes after it; simulated filesystems with and
+  without hard links are covered by `renamesWhereNoReplaceIsUnsupported`.
+
+[issue-1029]: https://github.com/mikepadiernos/opus-fm/issues/1029
+
+### Commands without a timeout
+
+- **Issue:** [#1028][issue-1028] ![Merged][merged]
+- **Severity:** Medium (remote mounts, archives).
+- **Summary:** Two external commands can block without a time limit.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `RemoteMountManager::releaseFolder` runs `fusermount -u -z` with
+  `QProcess::execute` on the interface thread, and the 7z password test waits
+  for `7z t` with `waitForFinished(-1)` on a worker thread.
+- **Steps to reproduce:** Let sshfs exit without unmounting while `fusermount`
+  hangs, or test a password with a `7z` that never exits.
+- **Expected behaviour:** Neither command blocks the interface, and both end
+  after a bounded time with a clear error.
+- **Actual behaviour:** The window freezes, or a worker thread waits forever.
+- **Resolution:** Merged in
+  [#1042](https://github.com/mikepadiernos/opus-fm/pull/1042). The stale sshfs
+  cleanup now runs `fusermount -u -z` in the background and kills it after 5
+  seconds; the folder is removed and the unmounted or failed signal is sent when
+  it ends. When the application quits, the cleanup waits for at most that time
+  instead. `remotemountstest::cleansUpStaleMountsWithoutBlocking`, with a
+  `fusermount` that hangs, measured a 30-second stall of the event loop before
+  the fix. The 7z password test keeps no fixed limit: it reads every file, so
+  large archives legitimately take long, and its standard input is closed after
+  the password, so it can't wait for input. Making the test cancellable remains
+  a possible improvement.
+
+[issue-1028]: https://github.com/mikepadiernos/opus-fm/issues/1028
+
+### Compress can replace a new file
+
+- **Issue:** [#1027][issue-1027] ![Merged][merged]
+- **Severity:** Medium (data safety, compression).
+- **Summary:** ZIP and tar output is opened with truncation, so a file created
+  at the chosen archive path before the background write starts is replaced.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `ArchiveWriter::write` opens KArchive output with `QIODevice::WriteOnly`; the
+  7z path already uses `QIODevice::NewOnly` and refuses.
+- **Steps to reproduce:** Create a file at the archive path after Plasma Opus
+  chooses the name and before it writes the archive.
+- **Expected behaviour:** Compressing fails instead of replacing the file.
+- **Actual behaviour:** The file is replaced by the archive.
+- **Resolution:** Merged in
+  [#1041](https://github.com/mikepadiernos/opus-fm/pull/1041). ZIP and tar
+  output now claims the archive name with `QIODevice::NewOnly` before KArchive
+  writes it, as 7z output already did, so an existing file is refused and left
+  unchanged. `archivewritertest::neverReplacesAnExistingFile` covers every
+  format and failed for ZIP before the fix.
+
+[issue-1027]: https://github.com/mikepadiernos/opus-fm/issues/1027
+
+### Cloud sync stores URL credentials
+
+- **Issue:** [#1026][issue-1026] ![Merged][merged]
+- **Severity:** Medium (privacy, cloud sync configuration).
+- **Summary:** Sync pair remotes are stored with only the password removed, so
+  user names and credential-like query parameters reach the configuration.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `storedUrl` in `src/core/cloudsync.cpp` uses `QUrl::RemovePassword` and not
+  `UrlPrivacy::withoutCredentials`.
+- **Steps to reproduce:** Add a sync pair whose remote URL contains a user name
+  or a `token` query parameter, then inspect the configuration file.
+- **Expected behaviour:** Stored remotes contain no credentials.
+- **Actual behaviour:** The user name and query parameters are stored.
+- **Resolution:** Merged in
+  [#1040](https://github.com/mikepadiernos/opus-fm/pull/1040). A new
+  `UrlPrivacy::withoutSecrets` removes the password, fragment and
+  credential-like query parameters but keeps the user name, which identifies the
+  account and the sign-in KIO saved for it. Cloud sync remotes and the folders
+  of activity associations, which kept query parameters the same way, are stored
+  through it; the [cloud sync caveat](CAVEATS.md#remote-and-cloud-access)
+  records the behaviour. `cloudsynctest::storesRemotesWithoutCredentials` and
+  `activityassociationstest::storesFoldersWithoutSecrets` failed before the fix.
+
+[issue-1026]: https://github.com/mikepadiernos/opus-fm/issues/1026
+
+### LAN share sessions before token check
+
+- **Issue:** [#1025][issue-1025] ![Merged][merged]
+- **Severity:** Medium (security, LAN share).
+- **Summary:** Every parsed request creates a connected-device session before
+  the share token is checked, and the session list has no size limit.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `LanShareConnection` calls `session(m_peer)` after parsing headers; `target()`
+  compares the token later.
+- **Steps to reproduce:** Share a folder, then send a request without the token
+  from another device.
+- **Expected behaviour:** Only requests with the share token appear in
+  **Connected devices**, and retained sessions are bounded.
+- **Actual behaviour:** The device appears, and many source addresses can grow
+  the list without bound.
+- **Resolution:** Merged in
+  [#1038](https://github.com/mikepadiernos/opus-fm/pull/1038). Sessions are now
+  recorded only for requests whose path starts with the share token, and no
+  longer when a connection is accepted. The server keeps at most 64 sessions,
+  forgetting the least recently seen idle one.
+  `lansharetest::recordsSessionsOnlyWithTheToken` and
+  `lansharetest::limitsTheNumberOfSessions`, which uses 70 loopback source
+  addresses, failed before the fix.
+
+[issue-1025]: https://github.com/mikepadiernos/opus-fm/issues/1025
+
+### LAN share upload size overflow
+
+- **Issue:** [#1024][issue-1024] ![Merged][merged]
+- **Severity:** Medium (security, LAN share uploads; needs the share token).
+- **Summary:** The upload free-space check adds a 16 MiB margin to the declared
+  length, which overflows for lengths close to the 64-bit maximum and skips the
+  507 response.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `startUpload` in `src/core/lanshare.cpp` compares
+  `m_remaining + freeSpaceMargin` with the available space.
+- **Steps to reproduce:** Send an authenticated `PUT` with a `Content-Length`
+  close to the maximum `qint64`.
+- **Expected behaviour:** The upload is refused with 507.
+- **Actual behaviour:** The free-space check is skipped.
+- **Resolution:** Merged in
+  [#1037](https://github.com/mikepadiernos/opus-fm/pull/1037). The check now
+  subtracts the margin from the available space instead of adding it to the
+  declared length, so any declared length larger than the free space minus the
+  margin gets 507. `lansharetest::refusesUploadsLargerThanTheFreeSpace` sends
+  the maximum `qint64` length; it crashed with `std::bad_alloc` before the fix.
+
+[issue-1024]: https://github.com/mikepadiernos/opus-fm/issues/1024
 
 ### Show Toolbar moves to the end of Settings
 
@@ -796,6 +775,34 @@ In the same order as the [tracking table](#current-tracked-issues).
   `filtertest::pinnedItemsStayInsideTheirGroup` groups by extension and by type
   in the icons view; it crashed before the fix and passes after it.
 
+### Unreachable sync remote reported missing
+
+- **Issue:** [#817][issue-817] ![Merged][merged]
+- **Severity:** Medium (cloud sync, WebDAV remotes)
+- **Summary:** A sync pair whose WebDAV server refuses connections is treated as
+  if its remote folder were missing, instead of ending with the Offline outcome.
+- **Evidence:** Found during the
+  [M32.01 integration validation](acceptance/integrations.md). In the dev
+  container, KIO's WebDAV worker reports a refused connection as
+  `ERR_DOES_NOT_EXIST`, not `ERR_CANNOT_CONNECT`.
+- **Steps to reproduce:** Preview or run a pair whose remote is a WebDAV URL on
+  a host and port that refuse connections.
+- **Expected behaviour:** The run ends Offline, changes nothing and is retried
+  later.
+- **Actual behaviour:** `CloudSync::Runner` handles `ERR_DOES_NOT_EXIST` before
+  it classifies errors. The first run plans to create the remote folder; later
+  runs fail with "The remote folder ... is missing", which advises removing the
+  pair.
+- **Resolution:** Merged in
+  [#1043](https://github.com/mikepadiernos/opus-fm/pull/1043). When listing the
+  remote reports `ERR_DOES_NOT_EXIST`, the runner now checks the remote's parent
+  folders up to the server root. If one exists, the folder is missing as before;
+  if none does, or a check reports a connection error, the run ends Offline and
+  changes nothing. `cloudsyncrunnertest::unreachableRemoteEndsOffline`,
+  previously an expected failure, now passes, and the missing-folder tests still
+  pass. Checking against real Nextcloud and plain WebDAV servers was not
+  possible here.
+
 ### Canceled library refresh marks missing
 
 - **Issue:** [#803][issue-803] ![Merged][merged]
@@ -923,6 +930,35 @@ In the same order as the [tracking table](#current-tracked-issues).
   the settings, main window, integration and Yazi mode group, with no
   configuration failures or hangs. The remaining Vim go-to-parent failure is
   tracked as [#800][issue-800].
+
+### Combined panel tree test timeout
+
+- **Issue:** [#797][issue-797] ![Merged][merged]
+- **Severity:** Low (tests only, possibly slow roots)
+- **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about 1 in 8
+  runs when the suite runs under load, and passes when run alone.
+- **Evidence:** Observed in the headless dev container with `ctest -j4` while
+  verifying [#752][issue-752] and [#696][issue-696]. The `QTRY_COMPARE` times
+  out before the Root tree's current index reaches the pane's folder.
+- **Steps to reproduce:** In the dev container, run
+  `ctest --test-dir build-container -j4 --repeat until-fail:16 -R 'combinedpanel|mainwindow|settings'`.
+- **Expected behaviour:** The test passes regardless of machine load.
+- **Actual behaviour:** The folder is in a temporary folder several levels below
+  `/`, so the Root tree lists each ancestor before it can select it, which can
+  exceed `QTRY_COMPARE`'s default 5 s.
+- **Resolution:** Merged in
+  [#1039](https://github.com/mikepadiernos/opus-fm/pull/1039). Not reproduced.
+  About 150 runs found no failure: the function alone, the function with 6 to 8
+  CPU-bound processes and folder churn in `/tmp`, the full binary, full
+  `ctest -j4` runs and group repeats, with and without the [#798][issue-798]
+  fix. That fix also removes shared configuration as a possible cause.
+  Unconfirmed leads: `FolderTree::reveal` clears every tree's selection,
+  including the current index, so a reveal of the other pane's folder would undo
+  the Root tree's position; and the tree's `KDirModel` lacks the relist that
+  [#696][issue-696] added to `FolderView`. The test now waits up to 20 seconds
+  instead of the default 5 seconds, which covers listing every ancestor under
+  load. It passed alone and in five consecutive runs beside six CPU-bound
+  processes; the leads above remain unconfirmed.
 
 ### Install build failure
 
