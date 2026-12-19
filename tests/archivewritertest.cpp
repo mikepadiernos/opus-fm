@@ -202,6 +202,23 @@ private Q_SLOTS:
         QVERIFY(QFile::exists(existing.fileName()));
     }
 
+    void neverReplacesAnExistingFile()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        for (const Format format : {Format::Zip, Format::ZipStored, Format::TarGz, Format::TarXz, Format::TarZstd, Format::SevenZip}) {
+            // The file can appear after the caller chose a free name.
+            QFile existing(root.filePath(QStringLiteral("taken.") + ArchiveWriter::suffix(format)));
+            QVERIFY(existing.open(QIODevice::WriteOnly));
+            existing.write("keep");
+            existing.close();
+            QVERIFY(!ArchiveWriter::write(existing.fileName(), format, {path(QStringLiteral("note.txt"))}).isEmpty());
+            QVERIFY(existing.open(QIODevice::ReadOnly));
+            QCOMPARE(existing.readAll(), QByteArray("keep"));
+            existing.close();
+        }
+    }
+
     void encryptedZipRequiresPasswordAndExtractsSafely()
     {
         QTemporaryDir root;

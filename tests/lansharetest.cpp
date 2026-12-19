@@ -14,6 +14,9 @@
 #include <QTest>
 #include <QTimer>
 
+#include <algorithm>
+#include <limits>
+
 namespace
 {
 const QString token = QStringLiteral("testtoken");
@@ -177,6 +180,35 @@ private Q_SLOTS:
         QVERIFY(m_server.sessions().first().requests >= 4);
     }
 
+    void recordsSessionsOnlyWithTheToken()
+    {
+        startServer();
+        QCOMPARE(get("/wrongtoken/shared/hello.txt").status, 404);
+        QCOMPARE(get("/").status, 404);
+        QCOMPARE(request("OPTIONS /wrongtoken/ HTTP/1.1\r\n\r\n").status, 404);
+        QVERIFY(m_server.sessions().isEmpty());
+
+        QCOMPARE(get("/testtoken/shared/hello.txt").status, 200);
+        QCOMPARE(m_server.sessions().size(), 1);
+    }
+
+    void limitsTheNumberOfSessions()
+    {
+        startServer();
+        // Every address in 127.0.0.0/8 reaches the loopback server as a different peer.
+        constexpr int peers = 70;
+        for (int i = 0; i < peers; ++i) {
+            const QHostAddress source(QStringLiteral("127.0.1.%1").arg(i + 1));
+            QCOMPARE(request("GET /testtoken/shared/hello.txt HTTP/1.1\r\n\r\n", nullptr, source).status, 200);
+        }
+        const QList<LanShareSession> sessions = m_server.sessions();
+        QVERIFY(sessions.size() < peers);
+        const bool keepsNewest = std::any_of(sessions.cbegin(), sessions.cend(), [](const LanShareSession &session) {
+            return session.peer == QStringLiteral("127.0.1.%1").arg(peers);
+        });
+        QVERIFY(keepsNewest);
+    }
+
     void streamsLargeFiles()
     {
         QByteArray content(3 * 1024 * 1024 + 17, Qt::Uninitialized);
@@ -285,6 +317,16 @@ private Q_SLOTS:
         QCOMPARE(request("PUT /testtoken/shared/b.txt HTTP/1.1\r\nContent-Length: 1\r\n\r\nx").status, 403);
         QVERIFY(!QFile::exists(path(QStringLiteral("uploads/b.txt"))));
 
+        const QStringList leftovers = QDir(path(QStringLiteral("uploads"))).entryList({QStringLiteral(".opus-upload-*")}, QDir::Files | QDir::Hidden);
+        QVERIFY2(leftovers.isEmpty(), qPrintable(leftovers.join(QLatin1Char(','))));
+    }
+
+    void refusesUploadsLargerThanTheFreeSpace()
+    {
+        startServer(path(QStringLiteral("uploads")));
+        const QByteArray length = QByteArray::number(std::numeric_limits<qint64>::max());
+        QCOMPARE(request("PUT /testtoken/uploads/huge.bin HTTP/1.1\r\nContent-Length: " + length + "\r\n\r\n").status, 507);
+        QVERIFY(!QFile::exists(path(QStringLiteral("uploads/huge.bin"))));
         const QStringList leftovers = QDir(path(QStringLiteral("uploads"))).entryList({QStringLiteral(".opus-upload-*")}, QDir::Files | QDir::Hidden);
         QVERIFY2(leftovers.isEmpty(), qPrintable(leftovers.join(QLatin1Char(','))));
     }
@@ -478,7 +520,7 @@ private:
         return request("GET " + target + " HTTP/1.1\r\nHost: localhost\r\n\r\n");
     }
 
-    Response request(const QByteArray &raw, QSslCertificate *peer = nullptr)
+    Response request(const QByteArray &raw, QSslCertificate *peer = nullptr, const QHostAddress &source = QHostAddress())
     {
         QSslSocket socket;
         QByteArray data;
@@ -506,6 +548,9 @@ private:
             connect(&socket, &QAbstractSocket::connected, &socket, [&] {
                 socket.write(raw);
             });
+            if (!source.isNull() && !socket.bind(source)) {
+                return {};
+            }
             socket.connectToHost(QHostAddress(QHostAddress::LocalHost), m_server.port());
         }
         loop.exec();

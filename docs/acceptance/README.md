@@ -101,18 +101,18 @@ with #477, and the not-exercised lists in each record feed #472.
 [Docs index](../README.md) ·
 [M32.01 Review and acceptance](../refinements/00-review-and-acceptance.md)
 
-[issue-470]: https://github.com/mikepadiernos/plasma-opus/issues/470
-[issue-471]: https://github.com/mikepadiernos/plasma-opus/issues/471
-[issue-472]: https://github.com/mikepadiernos/plasma-opus/issues/472
-[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
-[issue-805]: https://github.com/mikepadiernos/plasma-opus/issues/805
-[issue-806]: https://github.com/mikepadiernos/plasma-opus/issues/806
-[issue-807]: https://github.com/mikepadiernos/plasma-opus/issues/807
-[issue-808]: https://github.com/mikepadiernos/plasma-opus/issues/808
-[issue-809]: https://github.com/mikepadiernos/plasma-opus/issues/809
-[issue-810]: https://github.com/mikepadiernos/plasma-opus/issues/810
-[issue-811]: https://github.com/mikepadiernos/plasma-opus/issues/811
-[issue-812]: https://github.com/mikepadiernos/plasma-opus/issues/812
-[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
-[issue-818]: https://github.com/mikepadiernos/plasma-opus/issues/818
-[issue-821]: https://github.com/mikepadiernos/plasma-opus/issues/821
+[issue-470]: https://github.com/mikepadiernos/opus-fm/issues/470
+[issue-471]: https://github.com/mikepadiernos/opus-fm/issues/471
+[issue-472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[issue-477]: https://github.com/mikepadiernos/opus-fm/issues/477
+[issue-805]: https://github.com/mikepadiernos/opus-fm/issues/805
+[issue-806]: https://github.com/mikepadiernos/opus-fm/issues/806
+[issue-807]: https://github.com/mikepadiernos/opus-fm/issues/807
+[issue-808]: https://github.com/mikepadiernos/opus-fm/issues/808
+[issue-809]: https://github.com/mikepadiernos/opus-fm/issues/809
+[issue-810]: https://github.com/mikepadiernos/opus-fm/issues/810
+[issue-811]: https://github.com/mikepadiernos/opus-fm/issues/811
+[issue-812]: https://github.com/mikepadiernos/opus-fm/issues/812
+[issue-817]: https://github.com/mikepadiernos/opus-fm/issues/817
+[issue-818]: https://github.com/mikepadiernos/opus-fm/issues/818
+[issue-821]: https://github.com/mikepadiernos/opus-fm/issues/821

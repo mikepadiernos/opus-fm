@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 [![Edge cases](https://img.shields.io/badge/edge-cases-3daee9?style=flat-square)](../EDGE.md)
 ![M32.07 Functional and security testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
@@ -22,22 +22,21 @@ confirmed defects.
 > [native and first-run walkthroughs](../testing/workflows.md) record physical
 > keyboard and Orca observations, findings and unexercised environments. The
 > [feature and test coverage](../testing/coverage.md) inventory
-> ([#470](https://github.com/mikepadiernos/plasma-opus/issues/470)) maps
-> features and entry points to tests and manual records, measures line coverage
-> by area and lists the gaps. The
-> [trust boundary review](../testing/security.md)
-> ([#473](https://github.com/mikepadiernos/plasma-opus/issues/473)) tested
-> hostile names, archives, commands and imported data, and fixed what it found.
-> The [privacy and secret handling](../testing/privacy.md)
-> ([#474](https://github.com/mikepadiernos/plasma-opus/issues/474)) records
+> ([#470](https://github.com/mikepadiernos/opus-fm/issues/470)) maps features
+> and entry points to tests and manual records, measures line coverage by area
+> and lists the gaps. The [trust boundary review](../testing/security.md)
+> ([#473](https://github.com/mikepadiernos/opus-fm/issues/473)) tested hostile
+> names, archives, commands and imported data, and fixed what it found. The
+> [privacy and secret handling](../testing/privacy.md)
+> ([#474](https://github.com/mikepadiernos/opus-fm/issues/474)) records
 > synthetic credential handling, backup filtering and remaining limits. The
 > [static analysis and dependency review](../testing/analysis.md)
-> ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475)) records
-> analyzer findings and unavailable tooling. The
+> ([#475](https://github.com/mikepadiernos/opus-fm/issues/475)) records analyzer
+> findings and unavailable tooling. The
 > [sanitizer run record](../testing/sanitizers.md)
-> ([#678](https://github.com/mikepadiernos/plasma-opus/issues/678)) adds opt-in
+> ([#678](https://github.com/mikepadiernos/opus-fm/issues/678)) adds opt-in
 > ASan/UBSan and ThreadSanitizer builds. The [CI evaluation](../testing/ci.md)
-> ([#679](https://github.com/mikepadiernos/plasma-opus/issues/679)) separates
+> ([#679](https://github.com/mikepadiernos/opus-fm/issues/679)) separates
 > ordinary, coverage, analysis and sanitizer jobs. The
 > [testing records](../testing/README.md) collect the results. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.07; its
@@ -91,7 +90,7 @@ of risk, recording evidence for each scenario and skipped environment.
    reports to identify gaps without treating coverage as proof of correctness.
    Record missing coverage and unavailable features explicitly; extend the
    matrix when later features ship.
-   ([#470](https://github.com/mikepadiernos/plasma-opus/issues/470))
+   ([#470](https://github.com/mikepadiernos/opus-fm/issues/470))
 2. Establish isolated fixtures and representative test environments. Use
    temporary directories, test-mode configuration and synthetic credentials;
    never use real home, trash, user data or production remote services.
@@ -99,27 +98,26 @@ of risk, recording evidence for each scenario and skipped environment.
    cancellation, partial failure, recovery, persistence and cross-feature
    interaction. Verify destructive operations and confirmations only against
    disposable fixtures.
-   ([#471](https://github.com/mikepadiernos/plasma-opus/issues/471))
+   ([#471](https://github.com/mikepadiernos/opus-fm/issues/471))
 4. Exercise keyboard, pointer, assistive technology, animations, layouts,
    translations and representative desktop setups. Cover region and pane
    bindings, sliding and floating panes, placements and restored layouts;
    include workspace profiles and the merged M27 and M28 Activity associations.
    Include missing optional dependencies and local or remote failures; record
    skipped environments.
-   ([#472](https://github.com/mikepadiernos/plasma-opus/issues/472))
+   ([#472](https://github.com/mikepadiernos/opus-fm/issues/472))
 5. Conduct documented first-run and experienced-user walkthroughs, including
    keyboard and assistive-technology use. Capture reproducible confusion and
    regressions; resolve or triage findings.
-   ([#491](https://github.com/mikepadiernos/plasma-opus/issues/491))
+   ([#491](https://github.com/mikepadiernos/opus-fm/issues/491))
 6. Review trust boundaries and test adversarial inputs for file operations,
    archives, paths, links, commands, terminal integration and imported data.
    Check validation, permissions, confirmations and errors without executing
-   untrusted code.
-   ([#473](https://github.com/mikepadiernos/plasma-opus/issues/473))
+   untrusted code. ([#473](https://github.com/mikepadiernos/opus-fm/issues/473))
 7. Check privacy and synthetic secret handling in settings, sessions, backups,
    logs, temporary files and remote connections. Record limitations rather than
    assuming heuristic secret filtering is complete.
-   ([#474](https://github.com/mikepadiernos/plasma-opus/issues/474))
+   ([#474](https://github.com/mikepadiernos/opus-fm/issues/474))
 8. Run suitable static analysis and dependency checks and document a security
    review. Evaluate clang-tidy and PVS-Studio with their licensing and
    integration costs; apply the C++ Core Guidelines where compatible with Qt/KDE
@@ -127,12 +125,12 @@ of risk, recording evidence for each scenario and skipped environment.
    UndefinedBehaviorSanitizer tests on supported toolchains, and evaluate
    ThreadSanitizer separately for concurrency. Record unsupported environments,
    investigate findings, rerun affected checks after fixes and list residual
-   risks. ([#475](https://github.com/mikepadiernos/plasma-opus/issues/475);
-   sanitizers: [#678](https://github.com/mikepadiernos/plasma-opus/issues/678))
+   risks. ([#475](https://github.com/mikepadiernos/opus-fm/issues/475);
+   sanitizers: [#678](https://github.com/mikepadiernos/opus-fm/issues/678))
 9. Evaluate running the applicable tests, formatting and analysis in CI using
    documented toolchains and dependencies. Keep sanitizer configurations
    separate where required and report unavailable checks explicitly.
-   ([#679](https://github.com/mikepadiernos/plasma-opus/issues/679))
+   ([#679](https://github.com/mikepadiernos/opus-fm/issues/679))
 
 ## Recorded scope
 

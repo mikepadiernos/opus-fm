@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Acceptance index](https://img.shields.io/badge/acceptance-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #808](https://img.shields.io/badge/issue-%23808-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/808)
+[![Issue #808](https://img.shields.io/badge/issue-%23808-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/808)
 ![M32.01 Integration validation](https://img.shields.io/badge/M32.01-Integration%20validation-8957e5?style=flat-square)
 ![Acceptance record](https://img.shields.io/badge/acceptance-record-6e7781?style=flat-square)
 
@@ -438,9 +438,9 @@ Findings:
 - **Inference:** `filechooser.cpp:267-270` uses a folder suggested by the
   application without checking that it exists, unlike the remembered folder.
 
-[issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
-[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
-[issue-808]: https://github.com/mikepadiernos/plasma-opus/issues/808
+[issue-748]: https://github.com/mikepadiernos/opus-fm/issues/748
+[issue-817]: https://github.com/mikepadiernos/opus-fm/issues/817
+[issue-808]: https://github.com/mikepadiernos/opus-fm/issues/808
 [todo]: ../TODO.md
 [todo-808]: ../TODO.md#combined-integrations-on-plasma-808
 [todo-286]: ../TODO.md#system-file-chooser-on-plasma-286

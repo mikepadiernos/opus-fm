@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Development guide](https://img.shields.io/badge/guide-development-3daee9?style=flat-square)](README.md)
 [![M32.06 Performance](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)](../refinements/05-performance.md)
-[![Issue #477](https://img.shields.io/badge/issue-%23477-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/477)
+[![Issue #477](https://img.shields.io/badge/issue-%23477-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/477)
 
 Plasma Opus can record how long it takes to start, to open Preferences and to
 show each of its pages, with its memory use at each step. This document explains
@@ -365,9 +365,9 @@ These limits are tracked in the
   isn't profiled, nor are a second window or a restored workspace with many
   panes.
 
-[#478]: https://github.com/mikepadiernos/plasma-opus/issues/478
-[#479]: https://github.com/mikepadiernos/plasma-opus/issues/479
-[#481]: https://github.com/mikepadiernos/plasma-opus/issues/481
+[#478]: https://github.com/mikepadiernos/opus-fm/issues/478
+[#479]: https://github.com/mikepadiernos/opus-fm/issues/479
+[#481]: https://github.com/mikepadiernos/opus-fm/issues/481
 
 ---
 

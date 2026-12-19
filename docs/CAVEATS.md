@@ -146,7 +146,7 @@ tracked in its own issue:
     - Comment: [#265.7021749894][comment-265]
   - **Alternative:** Stage remote files locally with Dolphin.
     - Comment:
-      [#265.7029669109](https://github.com/mikepadiernos/plasma-opus/issues/265#issuecomment-7029669109)
+      [#265.7029669109](https://github.com/mikepadiernos/opus-fm/issues/265#issuecomment-7029669109)
   - **Since M27:** [M27 remote connection profiles](ROADMAP.md#m27-integrations)
     browse remote locations but do not add remote archive creation or testing.
     - Comment: [#265.7021749894][comment-265]
@@ -168,10 +168,10 @@ tracked in its own issue:
   - **Alternatives:**
     - Encrypt an entire archive separately with GnuPG.
       - Comment:
-        [#255.7029665897](https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7029665897)
+        [#255.7029665897](https://github.com/mikepadiernos/opus-fm/issues/255#issuecomment-7029665897)
     - Extract into a fresh staging directory first.
       - Comment:
-        [#256.7029666231](https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7029666231)
+        [#256.7029666231](https://github.com/mikepadiernos/opus-fm/issues/256#issuecomment-7029666231)
     - For encrypted 7z archives with encrypted file names, choose **More Options
       in Ark…** in the Compress dialog; see [Ark integration](#ark-integration).
 
@@ -208,7 +208,7 @@ tracked in its own issue:
   - **Alternative:** Try standalone Ark with its 7z backend, or **File › Archive
     › Open in Ark**.
     - Comment:
-      [#36.7029665511](https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7029665511)
+      [#36.7029665511](https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7029665511)
   - **Ark:** **More Options in Ark…** creates encrypted 7z archives through
     Ark's dialog. It does not change built-in extraction or guarantee safe
     password handling; see [Ark integration](#ark-integration).
@@ -216,7 +216,7 @@ tracked in its own issue:
 
 ### KArchive 7z header bytes
 
-- **Issue:** [#894](https://github.com/mikepadiernos/plasma-opus/issues/894).
+- **Issue:** [#894](https://github.com/mikepadiernos/opus-fm/issues/894).
 - **Current behaviour:** KArchive `6.33.0-1.fc44` can reject valid encrypted 7z
   archives with `Error while reading main streams information`. Its signed-byte
   parser mistakes a `0xFF` coder-property byte for end of input. Randomly
@@ -233,14 +233,13 @@ tracked in its own issue:
   [Ark integration](#ark-integration) describes an alternative and its
   shared-system password-argument limitation.
   - Comment:
-    [#894.7741065095](https://github.com/mikepadiernos/plasma-opus/issues/894#issuecomment-7741065095)
+    [#894.7741065095](https://github.com/mikepadiernos/opus-fm/issues/894#issuecomment-7741065095)
 
 ### Ark integration
 
 Plasma Opus hands archives to Ark, KDE's archiving tool, when it is installed
-([#313][issue-313],
-[#280](https://github.com/mikepadiernos/plasma-opus/issues/280),
-[#647](https://github.com/mikepadiernos/plasma-opus/issues/647)):
+([#313][issue-313], [#280](https://github.com/mikepadiernos/opus-fm/issues/280),
+[#647](https://github.com/mikepadiernos/opus-fm/issues/647)):
 
 - **Current behaviour:** **File › Archive › Open in Ark** opens one local
   archive in Ark's own window, where entries can be added, renamed or removed
@@ -281,7 +280,7 @@ Plasma Opus hands archives to Ark, KDE's archiving tool, when it is installed
 - **Alternative proposal:** Consider a user-controlled external archiver
   handoff.
   - Comment:
-    [#313.7029672463](https://github.com/mikepadiernos/plasma-opus/issues/313#issuecomment-7029672463)
+    [#313.7029672463](https://github.com/mikepadiernos/opus-fm/issues/313#issuecomment-7029672463)
 
 ## Folder metadata and listings
 
@@ -300,7 +299,7 @@ its own issue:
     - Comment: [#263.7021748197][comment-263]
   - **Alternative:** Keep longer notes in a separate file.
     - Comment:
-      [#263.7029668469](https://github.com/mikepadiernos/plasma-opus/issues/263#issuecomment-7029668469)
+      [#263.7029668469](https://github.com/mikepadiernos/opus-fm/issues/263#issuecomment-7029668469)
   - **Native tagging:** [M23 library fields](#native-tagging) are separate from
     folder notes and do not remove these metadata limits.
     - Comment: [#263.7021748197][comment-263]
@@ -316,7 +315,7 @@ its own issue:
     - Comment: [#261.7021745774][comment-261]
   - **Alternative:** Use live search and reveal a result in its folder.
     - Comment:
-      [#261.7029667831](https://github.com/mikepadiernos/plasma-opus/issues/261#issuecomment-7029667831)
+      [#261.7029667831](https://github.com/mikepadiernos/opus-fm/issues/261#issuecomment-7029667831)
 
 - **Folder sizes:** Background calculations skip symbolic links to directories.
   Calculated sizes are snapshots and can become stale when changes occur outside
@@ -330,14 +329,13 @@ its own issue:
     - Comment: [#262.7021746538][comment-262]
   - **Alternative:** Take an on-demand size snapshot with GNU `du`.
     - Comment:
-      [#262.7029668154](https://github.com/mikepadiernos/plasma-opus/issues/262#issuecomment-7029668154)
+      [#262.7029668154](https://github.com/mikepadiernos/opus-fm/issues/262#issuecomment-7029668154)
 
 ## Password-gated folders
 
 **File › Password Protection** gates local folders behind a password inside
-Plasma Opus only
-([#406](https://github.com/mikepadiernos/plasma-opus/issues/406); feature
-[#402](https://github.com/mikepadiernos/plasma-opus/issues/402)):
+Plasma Opus only ([#406](https://github.com/mikepadiernos/opus-fm/issues/406);
+feature [#402](https://github.com/mikepadiernos/opus-fm/issues/402)):
 
 - **Current behaviour:** A protected folder starts locked in every new session.
   While it is locked, Plasma Opus shows the folder with a lock icon but does not
@@ -375,25 +373,25 @@ Plasma Opus only
   separately. Lock protected folders before leaving the desktop, move them only
   in Plasma Opus, and remove protection before deleting a folder.
   - Comment:
-    [#406.7040077820](https://github.com/mikepadiernos/plasma-opus/issues/406#issuecomment-7040077820)
+    [#406.7040077820](https://github.com/mikepadiernos/opus-fm/issues/406#issuecomment-7040077820)
 - **Alternatives:**
   - **Cooperative prompts:** Explore a shared gate only with file managers that
     explicitly support it. Unsupported apps and direct access can bypass it;
     cross-manager support is not established and this is not security.
     - Comment:
-      [#406.7040078439](https://github.com/mikepadiernos/plasma-opus/issues/406#issuecomment-7040078439)
+      [#406.7040078439](https://github.com/mikepadiernos/opus-fm/issues/406#issuecomment-7040078439)
   - **Separate identities:** Use ownership and ACLs to restrict access to
     selected user or service identities. Apps with the same credentials retain
     the same ordinary access; this does not add a folder-password prompt.
     Privileged users can override controls, and administration requires care.
     - Comment:
-      [#406.7040079139](https://github.com/mikepadiernos/plasma-opus/issues/406#issuecomment-7040079139)
+      [#406.7040079139](https://github.com/mikepadiernos/opus-fm/issues/406#issuecomment-7040079139)
   - **Application sandboxing:** Restrict a controlled set of sandboxed apps and
     grant chosen apps access through supported sandbox or portal mechanisms.
     Unsandboxed same-user processes can still access the folder; support and
     permissions vary, so this is not universal password enforcement.
     - Comment:
-      [#406.7040079777](https://github.com/mikepadiernos/plasma-opus/issues/406#issuecomment-7040079777)
+      [#406.7040079777](https://github.com/mikepadiernos/opus-fm/issues/406#issuecomment-7040079777)
 - **Proposed improvements:** Gate locked folders when dragging them out, hide
   their sizes and names in Properties, history and collections, add an idle
   auto-lock, and offer Plasma Vault for folders that need encryption.
@@ -414,7 +412,7 @@ in its own issue:
     - Comment: [#259.7021744368][comment-259]
   - **Alternative:** Open the file with a separate application.
     - Comment:
-      [#259.7029667136](https://github.com/mikepadiernos/plasma-opus/issues/259#issuecomment-7029667136)
+      [#259.7029667136](https://github.com/mikepadiernos/opus-fm/issues/259#issuecomment-7029667136)
 
 - **Preview limits:** Images are limited to 8 MiB and 40 megapixels. Text
   previews use UTF-8 and default to the first 1 MiB; lines longer than 16,384
@@ -433,7 +431,7 @@ in its own issue:
     - Comment: [#264.7021749088][comment-264]
   - **Alternative:** Use Kate or KWrite for long-line text.
     - Comment:
-      [#264.7029668772](https://github.com/mikepadiernos/plasma-opus/issues/264#issuecomment-7029668772)
+      [#264.7029668772](https://github.com/mikepadiernos/opus-fm/issues/264#issuecomment-7029668772)
   - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations) launch
     separate editors; they do not increase Plasma Opus preview limits.
     - Comment: [#264.7021749088][comment-264]
@@ -446,7 +444,7 @@ in its own issue:
     - Comment: [#267.7021751490][comment-267]
   - **Alternative:** Use a separate browser for trusted rendered documents.
     - Comment:
-      [#267.7029669771](https://github.com/mikepadiernos/plasma-opus/issues/267#issuecomment-7029669771)
+      [#267.7029669771](https://github.com/mikepadiernos/opus-fm/issues/267#issuecomment-7029669771)
 
 - **Gallery:** The gallery supports local files only. Gallery images and batch
   conversion inputs are limited to 128 MiB and 40 megapixels. Saving edits or
@@ -463,10 +461,10 @@ in its own issue:
   - **Alternatives:**
     - Keep the metadata-bearing original alongside an edited copy.
       - Comment:
-        [#260.7029667492](https://github.com/mikepadiernos/plasma-opus/issues/260#issuecomment-7029667492)
+        [#260.7029667492](https://github.com/mikepadiernos/opus-fm/issues/260#issuecomment-7029667492)
     - Try a separate image viewer for a local copy.
       - Comment:
-        [#266.7029669439](https://github.com/mikepadiernos/plasma-opus/issues/266#issuecomment-7029669439)
+        [#266.7029669439](https://github.com/mikepadiernos/opus-fm/issues/266#issuecomment-7029669439)
 
 - **Batch conversion:** Conversion reads files on disk, not unsaved gallery
   edits, and turns animated images into still images. The conversion dialog
@@ -479,14 +477,13 @@ in its own issue:
   - **Alternative proposal:** Consider a future animation-aware conversion
     backend.
     - Comment:
-      [#303.7029670421](https://github.com/mikepadiernos/plasma-opus/issues/303#issuecomment-7029670421)
+      [#303.7029670421](https://github.com/mikepadiernos/opus-fm/issues/303#issuecomment-7029670421)
 
 ## Gallery image comparison
 
 The gallery's **Compare** view shows two images side by side, with linked zoom,
-pan and rotation
-([#857](https://github.com/mikepadiernos/plasma-opus/issues/857),
-[#763](https://github.com/mikepadiernos/plasma-opus/issues/763)). See
+pan and rotation ([#857](https://github.com/mikepadiernos/opus-fm/issues/857),
+[#763](https://github.com/mikepadiernos/opus-fm/issues/763)). See
 [interaction](refinements/03-interaction.md#image-comparison) for how it works.
 
 - **Local images only:** Comparison works on the gallery's images, so it
@@ -520,7 +517,7 @@ pan and rotation
   image editor. Turn **Link Views** off to inspect each side on its own, and on
   again to match the other side to the one last used.
   - Comment:
-    [#857.7339341060](https://github.com/mikepadiernos/plasma-opus/issues/857#issuecomment-7339341060)
+    [#857.7339341060](https://github.com/mikepadiernos/opus-fm/issues/857#issuecomment-7339341060)
 - **Proposed improvements:**
   - Make <kbd>Esc</kbd> leave comparison before it closes the gallery.
   - Offer a 1:1 pixel mode across sides, and an overlay, swipe or difference
@@ -532,8 +529,8 @@ pan and rotation
 
 **Open in Viewer** in the preview panel and **Tools › Compare › Compare
 Documents** open documents in Okular or Lektra, started as separate applications
-([#858](https://github.com/mikepadiernos/plasma-opus/issues/858),
-[#764](https://github.com/mikepadiernos/plasma-opus/issues/764)). See
+([#858](https://github.com/mikepadiernos/opus-fm/issues/858),
+[#764](https://github.com/mikepadiernos/opus-fm/issues/764)). See
 [interaction](refinements/03-interaction.md#external-document-viewers) for how
 it works.
 
@@ -573,7 +570,7 @@ it works.
   When Okular is installed and only one document should open in Lektra, open it
   with **Open With** instead.
   - Comment:
-    [#858.7339892460](https://github.com/mikepadiernos/plasma-opus/issues/858#issuecomment-7339892460)
+    [#858.7339892460](https://github.com/mikepadiernos/opus-fm/issues/858#issuecomment-7339892460)
 - **Proposed improvements:**
   - Add a document viewer preference under **Preferences › Applications**.
   - Find Flatpak and Snap viewers by their application IDs.
@@ -595,7 +592,7 @@ these limits, each tracked in its own issue:
     - Comment: [#307.7021754467][comment-307]
   - **Alternative:** Use a standalone editor and an explicit backup copy.
     - Comment:
-      [#307.7029671086](https://github.com/mikepadiernos/plasma-opus/issues/307#issuecomment-7029671086)
+      [#307.7029671086](https://github.com/mikepadiernos/opus-fm/issues/307#issuecomment-7029671086)
   - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations) are
     separate applications and do not expand Plasma Opus draft storage.
     - Comment: [#307.7021754467][comment-307]
@@ -629,7 +626,7 @@ these limits, each tracked in its own issue:
   - **Alternative:** Compare a saved copy against the original before adopting
     edits.
     - Comment:
-      [#309.7029671476](https://github.com/mikepadiernos/plasma-opus/issues/309#issuecomment-7029671476)
+      [#309.7029671476](https://github.com/mikepadiernos/opus-fm/issues/309#issuecomment-7029671476)
   - **Since M27:** [M27 editor integrations](ROADMAP.md#m27-integrations) do not
     change the built-in visual editor's Markdown limitations.
     - Comment: [#309.7021755164][comment-309]
@@ -652,7 +649,7 @@ these limits, each tracked in its own issue:
 ## Yazi mode
 
 The M25 [Yazi mode](guides/yazi-mode.md) has these limits
-([#723](https://github.com/mikepadiernos/plasma-opus/issues/723)):
+([#723](https://github.com/mikepadiernos/opus-fm/issues/723)):
 
 - **Scope:** Yazi mode is a native Qt/KDE browsing mode inspired by Yazi. It
   doesn't run Yazi or read its configuration, keymaps, themes or plugins.
@@ -693,7 +690,7 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
 - **Performance:** Since M32.01, the first listing of a folder with 20,000 files
   takes about 1.1 s with or without Yazi mode, without stalling the window.
   Switching such a folder to the Compact view still takes about 1.4 s
-  ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
+  ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
 
 - **Recommendation:**
   - **Scope:** Use Yazi itself, for example in the embedded terminal, when you
@@ -721,18 +718,18 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
   - **Performance:** Avoid the Compact view in very large folders; use Details
     or Icons, or filter the folder first.
   - Comment:
-    [#723.7180859654](https://github.com/mikepadiernos/plasma-opus/issues/723#issuecomment-7180859654)
+    [#723.7180859654](https://github.com/mikepadiernos/opus-fm/issues/723#issuecomment-7180859654)
 - **Proposed improvements:**
   - A remote preview download policy shared with the preview panel.
   - Track paste and trash jobs in the Yazi transfer indicator.
   - A faster Compact view layout for very large folders
-    ([#821](https://github.com/mikepadiernos/plasma-opus/issues/821)).
+    ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
 
 ## Yazi mode settings
 
 The M26 [Yazi mode settings](guides/yazi-mode.md#settings) under **Preferences ›
 Yazi Mode** have these limits
-([#725](https://github.com/mikepadiernos/plasma-opus/issues/725)):
+([#725](https://github.com/mikepadiernos/opus-fm/issues/725)):
 
 - **Activation:** Each pane's default mode and restore option apply only when a
   window opens; open panes keep their current mode. The restore option matters
@@ -784,7 +781,7 @@ Yazi Mode** have these limits
   - **Reset:** Use the Yazi Mode button instead of **Defaults** when only Yazi
     settings should change.
   - Comment:
-    [#725.7182507952](https://github.com/mikepadiernos/plasma-opus/issues/725#issuecomment-7182507952)
+    [#725.7182507952](https://github.com/mikepadiernos/opus-fm/issues/725#issuecomment-7182507952)
 - **Proposed improvements:**
   - Editable Yazi key bindings, built on KDE shortcut configuration.
   - Conflict review for the View menu's key preset toggle.
@@ -795,7 +792,7 @@ Yazi Mode** have these limits
 ## Search
 
 Live search, indexed search, the search panel and the toolbar search field have
-these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
+these limits ([#362](https://github.com/mikepadiernos/opus-fm/issues/362)):
 
 - **Live search:** Scans local folders only and skips symbolic links. Content
   search covers UTF-8 files up to 2 MiB without NUL bytes. Search stops after
@@ -813,8 +810,7 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   stops there, and returns at most 5,000 matches. A depth limit or workspace
   search asks Baloo about each location; a location with no indexed matches,
   such as an unindexed folder, makes the search ask the whole index instead,
-  which is slower.
-  ([#733](https://github.com/mikepadiernos/plasma-opus/issues/733))
+  which is slower. ([#733](https://github.com/mikepadiernos/opus-fm/issues/733))
 - **Index status:** Coverage notices reflect configuration, not proof of
   indexing; exclusions and pending indexing can affect results. Baloo's query
   API does not report index-read failures, and a running query cannot be
@@ -831,7 +827,7 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   indexer, which may ignore them, for example on battery power. This has been
   verified in a headless container with a simulated indexer only, not yet
   against a running Baloo on a Plasma session.
-  ([#441](https://github.com/mikepadiernos/plasma-opus/issues/441))
+  ([#441](https://github.com/mikepadiernos/opus-fm/issues/441))
 - **Indexed metadata and ranking:** A `meta:` term selects Baloo candidates only
   when the query has no name or content term. Baloo then matches whole indexed
   words in any indexed text and in the enabled text properties, not substrings,
@@ -848,7 +844,7 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   cancelled, for a local current folder or workspace locations, and switches the
   scope to the live search before running it, so later searches stay live until
   the scope is changed back.
-  ([#442](https://github.com/mikepadiernos/plasma-opus/issues/442))
+  ([#442](https://github.com/mikepadiernos/opus-fm/issues/442))
 - **Shared searches:** A saved search shared with KDE Places is a Baloo search,
   so Dolphin and file dialogs list only indexed files, match whole words rather
   than parts of names or text, and use the MIME types and dates Baloo recorded.
@@ -860,7 +856,7 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   search to one folder, and remote folders can't be shared. The place doesn't
   follow later changes to the saved search, and renaming or deleting the saved
   search leaves it in Places.
-  ([#734](https://github.com/mikepadiernos/plasma-opus/issues/734))
+  ([#734](https://github.com/mikepadiernos/opus-fm/issues/734))
 - **Selection and exclusions:** Path-selection filters apply only to local
   top-level listings or the visible flat list, not expanded child rows. Excluded
   folders are entered one per line, so paths containing newlines cannot be
@@ -1008,7 +1004,7 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   - Comment: [#362.7023269364][comment-362]
 - **Alternative:** Use a separately maintained locate database for filenames.
   - Comment:
-    [#362.7029675758](https://github.com/mikepadiernos/plasma-opus/issues/362#issuecomment-7029675758)
+    [#362.7029675758](https://github.com/mikepadiernos/opus-fm/issues/362#issuecomment-7029675758)
 - **Since M15, M21 and M31:** These merged milestones extend search without
   removing the limits above.
   - [M21 advanced search](ROADMAP.md#m21-advanced-search) reuses M09 search; its
@@ -1016,11 +1012,11 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
   - [M31 keyboard shortcut settings](ROADMAP.md#m31-keyboard-shortcut-settings)
     lists the Search shortcut and pressing <kbd>Shift</kbd> twice on
     **Preferences › Keyboard › Shortcuts**
-    ([#230](https://github.com/mikepadiernos/plasma-opus/issues/230)) and in
-    **Help › Keyboard Map…**
-    ([#232](https://github.com/mikepadiernos/plasma-opus/issues/232)). **Show
-    Search Panel**, which focuses the panel's query, has no default shortcut but
-    can be given one in **Configure Keyboard Shortcuts**.
+    ([#230](https://github.com/mikepadiernos/opus-fm/issues/230)) and in **Help
+    › Keyboard Map…**
+    ([#232](https://github.com/mikepadiernos/opus-fm/issues/232)). **Show Search
+    Panel**, which focuses the panel's query, has no default shortcut but can be
+    given one in **Configure Keyboard Shortcuts**.
   - [M15 workspaces](ROADMAP.md#m15-workspaces) scope searches to a workspace's
     locations; this is not a security boundary.
   - Comment: [#362.7023269364][comment-362]
@@ -1028,12 +1024,15 @@ these limits ([#362](https://github.com/mikepadiernos/plasma-opus/issues/362)):
 ## Batch rename
 
 Batch rename has these limits
-([#372](https://github.com/mikepadiernos/plasma-opus/issues/372)):
+([#372](https://github.com/mikepadiernos/opus-fm/issues/372)):
 
-- **Inputs and destinations:** Only local items are supported. The destination
-  filesystem must support Linux atomic no-replace renames. Preview rejects
-  existing destinations, rename chains, swaps, and selections containing both a
-  folder and its descendants.
+- **Inputs and destinations:** Only local items are supported. Where the
+  filesystem supports Linux no-replace renames, or hard links for files, a
+  rename never replaces an existing name. Elsewhere, such as for folders on FUSE
+  mounts like rclone, the name is checked just before a plain rename, so an item
+  created at that moment can be replaced. Preview rejects existing destinations,
+  rename chains, swaps, and selections containing both a folder and its
+  descendants.
 - **Patterns and metadata:** Metadata tokens depend on installed KDE extractors
   and embedded fields; missing metadata and invalid names prevent application.
   Regular expressions are case-sensitive and apply to base names only,
@@ -1048,15 +1047,15 @@ Batch rename has these limits
 - **Recommendation:** Review the preview and back up important items first. Use
   valid patterns and metadata fields present on every selected file; install KDE
   metadata extractors if needed. Use `(?i)` for case-insensitive regex matching
-  and avoid expensive expressions. Use a filesystem that supports atomic
-  no-replace renames. After an error or cancellation, inspect the displayed
-  results and filesystem before retrying; manually rename completed items back
-  if needed. Reapply per-folder annotations to new names and remove stale
-  entries as appropriate.
+  and avoid expensive expressions. On FUSE or network mounts, avoid renaming
+  while other programs create items in the same folder. After an error or
+  cancellation, inspect the displayed results and filesystem before retrying;
+  manually rename completed items back if needed. Reapply per-folder annotations
+  to new names and remove stale entries as appropriate.
   - Comment: [#372.7024683530][comment-372]
 - **Alternative:** Try a separate batch renamer on copies.
   - Comment:
-    [#372.7029676077](https://github.com/mikepadiernos/plasma-opus/issues/372#issuecomment-7029676077)
+    [#372.7029676077](https://github.com/mikepadiernos/opus-fm/issues/372#issuecomment-7029676077)
 - **Native tagging:** [M23 libraries](#native-tagging) follow batch renames in
   Plasma Opus, keeping library tags and fields; existing per-folder annotations
   are not migrated.
@@ -1065,7 +1064,7 @@ Batch rename has these limits
 ## Metadata editing
 
 Embedded metadata editing has these limits
-([#374](https://github.com/mikepadiernos/plasma-opus/issues/374)):
+([#374](https://github.com/mikepadiernos/opus-fm/issues/374)):
 
 - **Formats and dependencies:** Edit one local JPEG or TIFF (description, artist
   and copyright) or MP3 (title, artist and album) at a time. ExifTool is
@@ -1088,7 +1087,7 @@ Embedded metadata editing has these limits
   - Comment: [#374.7025134952][comment-374]
 - **Alternative:** Try a dedicated tag editor for other audio fields.
   - Comment:
-    [#374.7029676829](https://github.com/mikepadiernos/plasma-opus/issues/374#issuecomment-7029676829)
+    [#374.7029676829](https://github.com/mikepadiernos/opus-fm/issues/374#issuecomment-7029676829)
 - **Native tagging:** [M23](#native-tagging) reads and maps selected embedded
   metadata into libraries and reuses this editor for supported writes; it adds
   no writable formats or preservation guarantees.
@@ -1097,7 +1096,7 @@ Embedded metadata editing has these limits
 ## Transfer queue
 
 The transfer queue has these limits
-([#375](https://github.com/mikepadiernos/plasma-opus/issues/375)):
+([#375](https://github.com/mikepadiernos/opus-fm/issues/375)):
 
 - **Coverage:** The queue handles pane, context-menu and gallery copy and move
   actions. Clipboard paste and drag-and-drop use KIO directly; they do not
@@ -1124,7 +1123,7 @@ The transfer queue has these limits
   - Comment: [#375.7025250130][comment-375]
 - **Alternative proposal:** Consider adding paste and drop jobs to the queue.
   - Comment:
-    [#375.7029677171](https://github.com/mikepadiernos/plasma-opus/issues/375#issuecomment-7029677171)
+    [#375.7029677171](https://github.com/mikepadiernos/opus-fm/issues/375#issuecomment-7029677171)
 - **Since M27:** [M27](ROADMAP.md#m27-integrations) sends remote-profile
   transfers through the queue where available and adds Plasma Opus-owned job
   notifications; neither routes paste or drag-and-drop through the queue.
@@ -1133,7 +1132,7 @@ The transfer queue has these limits
 ## Custom commands
 
 Custom commands have these limits
-([#373](https://github.com/mikepadiernos/plasma-opus/issues/373)):
+([#373](https://github.com/mikepadiernos/opus-fm/issues/373)):
 
 - **Inputs:** Commands require a local working folder and local selections.
   Placeholders occupy whole arguments; a single empty literal argument and line
@@ -1155,12 +1154,12 @@ Custom commands have these limits
   - Comment: [#373.7024944292][comment-373]
 - **Alternative:** Use a reviewed script instead of a complex inline template.
   - Comment:
-    [#373.7029676403](https://github.com/mikepadiernos/plasma-opus/issues/373#issuecomment-7029676403)
+    [#373.7029676403](https://github.com/mikepadiernos/opus-fm/issues/373#issuecomment-7029676403)
 
 ## Listing export
 
 Listing export has these limits
-([#314](https://github.com/mikepadiernos/plasma-opus/issues/314)):
+([#314](https://github.com/mikepadiernos/opus-fm/issues/314)):
 
 - **Rows and values:** Export uses the current filtered rows and displayed
   values, even in icon or compact view.
@@ -1180,12 +1179,12 @@ Listing export has these limits
   - Comment: [#314.7021757620][comment-314]
 - **Alternative:** Produce a custom-field export with a separate script.
   - Comment:
-    [#314.7029672795](https://github.com/mikepadiernos/plasma-opus/issues/314#issuecomment-7029672795)
+    [#314.7029672795](https://github.com/mikepadiernos/opus-fm/issues/314#issuecomment-7029672795)
 
 ## Checksum files
 
 Checksum files have these limits
-([#316](https://github.com/mikepadiernos/plasma-opus/issues/316)):
+([#316](https://github.com/mikepadiernos/opus-fm/issues/316)):
 
 - **Format and inputs:** Checksum files use UTF-8 GNU-style SHA-256 manifests
   and local regular files in the same folder. Other algorithms, remote files,
@@ -1202,12 +1201,12 @@ Checksum files have these limits
   - Comment: [#316.7021845379][comment-316]
 - **Alternative:** Use a separate checksum tool for other algorithms.
   - Comment:
-    [#316.7029673498](https://github.com/mikepadiernos/plasma-opus/issues/316#issuecomment-7029673498)
+    [#316.7029673498](https://github.com/mikepadiernos/opus-fm/issues/316#issuecomment-7029673498)
 
 ## Split and combine files
 
 Split and combine supports local regular files and has these limits
-([#318](https://github.com/mikepadiernos/plasma-opus/issues/318)):
+([#318](https://github.com/mikepadiernos/opus-fm/issues/318)):
 
 - **Parts:** Parts are raw numbered files; combining uses the displayed order
   and cannot detect missing, altered or incorrectly ordered parts.
@@ -1226,12 +1225,12 @@ Split and combine supports local regular files and has these limits
   - Comment: [#318.7022199214][comment-318]
 - **Alternative:** Create separate recovery information with PAR2.
   - Comment:
-    [#318.7029674177](https://github.com/mikepadiernos/plasma-opus/issues/318#issuecomment-7029674177)
+    [#318.7029674177](https://github.com/mikepadiernos/opus-fm/issues/318#issuecomment-7029674177)
 
 ## Native tagging
 
 The M23 [native tagging](guides/tagging.md) libraries have these limits
-([#714](https://github.com/mikepadiernos/plasma-opus/issues/714)):
+([#714](https://github.com/mikepadiernos/opus-fm/issues/714)):
 
 - **Libraries and indexing:** Libraries are local folders only. Symbolic links
   aren't indexed or followed, and names that aren't valid in the system encoding
@@ -1256,7 +1255,7 @@ The M23 [native tagging](guides/tagging.md) libraries have these limits
 - **Tag groups:** Groups are reordered with Move Up and Move Down only, not by
   drag and drop. Groups are library data, independent of workspaces and
   locations, as recommended in
-  [#252](https://github.com/mikepadiernos/plasma-opus/issues/252).
+  [#252](https://github.com/mikepadiernos/opus-fm/issues/252).
 - **Fields:** Library fields can't be searched with query criteria. A field's
   type can't change while any item has a value for it.
 - **Searching:** Tag criteria match only items inside registered libraries;
@@ -1308,7 +1307,7 @@ The M23 [native tagging](guides/tagging.md) libraries have these limits
     Privacy**, and remove older backups without the library's hash in their name
     from the backup folder by hand.
   - Comment:
-    [#714.7171889508](https://github.com/mikepadiernos/plasma-opus/issues/714#issuecomment-7171889508)
+    [#714.7171889508](https://github.com/mikepadiernos/opus-fm/issues/714#issuecomment-7171889508)
 - **Proposed improvements:**
   - Show library tags in a Tags column or emblem, and allow tagging in the
     gallery.
@@ -1321,7 +1320,7 @@ The M23 [native tagging](guides/tagging.md) libraries have these limits
 ## Tagging settings
 
 The M24 [tagging settings](guides/tagging.md#settings) have these limits
-([#716](https://github.com/mikepadiernos/plasma-opus/issues/716)):
+([#716](https://github.com/mikepadiernos/opus-fm/issues/716)):
 
 - **Private storage:** A private library document is keyed by the library
   folder's path. Moving or renaming the folder leaves the document behind, and
@@ -1383,7 +1382,7 @@ The M24 [tagging settings](guides/tagging.md#settings) have these limits
     Leave importing on refresh off for the first refresh of a large library and
     run **Import Embedded Metadata…** with a preview instead.
   - Comment:
-    [#716.7175386572](https://github.com/mikepadiernos/plasma-opus/issues/716#issuecomment-7175386572)
+    [#716.7175386572](https://github.com/mikepadiernos/opus-fm/issues/716#issuecomment-7175386572)
 - **Proposed improvements:**
   - Key private documents by a stable library identifier and follow folder
     moves.
@@ -1395,7 +1394,7 @@ The M24 [tagging settings](guides/tagging.md#settings) have these limits
 ## Filtered folder comparison
 
 Filtered folder comparison has these limits
-([#376](https://github.com/mikepadiernos/plasma-opus/issues/376)):
+([#376](https://github.com/mikepadiernos/opus-fm/issues/376)):
 
 - **Scope:** The built-in comparison requires two separate local folders; with a
   folder on an SSH host, the [rsync backend](#remote-and-cloud-access) compares
@@ -1417,12 +1416,12 @@ Filtered folder comparison has these limits
   - Comment: [#376.7026216329][comment-376]
 - **Alternative:** Use a separate graphical directory comparison.
   - Comment:
-    [#376.7029677475](https://github.com/mikepadiernos/plasma-opus/issues/376#issuecomment-7029677475)
+    [#376.7029677475](https://github.com/mikepadiernos/opus-fm/issues/376#issuecomment-7029677475)
 
 ## Folder synchronization
 
 Folder synchronization has these limits
-([#377](https://github.com/mikepadiernos/plasma-opus/issues/377)):
+([#377](https://github.com/mikepadiernos/opus-fm/issues/377)):
 
 - **Supported operations:** The built-in backend is local-only; the optional
   [rsync backend](#remote-and-cloud-access) also reaches folders on SSH hosts,
@@ -1450,7 +1449,7 @@ Folder synchronization has these limits
 - **Alternative:** Run rsync yourself with a reviewed dry run for options Plasma
   Opus doesn't offer.
   - Comment:
-    [#377.7029677824](https://github.com/mikepadiernos/plasma-opus/issues/377#issuecomment-7029677824)
+    [#377.7029677824](https://github.com/mikepadiernos/opus-fm/issues/377#issuecomment-7029677824)
 
 ## File comparison
 
@@ -1470,12 +1469,12 @@ File comparison has these limits ([#311][issue-311]):
   - Comment: [#311.7021755780][comment-311]
 - **Alternative:** Use a separate graphical comparison tool.
   - Comment:
-    [#311.7029671783](https://github.com/mikepadiernos/plasma-opus/issues/311#issuecomment-7029671783)
+    [#311.7029671783](https://github.com/mikepadiernos/opus-fm/issues/311#issuecomment-7029671783)
 
 ## Folder content chart
 
 The folder content chart has these limits
-([#315](https://github.com/mikepadiernos/plasma-opus/issues/315)):
+([#315](https://github.com/mikepadiernos/opus-fm/issues/315)):
 
 - **Breakdown:** The chart shows measured logical sizes by immediate entry, not
   kind or extension breakdowns or a largest-file drilldown.
@@ -1493,12 +1492,12 @@ The folder content chart has these limits
   - Comment: [#315.7021758275][comment-315]
 - **Alternative:** Inspect local disk usage with QDirStat.
   - Comment:
-    [#315.7029673162](https://github.com/mikepadiernos/plasma-opus/issues/315#issuecomment-7029673162)
+    [#315.7029673162](https://github.com/mikepadiernos/opus-fm/issues/315#issuecomment-7029673162)
 
 ## Pane folder comparison
 
 Pane folder comparison has these limits
-([#317](https://github.com/mikepadiernos/plasma-opus/issues/317)):
+([#317](https://github.com/mikepadiernos/opus-fm/issues/317)):
 
 - **Scope:** Comparison covers immediate entries only. Files are compared by
   size and modification time, not contents; subfolders are not compared.
@@ -1514,13 +1513,13 @@ Pane folder comparison has these limits
   - Comment: [#317.7021904155][comment-317]
 - **Alternative:** Inspect a folder-sync comparison without applying changes.
   - Comment:
-    [#317.7029673828](https://github.com/mikepadiernos/plasma-opus/issues/317#issuecomment-7029673828)
+    [#317.7029673828](https://github.com/mikepadiernos/opus-fm/issues/317#issuecomment-7029673828)
 
 ## Cushion treemap
 
 The treemap uses the folder content chart measurements: tiles represent measured
 immediate entries and their relative logical sizes. It has these limits
-([#335](https://github.com/mikepadiernos/plasma-opus/issues/335)):
+([#335](https://github.com/mikepadiernos/opus-fm/issues/335)):
 
 - **Nesting:** Nested folders are aggregated rather than shown simultaneously;
   activate a folder in the list to rescan it.
@@ -1536,7 +1535,7 @@ immediate entries and their relative logical sizes. It has these limits
   - Comment: [#335.7022647720][comment-335]
 - **Alternative:** Use Filelight for a separate nested radial view.
   - Comment:
-    [#335.7029675089](https://github.com/mikepadiernos/plasma-opus/issues/335#issuecomment-7029675089)
+    [#335.7029675089](https://github.com/mikepadiernos/opus-fm/issues/335#issuecomment-7029675089)
 
 ## Duplicate finder
 
@@ -1544,7 +1543,7 @@ The duplicate finder recursively scans local folders for known regular files,
 groups equal sizes and SHA-256 hashes, and allows checked file URLs to be copied
 for manual review. Candidates can be selected by modification time or folder and
 moved to Trash after confirmation. It has these limits
-([#336](https://github.com/mikepadiernos/plasma-opus/issues/336)):
+([#336](https://github.com/mikepadiernos/opus-fm/issues/336)):
 
 - **Changes:** It rechecks affected groups before asking, but files can change
   afterward.
@@ -1561,7 +1560,7 @@ moved to Trash after confirmation. It has these limits
   - Comment: [#336.7022793474][comment-336]
 - **Alternative:** Compare candidate files byte-for-byte before deletion.
   - Comment:
-    [#336.7029675367](https://github.com/mikepadiernos/plasma-opus/issues/336#issuecomment-7029675367)
+    [#336.7029675367](https://github.com/mikepadiernos/opus-fm/issues/336#issuecomment-7029675367)
 
 ## Workspace layouts
 
@@ -1569,7 +1568,7 @@ Workspace layouts, merged in M15, save pane and tab locations, active tabs, view
 and location-bar modes, toolbar action lists, splitter sizes, terminal
 orientation, detached-pane geometry, and supported panel placement and
 visibility. They have these limits
-([#700](https://github.com/mikepadiernos/plasma-opus/issues/700)):
+([#700](https://github.com/mikepadiernos/opus-fm/issues/700)):
 
 - **Drafts, sessions and jobs:** Layouts do not persist editor drafts or
   terminal sessions. Running jobs remain alive when switching in the current
@@ -1584,7 +1583,7 @@ visibility. They have these limits
 - **Changed displays:** A detached pane saved on a display that is now missing
   or smaller opens fitted onto an available screen, and saving the layout keeps
   its original geometry until the window is moved or resized
-  ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)). On Wayland,
+  ([#483](https://github.com/mikepadiernos/opus-fm/issues/483)). On Wayland,
   only its size is restored; KWin chooses its position.
 
 - **Recommendation:** Save editor drafts separately and start a terminal session
@@ -1594,12 +1593,12 @@ visibility. They have these limits
   using a display, move or resize the detached pane window, then choose **Save
   Current Layout**.
   - Comment:
-    [#700.7163113449](https://github.com/mikepadiernos/plasma-opus/issues/700#issuecomment-7163113449)
+    [#700.7163113449](https://github.com/mikepadiernos/opus-fm/issues/700#issuecomment-7163113449)
 
 ## Workspace settings
 
 The M16 settings have these limits
-([#609](https://github.com/mikepadiernos/plasma-opus/issues/609)):
+([#609](https://github.com/mikepadiernos/opus-fm/issues/609)):
 
 - **Panels:** The Layouts panels option restores the saved window state as one
   unit, including main toolbar positions and dock placement. The toolbars option
@@ -1627,7 +1626,7 @@ The M16 settings have these limits
   - **Behaviors:** Review the behaviors of duplicated and imported workspaces in
     the workspace manager.
   - Comment:
-    [#609.7144292691](https://github.com/mikepadiernos/plasma-opus/issues/609#issuecomment-7144292691)
+    [#609.7144292691](https://github.com/mikepadiernos/opus-fm/issues/609#issuecomment-7144292691)
 - **Proposed improvements:**
   - Split window state so that toolbar positions follow the toolbars option.
   - Optionally probe remote locations with a bounded, cancellable KIO stat.
@@ -1638,7 +1637,7 @@ The M16 settings have these limits
 
 Linked navigation supports existing local folder trees rooted at the two
 starting folders and has these limits
-([#322](https://github.com/mikepadiernos/plasma-opus/issues/322)):
+([#322](https://github.com/mikepadiernos/opus-fm/issues/322)):
 
 - **Unlinking:** Panes unlink when navigation leaves either tree, a matching
   folder is missing, a symbolic link resolves outside its tree, or a pane is
@@ -1653,14 +1652,14 @@ starting folders and has these limits
   - Comment: [#322.7022490696][comment-322]
 - **Alternative:** Navigate the two locations independently.
   - Comment:
-    [#322.7029674758](https://github.com/mikepadiernos/plasma-opus/issues/322#issuecomment-7029674758)
+    [#322.7029674758](https://github.com/mikepadiernos/opus-fm/issues/322#issuecomment-7029674758)
 
 ## Late results
 
 Panes, panels and dialogs ignore asynchronous results for a folder, item or
 request they no longer show, with these limits
-([#830](https://github.com/mikepadiernos/plasma-opus/issues/830),
-[#489](https://github.com/mikepadiernos/plasma-opus/issues/489)). See
+([#830](https://github.com/mikepadiernos/opus-fm/issues/830),
+[#489](https://github.com/mikepadiernos/opus-fm/issues/489)). See
 [interaction](refinements/03-interaction.md#late-results) for the paths audited
 and fixed.
 
@@ -1692,7 +1691,7 @@ and fixed.
   shows results for an item or folder no longer shown, with the steps and
   whether the location was remote.
   - Comment:
-    [#830.7322091022](https://github.com/mikepadiernos/plasma-opus/issues/830#issuecomment-7322091022)
+    [#830.7322091022](https://github.com/mikepadiernos/opus-fm/issues/830#issuecomment-7322091022)
 - **Proposed improvements:**
   - Withdraw status bar messages tied to a folder when the pane leaves it.
   - Add a shared request token helper in `src/core/` for asynchronous callbacks.
@@ -1704,9 +1703,8 @@ and fixed.
 
 Prompts before deleting, replacing or discarding something name what they
 affect, use a button that states the action and keep **Cancel** as the default,
-with these limits
-([#831](https://github.com/mikepadiernos/plasma-opus/issues/831),
-[#487](https://github.com/mikepadiernos/plasma-opus/issues/487)). See
+with these limits ([#831](https://github.com/mikepadiernos/opus-fm/issues/831),
+[#487](https://github.com/mikepadiernos/opus-fm/issues/487)). See
 [interaction](refinements/03-interaction.md#destructive-confirmations) for the
 prompts reviewed.
 
@@ -1737,7 +1735,7 @@ prompts reviewed.
   cancel. Report any destructive prompt that doesn't name what it affects or
   that confirms on Return.
   - Comment:
-    [#831.7323982955](https://github.com/mikepadiernos/plasma-opus/issues/831#issuecomment-7323982955)
+    [#831.7323982955](https://github.com/mikepadiernos/opus-fm/issues/831#issuecomment-7323982955)
 - **Proposed improvements:**
   - Check screen-reader output and dangerous button styling in a Plasma session.
   - Ask once when trashing duplicates with KIO's trash confirmation on.
@@ -1747,9 +1745,8 @@ prompts reviewed.
 
 **Copy to Other Pane** and **Move to Other Pane** name their source and
 destination, and each pane's folder list has an accessible name and description,
-with these limits
-([#832](https://github.com/mikepadiernos/plasma-opus/issues/832),
-[#542](https://github.com/mikepadiernos/plasma-opus/issues/542)). See
+with these limits ([#832](https://github.com/mikepadiernos/opus-fm/issues/832),
+[#542](https://github.com/mikepadiernos/opus-fm/issues/542)). See
 [interaction](refinements/03-interaction.md#operation-source-and-destination)
 for what changed.
 
@@ -1780,7 +1777,7 @@ for what changed.
   folder list's description to learn whether a pane is active. Report any case
   where the named source or destination differs from the folders used.
   - Comment:
-    [#832.7324440244](https://github.com/mikepadiernos/plasma-opus/issues/832#issuecomment-7324440244)
+    [#832.7324440244](https://github.com/mikepadiernos/opus-fm/issues/832#issuecomment-7324440244)
 - **Proposed improvements:**
   - Add an optional visible source and destination label to the panes.
   - Confirm the destination before F5 or F6 runs when the other pane is hidden.
@@ -1789,9 +1786,9 @@ for what changed.
 ## Batch outcomes
 
 Batch work says what it finished, what it skipped and what stopping keeps, with
-these limits ([#833](https://github.com/mikepadiernos/plasma-opus/issues/833),
-[#488](https://github.com/mikepadiernos/plasma-opus/issues/488)). Stopping a
-batch is not a rollback. See
+these limits ([#833](https://github.com/mikepadiernos/opus-fm/issues/833),
+[#488](https://github.com/mikepadiernos/opus-fm/issues/488)). Stopping a batch
+is not a rollback. See
 [interaction](refinements/03-interaction.md#batch-outcomes) for what changed.
 
 - **KIO operations:** Copying, moving, deleting and trashing still report
@@ -1823,7 +1820,7 @@ batch is not a rollback. See
   Verify checksums again after canceling to see every result. Report any batch
   that says it kept or skipped something it didn't.
   - Comment:
-    [#833.7328149399](https://github.com/mikepadiernos/plasma-opus/issues/833#issuecomment-7328149399)
+    [#833.7328149399](https://github.com/mikepadiernos/opus-fm/issues/833#issuecomment-7328149399)
 - **Proposed improvements:**
   - Count skipped items in the transfer queue and show them in its status.
   - Keep checksum results checked before canceling.
@@ -1835,8 +1832,8 @@ batch is not a rollback. See
 
 A folder list that shows no items says why, and disabled file actions say what
 they need, with these limits
-([#834](https://github.com/mikepadiernos/plasma-opus/issues/834),
-[#465](https://github.com/mikepadiernos/plasma-opus/issues/465)). See
+([#834](https://github.com/mikepadiernos/opus-fm/issues/834),
+[#465](https://github.com/mikepadiernos/opus-fm/issues/465)). See
 [interaction](refinements/03-interaction.md#application-states) for what
 changed.
 
@@ -1869,7 +1866,7 @@ changed.
   check whether the action needs a setting, a local folder or both panes. Report
   any message that doesn't match what the folder contains.
   - Comment:
-    [#834.7328527278](https://github.com/mikepadiernos/plasma-opus/issues/834#issuecomment-7328527278)
+    [#834.7328527278](https://github.com/mikepadiernos/opus-fm/issues/834#issuecomment-7328527278)
 - **Proposed improvements:**
   - Give the remaining disabled actions reasons through `ActionAvailability`.
   - Use the same state messages in the search panel and Yazi columns.
@@ -1879,8 +1876,8 @@ changed.
 
 Keyboard focus, screen-reader names and contrast across the pane and panel
 workflows have these limits
-([#835](https://github.com/mikepadiernos/plasma-opus/issues/835),
-[#463](https://github.com/mikepadiernos/plasma-opus/issues/463)). See
+([#835](https://github.com/mikepadiernos/opus-fm/issues/835),
+[#463](https://github.com/mikepadiernos/opus-fm/issues/463)). See
 [interaction](refinements/03-interaction.md#workflow-accessibility) for what
 changed.
 
@@ -1915,7 +1912,7 @@ changed.
   suspends tints, blur and translucency. Report any dialog control that a screen
   reader announces without a name.
   - Comment:
-    [#835.7329235024](https://github.com/mikepadiernos/plasma-opus/issues/835#issuecomment-7329235024)
+    [#835.7329235024](https://github.com/mikepadiernos/opus-fm/issues/835#issuecomment-7329235024)
 - **Proposed improvements:**
   - Extend the name audit to every dialog.
   - Measure name contrast against the pane tint and the selection.
@@ -1924,8 +1921,8 @@ changed.
 ## Icon-only controls
 
 Shortcuts in the tooltips of icon-only controls have these limits
-([#836](https://github.com/mikepadiernos/plasma-opus/issues/836),
-[#485](https://github.com/mikepadiernos/plasma-opus/issues/485)). See
+([#836](https://github.com/mikepadiernos/opus-fm/issues/836),
+[#485](https://github.com/mikepadiernos/opus-fm/issues/485)). See
 [interaction](refinements/03-interaction.md#icon-only-controls) for what
 changed.
 
@@ -1955,7 +1952,7 @@ changed.
   with Vim-style navigation, <kbd>Esc</kbd> leaves the field and keeps the
   filter, and the **Clear name filter** button closes it.
   - Comment:
-    [#836.7329627086](https://github.com/mikepadiernos/plasma-opus/issues/836#issuecomment-7329627086)
+    [#836.7329627086](https://github.com/mikepadiernos/opus-fm/issues/836#issuecomment-7329627086)
 - **Proposed improvements:**
   - List alternate shortcuts in the tooltip.
   - Give the filter bar's close button a tooltip that follows the Esc setting.
@@ -1964,8 +1961,8 @@ changed.
 ## Filter visibility
 
 The filter bar and the status bar show what a pane's name filter hides, with
-these limits ([#837](https://github.com/mikepadiernos/plasma-opus/issues/837),
-[#543](https://github.com/mikepadiernos/plasma-opus/issues/543)). See
+these limits ([#837](https://github.com/mikepadiernos/opus-fm/issues/837),
+[#543](https://github.com/mikepadiernos/opus-fm/issues/543)). See
 [interaction](refinements/03-interaction.md#filter-visibility) for what changed.
 
 - **Top-level items:** The counts cover the items of the shown folder. In the
@@ -1994,7 +1991,7 @@ these limits ([#837](https://github.com/mikepadiernos/plasma-opus/issues/837),
   Hidden Files** or review **Ignored names** in **Preferences › Files › Rules**.
   To look in subfolders or other locations, use Search.
   - Comment:
-    [#837.7330013912](https://github.com/mikepadiernos/plasma-opus/issues/837#issuecomment-7330013912)
+    [#837.7330013912](https://github.com/mikepadiernos/opus-fm/issues/837#issuecomment-7330013912)
 - **Proposed improvements:**
   - Count the items of expanded folders in the Details view.
   - Count hidden files when **Show Hidden Files** is off.
@@ -2005,8 +2002,8 @@ these limits ([#837](https://github.com/mikepadiernos/plasma-opus/issues/837),
 
 Folder lists, search results and the batch rename preview mark characters that
 make a name hard to read or let it pass for another name, with these limits
-([#838](https://github.com/mikepadiernos/plasma-opus/issues/838),
-[#486](https://github.com/mikepadiernos/plasma-opus/issues/486)). See
+([#838](https://github.com/mikepadiernos/opus-fm/issues/838),
+[#486](https://github.com/mikepadiernos/opus-fm/issues/486)). See
 [interaction](refinements/03-interaction.md#difficult-filenames) for what
 changed.
 
@@ -2036,7 +2033,7 @@ changed.
   Opus's own confirmations and KIO's dialogs show names without marks, so before
   acting on such a name in one of them, compare it with the list.
   - Comment:
-    [#838.7330450287](https://github.com/mikepadiernos/plasma-opus/issues/838#issuecomment-7330450287)
+    [#838.7330450287](https://github.com/mikepadiernos/opus-fm/issues/838#issuecomment-7330450287)
 - **Proposed improvements:**
   - Show the marked form in tab titles, the location bar and Plasma Opus's own
     confirmations.
@@ -2048,8 +2045,8 @@ changed.
 
 Pane actions, view modes, customization and the parts of a pane explain
 themselves through KDE's **What's This?**, with these limits
-([#839](https://github.com/mikepadiernos/plasma-opus/issues/839),
-[#467](https://github.com/mikepadiernos/plasma-opus/issues/467)). See
+([#839](https://github.com/mikepadiernos/opus-fm/issues/839),
+[#467](https://github.com/mikepadiernos/opus-fm/issues/467)). See
 [interaction](refinements/03-interaction.md#contextual-help) for what changed.
 
 - **Selected actions:** Only the pane, view mode and customization actions
@@ -2073,7 +2070,7 @@ themselves through KDE's **What's This?**, with these limits
   use **Help › Keyboard Map…** to search actions by name and **Help › Shortcut
   Hints** for the keys that work where the focus is.
   - Comment:
-    [#839.7330774995](https://github.com/mikepadiernos/plasma-opus/issues/839#issuecomment-7330774995)
+    [#839.7330774995](https://github.com/mikepadiernos/opus-fm/issues/839#issuecomment-7330774995)
 - **Proposed improvements:**
   - Add What's This? help to the remaining actions and the controls of
     Preferences pages and dialogs.
@@ -2086,8 +2083,8 @@ themselves through KDE's **What's This?**, with these limits
 **Help › Plasma Opus Handbook**, the Preferences **Help** button and the
 **Help** buttons of some dialogs open the installed documentation at the part
 that matches where help was asked, with these limits
-([#840](https://github.com/mikepadiernos/plasma-opus/issues/840),
-[#541](https://github.com/mikepadiernos/plasma-opus/issues/541)). See
+([#840](https://github.com/mikepadiernos/opus-fm/issues/840),
+[#541](https://github.com/mikepadiernos/opus-fm/issues/541)). See
 [interaction](refinements/03-interaction.md#context-sensitive-help) for what
 changed.
 
@@ -2121,7 +2118,7 @@ changed.
   from a build folder, install Plasma Opus or use **Open Online** for the same
   page on GitHub.
   - Comment:
-    [#840.7332534988](https://github.com/mikepadiernos/plasma-opus/issues/840#issuecomment-7332534988)
+    [#840.7332534988](https://github.com/mikepadiernos/opus-fm/issues/840#issuecomment-7332534988)
 - **Proposed improvements:**
   - Install the remaining user documentation, or generate a KDocTools handbook
     from it so it appears in KHelpCenter.
@@ -2134,8 +2131,8 @@ changed.
 
 The **Toolbar Actions** panel adds, moves, removes and changes toolbar entries,
 including saved commands, from the keyboard, with these limits
-([#841](https://github.com/mikepadiernos/plasma-opus/issues/841),
-[#493](https://github.com/mikepadiernos/plasma-opus/issues/493)). See
+([#841](https://github.com/mikepadiernos/opus-fm/issues/841),
+[#493](https://github.com/mikepadiernos/opus-fm/issues/493)). See
 [interaction](refinements/03-interaction.md#toolbar-items-by-keyboard) for what
 changed.
 
@@ -2164,7 +2161,7 @@ changed.
   run, check the status bar: commands need a local folder and local selected
   items, and a password-protected folder must be unlocked first.
   - Comment:
-    [#841.7332914325](https://github.com/mikepadiernos/plasma-opus/issues/841#issuecomment-7332914325)
+    [#841.7332914325](https://github.com/mikepadiernos/opus-fm/issues/841#issuecomment-7332914325)
 - **Proposed improvements:**
   - Keyboard focus and editing on the toolbar buttons themselves.
   - Move an entry to the start, the end or another toolbar from the list.
@@ -2175,8 +2172,8 @@ changed.
 
 **Animations** in **Preferences › Themes › Motion and Accessibility** controls
 Plasma Opus's own transitions, with these limits
-([#842](https://github.com/mikepadiernos/plasma-opus/issues/842),
-[#469](https://github.com/mikepadiernos/plasma-opus/issues/469)). See
+([#842](https://github.com/mikepadiernos/opus-fm/issues/842),
+[#469](https://github.com/mikepadiernos/opus-fm/issues/469)). See
 [interaction](refinements/03-interaction.md#animations) for what changed.
 
 - **Dialogs and windows:** Plasma Opus doesn't animate dialogs or windows.
@@ -2201,7 +2198,7 @@ Plasma Opus's own transitions, with these limits
   setting doesn't control them. State never depends on motion: a bar or message
   is usable as soon as it appears, and hiding is instant.
   - Comment:
-    [#842.7333294365](https://github.com/mikepadiernos/plasma-opus/issues/842#issuecomment-7333294365)
+    [#842.7333294365](https://github.com/mikepadiernos/opus-fm/issues/842#issuecomment-7333294365)
 - **Proposed improvements:**
   - Check the transitions and Plasma's animation speed in a Plasma session with
     KWin.
@@ -2215,9 +2212,8 @@ Plasma Opus's own transitions, with these limits
 After **Move to Trash**, **Delete Permanently**, **Move to Other Pane** or the
 **Move To** menu removes items from a listing, the pane where the operation
 started selects the next remaining item, or the previous one when none follows,
-with these limits
-([#843](https://github.com/mikepadiernos/plasma-opus/issues/843),
-[#738](https://github.com/mikepadiernos/plasma-opus/issues/738)). See
+with these limits ([#843](https://github.com/mikepadiernos/opus-fm/issues/843),
+[#738](https://github.com/mikepadiernos/opus-fm/issues/738)). See
 [interaction](refinements/03-interaction.md#next-item-after-removal) for what
 changed.
 
@@ -2244,7 +2240,7 @@ changed.
   example after a very slow remote operation, click an item or use the arrow
   keys to select one again.
   - Comment:
-    [#843.7333696859](https://github.com/mikepadiernos/plasma-opus/issues/843#issuecomment-7333696859)
+    [#843.7333696859](https://github.com/mikepadiernos/opus-fm/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
   - Follow drag-and-drop moves started from the pane.
   - Track the removed items until KIO reports them, rather than for a fixed time
@@ -2256,8 +2252,8 @@ changed.
 
 **Hidden Items Last** in each pane's sort menu lists shown hidden files and
 folders after the visible ones, with these limits
-([#844](https://github.com/mikepadiernos/plasma-opus/issues/844),
-[#739](https://github.com/mikepadiernos/plasma-opus/issues/739)). See
+([#844](https://github.com/mikepadiernos/opus-fm/issues/844),
+[#739](https://github.com/mikepadiernos/opus-fm/issues/739)). See
 [interaction](refinements/03-interaction.md#hidden-items-last) for what changed.
 
 - **Saved formats keep their choice:** A folder format saved after this option
@@ -2283,7 +2279,7 @@ folders after the visible ones, with these limits
   the default there. Expect the Yazi parent column, folder previews and search
   results to keep their own order.
   - Comment:
-    [#844.7334308332](https://github.com/mikepadiernos/plasma-opus/issues/844#issuecomment-7334308332)
+    [#844.7334308332](https://github.com/mikepadiernos/opus-fm/issues/844#issuecomment-7334308332)
 - **Proposed improvements:**
   - Offer to apply a changed setting to folders that have a saved format.
   - Remember the choice for remote folders and flat views, for example per
@@ -2294,8 +2290,8 @@ folders after the visible ones, with these limits
 
 **Move into New Folder…** in the drop menu creates a folder in the drop target
 and moves the dropped items into it, with these limits
-([#849](https://github.com/mikepadiernos/plasma-opus/issues/849),
-[#740](https://github.com/mikepadiernos/plasma-opus/issues/740)). See
+([#849](https://github.com/mikepadiernos/opus-fm/issues/849),
+[#740](https://github.com/mikepadiernos/opus-fm/issues/740)). See
 [interaction](refinements/03-interaction.md#move-into-new-folder) for what
 changed.
 
@@ -2332,7 +2328,7 @@ changed.
   items again and choose another. To reverse the whole operation, choose
   **Undo** twice: once to move the items back and once to remove the folder.
   - Comment:
-    [#849.7335408276](https://github.com/mikepadiernos/plasma-opus/issues/849#issuecomment-7335408276)
+    [#849.7335408276](https://github.com/mikepadiernos/opus-fm/issues/849#issuecomment-7335408276)
 - **Proposed improvements:**
   - Offer **Move into New Folder…** for selected items from the context menu and
     the keyboard, without dragging.
@@ -2346,8 +2342,8 @@ changed.
 
 Holding <kbd>Alt</kbd> with the open gesture, a double-click or a single click
 in single-click mode, opens **Properties** for the item under the pointer, with
-these limits ([#850](https://github.com/mikepadiernos/plasma-opus/issues/850),
-[#741](https://github.com/mikepadiernos/plasma-opus/issues/741)). See
+these limits ([#850](https://github.com/mikepadiernos/opus-fm/issues/850),
+[#741](https://github.com/mikepadiernos/opus-fm/issues/741)). See
 [interaction](refinements/03-interaction.md#alt-opens-properties) for what
 changed.
 
@@ -2377,7 +2373,7 @@ changed.
   open the folder that contains it in a pane, select the item and press
   <kbd>Alt</kbd>+<kbd>Return</kbd>.
   - Comment:
-    [#850.7335762533](https://github.com/mikepadiernos/plasma-opus/issues/850#issuecomment-7335762533)
+    [#850.7335762533](https://github.com/mikepadiernos/opus-fm/issues/850#issuecomment-7335762533)
 - **Proposed improvements:**
   - Show the properties of the whole selection when the clicked item is part of
     it.
@@ -2389,8 +2385,8 @@ changed.
 
 Dragging a tab away from the tab bar, or choosing **Move Tab to New Window** in
 its context menu, moves the tab into a window of its own, with these limits
-([#851](https://github.com/mikepadiernos/plasma-opus/issues/851),
-[#742](https://github.com/mikepadiernos/plasma-opus/issues/742)). See
+([#851](https://github.com/mikepadiernos/opus-fm/issues/851),
+[#742](https://github.com/mikepadiernos/opus-fm/issues/742)). See
 [interaction](refinements/03-interaction.md#tabs-in-new-windows) for what
 changed.
 
@@ -2430,7 +2426,7 @@ changed.
   Wayland, move the new window into place yourself. Set sorting in the new
   window if the folder has no saved format.
   - Comment:
-    [#851.7336399843](https://github.com/mikepadiernos/plasma-opus/issues/851#issuecomment-7336399843)
+    [#851.7336399843](https://github.com/mikepadiernos/opus-fm/issues/851#issuecomment-7336399843)
 - **Proposed improvements:**
   - Save and restore every window in the session, or use KDE session restore.
   - Drop a tab onto another window's tab bar to move it there.
@@ -2446,8 +2442,8 @@ changed.
 A recursive folder size that left out folders KIO couldn't list is shown as a
 lower bound, such as **≥ 1.2 GiB**, in the Size column, **Calculate Occupied
 Space** and the **Folder Content Chart**, with these limits
-([#852](https://github.com/mikepadiernos/plasma-opus/issues/852),
-[#743](https://github.com/mikepadiernos/plasma-opus/issues/743)). See
+([#852](https://github.com/mikepadiernos/opus-fm/issues/852),
+[#743](https://github.com/mikepadiernos/opus-fm/issues/743)). See
 [interaction](refinements/03-interaction.md#incomplete-folder-sizes) for what
 changed.
 
@@ -2477,7 +2473,7 @@ changed.
   locations, don't assume a size without “≥” is complete; check it on the server
   where it matters, for example before copying to a nearly full destination.
   - Comment:
-    [#852.7336771664](https://github.com/mikepadiernos/plasma-opus/issues/852#issuecomment-7336771664)
+    [#852.7336771664](https://github.com/mikepadiernos/opus-fm/issues/852#issuecomment-7336771664)
 - **Proposed improvements:**
   - List every folder left out in a dialog opened from the tooltip or the status
     message, with a way to copy the list.
@@ -2489,8 +2485,8 @@ changed.
 
 **Tools › Operations…** lists the session's file operations with **Cancel
 Operation**, **Details…**, **Copy Report** and **Retry Failed**, with these
-limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
-[#744](https://github.com/mikepadiernos/plasma-opus/issues/744)). See
+limits ([#853](https://github.com/mikepadiernos/opus-fm/issues/853),
+[#744](https://github.com/mikepadiernos/opus-fm/issues/744)). See
 [interaction](refinements/03-interaction.md#operations-panel) for what changed.
 
 - **Skips inside folders:** KIO reports the items it transfers but not the ones
@@ -2520,7 +2516,7 @@ limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
   before retrying. Copy the report before quitting if you need to keep it, and
   use Plasma's notifications for operations started by other applications.
   - Comment:
-    [#853.7337239020](https://github.com/mikepadiernos/plasma-opus/issues/853#issuecomment-7337239020)
+    [#853.7337239020](https://github.com/mikepadiernos/opus-fm/issues/853#issuecomment-7337239020)
 - **Proposed improvements:**
   - Record skipped items when KIO reports them, so a retry can name the exact
     files inside a folder.
@@ -2534,8 +2530,8 @@ limits ([#853](https://github.com/mikepadiernos/plasma-opus/issues/853),
 **Extract to Other Pane** and **Extract Protected Archive to Other Pane**
 estimate the space an extraction needs and ask before extracting when it may not
 fit, with these limits
-([#854](https://github.com/mikepadiernos/plasma-opus/issues/854),
-[#745](https://github.com/mikepadiernos/plasma-opus/issues/745)). See
+([#854](https://github.com/mikepadiernos/opus-fm/issues/854),
+[#745](https://github.com/mikepadiernos/opus-fm/issues/745)). See
 [interaction](refinements/03-interaction.md#space-before-extraction) for what
 changed.
 
@@ -2574,7 +2570,7 @@ changed.
   archive. If an extraction stops because space ran out, delete the partial
   folder it names in the status bar before trying again.
   - Comment:
-    [#854.7337794390](https://github.com/mikepadiernos/plasma-opus/issues/854#issuecomment-7337794390)
+    [#854.7337794390](https://github.com/mikepadiernos/opus-fm/issues/854#issuecomment-7337794390)
 - **Proposed improvements:**
   - Check the combined need when several archives are extracted at once.
   - Read the temporary folder the KIO worker actually uses, and estimate Ark's
@@ -2586,8 +2582,8 @@ changed.
 
 Plasma Opus browses and extracts single compressed files that aren't tar
 archives, such as `dump.sql.gz`, with its own read-only KIO worker, with these
-limits ([#855](https://github.com/mikepadiernos/plasma-opus/issues/855),
-[#746](https://github.com/mikepadiernos/plasma-opus/issues/746)). See
+limits ([#855](https://github.com/mikepadiernos/opus-fm/issues/855),
+[#746](https://github.com/mikepadiernos/opus-fm/issues/746)). See
 [interaction](refinements/03-interaction.md#single-compressed-files) for what
 changed.
 
@@ -2626,7 +2622,7 @@ changed.
   fully installed, including its KIO plugin, rather than run from a copied
   executable. For formats it doesn't support, use Ark or the command line.
   - Comment:
-    [#855.7338238067](https://github.com/mikepadiernos/plasma-opus/issues/855#issuecomment-7338238067)
+    [#855.7338238067](https://github.com/mikepadiernos/opus-fm/issues/855#issuecomment-7338238067)
 - **Proposed improvements:**
   - Read the uncompressed size gzip and xz files record, where it's reliable, to
     show a size before extracting.
@@ -2638,11 +2634,11 @@ changed.
 ## Redo for file operations
 
 Plasma Opus offers **Edit › Undo** for file operations but no Redo
-([#856](https://github.com/mikepadiernos/plasma-opus/issues/856),
-[#747](https://github.com/mikepadiernos/plasma-opus/issues/747)). The redo KIO
-added in KDE Frameworks 6.17 was evaluated and doesn't meet the roadmap's
-condition of repeating an undone operation only after checking that the affected
-items haven't changed. See
+([#856](https://github.com/mikepadiernos/opus-fm/issues/856),
+[#747](https://github.com/mikepadiernos/opus-fm/issues/747)). The redo KIO added
+in KDE Frameworks 6.17 was evaluated and doesn't meet the roadmap's condition of
+repeating an undone operation only after checking that the affected items
+haven't changed. See
 [interaction](refinements/03-interaction.md#redo-evaluation) for the evaluation.
 
 - **Deletes a replacement:** Redoing the move of a symbolic link across file
@@ -2674,7 +2670,7 @@ items haven't changed. See
   Where another KDE application offers KIO's Redo, don't use it after moving
   symbolic links between file systems, and check the original locations first.
   - Comment:
-    [#856.7338811539](https://github.com/mikepadiernos/plasma-opus/issues/856#issuecomment-7338811539)
+    [#856.7338811539](https://github.com/mikepadiernos/opus-fm/issues/856#issuecomment-7338811539)
 - **Proposed improvements:**
   - Ask KIO to check that a link's original path is still the link before
     deleting it, and to stop a redo when an item it would read has changed since
@@ -2687,7 +2683,7 @@ items haven't changed. See
 ## Themes
 
 The M17 theme options have these limits
-([#680](https://github.com/mikepadiernos/plasma-opus/issues/680)):
+([#680](https://github.com/mikepadiernos/opus-fm/issues/680)):
 
 - **Blur and translucency:** Background blur uses KWin's blur effect through
   `KWindowEffects`. Without KWin compositing it is reported as unavailable and
@@ -2739,7 +2735,7 @@ The M17 theme options have these limits
   - **App-wide:** Use separate workspaces for different appearances; M27
     Activity associations can apply separate choices per Activity.
   - Comment:
-    [#680.7148716042](https://github.com/mikepadiernos/plasma-opus/issues/680#issuecomment-7148716042)
+    [#680.7148716042](https://github.com/mikepadiernos/opus-fm/issues/680#issuecomment-7148716042)
 - **Proposed improvements:**
   - Mark options that the active workspace overrides in the settings dialog.
   - Notify other windows when theme profiles or workspace appearance change.
@@ -2749,7 +2745,7 @@ The M17 theme options have these limits
 ## Theme settings
 
 The M18 theme settings have these limits
-([#687](https://github.com/mikepadiernos/plasma-opus/issues/687)):
+([#687](https://github.com/mikepadiernos/opus-fm/issues/687)):
 
 - **Widget style:** Plasma Opus follows Plasma's widget style unless an
   app-local style is selected. An unavailable choice is kept, with a reported
@@ -2801,7 +2797,7 @@ The M18 theme settings have these limits
   - **Stylesheet:** Save a theme profile with the stylesheet and attach it to
     the workspaces that need it.
   - Comment:
-    [#687.7149624993](https://github.com/mikepadiernos/plasma-opus/issues/687#issuecomment-7149624993)
+    [#687.7149624993](https://github.com/mikepadiernos/opus-fm/issues/687#issuecomment-7149624993)
 - **Proposed improvements:**
   - Preview in every window and keep the preview after applying settings.
   - Show every saved option in the workspace appearance editor.
@@ -2810,22 +2806,24 @@ The M18 theme settings have these limits
 ## Branding
 
 The M19 branding and its M20 settings have these limits
-([#689](https://github.com/mikepadiernos/plasma-opus/issues/689)):
+([#689](https://github.com/mikepadiernos/opus-fm/issues/689)):
 
 - **High contrast:** The startup presentation uses the colour scheme's window
-  and text colours with a solid border, but the folder and the word "Opus" keep
-  the accent colour, which can contrast less with the card than the text does.
+  and text colours with a solid border, but the folder keeps its blue and the
+  word "Opus" keeps the accent colour, which can contrast less with the card
+  than the text does.
   The version and description are always drawn in the text colour.
 - **Screen readers:** The presentation has an accessible name (name and version)
   and description, but it is not announced when it appears, so it doesn't
   interrupt reading.
 - **Duration:** The presentation stays for two seconds; the duration can't be
   changed.
-- **Icon themes and other desktops:** The small and symbolic icons install to
-  `hicolor`, so an icon theme that ships its own `org.kde.opusfilemanager` icon
-  takes precedence. The folder follows the Plasma accent and the symbolic icon
-  follows the text colour only where KDE's icon loader applies the colour
-  scheme; elsewhere they use their built-in Breeze colours.
+- **Icon themes and other desktops:** The application and symbolic icons
+  install to `hicolor`, so an icon theme that ships its own
+  `org.kde.opusfilemanager` icon takes precedence. The application icon is
+  always blue (`#3daee9`) and does not follow the Plasma accent. The tray uses
+  the symbolic icon, which follows the panel's text colour only where the tray
+  applies the colour scheme; elsewhere it uses its built-in dark grey.
 - **Release notes:** The v0.1.0 and v0.2.0 release notes predate the
   [release notes template](releases/TEMPLATE.md) and were not rewritten.
 - **Plasma session:** The presentation, its settings preview and the icons have
@@ -2843,13 +2841,13 @@ The M19 branding and its M20 settings have these limits
     **Preferences › Branding › Presentation**.
   - **Icon themes and other desktops:** To see the Plasma Opus icon under a
     theme that overrides it, remove the theme's `org.kde.opusfilemanager` icon
-    or choose another icon theme. Outside Plasma, expect the Breeze blue folder.
+    or choose another icon theme.
   - **Release notes:** Start new releases from the template.
   - **Plasma session:** Check the presentation's appearance on Plasma, including
     fractional scaling and Wayland, before relying on it in screenshots or
     release materials.
   - Comment:
-    [#689.7150293713](https://github.com/mikepadiernos/plasma-opus/issues/689#issuecomment-7150293713)
+    [#689.7150293713](https://github.com/mikepadiernos/opus-fm/issues/689#issuecomment-7150293713)
 - **Proposed improvements:**
   - Draw the folder and "Opus" in the text colour under high contrast.
   - Offer an option to announce the presentation to screen readers.
@@ -2858,7 +2856,7 @@ The M19 branding and its M20 settings have these limits
 ## Native title and header padding
 
 Native Qt/KDE dock titles and column headers follow the active widget style
-([#560](https://github.com/mikepadiernos/plasma-opus/issues/560)):
+([#560](https://github.com/mikepadiernos/opus-fm/issues/560)):
 
 - **Padding:** Their horizontal padding can be less than eight logical pixels.
   For example, Breeze's column-label rectangle starts six pixels from the
@@ -2869,15 +2867,14 @@ Native Qt/KDE dock titles and column headers follow the active widget style
   desktop appearance; Plasma Opus does not guarantee an eight-pixel minimum for
   these controls.
   - Comment:
-    [#560.7071231166](https://github.com/mikepadiernos/plasma-opus/issues/560#issuecomment-7071231166)
+    [#560.7071231166](https://github.com/mikepadiernos/opus-fm/issues/560#issuecomment-7071231166)
 
 ## Small windows and large text
 
 The main window and the largest dialogs fit small screens, large text and
 right-to-left layouts, and **Preferences** pages scroll when the dialog is
-smaller than them
-([#824](https://github.com/mikepadiernos/plasma-opus/issues/824),
-[#464](https://github.com/mikepadiernos/plasma-opus/issues/464)). See
+smaller than them ([#824](https://github.com/mikepadiernos/opus-fm/issues/824),
+[#464](https://github.com/mikepadiernos/opus-fm/issues/464)). See
 [layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
 for the measured sizes.
 
@@ -2896,7 +2893,7 @@ for the measured sizes.
   session, and report clipped controls with a screenshot, the scale factor and
   the language.
   - Comment:
-    [#824.7311562654](https://github.com/mikepadiernos/plasma-opus/issues/824#issuecomment-7311562654)
+    [#824.7311562654](https://github.com/mikepadiernos/opus-fm/issues/824#issuecomment-7311562654)
 - **Proposed improvements:**
   - Replace the fixed-width page list with one that narrows or collapses to
     icons in a small dialog.
@@ -2905,8 +2902,8 @@ for the measured sizes.
 
 The five-region layout gives the preview, editor, metadata editor and tag panel
 a left-column placement
-([#825](https://github.com/mikepadiernos/plasma-opus/issues/825),
-[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)). See
+([#825](https://github.com/mikepadiernos/opus-fm/issues/825),
+[#583](https://github.com/mikepadiernos/opus-fm/issues/583)). See
 [layouts](refinements/02-layouts.md#five-region-layout) for the regions each
 pane can use.
 
@@ -2934,7 +2931,7 @@ pane can use.
   and the full-width footer on your own Plasma session, and report problems with
   a screenshot, the layout direction and the panels involved.
   - Comment:
-    [#825.7312045565](https://github.com/mikepadiernos/plasma-opus/issues/825#issuecomment-7312045565)
+    [#825.7312045565](https://github.com/mikepadiernos/opus-fm/issues/825#issuecomment-7312045565)
 - **Proposed improvements:**
   - Save the editor's region when its dock is dragged, as the tag panel does.
   - Let the preview and metadata editor docks be dragged between regions.
@@ -2943,8 +2940,8 @@ pane can use.
 ## Toolbar custom items
 
 Saved commands on the main and pane toolbars have these limits
-([#826](https://github.com/mikepadiernos/plasma-opus/issues/826),
-[#492](https://github.com/mikepadiernos/plasma-opus/issues/492)). See
+([#826](https://github.com/mikepadiernos/opus-fm/issues/826),
+[#492](https://github.com/mikepadiernos/opus-fm/issues/492)). See
 [layouts](refinements/02-layouts.md#toolbar-custom-items) for how custom items
 work.
 
@@ -2971,7 +2968,7 @@ work.
   Set labels, icons and button styles once; they apply in every workspace
   layout.
   - Comment:
-    [#826.7313070283](https://github.com/mikepadiernos/plasma-opus/issues/826#issuecomment-7313070283)
+    [#826.7313070283](https://github.com/mikepadiernos/opus-fm/issues/826#issuecomment-7313070283)
 - **Proposed improvements:**
   - Give saved commands a stable identifier so renaming keeps their toolbar
     items.
@@ -2982,8 +2979,8 @@ work.
 ## Toolbar revert and reset
 
 Reverting and resetting toolbars has these limits
-([#827](https://github.com/mikepadiernos/plasma-opus/issues/827),
-[#540](https://github.com/mikepadiernos/plasma-opus/issues/540)). See
+([#827](https://github.com/mikepadiernos/opus-fm/issues/827),
+[#540](https://github.com/mikepadiernos/opus-fm/issues/540)). See
 [layouts](refinements/02-layouts.md#toolbar-revert-and-reset) for how revert and
 reset work.
 
@@ -3007,7 +3004,7 @@ reset work.
   pane toolbar. To keep a reverted or reset toolbar in a workspace layout, save
   the layout again. Reopen other windows to see the change.
   - Comment:
-    [#827.7313676811](https://github.com/mikepadiernos/plasma-opus/issues/827#issuecomment-7313676811)
+    [#827.7313676811](https://github.com/mikepadiernos/opus-fm/issues/827#issuecomment-7313676811)
 - **Proposed improvements:**
   - Keep each toolbar's previous state after customization ends, so the last
     session can be reverted later.
@@ -3019,8 +3016,8 @@ reset work.
 ## Built-in action reference
 
 The searchable action reference in the **Toolbar Actions** panel has these
-limits ([#828](https://github.com/mikepadiernos/plasma-opus/issues/828),
-[#539](https://github.com/mikepadiernos/plasma-opus/issues/539)). See
+limits ([#828](https://github.com/mikepadiernos/opus-fm/issues/828),
+[#539](https://github.com/mikepadiernos/opus-fm/issues/539)). See
 [layouts](refinements/02-layouts.md#built-in-action-reference) for how the
 reference works.
 
@@ -3045,7 +3042,7 @@ reference works.
   check the release notes after an upgrade. Add an action that a pane toolbar
   can't take to the main toolbar.
   - Comment:
-    [#828.7320966757](https://github.com/mikepadiernos/plasma-opus/issues/828#issuecomment-7320966757)
+    [#828.7320966757](https://github.com/mikepadiernos/opus-fm/issues/828#issuecomment-7320966757)
 - **Proposed improvements:**
   - Record the version that introduced each action, so new actions survive
     renames and first runs after upgrades.
@@ -3056,8 +3053,8 @@ reference works.
 ## Visual conventions
 
 The shared spacing, heading, panel header and colour conventions have these
-limits ([#829](https://github.com/mikepadiernos/plasma-opus/issues/829),
-[#462](https://github.com/mikepadiernos/plasma-opus/issues/462)). See
+limits ([#829](https://github.com/mikepadiernos/opus-fm/issues/829),
+[#462](https://github.com/mikepadiernos/opus-fm/issues/462)). See
 [layouts](refinements/02-layouts.md#visual-conventions) for the conventions.
 
 - **Checked headlessly:** The conventions are checked in the headless container
@@ -3083,7 +3080,7 @@ limits ([#829](https://github.com/mikepadiernos/plasma-opus/issues/829),
   the same across colour schemes. When adding widgets, use `UiConventions`
   rather than literal margins and run `UiConventionsTest`.
   - Comment:
-    [#829.7321528587](https://github.com/mikepadiernos/plasma-opus/issues/829#issuecomment-7321528587)
+    [#829.7321528587](https://github.com/mikepadiernos/opus-fm/issues/829#issuecomment-7321528587)
 - **Proposed improvements:**
   - Take spacing from the active style's layout metrics where they are larger
     than the Kirigami units.
@@ -3096,7 +3093,7 @@ limits ([#829](https://github.com/mikepadiernos/plasma-opus/issues/829),
 
 With a Persian regional locale or an explicit Jalali calendar override, Plasma
 Opus's date displays use the Jalali calendar. This has these limits
-([#436](https://github.com/mikepadiernos/plasma-opus/issues/436)):
+([#436](https://github.com/mikepadiernos/opus-fm/issues/436)):
 
 - **Listing format:** With the automatic calendar, the ISO 8601 listing format
   remains Gregorian; an explicit calendar override takes precedence.
@@ -3109,12 +3106,12 @@ Opus's date displays use the Jalali calendar. This has these limits
   the automatic calendar and a Locale listing format. Verify the calendar before
   interpreting KDE-provided dates.
   - Comment:
-    [#436.7041290164](https://github.com/mikepadiernos/plasma-opus/issues/436#issuecomment-7041290164)
+    [#436.7041290164](https://github.com/mikepadiernos/opus-fm/issues/436#issuecomment-7041290164)
 
 ## Translation format overrides
 
 The regional locale and custom digit shapes do not control every display
-([#440](https://github.com/mikepadiernos/plasma-opus/issues/440)):
+([#440](https://github.com/mikepadiernos/opus-fm/issues/440)):
 
 - **Digit shapes:** Plasma Opus applies digit shapes to its file dates, listing
   sizes, preview line numbers and selected gallery and chart fields.
@@ -3131,14 +3128,14 @@ The regional locale and custom digit shapes do not control every display
   is unavailable under C/POSIX, install a non-C UTF-8 system locale and restart
   Plasma Opus.
   - Comment:
-    [#440.7045227580](https://github.com/mikepadiernos/plasma-opus/issues/440#issuecomment-7045227580)
+    [#440.7045227580](https://github.com/mikepadiernos/opus-fm/issues/440#issuecomment-7045227580)
 
 ## Desktop integration
 
 The M27 desktop integrations have the limits below, grouped by area
-([#728](https://github.com/mikepadiernos/plasma-opus/issues/728)). Each group
-lists its limitations, then a **Recommendation** and any **Proposed
-improvements** for each topic; all of them link to the same issue comment.
+([#728](https://github.com/mikepadiernos/opus-fm/issues/728)). Each group lists
+its limitations, then a **Recommendation** and any **Proposed improvements** for
+each topic; all of them link to the same issue comment.
 
 | Group                                                       | Topics                                                                                                                                                                                                                  | Issues                                                                                                                                                                                       |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3166,14 +3163,14 @@ improvements** for each topic; all of them link to the same issue comment.
   until the file is removed under **Preferences › KDE Plasma › File Manager**.
   Requests open tabs in the active pane of the existing window; missing items
   are skipped and reported, and flat view opens the folder without a selection.
-  ([#279](https://github.com/mikepadiernos/plasma-opus/issues/279))
+  ([#279](https://github.com/mikepadiernos/opus-fm/issues/279))
 - **Language preferences:** Plasma Opus reads Plasma's language list only at
   start. Changes in Plasma's Region & Language settings reach running
   applications through `LANGUAGE` only after logging in again, and Plasma Opus
   falls back to `plasma-localerc` only when `LANGUAGE` is unset. Listed
   languages without a Plasma Opus catalogue are skipped; when none has one, the
   original English text is shown.
-  ([#437](https://github.com/mikepadiernos/plasma-opus/issues/437))
+  ([#437](https://github.com/mikepadiernos/opus-fm/issues/437))
 - **Notifications and jobs:** Only the checksum, folder synchronization,
   duplicate finder, file split, batch rename, batch image conversion and
   tag-library refresh dialogs report to Plasma's job progress. Automatic library
@@ -3184,7 +3181,7 @@ improvements** for each topic; all of them link to the same issue comment.
   remain the only progress display. Choose which of these operations report
   under **Preferences › KDE Plasma › Notifications**
   ([Integration settings](#file-manager-and-plasma-shell-settings)).
-  ([#388](https://github.com/mikepadiernos/plasma-opus/issues/388))
+  ([#388](https://github.com/mikepadiernos/opus-fm/issues/388))
 - **System tray and global shortcut:** The tray icon is on by default;
   minimizing and closing to the tray are off until turned on under **Preferences
   › KDE Plasma › System Tray**. On Wayland, KWin does not tell applications when
@@ -3195,7 +3192,7 @@ improvements** for each topic; all of them link to the same issue comment.
   unassigned. A window hidden in the tray keeps its tabs and running operations;
   for starting hidden and the shortcut settings, see
   [File manager and Plasma shell settings](#file-manager-and-plasma-shell-settings).
-  ([#285](https://github.com/mikepadiernos/plasma-opus/issues/285))
+  ([#285](https://github.com/mikepadiernos/opus-fm/issues/285))
 - **Plasma Activities:** Associations are off by default and are only offered,
   in a message above the panes, when the current Activity changes; the Activity
   that is current when Plasma Opus starts is not offered. An association whose
@@ -3208,7 +3205,7 @@ improvements** for each topic; all of them link to the same issue comment.
   removed Activities and missing workspaces until they are cleared under
   **Preferences › KDE Plasma › Activities**. Without the Activities service,
   nothing is offered and removed Activities cannot be told apart from existing
-  ones. ([#387](https://github.com/mikepadiernos/plasma-opus/issues/387))
+  ones. ([#387](https://github.com/mikepadiernos/opus-fm/issues/387))
 - **KDE Connect sharing:** **File › Send and Share › Send to Device…** sends
   only local regular files; folders, remote KIO locations and special files are
   listed as unsupported and skipped. A successful reply from KDE Connect means
@@ -3217,7 +3214,7 @@ improvements** for each topic; all of them link to the same issue comment.
   Opus. Device states are read when the dialog opens or KDE Connect reports a
   change, with short blocking D-Bus calls. The action is not in the file context
   menu, where KDE Connect's own **Send to** service menu may already appear.
-  ([#389](https://github.com/mikepadiernos/plasma-opus/issues/389))
+  ([#389](https://github.com/mikepadiernos/opus-fm/issues/389))
 - **KRunner:** The plugin works only from an installed build: KRunner finds it
   through the installed plugin file and starts the helper through D-Bus
   activation, so a build run from its tree offers nothing. Only saved workspaces
@@ -3230,7 +3227,7 @@ improvements** for each topic; all of them link to the same issue comment.
   helper keeps running after KRunner first starts it, reads the settings again
   whenever a search session ends, and is not stopped when Plasma Opus quits.
   KRunner may need restarting before a newly installed plugin appears.
-  ([#390](https://github.com/mikepadiernos/plasma-opus/issues/390))
+  ([#390](https://github.com/mikepadiernos/opus-fm/issues/390))
 - **Service-menu downloads:** Downloading reuses Dolphin's `servicemenu.knsrc`
   provider and its `servicemenuinstaller`, so it needs Dolphin installed, and
   what it installs, updates or removes is shared with Dolphin's own download
@@ -3239,8 +3236,7 @@ improvements** for each topic; all of them link to the same issue comment.
   download window, and the tab names only the entries that failed. Service menus
   installed outside the download window, or by another application while the
   settings are open, appear only after the window is used again or the settings
-  are reopened.
-  ([#369](https://github.com/mikepadiernos/plasma-opus/issues/369))
+  are reopened. ([#369](https://github.com/mikepadiernos/opus-fm/issues/369))
 - **System file chooser:** Setup is per user, through `--install-portal`,
   `./install.sh --file-chooser` or **Preferences › KDE Plasma › File Manager**.
   It writes only `kde-portals.conf`, so it applies in Plasma sessions and not in
@@ -3257,7 +3253,7 @@ improvements** for each topic; all of them link to the same issue comment.
   other applications. This has been verified in a headless container only, not
   yet on a Plasma session
   ([pending task](TODO.md#system-file-chooser-on-plasma-286)).
-  ([#286](https://github.com/mikepadiernos/plasma-opus/issues/286))
+  ([#286](https://github.com/mikepadiernos/opus-fm/issues/286))
 - **File-type categories:** Baloo classifies indexed files by their detected
   content, while the live fallback matches MIME types guessed from names and
   file extensions, so the two can list different files, such as a renamed file
@@ -3271,7 +3267,7 @@ improvements** for each topic; all of them link to the same issue comment.
   opened. KDE's older **Search For** entries, where a distribution still adds
   them, appear beside them. A removed entry isn't added again until its category
   is checked under **Preferences › KDE Plasma › Baloo**.
-  ([#649](https://github.com/mikepadiernos/plasma-opus/issues/649))
+  ([#649](https://github.com/mikepadiernos/opus-fm/issues/649))
 
 - **Recommendation:**
   - **FileManager1 service:** Choose **Set Plasma Opus as Default** and
@@ -3378,7 +3374,7 @@ improvements** for each topic; all of them link to the same issue comment.
   **Preferences › KDE Plasma › Mount Manager**, and are then listed but never
   mounted or unmounted. Plasma's and UDisks2's authorization prompts have been
   verified in a headless container only, not yet on a Plasma session.
-  ([#703](https://github.com/mikepadiernos/plasma-opus/issues/703))
+  ([#703](https://github.com/mikepadiernos/opus-fm/issues/703))
 - **Disk images:** Mounting needs the Mount ISO plugin from Dolphin's plugins,
   usually packaged as `dolphin-plugins`; without it the actions explain what is
   missing and do nothing. The plugin blocks the window while UDisks2 attaches
@@ -3392,7 +3388,7 @@ improvements** for each topic; all of them link to the same issue comment.
   images Dolphin's plugin recognizes are offered, and only one at a time. This
   has been verified in a headless container with a simulated plugin only, not
   yet on a Plasma session.
-  ([#648](https://github.com/mikepadiernos/plasma-opus/issues/648))
+  ([#648](https://github.com/mikepadiernos/opus-fm/issues/648))
 - **Application packages:** Packages are recognized by MIME type and by the
   standard installation folders, `~/.local/share/flatpak`, `/var/lib/flatpak`
   and `/snap`; custom Flatpak installations are not. A Flatpak bundle's
@@ -3415,7 +3411,7 @@ improvements** for each topic; all of them link to the same issue comment.
   [Package settings](#office-media-package-and-archive-settings). This has been
   verified in a headless container with simulated package tools only, not yet
   with real `flatpak`, `snap` or Discover on a Plasma session.
-  ([#281](https://github.com/mikepadiernos/plasma-opus/issues/281))
+  ([#281](https://github.com/mikepadiernos/opus-fm/issues/281))
 - **KWin script:** The script has been tested only against a simulated KWin in
   the headless container, not yet on a Plasma session
   ([pending task](TODO.md#kwin-script-on-plasma-707-708)). Its use of KWin's
@@ -3438,7 +3434,7 @@ improvements** for each topic; all of them link to the same issue comment.
   that hides the real process id, such as Flatpak, prevents matching. Virtual
   desktops can be assigned only after the script has reported them. The script
   is installed and its window management chosen under **Preferences › KDE Plasma
-  › KWin**. ([#707](https://github.com/mikepadiernos/plasma-opus/issues/707))
+  › KWin**. ([#707](https://github.com/mikepadiernos/opus-fm/issues/707))
 - **Drop-down window:** It is off by default, and its global shortcut is
   unassigned until one is chosen. Only the main window drops down, and while it
   is on, its placement is not kept for workspaces. Without the script it opens
@@ -3449,7 +3445,7 @@ improvements** for each topic; all of them link to the same issue comment.
   **Sliding popups** effect. The screen and touch-screen edges are shared with
   KWin's own edge actions, and only one can claim an edge. It is turned on and
   configured under **Preferences › KDE Plasma › KWin**.
-  ([#708](https://github.com/mikepadiernos/plasma-opus/issues/708))
+  ([#708](https://github.com/mikepadiernos/opus-fm/issues/708))
 
 - **Recommendation:**
   - **Mount manager:** Press **Refresh** for current sizes. To power off a USB
@@ -3522,7 +3518,7 @@ improvements** for each topic; all of them link to the same issue comment.
   started. A running Kwi decides how a second request opens. **Open Terminal
   With** doesn't remember its choice; **Open Terminal Here** opens the terminal
   chosen under **Preferences › Applications › Terminal**.
-  ([#289](https://github.com/mikepadiernos/plasma-opus/issues/289))
+  ([#289](https://github.com/mikepadiernos/opus-fm/issues/289))
 - **Editor integrations:** **Edit With** only lists KWrite, Kate, Neovim, Rune,
   micro and nano, and finds them through `PATH`, so an editor installed only as
   a Flatpak shows as not installed. Rune is looked up as `rune` and hasn't been
@@ -3534,7 +3530,7 @@ improvements** for each topic; all of them link to the same issue comment.
   folder, but a terminal profile with its own start folder takes precedence, and
   the tab closes when the editor exits. The editors start with their own
   configuration, and the **Edit With** choice isn't remembered between uses.
-  ([#319](https://github.com/mikepadiernos/plasma-opus/issues/319))
+  ([#319](https://github.com/mikepadiernos/opus-fm/issues/319))
 - **Office documents:** Plasma Opus doesn't embed an office editor. The preview
   panel shows office documents read-only, and only when a document viewer
   component for the format, such as Calligra's, is installed; otherwise it shows
@@ -3548,8 +3544,8 @@ improvements** for each topic; all of them link to the same issue comment.
   and Plasma Opus doesn't track whether a document is open or has unsaved
   changes. The application that **Edit** uses and whether office documents are
   previewed are chosen under **Preferences › Applications › Office**
-  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676)).
-  ([#674](https://github.com/mikepadiernos/plasma-opus/issues/674))
+  ([#676](https://github.com/mikepadiernos/opus-fm/issues/676)).
+  ([#674](https://github.com/mikepadiernos/opus-fm/issues/674))
 - **Edit action:** **Edit** chooses a tool by file type rather than by the file
   associations in System Settings. Text files open in the editor chosen under
   **Preferences › Applications › Editor**, the built-in editor unless changed,
@@ -3564,7 +3560,7 @@ improvements** for each topic; all of them link to the same issue comment.
   The chosen tool handles saving: some image and audio editors save to their own
   format or export, and an image editor may not support every format the preview
   shows. Plasma Opus doesn't track whether a separate tool has unsaved changes.
-  ([#675](https://github.com/mikepadiernos/plasma-opus/issues/675))
+  ([#675](https://github.com/mikepadiernos/opus-fm/issues/675))
 - **Ebook and font previews:** Ebooks, comics, DjVu documents and help files
   need Okular's viewer component, and the preview only offers what the component
   shows in a narrow panel, without its toolbars or reading position. Okular's
@@ -3575,7 +3571,7 @@ improvements** for each topic; all of them link to the same issue comment.
   fonts over 64 MiB aren't previewed. Web fonts can be previewed but not
   installed, and **Install Font…** needs Plasma's `kfontinst` in `PATH`; the
   installer decides whether the font is installed for the user or system-wide.
-  ([#650](https://github.com/mikepadiernos/plasma-opus/issues/650))
+  ([#650](https://github.com/mikepadiernos/opus-fm/issues/650))
 - **Embedded mpv playback:** **Audio and video playback** under **Preferences ›
   Applications › Media**, or the backend button beside the playback controls,
   chooses Qt Multimedia, the default, or mpv for the preview panel and gallery.
@@ -3594,12 +3590,12 @@ improvements** for each topic; all of them link to the same issue comment.
   mpv plays, not when Plasma Opus starts, so packaging tools that find
   dependencies from linked libraries don't see it; if the libmpv runtime is
   missing, the notice says libmpv couldn't be loaded and Qt Multimedia plays
-  ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)). The
-  separate **Open with mpv** action opens selected local audio and video in the
-  mpv application. The container used for development has no OpenGL, so drawing
+  ([#478](https://github.com/mikepadiernos/opus-fm/issues/478)). The separate
+  **Open with mpv** action opens selected local audio and video in the mpv
+  application. The container used for development has no OpenGL, so drawing
   video on Wayland and X11 awaits
   [verification on Plasma](TODO.md#mpv-integration-563).
-  ([#563](https://github.com/mikepadiernos/plasma-opus/issues/563))
+  ([#563](https://github.com/mikepadiernos/opus-fm/issues/563))
 
 - **Recommendation:**
   - **Terminal providers:** Install the terminal from your distribution so its
@@ -3681,7 +3677,7 @@ improvements** for each topic; all of them link to the same issue comment.
   **CommonMark** and **GitHub Markdown** dialects parse as those specifications
   do, but raw HTML, footnotes and math are shown as text, so it is not a
   complete CommonMark renderer.
-  ([#564](https://github.com/mikepadiernos/plasma-opus/issues/564))
+  ([#564](https://github.com/mikepadiernos/opus-fm/issues/564))
 - **Workspace vaults and tags:** **Use as Editor Vault** in **Workspaces** makes
   one of a workspace's assigned locations the vault of every editor while that
   workspace is active; the editor's own choice is kept and returns when the
@@ -3702,7 +3698,7 @@ improvements** for each topic; all of them link to the same issue comment.
   Editor** turns a workspace's vault off or gives it its own options; see
   **Workspace vault settings** under
   [Integration settings](#terminal-and-editor-settings).
-  ([#565](https://github.com/mikepadiernos/plasma-opus/issues/565))
+  ([#565](https://github.com/mikepadiernos/opus-fm/issues/565))
 
 - **Recommendation:**
   - **Markdown vault links:** Give notes unique names or link to them by path,
@@ -3734,7 +3730,7 @@ improvements** for each topic; all of them link to the same issue comment.
   profile's folder. Connections aren't tested when saved, and errors appear only
   once a pane opens them. Removing a connection doesn't ask for confirmation and
   leaves any password saved in KWallet. Profiles don't appear in Places.
-  ([#282](https://github.com/mikepadiernos/plasma-opus/issues/282))
+  ([#282](https://github.com/mikepadiernos/opus-fm/issues/282))
 - **Network shares and FTP:** KDE ships no FTPS worker, so FTPS profiles open
   only when a third-party worker is installed. Plain FTP profiles can't require
   encryption, and KIO's FTP worker doesn't upgrade them to TLS. **Go › Network**
@@ -3743,7 +3739,7 @@ improvements** for each topic; all of them link to the same issue comment.
   and allowed through the firewall. Plasma Opus doesn't add discovered services
   to saved connections or Places. SMB sign-in, including domains and Kerberos,
   follows KIO's SMB worker.
-  ([#651](https://github.com/mikepadiernos/plasma-opus/issues/651))
+  ([#651](https://github.com/mikepadiernos/opus-fm/issues/651))
 - **rclone cloud storage:** Mounting a remote needs FUSE and `fusermount3`;
   without them, serve remotes over WebDAV instead, as described under
   [rclone settings](#remote-and-cloud-settings). Mounts last only while Plasma
@@ -3757,7 +3753,7 @@ improvements** for each topic; all of them link to the same issue comment.
   rclone caches only writes; with a cache size, it caches whole files up to that
   size and age. Other rclone cache options are its defaults. Mounts don't appear
   in Places, and the list refreshes each time the menu opens.
-  ([#652](https://github.com/mikepadiernos/plasma-opus/issues/652))
+  ([#652](https://github.com/mikepadiernos/opus-fm/issues/652))
 - **Remote drives:** KIO FUSE can't mount read-only or in a chosen folder, and
   can't unmount a single connection: **Unmount** only removes it from Plasma
   Opus and Places, and its folder stays available until KIO FUSE stops. sshfs
@@ -3776,7 +3772,7 @@ improvements** for each topic; all of them link to the same issue comment.
   Opus is taken over when it is mounted, so it can be unmounted from it too.
   Media streams only where the backend reads ranges, which sshfs, CIFS and KIO
   FUSE's SFTP and SMB workers do.
-  ([#702](https://github.com/mikepadiernos/plasma-opus/issues/702))
+  ([#702](https://github.com/mikepadiernos/opus-fm/issues/702))
 - **Temporary LAN sharing:** Anyone who sees a link can use it until sharing
   stops: there is no password, and a single link can't be revoked. Without
   HTTPS, others on the network can read links and files in transit. The HTTPS
@@ -3790,12 +3786,14 @@ improvements** for each topic; all of them link to the same issue comment.
   Uploads go only to the upload folder and its existing subfolders, and a
   leading dot is removed from their names. Special files aren't served. Each
   response closes its connection, so folders with many small files load more
-  slowly, and at most 32 connections are served at once. Shares aren't announced
-  on the network, the address list isn't refreshed when the network changes, and
-  sharing ends when the dialog closes. The starting choices are under
-  **Preferences › Remote and Cloud › LAN Sharing**, as described under
+  slowly, and at most 32 connections are served at once. The connected devices
+  list shows only devices whose requests include the link's token, and keeps the
+  64 most recently seen. Shares aren't announced on the network, the address
+  list isn't refreshed when the network changes, and sharing ends when the
+  dialog closes. The starting choices are under **Preferences › Remote and Cloud
+  › LAN Sharing**, as described under
   [LAN sharing settings](#remote-and-cloud-settings).
-  ([#653](https://github.com/mikepadiernos/plasma-opus/issues/653))
+  ([#653](https://github.com/mikepadiernos/opus-fm/issues/653))
 - **KDE Online Accounts:** Only Google Drive, through kio-gdrive, and Nextcloud
   and ownCloud storage, through WebDAV, open as folders; other services, such as
   contacts and YouTube, and providers without a KDE file service aren't listed
@@ -3810,7 +3808,7 @@ improvements** for each topic; all of them link to the same issue comment.
   when it opens, and only after opting in under **Preferences › KDE Plasma ›
   Online Accounts**. The menu needs Plasma Opus built with libaccounts-qt6, and
   **Manage Online Accounts…** needs System Settings with its Online Accounts
-  page. ([#370](https://github.com/mikepadiernos/plasma-opus/issues/370))
+  page. ([#370](https://github.com/mikepadiernos/opus-fm/issues/370))
 - **rsync backend:** Each run copies or deletes in one direction, so plans that
   work both ways are refused, and it deletes only regular files missing from the
   source; folders, links and type changes aren't synchronized. It works between
@@ -3827,7 +3825,7 @@ improvements** for each topic; all of them link to the same issue comment.
   changed. Whether rsync may delete files, its copy policy and the profile it
   loads are set under **Preferences › Remote and Cloud › Sync**, as described
   under [rsync settings](#remote-and-cloud-settings).
-  ([#363](https://github.com/mikepadiernos/plasma-opus/issues/363))
+  ([#363](https://github.com/mikepadiernos/opus-fm/issues/363))
 - **Cloud sync:** Pairs synchronize only while Plasma Opus runs; **Synchronize
   in the background after login**, or the matching setting under **Preferences ›
   Remote and Cloud › Sync**, starts it in the system tray, as described under
@@ -3848,8 +3846,13 @@ improvements** for each topic; all of them link to the same issue comment.
   folders are recognized as owned by another client. There are no desktop
   notifications: runs that need review or found conflicts are shown in the tray
   and the status bar. Pausing on metered connections relies on Qt's network
-  information, usually from NetworkManager.
-  ([#718](https://github.com/mikepadiernos/plasma-opus/issues/718))
+  information, usually from NetworkManager. Saved pairs keep a remote's user
+  name but not its password, fragment or credential-like query parameters such
+  as `token`, so a server that needs a token in the address needs a saved
+  sign-in instead. A remote folder counts as missing only when one of its parent
+  folders, up to the server root, answers; otherwise the run ends Offline, so a
+  server that reports every parent as missing is treated as unreachable.
+  ([#718](https://github.com/mikepadiernos/opus-fm/issues/718))
 - **Cloud activity:** Speeds and remaining times are shown only for transfers in
   the transfer queue; rclone mounts and sync runs show their status, not their
   speed, and **Pause All** doesn't stop mounts from uploading or sync runs you
@@ -3867,7 +3870,7 @@ improvements** for each topic; all of them link to the same issue comment.
   paused. The limits, and how long cached files are kept, are also under
   **Preferences › Remote and Cloud › Transfers and Cache**, as described under
   [Transfer and cache settings](#remote-and-cloud-settings).
-  ([#719](https://github.com/mikepadiernos/plasma-opus/issues/719))
+  ([#719](https://github.com/mikepadiernos/opus-fm/issues/719))
 
 - **Recommendation:**
   - **Remote connections:** Install `kio-extras` for SFTP and OpenSSH for SSH
@@ -3987,7 +3990,7 @@ improvements** for each topic; all of them link to the same issue comment.
   development has no `kio-admin` or Polkit agent, so the prompt and elevated
   operations await
   [verification on Plasma](TODO.md#administrator-mode-on-plasma-288).
-  ([#288](https://github.com/mikepadiernos/plasma-opus/issues/288))
+  ([#288](https://github.com/mikepadiernos/opus-fm/issues/288))
 - **MCP server:** `opus-file-manager-mcp` speaks only the stdio transport, so a
   client must run on the same computer and start the server itself; there is no
   HTTP transport, so no access token is used. Access, folders and the audit log
@@ -4001,7 +4004,7 @@ improvements** for each topic; all of them link to the same issue comment.
   where they did. Tools work on local files only, not KIO locations, and changes
   are made directly rather than as Plasma Opus jobs, so they can't be undone in
   Plasma Opus. The audit log records paths but no contents, and grows until it
-  is deleted. ([#287](https://github.com/mikepadiernos/plasma-opus/issues/287))
+  is deleted. ([#287](https://github.com/mikepadiernos/opus-fm/issues/287))
 - **Plasma Vault:** **Go › Plasma Vaults** needs Plasma Vault and its kded6
   module, and reports Plasma Vault as unavailable without them; opening the menu
   may start kded6. Passwords, creating, configuring and closing are left to
@@ -4017,7 +4020,7 @@ improvements** for each topic; all of them link to the same issue comment.
   forces a vault closed. The container used for development has no Plasma Vault,
   so the real service awaits
   [verification on Plasma](TODO.md#plasma-vault-on-plasma-654).
-  ([#654](https://github.com/mikepadiernos/plasma-opus/issues/654))
+  ([#654](https://github.com/mikepadiernos/opus-fm/issues/654))
 - **File encryption:** **File › Encryption** needs GnuPG for OpenPGP files and
   the separate `aescrypt` tool for `.aes` files; Kleopatra's entries appear only
   when Kleopatra is installed. Plasma Opus runs GnuPG without asking questions,
@@ -4033,7 +4036,7 @@ improvements** for each topic; all of them link to the same issue comment.
   file beside it with the same name. The container used for development has no
   `aescrypt` or Kleopatra, so both await
   [verification on Plasma](TODO.md#file-encryption-on-plasma-655).
-  ([#655](https://github.com/mikepadiernos/plasma-opus/issues/655))
+  ([#655](https://github.com/mikepadiernos/opus-fm/issues/655))
 
 - **Recommendation:**
   - **Administrator mode:** Install `kio-admin` from Discover or your
@@ -4096,7 +4099,7 @@ improvements** for each topic; all of them link to the same issue comment.
   reports only that the portal accepted the request. The container used for
   development has no mail client or portal, so both await
   [verification on Plasma](TODO.md#send-by-email-on-plasma-656).
-  ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656))
+  ([#656](https://github.com/mikepadiernos/opus-fm/issues/656))
 - **Mail attachments:** Local files in the **Send by Email** list can be dragged
   into any composer. A remote file can be dragged only after its private local
   copy is downloaded, and not at all while **Preferences › Applications › Mail**
@@ -4111,7 +4114,7 @@ improvements** for each topic; all of them link to the same issue comment.
   filename is saved through KIO, which asks for the file name. The container
   used for development has no Plasma Impresario, so real drags await
   [verification on Plasma](TODO.md#mail-attachments-on-plasma-657).
-  ([#657](https://github.com/mikepadiernos/plasma-opus/issues/657))
+  ([#657](https://github.com/mikepadiernos/opus-fm/issues/657))
 - **Mail file preview:** The preview panel shows a local `.eml` file's From, To,
   Cc, Date and Subject headers, its plain-text body and its attachments. An
   HTML-only message is reduced to plain text; images, links and other remote
@@ -4131,7 +4134,7 @@ improvements** for each topic; all of them link to the same issue comment.
   files, and Plasma Opus never imports messages into it. The container used for
   development has no registered applications or mail client, so opening awaits
   [verification on Plasma](TODO.md#mail-file-preview-on-plasma-658).
-  ([#658](https://github.com/mikepadiernos/plasma-opus/issues/658))
+  ([#658](https://github.com/mikepadiernos/opus-fm/issues/658))
 - **Shared Activity context:** Plasma Activities is the only context Plasma Opus
   shares with Plasma Impresario. Each application follows Activity changes with
   its own associations, and Plasma Opus never reads or changes Plasma
@@ -4146,7 +4149,7 @@ improvements** for each topic; all of them link to the same issue comment.
   account-to-workspace associations aren't released yet, and the container used
   for development has no Activities service, so both await
   [verification on Plasma](TODO.md#shared-activity-context-on-plasma-659).
-  ([#659](https://github.com/mikepadiernos/plasma-opus/issues/659))
+  ([#659](https://github.com/mikepadiernos/opus-fm/issues/659))
 
 - **Recommendation:**
   - **Send by Email:** Choose a client that accepts attachments, such as KMail
@@ -4183,9 +4186,9 @@ improvements** for each topic; all of them link to the same issue comment.
 ## Integration settings
 
 The M28 integration settings have the limits below, grouped by Preferences area
-([#759](https://github.com/mikepadiernos/plasma-opus/issues/759)). Each group
-lists its limitations, then a **Recommendation** and **Proposed improvements**
-for each topic; all of them link to the same issue comment. The behaviour these
+([#759](https://github.com/mikepadiernos/opus-fm/issues/759)). Each group lists
+its limitations, then a **Recommendation** and **Proposed improvements** for
+each topic; all of them link to the same issue comment. The behaviour these
 settings control is described under [Desktop integration](#desktop-integration).
 
 | Group                                                                                     | Topics                                                                                                                                                                                                                                 | Issues                                                                                                                                                                                       |
@@ -4225,7 +4228,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   bus to reload its activation files, which dbus-broker needs. The development
   container has no Plasma session, so the tab is verified only by tests there
   ([Plasma check](TODO.md#default-file-manager-on-plasma-293)).
-  ([#293](https://github.com/mikepadiernos/plasma-opus/issues/293))
+  ([#293](https://github.com/mikepadiernos/opus-fm/issues/293))
 - **System file chooser:** The **System File Chooser** group under **Preferences
   › KDE Plasma › File Manager** reads the per-user setup only: it cannot tell
   whether xdg-desktop-portal is 1.21.0 or later, which per-user portal
@@ -4238,7 +4241,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   stays and applies after logging out and back in. The dialog waits for the
   restart. The container has no session bus or Plasma session
   ([Plasma check](TODO.md#file-chooser-settings-on-plasma-292)).
-  ([#292](https://github.com/mikepadiernos/plasma-opus/issues/292))
+  ([#292](https://github.com/mikepadiernos/opus-fm/issues/292))
 - **System file chooser start folder:** **Start folder** applies only when the
   application suggests no folder or file, and only to the Plasma Opus chooser.
   Folders are remembered by the application ID that xdg-desktop-portal passes
@@ -4251,7 +4254,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   request after **Apply** or **OK**. The container has no xdg-desktop-portal, so
   it is verified there over a private session bus only
   ([Plasma check](TODO.md#chooser-start-folder-on-plasma-750)).
-  ([#750](https://github.com/mikepadiernos/plasma-opus/issues/750))
+  ([#750](https://github.com/mikepadiernos/opus-fm/issues/750))
 - **Operation notifications:** The checkboxes under **Preferences › KDE Plasma ›
   Notifications** cover only the seven Plasma Opus operations that report to
   Plasma; file copies, moves and deletions are KIO jobs that only Plasma's
@@ -4265,7 +4268,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   Plasma session, so opening the Plasma Opus entry and the reports are
   unverified there
   ([Plasma check](TODO.md#operation-notifications-on-plasma-392)).
-  ([#392](https://github.com/mikepadiernos/plasma-opus/issues/392))
+  ([#392](https://github.com/mikepadiernos/opus-fm/issues/392))
 - **Start hidden in the tray:** **Start with the window hidden in the system
   tray** under **Preferences › KDE Plasma › System Tray** applies only when
   Plasma Opus starts without folders or a workspace to open, and only when the
@@ -4277,7 +4280,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   tab notes on Wayland. The container has no Plasma session, so starting hidden
   with Plasma's tray is unverified there
   ([Plasma check](TODO.md#start-hidden-in-tray-on-plasma-290)).
-  ([#290](https://github.com/mikepadiernos/plasma-opus/issues/290))
+  ([#290](https://github.com/mikepadiernos/opus-fm/issues/290))
 - **Global shortcut:** **Show or hide Plasma Opus with a global shortcut** under
   **Preferences › KDE Plasma › Shortcuts** registers the shortcut with KDE's
   global shortcut service, KGlobalAccel, only while it is checked. Clearing it
@@ -4292,7 +4295,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   **Preferences › Keyboard › Shortcuts** lists those conflicts. The container
   has no global shortcut service
   ([Plasma check](TODO.md#global-shortcut-on-plasma-291)).
-  ([#291](https://github.com/mikepadiernos/plasma-opus/issues/291))
+  ([#291](https://github.com/mikepadiernos/opus-fm/issues/291))
 - **Activity associations:** The editor under **Preferences › KDE Plasma ›
   Activities** lists the existing Activities only while Plasma's Activities
   service is running; without it, only Activities with a saved association are
@@ -4309,7 +4312,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   or System Settings, so the Activity list and opening Plasma's Activities
   settings are unverified there
   ([Plasma check](TODO.md#activity-associations-on-plasma-391)).
-  ([#391](https://github.com/mikepadiernos/plasma-opus/issues/391))
+  ([#391](https://github.com/mikepadiernos/opus-fm/issues/391))
 - **KDE Connect sharing:** Clearing **Offer File › Send to Device… to send files
   with KDE Connect** under **Preferences › KDE Plasma › KDE Connect** hides the
   action from the menus and toolbars; KDE Connect's own **Send to** entry in the
@@ -4321,7 +4324,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   KDE Connect's settings. The container has no KDE Connect, so opening its
   settings is unverified there
   ([Plasma check](TODO.md#kde-connect-settings-on-plasma-393)).
-  ([#393](https://github.com/mikepadiernos/plasma-opus/issues/393))
+  ([#393](https://github.com/mikepadiernos/opus-fm/issues/393))
 - **KRunner discovery:** Clearing **Offer saved workspaces and Favorites in
   KRunner and Plasma Search** under **Preferences › KDE Plasma › KRunner** stops
   the plugin's results, but KRunner still loads the plugin and starts its
@@ -4336,7 +4339,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   does not offer them. The container has no KRunner or System Settings, so
   KRunner following the choice and opening Plasma's search settings are
   unverified there ([Plasma check](TODO.md#krunner-settings-on-plasma-394)).
-  ([#394](https://github.com/mikepadiernos/plasma-opus/issues/394))
+  ([#394](https://github.com/mikepadiernos/opus-fm/issues/394))
 - **Online Accounts access:** **Show the folders of KDE Online Accounts in
   Plasma Opus** under **Preferences › KDE Plasma › Online Accounts** is off by
   default, so **Go › Online Accounts** and the accounts menu of cloud sync pairs
@@ -4356,7 +4359,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   account providers, so accounts set up in System Settings and opening its
   Online Accounts page are unverified there
   ([Plasma check](TODO.md#online-account-settings-on-plasma-371)).
-  ([#371](https://github.com/mikepadiernos/plasma-opus/issues/371))
+  ([#371](https://github.com/mikepadiernos/opus-fm/issues/371))
 
 - **Recommendation:**
   - **Default file manager:** Install Plasma Opus with `./install.sh`, then
@@ -4472,7 +4475,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   Points stays in the menu either way. The settings apply from the next time the
   menu or dialog opens after **Apply** or **OK**. The container has no removable
   devices, so the filter is verified there with test devices only.
-  ([#705](https://github.com/mikepadiernos/plasma-opus/issues/705))
+  ([#705](https://github.com/mikepadiernos/opus-fm/issues/705))
 - **KWin script management:** The **KWin Script** group under **Preferences ›
   KDE Plasma › KWin** installs nothing until **Install and Enable** is chosen,
   and then installs the script for the current user only. Without KWin or its
@@ -4497,7 +4500,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   container has no KWin or System Settings, so the script actions are verified
   there against a simulated KWin only, and opening KWin's settings is unverified
   ([Plasma check](TODO.md#kwin-script-settings-on-plasma-709)).
-  ([#709](https://github.com/mikepadiernos/plasma-opus/issues/709))
+  ([#709](https://github.com/mikepadiernos/opus-fm/issues/709))
 - **Drop-down window settings:** The **Drop-Down Window** group under
   **Preferences › KDE Plasma › KWin** replaces the **Configure KWin
   Integration** dialog, and **Settings › Configure KWin Integration…** now opens
@@ -4514,7 +4517,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   clears it. The container has no KWin or global shortcut service, so the
   settings are verified there against a simulated KWin and shortcut only
   ([Plasma check](TODO.md#drop-down-settings-on-plasma-710)).
-  ([#710](https://github.com/mikepadiernos/plasma-opus/issues/710))
+  ([#710](https://github.com/mikepadiernos/opus-fm/issues/710))
 - **Baloo search settings:** **Offer ranking results by name similarity in the
   search panel** and **Offer to search live after an indexed search, for matches
   the index lacks** under **Preferences › KDE Plasma › Baloo** are on by default
@@ -4532,7 +4535,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   container has no running indexer or System Settings, so the indexer state and
   opening File Search settings are unverified there
   ([Plasma check](TODO.md#baloo-search-settings-on-plasma-443)).
-  ([#443](https://github.com/mikepadiernos/plasma-opus/issues/443))
+  ([#443](https://github.com/mikepadiernos/opus-fm/issues/443))
 - **File-type category settings:** The categories checked under **Preferences ›
   KDE Plasma › Baloo** are added to Places, and the cleared ones removed, after
   **Apply** or **OK**. A category checked again gets a new entry at the end of
@@ -4543,7 +4546,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   clears every category. **Large files are over** takes whole MiB from 1 MiB to
   1 TiB and applies to the next **Large Files** search; the other categories
   have no criteria to set, and their file types are fixed.
-  ([#660](https://github.com/mikepadiernos/plasma-opus/issues/660))
+  ([#660](https://github.com/mikepadiernos/opus-fm/issues/660))
 
 - **Recommendation:**
   - **Mount manager display:** Keep **Show only removable devices** checked
@@ -4613,7 +4616,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   Terminal With**. **Embedded terminal** moved here from **Tools › Embedded
   Terminal**, where the panel's placement and folder following remain, and like
   the panel menu's **Terminal Component** applies to new sessions only.
-  ([#295](https://github.com/mikepadiernos/plasma-opus/issues/295))
+  ([#295](https://github.com/mikepadiernos/opus-fm/issues/295))
 - **Atuin history settings:** Clearing **Offer Search Command History with
   Atuin** under **Preferences › Applications › Terminal** hides the action, with
   its shortcut and any toolbar button, and the terminal panel's entry after
@@ -4628,7 +4631,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   than replaced. The tab reports whether Atuin, its history and the embedded
   terminal component are found each time it is shown. Plasma Opus never changes
   Atuin's history, sync, key binding or shell settings.
-  ([#367](https://github.com/mikepadiernos/plasma-opus/issues/367))
+  ([#367](https://github.com/mikepadiernos/opus-fm/issues/367))
 - **Text editor settings:** **Text editor** under **Preferences › Applications ›
   Editor** chooses what **Edit** opens text files in, including Markdown notes,
   after **Apply** or **OK**; office documents, SVG drawings, images and audio
@@ -4643,8 +4646,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   starting in the first file's folder unless its profile sets another; KDE
   starts Konsole with `--noclose`, so its window stays open after the editor
   exits. Plasma Opus doesn't track whether an editor in a separate window has
-  unsaved changes.
-  ([#320](https://github.com/mikepadiernos/plasma-opus/issues/320))
+  unsaved changes. ([#320](https://github.com/mikepadiernos/opus-fm/issues/320))
 - **Markdown settings:** The **Markdown** group under **Preferences ›
   Applications › Editor** applies to the built-in editor, including the editors
   that previews open, after **Apply** or **OK**. **Vault folder** is the folder
@@ -4662,7 +4664,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   status when all its lists are off. The default Markdown mode stays under
   **Preferences › Editor › Editor**; visual editing still asks first, keeps a
   draft of the source and changes the file only on save. The 10,000-note limit
-  is fixed. ([#577](https://github.com/mikepadiernos/plasma-opus/issues/577))
+  is fixed. ([#577](https://github.com/mikepadiernos/opus-fm/issues/577))
 - **Workspace vault settings:** The **Workspace Vault** group under
   **Preferences › Applications › Editor** stores each workspace's vault switch,
   location and own Markdown options with the workspace after **Apply** or
@@ -4685,7 +4687,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   report if another window changed the workspaces at the same moment. The
   **Backlinks**, **Links** and **Tags** lists are the only relationship views;
   there is no graph view. Notes and drafts are never changed by these settings.
-  ([#566](https://github.com/mikepadiernos/plasma-opus/issues/566))
+  ([#566](https://github.com/mikepadiernos/opus-fm/issues/566))
 - **Preview editing settings:** The **Preview Editing** group under
   **Preferences › Applications › Editor** applies to the preview panel after
   **Apply** or **OK**; the compact Yazi-mode preview never offers editing.
@@ -4699,7 +4701,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   files that can't be edited there, such as remote ones. With **Return to the
   preview after saving** off, a saved file stays open for editing until **Close
   Editor** or until another file is selected.
-  ([#730](https://github.com/mikepadiernos/plasma-opus/issues/730))
+  ([#730](https://github.com/mikepadiernos/opus-fm/issues/730))
 
 - **Recommendation:**
   - **Terminal provider settings:** Choose the terminal you use most as
@@ -4785,7 +4787,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   components or System Settings, so the listed viewers and opening File
   Associations are verified there only by their absence
   ([Plasma check](TODO.md#office-settings-on-plasma-676)).
-  ([#676](https://github.com/mikepadiernos/plasma-opus/issues/676))
+  ([#676](https://github.com/mikepadiernos/opus-fm/issues/676))
 - **Ebook and font settings:** The checkboxes under **Preferences › Applications
   › Ebooks and Fonts** turn previews of ebooks and DjVu documents, comic books,
   help files and fonts on or off after **Apply** or **OK**; ebooks and DjVu
@@ -4803,7 +4805,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   missing from `PATH`. The container has no viewer components or `kfontinst`, so
   the listed viewers are verified there only by their absence; they are found as
   in the **Office** tab.
-  ([#661](https://github.com/mikepadiernos/plasma-opus/issues/661))
+  ([#661](https://github.com/mikepadiernos/opus-fm/issues/661))
 - **Media settings:** **Audio and video playback** moved from **Preferences ›
   Interface › Previews** to **Preferences › Applications › Media**, and is still
   the setting that the backend button beside the playback controls changes. A
@@ -4818,7 +4820,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   starts. With mpv chosen but no OpenGL, it says Qt Multimedia plays video,
   checking OpenGL once per session. It also reports whether the mpv application
   that **Open with mpv** starts is in `PATH`. The tab has no volume or other mpv
-  options. ([#578](https://github.com/mikepadiernos/plasma-opus/issues/578))
+  options. ([#578](https://github.com/mikepadiernos/opus-fm/issues/578))
 - **Package settings:** The **AppImages**, **Flatpak** and **Snap** checkboxes
   under **Preferences › Applications › Packages** apply after **Apply** or
   **OK**. A type that is off is no longer recognized as a package, so
@@ -4834,7 +4836,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   and **Run** still runs the AppImage. The tab reports whether `flatpak`,
   `snap`, Discover and `appimageupdatetool` are in `PATH`. In the container it
   is verified with the tools missing or simulated.
-  ([#296](https://github.com/mikepadiernos/plasma-opus/issues/296))
+  ([#296](https://github.com/mikepadiernos/opus-fm/issues/296))
 - **Archive settings:** The **Creation** group under **Preferences › Archives ›
   Defaults**, an existing page rather than a new **Applications** tab, sets only
   what the **Compress** dialog starts with; each archive can still be changed
@@ -4848,8 +4850,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   › Add to Archive…**, which use Ark's own options. The group reports whether
   Ark is installed and can write encrypted 7z archives, checking when
   Preferences opens. The container has no Ark, so only the missing-Ark report is
-  verified there.
-  ([#665](https://github.com/mikepadiernos/plasma-opus/issues/665))
+  verified there. ([#665](https://github.com/mikepadiernos/opus-fm/issues/665))
 
 - **Recommendation:**
   - **Office settings:** Choose the office application you use most under
@@ -4915,7 +4916,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   usable. The container has no mail client or System Settings, so the client is
   verified with a fake one and opening Default Applications only by its absence
   ([Plasma check](TODO.md#mail-client-settings-on-plasma-666)).
-  ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666))
+  ([#666](https://github.com/mikepadiernos/opus-fm/issues/666))
 - **Remote mail file settings:** **Remote files** in the **Remote Files** group
   under **Preferences › Applications › Mail** chooses whether **Send by Email**
   asks before downloading private local copies of remote files, such as files on
@@ -4926,7 +4927,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   count as local files. The setting applies to **Send by Email** windows opened
   after **Apply** or **OK**, and the group is disabled while **Offer Send by
   Email for selected files** is cleared.
-  ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667))
+  ([#667](https://github.com/mikepadiernos/opus-fm/issues/667))
 - **Mail preview settings:** **Preview mail files (.eml) in the preview panel**,
   in the **Mail File Preview** group under **Preferences › Applications ›
   Mail**, turns the message view of local `.eml` files on or off in the preview
@@ -4937,7 +4938,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   messages over 64 MiB aren't parsed, the text of a parsed message is cut at the
   same text limit, and remote messages always show as raw text. The setting
   doesn't change folder thumbnails or how mail files open.
-  ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668))
+  ([#668](https://github.com/mikepadiernos/opus-fm/issues/668))
 
 - **Recommendation:**
   - **Mail client settings:** Check the client named under **Preferences ›
@@ -4987,7 +4988,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   installed. The container has no KDE Wallet Manager or KDE password server, so
   saving passwords and opening the manager are unverified there
   ([Plasma check](TODO.md#remote-connection-settings-on-plasma-297)).
-  ([#297](https://github.com/mikepadiernos/plasma-opus/issues/297))
+  ([#297](https://github.com/mikepadiernos/opus-fm/issues/297))
 - **Network discovery settings:** **Show the shares and services discovered on
   the local network** under **Preferences › Remote and Cloud › Connections**
   shows or hides **Go › Network** in the Go menu and in **Go › Remote
@@ -4998,7 +4999,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   places shared with Dolphin, so the setting leaves it alone: hide it from its
   context menu, or hide the whole Remote section under **Preferences › Interface
   › Panels**. The group reports when no KIO worker lists the local network.
-  ([#662](https://github.com/mikepadiernos/plasma-opus/issues/662))
+  ([#662](https://github.com/mikepadiernos/opus-fm/issues/662))
 - **rclone settings:** Under **Preferences › Remote and Cloud › rclone**,
   clearing **Offer the remotes configured in rclone in Go › Cloud Storage**
   hides the menu and its shortcut after **Apply** or **OK**, but remotes already
@@ -5020,7 +5021,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   rclone or KDE password server, so serving a real remote and the password
   hand-off are tested only with a fake rclone
   ([Plasma check](TODO.md#rclone-settings-on-plasma-663)).
-  ([#663](https://github.com/mikepadiernos/plasma-opus/issues/663))
+  ([#663](https://github.com/mikepadiernos/opus-fm/issues/663))
 - **Remote drive settings:** The backends, mount folder and read-only choice
   under **Preferences › Remote and Cloud › Remote Drives** apply to connections
   whose **Mount Options…** were never saved; a connection with saved options
@@ -5047,7 +5048,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   it is unmounted. The container has no sshfs, FUSE, KIO FUSE or Plasma session,
   so mounting, keeping and taking over mounts and starting at login are tested
   only with fakes ([Plasma check](TODO.md#remote-drive-settings-on-plasma-704)).
-  ([#704](https://github.com/mikepadiernos/plasma-opus/issues/704))
+  ([#704](https://github.com/mikepadiernos/opus-fm/issues/704))
 - **Cloud sync settings:** The pair list under **Preferences › Remote and Cloud
   › Sync** is the one in **Tools › Cloud Sync…**: adding, editing, removing,
   pausing and synchronizing pairs take effect immediately, even if Preferences
@@ -5075,7 +5076,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   NetworkManager, so starting at login and metered detection are tested only
   with a test-mode autostart folder and a fake check
   ([Plasma check](TODO.md#cloud-sync-settings-on-plasma-720)).
-  ([#720](https://github.com/mikepadiernos/plasma-opus/issues/720))
+  ([#720](https://github.com/mikepadiernos/opus-fm/issues/720))
 - **rsync settings:** The **rsync Backend** group under **Preferences › Remote
   and Cloud › Sync** sets how **Tools › Compare › Compare and Synchronize
   Folders…** starts; a dialog already open keeps its backend, filters and copy
@@ -5095,7 +5096,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   use rsync. The container has rsync but no SSH host or ksshaskpass, so the
   settings are tested with local folders and an unreachable SSH address
   ([Plasma check](TODO.md#rsync-settings-on-plasma-366)).
-  ([#366](https://github.com/mikepadiernos/plasma-opus/issues/366))
+  ([#366](https://github.com/mikepadiernos/opus-fm/issues/366))
 - **Transfer and cache settings:** The limits under **Preferences › Remote and
   Cloud › Transfers and Cache** are the ones in **Tools › Cloud Activity…**:
   applying Preferences updates the window, and a change in the window updates
@@ -5117,7 +5118,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   container has no rclone, FUSE or Plasma tray, so the limits are tested as the
   generated rclone options and the tray menu with a fake tray host
   ([Plasma check](TODO.md#transfer-and-cache-settings-on-plasma-721)).
-  ([#721](https://github.com/mikepadiernos/plasma-opus/issues/721))
+  ([#721](https://github.com/mikepadiernos/opus-fm/issues/721))
 - **LAN sharing settings:** The choices under **Preferences › Remote and Cloud ›
   LAN Sharing** apply when **File › Send and Share › Share on Local Network…**
   opens; running shares and open windows keep their choices. Choices made in the
@@ -5136,7 +5137,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   allowed. The container has only loopback and its own network interface, so
   interfaces are tested with loopback and fake interfaces
   ([Plasma check](TODO.md#lan-sharing-settings-on-plasma-664)).
-  ([#664](https://github.com/mikepadiernos/plasma-opus/issues/664))
+  ([#664](https://github.com/mikepadiernos/opus-fm/issues/664))
 
 - **Recommendation:**
   - **Remote connection settings:** Manage saved connections under **Preferences
@@ -5250,7 +5251,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   are refused even while unlocked in Plasma Opus. **Show Audit Log** selects the
   log in a new tab of the main window once a call is recorded; the log is never
   rotated or cleared.
-  ([#294](https://github.com/mikepadiernos/plasma-opus/issues/294))
+  ([#294](https://github.com/mikepadiernos/opus-fm/issues/294))
 - **Password-gated folder settings:** **Preferences › Security › Password-Gated
   Folders** protects, unlocks, locks, changes and removes password-protected
   folders at once in every window, so cancelling Preferences does not undo them.
@@ -5261,7 +5262,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   path. The root folder, the home folder and the folders that contain it can't
   be protected, and the state and passwords apply only inside Plasma Opus; see
   [Password-gated folders](#password-gated-folders).
-  ([#403](https://github.com/mikepadiernos/plasma-opus/issues/403))
+  ([#403](https://github.com/mikepadiernos/opus-fm/issues/403))
 - **Plasma Vault settings:** **Preferences › Security › Encryption** reads
   Plasma Vault's vaults when the tab is shown, so Plasma Vault and kded6 may
   start then, and a cleared vault stays cleared by its encrypted data folder,
@@ -5273,7 +5274,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   Vault** by its state, and errors and missing vaults are always shown. The
   development container has no Plasma Vault, so the real service awaits
   [verification on Plasma](TODO.md#plasma-vault-settings-on-plasma-669).
-  ([#669](https://github.com/mikepadiernos/plasma-opus/issues/669))
+  ([#669](https://github.com/mikepadiernos/opus-fm/issues/669))
 - **File encryption settings:** The **Files** group under **Preferences ›
   Security › Encryption** hides actions, not tools: GnuPG, Kleopatra and
   `aescrypt` stay installed, the information panel still names encrypted and
@@ -5290,7 +5291,7 @@ settings control is described under [Desktop integration](#desktop-integration).
   taken still gets a number. The development container has no Kleopatra or
   `aescrypt`, so both await
   [verification on Plasma](TODO.md#file-encryption-settings-on-plasma-670).
-  ([#670](https://github.com/mikepadiernos/plasma-opus/issues/670))
+  ([#670](https://github.com/mikepadiernos/opus-fm/issues/670))
 
 - **Recommendation:**
   - **MCP settings:** Keep **Read files and folders** and add only the folders a
@@ -5339,7 +5340,7 @@ succeeded. Restarting the task user's `kiod6` with the wallet unlocked restored
 authenticated checks without another browser login. The exact timeout/handle
 interaction is unconfirmed; this is not an established application source defect
 or credential disclosure
-([#897](https://github.com/mikepadiernos/plasma-opus/issues/897)).
+([#897](https://github.com/mikepadiernos/opus-fm/issues/897)).
 
 **Recommendation:** Unlock the intended KDE Wallet before checking saved
 Nextcloud accounts. If delayed unlock leaves an account appearing signed out,
@@ -5348,12 +5349,12 @@ passwords into account settings or disable wallet encryption. See the
 [recommendation comment][comment-897-wallet].
 
 [comment-897-wallet]:
-  https://github.com/mikepadiernos/plasma-opus/issues/897#issuecomment-7743384558
+  https://github.com/mikepadiernos/opus-fm/issues/897#issuecomment-7743384558
 
 ## Nextcloud integration
 
 The M29 Nextcloud integration has these limits
-([#767](https://github.com/mikepadiernos/plasma-opus/issues/767)):
+([#767](https://github.com/mikepadiernos/opus-fm/issues/767)):
 
 - **Nextcloud accounts:** **Go › Nextcloud › Manage Nextcloud Accounts…** adds
   accounts only with Nextcloud's Login Flow in a web browser; there is no form
@@ -5378,7 +5379,7 @@ The M29 Nextcloud integration has these limits
   Wallet entry is unverified. Accounts aren't added to Places. The container has
   no Nextcloud server, KDE Wallet or Plasma session
   ([real-server check](TODO.md#nextcloud-accounts-on-a-real-server-588)).
-  ([#588](https://github.com/mikepadiernos/plasma-opus/issues/588))
+  ([#588](https://github.com/mikepadiernos/opus-fm/issues/588))
 - **Nextcloud browsing:** Server permissions are read with a separate `PROPFIND`
   once a folder's listing finishes, so actions stay enabled until it answers,
   and changes made on the server apply only after the folder is reloaded. Only
@@ -5391,7 +5392,7 @@ The M29 Nextcloud integration has these limits
   password for an account from KDE Online Accounts, nothing is disabled.
   Accounts aren't added to Places. Checked only against a fake server
   ([real-server check](TODO.md#nextcloud-browsing-on-a-real-server-365)).
-  ([#365](https://github.com/mikepadiernos/plasma-opus/issues/365))
+  ([#365](https://github.com/mikepadiernos/opus-fm/issues/365))
 - **Nextcloud previews:** Only the preview panel asks the server for previews.
   Thumbnails in the panes, the gallery and Yazi mode's preview still use KIO's
   thumbnailers or download the file, as for other remote folders. Each item's
@@ -5410,7 +5411,7 @@ The M29 Nextcloud integration has these limits
   never written to Plasma Opus tag libraries. Checked only against a fake server
   and recorded Nextcloud 26 and 29 responses
   ([real-server check](TODO.md#nextcloud-previews-on-a-real-server-589)).
-  ([#589](https://github.com/mikepadiernos/plasma-opus/issues/589))
+  ([#589](https://github.com/mikepadiernos/opus-fm/issues/589))
 - **Nextcloud search and tags:** **Search and Organize…** searches only file
   names, kinds and favourites, not photo metadata, EXIF values or content, and
   lists at most 500 results by default, or up to 5,000 as set under
@@ -5426,7 +5427,7 @@ The M29 Nextcloud integration has these limits
   minute in the information panel. Checked only against a fake server and
   recorded Nextcloud responses
   ([real-server check](TODO.md#nextcloud-asset-search-on-a-real-server-590)).
-  ([#590](https://github.com/mikepadiernos/plasma-opus/issues/590))
+  ([#590](https://github.com/mikepadiernos/opus-fm/issues/590))
 - **Nextcloud Photos:** **Photos…** browses albums, shared albums and places in
   its own window, not in a pane, so pane actions, Plasma Opus tags and the
   gallery don't apply there; **Show in Pane** reveals one photo's file at a
@@ -5444,7 +5445,7 @@ The M29 Nextcloud integration has these limits
   names and shared-album permissions are unverified against a real server;
   checked only against a fake server
   ([real-server check](TODO.md#nextcloud-photos-on-a-real-server-671)).
-  ([#671](https://github.com/mikepadiernos/plasma-opus/issues/671))
+  ([#671](https://github.com/mikepadiernos/opus-fm/issues/671))
 - **Nextcloud shares:** **Shares…** creates and changes only public links and
   shares with users and groups; email, federated, team and Talk shares are
   listed and can be revoked, but are managed in the web interface. User and
@@ -5461,7 +5462,7 @@ The M29 Nextcloud integration has these limits
   file links, and the server's error messages are unverified against a real
   server; checked only against a fake server
   ([real-server check](TODO.md#nextcloud-shares-on-a-real-server-591)).
-  ([#591](https://github.com/mikepadiernos/plasma-opus/issues/591))
+  ([#591](https://github.com/mikepadiernos/opus-fm/issues/591))
 - **Nextcloud desktop client:** **Go › Nextcloud › Desktop Client** reads only
   the client's configuration in `~/.config/Nextcloud/nextcloud.cfg` and its
   local socket in `$XDG_RUNTIME_DIR/Nextcloud/socket`, so the Flatpak and Snap
@@ -5481,7 +5482,7 @@ The M29 Nextcloud integration has these limits
   configuration keys and socket messages follow the client's source and are
   checked only against a recorded configuration and a fake socket
   ([Plasma check](TODO.md#nextcloud-desktop-client-on-plasma-592)).
-  ([#592](https://github.com/mikepadiernos/plasma-opus/issues/592))
+  ([#592](https://github.com/mikepadiernos/opus-fm/issues/592))
 
 - **Recommendation:**
   - **Nextcloud accounts:** Sign in under **Go › Nextcloud › Manage Nextcloud
@@ -5539,7 +5540,7 @@ The M29 Nextcloud integration has these limits
     also open the server's copy, and keep two-way cloud sync pairs out of the
     client's folders.
   - Comment:
-    [#767.7225982354](https://github.com/mikepadiernos/plasma-opus/issues/767#issuecomment-7225982354)
+    [#767.7225982354](https://github.com/mikepadiernos/opus-fm/issues/767#issuecomment-7225982354)
 - **Proposed improvements:**
   - **Nextcloud accounts:** Hand the app password to KIO under the realm the
     server announces, sign in to accounts from KDE Online Accounts through their
@@ -5572,7 +5573,7 @@ The M29 Nextcloud integration has these limits
 ## Nextcloud settings
 
 The M30 Nextcloud settings have these limits
-([#769](https://github.com/mikepadiernos/plasma-opus/issues/769)):
+([#769](https://github.com/mikepadiernos/opus-fm/issues/769)):
 
 - **Nextcloud settings:** **Preferences › Remote and Cloud › Nextcloud** doesn't
   list or edit accounts itself: **Manage Nextcloud Accounts…** opens the M29
@@ -5594,7 +5595,7 @@ The M30 Nextcloud settings have these limits
   configuration path, as the menu does. Checked only against fake servers, a
   recorded client configuration and a fake socket
   ([Plasma check](TODO.md#nextcloud-settings-on-plasma-368)).
-  ([#368](https://github.com/mikepadiernos/plasma-opus/issues/368))
+  ([#368](https://github.com/mikepadiernos/opus-fm/issues/368))
 - **Nextcloud Photos settings:** The **Photos** group only hides albums, shared
   albums or places in Plasma Opus; nothing changes on the server, and the Photos
   app of the web interface still lists them. Hiding your albums also removes
@@ -5608,7 +5609,7 @@ The M30 Nextcloud settings have these limits
   **Photos…** and **Add to Nextcloud Album…** windows opened afterwards; open
   windows keep theirs. Checked only against a fake server
   ([real-server check](TODO.md#nextcloud-photos-settings-on-a-real-server-672)).
-  ([#672](https://github.com/mikepadiernos/plasma-opus/issues/672))
+  ([#672](https://github.com/mikepadiernos/opus-fm/issues/672))
 
 - **Recommendation:**
   - **Nextcloud settings:** Keep the defaults unless you need otherwise. Keep
@@ -5628,7 +5629,7 @@ The M30 Nextcloud settings have these limits
     always confirmed. Reopen **Photos…** and **Add to Nextcloud Album…** windows
     after changing these settings.
   - Comment:
-    [#769.7229818538](https://github.com/mikepadiernos/plasma-opus/issues/769#issuecomment-7229818538)
+    [#769.7229818538](https://github.com/mikepadiernos/opus-fm/issues/769#issuecomment-7229818538)
 - **Proposed improvements:**
   - **Nextcloud settings:** List and edit accounts on the tab itself and count
     those from KDE Online Accounts, apply a new limit and expiry to open
@@ -5642,7 +5643,7 @@ The M30 Nextcloud settings have these limits
 ## Keyboard shortcuts
 
 The M31 keyboard shortcut settings have these limits
-([#771](https://github.com/mikepadiernos/plasma-opus/issues/771)):
+([#771](https://github.com/mikepadiernos/opus-fm/issues/771)):
 
 - **Shortcut settings:** **Preferences › Keyboard › Shortcuts** summarizes the
   window's shortcuts; KDE's **Configure Keyboard Shortcuts…** still edits them,
@@ -5656,7 +5657,7 @@ The M31 keyboard shortcut settings have these limits
   shortcuts appear, and their conflicts with window shortcuts are found, only
   while KDE's global shortcut service runs; the container has none
   ([Plasma check](TODO.md#keyboard-shortcuts-on-plasma-230)).
-  ([#230](https://github.com/mikepadiernos/plasma-opus/issues/230))
+  ([#230](https://github.com/mikepadiernos/opus-fm/issues/230))
 - **Shortcut contexts:** Every action in **Configure Keyboard Shortcuts…**
   applies to the whole window; it can't be limited to the file views, the folder
   tree or the gallery. Instead, the focused text field keeps a fixed list of
@@ -5672,7 +5673,7 @@ The M31 keyboard shortcut settings have these limits
   whichever keys it chooses. The gallery's keys are fixed. Keyboard layouts
   other than the container's are unverified
   ([Plasma check](TODO.md#shortcut-contexts-on-plasma-233)).
-  ([#233](https://github.com/mikepadiernos/plasma-opus/issues/233))
+  ([#233](https://github.com/mikepadiernos/opus-fm/issues/233))
 - **Shortcut storage:** Window shortcuts are kept in the `Shortcuts` group of
   `opus-file-managerrc`. Only shortcuts of the current KDE shortcut scheme are
   moved there from the layout file KDE's editor writes; other schemes aren't
@@ -5685,7 +5686,7 @@ The M31 keyboard shortcut settings have these limits
   keys to it is guessed from `XDG_CURRENT_DESKTOP`, and a key KDE refuses is
   reported only after **Apply**. Neither can be checked in the container
   ([Plasma check](TODO.md#shortcut-storage-on-plasma-238)).
-  ([#238](https://github.com/mikepadiernos/plasma-opus/issues/238))
+  ([#238](https://github.com/mikepadiernos/opus-fm/issues/238))
 - **Alternates and commands:** **Configure Keyboard Shortcuts…** shows and
   changes only an action's first two shortcuts; further alternates can be added
   only in the `Shortcuts` group of `opus-file-managerrc`, and **Preferences ›
@@ -5697,7 +5698,7 @@ The M31 keyboard shortcut settings have these limits
   shortcuts, nor can the pane toolbars' buttons. Real keyboards in Plasma are
   unverified
   ([Plasma check](TODO.md#alternate-and-command-shortcuts-on-plasma-231)).
-  ([#231](https://github.com/mikepadiernos/plasma-opus/issues/231))
+  ([#231](https://github.com/mikepadiernos/opus-fm/issues/231))
 - **Keyboard map:** **Help › Keyboard Map…** only shows keys; KDE's **Configure
   Keyboard Shortcuts…** still changes them. It lists the window's actions,
   pressing <kbd>Shift</kbd> twice, the gallery's keys, the chosen Yazi mode
@@ -5712,7 +5713,7 @@ The M31 keyboard shortcut settings have these limits
   or an A4 PDF of the listed actions, without a print dialog or a choice of page
   size. Real keyboards, layouts and the Help menu on Plasma are unverified
   ([Plasma check](TODO.md#keyboard-map-on-plasma-232)).
-  ([#232](https://github.com/mikepadiernos/plasma-opus/issues/232))
+  ([#232](https://github.com/mikepadiernos/opus-fm/issues/232))
 - **Navigation shortcuts:** The actions added for moving between panes, tabs and
   panels, changing the selection and clearing the filter have no shortcut by
   default, and the extra keys on **Preferences › Keyboard › Navigation** are
@@ -5730,7 +5731,7 @@ The M31 keyboard shortcut settings have these limits
   editor gives an extra key to another action, the extra key is dropped until it
   is free again. Real keyboards, layouts and the desktop's keys on Plasma are
   unverified ([Plasma check](TODO.md#navigation-shortcuts-on-plasma-236)).
-  ([#236](https://github.com/mikepadiernos/plasma-opus/issues/236))
+  ([#236](https://github.com/mikepadiernos/opus-fm/issues/236))
 - **Keymap files:** **Import…** and **Export…** on **Preferences › Keyboard ›
   Shortcuts** read and write only Plasma Opus keymap files, not the shortcut
   scheme files of KDE's editor or Plasma Impresario's keymaps. An export lists
@@ -5747,7 +5748,7 @@ The M31 keyboard shortcut settings have these limits
   free, or removed after **Apply**, and the preview doesn't list them. The file
   dialogs and other open windows on Plasma are unverified
   ([Plasma check](TODO.md#keymap-files-on-plasma-237)).
-  ([#237](https://github.com/mikepadiernos/plasma-opus/issues/237))
+  ([#237](https://github.com/mikepadiernos/opus-fm/issues/237))
 - **Command palette:** **Help › Command Palette…** searches only the menu bar's
   menus, the window's toolbars and the saved commands; actions that have only a
   shortcut, the pane toolbars' buttons, context menus, service menus, the
@@ -5763,7 +5764,7 @@ The M31 keyboard shortcut settings have these limits
   terminal passes <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> on, other keyboard
   layouts, the palette's look and the screen reader on Plasma are unverified
   ([Plasma check](TODO.md#command-palette-on-plasma-761)).
-  ([#761](https://github.com/mikepadiernos/plasma-opus/issues/761))
+  ([#761](https://github.com/mikepadiernos/opus-fm/issues/761))
 - **Vim-style navigation:** **Preferences › Keyboard › Vim Mode** and **View ›
   Vim-Style Navigation** turn on a fixed set of Vim-style keys, off by default,
   in the file views of panes outside Yazi mode. The keys can't be changed or
@@ -5782,7 +5783,7 @@ The M31 keyboard shortcut settings have these limits
   text from keys typed in a file view, other keyboard layouts and screen readers
   on Plasma are unverified
   ([Plasma check](TODO.md#vim-style-navigation-on-plasma-228)).
-  ([#228](https://github.com/mikepadiernos/plasma-opus/issues/228))
+  ([#228](https://github.com/mikepadiernos/opus-fm/issues/228))
 - **Vim-style modes:** While the Vim-style keys are on, each pane's indicator
   shows **NORMAL**, **FILTER** or **INSERT** only for the pane's own widgets:
   with the focus in the folder tree, another panel, the embedded terminal or a
@@ -5795,7 +5796,7 @@ The M31 keyboard shortcut settings have these limits
   pane being typed in announces a new mode, and moving between panes isn't
   announced. The indicator's look in Plasma themes and Orca's announcements are
   unverified ([Plasma check](TODO.md#vim-style-mode-indicator-on-plasma-229)).
-  ([#229](https://github.com/mikepadiernos/plasma-opus/issues/229))
+  ([#229](https://github.com/mikepadiernos/opus-fm/issues/229))
 - **Shortcut hints:** The hint popup lists only what can follow a Vim-style or
   Yazi mode sequence or count and the first key combinations of window shortcuts
   of several; it doesn't list the keys text fields, lists, the gallery, the
@@ -5813,7 +5814,7 @@ The M31 keyboard shortcut settings have these limits
   menu are under **Other actions**. The popup's place, look and motion in Plasma
   themes and Orca's announcements are unverified
   ([Plasma check](TODO.md#shortcut-hints-on-plasma-234)).
-  ([#234](https://github.com/mikepadiernos/plasma-opus/issues/234))
+  ([#234](https://github.com/mikepadiernos/opus-fm/issues/234))
 - **Hint settings and reference:** **Preferences › Keyboard › Hints** sets one
   delay and one key sequence timeout for every kind of sequence; they can't
   differ between the Vim-style keys, Yazi mode and window shortcuts. The timeout
@@ -5833,7 +5834,7 @@ The M31 keyboard shortcut settings have these limits
   closes; elsewhere only scrolling turns them. The tab and the reference on
   Plasma are unverified
   ([Plasma check](TODO.md#shortcut-hint-settings-on-plasma-235)).
-  ([#235](https://github.com/mikepadiernos/plasma-opus/issues/235))
+  ([#235](https://github.com/mikepadiernos/opus-fm/issues/235))
 - **Keyboard hints:** **Go › Keyboard Hints** labels only the active pane's
   visible files and folders, its location segments and other tabs, and the
   entries of a **Places** panel docked in the window; a floating Places panel,
@@ -5851,7 +5852,7 @@ The M31 keyboard shortcut settings have these limits
   **Places** in Plasma themes, input methods, the focus returning on Wayland and
   Orca's announcements are unverified
   ([Plasma check](TODO.md#keyboard-hints-on-plasma-762)).
-  ([#762](https://github.com/mikepadiernos/plasma-opus/issues/762))
+  ([#762](https://github.com/mikepadiernos/opus-fm/issues/762))
 
 - **Recommendation:**
   - **Shortcut settings:** Change shortcuts in **Configure Keyboard
@@ -5962,7 +5963,7 @@ The M31 keyboard shortcut settings have these limits
     **Places** panel to label its entries. To select several items, type a
     label, then extend the selection with <kbd>Shift</kbd> and the arrow keys.
   - Comment:
-    [#771.7231940238](https://github.com/mikepadiernos/plasma-opus/issues/771#issuecomment-7231940238)
+    [#771.7231940238](https://github.com/mikepadiernos/opus-fm/issues/771#issuecomment-7231940238)
 - **Proposed improvements:**
   - **Shortcut settings:** Show the Yazi mode preset keys and the gallery's keys
     on the tab as well as in the keyboard map, review shortcuts before they are
@@ -6016,7 +6017,7 @@ The M31 keyboard shortcut settings have these limits
 ## Embedded terminal
 
 The embedded terminal requires the Konsole or Kwi terminal component and has
-these limits ([#321](https://github.com/mikepadiernos/plasma-opus/issues/321)):
+these limits ([#321](https://github.com/mikepadiernos/opus-fm/issues/321)):
 
 - **Terminal component:** **Terminal Component** in the panel's menu, like
   **Embedded terminal** under **Preferences › Applications › Terminal**, applies
@@ -6036,7 +6037,7 @@ these limits ([#321](https://github.com/mikepadiernos/plasma-opus/issues/321)):
   `config.toml`; Atuin can still fail to open it. The typed line can appear in
   shell history unless leading spaces are ignored. Kwi's component may not
   report a running program, so a busy Kwi session can receive the search.
-  ([#364](https://github.com/mikepadiernos/plasma-opus/issues/364))
+  ([#364](https://github.com/mikepadiernos/opus-fm/issues/364))
 
 - **Working directory:** By default, new sessions start in the active local
   folder, or in the home folder with a visible notice for remote locations, and
@@ -6064,7 +6065,7 @@ these limits ([#321](https://github.com/mikepadiernos/plasma-opus/issues/321)):
 - **Alternative:** Use a terminal multiplexer for independently retained
   sessions.
   - Comment:
-    [#321.7029674455](https://github.com/mikepadiernos/plasma-opus/issues/321#issuecomment-7029674455)
+    [#321.7029674455](https://github.com/mikepadiernos/opus-fm/issues/321#issuecomment-7029674455)
 - **Since M27:** [M27](ROADMAP.md#m27-integrations) offers a separate SSH
   terminal for SSH profiles; it does not add embedded remote working directories
   or keep sessions after exit.
@@ -6073,7 +6074,7 @@ these limits ([#321](https://github.com/mikepadiernos/plasma-opus/issues/321)):
 ## Settings backups
 
 Settings backups have these limits
-([#433](https://github.com/mikepadiernos/plasma-opus/issues/433)):
+([#433](https://github.com/mikepadiernos/opus-fm/issues/433)):
 
 - **Encryption:** Backups are unencrypted archives.
 - **Credential filtering:** Filtering recognizes certain key names and value
@@ -6090,15 +6091,15 @@ Settings backups have these limits
   commands and other needed data; after restoration, verify important settings
   and recreate excluded items as needed.
   - Comment:
-    [#433.7040727966](https://github.com/mikepadiernos/plasma-opus/issues/433#issuecomment-7040727966)
+    [#433.7040727966](https://github.com/mikepadiernos/opus-fm/issues/433#issuecomment-7040727966)
 
 ## Preferences saving
 
 **Apply** and **OK** in Preferences save settings at once, report a settings
 file that can't be written and handle settings changed in the file by another
 program while Preferences is open
-([#859](https://github.com/mikepadiernos/plasma-opus/issues/859),
-[#397](https://github.com/mikepadiernos/plasma-opus/issues/397)). See
+([#859](https://github.com/mikepadiernos/opus-fm/issues/859),
+[#397](https://github.com/mikepadiernos/opus-fm/issues/397)). See
 [settings](refinements/04-settings.md#persistence-and-save-failures) for how it
 works.
 
@@ -6134,7 +6135,7 @@ works.
   again if the other value was wanted. For shared KDE settings, such as
   confirmations, change them in one place at a time.
   - Comment:
-    [#859.7340954143](https://github.com/mikepadiernos/plasma-opus/issues/859#issuecomment-7340954143)
+    [#859.7340954143](https://github.com/mikepadiernos/opus-fm/issues/859#issuecomment-7340954143)
 - **Proposed improvements:**
   - Watch the settings files while Preferences is open and report external
     changes before **Apply**.
@@ -6146,12 +6147,11 @@ works.
 ## Preferences dismissal
 
 Preferences asks before closing while changes aren't applied or couldn't be
-saved ([#860](https://github.com/mikepadiernos/plasma-opus/issues/860),
-[#490](https://github.com/mikepadiernos/plasma-opus/issues/490)), and its
-buttons say what they do
-([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)). **Cancel**,
-**Esc**, the window's close button and closing the main window that Preferences
-was opened from all ask first. See
+saved ([#860](https://github.com/mikepadiernos/opus-fm/issues/860),
+[#490](https://github.com/mikepadiernos/opus-fm/issues/490)), and its buttons
+say what they do ([#222](https://github.com/mikepadiernos/opus-fm/issues/222)).
+**Cancel**, **Esc**, the window's close button and closing the main window that
+Preferences was opened from all ask first. See
 [settings](refinements/04-settings.md#dismissal-with-pending-changes) for how it
 works.
 
@@ -6182,7 +6182,7 @@ works.
   Again**; **Close Anyway** keeps the applied values only until Plasma Opus
   quits.
   - Comment:
-    [#860.7342212473](https://github.com/mikepadiernos/plasma-opus/issues/860#issuecomment-7342212473)
+    [#860.7342212473](https://github.com/mikepadiernos/opus-fm/issues/860#issuecomment-7342212473)
 - **Proposed improvements:**
   - List the changed settings or pages in the question and the note.
   - Close the main window as well after **Apply** succeeds.
@@ -6193,8 +6193,8 @@ works.
 
 Preferences checks typed date and time formats, file names and folders as
 they're edited, and explains why dependent options are unavailable
-([#861](https://github.com/mikepadiernos/plasma-opus/issues/861),
-[#224](https://github.com/mikepadiernos/plasma-opus/issues/224)). See
+([#861](https://github.com/mikepadiernos/opus-fm/issues/861),
+[#224](https://github.com/mikepadiernos/opus-fm/issues/224)). See
 [settings](refinements/04-settings.md#inline-validation) for the fields and
 rules.
 
@@ -6232,7 +6232,7 @@ rules.
   the field and press **Apply**; **Defaults** with **Only** would reset the
   whole tab, not only that field.
   - Comment:
-    [#861.7343863235](https://github.com/mikepadiernos/plasma-opus/issues/861#issuecomment-7343863235)
+    [#861.7343863235](https://github.com/mikepadiernos/opus-fm/issues/861#issuecomment-7343863235)
 - **Proposed improvements:**
   - Check the remaining typed fields, including those on the integration and
     **Keyboard** pages, with the same shared checks.
@@ -6244,10 +6244,9 @@ rules.
 ## Preferences defaults
 
 **Defaults** in Preferences asks whether to show the defaults of the tab shown
-or of every page
-([#862](https://github.com/mikepadiernos/plasma-opus/issues/862),
-[#223](https://github.com/mikepadiernos/plasma-opus/issues/223)). Nothing is
-saved until **Apply** or **OK** is pressed. See
+or of every page ([#862](https://github.com/mikepadiernos/opus-fm/issues/862),
+[#223](https://github.com/mikepadiernos/opus-fm/issues/223)). Nothing is saved
+until **Apply** or **OK** is pressed. See
 [settings](refinements/04-settings.md#page-and-all-page-defaults) for how it
 works.
 
@@ -6269,7 +6268,7 @@ works.
   when there are any on other pages. Check the defaults shown, then press
   **Apply** or **OK**; **Cancel** shows the saved settings again after asking.
   - Comment:
-    [#862.7344288106](https://github.com/mikepadiernos/plasma-opus/issues/862#issuecomment-7344288106)
+    [#862.7344288106](https://github.com/mikepadiernos/opus-fm/issues/862#issuecomment-7344288106)
 - **Proposed improvements:**
   - Offer the whole sidebar page as a choice as well as the tab.
   - Leave out **Only** when the tab shown already shows its defaults, and list
@@ -6280,10 +6279,10 @@ works.
 
 Buttons in Preferences that act outside **Apply**, **OK** and **Cancel** say so
 before they're pressed
-([#865](https://github.com/mikepadiernos/plasma-opus/issues/865),
-[#396](https://github.com/mikepadiernos/plasma-opus/issues/396)): those that
-change something at once, open a manager or another component's window, use the
-saved settings, or close Preferences before opening an editor. See
+([#865](https://github.com/mikepadiernos/opus-fm/issues/865),
+[#396](https://github.com/mikepadiernos/opus-fm/issues/396)): those that change
+something at once, open a manager or another component's window, use the saved
+settings, or close Preferences before opening an editor. See
 [settings](refinements/04-settings.md#immediate-and-shared-effects) for how it
 works.
 
@@ -6308,7 +6307,7 @@ works.
   opening a toolbar or panel editor; Preferences asks first in any case. On
   pages with a note, the note applies to every button on the page.
   - Comment:
-    [#865.7344933770](https://github.com/mikepadiernos/plasma-opus/issues/865#issuecomment-7344933770)
+    [#865.7344933770](https://github.com/mikepadiernos/opus-fm/issues/865#issuecomment-7344933770)
 - **Proposed improvements:**
   - Show a short visible label, such as **Takes effect now**, beside buttons
     that act at once.
@@ -6320,8 +6319,8 @@ works.
 
 **Restore Backup…** lists what a backup replaces before asking, and Preferences
 says what backup, restore and **Defaults** leave out
-([#866](https://github.com/mikepadiernos/plasma-opus/issues/866),
-[#398](https://github.com/mikepadiernos/plasma-opus/issues/398)). See
+([#866](https://github.com/mikepadiernos/opus-fm/issues/866),
+[#398](https://github.com/mikepadiernos/opus-fm/issues/398)). See
 [settings](refinements/04-settings.md#reset-backup-and-restore-boundaries) for
 how it works, and [Settings backups](#settings-backups) for what a backup leaves
 out.
@@ -6351,7 +6350,7 @@ out.
   Portability**. Back up excluded and shared data, such as custom commands and
   Places, separately.
   - Comment:
-    [#866.7346087673](https://github.com/mikepadiernos/plasma-opus/issues/866#issuecomment-7346087673)
+    [#866.7346087673](https://github.com/mikepadiernos/opus-fm/issues/866#issuecomment-7346087673)
 - **Proposed improvements:**
   - Name the Preferences page of each group and show the old and new value of
     each entry.
@@ -6361,8 +6360,8 @@ out.
 ## Preferences accessibility
 
 Preferences can be used from the keyboard and with a screen reader on every page
-([#867](https://github.com/mikepadiernos/plasma-opus/issues/867),
-[#225](https://github.com/mikepadiernos/plasma-opus/issues/225)). See
+([#867](https://github.com/mikepadiernos/opus-fm/issues/867),
+[#225](https://github.com/mikepadiernos/opus-fm/issues/225)). See
 [settings](refinements/04-settings.md#keyboard-and-screen-readers) for how it
 works.
 
@@ -6393,7 +6392,7 @@ works.
   field's description. Report a control whose name is unclear or whose
   <kbd>Tab</kbd> order is out of place, with its page and tab.
   - Comment:
-    [#867.7346875732](https://github.com/mikepadiernos/plasma-opus/issues/867#issuecomment-7346875732)
+    [#867.7346875732](https://github.com/mikepadiernos/opus-fm/issues/867#issuecomment-7346875732)
 - **Proposed improvements:**
   - Add a key that moves focus between the sidebar, the page and the buttons.
   - Check the <kbd>Tab</kbd> order against the layout, including right-to-left.
@@ -6406,8 +6405,8 @@ works.
 Every page and tab of Preferences is checked at the dialog's smallest size with
 large text, in right-to-left layouts, in a long pseudo-translation and at
 high-DPI scale factors
-([#868](https://github.com/mikepadiernos/plasma-opus/issues/868),
-[#226](https://github.com/mikepadiernos/plasma-opus/issues/226)). See
+([#868](https://github.com/mikepadiernos/opus-fm/issues/868),
+[#226](https://github.com/mikepadiernos/opus-fm/issues/226)). See
 [settings](refinements/04-settings.md#small-windows-and-long-translations) for
 what was fixed.
 
@@ -6433,7 +6432,7 @@ what was fixed.
   and the language. Messages in other dialogs that lose their last lines in a
   narrow window show them in full when the window is wider.
   - Comment:
-    [#868.7347470746](https://github.com/mikepadiernos/plasma-opus/issues/868#issuecomment-7347470746)
+    [#868.7347470746](https://github.com/mikepadiernos/opus-fm/issues/868#issuecomment-7347470746)
 - **Proposed improvements:**
   - Run the checks with real translations, such as German, Finnish and Arabic,
     when their catalogues are available.
@@ -6445,8 +6444,8 @@ what was fixed.
 ## Preferences search
 
 Preferences can be searched by name and description from the field above the
-sidebar ([#869](https://github.com/mikepadiernos/plasma-opus/issues/869),
-[#220](https://github.com/mikepadiernos/plasma-opus/issues/220)). See
+sidebar ([#869](https://github.com/mikepadiernos/opus-fm/issues/869),
+[#220](https://github.com/mikepadiernos/opus-fm/issues/220)). See
 [settings](refinements/04-settings.md#settings-search) for how it matches.
 
 - **KDE Frameworks' field:** The search takes over the field KDE Frameworks puts
@@ -6474,7 +6473,7 @@ sidebar ([#869](https://github.com/mikepadiernos/plasma-opus/issues/869),
   has one. If the search field is missing or matches only visible text after a
   KDE Frameworks update, report it with the KDE Frameworks version.
   - Comment:
-    [#869.7348406328](https://github.com/mikepadiernos/plasma-opus/issues/869#issuecomment-7348406328)
+    [#869.7348406328](https://github.com/mikepadiernos/opus-fm/issues/869#issuecomment-7348406328)
 - **Proposed improvements:**
   - Ask KDE Frameworks for a public way to provide a page search, so the field
     isn't found by its internal name.
@@ -6486,8 +6485,8 @@ sidebar ([#869](https://github.com/mikepadiernos/plasma-opus/issues/869),
 ## Preferences list filters
 
 Five long lists in Preferences can be filtered from a field above them
-([#870](https://github.com/mikepadiernos/plasma-opus/issues/870),
-[#545](https://github.com/mikepadiernos/plasma-opus/issues/545)). See
+([#870](https://github.com/mikepadiernos/opus-fm/issues/870),
+[#545](https://github.com/mikepadiernos/opus-fm/issues/545)). See
 [settings](refinements/04-settings.md#list-filters) for the lists and how they
 match.
 
@@ -6510,7 +6509,7 @@ match.
   collapse headings again by hand if you prefer them collapsed. For a list
   without a filter, search Preferences for its page or tab and scroll the list.
   - Comment:
-    [#870.7349205270](https://github.com/mikepadiernos/plasma-opus/issues/870#issuecomment-7349205270)
+    [#870.7349205270](https://github.com/mikepadiernos/opus-fm/issues/870#issuecomment-7349205270)
 - **Proposed improvements:**
   - Match a row's tooltip and, for import targets, its chosen target.
   - Restore the headings' expanded state when the filter is cleared.
@@ -6522,8 +6521,8 @@ match.
 
 Preferences says on each setting whose saved value is only a default what can
 take its place, and in which order, and which settings the active workspace
-overrides now ([#871](https://github.com/mikepadiernos/plasma-opus/issues/871),
-[#395](https://github.com/mikepadiernos/plasma-opus/issues/395)). See
+overrides now ([#871](https://github.com/mikepadiernos/opus-fm/issues/871),
+[#395](https://github.com/mikepadiernos/opus-fm/issues/395)). See
 [settings](refinements/04-settings.md#scope-and-precedence) for the settings and
 their order.
 
@@ -6559,7 +6558,7 @@ their order.
   reopen Preferences to update the notices. With several windows on different
   workspaces, check the workspace editor for the workspace each window shows.
   - Comment:
-    [#871.7350105791](https://github.com/mikepadiernos/plasma-opus/issues/871#issuecomment-7350105791)
+    [#871.7350105791](https://github.com/mikepadiernos/opus-fm/issues/871#issuecomment-7350105791)
 - **Proposed improvements:**
   - Pass Preferences a read-only view of the window that opened it, so it can
     show the pane's locked format, the current folder's format and the
@@ -6573,8 +6572,8 @@ their order.
 Preferences says on each setting that takes effect later, or that is saved where
 other applications read it, when it takes effect or where it is saved, and its
 labels, titles and terms follow one style
-([#872](https://github.com/mikepadiernos/plasma-opus/issues/872),
-[#221](https://github.com/mikepadiernos/plasma-opus/issues/221)). See
+([#872](https://github.com/mikepadiernos/opus-fm/issues/872),
+[#221](https://github.com/mikepadiernos/opus-fm/issues/221)). See
 [settings](refinements/04-settings.md#consistency-and-later-effects) for the
 settings and their notes.
 
@@ -6612,7 +6611,7 @@ settings and their notes.
   Defaults** says when the tab shown holds one, so restore only the tab when
   other applications should keep theirs.
   - Comment:
-    [#872.7350949817](https://github.com/mikepadiernos/plasma-opus/issues/872#issuecomment-7350949817)
+    [#872.7350949817](https://github.com/mikepadiernos/opus-fm/issues/872#issuecomment-7350949817)
 - **Proposed improvements:**
   - Apply the view defaults and previews to open windows at once, or offer to.
   - Mark startup settings too, or gather them on one page.
@@ -6625,8 +6624,8 @@ settings and their notes.
 Preferences gives concise contextual help on settings whose effect their label
 and options don't make obvious, ahead of any precedence or later-effect note in
 their tooltip, **What's This?** and accessible description
-([#873](https://github.com/mikepadiernos/plasma-opus/issues/873),
-[#227](https://github.com/mikepadiernos/plasma-opus/issues/227)). See
+([#873](https://github.com/mikepadiernos/opus-fm/issues/873),
+[#227](https://github.com/mikepadiernos/opus-fm/issues/227)). See
 [settings](refinements/04-settings.md#contextual-help) for the settings that
 have help.
 
@@ -6652,7 +6651,7 @@ have help.
   description, to see the help. The settings search also finds a setting by its
   help text.
   - Comment:
-    [#873.7351698507](https://github.com/mikepadiernos/plasma-opus/issues/873#issuecomment-7351698507)
+    [#873.7351698507](https://github.com/mikepadiernos/opus-fm/issues/873#issuecomment-7351698507)
 - **Proposed improvements:**
   - Update a setting's text in `src/core/settingshelp.cpp` with any change to
     the code that reads it, and add help with each new setting whose label
@@ -6668,8 +6667,8 @@ Preferences lets you mark pages as favourites with the star beside its buttons,
 or with KDE's **Add Bookmark** keys, **Ctrl+B** by default, and open them from
 the star's menu or from **Settings › Favorite Preferences Pages** in the main
 window. It reopens at the page and tab where it last closed
-([#874](https://github.com/mikepadiernos/plasma-opus/issues/874),
-[#544](https://github.com/mikepadiernos/plasma-opus/issues/544)). See
+([#874](https://github.com/mikepadiernos/opus-fm/issues/874),
+[#544](https://github.com/mikepadiernos/opus-fm/issues/544)). See
 [settings](refinements/04-settings.md#favourite-pages) for how pages are
 identified and stored.
 
@@ -6702,7 +6701,7 @@ identified and stored.
   cleared by deleting the `[PreferencesPages]` group of
   `opus-file-managerstaterc`.
   - Comment:
-    [#874.7352502712](https://github.com/mikepadiernos/plasma-opus/issues/874#issuecomment-7352502712)
+    [#874.7352502712](https://github.com/mikepadiernos/opus-fm/issues/874#issuecomment-7352502712)
 - **Proposed improvements:**
   - Refresh the stored titles when the language changes, without opening
     Preferences.
@@ -6717,8 +6716,8 @@ Preferences reads the statuses that can be slow off the GUI thread: the Baloo
 indexer's state, pending rclone uploads, the LAN Sharing upload folder, the
 Markdown vault folder and Plasma Vault's vaults. Only the latest answer is
 applied, and the label says what is being checked until it arrives
-([#875](https://github.com/mikepadiernos/plasma-opus/issues/875),
-[#399](https://github.com/mikepadiernos/plasma-opus/issues/399)). See
+([#875](https://github.com/mikepadiernos/opus-fm/issues/875),
+[#399](https://github.com/mikepadiernos/opus-fm/issues/399)). See
 [settings](refinements/04-settings.md#responsive-status) for which statuses are
 read this way.
 
@@ -6745,7 +6744,7 @@ read this way.
   Vault are running. Avoid quitting Plasma Opus right after choosing a folder on
   an unreachable network drive, because quitting waits for that check to finish.
   - Comment:
-    [#875.7353016831](https://github.com/mikepadiernos/plasma-opus/issues/875#issuecomment-7353016831)
+    [#875.7353016831](https://github.com/mikepadiernos/opus-fm/issues/875#issuecomment-7353016831)
 - **Proposed improvements:**
   - Read Online Accounts, the KWin script state and the KParts viewers with
     `StatusReader` as well, once libaccounts-qt and KParts are confirmed safe
@@ -6763,8 +6762,8 @@ sizes** also apply to local folders on a network file system, such as NFS or
 CIFS, and on a FUSE mount whose source isn't a device under `/dev`, such as
 sshfs, rclone or gocryptfs. FUSE file systems on a disk, such as NTFS-3G, stay
 local, and a note under each setting explains this
-([#876](https://github.com/mikepadiernos/plasma-opus/issues/876),
-[#748](https://github.com/mikepadiernos/plasma-opus/issues/748)). See
+([#876](https://github.com/mikepadiernos/opus-fm/issues/876),
+[#748](https://github.com/mikepadiernos/opus-fm/issues/748)). See
 [settings](refinements/04-settings.md#remote-folders) for the classification.
 
 - **When it is decided:** The folder is classified from `/proc/self/mountinfo`
@@ -6797,7 +6796,7 @@ local, and a note under each setting explains this
   viewing, open the folder again. Open a remote mount by its own path, not
   through a symbolic link, so it is classified as remote.
   - Comment:
-    [#876.7353509073](https://github.com/mikepadiernos/plasma-opus/issues/876#issuecomment-7353509073)
+    [#876.7353509073](https://github.com/mikepadiernos/opus-fm/issues/876#issuecomment-7353509073)
 - **Proposed improvements:**
   - Reclassify the open folder when the mount table changes, for example with
     Solid or by watching `/proc/self/mountinfo`.
@@ -6816,8 +6815,8 @@ local, and a note under each setting explains this
 confirmation. Measuring and clearing run off the GUI thread, and a note says
 that Dolphin and other applications share the cache and that thumbnails are made
 again as folders are viewed
-([#877](https://github.com/mikepadiernos/plasma-opus/issues/877),
-[#749](https://github.com/mikepadiernos/plasma-opus/issues/749)). See
+([#877](https://github.com/mikepadiernos/opus-fm/issues/877),
+[#749](https://github.com/mikepadiernos/opus-fm/issues/749)). See
 [settings](refinements/04-settings.md#thumbnail-cache) for how it works.
 
 - **Whole folder:** The size counts every file in the folder, including
@@ -6849,7 +6848,7 @@ again as folders are viewed
   Flatpak applications or removable media, remove their thumbnail folders
   separately.
   - Comment:
-    [#877.7353909531](https://github.com/mikepadiernos/plasma-opus/issues/877#issuecomment-7353909531)
+    [#877.7353909531](https://github.com/mikepadiernos/opus-fm/issues/877#issuecomment-7353909531)
 - **Proposed improvements:**
   - Show the size of each thumbnail size folder and of failed-thumbnail markers,
     and offer to clear only failed thumbnails.
@@ -6863,8 +6862,8 @@ again as folders are viewed
 A control that another option turns off says what turns it back on, such as
 "Available when Allow uploads is on", in its tooltip and accessible description.
 A dialog-wide test fails for a settings field that becomes unavailable without a
-reason ([#878](https://github.com/mikepadiernos/plasma-opus/issues/878),
-[#400](https://github.com/mikepadiernos/plasma-opus/issues/400)). See
+reason ([#878](https://github.com/mikepadiernos/opus-fm/issues/878),
+[#400](https://github.com/mikepadiernos/opus-fm/issues/400)). See
 [settings](refinements/04-settings.md#page-conventions) and
 [Settings pages](development/settings-pages.md#unavailable-controls) for the
 convention.
@@ -6889,7 +6888,7 @@ convention.
   does. No workaround is needed: a field without a reason still works and keeps
   its own tooltip.
   - Comment:
-    [#878.7354310803](https://github.com/mikepadiernos/plasma-opus/issues/878#issuecomment-7354310803)
+    [#878.7354310803](https://github.com/mikepadiernos/opus-fm/issues/878#issuecomment-7354310803)
 - **Proposed improvements:**
   - Step through each combo box's items and set each spin box to its minimum in
     the dialog-wide test.
@@ -6900,8 +6899,8 @@ convention.
 `SettingsRepresentativePagesTest` follows one setting on representative tabs of
 Preferences through search, keyboard access, validation, Apply, defaults,
 Cancel, a failed save and the notes on later or shared effects
-([#879](https://github.com/mikepadiernos/plasma-opus/issues/879),
-[#401](https://github.com/mikepadiernos/plasma-opus/issues/401)). The walk is
+([#879](https://github.com/mikepadiernos/opus-fm/issues/879),
+[#401](https://github.com/mikepadiernos/opus-fm/issues/401)). The walk is
 representative, not exhaustive; see
 [settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
 
@@ -6925,7 +6924,7 @@ representative, not exhaustive; see
   aren't walked are still covered by the dialog-wide tests for search, defaults,
   validation, scope and impact.
   - Comment:
-    [#879.7354606497](https://github.com/mikepadiernos/plasma-opus/issues/879#issuecomment-7354606497)
+    [#879.7354606497](https://github.com/mikepadiernos/opus-fm/issues/879#issuecomment-7354606497)
 - **Proposed improvements:**
   - Add rows for combo boxes and spin boxes, changed with the arrow keys.
   - Fail a dialog-wide test when a top-level page has no row.
@@ -6936,8 +6935,8 @@ representative, not exhaustive; see
 Plasma Opus records how long it takes to start, open Preferences and show each
 page when `OPUSFM_STARTUP_PROFILE` names a file, and
 `tools/benchmark/startup.py` runs and summarises repeated starts
-([#880](https://github.com/mikepadiernos/plasma-opus/issues/880),
-[#477](https://github.com/mikepadiernos/plasma-opus/issues/477)). The
+([#880](https://github.com/mikepadiernos/opus-fm/issues/880),
+[#477](https://github.com/mikepadiernos/opus-fm/issues/477)). The
 [baseline](development/performance.md#baseline) the M32.06 targets are set
 against was recorded in the headless dev container.
 
@@ -6959,7 +6958,7 @@ against was recorded in the headless dev container.
   a Plasma session and add them to the baseline with their machine and label. No
   workaround is needed: the profile is off unless the variable is set.
   - Comment:
-    [#880.7355691265](https://github.com/mikepadiernos/plasma-opus/issues/880#issuecomment-7355691265)
+    [#880.7355691265](https://github.com/mikepadiernos/opus-fm/issues/880#issuecomment-7355691265)
 - **Proposed improvements:**
   - Record cold runs on a real machine, on Wayland and on X11.
   - Profile a start hidden in the tray until the window is shown, and a restored
@@ -6972,10 +6971,10 @@ against was recorded in the headless dev container.
 Preferences opens faster: its regional format list no longer measures every
 locale's native name, the sidebar is laid out once, and the buttons are checked
 once when its editors reload rather than for each one
-([#881](https://github.com/mikepadiernos/plasma-opus/issues/881),
-[#479](https://github.com/mikepadiernos/plasma-opus/issues/479)). In the
-headless dev container it took a median of 207.6 ms, against 268.6 ms before
-these changes and a target of 177 ms.
+([#881](https://github.com/mikepadiernos/opus-fm/issues/881),
+[#479](https://github.com/mikepadiernos/opus-fm/issues/479)). In the headless
+dev container it took a median of 207.6 ms, against 268.6 ms before these
+changes and a target of 177 ms.
 
 - **Every page is built when it opens:** The constructor still builds all 21
   page groups and their tabs, about 151 ms of the total. No group dominates, and
@@ -6994,7 +6993,7 @@ these changes and a target of 177 ms.
   [baseline](development/performance.md#baseline)'s conditions, and record runs
   on a Plasma session before judging it against the target.
   - Comment:
-    [#881.7357574923](https://github.com/mikepadiernos/plasma-opus/issues/881#issuecomment-7357574923)
+    [#881.7357574923](https://github.com/mikepadiernos/opus-fm/issues/881#issuecomment-7357574923)
 - **Proposed improvements:**
   - Build each page group when it's first shown. First move the cross-page
     connections, the search index and the checks onto data that doesn't need
@@ -7010,11 +7009,11 @@ these changes and a target of 177 ms.
 Every test executable links the internal static libraries, so changing one
 library source file relinks the application and every test that uses that
 library: 108 build steps for a file in `src/app/` and 279 for one in `src/core/`
-([#882](https://github.com/mikepadiernos/plasma-opus/issues/882),
-[#677](https://github.com/mikepadiernos/plasma-opus/issues/677)). In the
-headless dev container, a Debug build after touching
-`src/app/settingsdialog.cpp` took a median of 190 s, nearly all of it linking;
-see [build performance](development/build-performance.md).
+([#882](https://github.com/mikepadiernos/opus-fm/issues/882),
+[#677](https://github.com/mikepadiernos/opus-fm/issues/677)). In the headless
+dev container, a Debug build after touching `src/app/settingsdialog.cpp` took a
+median of 190 s, nearly all of it linking; see
+[build performance](development/build-performance.md).
 
 - **Only build time is affected:** Builds stay correct, and installed builds are
   unchanged.
@@ -7028,7 +7027,7 @@ see [build performance](development/build-performance.md).
   `cmake --build build --target opus-file-manager settingsdialogtest`, and build
   everything before running the full suite.
   - Comment:
-    [#882.7365882576](https://github.com/mikepadiernos/plasma-opus/issues/882#issuecomment-7365882576)
+    [#882.7365882576](https://github.com/mikepadiernos/opus-fm/issues/882#issuecomment-7365882576)
 - **Proposed improvements:**
   - Build the internal libraries as shared libraries in development builds, so a
     change relinks one library rather than every test, and keep static libraries
@@ -7040,12 +7039,12 @@ see [build performance](development/build-performance.md).
 
 Restoring a settings backup and importing workspace profiles accept data that
 someone else may have prepared
-([#883](https://github.com/mikepadiernos/plasma-opus/issues/883),
-[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)). A restore
-refuses backups that would bring back excluded settings, such as custom
-commands, however their group names are spelled; that lock settings with
-KConfig's `[$i]` marker or expand variables with `[$e]`; or that decompress to
-more than about 65 MiB. See the [security review](testing/security.md).
+([#883](https://github.com/mikepadiernos/opus-fm/issues/883),
+[#473](https://github.com/mikepadiernos/opus-fm/issues/473)). A restore refuses
+backups that would bring back excluded settings, such as custom commands,
+however their group names are spelled; that lock settings with KConfig's `[$i]`
+marker or expand variables with `[$e]`; or that decompress to more than about 65
+MiB. See the [security review](testing/security.md).
 
 - **Security-relevant settings restore like any other:** A backup can turn on
   running executables when they're opened, give the MCP server write access or
@@ -7065,7 +7064,7 @@ more than about 65 MiB. See the [security review](testing/security.md).
   access and audit log, embedded metadata writing and the start folders. Before
   activating an imported workspace, review its tabs in **Manage Workspaces…**.
   - Comment:
-    [#883.7367854343](https://github.com/mikepadiernos/plasma-opus/issues/883#issuecomment-7367854343)
+    [#883.7367854343](https://github.com/mikepadiernos/opus-fm/issues/883#issuecomment-7367854343)
 - **Proposed improvements:**
   - List security-relevant settings that a backup changes separately in the
     restore preview, with their old and new values.
@@ -7077,8 +7076,8 @@ more than about 65 MiB. See the [security review](testing/security.md).
 
 Terminals can act on folder and file names rather than open them, so Plasma Opus
 refuses names that a terminal would change
-([#884](https://github.com/mikepadiernos/plasma-opus/issues/884),
-[#473](https://github.com/mikepadiernos/plasma-opus/issues/473)):
+([#884](https://github.com/mikepadiernos/opus-fm/issues/884),
+[#473](https://github.com/mikepadiernos/opus-fm/issues/473)):
 
 - **Yakuake:** Yakuake opens a folder by typing a `cd` command into its shell.
   Quoting doesn't stop the terminal from acting on control characters, so a
@@ -7099,7 +7098,7 @@ refuses names that a terminal would change
   whose path contains `$` before the name of a variable that is set, or a
   control character for Yakuake, are refused.
   - Comment:
-    [#884.7367855156](https://github.com/mikepadiernos/plasma-opus/issues/884#issuecomment-7367855156)
+    [#884.7367855156](https://github.com/mikepadiernos/opus-fm/issues/884#issuecomment-7367855156)
 - **Proposed improvements:**
   - Start terminals in such folders through the process's working folder rather
     than Konsole's folder setting, if Konsole and Kwi leave that unchanged.
@@ -7157,329 +7156,329 @@ workers should be installed through the system's KDE packages, not treated as
 standalone CLI replacements. The PDF engine used by Pandoc is a separate
 dependency and varies with the chosen output method.
 
-[issue-36]: https://github.com/mikepadiernos/plasma-opus/issues/36
-[issue-255]: https://github.com/mikepadiernos/plasma-opus/issues/255
-[issue-256]: https://github.com/mikepadiernos/plasma-opus/issues/256
-[issue-259]: https://github.com/mikepadiernos/plasma-opus/issues/259
-[issue-260]: https://github.com/mikepadiernos/plasma-opus/issues/260
-[issue-261]: https://github.com/mikepadiernos/plasma-opus/issues/261
-[issue-262]: https://github.com/mikepadiernos/plasma-opus/issues/262
-[issue-263]: https://github.com/mikepadiernos/plasma-opus/issues/263
-[issue-264]: https://github.com/mikepadiernos/plasma-opus/issues/264
-[issue-265]: https://github.com/mikepadiernos/plasma-opus/issues/265
-[issue-266]: https://github.com/mikepadiernos/plasma-opus/issues/266
-[issue-267]: https://github.com/mikepadiernos/plasma-opus/issues/267
-[issue-279]: https://github.com/mikepadiernos/plasma-opus/issues/279
-[issue-280]: https://github.com/mikepadiernos/plasma-opus/issues/280
-[issue-281]: https://github.com/mikepadiernos/plasma-opus/issues/281
-[issue-282]: https://github.com/mikepadiernos/plasma-opus/issues/282
-[issue-285]: https://github.com/mikepadiernos/plasma-opus/issues/285
-[issue-286]: https://github.com/mikepadiernos/plasma-opus/issues/286
-[issue-287]: https://github.com/mikepadiernos/plasma-opus/issues/287
-[issue-288]: https://github.com/mikepadiernos/plasma-opus/issues/288
-[issue-289]: https://github.com/mikepadiernos/plasma-opus/issues/289
-[issue-290]: https://github.com/mikepadiernos/plasma-opus/issues/290
-[issue-291]: https://github.com/mikepadiernos/plasma-opus/issues/291
-[issue-292]: https://github.com/mikepadiernos/plasma-opus/issues/292
-[issue-293]: https://github.com/mikepadiernos/plasma-opus/issues/293
-[issue-294]: https://github.com/mikepadiernos/plasma-opus/issues/294
-[issue-295]: https://github.com/mikepadiernos/plasma-opus/issues/295
-[issue-296]: https://github.com/mikepadiernos/plasma-opus/issues/296
-[issue-297]: https://github.com/mikepadiernos/plasma-opus/issues/297
-[issue-303]: https://github.com/mikepadiernos/plasma-opus/issues/303
-[issue-307]: https://github.com/mikepadiernos/plasma-opus/issues/307
-[issue-309]: https://github.com/mikepadiernos/plasma-opus/issues/309
-[issue-311]: https://github.com/mikepadiernos/plasma-opus/issues/311
-[issue-313]: https://github.com/mikepadiernos/plasma-opus/issues/313
-[issue-314]: https://github.com/mikepadiernos/plasma-opus/issues/314
-[issue-315]: https://github.com/mikepadiernos/plasma-opus/issues/315
-[issue-316]: https://github.com/mikepadiernos/plasma-opus/issues/316
-[issue-317]: https://github.com/mikepadiernos/plasma-opus/issues/317
-[issue-318]: https://github.com/mikepadiernos/plasma-opus/issues/318
-[issue-319]: https://github.com/mikepadiernos/plasma-opus/issues/319
-[issue-320]: https://github.com/mikepadiernos/plasma-opus/issues/320
-[issue-321]: https://github.com/mikepadiernos/plasma-opus/issues/321
-[issue-322]: https://github.com/mikepadiernos/plasma-opus/issues/322
-[issue-335]: https://github.com/mikepadiernos/plasma-opus/issues/335
-[issue-336]: https://github.com/mikepadiernos/plasma-opus/issues/336
-[issue-362]: https://github.com/mikepadiernos/plasma-opus/issues/362
-[issue-363]: https://github.com/mikepadiernos/plasma-opus/issues/363
-[issue-364]: https://github.com/mikepadiernos/plasma-opus/issues/364
-[issue-366]: https://github.com/mikepadiernos/plasma-opus/issues/366
-[issue-367]: https://github.com/mikepadiernos/plasma-opus/issues/367
-[issue-369]: https://github.com/mikepadiernos/plasma-opus/issues/369
-[issue-370]: https://github.com/mikepadiernos/plasma-opus/issues/370
-[issue-371]: https://github.com/mikepadiernos/plasma-opus/issues/371
-[issue-372]: https://github.com/mikepadiernos/plasma-opus/issues/372
-[issue-373]: https://github.com/mikepadiernos/plasma-opus/issues/373
-[issue-374]: https://github.com/mikepadiernos/plasma-opus/issues/374
-[issue-375]: https://github.com/mikepadiernos/plasma-opus/issues/375
-[issue-376]: https://github.com/mikepadiernos/plasma-opus/issues/376
-[issue-377]: https://github.com/mikepadiernos/plasma-opus/issues/377
-[issue-387]: https://github.com/mikepadiernos/plasma-opus/issues/387
-[issue-388]: https://github.com/mikepadiernos/plasma-opus/issues/388
-[issue-389]: https://github.com/mikepadiernos/plasma-opus/issues/389
-[issue-390]: https://github.com/mikepadiernos/plasma-opus/issues/390
-[issue-391]: https://github.com/mikepadiernos/plasma-opus/issues/391
-[issue-392]: https://github.com/mikepadiernos/plasma-opus/issues/392
-[issue-393]: https://github.com/mikepadiernos/plasma-opus/issues/393
-[issue-394]: https://github.com/mikepadiernos/plasma-opus/issues/394
-[issue-396]: https://github.com/mikepadiernos/plasma-opus/issues/396
-[issue-397]: https://github.com/mikepadiernos/plasma-opus/issues/397
-[issue-398]: https://github.com/mikepadiernos/plasma-opus/issues/398
-[issue-403]: https://github.com/mikepadiernos/plasma-opus/issues/403
-[issue-406]: https://github.com/mikepadiernos/plasma-opus/issues/406
-[issue-433]: https://github.com/mikepadiernos/plasma-opus/issues/433
-[issue-436]: https://github.com/mikepadiernos/plasma-opus/issues/436
-[issue-437]: https://github.com/mikepadiernos/plasma-opus/issues/437
-[issue-440]: https://github.com/mikepadiernos/plasma-opus/issues/440
-[issue-441]: https://github.com/mikepadiernos/plasma-opus/issues/441
-[issue-442]: https://github.com/mikepadiernos/plasma-opus/issues/442
-[issue-443]: https://github.com/mikepadiernos/plasma-opus/issues/443
-[issue-462]: https://github.com/mikepadiernos/plasma-opus/issues/462
-[issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
-[issue-464]: https://github.com/mikepadiernos/plasma-opus/issues/464
-[issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
-[issue-467]: https://github.com/mikepadiernos/plasma-opus/issues/467
-[issue-469]: https://github.com/mikepadiernos/plasma-opus/issues/469
-[issue-485]: https://github.com/mikepadiernos/plasma-opus/issues/485
-[issue-486]: https://github.com/mikepadiernos/plasma-opus/issues/486
-[issue-487]: https://github.com/mikepadiernos/plasma-opus/issues/487
-[issue-488]: https://github.com/mikepadiernos/plasma-opus/issues/488
-[issue-489]: https://github.com/mikepadiernos/plasma-opus/issues/489
-[issue-490]: https://github.com/mikepadiernos/plasma-opus/issues/490
-[issue-220]: https://github.com/mikepadiernos/plasma-opus/issues/220
-[issue-222]: https://github.com/mikepadiernos/plasma-opus/issues/222
-[issue-223]: https://github.com/mikepadiernos/plasma-opus/issues/223
-[issue-224]: https://github.com/mikepadiernos/plasma-opus/issues/224
-[issue-225]: https://github.com/mikepadiernos/plasma-opus/issues/225
-[issue-226]: https://github.com/mikepadiernos/plasma-opus/issues/226
-[issue-492]: https://github.com/mikepadiernos/plasma-opus/issues/492
-[issue-493]: https://github.com/mikepadiernos/plasma-opus/issues/493
-[issue-539]: https://github.com/mikepadiernos/plasma-opus/issues/539
-[issue-540]: https://github.com/mikepadiernos/plasma-opus/issues/540
-[issue-541]: https://github.com/mikepadiernos/plasma-opus/issues/541
-[issue-542]: https://github.com/mikepadiernos/plasma-opus/issues/542
-[issue-543]: https://github.com/mikepadiernos/plasma-opus/issues/543
-[issue-545]: https://github.com/mikepadiernos/plasma-opus/issues/545
-[issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
-[issue-563]: https://github.com/mikepadiernos/plasma-opus/issues/563
-[issue-564]: https://github.com/mikepadiernos/plasma-opus/issues/564
-[issue-565]: https://github.com/mikepadiernos/plasma-opus/issues/565
-[issue-566]: https://github.com/mikepadiernos/plasma-opus/issues/566
-[issue-577]: https://github.com/mikepadiernos/plasma-opus/issues/577
-[issue-578]: https://github.com/mikepadiernos/plasma-opus/issues/578
-[issue-583]: https://github.com/mikepadiernos/plasma-opus/issues/583
-[issue-609]: https://github.com/mikepadiernos/plasma-opus/issues/609
-[issue-647]: https://github.com/mikepadiernos/plasma-opus/issues/647
-[issue-648]: https://github.com/mikepadiernos/plasma-opus/issues/648
-[issue-649]: https://github.com/mikepadiernos/plasma-opus/issues/649
-[issue-650]: https://github.com/mikepadiernos/plasma-opus/issues/650
-[issue-651]: https://github.com/mikepadiernos/plasma-opus/issues/651
-[issue-652]: https://github.com/mikepadiernos/plasma-opus/issues/652
-[issue-653]: https://github.com/mikepadiernos/plasma-opus/issues/653
-[issue-654]: https://github.com/mikepadiernos/plasma-opus/issues/654
-[issue-655]: https://github.com/mikepadiernos/plasma-opus/issues/655
-[issue-656]: https://github.com/mikepadiernos/plasma-opus/issues/656
-[issue-657]: https://github.com/mikepadiernos/plasma-opus/issues/657
-[issue-658]: https://github.com/mikepadiernos/plasma-opus/issues/658
-[issue-659]: https://github.com/mikepadiernos/plasma-opus/issues/659
-[issue-660]: https://github.com/mikepadiernos/plasma-opus/issues/660
-[issue-661]: https://github.com/mikepadiernos/plasma-opus/issues/661
-[issue-662]: https://github.com/mikepadiernos/plasma-opus/issues/662
-[issue-663]: https://github.com/mikepadiernos/plasma-opus/issues/663
-[issue-664]: https://github.com/mikepadiernos/plasma-opus/issues/664
-[issue-665]: https://github.com/mikepadiernos/plasma-opus/issues/665
-[issue-666]: https://github.com/mikepadiernos/plasma-opus/issues/666
-[issue-667]: https://github.com/mikepadiernos/plasma-opus/issues/667
-[issue-668]: https://github.com/mikepadiernos/plasma-opus/issues/668
-[issue-669]: https://github.com/mikepadiernos/plasma-opus/issues/669
-[issue-670]: https://github.com/mikepadiernos/plasma-opus/issues/670
-[issue-674]: https://github.com/mikepadiernos/plasma-opus/issues/674
-[issue-675]: https://github.com/mikepadiernos/plasma-opus/issues/675
-[issue-676]: https://github.com/mikepadiernos/plasma-opus/issues/676
-[issue-680]: https://github.com/mikepadiernos/plasma-opus/issues/680
-[issue-687]: https://github.com/mikepadiernos/plasma-opus/issues/687
-[issue-689]: https://github.com/mikepadiernos/plasma-opus/issues/689
-[issue-700]: https://github.com/mikepadiernos/plasma-opus/issues/700
-[issue-702]: https://github.com/mikepadiernos/plasma-opus/issues/702
-[issue-703]: https://github.com/mikepadiernos/plasma-opus/issues/703
-[issue-704]: https://github.com/mikepadiernos/plasma-opus/issues/704
-[issue-705]: https://github.com/mikepadiernos/plasma-opus/issues/705
-[issue-707]: https://github.com/mikepadiernos/plasma-opus/issues/707
-[issue-708]: https://github.com/mikepadiernos/plasma-opus/issues/708
-[issue-709]: https://github.com/mikepadiernos/plasma-opus/issues/709
-[issue-710]: https://github.com/mikepadiernos/plasma-opus/issues/710
-[issue-714]: https://github.com/mikepadiernos/plasma-opus/issues/714
-[issue-716]: https://github.com/mikepadiernos/plasma-opus/issues/716
-[issue-718]: https://github.com/mikepadiernos/plasma-opus/issues/718
-[issue-719]: https://github.com/mikepadiernos/plasma-opus/issues/719
-[issue-720]: https://github.com/mikepadiernos/plasma-opus/issues/720
-[issue-721]: https://github.com/mikepadiernos/plasma-opus/issues/721
-[issue-723]: https://github.com/mikepadiernos/plasma-opus/issues/723
-[issue-725]: https://github.com/mikepadiernos/plasma-opus/issues/725
-[issue-728]: https://github.com/mikepadiernos/plasma-opus/issues/728
-[issue-730]: https://github.com/mikepadiernos/plasma-opus/issues/730
-[issue-732]: https://github.com/mikepadiernos/plasma-opus/issues/732
-[issue-733]: https://github.com/mikepadiernos/plasma-opus/issues/733
-[issue-734]: https://github.com/mikepadiernos/plasma-opus/issues/734
-[issue-738]: https://github.com/mikepadiernos/plasma-opus/issues/738
-[issue-739]: https://github.com/mikepadiernos/plasma-opus/issues/739
-[issue-740]: https://github.com/mikepadiernos/plasma-opus/issues/740
-[issue-741]: https://github.com/mikepadiernos/plasma-opus/issues/741
-[issue-742]: https://github.com/mikepadiernos/plasma-opus/issues/742
-[issue-743]: https://github.com/mikepadiernos/plasma-opus/issues/743
-[issue-744]: https://github.com/mikepadiernos/plasma-opus/issues/744
-[issue-745]: https://github.com/mikepadiernos/plasma-opus/issues/745
-[issue-746]: https://github.com/mikepadiernos/plasma-opus/issues/746
-[issue-747]: https://github.com/mikepadiernos/plasma-opus/issues/747
-[issue-750]: https://github.com/mikepadiernos/plasma-opus/issues/750
-[issue-755]: https://github.com/mikepadiernos/plasma-opus/issues/755
-[issue-759]: https://github.com/mikepadiernos/plasma-opus/issues/759
-[issue-763]: https://github.com/mikepadiernos/plasma-opus/issues/763
-[issue-764]: https://github.com/mikepadiernos/plasma-opus/issues/764
-[issue-767]: https://github.com/mikepadiernos/plasma-opus/issues/767
-[issue-769]: https://github.com/mikepadiernos/plasma-opus/issues/769
-[issue-771]: https://github.com/mikepadiernos/plasma-opus/issues/771
-[issue-824]: https://github.com/mikepadiernos/plasma-opus/issues/824
-[issue-825]: https://github.com/mikepadiernos/plasma-opus/issues/825
-[issue-826]: https://github.com/mikepadiernos/plasma-opus/issues/826
-[issue-827]: https://github.com/mikepadiernos/plasma-opus/issues/827
-[issue-828]: https://github.com/mikepadiernos/plasma-opus/issues/828
-[issue-829]: https://github.com/mikepadiernos/plasma-opus/issues/829
-[issue-830]: https://github.com/mikepadiernos/plasma-opus/issues/830
-[issue-831]: https://github.com/mikepadiernos/plasma-opus/issues/831
-[issue-832]: https://github.com/mikepadiernos/plasma-opus/issues/832
-[issue-833]: https://github.com/mikepadiernos/plasma-opus/issues/833
-[issue-834]: https://github.com/mikepadiernos/plasma-opus/issues/834
-[issue-835]: https://github.com/mikepadiernos/plasma-opus/issues/835
-[issue-836]: https://github.com/mikepadiernos/plasma-opus/issues/836
-[issue-837]: https://github.com/mikepadiernos/plasma-opus/issues/837
-[issue-838]: https://github.com/mikepadiernos/plasma-opus/issues/838
-[issue-839]: https://github.com/mikepadiernos/plasma-opus/issues/839
-[issue-840]: https://github.com/mikepadiernos/plasma-opus/issues/840
-[issue-841]: https://github.com/mikepadiernos/plasma-opus/issues/841
-[issue-842]: https://github.com/mikepadiernos/plasma-opus/issues/842
-[issue-843]: https://github.com/mikepadiernos/plasma-opus/issues/843
-[issue-844]: https://github.com/mikepadiernos/plasma-opus/issues/844
-[issue-849]: https://github.com/mikepadiernos/plasma-opus/issues/849
-[issue-850]: https://github.com/mikepadiernos/plasma-opus/issues/850
-[issue-851]: https://github.com/mikepadiernos/plasma-opus/issues/851
-[issue-852]: https://github.com/mikepadiernos/plasma-opus/issues/852
-[issue-853]: https://github.com/mikepadiernos/plasma-opus/issues/853
-[issue-854]: https://github.com/mikepadiernos/plasma-opus/issues/854
-[issue-855]: https://github.com/mikepadiernos/plasma-opus/issues/855
-[issue-856]: https://github.com/mikepadiernos/plasma-opus/issues/856
-[issue-857]: https://github.com/mikepadiernos/plasma-opus/issues/857
-[issue-858]: https://github.com/mikepadiernos/plasma-opus/issues/858
-[issue-859]: https://github.com/mikepadiernos/plasma-opus/issues/859
-[issue-860]: https://github.com/mikepadiernos/plasma-opus/issues/860
-[issue-861]: https://github.com/mikepadiernos/plasma-opus/issues/861
-[issue-862]: https://github.com/mikepadiernos/plasma-opus/issues/862
-[issue-865]: https://github.com/mikepadiernos/plasma-opus/issues/865
-[issue-866]: https://github.com/mikepadiernos/plasma-opus/issues/866
-[issue-867]: https://github.com/mikepadiernos/plasma-opus/issues/867
-[issue-868]: https://github.com/mikepadiernos/plasma-opus/issues/868
-[issue-869]: https://github.com/mikepadiernos/plasma-opus/issues/869
-[issue-870]: https://github.com/mikepadiernos/plasma-opus/issues/870
-[issue-871]: https://github.com/mikepadiernos/plasma-opus/issues/871
-[issue-872]: https://github.com/mikepadiernos/plasma-opus/issues/872
-[issue-221]: https://github.com/mikepadiernos/plasma-opus/issues/221
-[issue-873]: https://github.com/mikepadiernos/plasma-opus/issues/873
-[issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
-[issue-874]: https://github.com/mikepadiernos/plasma-opus/issues/874
-[issue-544]: https://github.com/mikepadiernos/plasma-opus/issues/544
-[issue-875]: https://github.com/mikepadiernos/plasma-opus/issues/875
-[issue-876]: https://github.com/mikepadiernos/plasma-opus/issues/876
-[issue-877]: https://github.com/mikepadiernos/plasma-opus/issues/877
-[issue-878]: https://github.com/mikepadiernos/plasma-opus/issues/878
-[issue-879]: https://github.com/mikepadiernos/plasma-opus/issues/879
-[issue-880]: https://github.com/mikepadiernos/plasma-opus/issues/880
-[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
-[issue-881]: https://github.com/mikepadiernos/plasma-opus/issues/881
-[issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
-[issue-882]: https://github.com/mikepadiernos/plasma-opus/issues/882
-[issue-677]: https://github.com/mikepadiernos/plasma-opus/issues/677
-[issue-883]: https://github.com/mikepadiernos/plasma-opus/issues/883
-[issue-884]: https://github.com/mikepadiernos/plasma-opus/issues/884
-[issue-473]: https://github.com/mikepadiernos/plasma-opus/issues/473
-[issue-401]: https://github.com/mikepadiernos/plasma-opus/issues/401
-[issue-749]: https://github.com/mikepadiernos/plasma-opus/issues/749
-[issue-748]: https://github.com/mikepadiernos/plasma-opus/issues/748
-[issue-399]: https://github.com/mikepadiernos/plasma-opus/issues/399
-[issue-400]: https://github.com/mikepadiernos/plasma-opus/issues/400
-[issue-395]: https://github.com/mikepadiernos/plasma-opus/issues/395
+[issue-36]: https://github.com/mikepadiernos/opus-fm/issues/36
+[issue-255]: https://github.com/mikepadiernos/opus-fm/issues/255
+[issue-256]: https://github.com/mikepadiernos/opus-fm/issues/256
+[issue-259]: https://github.com/mikepadiernos/opus-fm/issues/259
+[issue-260]: https://github.com/mikepadiernos/opus-fm/issues/260
+[issue-261]: https://github.com/mikepadiernos/opus-fm/issues/261
+[issue-262]: https://github.com/mikepadiernos/opus-fm/issues/262
+[issue-263]: https://github.com/mikepadiernos/opus-fm/issues/263
+[issue-264]: https://github.com/mikepadiernos/opus-fm/issues/264
+[issue-265]: https://github.com/mikepadiernos/opus-fm/issues/265
+[issue-266]: https://github.com/mikepadiernos/opus-fm/issues/266
+[issue-267]: https://github.com/mikepadiernos/opus-fm/issues/267
+[issue-279]: https://github.com/mikepadiernos/opus-fm/issues/279
+[issue-280]: https://github.com/mikepadiernos/opus-fm/issues/280
+[issue-281]: https://github.com/mikepadiernos/opus-fm/issues/281
+[issue-282]: https://github.com/mikepadiernos/opus-fm/issues/282
+[issue-285]: https://github.com/mikepadiernos/opus-fm/issues/285
+[issue-286]: https://github.com/mikepadiernos/opus-fm/issues/286
+[issue-287]: https://github.com/mikepadiernos/opus-fm/issues/287
+[issue-288]: https://github.com/mikepadiernos/opus-fm/issues/288
+[issue-289]: https://github.com/mikepadiernos/opus-fm/issues/289
+[issue-290]: https://github.com/mikepadiernos/opus-fm/issues/290
+[issue-291]: https://github.com/mikepadiernos/opus-fm/issues/291
+[issue-292]: https://github.com/mikepadiernos/opus-fm/issues/292
+[issue-293]: https://github.com/mikepadiernos/opus-fm/issues/293
+[issue-294]: https://github.com/mikepadiernos/opus-fm/issues/294
+[issue-295]: https://github.com/mikepadiernos/opus-fm/issues/295
+[issue-296]: https://github.com/mikepadiernos/opus-fm/issues/296
+[issue-297]: https://github.com/mikepadiernos/opus-fm/issues/297
+[issue-303]: https://github.com/mikepadiernos/opus-fm/issues/303
+[issue-307]: https://github.com/mikepadiernos/opus-fm/issues/307
+[issue-309]: https://github.com/mikepadiernos/opus-fm/issues/309
+[issue-311]: https://github.com/mikepadiernos/opus-fm/issues/311
+[issue-313]: https://github.com/mikepadiernos/opus-fm/issues/313
+[issue-314]: https://github.com/mikepadiernos/opus-fm/issues/314
+[issue-315]: https://github.com/mikepadiernos/opus-fm/issues/315
+[issue-316]: https://github.com/mikepadiernos/opus-fm/issues/316
+[issue-317]: https://github.com/mikepadiernos/opus-fm/issues/317
+[issue-318]: https://github.com/mikepadiernos/opus-fm/issues/318
+[issue-319]: https://github.com/mikepadiernos/opus-fm/issues/319
+[issue-320]: https://github.com/mikepadiernos/opus-fm/issues/320
+[issue-321]: https://github.com/mikepadiernos/opus-fm/issues/321
+[issue-322]: https://github.com/mikepadiernos/opus-fm/issues/322
+[issue-335]: https://github.com/mikepadiernos/opus-fm/issues/335
+[issue-336]: https://github.com/mikepadiernos/opus-fm/issues/336
+[issue-362]: https://github.com/mikepadiernos/opus-fm/issues/362
+[issue-363]: https://github.com/mikepadiernos/opus-fm/issues/363
+[issue-364]: https://github.com/mikepadiernos/opus-fm/issues/364
+[issue-366]: https://github.com/mikepadiernos/opus-fm/issues/366
+[issue-367]: https://github.com/mikepadiernos/opus-fm/issues/367
+[issue-369]: https://github.com/mikepadiernos/opus-fm/issues/369
+[issue-370]: https://github.com/mikepadiernos/opus-fm/issues/370
+[issue-371]: https://github.com/mikepadiernos/opus-fm/issues/371
+[issue-372]: https://github.com/mikepadiernos/opus-fm/issues/372
+[issue-373]: https://github.com/mikepadiernos/opus-fm/issues/373
+[issue-374]: https://github.com/mikepadiernos/opus-fm/issues/374
+[issue-375]: https://github.com/mikepadiernos/opus-fm/issues/375
+[issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
+[issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
+[issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387
+[issue-388]: https://github.com/mikepadiernos/opus-fm/issues/388
+[issue-389]: https://github.com/mikepadiernos/opus-fm/issues/389
+[issue-390]: https://github.com/mikepadiernos/opus-fm/issues/390
+[issue-391]: https://github.com/mikepadiernos/opus-fm/issues/391
+[issue-392]: https://github.com/mikepadiernos/opus-fm/issues/392
+[issue-393]: https://github.com/mikepadiernos/opus-fm/issues/393
+[issue-394]: https://github.com/mikepadiernos/opus-fm/issues/394
+[issue-396]: https://github.com/mikepadiernos/opus-fm/issues/396
+[issue-397]: https://github.com/mikepadiernos/opus-fm/issues/397
+[issue-398]: https://github.com/mikepadiernos/opus-fm/issues/398
+[issue-403]: https://github.com/mikepadiernos/opus-fm/issues/403
+[issue-406]: https://github.com/mikepadiernos/opus-fm/issues/406
+[issue-433]: https://github.com/mikepadiernos/opus-fm/issues/433
+[issue-436]: https://github.com/mikepadiernos/opus-fm/issues/436
+[issue-437]: https://github.com/mikepadiernos/opus-fm/issues/437
+[issue-440]: https://github.com/mikepadiernos/opus-fm/issues/440
+[issue-441]: https://github.com/mikepadiernos/opus-fm/issues/441
+[issue-442]: https://github.com/mikepadiernos/opus-fm/issues/442
+[issue-443]: https://github.com/mikepadiernos/opus-fm/issues/443
+[issue-462]: https://github.com/mikepadiernos/opus-fm/issues/462
+[issue-463]: https://github.com/mikepadiernos/opus-fm/issues/463
+[issue-464]: https://github.com/mikepadiernos/opus-fm/issues/464
+[issue-465]: https://github.com/mikepadiernos/opus-fm/issues/465
+[issue-467]: https://github.com/mikepadiernos/opus-fm/issues/467
+[issue-469]: https://github.com/mikepadiernos/opus-fm/issues/469
+[issue-485]: https://github.com/mikepadiernos/opus-fm/issues/485
+[issue-486]: https://github.com/mikepadiernos/opus-fm/issues/486
+[issue-487]: https://github.com/mikepadiernos/opus-fm/issues/487
+[issue-488]: https://github.com/mikepadiernos/opus-fm/issues/488
+[issue-489]: https://github.com/mikepadiernos/opus-fm/issues/489
+[issue-490]: https://github.com/mikepadiernos/opus-fm/issues/490
+[issue-220]: https://github.com/mikepadiernos/opus-fm/issues/220
+[issue-222]: https://github.com/mikepadiernos/opus-fm/issues/222
+[issue-223]: https://github.com/mikepadiernos/opus-fm/issues/223
+[issue-224]: https://github.com/mikepadiernos/opus-fm/issues/224
+[issue-225]: https://github.com/mikepadiernos/opus-fm/issues/225
+[issue-226]: https://github.com/mikepadiernos/opus-fm/issues/226
+[issue-492]: https://github.com/mikepadiernos/opus-fm/issues/492
+[issue-493]: https://github.com/mikepadiernos/opus-fm/issues/493
+[issue-539]: https://github.com/mikepadiernos/opus-fm/issues/539
+[issue-540]: https://github.com/mikepadiernos/opus-fm/issues/540
+[issue-541]: https://github.com/mikepadiernos/opus-fm/issues/541
+[issue-542]: https://github.com/mikepadiernos/opus-fm/issues/542
+[issue-543]: https://github.com/mikepadiernos/opus-fm/issues/543
+[issue-545]: https://github.com/mikepadiernos/opus-fm/issues/545
+[issue-560]: https://github.com/mikepadiernos/opus-fm/issues/560
+[issue-563]: https://github.com/mikepadiernos/opus-fm/issues/563
+[issue-564]: https://github.com/mikepadiernos/opus-fm/issues/564
+[issue-565]: https://github.com/mikepadiernos/opus-fm/issues/565
+[issue-566]: https://github.com/mikepadiernos/opus-fm/issues/566
+[issue-577]: https://github.com/mikepadiernos/opus-fm/issues/577
+[issue-578]: https://github.com/mikepadiernos/opus-fm/issues/578
+[issue-583]: https://github.com/mikepadiernos/opus-fm/issues/583
+[issue-609]: https://github.com/mikepadiernos/opus-fm/issues/609
+[issue-647]: https://github.com/mikepadiernos/opus-fm/issues/647
+[issue-648]: https://github.com/mikepadiernos/opus-fm/issues/648
+[issue-649]: https://github.com/mikepadiernos/opus-fm/issues/649
+[issue-650]: https://github.com/mikepadiernos/opus-fm/issues/650
+[issue-651]: https://github.com/mikepadiernos/opus-fm/issues/651
+[issue-652]: https://github.com/mikepadiernos/opus-fm/issues/652
+[issue-653]: https://github.com/mikepadiernos/opus-fm/issues/653
+[issue-654]: https://github.com/mikepadiernos/opus-fm/issues/654
+[issue-655]: https://github.com/mikepadiernos/opus-fm/issues/655
+[issue-656]: https://github.com/mikepadiernos/opus-fm/issues/656
+[issue-657]: https://github.com/mikepadiernos/opus-fm/issues/657
+[issue-658]: https://github.com/mikepadiernos/opus-fm/issues/658
+[issue-659]: https://github.com/mikepadiernos/opus-fm/issues/659
+[issue-660]: https://github.com/mikepadiernos/opus-fm/issues/660
+[issue-661]: https://github.com/mikepadiernos/opus-fm/issues/661
+[issue-662]: https://github.com/mikepadiernos/opus-fm/issues/662
+[issue-663]: https://github.com/mikepadiernos/opus-fm/issues/663
+[issue-664]: https://github.com/mikepadiernos/opus-fm/issues/664
+[issue-665]: https://github.com/mikepadiernos/opus-fm/issues/665
+[issue-666]: https://github.com/mikepadiernos/opus-fm/issues/666
+[issue-667]: https://github.com/mikepadiernos/opus-fm/issues/667
+[issue-668]: https://github.com/mikepadiernos/opus-fm/issues/668
+[issue-669]: https://github.com/mikepadiernos/opus-fm/issues/669
+[issue-670]: https://github.com/mikepadiernos/opus-fm/issues/670
+[issue-674]: https://github.com/mikepadiernos/opus-fm/issues/674
+[issue-675]: https://github.com/mikepadiernos/opus-fm/issues/675
+[issue-676]: https://github.com/mikepadiernos/opus-fm/issues/676
+[issue-680]: https://github.com/mikepadiernos/opus-fm/issues/680
+[issue-687]: https://github.com/mikepadiernos/opus-fm/issues/687
+[issue-689]: https://github.com/mikepadiernos/opus-fm/issues/689
+[issue-700]: https://github.com/mikepadiernos/opus-fm/issues/700
+[issue-702]: https://github.com/mikepadiernos/opus-fm/issues/702
+[issue-703]: https://github.com/mikepadiernos/opus-fm/issues/703
+[issue-704]: https://github.com/mikepadiernos/opus-fm/issues/704
+[issue-705]: https://github.com/mikepadiernos/opus-fm/issues/705
+[issue-707]: https://github.com/mikepadiernos/opus-fm/issues/707
+[issue-708]: https://github.com/mikepadiernos/opus-fm/issues/708
+[issue-709]: https://github.com/mikepadiernos/opus-fm/issues/709
+[issue-710]: https://github.com/mikepadiernos/opus-fm/issues/710
+[issue-714]: https://github.com/mikepadiernos/opus-fm/issues/714
+[issue-716]: https://github.com/mikepadiernos/opus-fm/issues/716
+[issue-718]: https://github.com/mikepadiernos/opus-fm/issues/718
+[issue-719]: https://github.com/mikepadiernos/opus-fm/issues/719
+[issue-720]: https://github.com/mikepadiernos/opus-fm/issues/720
+[issue-721]: https://github.com/mikepadiernos/opus-fm/issues/721
+[issue-723]: https://github.com/mikepadiernos/opus-fm/issues/723
+[issue-725]: https://github.com/mikepadiernos/opus-fm/issues/725
+[issue-728]: https://github.com/mikepadiernos/opus-fm/issues/728
+[issue-730]: https://github.com/mikepadiernos/opus-fm/issues/730
+[issue-732]: https://github.com/mikepadiernos/opus-fm/issues/732
+[issue-733]: https://github.com/mikepadiernos/opus-fm/issues/733
+[issue-734]: https://github.com/mikepadiernos/opus-fm/issues/734
+[issue-738]: https://github.com/mikepadiernos/opus-fm/issues/738
+[issue-739]: https://github.com/mikepadiernos/opus-fm/issues/739
+[issue-740]: https://github.com/mikepadiernos/opus-fm/issues/740
+[issue-741]: https://github.com/mikepadiernos/opus-fm/issues/741
+[issue-742]: https://github.com/mikepadiernos/opus-fm/issues/742
+[issue-743]: https://github.com/mikepadiernos/opus-fm/issues/743
+[issue-744]: https://github.com/mikepadiernos/opus-fm/issues/744
+[issue-745]: https://github.com/mikepadiernos/opus-fm/issues/745
+[issue-746]: https://github.com/mikepadiernos/opus-fm/issues/746
+[issue-747]: https://github.com/mikepadiernos/opus-fm/issues/747
+[issue-750]: https://github.com/mikepadiernos/opus-fm/issues/750
+[issue-755]: https://github.com/mikepadiernos/opus-fm/issues/755
+[issue-759]: https://github.com/mikepadiernos/opus-fm/issues/759
+[issue-763]: https://github.com/mikepadiernos/opus-fm/issues/763
+[issue-764]: https://github.com/mikepadiernos/opus-fm/issues/764
+[issue-767]: https://github.com/mikepadiernos/opus-fm/issues/767
+[issue-769]: https://github.com/mikepadiernos/opus-fm/issues/769
+[issue-771]: https://github.com/mikepadiernos/opus-fm/issues/771
+[issue-824]: https://github.com/mikepadiernos/opus-fm/issues/824
+[issue-825]: https://github.com/mikepadiernos/opus-fm/issues/825
+[issue-826]: https://github.com/mikepadiernos/opus-fm/issues/826
+[issue-827]: https://github.com/mikepadiernos/opus-fm/issues/827
+[issue-828]: https://github.com/mikepadiernos/opus-fm/issues/828
+[issue-829]: https://github.com/mikepadiernos/opus-fm/issues/829
+[issue-830]: https://github.com/mikepadiernos/opus-fm/issues/830
+[issue-831]: https://github.com/mikepadiernos/opus-fm/issues/831
+[issue-832]: https://github.com/mikepadiernos/opus-fm/issues/832
+[issue-833]: https://github.com/mikepadiernos/opus-fm/issues/833
+[issue-834]: https://github.com/mikepadiernos/opus-fm/issues/834
+[issue-835]: https://github.com/mikepadiernos/opus-fm/issues/835
+[issue-836]: https://github.com/mikepadiernos/opus-fm/issues/836
+[issue-837]: https://github.com/mikepadiernos/opus-fm/issues/837
+[issue-838]: https://github.com/mikepadiernos/opus-fm/issues/838
+[issue-839]: https://github.com/mikepadiernos/opus-fm/issues/839
+[issue-840]: https://github.com/mikepadiernos/opus-fm/issues/840
+[issue-841]: https://github.com/mikepadiernos/opus-fm/issues/841
+[issue-842]: https://github.com/mikepadiernos/opus-fm/issues/842
+[issue-843]: https://github.com/mikepadiernos/opus-fm/issues/843
+[issue-844]: https://github.com/mikepadiernos/opus-fm/issues/844
+[issue-849]: https://github.com/mikepadiernos/opus-fm/issues/849
+[issue-850]: https://github.com/mikepadiernos/opus-fm/issues/850
+[issue-851]: https://github.com/mikepadiernos/opus-fm/issues/851
+[issue-852]: https://github.com/mikepadiernos/opus-fm/issues/852
+[issue-853]: https://github.com/mikepadiernos/opus-fm/issues/853
+[issue-854]: https://github.com/mikepadiernos/opus-fm/issues/854
+[issue-855]: https://github.com/mikepadiernos/opus-fm/issues/855
+[issue-856]: https://github.com/mikepadiernos/opus-fm/issues/856
+[issue-857]: https://github.com/mikepadiernos/opus-fm/issues/857
+[issue-858]: https://github.com/mikepadiernos/opus-fm/issues/858
+[issue-859]: https://github.com/mikepadiernos/opus-fm/issues/859
+[issue-860]: https://github.com/mikepadiernos/opus-fm/issues/860
+[issue-861]: https://github.com/mikepadiernos/opus-fm/issues/861
+[issue-862]: https://github.com/mikepadiernos/opus-fm/issues/862
+[issue-865]: https://github.com/mikepadiernos/opus-fm/issues/865
+[issue-866]: https://github.com/mikepadiernos/opus-fm/issues/866
+[issue-867]: https://github.com/mikepadiernos/opus-fm/issues/867
+[issue-868]: https://github.com/mikepadiernos/opus-fm/issues/868
+[issue-869]: https://github.com/mikepadiernos/opus-fm/issues/869
+[issue-870]: https://github.com/mikepadiernos/opus-fm/issues/870
+[issue-871]: https://github.com/mikepadiernos/opus-fm/issues/871
+[issue-872]: https://github.com/mikepadiernos/opus-fm/issues/872
+[issue-221]: https://github.com/mikepadiernos/opus-fm/issues/221
+[issue-873]: https://github.com/mikepadiernos/opus-fm/issues/873
+[issue-227]: https://github.com/mikepadiernos/opus-fm/issues/227
+[issue-874]: https://github.com/mikepadiernos/opus-fm/issues/874
+[issue-544]: https://github.com/mikepadiernos/opus-fm/issues/544
+[issue-875]: https://github.com/mikepadiernos/opus-fm/issues/875
+[issue-876]: https://github.com/mikepadiernos/opus-fm/issues/876
+[issue-877]: https://github.com/mikepadiernos/opus-fm/issues/877
+[issue-878]: https://github.com/mikepadiernos/opus-fm/issues/878
+[issue-879]: https://github.com/mikepadiernos/opus-fm/issues/879
+[issue-880]: https://github.com/mikepadiernos/opus-fm/issues/880
+[issue-477]: https://github.com/mikepadiernos/opus-fm/issues/477
+[issue-881]: https://github.com/mikepadiernos/opus-fm/issues/881
+[issue-479]: https://github.com/mikepadiernos/opus-fm/issues/479
+[issue-882]: https://github.com/mikepadiernos/opus-fm/issues/882
+[issue-677]: https://github.com/mikepadiernos/opus-fm/issues/677
+[issue-883]: https://github.com/mikepadiernos/opus-fm/issues/883
+[issue-884]: https://github.com/mikepadiernos/opus-fm/issues/884
+[issue-473]: https://github.com/mikepadiernos/opus-fm/issues/473
+[issue-401]: https://github.com/mikepadiernos/opus-fm/issues/401
+[issue-749]: https://github.com/mikepadiernos/opus-fm/issues/749
+[issue-748]: https://github.com/mikepadiernos/opus-fm/issues/748
+[issue-399]: https://github.com/mikepadiernos/opus-fm/issues/399
+[issue-400]: https://github.com/mikepadiernos/opus-fm/issues/400
+[issue-395]: https://github.com/mikepadiernos/opus-fm/issues/395
 [comment-36]:
-  https://github.com/mikepadiernos/plasma-opus/issues/36#issuecomment-7021740511
+  https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7021740511
 [comment-255]:
-  https://github.com/mikepadiernos/plasma-opus/issues/255#issuecomment-7021741358
+  https://github.com/mikepadiernos/opus-fm/issues/255#issuecomment-7021741358
 [comment-256]:
-  https://github.com/mikepadiernos/plasma-opus/issues/256#issuecomment-7021742119
+  https://github.com/mikepadiernos/opus-fm/issues/256#issuecomment-7021742119
 [comment-259]:
-  https://github.com/mikepadiernos/plasma-opus/issues/259#issuecomment-7021744368
+  https://github.com/mikepadiernos/opus-fm/issues/259#issuecomment-7021744368
 [comment-260]:
-  https://github.com/mikepadiernos/plasma-opus/issues/260#issuecomment-7021745029
+  https://github.com/mikepadiernos/opus-fm/issues/260#issuecomment-7021745029
 [comment-261]:
-  https://github.com/mikepadiernos/plasma-opus/issues/261#issuecomment-7021745774
+  https://github.com/mikepadiernos/opus-fm/issues/261#issuecomment-7021745774
 [comment-262]:
-  https://github.com/mikepadiernos/plasma-opus/issues/262#issuecomment-7021746538
+  https://github.com/mikepadiernos/opus-fm/issues/262#issuecomment-7021746538
 [comment-263]:
-  https://github.com/mikepadiernos/plasma-opus/issues/263#issuecomment-7021748197
+  https://github.com/mikepadiernos/opus-fm/issues/263#issuecomment-7021748197
 [comment-264]:
-  https://github.com/mikepadiernos/plasma-opus/issues/264#issuecomment-7021749088
+  https://github.com/mikepadiernos/opus-fm/issues/264#issuecomment-7021749088
 [comment-265]:
-  https://github.com/mikepadiernos/plasma-opus/issues/265#issuecomment-7021749894
+  https://github.com/mikepadiernos/opus-fm/issues/265#issuecomment-7021749894
 [comment-266]:
-  https://github.com/mikepadiernos/plasma-opus/issues/266#issuecomment-7021750778
+  https://github.com/mikepadiernos/opus-fm/issues/266#issuecomment-7021750778
 [comment-267]:
-  https://github.com/mikepadiernos/plasma-opus/issues/267#issuecomment-7021751490
+  https://github.com/mikepadiernos/opus-fm/issues/267#issuecomment-7021751490
 [comment-303]:
-  https://github.com/mikepadiernos/plasma-opus/issues/303#issuecomment-7021753023
+  https://github.com/mikepadiernos/opus-fm/issues/303#issuecomment-7021753023
 [comment-307]:
-  https://github.com/mikepadiernos/plasma-opus/issues/307#issuecomment-7021754467
+  https://github.com/mikepadiernos/opus-fm/issues/307#issuecomment-7021754467
 [comment-309]:
-  https://github.com/mikepadiernos/plasma-opus/issues/309#issuecomment-7021755164
+  https://github.com/mikepadiernos/opus-fm/issues/309#issuecomment-7021755164
 [comment-311]:
-  https://github.com/mikepadiernos/plasma-opus/issues/311#issuecomment-7021755780
+  https://github.com/mikepadiernos/opus-fm/issues/311#issuecomment-7021755780
 [comment-313]:
-  https://github.com/mikepadiernos/plasma-opus/issues/313#issuecomment-7021757012
+  https://github.com/mikepadiernos/opus-fm/issues/313#issuecomment-7021757012
 [comment-314]:
-  https://github.com/mikepadiernos/plasma-opus/issues/314#issuecomment-7021757620
+  https://github.com/mikepadiernos/opus-fm/issues/314#issuecomment-7021757620
 [comment-315]:
-  https://github.com/mikepadiernos/plasma-opus/issues/315#issuecomment-7021758275
+  https://github.com/mikepadiernos/opus-fm/issues/315#issuecomment-7021758275
 [comment-316]:
-  https://github.com/mikepadiernos/plasma-opus/issues/316#issuecomment-7021845379
+  https://github.com/mikepadiernos/opus-fm/issues/316#issuecomment-7021845379
 [comment-317]:
-  https://github.com/mikepadiernos/plasma-opus/issues/317#issuecomment-7021904155
+  https://github.com/mikepadiernos/opus-fm/issues/317#issuecomment-7021904155
 [comment-318]:
-  https://github.com/mikepadiernos/plasma-opus/issues/318#issuecomment-7022199214
+  https://github.com/mikepadiernos/opus-fm/issues/318#issuecomment-7022199214
 [comment-321]:
-  https://github.com/mikepadiernos/plasma-opus/issues/321#issuecomment-7022392302
+  https://github.com/mikepadiernos/opus-fm/issues/321#issuecomment-7022392302
 [comment-322]:
-  https://github.com/mikepadiernos/plasma-opus/issues/322#issuecomment-7022490696
+  https://github.com/mikepadiernos/opus-fm/issues/322#issuecomment-7022490696
 [comment-335]:
-  https://github.com/mikepadiernos/plasma-opus/issues/335#issuecomment-7022647720
+  https://github.com/mikepadiernos/opus-fm/issues/335#issuecomment-7022647720
 [comment-336]:
-  https://github.com/mikepadiernos/plasma-opus/issues/336#issuecomment-7022793474
+  https://github.com/mikepadiernos/opus-fm/issues/336#issuecomment-7022793474
 [comment-362]:
-  https://github.com/mikepadiernos/plasma-opus/issues/362#issuecomment-7023269364
+  https://github.com/mikepadiernos/opus-fm/issues/362#issuecomment-7023269364
 [comment-372]:
-  https://github.com/mikepadiernos/plasma-opus/issues/372#issuecomment-7024683530
+  https://github.com/mikepadiernos/opus-fm/issues/372#issuecomment-7024683530
 [comment-373]:
-  https://github.com/mikepadiernos/plasma-opus/issues/373#issuecomment-7024944292
+  https://github.com/mikepadiernos/opus-fm/issues/373#issuecomment-7024944292
 [comment-374]:
-  https://github.com/mikepadiernos/plasma-opus/issues/374#issuecomment-7025134952
+  https://github.com/mikepadiernos/opus-fm/issues/374#issuecomment-7025134952
 [comment-375]:
-  https://github.com/mikepadiernos/plasma-opus/issues/375#issuecomment-7025250130
+  https://github.com/mikepadiernos/opus-fm/issues/375#issuecomment-7025250130
 [comment-376]:
-  https://github.com/mikepadiernos/plasma-opus/issues/376#issuecomment-7026216329
+  https://github.com/mikepadiernos/opus-fm/issues/376#issuecomment-7026216329
 [comment-377]:
-  https://github.com/mikepadiernos/plasma-opus/issues/377#issuecomment-7026633904
+  https://github.com/mikepadiernos/opus-fm/issues/377#issuecomment-7026633904
 [comment-728]:
-  https://github.com/mikepadiernos/plasma-opus/issues/728#issuecomment-7196797397
+  https://github.com/mikepadiernos/opus-fm/issues/728#issuecomment-7196797397
 [comment-732]:
-  https://github.com/mikepadiernos/plasma-opus/issues/732#issuecomment-7200937321
+  https://github.com/mikepadiernos/opus-fm/issues/732#issuecomment-7200937321
 [comment-755]:
-  https://github.com/mikepadiernos/plasma-opus/issues/755#issuecomment-7207460156
+  https://github.com/mikepadiernos/opus-fm/issues/755#issuecomment-7207460156
 [comment-759]:
-  https://github.com/mikepadiernos/plasma-opus/issues/759#issuecomment-7210936724
+  https://github.com/mikepadiernos/opus-fm/issues/759#issuecomment-7210936724

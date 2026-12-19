@@ -76,6 +76,20 @@ private Q_SLOTS:
         QCOMPARE(loaded.at(1), second);
     }
 
+    void storesFoldersWithoutSecrets()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig config(dir.filePath(QStringLiteral("rc")), KConfig::SimpleConfig);
+        Association saved = association(QStringLiteral("a"), QString());
+        saved.primaryFolder = QUrl(QStringLiteral("webdavs://user:secret@cloud.example/dav?token=abc&view=list#key"));
+        ActivityAssociations::save(config.group(QLatin1String(ActivityAssociations::Group)), {saved});
+
+        const QList<Association> loaded = ActivityAssociations::load(config.group(QLatin1String(ActivityAssociations::Group)));
+        QCOMPARE(loaded.size(), 1);
+        QCOMPARE(loaded.first().primaryFolder, QUrl(QStringLiteral("webdavs://user@cloud.example/dav?view=list")));
+    }
+
     void skipsEmptyAndMalformedEntries()
     {
         QTemporaryDir dir;

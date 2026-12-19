@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.05 Settings](https://img.shields.io/badge/M32.05-Settings-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
@@ -28,46 +28,46 @@ when preferences are applied.
 
 > [!NOTE] **Status:** merged.
 > [Persistence and save failures](#persistence-and-save-failures)
-> ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397)) and
+> ([#397](https://github.com/mikepadiernos/opus-fm/issues/397)) and
 > [dismissal with pending changes](#dismissal-with-pending-changes)
-> ([#490](https://github.com/mikepadiernos/plasma-opus/issues/490)) and
+> ([#490](https://github.com/mikepadiernos/opus-fm/issues/490)) and
 > [Apply, OK and Cancel](#apply-ok-and-cancel)
-> ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222)),
+> ([#222](https://github.com/mikepadiernos/opus-fm/issues/222)),
 > [inline validation](#inline-validation)
-> ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224)) and
+> ([#224](https://github.com/mikepadiernos/opus-fm/issues/224)) and
 > [page and all-page defaults](#page-and-all-page-defaults)
-> ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223)) and
+> ([#223](https://github.com/mikepadiernos/opus-fm/issues/223)) and
 > [immediate and shared effects](#immediate-and-shared-effects)
-> ([#396](https://github.com/mikepadiernos/plasma-opus/issues/396)) and
+> ([#396](https://github.com/mikepadiernos/opus-fm/issues/396)) and
 > [reset, backup and restore boundaries](#reset-backup-and-restore-boundaries)
-> ([#398](https://github.com/mikepadiernos/plasma-opus/issues/398)) and
+> ([#398](https://github.com/mikepadiernos/opus-fm/issues/398)) and
 > [keyboard and screen readers](#keyboard-and-screen-readers)
-> ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225)) and
+> ([#225](https://github.com/mikepadiernos/opus-fm/issues/225)) and
 > [small windows and long translations](#small-windows-and-long-translations)
-> ([#226](https://github.com/mikepadiernos/plasma-opus/issues/226)) and
+> ([#226](https://github.com/mikepadiernos/opus-fm/issues/226)) and
 > [settings search](#settings-search)
-> ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220)) and
+> ([#220](https://github.com/mikepadiernos/opus-fm/issues/220)) and
 > [list filters](#list-filters)
-> ([#545](https://github.com/mikepadiernos/plasma-opus/issues/545)) and
+> ([#545](https://github.com/mikepadiernos/opus-fm/issues/545)) and
 > [scope and precedence](#scope-and-precedence)
-> ([#395](https://github.com/mikepadiernos/plasma-opus/issues/395)) and
+> ([#395](https://github.com/mikepadiernos/opus-fm/issues/395)) and
 > [consistency and later effects](#consistency-and-later-effects)
-> ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221)) and
+> ([#221](https://github.com/mikepadiernos/opus-fm/issues/221)) and
 > [contextual help](#contextual-help)
-> ([#227](https://github.com/mikepadiernos/plasma-opus/issues/227)) and
+> ([#227](https://github.com/mikepadiernos/opus-fm/issues/227)) and
 > [favourite pages](#favourite-pages)
-> ([#544](https://github.com/mikepadiernos/plasma-opus/issues/544)) and
+> ([#544](https://github.com/mikepadiernos/opus-fm/issues/544)) and
 > [responsive status](#responsive-status)
-> ([#399](https://github.com/mikepadiernos/plasma-opus/issues/399)) and
+> ([#399](https://github.com/mikepadiernos/opus-fm/issues/399)) and
 > [remote folders](#remote-folders)
-> ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748)) and
+> ([#748](https://github.com/mikepadiernos/opus-fm/issues/748)) and
 > [the thumbnail cache](#thumbnail-cache)
-> ([#749](https://github.com/mikepadiernos/plasma-opus/issues/749)) and
+> ([#749](https://github.com/mikepadiernos/opus-fm/issues/749)) and
 > [page conventions](#page-conventions)
-> ([#400](https://github.com/mikepadiernos/plasma-opus/issues/400)) and
+> ([#400](https://github.com/mikepadiernos/opus-fm/issues/400)) and
 > [focused tests](#focused-tests)
-> ([#401](https://github.com/mikepadiernos/plasma-opus/issues/401)) are
-> implemented; the rest is a proposal for review. The
+> ([#401](https://github.com/mikepadiernos/opus-fm/issues/401)) are implemented;
+> the rest is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.05; its
 > issues and the project board track status.
 
@@ -141,7 +141,7 @@ M32.05 asks to:
 
 ## Persistence and save failures
 
-[#397](https://github.com/mikepadiernos/plasma-opus/issues/397) checks that
+[#397](https://github.com/mikepadiernos/opus-fm/issues/397) checks that
 **Apply** and **OK** reach the settings files and handles changes made to those
 files by something else, such as a text editor, a file sync tool or a settings
 restore from another program, while Preferences is open.
@@ -177,7 +177,7 @@ the Plasma Opus settings file is checked for external changes, and only when
 
 ## Dismissal with pending changes
 
-[#490](https://github.com/mikepadiernos/plasma-opus/issues/490) makes closing
+[#490](https://github.com/mikepadiernos/opus-fm/issues/490) makes closing
 Preferences safe while changes aren't applied or couldn't be saved. **Cancel**,
 **Esc**, the window's close button and closing the main window that Preferences
 was opened from all ask first.
@@ -217,8 +217,8 @@ the main window and **Apply** being disabled when Preferences opens; see
 
 ## Apply, OK and Cancel
 
-[#222](https://github.com/mikepadiernos/plasma-opus/issues/222) explains what
-the buttons at the bottom of Preferences do. Each has a tooltip, also shown by
+[#222](https://github.com/mikepadiernos/opus-fm/issues/222) explains what the
+buttons at the bottom of Preferences do. Each has a tooltip, also shown by
 **What's This?**, that says it acts on every page, not only the one shown.
 
 | Button       | What it does                                                                                                                                                           |
@@ -251,10 +251,10 @@ that isn't shown, and **Discard** restoring the sidebar preview; see
 
 ## Inline validation
 
-[#224](https://github.com/mikepadiernos/plasma-opus/issues/224) checks typed
-input as it's edited and says how to fix it, in a message directly below the
-field. The message is also the field's accessible description, so a screen
-reader reads it with the field.
+[#224](https://github.com/mikepadiernos/opus-fm/issues/224) checks typed input
+as it's edited and says how to fix it, in a message directly below the field.
+The message is also the field's accessible description, so a screen reader reads
+it with the field.
 
 | Field                                                                 | Rule                                                                                                                                   |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -295,9 +295,8 @@ warnings, unchecked unavailable fields and the unavailable-option tooltips; see
 
 ## Page and all-page defaults
 
-[#223](https://github.com/mikepadiernos/plasma-opus/issues/223) makes
-**Defaults** ask which settings to restore, rather than restoring every page at
-once.
+[#223](https://github.com/mikepadiernos/opus-fm/issues/223) makes **Defaults**
+ask which settings to restore, rather than restoring every page at once.
 
 | Choice                | What it does                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------ |
@@ -325,7 +324,7 @@ afterwards; see [Preferences defaults](../CAVEATS.md#preferences-defaults).
 
 ## Immediate and shared effects
 
-[#396](https://github.com/mikepadiernos/plasma-opus/issues/396) says, before a
+[#396](https://github.com/mikepadiernos/opus-fm/issues/396) says, before a
 button is pressed, when it acts outside **Apply**, **OK** and **Cancel**: when
 it changes something at once, or opens a window that saves its own changes. The
 explanation follows the button's tooltip, so it's shown on hover, by **What's
@@ -362,7 +361,7 @@ marked, and each answer when an editor is opened with changes pending; see
 
 ## Reset, backup and restore boundaries
 
-[#398](https://github.com/mikepadiernos/plasma-opus/issues/398) says what
+[#398](https://github.com/mikepadiernos/opus-fm/issues/398) says what
 **Defaults**, **Create Backup…** and **Restore Backup…** change, and what they
 leave as it is.
 
@@ -413,8 +412,8 @@ staging, the note about changes that aren't applied and the Backup page, and
 
 ## Keyboard and screen readers
 
-[#225](https://github.com/mikepadiernos/plasma-opus/issues/225) makes every page
-of Preferences usable from the keyboard and with a screen reader.
+[#225](https://github.com/mikepadiernos/opus-fm/issues/225) makes every page of
+Preferences usable from the keyboard and with a screen reader.
 
 - **Pages and tabs:** <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> and
   <kbd>Ctrl</kbd>+<kbd>Page Up</kbd>, and any other keys set for KDE's
@@ -455,9 +454,8 @@ page and tab keys; see
 
 ## Small windows and long translations
 
-[#226](https://github.com/mikepadiernos/plasma-opus/issues/226) checks every
-page and tab of Preferences at the dialog's smallest size and fixes what was cut
-off.
+[#226](https://github.com/mikepadiernos/opus-fm/issues/226) checks every page
+and tab of Preferences at the dialog's smallest size and fixes what was cut off.
 [Small windows, large text and right-to-left](02-layouts.md#small-windows-large-text-and-right-to-left)
 already made the pages scroll.
 
@@ -491,11 +489,11 @@ See [Preferences small windows](../CAVEATS.md#preferences-small-windows).
 
 ## Settings search
 
-[#220](https://github.com/mikepadiernos/plasma-opus/issues/220) finds settings
-by what they're called and what they do, and opens the one found. The field
-above the sidebar, which KDE Frameworks provides, now runs this search instead
-of its own; <kbd>Ctrl</kbd>+<kbd>F</kbd>, or any other key set for KDE's
-**Find**, moves focus to it and selects its text.
+[#220](https://github.com/mikepadiernos/opus-fm/issues/220) finds settings by
+what they're called and what they do, and opens the one found. The field above
+the sidebar, which KDE Frameworks provides, now runs this search instead of its
+own; <kbd>Ctrl</kbd>+<kbd>F</kbd>, or any other key set for KDE's **Find**,
+moves focus to it and selects its text.
 
 - **What it searches:** The names of pages and tabs, group titles, notes and
   every control, as a screen reader names it. A control's tooltip, What's This
@@ -530,8 +528,8 @@ page titles move. See [Preferences search](../CAVEATS.md#preferences-search).
 
 ## List filters
 
-[#545](https://github.com/mikepadiernos/plasma-opus/issues/545) adds a filter
-field above the long lists of Preferences that people search through:
+[#545](https://github.com/mikepadiernos/opus-fm/issues/545) adds a filter field
+above the long lists of Preferences that people search through:
 
 | Page › tab                      | List                 | Filters by                                        |
 | ------------------------------- | -------------------- | ------------------------------------------------- |
@@ -567,12 +565,12 @@ fields, their keys and edits made while filtering. See
 
 ## Scope and precedence
 
-[#395](https://github.com/mikepadiernos/plasma-opus/issues/395) says on each
-setting whose saved value is only a default what can take its place, and in
-which order. The tooltip, What's This help and accessible description of the
-control end with "This is a default. The first of these that applies is used
-instead:" and the list below; the settings search finds controls by it too.
-Nothing about the rules changes; Preferences only describes them.
+[#395](https://github.com/mikepadiernos/opus-fm/issues/395) says on each setting
+whose saved value is only a default what can take its place, and in which order.
+The tooltip, What's This help and accessible description of the control end with
+"This is a default. The first of these that applies is used instead:" and the
+list below; the settings search finds controls by it too. Nothing about the
+rules changes; Preferences only describes them.
 
 | Settings                                                                                  | What takes their place, first to last                            |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -613,9 +611,9 @@ unavailable controls. See
 
 ## Consistency and later effects
 
-[#221](https://github.com/mikepadiernos/plasma-opus/issues/221) says on each
-setting that doesn't take effect at once in every window, or that is saved where
-other applications read it, when it takes effect or where it is saved. The note
+[#221](https://github.com/mikepadiernos/opus-fm/issues/221) says on each setting
+that doesn't take effect at once in every window, or that is saved where other
+applications read it, when it takes effect or where it is saved. The note
 follows the control's tooltip, so it's shown on hover, by **What's This?** and
 as the control's accessible description, and the settings search finds controls
 by it too.
@@ -660,12 +658,12 @@ and `SettingsDefaultsTest` the **Restore Defaults** wording. See
 
 ## Contextual help
 
-[#227](https://github.com/mikepadiernos/plasma-opus/issues/227) gives settings
-whose effect their label and options don't make obvious one or two sentences of
-help, written from the code that reads them. The help comes first in the
-control's tooltip, before any precedence or later-effect note, so it's shown on
-hover, by **What's This?** and as the control's accessible description, and the
-settings search finds controls by it too.
+[#227](https://github.com/mikepadiernos/opus-fm/issues/227) gives settings whose
+effect their label and options don't make obvious one or two sentences of help,
+written from the code that reads them. The help comes first in the control's
+tooltip, before any precedence or later-effect note, so it's shown on hover, by
+**What's This?** and as the control's accessible description, and the settings
+search finds controls by it too.
 
 | Area                 | Settings with help                                                                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -696,10 +694,10 @@ by help text. See
 
 ## Favourite pages
 
-[#544](https://github.com/mikepadiernos/plasma-opus/issues/544) lets you mark
-the Preferences pages you use most and open them directly, and reopens
-Preferences where it last closed. Marking or opening a page never changes a
-setting, and none of it is a change to apply.
+[#544](https://github.com/mikepadiernos/opus-fm/issues/544) lets you mark the
+Preferences pages you use most and open them directly, and reopens Preferences
+where it last closed. Marking or opening a page never changes a setting, and
+none of it is a change to apply.
 
 | Where                   | How                                                                                                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -738,11 +736,11 @@ See [Preferences favourite pages](../CAVEATS.md#preferences-favourite-pages).
 
 ## Responsive status
 
-[#399](https://github.com/mikepadiernos/plasma-opus/issues/399) keeps
-Preferences responsive while a page reads a status that can be slow, such as a
-D-Bus service that doesn't answer or a folder on a disconnected drive. The
-status is read off the GUI thread, so the dialog keeps redrawing and responding
-to input, and the label says what is being checked until the answer arrives.
+[#399](https://github.com/mikepadiernos/opus-fm/issues/399) keeps Preferences
+responsive while a page reads a status that can be slow, such as a D-Bus service
+that doesn't answer or a folder on a disconnected drive. The status is read off
+the GUI thread, so the dialog keeps redrawing and responding to input, and the
+label says what is being checked until the answer arrives.
 
 | Page › tab                             | Status                                | How it is read                                                                                   |
 | -------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -782,7 +780,7 @@ statuses are still read on the GUI thread; see
 
 ## Remote folders
 
-[#748](https://github.com/mikepadiernos/plasma-opus/issues/748) applies the
+[#748](https://github.com/mikepadiernos/opus-fm/issues/748) applies the
 remote-folder settings to local folders that read like remote ones, because
 making previews or adding up folder sizes there means reading over a network or
 through a slow FUSE file system. A note under each setting says which folders
@@ -821,12 +819,11 @@ notes. See
 
 ## Thumbnail cache
 
-[#749](https://github.com/mikepadiernos/plasma-opus/issues/749) shows how much
-space the thumbnail cache uses on **Interface › Previews** and offers to clear
-it. The cache is the freedesktop.org one in `$XDG_CACHE_HOME/thumbnails`,
-usually `~/.cache/thumbnails`, which Dolphin and other applications share, and a
-note under the size says so and that thumbnails are made again as folders are
-viewed.
+[#749](https://github.com/mikepadiernos/opus-fm/issues/749) shows how much space
+the thumbnail cache uses on **Interface › Previews** and offers to clear it. The
+cache is the freedesktop.org one in `$XDG_CACHE_HOME/thumbnails`, usually
+`~/.cache/thumbnails`, which Dolphin and other applications share, and a note
+under the size says so and that thumbnails are made again as folders are viewed.
 
 | State     | Shown                                                                      |
 | --------- | -------------------------------------------------------------------------- |
@@ -858,7 +855,7 @@ clearing doesn't enable **Apply**. See
 
 ## Page conventions
 
-[#400](https://github.com/mikepadiernos/plasma-opus/issues/400) gathers the
+[#400](https://github.com/mikepadiernos/opus-fm/issues/400) gathers the
 conventions above into a contributor guide,
 [Settings pages](../development/settings-pages.md). It lists each convention,
 the helper that applies it and the test that enforces it across the dialog. New
@@ -895,7 +892,7 @@ fields it turns off. See
 
 ## Focused tests
 
-[#401](https://github.com/mikepadiernos/plasma-opus/issues/401) follows single
+[#401](https://github.com/mikepadiernos/opus-fm/issues/401) follows single
 settings through every step on representative tabs, one or two from each area.
 The tests above check each convention across the whole dialog;
 `SettingsRepresentativePagesTest` checks that the steps work together on pages
@@ -1330,18 +1327,18 @@ Settings
   were edited in a separate **View › Workspaces › Activity Associations…**
   dialog, and **General › Plasma Search** turned KRunner's workspaces and
   Favorites on or off. The tray choices moved to **KDE Plasma › System Tray**
-  with M28 ([#290](https://github.com/mikepadiernos/plasma-opus/issues/290)),
-  the Activities tab moved to **KDE Plasma › Activities**, which now edits the
+  with M28 ([#290](https://github.com/mikepadiernos/opus-fm/issues/290)), the
+  Activities tab moved to **KDE Plasma › Activities**, which now edits the
   associations too; **View › Workspaces › Activity Associations…** opens it
-  ([#391](https://github.com/mikepadiernos/plasma-opus/issues/391)), and the
-  Plasma Search tab moved to **KDE Plasma › KRunner**, which also turns the
-  results off and chooses each workspace and Favorite offered
-  ([#394](https://github.com/mikepadiernos/plasma-opus/issues/394)). **Terminal
+  ([#391](https://github.com/mikepadiernos/opus-fm/issues/391)), and the Plasma
+  Search tab moved to **KDE Plasma › KRunner**, which also turns the results off
+  and chooses each workspace and Favorite offered
+  ([#394](https://github.com/mikepadiernos/opus-fm/issues/394)). **Terminal
   component** moved from **Tools › Embedded Terminal** to **Embedded terminal**
   under **Applications › Terminal**, beside the terminal that **Open Terminal
   Here** opens; the panel's placement and folder following stay under **Tools ›
   Embedded Terminal**
-  ([#295](https://github.com/mikepadiernos/plasma-opus/issues/295)).
+  ([#295](https://github.com/mikepadiernos/opus-fm/issues/295)).
 - Integrations › KDE Plasma groups desktop-specific controls; provider choices
   shared with non-KDE applications remain separate. Password-gated folders are
   placed under Workspaces › Management in this tree; today they are the M28
@@ -1380,51 +1377,51 @@ These are options for review, not changes to the tree above:
    and conventions for existing and future pages. Implement the category
    sidebar, scoped subcolumn and content tabs while preserving the existing
    visual styling, settings and navigation state; test narrow and accessible
-   layouts. ([#221](https://github.com/mikepadiernos/plasma-opus/issues/221),
-   [#400](https://github.com/mikepadiernos/plasma-opus/issues/400))
+   layouts. ([#221](https://github.com/mikepadiernos/opus-fm/issues/221),
+   [#400](https://github.com/mikepadiernos/opus-fm/issues/400))
 2. Add settings search by name and description, direct navigation to a matching
    control, favourite pages and clearable keyboard-accessible filters for
    suitable long lists. Preserve hidden entries and unsaved edits.
-   ([#220](https://github.com/mikepadiernos/plasma-opus/issues/220),
-   [#544](https://github.com/mikepadiernos/plasma-opus/issues/544),
-   [#545](https://github.com/mikepadiernos/plasma-opus/issues/545))
+   ([#220](https://github.com/mikepadiernos/opus-fm/issues/220),
+   [#544](https://github.com/mikepadiernos/opus-fm/issues/544),
+   [#545](https://github.com/mikepadiernos/opus-fm/issues/545))
 3. Clarify Apply, OK, Cancel and dismissal with pending edits; restore live
    previews when cancellation can actually do so. Explain immediately applied
    actions and external KDE changes separately.
-   ([#222](https://github.com/mikepadiernos/plasma-opus/issues/222),
-   [#396](https://github.com/mikepadiernos/plasma-opus/issues/396),
-   [#490](https://github.com/mikepadiernos/plasma-opus/issues/490))
+   ([#222](https://github.com/mikepadiernos/opus-fm/issues/222),
+   [#396](https://github.com/mikepadiernos/opus-fm/issues/396),
+   [#490](https://github.com/mikepadiernos/opus-fm/issues/490))
 4. Add actionable inline validation and contextual help. Explain unavailable
    dependencies, setting scope and effective-value precedence without changing
    the underlying rules.
-   ([#224](https://github.com/mikepadiernos/plasma-opus/issues/224),
-   [#227](https://github.com/mikepadiernos/plasma-opus/issues/227),
-   [#395](https://github.com/mikepadiernos/plasma-opus/issues/395))
+   ([#224](https://github.com/mikepadiernos/opus-fm/issues/224),
+   [#227](https://github.com/mikepadiernos/opus-fm/issues/227),
+   [#395](https://github.com/mikepadiernos/opus-fm/issues/395))
 5. Implement explicit page or all-page defaults and clarify backup, restore and
    reset boundaries, including a preview of affected app-owned settings,
    excluded credentials and shared KDE data. Preserve M12 confirmations and
    restart requirements.
-   ([#223](https://github.com/mikepadiernos/plasma-opus/issues/223),
-   [#398](https://github.com/mikepadiernos/plasma-opus/issues/398))
+   ([#223](https://github.com/mikepadiernos/opus-fm/issues/223),
+   [#398](https://github.com/mikepadiernos/opus-fm/issues/398))
 6. Verify persistence, save failures and conflicting external changes across
    windows and restarts. Keep large lists and provider data responsive;
    coordinate lazy loading and measurement with
    [performance](05-performance.md).
-   ([#397](https://github.com/mikepadiernos/plasma-opus/issues/397),
-   [#399](https://github.com/mikepadiernos/plasma-opus/issues/399))
+   ([#397](https://github.com/mikepadiernos/opus-fm/issues/397),
+   [#399](https://github.com/mikepadiernos/opus-fm/issues/399))
 7. Make previews on mounted locations predictable: classify FUSE mounts without
    a local disk, such as sshfs and rclone, as remote for remote previews and
    automatic folder sizes, and show and clear the shared thumbnail cache after
    confirmation, as in
    [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
-   ([#748](https://github.com/mikepadiernos/plasma-opus/issues/748),
-   [#749](https://github.com/mikepadiernos/plasma-opus/issues/749))
+   ([#748](https://github.com/mikepadiernos/opus-fm/issues/748),
+   [#749](https://github.com/mikepadiernos/opus-fm/issues/749))
 8. Check keyboard access, focus, accessible errors, small windows, high DPI,
    long translations and right-to-left layouts. Add focused tests for search,
    validation, cancellation, defaults, persistence and shared effects.
-   ([#225](https://github.com/mikepadiernos/plasma-opus/issues/225),
-   [#226](https://github.com/mikepadiernos/plasma-opus/issues/226),
-   [#401](https://github.com/mikepadiernos/plasma-opus/issues/401))
+   ([#225](https://github.com/mikepadiernos/opus-fm/issues/225),
+   [#226](https://github.com/mikepadiernos/opus-fm/issues/226),
+   [#401](https://github.com/mikepadiernos/opus-fm/issues/401))
 
 ## Open questions
 
