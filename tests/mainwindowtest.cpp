@@ -80,6 +80,7 @@
 #include <KFilePlacesView>
 #include <KLocalizedString>
 #include <KPageWidgetItem>
+#include <KPluginMetaData>
 #include <KProtocolInfo>
 #include <KSelectAction>
 #include <KSharedConfig>
@@ -6260,6 +6261,65 @@ private Q_SLOTS:
         action->trigger();
         auto *dialog = window.findChild<MetadataEditDialog *>(QStringLiteral("metadataEditDialog"));
         QVERIFY(dialog);
+    }
+
+    void editsMetadataFromTagPanel()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("exiftool")).isEmpty()) {
+            QSKIP("ExifTool is not installed");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString path = root.filePath(QStringLiteral("image.jpg"));
+        QImage image(4, 4, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        Settings::setMetadataPlacement(Settings::EnumMetadataPlacement::Window);
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(root.path())});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 1);
+        auto *toggle = window.actionCollection()->action(QStringLiteral("show_tag_panel"));
+        QVERIFY(toggle);
+        if (!toggle->isChecked()) {
+            toggle->trigger();
+        }
+        view->selectUrls({QUrl::fromLocalFile(path)});
+        auto *panel = window.findChild<TagPanel *>(QStringLiteral("tagPanel"));
+        QVERIFY(panel);
+        auto *edit = panel->findChild<QPushButton *>(QStringLiteral("tagPanelMetadataEdit"));
+        QVERIFY(edit);
+        QTRY_VERIFY(edit->isEnabled());
+        edit->click();
+        auto *dialog = window.findChild<MetadataEditDialog *>(QStringLiteral("metadataEditDialog"));
+        QVERIFY(dialog);
+        auto *preview = dialog->findChild<QPushButton *>(QStringLiteral("metadataPreview"));
+        auto *save = dialog->findChild<QPushButton *>(QStringLiteral("metadataApply"));
+        QTRY_VERIFY(preview->isEnabled());
+        auto *artist = dialog->findChild<QLineEdit *>(QStringLiteral("metadataField_Artist"));
+        QVERIFY(artist);
+        artist->setText(QStringLiteral("Panel artist"));
+        preview->click();
+        QVERIFY(save->isEnabled());
+        QTimer::singleShot(0, [] {
+            auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(box);
+            box->button(QMessageBox::Yes)->click();
+        });
+        QSignalSpy written(dialog, &MetadataEditDialog::metadataWriteFinished);
+        save->click();
+        QTRY_COMPARE_WITH_TIMEOUT(written.count(), 1, 15000);
+        QCOMPARE(MetadataEditor::read(path).values.value(QStringLiteral("Artist")), QStringLiteral("Panel artist"));
+        const auto plugins = KPluginMetaData::findPlugins(QStringLiteral("kf6/kfilemetadata"));
+        if (std::none_of(plugins.cbegin(), plugins.cend(), [](const KPluginMetaData &plugin) {
+                return plugin.pluginId().contains(QLatin1String("exiv2"));
+            })) {
+            QSKIP("KDE EXIF extractor is unavailable for checking the panel refresh");
+        }
+        auto *fields = panel->findChild<QTreeWidget *>(QStringLiteral("tagPanelMetadata"));
+        QVERIFY(fields);
+        QTRY_VERIFY_WITH_TIMEOUT(!fields->findItems(QStringLiteral("Panel artist"), Qt::MatchExactly | Qt::MatchRecursive, 1).isEmpty(), 10000);
     }
 
     void metadataPlacementPreservesPendingChanges()

@@ -52,7 +52,7 @@ MetadataEditDialog::MetadataEditDialog(const QString &path, QWidget *parent)
     , m_status(new QLabel(this))
     , m_changes(new QTreeWidget(this))
     , m_preview(new QPushButton(i18nc("@action:button", "Preview"), this))
-    , m_apply(new QPushButton(i18nc("@action:button", "Apply"), this))
+    , m_apply(new QPushButton(i18nc("@action:button", "Save"), this))
     , m_placementActions(new QActionGroup(this))
 {
     setObjectName(QStringLiteral("metadataEditDialog"));
@@ -147,7 +147,7 @@ MetadataEditDialog::MetadataEditDialog(const QString &path, QWidget *parent)
         });
         m_options->setEnabled(true);
         m_preview->setEnabled(true);
-        m_status->setText(i18nc("@info", "Edit fields and preview changes before applying."));
+        m_status->setText(i18nc("@info", "Edit fields and preview changes before saving."));
     });
     connect(&m_writer, &QFutureWatcher<QString>::finished, this, [this] {
         m_busy = false;
@@ -155,6 +155,7 @@ MetadataEditDialog::MetadataEditDialog(const QString &path, QWidget *parent)
         m_status->setText(error.isEmpty() ? i18nc("@info", "Metadata updated and verified. Close and reopen to edit again.")
                                           : error + QLatin1Char(' ') + i18nc("@info", "Close and reopen to reload metadata."));
         m_apply->setEnabled(false);
+        Q_EMIT metadataWriteFinished(m_path);
     });
     load();
 }
@@ -197,7 +198,7 @@ void MetadataEditDialog::invalidate()
     m_previewValues.clear();
     m_changes->clear();
     m_apply->setEnabled(false);
-    m_status->setText(i18nc("@info", "Preview the updated metadata before applying."));
+    m_status->setText(i18nc("@info", "Preview the updated metadata before saving."));
 }
 
 void MetadataEditDialog::preview()
@@ -212,7 +213,7 @@ void MetadataEditDialog::preview()
         }
     }
     m_apply->setEnabled(m_changes->topLevelItemCount() > 0);
-    m_status->setText(m_apply->isEnabled() ? i18nc("@info", "Review the changes before applying.") : i18nc("@info", "There are no metadata changes to apply."));
+    m_status->setText(m_apply->isEnabled() ? i18nc("@info", "Review the changes before saving.") : i18nc("@info", "There are no metadata changes to save."));
 }
 
 void MetadataEditDialog::apply()
@@ -222,7 +223,7 @@ void MetadataEditDialog::apply()
     }
     if (!ConfirmPrompt::ask(this,
                             QMessageBox::Question,
-                            i18nc("@title:window", "Apply Metadata Changes"),
+                            i18nc("@title:window", "Save Metadata Changes"),
                             i18nc("@info", "Write the previewed metadata to “%1”? This cannot be undone.", QFileInfo(m_snapshot.path).fileName()),
                             KGuiItem(i18nc("@action:button", "Write Metadata"), QStringLiteral("document-save")))) {
         return;

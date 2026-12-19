@@ -37,6 +37,8 @@ public:
     void setPlacement(Placement placement);
 
 Q_SIGNALS:
+    /// A metadata write was attempted for @p path; the file may have changed.
+    void metadataWriteFinished(const QString &path);
     void placementRequested(Placement placement);
 
 private:
