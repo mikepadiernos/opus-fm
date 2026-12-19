@@ -203,6 +203,8 @@ public:
     QSslCertificate certificate() const;
     /// When sharing stops by itself, or an invalid time.
     QDateTime stopsAt() const;
+    /// Devices that sent requests with the share token, most recently seen first.
+    /// The least recently seen idle devices are forgotten beyond a fixed limit.
     QList<LanShareSession> sessions() const;
 
 Q_SIGNALS:
@@ -216,6 +218,8 @@ private:
     void accept(QTcpServer *server);
     void connectionFinished(LanShareConnection *connection);
     LanShareSession &session(const QString &peer);
+    /// Removes the least recently seen session without active transfers, if any.
+    void forgetOldestIdleSession();
     void touchSessions();
 
     Options m_options;

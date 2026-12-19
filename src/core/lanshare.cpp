@@ -44,6 +44,7 @@ constexpr qint64 maxQueuedBytes = 256 * 1024;
 constexpr qint64 freeSpaceMargin = 16 * 1024 * 1024;
 constexpr int idleTimeout = 60 * 1000;
 constexpr int maxConnections = 32;
+constexpr qsizetype maxSessions = 64;
 constexpr int sessionsInterval = 500;
 constexpr int opensslTimeout = 30 * 1000;
 
@@ -683,11 +684,6 @@ public:
         m_idle.start();
     }
 
-    QString peer() const
-    {
-        return m_peer;
-    }
-
     void start()
     {
         if (m_socket->bytesAvailable() > 0) {
@@ -778,10 +774,14 @@ private:
             m_request.headers.insert(line.left(colon).trimmed().toLower(), line.mid(colon + 1).trimmed());
         }
 
-        LanShareSession &session = m_server->session(m_peer);
-        ++session.requests;
-        session.lastSeen = QDateTime::currentDateTime();
-        m_server->touchSessions();
+        // Only requests with the share token count as a connected device.
+        m_authenticated = hasToken();
+        if (m_authenticated) {
+            LanShareSession &session = m_server->session(m_peer);
+            ++session.requests;
+            session.lastSeen = QDateTime::currentDateTime();
+            m_server->touchSessions();
+        }
 
         if (m_request.headers.contains("transfer-encoding")) {
             respond(411);
@@ -818,7 +818,7 @@ private:
         m_buffer.clear();
         const QByteArray body = data.left(m_remaining);
         m_remaining -= body.size();
-        if (!body.isEmpty()) {
+        if (!body.isEmpty() && m_authenticated) {
             m_server->session(m_peer).bytesReceived += body.size();
             m_server->touchSessions();
         }
@@ -846,13 +846,19 @@ private:
         bool trailingSlash = false;
     };
 
+    bool hasToken() const
+    {
+        const std::optional<QStringList> segments = LanShare::pathSegments(m_request.path);
+        return segments && !segments->isEmpty() && sameToken(segments->first().toUtf8(), m_server->token().toUtf8());
+    }
+
     Target target() const
     {
         Target result;
-        const std::optional<QStringList> segments = LanShare::pathSegments(m_request.path);
-        if (!segments || segments->isEmpty() || !sameToken(segments->first().toUtf8(), m_server->token().toUtf8())) {
+        if (!hasToken()) {
             return result;
         }
+        const std::optional<QStringList> segments = LanShare::pathSegments(m_request.path);
         result.trailingSlash = m_request.path.endsWith('/');
         if (segments->size() == 1) {
             result.found = true;
@@ -1214,7 +1220,9 @@ private:
         writeHead(status, content.size(), headers);
         if (m_request.method != "HEAD") {
             m_socket->write(content);
-            m_server->session(m_peer).bytesSent += content.size();
+            if (m_authenticated) {
+                m_server->session(m_peer).bytesSent += content.size();
+            }
         }
         close();
     }
@@ -1254,6 +1262,7 @@ private:
     Target m_uploadTarget;
     bool m_counted = false;
     bool m_finished = false;
+    bool m_authenticated = false;
 };
 
 LanShareServer::LanShareServer(QObject *parent)
@@ -1460,9 +1469,6 @@ void LanShareServer::accept(QTcpServer *server)
 {
     while (QTcpSocket *socket = server->nextPendingConnection()) {
         auto *connection = new LanShareConnection(this, socket);
-        LanShareSession &peer = session(connection->peer());
-        peer.lastSeen = QDateTime::currentDateTime();
-        touchSessions();
         m_connections.append(connection);
         if (!m_running || m_connections.size() > maxConnections) {
             connection->refuse(503);
@@ -1483,9 +1489,25 @@ LanShareSession &LanShareServer::session(const QString &peer)
 {
     auto it = m_sessions.find(peer);
     if (it == m_sessions.end()) {
+        if (m_sessions.size() >= maxSessions) {
+            forgetOldestIdleSession();
+        }
         it = m_sessions.insert(peer, LanShareSession{peer, 0, 0, 0, 0, QDateTime::currentDateTime()});
     }
     return it.value();
+}
+
+void LanShareServer::forgetOldestIdleSession()
+{
+    auto oldest = m_sessions.end();
+    for (auto it = m_sessions.begin(); it != m_sessions.end(); ++it) {
+        if (it->active == 0 && (oldest == m_sessions.end() || it->lastSeen < oldest->lastSeen)) {
+            oldest = it;
+        }
+    }
+    if (oldest != m_sessions.end()) {
+        m_sessions.erase(oldest);
+    }
 }
 
 void LanShareServer::touchSessions()
