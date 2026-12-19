@@ -86,7 +86,8 @@ flowchart TD
 
 Related proposals:
 [Code health refactor plan](refinements/07-code-health-refactor-plan.md) ·
-[Code health issue drafts](refinements/08-code-health-issue-drafts.md)
+[Code health issue drafts](refinements/08-code-health-issue-drafts.md) ·
+[December 2026 code review](refinements/09-code-review-2026-12.md)
 
 ### Status and tracking
 

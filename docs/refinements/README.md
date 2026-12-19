@@ -58,6 +58,9 @@ features. They are engineering plans, not roadmap completion markers.
 - [Code health refactor issue drafts](08-code-health-issue-drafts.md):
   board-ready parent and child issue drafts with acceptance criteria and test
   commands.
+- [December 2026 code review](09-code-review-2026-12.md): verified findings
+  across the application, build, tests and documentation, the board
+  reconciliation and the quick-win plan, each linked to its issue.
 
 ## M32 execution outline
 
