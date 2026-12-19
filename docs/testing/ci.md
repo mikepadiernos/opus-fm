@@ -52,14 +52,14 @@ image with clang-format 22.1.8.
 `.github/workflows/ci.yml`
 ([#1030](https://github.com/mikepadiernos/opus-fm/issues/1030)) runs on pull
 requests and pushes to `develop`, `review` and `main`, and on demand. It builds
-Plasma Impresario's base image and the Plasma Opus image from their
-Containerfiles, so it uses the documented Fedora 44 toolchain rather than host
-packages. In that image it checks tracked C++ sources with the non-rewriting
-`clang-format` check above, builds a Release tree with tests (thin archives,
-ccache kept between runs), and runs `ctest -j4` offscreen in a private D-Bus
-session with a private runtime directory. Release rather than Debug keeps the
-test binaries within the runner's disk space. Sanitizers, static analysis,
-coverage, Markdown linting and Plasma-session checks are not part of it.
+the development image from `tools/dev-container/Containerfile`, so it uses the
+documented Fedora 44 toolchain rather than host packages. In that image it
+checks tracked C++ sources with the non-rewriting `clang-format` check above,
+builds a Release tree with tests (thin archives, ccache kept between runs), and
+runs `ctest -j4` offscreen in a private D-Bus session with a private runtime
+directory. Release rather than Debug keeps the test binaries within the runner's
+disk space. Sanitizers, static analysis, coverage, Markdown linting and
+Plasma-session checks are not part of it.
 
 On 2026-12-19, the first runs on the workflow's branch and on unchanged `main`
 took 30 and 33 minutes: 4 to 7 minutes building the images, 20 to 22 minutes
