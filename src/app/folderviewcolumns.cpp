@@ -4,7 +4,10 @@
 
 #include "columnpresets.h"
 #include "detailsview.h"
+#include "mediacolumns.h"
+#include "settings.h"
 
+#include <KDirLister>
 #include <KDirModel>
 #include <KLocalizedString>
 #include <KSharedConfig>
@@ -15,6 +18,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QStandardItemModel>
 #include <QTimer>
 
 namespace
@@ -24,6 +28,68 @@ QString layoutKey(const QUrl &url)
     const QByteArray folder = url.adjusted(QUrl::RemovePassword | QUrl::StripTrailingSlash).toEncoded();
     return QString::fromLatin1(QCryptographicHash::hash(folder, QCryptographicHash::Sha256).toHex());
 }
+}
+
+void FolderView::refreshMediaFolderDefaults()
+{
+    if (!m_folder.isLocalFile() || m_flat || hasFolderFormat() || m_gateBlocked) {
+        return;
+    }
+    m_mediaDefaultsPending = true;
+    if (m_lister->isFinished() && m_lister->url().adjusted(QUrl::StripTrailingSlash) == m_folder.adjusted(QUrl::StripTrailingSlash)) {
+        applyMediaFolderDefaults();
+    }
+}
+
+void FolderView::applyMediaFolderDefaults()
+{
+    if (!m_mediaDefaultsPending || hasFolderFormat() || m_flat) {
+        return;
+    }
+    m_mediaDefaultsPending = false;
+    QStringList mimeTypes;
+    for (const KFileItem &item : m_lister->itemsForDir(m_folder, KDirLister::AllItems)) {
+        if (!item.isDir()) {
+            mimeTypes.append(item.mimetype());
+        }
+    }
+    QStringList selected;
+    switch (MediaColumns::classify(mimeTypes)) {
+    case MediaColumns::FolderType::Audio:
+        selected = Settings::audioFolderColumns();
+        break;
+    case MediaColumns::FolderType::Video:
+        selected = Settings::videoFolderColumns();
+        break;
+    case MediaColumns::FolderType::Image:
+        selected = Settings::imageFolderColumns();
+        break;
+    case MediaColumns::FolderType::General:
+        break;
+    }
+    if (m_mediaDefaultsApplied && selected == m_appliedMediaColumns) {
+        return;
+    }
+    m_mediaDefaultsApplied = true;
+    m_appliedMediaColumns = selected;
+    const bool applying = m_applyingFolderFormat;
+    m_applyingFolderFormat = true;
+    int visual = KDirModel::ColumnCount;
+    const auto &columns = MediaColumns::columns();
+    for (int i = 0; i < columns.size(); ++i) {
+        m_details->setColumnHidden(KDirModel::ColumnCount + i, true);
+    }
+    for (const QString &key : selected) {
+        for (int i = 0; i < columns.size(); ++i) {
+            if (columns[i].key == key) {
+                const int column = KDirModel::ColumnCount + i;
+                m_details->setColumnHidden(column, false);
+                m_details->header()->moveSection(m_details->header()->visualIndex(column), visual++);
+                break;
+            }
+        }
+    }
+    m_applyingFolderFormat = applying;
 }
 
 void FolderView::saveColumnLayout()
@@ -93,10 +159,19 @@ bool FolderView::applyColumnLayout(const QByteArray &state, bool rating)
     const Qt::SortOrder sortOrder = header->sortIndicatorOrder();
     const bool applying = m_applyingFolderFormat;
     m_applyingFolderFormat = true;
-    const bool valid =
-        !state.isEmpty() && state.size() <= 65536 && header->restoreState(state) && header->count() == count && !header->isSectionHidden(KDirModel::Name);
+    QStandardItemModel savedModel(0, KDirModel::ColumnCount);
+    QHeaderView saved(Qt::Horizontal);
+    saved.setModel(&savedModel);
+    const bool decoded = !state.isEmpty() && state.size() <= 65536 && saved.restoreState(state);
+    const int savedCount = saved.count();
+    const bool valid = decoded && savedCount >= KDirModel::ColumnCount && savedCount <= count && !saved.isSectionHidden(KDirModel::Name)
+        && header->restoreState(state) && header->count() == count && !header->isSectionHidden(KDirModel::Name);
     if (!valid) {
         header->restoreState(previous);
+    } else {
+        for (int column = savedCount; column < count; ++column) {
+            header->setSectionHidden(column, true);
+        }
     }
     header->setSortIndicator(sortColumn, sortOrder);
     if (valid) {
