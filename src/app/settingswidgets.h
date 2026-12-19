@@ -679,7 +679,7 @@ class IconInformationList : public QListWidget
 
 public:
     /// @param cardFields also offer the tags, rating and colour label fields that cards show
-    explicit IconInformationList(QWidget *parent = nullptr, bool cardFields = false);
+    explicit IconInformationList(QWidget *parent = nullptr, bool cardFields = false, bool mediaFields = false);
     QStringList information() const;
     void setInformation(const QStringList &information);
 
