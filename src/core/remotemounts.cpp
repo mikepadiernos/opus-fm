@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -870,26 +871,62 @@ void RemoteMountManager::finish(const QString &id, const QString &error)
         mount.process->disconnect(this);
         mount.process->deleteLater();
     }
-    releaseFolder(mount);
-    if (!error.isEmpty()) {
-        Q_EMIT failed(id, error);
-    } else if (mount.ready) {
-        Q_EMIT unmounted(id);
-    }
+    releaseFolder(mount, Release::Background, [this, id, error, ready = mount.ready] {
+        if (!error.isEmpty()) {
+            Q_EMIT failed(id, error);
+        } else if (ready) {
+            Q_EMIT unmounted(id);
+        }
+    });
 }
 
-void RemoteMountManager::releaseFolder(const Mount &mount)
+void RemoteMountManager::releaseFolder(const Mount &mount, Release release, const std::function<void()> &done)
 {
-    if (mount.backend == RemoteMounts::Backend::Sshfs && !mount.path.isEmpty() && m_check(mount.path)) {
-        // sshfs exited without unmounting, leaving a stale mount that only Plasma Opus started.
-        const QString fusermount = RemoteMounts::findFusermount();
-        if (!fusermount.isEmpty()) {
-            QProcess::execute(fusermount, {QStringLiteral("-u"), QStringLiteral("-z"), mount.path});
+    const QString path = mount.path;
+    const bool ownsFolder = mount.ownsFolder;
+    // A cleanup still running when the manager is destroyed doesn't report back.
+    const QPointer<RemoteMountManager> manager(this);
+    const auto removeFolder = [path, ownsFolder, manager, done] {
+        if (ownsFolder) {
+            QDir().rmdir(path);
         }
+        if (done && manager) {
+            done();
+        }
+    };
+    // sshfs can exit without unmounting, leaving a stale mount that only Plasma Opus started.
+    const bool stale = mount.backend == RemoteMounts::Backend::Sshfs && !path.isEmpty() && m_check(path);
+    const QString fusermount = stale ? RemoteMounts::findFusermount() : QString();
+    if (fusermount.isEmpty()) {
+        removeFolder();
+        return;
     }
-    if (mount.ownsFolder) {
-        QDir().rmdir(mount.path);
+    const QStringList arguments{QStringLiteral("-u"), QStringLiteral("-z"), path};
+    if (release == Release::Wait) {
+        QProcess process;
+        process.setStandardInputFile(QProcess::nullDevice());
+        process.start(fusermount, arguments);
+        if (!process.waitForFinished(stopTimeout)) {
+            process.kill();
+            process.waitForFinished(1000);
+        }
+        removeFolder();
+        return;
     }
+    auto *process = new QProcess(this);
+    process->setStandardInputFile(QProcess::nullDevice());
+    connect(process, &QProcess::finished, process, [process, removeFolder] {
+        removeFolder();
+        process->deleteLater();
+    });
+    connect(process, &QProcess::errorOccurred, process, [process, removeFolder](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            removeFolder();
+            process->deleteLater();
+        }
+    });
+    QTimer::singleShot(stopTimeout, process, &QProcess::kill);
+    process->start(fusermount, arguments);
 }
 
 void RemoteMountManager::unmount(const QString &id)
@@ -1037,7 +1074,7 @@ void RemoteMountManager::stopAllNow()
         mount.poll = nullptr;
         mount.process = nullptr;
         if (!left) {
-            releaseFolder(mount);
+            releaseFolder(mount, Release::Wait);
         }
     }
     m_mounts.clear();
