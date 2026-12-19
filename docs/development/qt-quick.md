@@ -2,7 +2,7 @@
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Roadmap: architecture](https://img.shields.io/badge/roadmap-architecture-8957e5?style=flat-square)](../ROADMAP.md#architecture)
-[![Issue #563](https://img.shields.io/badge/issue-%23563-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/563)
+[![Issue #563](https://img.shields.io/badge/issue-%23563-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/563)
 
 Plasma Opus is a Qt Widgets application. This document records why Widgets
 remains its user interface toolkit, where Qt Quick may be embedded, and the
@@ -134,4 +134,4 @@ issue.
 - A Kirigami application shell or a convergent mobile layout.
 - Qt Quick effects in place of KWin's window blur.
 
-[#563]: https://github.com/mikepadiernos/plasma-opus/issues/563
+[#563]: https://github.com/mikepadiernos/opus-fm/issues/563

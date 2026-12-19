@@ -59,10 +59,10 @@ implementation work in increasing difficulty.
    third-party Plasma component behavior.
 
 Current implementation target: issue
-[#843](https://github.com/mikepadiernos/plasma-opus/issues/843), **Next item
-after removal**. The proposed follow-up work is to cover Cut and Paste,
-drag-and-drop moves, and track removed items until KIO reports the actual result
-rather than using a fixed post-job window.
+[#843](https://github.com/mikepadiernos/opus-fm/issues/843), **Next item after
+removal**. The proposed follow-up work is to cover Cut and Paste, drag-and-drop
+moves, and track removed items until KIO reports the actual result rather than
+using a fixed post-job window.
 
 Every handoff, in the order it appears:
 
@@ -189,7 +189,7 @@ with more than one issue label the first field **Milestone and issues**.
 
 ## Multi-pane customization (#966)
 
-- **Issue:** [#966](https://github.com/mikepadiernos/plasma-opus/issues/966),
+- **Issue:** [#966](https://github.com/mikepadiernos/opus-fm/issues/966),
   **Backlog**, confirmed on 2026-12-17.
 - **Blocker:** The supplied reference shows only a cropped field-selection
   dialog, not the requested pane arrangement or customization interactions.
@@ -201,7 +201,7 @@ with more than one issue label the first field **Milestone and issues**.
   layouts, then implement and verify multi-pane navigation, operations, focus,
   session and workspace restore without regressing existing two-pane behavior.
 
-[#966]: https://github.com/mikepadiernos/plasma-opus/issues/966
+[#966]: https://github.com/mikepadiernos/opus-fm/issues/966
 
 ## Native installation
 
@@ -222,11 +222,11 @@ with more than one issue label the first field **Milestone and issues**.
 - **Report:**
   [Global menu is absent](BUGS.md#global-menu-is-absent-for-the-running-window).
 
-[#970]: https://github.com/mikepadiernos/plasma-opus/issues/970
+[#970]: https://github.com/mikepadiernos/opus-fm/issues/970
 
 ### Native KIO worker discovery (#903)
 
-- **Issue:** [#903](https://github.com/mikepadiernos/plasma-opus/issues/903),
+- **Issue:** [#903](https://github.com/mikepadiernos/opus-fm/issues/903),
   **Development**, confirmed on 2026-12-15.
 - **Blocker:** The screenshot's regular-session `Unknown protocol 'file'`
   failure is not reproduced after the native reinstall.
@@ -245,7 +245,7 @@ with more than one issue label the first field **Milestone and issues**.
   change desktop-wide plugin paths. Close the report only after the original
   session is verified or a reproduced cause is fixed.
 
-[#903]: https://github.com/mikepadiernos/plasma-opus/issues/903
+[#903]: https://github.com/mikepadiernos/opus-fm/issues/903
 [native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
 [development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 
@@ -265,8 +265,8 @@ with more than one issue label the first field **Milestone and issues**.
   installed build with `__ Records` in the lower pane and the tab bars together.
   Confirm the lower tab remains visible. Do not reset user data.
 
-[#925]: https://github.com/mikepadiernos/plasma-opus/issues/925
-[#924]: https://github.com/mikepadiernos/plasma-opus/pull/924
+[#925]: https://github.com/mikepadiernos/opus-fm/issues/925
+[#924]: https://github.com/mikepadiernos/opus-fm/pull/924
 
 ### Vertical toolbar spacer on Plasma (#923)
 
@@ -284,7 +284,7 @@ with more than one issue label the first field **Milestone and issues**.
   each side and confirm that the spacer separates actions before and after
   restarting. Also check the horizontal toolbar after moving it back.
 
-[#923]: https://github.com/mikepadiernos/plasma-opus/issues/923
+[#923]: https://github.com/mikepadiernos/opus-fm/issues/923
 
 ## M27: Integrations
 
@@ -2317,11 +2317,10 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 ### M32.07 residual verification
 
 - **Milestone and issues:** [M32](ROADMAP.md#m32-refinements),
-  [analysis #475](https://github.com/mikepadiernos/plasma-opus/issues/475),
-  [sanitizers #678](https://github.com/mikepadiernos/plasma-opus/issues/678),
-  [desktop matrix #472](https://github.com/mikepadiernos/plasma-opus/issues/472)
-  and
-  [walkthroughs #491](https://github.com/mikepadiernos/plasma-opus/issues/491).
+  [analysis #475](https://github.com/mikepadiernos/opus-fm/issues/475),
+  [sanitizers #678](https://github.com/mikepadiernos/opus-fm/issues/678),
+  [desktop matrix #472](https://github.com/mikepadiernos/opus-fm/issues/472) and
+  [walkthroughs #491](https://github.com/mikepadiernos/opus-fm/issues/491).
 - **Confirmed state on 2026-12-15:** The updated Fedora image built and passed
   all 289 integrated CTest entries, plus 100 consecutive archive-suite runs. The
   added analysis-runner regression passed separately through CTest. Seven
@@ -2419,71 +2418,71 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
    indexed search with Baloo enabled.
 
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
-[#200]: https://github.com/mikepadiernos/plasma-opus/issues/200
-[#201]: https://github.com/mikepadiernos/plasma-opus/issues/201
-[#228]: https://github.com/mikepadiernos/plasma-opus/issues/228
-[#229]: https://github.com/mikepadiernos/plasma-opus/issues/229
-[#230]: https://github.com/mikepadiernos/plasma-opus/issues/230
-[#231]: https://github.com/mikepadiernos/plasma-opus/issues/231
-[#232]: https://github.com/mikepadiernos/plasma-opus/issues/232
-[#233]: https://github.com/mikepadiernos/plasma-opus/issues/233
-[#234]: https://github.com/mikepadiernos/plasma-opus/issues/234
-[#235]: https://github.com/mikepadiernos/plasma-opus/issues/235
-[#236]: https://github.com/mikepadiernos/plasma-opus/issues/236
-[#237]: https://github.com/mikepadiernos/plasma-opus/issues/237
-[#238]: https://github.com/mikepadiernos/plasma-opus/issues/238
-[#286]: https://github.com/mikepadiernos/plasma-opus/issues/286
-[#288]: https://github.com/mikepadiernos/plasma-opus/issues/288
-[#290]: https://github.com/mikepadiernos/plasma-opus/issues/290
-[#291]: https://github.com/mikepadiernos/plasma-opus/issues/291
-[#292]: https://github.com/mikepadiernos/plasma-opus/issues/292
-[#293]: https://github.com/mikepadiernos/plasma-opus/issues/293
-[#297]: https://github.com/mikepadiernos/plasma-opus/issues/297
-[#365]: https://github.com/mikepadiernos/plasma-opus/issues/365
-[#366]: https://github.com/mikepadiernos/plasma-opus/issues/366
-[#368]: https://github.com/mikepadiernos/plasma-opus/issues/368
-[#371]: https://github.com/mikepadiernos/plasma-opus/issues/371
-[#391]: https://github.com/mikepadiernos/plasma-opus/issues/391
-[#392]: https://github.com/mikepadiernos/plasma-opus/issues/392
-[#393]: https://github.com/mikepadiernos/plasma-opus/issues/393
-[#394]: https://github.com/mikepadiernos/plasma-opus/issues/394
-[#443]: https://github.com/mikepadiernos/plasma-opus/issues/443
-[#563]: https://github.com/mikepadiernos/plasma-opus/issues/563
-[#564]: https://github.com/mikepadiernos/plasma-opus/issues/564
-[#565]: https://github.com/mikepadiernos/plasma-opus/issues/565
-[#566]: https://github.com/mikepadiernos/plasma-opus/issues/566
-[#578]: https://github.com/mikepadiernos/plasma-opus/issues/578
-[#588]: https://github.com/mikepadiernos/plasma-opus/issues/588
-[#589]: https://github.com/mikepadiernos/plasma-opus/issues/589
-[#590]: https://github.com/mikepadiernos/plasma-opus/issues/590
-[#591]: https://github.com/mikepadiernos/plasma-opus/issues/591
-[#592]: https://github.com/mikepadiernos/plasma-opus/issues/592
-[#654]: https://github.com/mikepadiernos/plasma-opus/issues/654
-[#655]: https://github.com/mikepadiernos/plasma-opus/issues/655
-[#656]: https://github.com/mikepadiernos/plasma-opus/issues/656
-[#657]: https://github.com/mikepadiernos/plasma-opus/issues/657
-[#658]: https://github.com/mikepadiernos/plasma-opus/issues/658
-[#659]: https://github.com/mikepadiernos/plasma-opus/issues/659
-[#663]: https://github.com/mikepadiernos/plasma-opus/issues/663
-[#664]: https://github.com/mikepadiernos/plasma-opus/issues/664
-[#666]: https://github.com/mikepadiernos/plasma-opus/issues/666
-[#669]: https://github.com/mikepadiernos/plasma-opus/issues/669
-[#670]: https://github.com/mikepadiernos/plasma-opus/issues/670
-[#671]: https://github.com/mikepadiernos/plasma-opus/issues/671
-[#672]: https://github.com/mikepadiernos/plasma-opus/issues/672
-[#676]: https://github.com/mikepadiernos/plasma-opus/issues/676
-[#703]: https://github.com/mikepadiernos/plasma-opus/issues/703
-[#704]: https://github.com/mikepadiernos/plasma-opus/issues/704
-[#707]: https://github.com/mikepadiernos/plasma-opus/issues/707
-[#708]: https://github.com/mikepadiernos/plasma-opus/issues/708
-[#709]: https://github.com/mikepadiernos/plasma-opus/issues/709
-[#710]: https://github.com/mikepadiernos/plasma-opus/issues/710
-[#720]: https://github.com/mikepadiernos/plasma-opus/issues/720
-[#721]: https://github.com/mikepadiernos/plasma-opus/issues/721
-[#750]: https://github.com/mikepadiernos/plasma-opus/issues/750
-[#761]: https://github.com/mikepadiernos/plasma-opus/issues/761
-[#762]: https://github.com/mikepadiernos/plasma-opus/issues/762
-[#807]: https://github.com/mikepadiernos/plasma-opus/issues/807
-[#808]: https://github.com/mikepadiernos/plasma-opus/issues/808
-[#817]: https://github.com/mikepadiernos/plasma-opus/issues/817
-[#821]: https://github.com/mikepadiernos/plasma-opus/issues/821
+[#200]: https://github.com/mikepadiernos/opus-fm/issues/200
+[#201]: https://github.com/mikepadiernos/opus-fm/issues/201
+[#228]: https://github.com/mikepadiernos/opus-fm/issues/228
+[#229]: https://github.com/mikepadiernos/opus-fm/issues/229
+[#230]: https://github.com/mikepadiernos/opus-fm/issues/230
+[#231]: https://github.com/mikepadiernos/opus-fm/issues/231
+[#232]: https://github.com/mikepadiernos/opus-fm/issues/232
+[#233]: https://github.com/mikepadiernos/opus-fm/issues/233
+[#234]: https://github.com/mikepadiernos/opus-fm/issues/234
+[#235]: https://github.com/mikepadiernos/opus-fm/issues/235
+[#236]: https://github.com/mikepadiernos/opus-fm/issues/236
+[#237]: https://github.com/mikepadiernos/opus-fm/issues/237
+[#238]: https://github.com/mikepadiernos/opus-fm/issues/238
+[#286]: https://github.com/mikepadiernos/opus-fm/issues/286
+[#288]: https://github.com/mikepadiernos/opus-fm/issues/288
+[#290]: https://github.com/mikepadiernos/opus-fm/issues/290
+[#291]: https://github.com/mikepadiernos/opus-fm/issues/291
+[#292]: https://github.com/mikepadiernos/opus-fm/issues/292
+[#293]: https://github.com/mikepadiernos/opus-fm/issues/293
+[#297]: https://github.com/mikepadiernos/opus-fm/issues/297
+[#365]: https://github.com/mikepadiernos/opus-fm/issues/365
+[#366]: https://github.com/mikepadiernos/opus-fm/issues/366
+[#368]: https://github.com/mikepadiernos/opus-fm/issues/368
+[#371]: https://github.com/mikepadiernos/opus-fm/issues/371
+[#391]: https://github.com/mikepadiernos/opus-fm/issues/391
+[#392]: https://github.com/mikepadiernos/opus-fm/issues/392
+[#393]: https://github.com/mikepadiernos/opus-fm/issues/393
+[#394]: https://github.com/mikepadiernos/opus-fm/issues/394
+[#443]: https://github.com/mikepadiernos/opus-fm/issues/443
+[#563]: https://github.com/mikepadiernos/opus-fm/issues/563
+[#564]: https://github.com/mikepadiernos/opus-fm/issues/564
+[#565]: https://github.com/mikepadiernos/opus-fm/issues/565
+[#566]: https://github.com/mikepadiernos/opus-fm/issues/566
+[#578]: https://github.com/mikepadiernos/opus-fm/issues/578
+[#588]: https://github.com/mikepadiernos/opus-fm/issues/588
+[#589]: https://github.com/mikepadiernos/opus-fm/issues/589
+[#590]: https://github.com/mikepadiernos/opus-fm/issues/590
+[#591]: https://github.com/mikepadiernos/opus-fm/issues/591
+[#592]: https://github.com/mikepadiernos/opus-fm/issues/592
+[#654]: https://github.com/mikepadiernos/opus-fm/issues/654
+[#655]: https://github.com/mikepadiernos/opus-fm/issues/655
+[#656]: https://github.com/mikepadiernos/opus-fm/issues/656
+[#657]: https://github.com/mikepadiernos/opus-fm/issues/657
+[#658]: https://github.com/mikepadiernos/opus-fm/issues/658
+[#659]: https://github.com/mikepadiernos/opus-fm/issues/659
+[#663]: https://github.com/mikepadiernos/opus-fm/issues/663
+[#664]: https://github.com/mikepadiernos/opus-fm/issues/664
+[#666]: https://github.com/mikepadiernos/opus-fm/issues/666
+[#669]: https://github.com/mikepadiernos/opus-fm/issues/669
+[#670]: https://github.com/mikepadiernos/opus-fm/issues/670
+[#671]: https://github.com/mikepadiernos/opus-fm/issues/671
+[#672]: https://github.com/mikepadiernos/opus-fm/issues/672
+[#676]: https://github.com/mikepadiernos/opus-fm/issues/676
+[#703]: https://github.com/mikepadiernos/opus-fm/issues/703
+[#704]: https://github.com/mikepadiernos/opus-fm/issues/704
+[#707]: https://github.com/mikepadiernos/opus-fm/issues/707
+[#708]: https://github.com/mikepadiernos/opus-fm/issues/708
+[#709]: https://github.com/mikepadiernos/opus-fm/issues/709
+[#710]: https://github.com/mikepadiernos/opus-fm/issues/710
+[#720]: https://github.com/mikepadiernos/opus-fm/issues/720
+[#721]: https://github.com/mikepadiernos/opus-fm/issues/721
+[#750]: https://github.com/mikepadiernos/opus-fm/issues/750
+[#761]: https://github.com/mikepadiernos/opus-fm/issues/761
+[#762]: https://github.com/mikepadiernos/opus-fm/issues/762
+[#807]: https://github.com/mikepadiernos/opus-fm/issues/807
+[#808]: https://github.com/mikepadiernos/opus-fm/issues/808
+[#817]: https://github.com/mikepadiernos/opus-fm/issues/817
+[#821]: https://github.com/mikepadiernos/opus-fm/issues/821

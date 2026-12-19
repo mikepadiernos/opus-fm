@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.04 Interaction](https://img.shields.io/badge/M32.04-Interaction-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
@@ -16,58 +16,58 @@ accessible and responsive across pane and panel workflows.
 [7. Testing](06-testing.md)
 
 > [!NOTE] **Status:** merged. Protection against [late results](#late-results)
-> ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489)) and the
-> review of [destructive confirmations](#destructive-confirmations)
-> ([#487](https://github.com/mikepadiernos/plasma-opus/issues/487)) and
+> ([#489](https://github.com/mikepadiernos/opus-fm/issues/489)) and the review
+> of [destructive confirmations](#destructive-confirmations)
+> ([#487](https://github.com/mikepadiernos/opus-fm/issues/487)) and
 > [operation source and destination](#operation-source-and-destination)
-> ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542)) and
+> ([#542](https://github.com/mikepadiernos/opus-fm/issues/542)) and
 > [batch outcomes](#batch-outcomes)
-> ([#488](https://github.com/mikepadiernos/plasma-opus/issues/488)) and
+> ([#488](https://github.com/mikepadiernos/opus-fm/issues/488)) and
 > [application states](#application-states)
-> ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465)) and
+> ([#465](https://github.com/mikepadiernos/opus-fm/issues/465)) and
 > [workflow accessibility](#workflow-accessibility)
-> ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463)) and
+> ([#463](https://github.com/mikepadiernos/opus-fm/issues/463)) and
 > [icon-only controls](#icon-only-controls)
-> ([#485](https://github.com/mikepadiernos/plasma-opus/issues/485)) and
+> ([#485](https://github.com/mikepadiernos/opus-fm/issues/485)) and
 > [filter visibility](#filter-visibility)
-> ([#543](https://github.com/mikepadiernos/plasma-opus/issues/543)) and
+> ([#543](https://github.com/mikepadiernos/opus-fm/issues/543)) and
 > [difficult filenames](#difficult-filenames)
-> ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486)) and
+> ([#486](https://github.com/mikepadiernos/opus-fm/issues/486)) and
 > [contextual help](#contextual-help)
-> ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467)) and
+> ([#467](https://github.com/mikepadiernos/opus-fm/issues/467)) and
 > [context-sensitive help](#context-sensitive-help)
-> ([#541](https://github.com/mikepadiernos/plasma-opus/issues/541)) and
+> ([#541](https://github.com/mikepadiernos/opus-fm/issues/541)) and
 > [toolbar items by keyboard](#toolbar-items-by-keyboard)
-> ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493)) and
+> ([#493](https://github.com/mikepadiernos/opus-fm/issues/493)) and
 > [animations](#animations)
-> ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469)) and the
+> ([#469](https://github.com/mikepadiernos/opus-fm/issues/469)) and the
 > [next item after removal](#next-item-after-removal)
-> ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738)) and
+> ([#738](https://github.com/mikepadiernos/opus-fm/issues/738)) and
 > [hidden items last](#hidden-items-last)
-> ([#739](https://github.com/mikepadiernos/plasma-opus/issues/739)) and
+> ([#739](https://github.com/mikepadiernos/opus-fm/issues/739)) and
 > [move into new folder](#move-into-new-folder)
-> ([#740](https://github.com/mikepadiernos/plasma-opus/issues/740)) and
+> ([#740](https://github.com/mikepadiernos/opus-fm/issues/740)) and
 > [Alt opens Properties](#alt-opens-properties)
-> ([#741](https://github.com/mikepadiernos/plasma-opus/issues/741)) and
+> ([#741](https://github.com/mikepadiernos/opus-fm/issues/741)) and
 > [tabs in new windows](#tabs-in-new-windows)
-> ([#742](https://github.com/mikepadiernos/plasma-opus/issues/742)) and
+> ([#742](https://github.com/mikepadiernos/opus-fm/issues/742)) and
 > [incomplete folder sizes](#incomplete-folder-sizes)
-> ([#743](https://github.com/mikepadiernos/plasma-opus/issues/743)) and the
+> ([#743](https://github.com/mikepadiernos/opus-fm/issues/743)) and the
 > [operations panel](#operations-panel)
-> ([#744](https://github.com/mikepadiernos/plasma-opus/issues/744)) and the
+> ([#744](https://github.com/mikepadiernos/opus-fm/issues/744)) and the
 > [space before extraction](#space-before-extraction) check
-> ([#745](https://github.com/mikepadiernos/plasma-opus/issues/745)) and
+> ([#745](https://github.com/mikepadiernos/opus-fm/issues/745)) and
 > [single compressed files](#single-compressed-files)
-> ([#746](https://github.com/mikepadiernos/plasma-opus/issues/746)) are
-> implemented, and the [redo evaluation](#redo-evaluation)
-> ([#747](https://github.com/mikepadiernos/plasma-opus/issues/747)) is recorded,
-> and [image comparison](#image-comparison)
-> ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763)),
+> ([#746](https://github.com/mikepadiernos/opus-fm/issues/746)) are implemented,
+> and the [redo evaluation](#redo-evaluation)
+> ([#747](https://github.com/mikepadiernos/opus-fm/issues/747)) is recorded, and
+> [image comparison](#image-comparison)
+> ([#763](https://github.com/mikepadiernos/opus-fm/issues/763)),
 > [external document viewers](#external-document-viewers)
-> ([#764](https://github.com/mikepadiernos/plasma-opus/issues/764)) and
+> ([#764](https://github.com/mikepadiernos/opus-fm/issues/764)) and
 > [interaction regressions](#interaction-regressions)
-> ([#468](https://github.com/mikepadiernos/plasma-opus/issues/468)) are
-> implemented; the rest of this page is a proposal for review. The
+> ([#468](https://github.com/mikepadiernos/opus-fm/issues/468)) are implemented;
+> the rest of this page is a proposal for review. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.04; its
 > issues and the project board track status.
 
@@ -132,7 +132,7 @@ M32.04 asks to:
 
 ## Late results
 
-[#489](https://github.com/mikepadiernos/plasma-opus/issues/489) audited the
+[#489](https://github.com/mikepadiernos/opus-fm/issues/489) audited the
 asynchronous work that reports back to a pane, panel or dialog: listings, folder
 sizes, previews, the gallery, searches, checksums, the font preview and
 Nextcloud requests. Most of it already ignored results for a folder, item or
@@ -168,12 +168,12 @@ See [late results](../CAVEATS.md#late-results) for the limits.
 
 ## Destructive confirmations
 
-[#487](https://github.com/mikepadiernos/plasma-opus/issues/487) reviewed the
-prompts shown before work that deletes, replaces or discards something. Each one
-now names the affected item or target, uses a button that states the action,
-such as **Remove Pair**, **Replace Original** or **Synchronize**, instead of a
-generic **Yes** or **Continue**, and keeps **Cancel** as the default, so
-pressing Return doesn't confirm.
+[#487](https://github.com/mikepadiernos/opus-fm/issues/487) reviewed the prompts
+shown before work that deletes, replaces or discards something. Each one now
+names the affected item or target, uses a button that states the action, such as
+**Remove Pair**, **Replace Original** or **Synchronize**, instead of a generic
+**Yes** or **Continue**, and keeps **Cancel** as the default, so pressing Return
+doesn't confirm.
 
 - **Shared prompt:** `ConfirmPrompt::ask()` in `src/app/confirmprompt.cpp` shows
   a plain-text warning with a named action button and **Cancel** as the default.
@@ -214,10 +214,9 @@ limits.
 
 ## Operation source and destination
 
-[#542](https://github.com/mikepadiernos/plasma-opus/issues/542) made the pane
-that supplies items and the folder that receives them clear before **Copy to
-Other Pane** (F5) or **Move to Other Pane** (F6) runs, without relying on
-colour.
+[#542](https://github.com/mikepadiernos/opus-fm/issues/542) made the pane that
+supplies items and the folder that receives them clear before **Copy to Other
+Pane** (F5) or **Move to Other Pane** (F6) runs, without relying on colour.
 
 - **Named folders:** the tooltip and status bar tip of both actions name the
   number of selected items, the source folder and pane, and the destination
@@ -242,10 +241,10 @@ for the limits.
 
 ## Batch outcomes
 
-[#488](https://github.com/mikepadiernos/plasma-opus/issues/488) reviewed how
-batch work reports partial completion, skipped items and stopping. Stopping a
-batch is not a rollback: work already done stays done. Each batch now says so,
-and says which items were not attempted.
+[#488](https://github.com/mikepadiernos/opus-fm/issues/488) reviewed how batch
+work reports partial completion, skipped items and stopping. Stopping a batch is
+not a rollback: work already done stays done. Each batch now says so, and says
+which items were not attempted.
 
 - **Shared wording:** `BatchOutcome` in `src/core/batchoutcome.cpp` provides the
   shared texts: _Changes made before stopping were kept; stopping doesn't undo
@@ -279,9 +278,8 @@ messages. See [batch outcomes](../CAVEATS.md#batch-outcomes) for the limits.
 
 ## Application states
 
-[#465](https://github.com/mikepadiernos/plasma-opus/issues/465) made a folder
-list that shows no items say why, and made disabled file actions say what they
-need.
+[#465](https://github.com/mikepadiernos/opus-fm/issues/465) made a folder list
+that shows no items say why, and made disabled file actions say what they need.
 
 - **Folder list states:** instead of a blank list, the pane says that the folder
   is loading, can't be opened, is locked, is empty, or hides everything it
@@ -313,9 +311,9 @@ covers the folder list states and the disabled action reasons. See
 
 ## Workflow accessibility
 
-[#463](https://github.com/mikepadiernos/plasma-opus/issues/463) reviewed
-keyboard focus, screen-reader names and contrast across the pane and panel
-workflows, building on the M31 navigation actions and the
+[#463](https://github.com/mikepadiernos/opus-fm/issues/463) reviewed keyboard
+focus, screen-reader names and contrast across the pane and panel workflows,
+building on the M31 navigation actions and the
 [M32.01 consistency checks](00-review-and-acceptance.md).
 
 - **Focus after closing a panel:** closing the Places, Tags, Information,
@@ -345,7 +343,7 @@ keyboard modes, and the name contrast. See
 
 ## Icon-only controls
 
-[#485](https://github.com/mikepadiernos/plasma-opus/issues/485) reviewed the
+[#485](https://github.com/mikepadiernos/opus-fm/issues/485) reviewed the
 controls that show only an icon. KDE's main toolbar buttons already add their
 action's shortcut to the tooltip, and the pane toolbars did the same for the
 window actions they share. Buttons that do what a window action does without
@@ -375,9 +373,9 @@ the tooltips, their updates and the names. See
 
 ## Filter visibility
 
-[#543](https://github.com/mikepadiernos/plasma-opus/issues/543) made a pane's
-name filter, its scope and what it hides visible in the pane, and separated
-clearing it from the other filters and from Search.
+[#543](https://github.com/mikepadiernos/opus-fm/issues/543) made a pane's name
+filter, its scope and what it hides visible in the pane, and separated clearing
+it from the other filters and from Search.
 
 - **Counts:** while the filter bar has text, a count beside the field shows how
   many items it shows out of those it would show without it, for example _2 of
@@ -407,10 +405,9 @@ scope button, the status bar text and the restored filter bar. See
 
 ## Difficult filenames
 
-[#486](https://github.com/mikepadiernos/plasma-opus/issues/486) made names that
-are hard to read, or that could pass for another name, readable in listings,
-search results and the batch rename preview, without changing the names
-themselves.
+[#486](https://github.com/mikepadiernos/opus-fm/issues/486) made names that are
+hard to read, or that could pass for another name, readable in listings, search
+results and the batch rename preview, without changing the names themselves.
 
 - **Marks:** characters that change the text direction, invisible characters and
   C1 control characters show as their code point, for example
@@ -443,9 +440,9 @@ the batch rename preview. See
 
 ## Contextual help
 
-[#467](https://github.com/mikepadiernos/plasma-opus/issues/467) made pane
-actions, view modes and customization explain themselves when asked, without
-onboarding, new prompts or changes to any setting.
+[#467](https://github.com/mikepadiernos/opus-fm/issues/467) made pane actions,
+view modes and customization explain themselves when asked, without onboarding,
+new prompts or changes to any setting.
 
 - **What's This?:** KDE's **Help › What's This?**,
   <kbd>Shift</kbd>+<kbd>F1</kbd> by default, now explains what was previously
@@ -469,7 +466,7 @@ shortcut. See [contextual help](../CAVEATS.md#contextual-help) for the limits.
 
 ## Context-sensitive help
 
-[#541](https://github.com/mikepadiernos/plasma-opus/issues/541) opens the user
+[#541](https://github.com/mikepadiernos/opus-fm/issues/541) opens the user
 documentation at the part that matches where the user is, from the main window,
 Preferences and the dialogs, without building a separate handbook.
 
@@ -503,7 +500,7 @@ missing-help page. See
 
 ## Toolbar items by keyboard
 
-[#493](https://github.com/mikepadiernos/plasma-opus/issues/493) makes the
+[#493](https://github.com/mikepadiernos/opus-fm/issues/493) makes the
 [toolbar custom items](02-layouts.md#toolbar-custom-items) and the other toolbar
 entries usable without dragging. Choose **Customize Main Toolbar** to open the
 **Toolbar Actions** panel.
@@ -538,9 +535,9 @@ limits.
 
 ## Animations
 
-[#469](https://github.com/mikepadiernos/plasma-opus/issues/469) keeps motion
-short, consistent and optional. Plasma Opus animates only where motion shows
-where something came from, and every state stays clear without it.
+[#469](https://github.com/mikepadiernos/opus-fm/issues/469) keeps motion short,
+consistent and optional. Plasma Opus animates only where motion shows where
+something came from, and every state stays clear without it.
 
 - **One setting:** **Animations** in **Preferences › Themes › Motion and
   Accessibility** controls every transition. **Follow Plasma** allows movement
@@ -567,8 +564,8 @@ motion off. See [animations](../CAVEATS.md#animations) for the limits.
 
 ## Next item after removal
 
-[#738](https://github.com/mikepadiernos/plasma-opus/issues/738) keeps keyboard
-work going after items leave a listing, as in
+[#738](https://github.com/mikepadiernos/opus-fm/issues/738) keeps keyboard work
+going after items leave a listing, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
 - **Operations:** **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>),
@@ -596,8 +593,8 @@ its KIO cases run under a private session bus. See
 
 ## Hidden items last
 
-[#739](https://github.com/mikepadiernos/plasma-opus/issues/739) lets shown
-hidden items step aside, as in
+[#739](https://github.com/mikepadiernos/opus-fm/issues/739) lets shown hidden
+items step aside, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details), so the
 items you usually work with stay at the top while hidden files are shown.
 
@@ -627,8 +624,8 @@ the limits.
 
 ## Move into new folder
 
-[#740](https://github.com/mikepadiernos/plasma-opus/issues/740) groups dropped
-items in one step, as in
+[#740](https://github.com/mikepadiernos/opus-fm/issues/740) groups dropped items
+in one step, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
 - **Action:** **Move into New Folder…** in KIO's drop menu, after **Move Here**,
@@ -662,7 +659,7 @@ the disabled action for a folder dropped into its own subfolder. See
 
 ## Alt opens Properties
 
-[#741](https://github.com/mikepadiernos/plasma-opus/issues/741) opens an item's
+[#741](https://github.com/mikepadiernos/opus-fm/issues/741) opens an item's
 properties from the pointer, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
@@ -689,8 +686,8 @@ with <kbd>Alt</kbd>+click and single-click mode. See
 
 ## Tabs in new windows
 
-[#742](https://github.com/mikepadiernos/plasma-opus/issues/742) moves a tab into
-a window of its own, as in
+[#742](https://github.com/mikepadiernos/opus-fm/issues/742) moves a tab into a
+window of its own, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
 - **Dragging:** Drag a tab clearly away from the tab bar, on any side, and
@@ -721,8 +718,8 @@ bar, the shared services and closing the windows. See
 
 ## Incomplete folder sizes
 
-[#743](https://github.com/mikepadiernos/plasma-opus/issues/743) marks a
-recursive folder size that leaves something out, as in
+[#743](https://github.com/mikepadiernos/opus-fm/issues/743) marks a recursive
+folder size that leaves something out, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
 - **The problem:** KIO measures a folder by listing everything inside it. When a
@@ -753,7 +750,7 @@ when not run as root, and a measured item that can't be listed. `FilterTest`,
 
 ## Operations panel
 
-[#744](https://github.com/mikepadiernos/plasma-opus/issues/744) adds **Tools ›
+[#744](https://github.com/mikepadiernos/opus-fm/issues/744) adds **Tools ›
 Operations…**, a list of the session's file operations, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details).
 
@@ -788,8 +785,8 @@ report, details, cancelling, clearing and a missing destination, and
 
 ## Space before extraction
 
-[#745](https://github.com/mikepadiernos/plasma-opus/issues/745) checks the space
-an extraction needs before it starts, as in
+[#745](https://github.com/mikepadiernos/opus-fm/issues/745) checks the space an
+extraction needs before it starts, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details). **Extract
 to Other Pane**, through KIO or Ark, and **Extract Protected Archive to Other
 Pane** estimate the need in the background, then compare it with the
@@ -824,11 +821,11 @@ wording, including a temporary folder on the same or another file system.
 
 ## Single compressed files
 
-[#746](https://github.com/mikepadiernos/plasma-opus/issues/746) browses and
-extracts single compressed files that aren't tar archives, such as
-`dump.sql.gz`. KIO's archive workers only list archives, and kio-extras'
-`filter` worker can read such a file but not list it, so opening one used to
-hand it to another application.
+[#746](https://github.com/mikepadiernos/opus-fm/issues/746) browses and extracts
+single compressed files that aren't tar archives, such as `dump.sql.gz`. KIO's
+archive workers only list archives, and kio-extras' `filter` worker can read
+such a file but not list it, so opening one used to hand it to another
+application.
 
 - **Formats:** gzip, bzip2, xz, zstd and lzip files, recognized by MIME type and
   its aliases. Compressed tar archives keep their tar handling, and subclasses
@@ -864,8 +861,8 @@ browsing, the Size column and extracting twice without overwriting. See
 
 ## Redo evaluation
 
-[#747](https://github.com/mikepadiernos/plasma-opus/issues/747) evaluated redo
-for undone file operations, as in
+[#747](https://github.com/mikepadiernos/opus-fm/issues/747) evaluated redo for
+undone file operations, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details). The
 roadmap allows it only if it repeats an operation after checking that the
 affected items haven't changed, and refuses otherwise.
@@ -903,8 +900,8 @@ limits.
 
 ## Image comparison
 
-[#763](https://github.com/mikepadiernos/plasma-opus/issues/763) compares two
-images side by side in the gallery, as in
+[#763](https://github.com/mikepadiernos/opus-fm/issues/763) compares two images
+side by side in the gallery, as in
 [Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)'s
 synchronized views.
 
@@ -943,8 +940,8 @@ limits.
 
 ## External document viewers
 
-[#764](https://github.com/mikepadiernos/plasma-opus/issues/764) hands documents
-to a separate viewer, as
+[#764](https://github.com/mikepadiernos/opus-fm/issues/764) hands documents to a
+separate viewer, as
 [Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control)
 does with its page and split options.
 
@@ -981,7 +978,7 @@ limits.
 
 ## Interaction regressions
 
-[#468](https://github.com/mikepadiernos/plasma-opus/issues/468) adds
+[#468](https://github.com/mikepadiernos/opus-fm/issues/468) adds
 `InteractionRegressionTest` (`opusfm-interactionregressiontest`), which pins
 interactions that cross several features. It sits beside the existing checks
 rather than repeating them: `ActionConsistencyTest` covers labels, shortcuts and
@@ -1041,44 +1038,44 @@ relying on colour, animation or a pointing device alone.
    [interface region and pane](../philosophy/designs.md), including sliding and
    floating panes. Reuse M31 and KDE facilities without intercepting text entry
    or terminal input. Cover both mouse and keyboard workflows.
-   ([#463](https://github.com/mikepadiernos/plasma-opus/issues/463))
+   ([#463](https://github.com/mikepadiernos/opus-fm/issues/463))
 2. Clarify pane source and destination using labels rather than colour alone.
    Show active filters, their scope and visible or hidden item counts where
    available. Allow pane switching without losing selection; distinguish
    filtering the listing from searching elsewhere and make quick-filter clearing
    distinct from removal of other filters.
-   ([#542](https://github.com/mikepadiernos/plasma-opus/issues/542),
-   [#543](https://github.com/mikepadiernos/plasma-opus/issues/543))
+   ([#542](https://github.com/mikepadiernos/opus-fm/issues/542),
+   [#543](https://github.com/mikepadiernos/opus-fm/issues/543))
 3. Improve loading, empty, unavailable and error states, including progress,
    cancellation, skipped items, partial completion and disabled actions. Avoid
    duplicate KIO notifications and never imply cancellation rolls back completed
-   work. ([#465](https://github.com/mikepadiernos/plasma-opus/issues/465),
-   [#488](https://github.com/mikepadiernos/plasma-opus/issues/488))
+   work. ([#465](https://github.com/mikepadiernos/opus-fm/issues/465),
+   [#488](https://github.com/mikepadiernos/opus-fm/issues/488))
 4. Review confirmations for destructive work and the display of long, similar
    and bidirectional filenames, with a way to inspect the full original name.
    Identify affected items and targets, use safe defaults and avoid redundant
    prompts; preserve real names, KDE policies and operation semantics.
-   ([#486](https://github.com/mikepadiernos/plasma-opus/issues/486),
-   [#487](https://github.com/mikepadiernos/plasma-opus/issues/487))
+   ([#486](https://github.com/mikepadiernos/opus-fm/issues/486),
+   [#487](https://github.com/mikepadiernos/opus-fm/issues/487))
 5. Improve contextual discovery and accessible tooltips, and provide
    context-sensitive local help where available. Explain missing help and
    respect user-configured shortcuts.
-   ([#467](https://github.com/mikepadiernos/plasma-opus/issues/467),
-   [#485](https://github.com/mikepadiernos/plasma-opus/issues/485),
-   [#541](https://github.com/mikepadiernos/plasma-opus/issues/541))
+   ([#467](https://github.com/mikepadiernos/opus-fm/issues/467),
+   [#485](https://github.com/mikepadiernos/opus-fm/issues/485),
+   [#541](https://github.com/mikepadiernos/opus-fm/issues/541))
 6. Make custom toolbar items accessible by keyboard and drag and drop. Ensure
    pane actions target the intended pane, retain command preview and
    confirmation, and do not delete the underlying saved command.
-   ([#493](https://github.com/mikepadiernos/plasma-opus/issues/493))
+   ([#493](https://github.com/mikepadiernos/opus-fm/issues/493))
 7. Prevent late listing, preview and search results from updating the wrong
    context. Retain focus and selection where possible after navigation,
    cancellation or dialog closure.
-   ([#489](https://github.com/mikepadiernos/plasma-opus/issues/489))
+   ([#489](https://github.com/mikepadiernos/opus-fm/issues/489))
 8. Add subtle transitions only where useful. **Preferences › Themes › Motion and
    Accessibility** already offers **Animations: Follow Plasma, Reduced or Off**;
    build on it rather than adding a separate switch, honour desktop motion
    settings and keep state clear without animation.
-   ([#469](https://github.com/mikepadiernos/plasma-opus/issues/469))
+   ([#469](https://github.com/mikepadiernos/opus-fm/issues/469))
 9. Add small workflow refinements adapted from
    [Luciole](../philosophy/inspirations.md#luciole--interaction-details): select
    the next item after deleting, sort hidden items last, move dropped items into
@@ -1087,16 +1084,16 @@ relying on colour, animation or a pointing device alone.
    check before extraction and single compressed files. Evaluate redo before
    offering it; KIO added one in KDE Frameworks 6.17, and the
    [evaluation](#redo-evaluation) records why Plasma Opus doesn't offer it.
-   ([#738](https://github.com/mikepadiernos/plasma-opus/issues/738),
-   [#739](https://github.com/mikepadiernos/plasma-opus/issues/739),
-   [#740](https://github.com/mikepadiernos/plasma-opus/issues/740),
-   [#741](https://github.com/mikepadiernos/plasma-opus/issues/741),
-   [#742](https://github.com/mikepadiernos/plasma-opus/issues/742),
-   [#743](https://github.com/mikepadiernos/plasma-opus/issues/743),
-   [#744](https://github.com/mikepadiernos/plasma-opus/issues/744),
-   [#745](https://github.com/mikepadiernos/plasma-opus/issues/745),
-   [#746](https://github.com/mikepadiernos/plasma-opus/issues/746),
-   [#747](https://github.com/mikepadiernos/plasma-opus/issues/747))
+   ([#738](https://github.com/mikepadiernos/opus-fm/issues/738),
+   [#739](https://github.com/mikepadiernos/opus-fm/issues/739),
+   [#740](https://github.com/mikepadiernos/opus-fm/issues/740),
+   [#741](https://github.com/mikepadiernos/opus-fm/issues/741),
+   [#742](https://github.com/mikepadiernos/opus-fm/issues/742),
+   [#743](https://github.com/mikepadiernos/opus-fm/issues/743),
+   [#744](https://github.com/mikepadiernos/opus-fm/issues/744),
+   [#745](https://github.com/mikepadiernos/opus-fm/issues/745),
+   [#746](https://github.com/mikepadiernos/opus-fm/issues/746),
+   [#747](https://github.com/mikepadiernos/opus-fm/issues/747))
 10. Add document and image refinements adapted from
     [Lektra](../philosophy/inspirations.md#lektra--document-viewer-and-keyboard-control):
     compare two images side by side in the gallery with linked zoom and pan, and
@@ -1105,13 +1102,13 @@ relying on colour, animation or a pointing device alone.
     it, and launch Lektra only as a separate application.
     [Image comparison](#image-comparison) and
     [external document viewers](#external-document-viewers) are implemented.
-    ([#763](https://github.com/mikepadiernos/plasma-opus/issues/763),
-    [#764](https://github.com/mikepadiernos/plasma-opus/issues/764))
+    ([#763](https://github.com/mikepadiernos/opus-fm/issues/763),
+    [#764](https://github.com/mikepadiernos/opus-fm/issues/764))
 11. Add focused interaction regressions for menu actions, layouts, navigation,
     responsiveness, errors and preserved customizations. Coordinate broader
     walkthroughs and accessibility coverage with [testing](06-testing.md).
     [Interaction regressions](#interaction-regressions) are implemented.
-    ([#468](https://github.com/mikepadiernos/plasma-opus/issues/468))
+    ([#468](https://github.com/mikepadiernos/opus-fm/issues/468))
 
 ## Open questions
 
