@@ -25,54 +25,61 @@ sets the tracking rules.
 
 Ordered by issue number, newest first. Each bug links to its report below.
 
-| Issue             | Bug                                                                                                                    | Complete?   | Project status              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#998][issue-998] | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
-| [#974][issue-974] | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
-| [#972][issue-972] | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
-| [#970][issue-970] | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
-| [#954][issue-954] | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
-| [#925][issue-925] | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
-| [#923][issue-923] | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
-| [#919][issue-919] | [File chooser view controls do not follow the name filter](#file-chooser-view-controls-do-not-follow-the-name-filter)  | ![Yes][yes] | ![Merged][merged]           |
-| [#914][issue-914] | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
-| [#907][issue-907] | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
-| [#903][issue-903] | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
-| [#899][issue-899] | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
-| [#893][issue-893] | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
-| [#892][issue-892] | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Merged][merged]           |
-| [#890][issue-890] | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Merged][merged]           |
-| [#889][issue-889] | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Merged][merged]           |
-| [#885][issue-885] | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Development][development] |
-| [#863][issue-863] | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
-| [#847][issue-847] | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
-| [#845][issue-845] | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
-| [#817][issue-817] | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
-| [#803][issue-803] | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
-| [#802][issue-802] | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
-| [#800][issue-800] | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
-| [#798][issue-798] | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
-| [#797][issue-797] | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
-| [#785][issue-785] | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
-| [#756][issue-756] | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]           |
-| [#752][issue-752] | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]           |
-| [#696][issue-696] | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]           |
-| [#694][issue-694] | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]           |
-| [#682][issue-682] | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]           |
-| [#606][issue-606] | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]           |
-| [#605][issue-605] | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]           |
-| [#558][issue-558] | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]           |
-| [#555][issue-555] | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]           |
-| [#549][issue-549] | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]           |
-| [#533][issue-533] | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]           |
-| [#532][issue-532] | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]           |
-| [#476][issue-476] | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]           |
-| [#457][issue-457] | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]           |
-| [#446][issue-446] | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]           |
-| [#444][issue-444] | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]           |
-| [#383][issue-383] | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]           |
-| [#378][issue-378] | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]           |
-| [#37][issue-37]   | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]           |
+| Issue               | Bug                                                                                                                    | Complete?   | Project status              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Backlog][backlog]         |
+| [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Backlog][backlog]         |
+| [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Backlog][backlog]         |
+| [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Backlog][backlog]         |
+| [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Backlog][backlog]         |
+| [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Backlog][backlog]         |
+| [#998][issue-998]   | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
+| [#974][issue-974]   | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
+| [#972][issue-972]   | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
+| [#970][issue-970]   | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
+| [#954][issue-954]   | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
+| [#925][issue-925]   | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
+| [#923][issue-923]   | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
+| [#919][issue-919]   | [File chooser view controls do not follow the name filter](#file-chooser-view-controls-do-not-follow-the-name-filter)  | ![Yes][yes] | ![Merged][merged]           |
+| [#914][issue-914]   | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
+| [#907][issue-907]   | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
+| [#903][issue-903]   | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
+| [#899][issue-899]   | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#893][issue-893]   | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#892][issue-892]   | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Merged][merged]           |
+| [#890][issue-890]   | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Merged][merged]           |
+| [#889][issue-889]   | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Merged][merged]           |
+| [#887][issue-887]   | [Card view cards do not follow the configured corner radius](#card-corner-radius)                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#885][issue-885]   | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Development][development] |
+| [#863][issue-863]   | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
+| [#847][issue-847]   | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
+| [#845][issue-845]   | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
+| [#817][issue-817]   | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
+| [#803][issue-803]   | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
+| [#802][issue-802]   | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
+| [#800][issue-800]   | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
+| [#798][issue-798]   | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
+| [#797][issue-797]   | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
+| [#785][issue-785]   | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
+| [#756][issue-756]   | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]           |
+| [#752][issue-752]   | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]           |
+| [#696][issue-696]   | [Checksum test times out waiting for the folder listing under load](#checksum-test-listing-timeout)                    | ![Yes][yes] | ![Merged][merged]           |
+| [#694][issue-694]   | [`mainwindowtest` intermittently crashes after restoring a pane filter](#intermittent-mainwindowtest-crash)            | ![Yes][yes] | ![Merged][merged]           |
+| [#682][issue-682]   | [Icons view shows image thumbnails at Details size](#icons-view-thumbnail-size)                                        | ![Yes][yes] | ![Merged][merged]           |
+| [#606][issue-606]   | [Visual Markdown editing loses formatting with a fixed-pitch font](#visual-markdown-formatting-with-fixed-pitch-fonts) | ![Yes][yes] | ![Merged][merged]           |
+| [#605][issue-605]   | [Panes without a saved view mode open in Details](#default-view-for-restored-panes)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#558][issue-558]   | [Headers, titles and status bar need horizontal padding](#header-title-and-status-bar-padding)                         | ![Yes][yes] | ![Merged][merged]           |
+| [#555][issue-555]   | [Application icon accent colour and size](#application-icon-accent-color-and-size)                                     | ![Yes][yes] | ![Merged][merged]           |
+| [#549][issue-549]   | [Combined panel section spacing and title accents](#combined-panel-section-spacing)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#533][issue-533]   | [Embedded panel titles cannot be hidden like Explorer](#hide-embedded-panel-titles)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#532][issue-532]   | [Consistent panel placement beside or below the panes](#consistent-panel-placement)                                    | ![Yes][yes] | ![Merged][merged]           |
+| [#476][issue-476]   | [Toolbar context menus and symbolic icons](#toolbar-context-menus-and-symbolic-icons)                                  | ![Yes][yes] | ![Merged][merged]           |
+| [#457][issue-457]   | [Embedded terminal panel controls and background blur](#embedded-terminal-panel-controls-and-background-blur)          | ![Yes][yes] | ![Merged][merged]           |
+| [#446][issue-446]   | [Metadata editing fails with an unusable ExifTool installation](#metadata-editing-with-unusable-exiftool)              | ![Yes][yes] | ![Merged][merged]           |
+| [#444][issue-444]   | [KDE toolbar editor separators and spacers do not match the toolbar](#kde-toolbar-editor-separators-and-spacers)       | ![Yes][yes] | ![Merged][merged]           |
+| [#383][issue-383]   | [Editor settings should use the notepad symbolic icon](#editor-settings-icon)                                          | ![Yes][yes] | ![Merged][merged]           |
+| [#378][issue-378]   | [Embedded Konsole terminal does not honour profile background blur](#embedded-terminal-profile-blur)                   | ![Yes][yes] | ![Merged][merged]           |
+| [#37][issue-37]     | [Combined panel header and accordion titles are misaligned](#combined-panel-header-and-accordion-alignment)            | ![Yes][yes] | ![Merged][merged]           |
 
 ## Status legend
 
@@ -107,6 +114,120 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Batch rename without RENAME_NOREPLACE
+
+- **Issue:** [#1029][issue-1029] ![Backlog][backlog]
+- **Severity:** Medium (batch rename on FUSE, CIFS and older filesystems).
+- **Summary:** Batch rename fails with "Could not rename" on filesystems that
+  reject `renameat2` with `RENAME_NOREPLACE`.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `src/core/batchrename.cpp` calls `renameat2(..., RENAME_NOREPLACE)` directly,
+  while `src/core/filepublish.cpp` already treats `EINVAL`, `ENOSYS` and
+  `EOPNOTSUPP` as an unsupported flag.
+- **Steps to reproduce:** Batch rename files on a filesystem that rejects
+  `RENAME_NOREPLACE`, such as some FUSE mounts.
+- **Expected behaviour:** The rename succeeds without replacing existing files,
+  or the limitation is explained and recorded as a caveat.
+- **Actual behaviour:** The first rename fails with the filesystem error.
+- **Resolution:** Not fixed.
+
+[issue-1029]: https://github.com/mikepadiernos/opus-fm/issues/1029
+
+### Commands without a timeout
+
+- **Issue:** [#1028][issue-1028] ![Backlog][backlog]
+- **Severity:** Medium (remote mounts, archives).
+- **Summary:** Two external commands can block without a time limit.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `RemoteMountManager::releaseFolder` runs `fusermount -u -z` with
+  `QProcess::execute` on the interface thread, and the 7z password test waits
+  for `7z t` with `waitForFinished(-1)` on a worker thread.
+- **Steps to reproduce:** Let sshfs exit without unmounting while `fusermount`
+  hangs, or test a password with a `7z` that never exits.
+- **Expected behaviour:** Neither command blocks the interface, and both end
+  after a bounded time with a clear error.
+- **Actual behaviour:** The window freezes, or a worker thread waits forever.
+- **Resolution:** Not fixed.
+
+[issue-1028]: https://github.com/mikepadiernos/opus-fm/issues/1028
+
+### Compress can replace a new file
+
+- **Issue:** [#1027][issue-1027] ![Backlog][backlog]
+- **Severity:** Medium (data safety, compression).
+- **Summary:** ZIP and tar output is opened with truncation, so a file created
+  at the chosen archive path before the background write starts is replaced.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `ArchiveWriter::write` opens KArchive output with `QIODevice::WriteOnly`; the
+  7z path already uses `QIODevice::NewOnly` and refuses.
+- **Steps to reproduce:** Create a file at the archive path after Plasma Opus
+  chooses the name and before it writes the archive.
+- **Expected behaviour:** Compressing fails instead of replacing the file.
+- **Actual behaviour:** The file is replaced by the archive.
+- **Resolution:** Not fixed.
+
+[issue-1027]: https://github.com/mikepadiernos/opus-fm/issues/1027
+
+### Cloud sync stores URL credentials
+
+- **Issue:** [#1026][issue-1026] ![Backlog][backlog]
+- **Severity:** Medium (privacy, cloud sync configuration).
+- **Summary:** Sync pair remotes are stored with only the password removed, so
+  user names and credential-like query parameters reach the configuration.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `storedUrl` in `src/core/cloudsync.cpp` uses `QUrl::RemovePassword` and not
+  `UrlPrivacy::withoutCredentials`.
+- **Steps to reproduce:** Add a sync pair whose remote URL contains a user name
+  or a `token` query parameter, then inspect the configuration file.
+- **Expected behaviour:** Stored remotes contain no credentials.
+- **Actual behaviour:** The user name and query parameters are stored.
+- **Resolution:** Not fixed.
+
+[issue-1026]: https://github.com/mikepadiernos/opus-fm/issues/1026
+
+### LAN share sessions before token check
+
+- **Issue:** [#1025][issue-1025] ![Backlog][backlog]
+- **Severity:** Medium (security, LAN share).
+- **Summary:** Every parsed request creates a connected-device session before
+  the share token is checked, and the session list has no size limit.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `LanShareConnection` calls `session(m_peer)` after parsing headers; `target()`
+  compares the token later.
+- **Steps to reproduce:** Share a folder, then send a request without the token
+  from another device.
+- **Expected behaviour:** Only requests with the share token appear in
+  **Connected devices**, and retained sessions are bounded.
+- **Actual behaviour:** The device appears, and many source addresses can grow
+  the list without bound.
+- **Resolution:** Not fixed.
+
+[issue-1025]: https://github.com/mikepadiernos/opus-fm/issues/1025
+
+### LAN share upload size overflow
+
+- **Issue:** [#1024][issue-1024] ![Backlog][backlog]
+- **Severity:** Medium (security, LAN share uploads; needs the share token).
+- **Summary:** The upload free-space check adds a 16 MiB margin to the declared
+  length, which overflows for lengths close to the 64-bit maximum and skips the
+  507 response.
+- **Evidence:** Found in the
+  [December 2026 code review](refinements/09-code-review-2026-12.md).
+  `startUpload` in `src/core/lanshare.cpp` compares
+  `m_remaining + freeSpaceMargin` with the available space.
+- **Steps to reproduce:** Send an authenticated `PUT` with a `Content-Length`
+  close to the maximum `qint64`.
+- **Expected behaviour:** The upload is refused with 507.
+- **Actual behaviour:** The free-space check is skipped.
+- **Resolution:** Not fixed.
+
+[issue-1024]: https://github.com/mikepadiernos/opus-fm/issues/1024
 
 ### Global menu is absent for the running window
 
@@ -534,6 +655,24 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Resolution:** Merged. The change filters saved URLs and cleans legacy tab
   URLs when loaded; a failed cleanup logs a warning. Filtering is heuristic and
   old state not loaded remains unchanged.
+
+### Card corner radius
+
+- **Issue:** [#887][issue-887] ![Merged][merged]
+- **Severity:** Low (appearance, Cards view).
+- **Summary:** Card backgrounds used a fixed fallback radius instead of the
+  configured corner-radius setting.
+- **Evidence:** Not recorded.
+- **Steps to reproduce:** Change **Preferences › Appearance › Corner radius**
+  and open a folder in the Cards view.
+- **Expected behaviour:** Every corner-radius choice changes the card corners.
+- **Actual behaviour:** Cards kept the delegate's fallback radius.
+- **Resolution:** [#888](https://github.com/mikepadiernos/opus-fm/pull/888)
+  derives the card radius and borders from `AppearanceStyle::cornerRadius()`,
+  which follows the setting. A visual check of each choice on Plasma was not
+  recorded.
+
+[issue-887]: https://github.com/mikepadiernos/opus-fm/issues/887
 
 ### Lower pane shows folders but no files
 
