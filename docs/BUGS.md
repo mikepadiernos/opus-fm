@@ -28,7 +28,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Backlog][backlog]         |
-| [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Backlog][backlog]         |
+| [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Review][review]           |
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Review][review]           |
 | [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Review][review]           |
 | [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Review][review]           |
@@ -137,7 +137,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Commands without a timeout
 
-- **Issue:** [#1028][issue-1028] ![Backlog][backlog]
+- **Issue:** [#1028][issue-1028] ![Review][review]
 - **Severity:** Medium (remote mounts, archives).
 - **Summary:** Two external commands can block without a time limit.
 - **Evidence:** Found in the
@@ -150,7 +150,16 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** Neither command blocks the interface, and both end
   after a bounded time with a clear error.
 - **Actual behaviour:** The window freezes, or a worker thread waits forever.
-- **Resolution:** Not fixed.
+- **Resolution:** The stale sshfs cleanup now runs `fusermount -u -z` in the
+  background and kills it after 5 seconds; the folder is removed and the
+  unmounted or failed signal is sent when it ends. When the application quits,
+  the cleanup waits for at most that time instead.
+  `remotemountstest::cleansUpStaleMountsWithoutBlocking`, with a `fusermount`
+  that hangs, measured a 30-second stall of the event loop before the fix. The
+  7z password test keeps no fixed limit: it reads every file, so large archives
+  legitimately take long, and its standard input is closed after the password,
+  so it can't wait for input. Making the test cancellable remains a possible
+  improvement.
 
 [issue-1028]: https://github.com/mikepadiernos/opus-fm/issues/1028
 
