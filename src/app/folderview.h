@@ -348,6 +348,8 @@ private:
     QUrl m_folder;
     bool m_flat = false;
     bool m_loading = false;
+    /// The folder is reported complete, but its items haven't reached the model yet.
+    bool m_readyAwaitsItems = false;
     /// Why the shown folder could not be listed; cleared when it is listed again.
     QString m_listingError;
     /// Delays the loading message so quick listings don't flash it.
