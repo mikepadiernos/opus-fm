@@ -18,7 +18,9 @@ ARG CONTAINERFILE_SUM=unknown
 LABEL io.github.mikepadiernos.plasma-opus.containerfile-sum=${CONTAINERFILE_SUM}
 
 # Networks that intercept TLS can provide an extra root certificate through the
-# optional "extra_ca" build secret.
+# optional "extra_ca" build secret. Secrets don't affect the build cache, so
+# run.sh passes the certificate's checksum to rebuild this step when it changes.
+ARG EXTRA_CA_SUM=none
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then \
         cp /run/secrets/extra_ca /etc/pki/ca-trust/source/anchors/extra-ca.pem && \

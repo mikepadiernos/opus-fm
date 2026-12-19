@@ -34,11 +34,14 @@ built_sum=$(docker image inspect --format "{{index .Config.Labels \"$sum_label\"
 
 if [ "$rebuild" = 1 ] || [ "$built_sum" != "$containerfile_sum" ]; then
     secret=
+    extra_ca_sum=none
     if [ -n "${EXTRA_CA_FILE-}" ]; then
         secret="--secret=id=extra_ca,src=$EXTRA_CA_FILE"
+        extra_ca_sum=$(cksum <"$EXTRA_CA_FILE" | cut -d ' ' -f 1)
     fi
     docker build --platform "$platform" ${secret:+"$secret"} \
         --build-arg "CONTAINERFILE_SUM=$containerfile_sum" \
+        --build-arg "EXTRA_CA_SUM=$extra_ca_sum" \
         -t "$image" -f "$here/Containerfile" "$here"
 fi
 
