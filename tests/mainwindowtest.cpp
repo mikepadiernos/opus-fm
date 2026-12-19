@@ -8607,6 +8607,33 @@ private Q_SLOTS:
         QCOMPARE(groups.last(), QStringList{QStringLiteral("properties")});
     }
 
+    // GH885: a single folder's menu adds it to Places as well as Favorites.
+    void folderContextMenuOffersAddToPlaces()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
+        const KFileItemList items = view->selectedItems();
+        QCOMPARE(items.size(), 1);
+        QStringList names;
+        QTimer::singleShot(0, &window, [&names] {
+            auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            QVERIFY(popup);
+            for (QAction *entry : popup->actions()) {
+                names.append(entry->objectName());
+            }
+            popup->close();
+        });
+        Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(1, 1)), items);
+        QVERIFY2(names.contains(QStringLiteral("add_to_places")), qPrintable(names.join(QLatin1Char(' '))));
+        QVERIFY(names.contains(QStringLiteral("add_to_favorites")));
+        QVERIFY(window.actionCollection()->action(QStringLiteral("add_to_places"))->isEnabled());
+    }
+
     void actionStateRefreshesAfterListingAndTabChanges()
     {
         MainWindow window;
