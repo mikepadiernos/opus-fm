@@ -1,28 +1,52 @@
-# Headless Linux build and test environment for Plasma Opus.
+# Headless Linux build and test environment for Plasma Opus File Manager.
 #
-# This extends the Plasma Impresario development image, which provides the
-# Fedora toolchain, Qt 6, Extra CMake Modules, ccache and the offscreen Qt
-# platform, with the KDE Frameworks and tools that Plasma Opus needs. It does
-# not provide a Plasma session, so KWin effects, Plasma theming and other
-# visual behavior still need verification on Plasma.
+# A Fedora 44 image with the toolchain, Qt 6, KDE Frameworks and tools that
+# Plasma Opus needs, and the offscreen Qt platform. It does not provide a
+# Plasma session, so KWin effects, Plasma theming and other visual behavior
+# still need verification on Plasma. clang-tidy, Clazy and Cppcheck serve
+# tools/analysis/run.sh, gcovr tools/testing/coverage.sh, and the mold linker
+# faster development builds (see docs/development/build-performance.md).
 #
-# Build and use it through tools/dev-container/run.sh. The base image provides
-# clang-tidy; this adds Clazy and Cppcheck for tools/analysis/run.sh, and the
-# mold linker for faster development builds (see
-# docs/development/build-performance.md).
+# Build and use it through tools/dev-container/run.sh. Wrap application runs
+# in dbus-run-session when they need a session bus.
 
-ARG BASE_IMAGE=plasma-impresario-dev
-FROM ${BASE_IMAGE}
+FROM fedora:44
 
-# run.sh compares these labels with the current base image and this file's
-# checksum to decide when to rebuild.
-ARG BASE_IMAGE_ID=unknown
+# run.sh compares this label with this file's checksum to decide when to
+# rebuild.
 ARG CONTAINERFILE_SUM=unknown
-LABEL io.github.mikepadiernos.plasma-opus.base-image-id=${BASE_IMAGE_ID}
 LABEL io.github.mikepadiernos.plasma-opus.containerfile-sum=${CONTAINERFILE_SUM}
+
+# Networks that intercept TLS can provide an extra root certificate through the
+# optional "extra_ca" build secret.
+RUN --mount=type=secret,id=extra_ca,required=false \
+    if [ -s /run/secrets/extra_ca ]; then \
+        cp /run/secrets/extra_ca /etc/pki/ca-trust/source/anchors/extra-ca.pem && \
+        update-ca-trust; \
+    fi
 
 RUN dnf -y upgrade --security \
     && dnf -y install --setopt=install_weak_deps=False \
+        ccache \
+        clang-tools-extra \
+        cmake \
+        gcc-c++ \
+        git-core \
+        ninja-build \
+        extra-cmake-modules \
+        qt6-qtbase-devel \
+        qt6-qtsvg-devel \
+        qt6-qttools-devel \
+        kf6-kitemmodels-devel \
+        kf6-knotifications-devel \
+        kf6-sonnet-devel \
+        kaccounts-integration-qt6-devel \
+        signon-qt6-devel \
+        python3 \
+        gcovr \
+        gtk-update-icon-cache \
+        breeze-icon-theme \
+        mesa-dri-drivers \
         gettext \
         appstream \
         desktop-file-utils \
@@ -111,3 +135,10 @@ RUN if [ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' kf6-karchive)" = 6.33.0-1.fc44 ]
 # Gettext ignores LANGUAGE under the C locale, which the translation tests
 # need.
 ENV LANG=en_US.UTF-8
+
+ENV CCACHE_DIR=/ccache \
+    CMAKE_C_COMPILER_LAUNCHER=ccache \
+    CMAKE_CXX_COMPILER_LAUNCHER=ccache \
+    QT_QPA_PLATFORM=offscreen
+
+WORKDIR /src
