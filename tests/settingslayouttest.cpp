@@ -12,6 +12,7 @@
 #include <QAbstractScrollArea>
 #include <QApplication>
 #include <QComboBox>
+#include <QDeadlineTimer>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLayout>
@@ -136,6 +137,61 @@ QTabWidget *outerTabs(QWidget *page)
     }
     return nullptr;
 }
+
+/**
+ * The layout problems of tab @p tab of @p page, shown in @p dialog: a tab that
+ * isn't shown in full, a page without a scroll area, and controls that are cut
+ * off or squeezed below their minimum size. @p checked counts the controls.
+ */
+QStringList inspectTab(QWidget &dialog, QWidget *page, QTabWidget *tabs, int tab, const QString &where, int *checked)
+{
+    QStringList problems;
+    *checked = 0;
+    if (tabs && tabs->tabBar()->isVisible()) {
+        // The current tab is shown in full, scrolling the tab bar if need be.
+        if (!tabs->usesScrollButtons()) {
+            problems.append(where + u": tabs don't scroll"_s);
+        }
+        const QRect shown = tabs->tabBar()->tabRect(tab);
+        if (!tabs->tabBar()->rect().contains(shown)) {
+            problems.append(where + u": tab %1 at %2–%3 outside its bar of %4"_s.arg(tab).arg(shown.left()).arg(shown.right()).arg(tabs->tabBar()->width()));
+        }
+    }
+    auto *area = page->findChild<AdaptiveScrollArea *>();
+    if (!area) {
+        problems.append(where + u": no scroll area"_s);
+        return problems;
+    }
+    QWidget *content = area->widget();
+    const QSize needed = content->minimumSizeHint().expandedTo(content->minimumSize());
+    if (content->width() < needed.width() || content->height() < needed.height()) {
+        problems.append(where + u": content %1 × %2 below %3 × %4"_s.arg(content->width()).arg(content->height()).arg(needed.width()).arg(needed.height()));
+    }
+    QWidget *shownTab = tabs ? tabs->widget(tab) : content;
+    const auto children = shownTab->findChildren<QWidget *>();
+    for (QWidget *child : children) {
+        if (!child->isVisibleTo(&dialog) || child->isWindow() || scrolled(child)) {
+            continue;
+        }
+        ++*checked;
+        if (!child->parentWidget()->rect().contains(child->geometry())) {
+            problems.append(where + u": "_s + describe(child) + u" cut off"_s);
+        }
+        // The least size the parent's layout would give it.
+        if (!managed(child)) {
+            continue;
+        }
+        const QSize least = QWidgetItem(child).minimumSize();
+        const int leastHeight = child->hasHeightForWidth() ? child->heightForWidth(child->width()) : least.height();
+        if (child->width() < least.width()) {
+            problems.append(where + u": "_s + describe(child) + u" %1 wide below %2"_s.arg(child->width()).arg(least.width()));
+        }
+        if (child->height() < leastHeight) {
+            problems.append(where + u": "_s + describe(child) + u" %1 high below %2"_s.arg(child->height()).arg(leastHeight));
+        }
+    }
+    return problems;
+}
 }
 
 /**
@@ -237,51 +293,18 @@ private Q_SLOTS:
                 dialog.showPage(id, tab);
                 settle();
                 const QString where = id + u' ' + QString::number(tab);
-                if (tabs && tabs->tabBar()->isVisible()) {
-                    // The current tab is shown in full, scrolling the tab bar if need be.
-                    if (!tabs->usesScrollButtons()) {
-                        problems.append(where + u": tabs don't scroll"_s);
-                    }
-                    const QRect shown = tabs->tabBar()->tabRect(tab);
-                    if (!tabs->tabBar()->rect().contains(shown)) {
-                        problems.append(
-                            where + u": tab %1 at %2–%3 outside its bar of %4"_s.arg(tab).arg(shown.left()).arg(shown.right()).arg(tabs->tabBar()->width()));
-                    }
+                // Groups that read a status when shown, such as Plasma Vault's,
+                // can grow after the first layout pass, so a tab with problems
+                // is measured again until its layout settles.
+                int tabChecked = 0;
+                QStringList tabProblems = inspectTab(dialog, page, tabs, tab, where, &tabChecked);
+                const QDeadlineTimer deadline(3000);
+                while (!tabProblems.isEmpty() && !deadline.hasExpired()) {
+                    QTest::qWait(50);
+                    tabProblems = inspectTab(dialog, page, tabs, tab, where, &tabChecked);
                 }
-                auto *area = page->findChild<AdaptiveScrollArea *>();
-                if (!area) {
-                    problems.append(where + u": no scroll area"_s);
-                    continue;
-                }
-                QWidget *content = area->widget();
-                const QSize needed = content->minimumSizeHint().expandedTo(content->minimumSize());
-                if (content->width() < needed.width() || content->height() < needed.height()) {
-                    problems.append(
-                        where + u": content %1 × %2 below %3 × %4"_s.arg(content->width()).arg(content->height()).arg(needed.width()).arg(needed.height()));
-                }
-                QWidget *shownTab = tabs ? tabs->widget(tab) : content;
-                const auto children = shownTab->findChildren<QWidget *>();
-                for (QWidget *child : children) {
-                    if (!child->isVisibleTo(&dialog) || child->isWindow() || scrolled(child)) {
-                        continue;
-                    }
-                    ++checked;
-                    if (!child->parentWidget()->rect().contains(child->geometry())) {
-                        problems.append(where + u": "_s + describe(child) + u" cut off"_s);
-                    }
-                    // The least size the parent's layout would give it.
-                    if (!managed(child)) {
-                        continue;
-                    }
-                    const QSize least = QWidgetItem(child).minimumSize();
-                    const int leastHeight = child->hasHeightForWidth() ? child->heightForWidth(child->width()) : least.height();
-                    if (child->width() < least.width()) {
-                        problems.append(where + u": "_s + describe(child) + u" %1 wide below %2"_s.arg(child->width()).arg(least.width()));
-                    }
-                    if (child->height() < leastHeight) {
-                        problems.append(where + u": "_s + describe(child) + u" %1 high below %2"_s.arg(child->height()).arg(leastHeight));
-                    }
-                }
+                checked += tabChecked;
+                problems += tabProblems;
             }
         }
         QVERIFY2(checked > 500, qPrintable(QString::number(checked)));
