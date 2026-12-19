@@ -237,6 +237,46 @@ FilePublish::Publication FilePublish::publishNoReplace(int temporaryFd, const QS
     return publishCopy(temporaryFd, from.constData(), to.constData(), destination);
 }
 
+QString FilePublish::renameWithoutReplacing(const QString &source, const QString &destination)
+{
+    const QByteArray from = QFile::encodeName(source);
+    const QByteArray to = QFile::encodeName(destination);
+    if (renameNoReplace(from.constData(), to.constData()) == 0) {
+        return {};
+    }
+    if (!renameUnsupported(errno)) {
+        return systemError(errno);
+    }
+    struct stat sourceInfo;
+    if (::lstat(from.constData(), &sourceInfo) != 0) {
+        return systemError(errno);
+    }
+    if (!S_ISDIR(sourceInfo.st_mode)) {
+        if (linkNoFollow(from.constData(), to.constData()) == 0) {
+            ::unlink(from.constData());
+            return {};
+        }
+        const int linkError = errno;
+        struct stat linked;
+        // A network filesystem can report EEXIST for a retried link that did succeed; the name is then this very file.
+        if (linkError == EEXIST && ::lstat(to.constData(), &linked) == 0 && sameFile(sourceInfo, linked)) {
+            ::unlink(from.constData());
+            return {};
+        }
+        if (!linkUnsupported(linkError)) {
+            return systemError(linkError);
+        }
+    }
+    struct stat existing;
+    if (::lstat(to.constData(), &existing) == 0) {
+        return systemError(EEXIST);
+    }
+    if (errno != ENOENT) {
+        return systemError(errno);
+    }
+    return ::rename(from.constData(), to.constData()) == 0 ? QString() : systemError(errno);
+}
+
 void FilePublish::Testing::setSyscalls(const Syscalls &hooks)
 {
     syscalls() = hooks;
