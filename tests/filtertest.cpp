@@ -19,6 +19,7 @@
 #include <KActionCollection>
 #include <KCategorizedSortFilterProxyModel>
 #include <KCategorizedView>
+#include <KDirLister>
 #include <KDirModel>
 #include <KFilePlacesModel>
 #include <KIO/Global>
@@ -1404,6 +1405,36 @@ private Q_SLOTS:
         QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker);
         QTest::mouseClick(listing->viewport(), Qt::LeftButton, Qt::NoModifier, marker);
         QVERIFY(view.selectedItems().isEmpty());
+    }
+
+    // GH1082: KIO can report a folder complete before handing this view the
+    // items it already has, as when another lister listed it first. The view
+    // reports the listing ready only once the items are shown.
+    void listingReadyWaitsForTheItems()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        for (const QString &name : {QStringLiteral("one"), QStringLiteral("two"), QStringLiteral("three")}) {
+            QVERIFY(QDir(directory.path()).mkdir(name));
+        }
+        const QUrl url = QUrl::fromLocalFile(directory.path());
+        FolderView view;
+        view.setUrl(url);
+        QTRY_COMPARE(view.itemCount(), 3);
+        view.setUrl(m_a);
+        QTRY_COMPARE(view.itemCount(), 3);
+
+        QList<int> countsWhenReady;
+        connect(&view, &FolderView::listingReady, &view, [&view, &countsWhenReady] {
+            countsWhenReady.append(view.itemCount());
+        });
+        view.setUrl(url);
+        auto *lister = view.findChild<KDirLister *>();
+        QVERIFY(lister);
+        QVERIFY(view.itemCount() < 3);
+        Q_EMIT lister->listingDirCompleted(url);
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTRY_COMPARE(countsWhenReady, QList<int>{3});
     }
 
     void selectionMarkersAndModeToggleWithoutActivation()
