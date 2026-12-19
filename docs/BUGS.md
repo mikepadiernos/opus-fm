@@ -59,7 +59,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#802][issue-802]   | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
 | [#800][issue-800]   | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
 | [#798][issue-798]   | [Settings and Yazi mode tests race on the shared test-mode `kiorc`](#shared-kiorc-test-race)                           | ![Yes][yes] | ![Merged][merged]           |
-| [#797][issue-797]   | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Development][development] |
+| [#797][issue-797]   | [`treeFollowsTheActivePane` times out under load](#combined-panel-tree-test-timeout)                                   | ![No][no]   | ![Review][review]           |
 | [#785][issue-785]   | [`install.sh` build stops with "subcommand failed"](#install-build-failure)                                            | ![Yes][yes] | ![Merged][merged]           |
 | [#756][issue-756]   | [Abbreviated breadcrumbs spread their segments across the location bar](#abbreviated-breadcrumb-spacing)               | ![Yes][yes] | ![Merged][merged]           |
 | [#752][issue-752]   | [Opening the app and Preferences takes a long time](#slow-startup-and-preferences)                                     | ![Yes][yes] | ![Merged][merged]           |
@@ -362,7 +362,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Combined panel tree test timeout
 
-- **Issue:** [#797][issue-797] ![Development][development]
+- **Issue:** [#797][issue-797] ![Review][review]
 - **Severity:** Low (tests only, possibly slow roots)
 - **Summary:** `combinedpaneltest::treeFollowsTheActivePane` fails about 1 in 8
   runs when the suite runs under load, and passes when run alone.
@@ -375,16 +375,17 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** The folder is in a temporary folder several levels below
   `/`, so the Root tree lists each ancestor before it can select it, which can
   exceed `QTRY_COMPARE`'s default 5 s.
-- **Resolution:** Not fixed and not reproduced. About 150 runs found no failure:
-  the function alone, the function with 6 to 8 CPU-bound processes and folder
-  churn in `/tmp`, the full binary, full `ctest -j4` runs and group repeats,
-  with and without the [#798][issue-798] fix. That fix also removes shared
-  configuration as a possible cause. Unconfirmed leads: `FolderTree::reveal`
-  clears every tree's selection, including the current index, so a reveal of the
-  other pane's folder would undo the Root tree's position; and the tree's
-  `KDirModel` lacks the relist that [#696][issue-696] added to `FolderView`.
-  Proposed: wait for the tree's listing instead of a fixed timeout if the
-  failure recurs.
+- **Resolution:** Not reproduced. About 150 runs found no failure: the function
+  alone, the function with 6 to 8 CPU-bound processes and folder churn in
+  `/tmp`, the full binary, full `ctest -j4` runs and group repeats, with and
+  without the [#798][issue-798] fix. That fix also removes shared configuration
+  as a possible cause. Unconfirmed leads: `FolderTree::reveal` clears every
+  tree's selection, including the current index, so a reveal of the other pane's
+  folder would undo the Root tree's position; and the tree's `KDirModel` lacks
+  the relist that [#696][issue-696] added to `FolderView`. The test now waits up
+  to 20 seconds instead of the default 5 seconds, which covers listing every
+  ancestor under load. It passed alone and in five consecutive runs beside six
+  CPU-bound processes; the leads above remain unconfirmed.
 
 ## Completed reports
 
