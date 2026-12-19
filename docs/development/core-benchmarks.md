@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Development guide](https://img.shields.io/badge/guide-development-3daee9?style=flat-square)](README.md)
 [![M32.06 Performance](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)](../refinements/05-performance.md)
-[![Issue #480](https://img.shields.io/badge/issue-%23480-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/480)
+[![Issue #480](https://img.shields.io/badge/issue-%23480-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/480)
 
 `tests/corebenchmark.cpp` times core code that runs once per item, such as per
 search result or per listed name, on fixed generated inputs. It found that

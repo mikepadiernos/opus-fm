@@ -18,7 +18,7 @@ to build and contribute.
 
 > [!NOTE] M01–M32 are merged into `main`. The latest published version remains
 > v0.2.0; use the [roadmap](ROADMAP.md) for merged scope and the
-> [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
+> [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions. Badges use the project palette as a visual aid; status is
 > also stated in text. See the [status legend](../legend.md) for board badges.
 
@@ -86,7 +86,8 @@ flowchart TD
 
 Related proposals:
 [Code health refactor plan](refinements/07-code-health-refactor-plan.md) ·
-[Code health issue drafts](refinements/08-code-health-issue-drafts.md)
+[Code health issue drafts](refinements/08-code-health-issue-drafts.md) ·
+[December 2026 code review](refinements/09-code-review-2026-12.md)
 
 ### Status and tracking
 

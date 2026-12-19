@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Acceptance index](https://img.shields.io/badge/acceptance-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #807](https://img.shields.io/badge/issue-%23807-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/807)
+[![Issue #807](https://img.shields.io/badge/issue-%23807-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/807)
 ![M32.01 Realistic workloads](https://img.shields.io/badge/M32.01-Realistic%20workloads-8957e5?style=flat-square)
 
 **Goal:** measure performance, reliability and resource use across realistic
@@ -166,8 +166,8 @@ session.
 [Acceptance index](README.md) ·
 [M32.01 Review and acceptance](../refinements/00-review-and-acceptance.md)
 
-[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
-[issue-807]: https://github.com/mikepadiernos/plasma-opus/issues/807
-[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
-[issue-818]: https://github.com/mikepadiernos/plasma-opus/issues/818
-[issue-821]: https://github.com/mikepadiernos/plasma-opus/issues/821
+[issue-477]: https://github.com/mikepadiernos/opus-fm/issues/477
+[issue-807]: https://github.com/mikepadiernos/opus-fm/issues/807
+[issue-817]: https://github.com/mikepadiernos/opus-fm/issues/817
+[issue-818]: https://github.com/mikepadiernos/opus-fm/issues/818
+[issue-821]: https://github.com/mikepadiernos/opus-fm/issues/821

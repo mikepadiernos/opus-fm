@@ -245,7 +245,7 @@ packages:
 - **Brace-initialized appends:** name the element type, as in
   `list.append(Type{a, {}})`. Some compilers find an untyped brace list with
   empty or nested braces ambiguous between `QList::append` overloads
-  ([#785](https://github.com/mikepadiernos/plasma-opus/issues/785)).
+  ([#785](https://github.com/mikepadiernos/opus-fm/issues/785)).
 - **Installer:** keep `install.sh` in step with `CMakeLists.txt`. When adding a
   required or optional package, add it to the installer's per-distribution
   package lists and cover the change in `tests/installtest.sh`, which reads the
@@ -322,7 +322,7 @@ stay open until they are resolved, even after a related milestone merges.
 
 Start release notes from the [release notes template](../releases/TEMPLATE.md).
 Published releases are listed on the
-[releases page](https://github.com/mikepadiernos/plasma-opus/releases).
+[releases page](https://github.com/mikepadiernos/opus-fm/releases).
 
 ---
 

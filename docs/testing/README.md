@@ -34,12 +34,12 @@ building and running the suite. Every test uses temporary folders and
 `QStandardPaths` test mode, and under `ctest` each test binary gets its own home
 folder, so no test reads or changes your files, trash or settings.
 
-[#470]: https://github.com/mikepadiernos/plasma-opus/issues/470
-[#471]: https://github.com/mikepadiernos/plasma-opus/issues/471
-[#472]: https://github.com/mikepadiernos/plasma-opus/issues/472
-[#491]: https://github.com/mikepadiernos/plasma-opus/issues/491
-[#473]: https://github.com/mikepadiernos/plasma-opus/issues/473
-[#474]: https://github.com/mikepadiernos/plasma-opus/issues/474
-[#475]: https://github.com/mikepadiernos/plasma-opus/issues/475
-[#678]: https://github.com/mikepadiernos/plasma-opus/issues/678
-[#679]: https://github.com/mikepadiernos/plasma-opus/issues/679
+[#470]: https://github.com/mikepadiernos/opus-fm/issues/470
+[#471]: https://github.com/mikepadiernos/opus-fm/issues/471
+[#472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[#491]: https://github.com/mikepadiernos/opus-fm/issues/491
+[#473]: https://github.com/mikepadiernos/opus-fm/issues/473
+[#474]: https://github.com/mikepadiernos/opus-fm/issues/474
+[#475]: https://github.com/mikepadiernos/opus-fm/issues/475
+[#678]: https://github.com/mikepadiernos/opus-fm/issues/678
+[#679]: https://github.com/mikepadiernos/opus-fm/issues/679

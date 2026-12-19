@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "activityassociations.h"
+#include "urlprivacy.h"
 
 #include <KLocalizedString>
 
@@ -101,8 +102,8 @@ void ActivityAssociations::save(KConfigGroup group, const QList<Association> &as
         entry.writeEntry("Workspace", association.workspaceId);
         entry.writeEntry("InheritBehaviors", association.inheritBehaviors);
         writeBehaviors(entry, association.behaviors);
-        entry.writeEntry("PrimaryFolder", association.primaryFolder.toString(QUrl::FullyEncoded));
-        entry.writeEntry("SecondaryFolder", association.secondaryFolder.toString(QUrl::FullyEncoded));
+        entry.writeEntry("PrimaryFolder", UrlPrivacy::withoutSecrets(association.primaryFolder).toString(QUrl::FullyEncoded));
+        entry.writeEntry("SecondaryFolder", UrlPrivacy::withoutSecrets(association.secondaryFolder).toString(QUrl::FullyEncoded));
         entry.writeEntry("Removed", association.removed);
     }
 }

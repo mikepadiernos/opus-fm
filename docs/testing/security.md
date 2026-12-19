@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](https://img.shields.io/badge/testing-records-3daee9?style=flat-square)](README.md)
 [![M32.07 Testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)](../refinements/06-testing.md)
-[![Issue #473](https://img.shields.io/badge/issue-%23473-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/473)
+[![Issue #473](https://img.shields.io/badge/issue-%23473-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/473)
 
 Where Plasma Opus handles data it didn't create, what protects each boundary,
 which tests check it with hostile input, and what this review found and fixed.
@@ -128,8 +128,8 @@ extend the earlier code-only review without removing the remaining risks above.
   Connect, Plasma Vault, portal handoffs or production remote interoperability;
   see [Not exercised](../acceptance/integrations.md#not-exercised).
 
-[#883]: https://github.com/mikepadiernos/plasma-opus/issues/883
-[#884]: https://github.com/mikepadiernos/plasma-opus/issues/884
+[#883]: https://github.com/mikepadiernos/opus-fm/issues/883
+[#884]: https://github.com/mikepadiernos/opus-fm/issues/884
 
 ---
 

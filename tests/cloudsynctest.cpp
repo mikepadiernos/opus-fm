@@ -429,6 +429,27 @@ private Q_SLOTS:
         QCOMPARE(CloudSync::managingEngine(QString(), locations), QString());
     }
 
+    void storesRemotesWithoutCredentials()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        KConfig config(dir.filePath(QStringLiteral("cloudsyncrc")), KConfig::SimpleConfig);
+        KConfigGroup group = config.group(QStringLiteral("CloudSyncPairs"));
+        const Pair pair =
+            webdavPair(QStringLiteral("/home/u/Docs"), QStringLiteral("webdavs://user:secret@cloud.example/dav/Docs/?access_token=abc&view=list#key"));
+
+        QString error;
+        QVERIFY2(save(group, {pair}, &error), qPrintable(error));
+        const QString stored = group.group(pair.id).readEntry("Remote");
+        QVERIFY2(!stored.contains(QStringLiteral("secret")), qPrintable(stored));
+        QVERIFY2(!stored.contains(QStringLiteral("abc")), qPrintable(stored));
+        QVERIFY2(!stored.contains(QStringLiteral("key")), qPrintable(stored));
+
+        const QList<Pair> loaded = load(group);
+        QCOMPARE(loaded.size(), 1);
+        QCOMPARE(loaded.first().remote, QUrl(QStringLiteral("webdavs://user@cloud.example/dav/Docs?view=list")));
+    }
+
     void loadAndSave()
     {
         QTemporaryDir dir;

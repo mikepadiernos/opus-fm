@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.01 Review and acceptance](https://img.shields.io/badge/M32.01-Review%20and%20acceptance-8957e5?style=flat-square)
 [![Acceptance records](https://img.shields.io/badge/acceptance-records-3daee9?style=flat-square)](../acceptance/README.md)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
@@ -124,16 +124,16 @@ test results of the other subsections and does not repeat them.
 
 [Refinements index](README.md) · Next: [M32.02 Menus](01-menus.md) →
 
-[issue-470]: https://github.com/mikepadiernos/plasma-opus/issues/470
-[issue-471]: https://github.com/mikepadiernos/plasma-opus/issues/471
-[issue-472]: https://github.com/mikepadiernos/plasma-opus/issues/472
-[issue-475]: https://github.com/mikepadiernos/plasma-opus/issues/475
-[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
-[issue-805]: https://github.com/mikepadiernos/plasma-opus/issues/805
-[issue-806]: https://github.com/mikepadiernos/plasma-opus/issues/806
-[issue-807]: https://github.com/mikepadiernos/plasma-opus/issues/807
-[issue-808]: https://github.com/mikepadiernos/plasma-opus/issues/808
-[issue-809]: https://github.com/mikepadiernos/plasma-opus/issues/809
-[issue-810]: https://github.com/mikepadiernos/plasma-opus/issues/810
-[issue-811]: https://github.com/mikepadiernos/plasma-opus/issues/811
-[issue-812]: https://github.com/mikepadiernos/plasma-opus/issues/812
+[issue-470]: https://github.com/mikepadiernos/opus-fm/issues/470
+[issue-471]: https://github.com/mikepadiernos/opus-fm/issues/471
+[issue-472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[issue-475]: https://github.com/mikepadiernos/opus-fm/issues/475
+[issue-477]: https://github.com/mikepadiernos/opus-fm/issues/477
+[issue-805]: https://github.com/mikepadiernos/opus-fm/issues/805
+[issue-806]: https://github.com/mikepadiernos/opus-fm/issues/806
+[issue-807]: https://github.com/mikepadiernos/opus-fm/issues/807
+[issue-808]: https://github.com/mikepadiernos/opus-fm/issues/808
+[issue-809]: https://github.com/mikepadiernos/opus-fm/issues/809
+[issue-810]: https://github.com/mikepadiernos/opus-fm/issues/810
+[issue-811]: https://github.com/mikepadiernos/opus-fm/issues/811
+[issue-812]: https://github.com/mikepadiernos/opus-fm/issues/812

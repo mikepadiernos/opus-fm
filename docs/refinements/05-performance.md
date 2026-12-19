@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.06 Performance and startup](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
@@ -16,23 +16,23 @@ preserving behaviour and avoiding unproven language rewrites.
 Performance** → [7. Testing](06-testing.md)
 
 > [!NOTE] **Status:** merged. The [baseline](#baseline)
-> ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477)) is recorded,
-> and loading libmpv on first use
-> ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478)) cut the time
-> to an interactive window by 46%. Targeted fixes
-> ([#479](https://github.com/mikepadiernos/plasma-opus/issues/479)) made opening
+> ([#477](https://github.com/mikepadiernos/opus-fm/issues/477)) is recorded, and
+> loading libmpv on first use
+> ([#478](https://github.com/mikepadiernos/opus-fm/issues/478)) cut the time to
+> an interactive window by 46%. Targeted fixes
+> ([#479](https://github.com/mikepadiernos/opus-fm/issues/479)) made opening
 > Preferences 30% faster than the baseline, short of its 40% target. Opt-in
 > [build options](../development/build-performance.md)
-> ([#677](https://github.com/mikepadiernos/plasma-opus/issues/677)) made a Debug
+> ([#677](https://github.com/mikepadiernos/opus-fm/issues/677)) made a Debug
 > build after changing one source file about 72% faster in the dev container.
 > [Core benchmarks](../development/core-benchmarks.md)
-> ([#480](https://github.com/mikepadiernos/plasma-opus/issues/480)) found
-> ranking search results to be the only slow per-item path; it is now 6 to 14
-> times faster in C++, and no hotspot showed enough benefit to integrate Rust.
+> ([#480](https://github.com/mikepadiernos/opus-fm/issues/480)) found ranking
+> search results to be the only slow per-item path; it is now 6 to 14 times
+> faster in C++, and no hotspot showed enough benefit to integrate Rust.
 > Reproducible [checks](../development/performance.md#checks)
-> ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481)) profile a
-> start through every Preferences page under `ctest`, test a libmpv that can't
-> be used, and compare labelled runs, all without timing thresholds. The
+> ([#481](https://github.com/mikepadiernos/opus-fm/issues/481)) profile a start
+> through every Preferences page under `ctest`, test a libmpv that can't be
+> used, and compare labelled runs, all without timing thresholds. The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.06; its
 > issues and the project board track status.
 
@@ -53,12 +53,11 @@ settings or switching pages take, or how long builds take, so there is no
 evidence of where time goes.
 
 The [slow startup and Preferences](../BUGS.md#slow-startup-and-preferences) bug
-([#752](https://github.com/mikepadiernos/plasma-opus/issues/752)) recorded
-one-off timings for a Debug build in the headless dev container, not on Plasma:
-the main window was shown in about 150 ms and Preferences in about 260 ms. Its
-fix reads slow settings statuses only when their tab is shown and skips an
-unneeded tray probe at startup; building pages when first shown is left to this
-plan.
+([#752](https://github.com/mikepadiernos/opus-fm/issues/752)) recorded one-off
+timings for a Debug build in the headless dev container, not on Plasma: the main
+window was shown in about 150 ms and Preferences in about 260 ms. Its fix reads
+slow settings statuses only when their tab is shown and skips an unneeded tray
+probe at startup; building pages when first shown is left to this plan.
 
 M32.06 asks to:
 
@@ -90,31 +89,31 @@ change against the same baseline under matching conditions.
    opening and first-page readiness. Record machine, build, session, input data,
    sample counts, timing distributions and memory use. Establish targets from
    the observed baseline rather than inventing thresholds.
-   ([#477](https://github.com/mikepadiernos/plasma-opus/issues/477))
+   ([#477](https://github.com/mikepadiernos/opus-fm/issues/477))
 2. Profile the baseline, separate GUI-thread work from I/O and external
    dependencies, and rank bottlenecks by measured impact. Record regressions and
    noise before deciding what to change.
 3. Defer nonessential startup work where safe, preserving restored sessions,
    pane readiness, error reporting and user-selected startup behaviour. Compare
    results against the same baseline.
-   ([#478](https://github.com/mikepadiernos/plasma-opus/issues/478))
+   ([#478](https://github.com/mikepadiernos/opus-fm/issues/478))
 4. Improve settings opening and page switching with measured lazy creation or
    safe background loading. Preserve search, validation, unsaved edits,
    Apply/Cancel and immediate effects even on unopened pages.
-   ([#479](https://github.com/mikepadiernos/plasma-opus/issues/479))
+   ([#479](https://github.com/mikepadiernos/opus-fm/issues/479))
 5. Measure clean and incremental build times, identify bottlenecks and evaluate
    improvements against the same baseline without compromising build correctness
    or the existing CMake workflow.
-   ([#677](https://github.com/mikepadiernos/plasma-opus/issues/677))
+   ([#677](https://github.com/mikepadiernos/opus-fm/issues/677))
 6. Prototype Rust for suitable profiled, self-contained core hotspots and
    integrate where benchmarks show a benefit. Use a narrow safe interface;
    account for build, packaging and dependency costs. The M21 pilot can inform
    this work. Keep widgets, settings and KIO operations in Qt/KDE.
-   ([#480](https://github.com/mikepadiernos/plasma-opus/issues/480))
+   ([#480](https://github.com/mikepadiernos/opus-fm/issues/480))
 7. Repeat measurements under matching conditions and add functional regression
    tests for optimized paths, errors and cancellation. Keep ordinary test
    pass/fail criteria independent of hardware-specific timing.
-   ([#481](https://github.com/mikepadiernos/plasma-opus/issues/481))
+   ([#481](https://github.com/mikepadiernos/opus-fm/issues/481))
 
 ## Baseline
 
@@ -137,8 +136,8 @@ their share:
   Preferences, led by Translation at 22%.
 
 The targets are a 20% lower `window-interactive` for
-[#478](https://github.com/mikepadiernos/plasma-opus/issues/478), and for
-[#479](https://github.com/mikepadiernos/plasma-opus/issues/479) a 40% faster
+[#478](https://github.com/mikepadiernos/opus-fm/issues/478), and for
+[#479](https://github.com/mikepadiernos/opus-fm/issues/479) a 40% faster
 Preferences with every page's first visit under 100 ms, without timing
 thresholds in the ordinary tests. Cold, compositor and Plasma runs aren't part
 of the baseline; see

@@ -108,8 +108,8 @@ on non-secret fixtures, and distinguish generated speech text from a human
 listening assessment. Use synthetic loopback services for the
 [privacy scenarios](privacy.md), not production credentials.
 
-[#471]: https://github.com/mikepadiernos/plasma-opus/issues/471
-[#472]: https://github.com/mikepadiernos/plasma-opus/issues/472
-[#491]: https://github.com/mikepadiernos/plasma-opus/issues/491
-[#893]: https://github.com/mikepadiernos/plasma-opus/issues/893
-[#897]: https://github.com/mikepadiernos/plasma-opus/issues/897
+[#471]: https://github.com/mikepadiernos/opus-fm/issues/471
+[#472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[#491]: https://github.com/mikepadiernos/opus-fm/issues/491
+[#893]: https://github.com/mikepadiernos/opus-fm/issues/893
+[#897]: https://github.com/mikepadiernos/opus-fm/issues/897

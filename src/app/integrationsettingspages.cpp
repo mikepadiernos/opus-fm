@@ -54,6 +54,7 @@
 #include "settingswidgets.h"
 #include "statusreader.h"
 #include "symbolicicon.h"
+#include "systemsettingsmodule.h"
 #include "terminalproviders.h"
 #include "traypolicy.h"
 #include "vaultsettings.h"
@@ -68,7 +69,6 @@
 #include <KConfigGroup>
 #include <KGlobalAccel>
 #include <KIO/ApplicationLauncherJob>
-#include <KIO/CommandLauncherJob>
 #include <KIO/JobUiDelegateFactory>
 #include <KKeySequenceWidget>
 #include <KLocalizedString>
@@ -266,25 +266,16 @@ void report(KMessageWidget *message, KMessageWidget::MessageType type, const QSt
 /// @p args are passed to the module, as with kcmshell6 --args.
 void openSettingsModule(const QString &module, const QString &missing, KMessageWidget *message, const QString &args = {})
 {
-    // QWidgets modules, such as KDE Connect's, are installed apart from the QML ones.
-    if (!KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), module).isValid()
-        && !KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings_qwidgets"), module).isValid()) {
+    if (!SystemSettingsModule::isInstalled(module)) {
         report(message, KMessageWidget::Error, missing);
         return;
     }
-    QStringList arguments{module};
-    if (!args.isEmpty()) {
-        arguments << QStringLiteral("--args") << args;
+    const auto launchFailed = [message](const QString &error) {
+        report(message, KMessageWidget::Error, i18nc("@info %1 is an error message", "Could not open System Settings: %1", error));
+    };
+    if (const QString error = SystemSettingsModule::open(module, args, message, launchFailed); !error.isEmpty()) {
+        launchFailed(error);
     }
-    const QString kcmshell = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-    auto *job =
-        kcmshell.isEmpty() ? new KIO::CommandLauncherJob(QStringLiteral("systemsettings"), arguments) : new KIO::CommandLauncherJob(kcmshell, arguments);
-    QObject::connect(job, &KJob::result, message, [message](KJob *job) {
-        if (job->error()) {
-            report(message, KMessageWidget::Error, i18nc("@info %1 is an error message", "Could not open System Settings: %1", job->errorString()));
-        }
-    });
-    job->start();
 }
 
 QString plasmaOpusExecutable()

@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](README.md)](README.md)
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
-[![Issue #474](https://img.shields.io/badge/issue-%23474-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/474)
+[![Issue #474](https://img.shields.io/badge/issue-%23474-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/474)
 
 This record combines isolated tests for settings, sessions and backups with
 bounded real-application observations of synthetic remote credentials. It
@@ -48,9 +48,9 @@ catalog, folder gates, file encryption, rclone, remote profiles and remote
 mounts test suites passed in an isolated host test environment. These suites do
 not cover every setting or secret. Synthetic KConfig tests reproduced
 credential-bearing tab URLs on disk
-([#889](https://github.com/mikepadiernos/plasma-opus/issues/889)). The session
-and workspace catalog suites pass with filtering on save and cleanup of legacy
-tab URLs when they are loaded. On 2026-12-15, the session, settings backup,
+([#889](https://github.com/mikepadiernos/opus-fm/issues/889)). The session and
+workspace catalog suites pass with filtering on save and cleanup of legacy tab
+URLs when they are loaded. On 2026-12-15, the session, settings backup,
 workspace catalog, folder gates, file encryption, rclone, remote profiles and
 remote mounts suites also passed in the isolated Fedora development container.
 
@@ -96,7 +96,7 @@ collection through Secret Service. That bootstrap failure does not establish an
 application defect. A subsequent delayed unlock left the password server unable
 to retrieve its saved entry until that daemon was restarted with the wallet
 already unlocked. This separate integration limitation is tracked in
-[#897](https://github.com/mikepadiernos/plasma-opus/issues/897) and the
+[#897](https://github.com/mikepadiernos/opus-fm/issues/897) and the
 [wallet-unlock caveat](../CAVEATS.md#delayed-kde-wallet-unlock).
 
 ### Bounded artifact audit

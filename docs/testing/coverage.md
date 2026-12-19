@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](https://img.shields.io/badge/testing-records-3daee9?style=flat-square)](README.md)
 [![M32.07 Testing](https://img.shields.io/badge/M32.07-Functional%20and%20security%20testing-8957e5?style=flat-square)](../refinements/06-testing.md)
-[![Issue #470](https://img.shields.io/badge/issue-%23470-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/470)
+[![Issue #470](https://img.shields.io/badge/issue-%23470-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/470)
 
 An inventory of what Plasma Opus implements, how each part is reached, and which
 automated tests or documented manual checks cover it. Line coverage shows where
@@ -172,9 +172,9 @@ lists them.
   once while another test ran alongside it in the slower instrumented build, and
   passed twice on its own; a flaky test can lower the figures slightly.
 
-[#470]: https://github.com/mikepadiernos/plasma-opus/issues/470
-[#471]: https://github.com/mikepadiernos/plasma-opus/issues/471
-[#473]: https://github.com/mikepadiernos/plasma-opus/issues/473
+[#470]: https://github.com/mikepadiernos/opus-fm/issues/470
+[#471]: https://github.com/mikepadiernos/opus-fm/issues/471
+[#473]: https://github.com/mikepadiernos/opus-fm/issues/473
 
 ---
 

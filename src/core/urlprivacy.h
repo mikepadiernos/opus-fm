@@ -12,4 +12,12 @@ namespace UrlPrivacy
  * @returns The sanitized URL.
  */
 QUrl withoutCredentials(const QUrl &url);
+
+/**
+ * Removes the password, fragment and credential-like query parameters, but
+ * keeps the user name, which identifies the account a saved location signs in to.
+ * @param url The URL to sanitize.
+ * @returns The sanitized URL.
+ */
+QUrl withoutSecrets(const QUrl &url);
 }
