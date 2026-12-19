@@ -201,12 +201,13 @@ QString ArchiveWriter::write(const QString &archivePath, Format format, const QS
             return archive_write_set_format_7zip(writer) == ARCHIVE_OK;
         });
     }
-    // Remove an incomplete archive, but never a file that was there before.
-    const bool existed = QFileInfo::exists(archivePath);
-    auto discard = qScopeGuard([existed, &archivePath] {
-        if (!existed) {
-            QFile::remove(archivePath);
-        }
+    // Claim the name first: the caller chose it earlier, and KArchive would replace a file created since.
+    if (QFile claimed(archivePath); !claimed.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        return claimed.errorString();
+    }
+    // This call created the file, so an incomplete archive can be removed.
+    auto discard = qScopeGuard([&archivePath] {
+        QFile::remove(archivePath);
     });
     const std::unique_ptr<KArchive> archive = createArchive(archivePath, format);
     if (!archive->open(QIODevice::WriteOnly)) {
