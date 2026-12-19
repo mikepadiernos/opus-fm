@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.02 Menus](https://img.shields.io/badge/M32.02-Menus-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
@@ -16,13 +16,12 @@ Menus** → [3. Layouts](02-layouts.md) → [4. Interaction](03-interaction.md) 
 [7. Testing](06-testing.md)
 
 > [!NOTE] **Status:** merged. Action-state synchronization
-> ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482)), the menu
-> reorganization
-> ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458)), toolbar
-> discovery ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460))
-> and context-menu customization
-> ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673)) are
-> implemented; see [Implemented menu layout](#implemented-menu-layout),
+> ([#482](https://github.com/mikepadiernos/opus-fm/issues/482)), the menu
+> reorganization ([#458](https://github.com/mikepadiernos/opus-fm/issues/458)),
+> toolbar discovery
+> ([#460](https://github.com/mikepadiernos/opus-fm/issues/460)) and context-menu
+> customization ([#673](https://github.com/mikepadiernos/opus-fm/issues/673))
+> are implemented; see [Implemented menu layout](#implemented-menu-layout),
 > [Toolbar and pane actions](#toolbar-and-pane-actions) and
 > [Context-menu customization](#context-menu-customization). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.02; its
@@ -74,7 +73,7 @@ M32.02 asks to:
 
 ## Implemented menu layout
 
-[#458](https://github.com/mikepadiernos/plasma-opus/issues/458) reorganized the
+[#458](https://github.com/mikepadiernos/opus-fm/issues/458) reorganized the
 menus in `src/app/opus-file-managerui.rc` (version 82) without renaming any
 action. Shortcuts and main toolbar customization are stored outside the menu
 layout, so they are kept; because the version increased, KXmlGui replaces a
@@ -208,7 +207,7 @@ and visibility toggling across menu rebuilds.
 migration from the previous layout, as tracked in
 [#998](https://github.com/mikepadiernos/opus-fm/issues/998).
 
-[#460](https://github.com/mikepadiernos/plasma-opus/issues/460) started from a
+[#460](https://github.com/mikepadiernos/opus-fm/issues/460) started from a
 review of the main and pane toolbars at window widths from 1,100 down to 300
 pixels:
 
@@ -243,7 +242,7 @@ Toolbar placement, per-region toolbars and reset are part of the
 
 ## Context-menu customization
 
-[#673](https://github.com/mikepadiernos/plasma-opus/issues/673) extends the M02
+[#673](https://github.com/mikepadiernos/opus-fm/issues/673) extends the M02
 action choices on **Preferences › Context Menu › Actions**. The list of entries
 is now in menu order:
 
@@ -595,19 +594,19 @@ Text editor content
 2. Propose consistent names, grouping and placement for existing actions. Review
    menu changes against keyboard access, translations, active-pane context and
    destructive-action confirmations before implementing them.
-   ([#458](https://github.com/mikepadiernos/plasma-opus/issues/458))
+   ([#458](https://github.com/mikepadiernos/opus-fm/issues/458))
 3. Improve toolbar and pane-action discovery and narrow-window overflow.
    Preserve shortcut bindings, current toolbar configuration and an obvious
    indication of which pane an action affects.
-   ([#460](https://github.com/mikepadiernos/plasma-opus/issues/460))
+   ([#460](https://github.com/mikepadiernos/opus-fm/issues/460))
 4. Synchronize enabled, checked and visible action state after selection,
    navigation and tab changes. Keep an open context menu tied to the selection
    for which it was invoked.
-   ([#482](https://github.com/mikepadiernos/plasma-opus/issues/482))
+   ([#482](https://github.com/mikepadiernos/opus-fm/issues/482))
 5. Let users reorder, hide and restore Plasma Opus actions in context menus,
    extending the M02 action choices, with a reset to defaults. Keep KDE
    service-menu order and Dolphin-shared visibility separate. (MiXplorer)
-   ([#673](https://github.com/mikepadiernos/plasma-opus/issues/673))
+   ([#673](https://github.com/mikepadiernos/opus-fm/issues/673))
 6. Exercise mouse and keyboard menu use, empty and mixed selections, remote
    locations, pane changes while a menu is open and restored customizations. Add
    focused regression tests alongside the changes.

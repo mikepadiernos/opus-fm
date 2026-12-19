@@ -31,12 +31,11 @@ QString suffix(Format format);
 /**
  * Writes a new archive. Folders are added with everything below them.
  * Each source keeps its own name at the top of the archive.
- * @param archivePath the archive to create; an existing file is replaced
+ * @param archivePath the archive to create; an existing file is refused
  * @param format the archive format
  * @param sources local paths of the files and folders to add
- * @returns an empty string on success, otherwise KArchive's error text. A
- *          failed write removes the incomplete archive unless the file
- *          existed before.
+ * @returns an empty string on success, otherwise the error text. A failed
+ *          write removes the incomplete archive.
  */
 QString write(const QString &archivePath, Format format, const QStringList &sources);
 

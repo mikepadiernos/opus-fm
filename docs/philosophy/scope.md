@@ -13,7 +13,7 @@ the philosophy series builds on this scope.
 > [!NOTE] Milestones M01–M32 are merged into `main`. The latest published
 > release is still v0.2.0; see the [roadmap](../ROADMAP.md) for merged project
 > scope and the
-> [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
+> [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions. The [roadmap](../ROADMAP.md) is the source of truth for
 > feature status.
 

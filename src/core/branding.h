@@ -25,7 +25,7 @@ struct PresentationColors {
     QColor background;
     /// The wordmark "Plasma", the version and the description.
     QColor text;
-    /// The folder and the wordmark "Opus".
+    /// The wordmark "Opus". The folder mark is always the brand blue.
     QColor accent;
 
     bool operator==(const PresentationColors &) const = default;

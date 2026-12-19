@@ -1427,8 +1427,8 @@ announcements; with older Qt, as alerts from the widget showing the text.
 
 The limitations of Yazi mode and its settings, with recommendations, are tracked
 in [Caveats: Yazi mode](../CAVEATS.md#yazi-mode)
-([#723](https://github.com/mikepadiernos/plasma-opus/issues/723)) and
+([#723](https://github.com/mikepadiernos/opus-fm/issues/723)) and
 [Caveats: Yazi mode settings](../CAVEATS.md#yazi-mode-settings)
-([#725](https://github.com/mikepadiernos/plasma-opus/issues/725)). The milestone
+([#725](https://github.com/mikepadiernos/opus-fm/issues/725)). The milestone
 plans are in the roadmap under [M25: Yazi mode](../ROADMAP.md#m25-yazi-mode) and
 [M26: Yazi mode settings](../ROADMAP.md#m26-yazi-mode-settings).

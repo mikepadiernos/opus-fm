@@ -939,9 +939,9 @@ The main limits to keep in mind:
 
 Every limitation, with recommendations, is tracked in
 [Caveats: Native tagging](../CAVEATS.md#native-tagging)
-([#714](https://github.com/mikepadiernos/plasma-opus/issues/714)) and
+([#714](https://github.com/mikepadiernos/opus-fm/issues/714)) and
 [Caveats: Tagging settings](../CAVEATS.md#tagging-settings)
-([#716](https://github.com/mikepadiernos/plasma-opus/issues/716)). The milestone
+([#716](https://github.com/mikepadiernos/opus-fm/issues/716)). The milestone
 plans are in the roadmap under
 [M23: Native tagging](../ROADMAP.md#m23-native-tagging) and
 [M24: Tagging settings](../ROADMAP.md#m24-tagging-settings).

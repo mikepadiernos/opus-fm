@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Refinements index](https://img.shields.io/badge/refinements-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/28)
+[![Issue #28](https://img.shields.io/badge/issue-%2328-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/28)
 ![M32.03 Layouts](https://img.shields.io/badge/M32.03-Layouts-8957e5?style=flat-square)
 ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
@@ -16,26 +16,25 @@ window, panel, toolbar or session choices.
 [7. Testing](06-testing.md)
 
 > [!NOTE] **Status:** merged. Window restore across display changes
-> ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483)) and pane and
-> panel recovery
-> ([#484](https://github.com/mikepadiernos/plasma-opus/issues/484)) are
-> implemented; see
+> ([#483](https://github.com/mikepadiernos/opus-fm/issues/483)) and pane and
+> panel recovery ([#484](https://github.com/mikepadiernos/opus-fm/issues/484))
+> are implemented; see
 > [Window restore after display changes](#window-restore-after-display-changes)
 > and [Pane and panel recovery](#pane-and-panel-recovery). Small windows, large
 > text and right-to-left layouts
-> ([#464](https://github.com/mikepadiernos/plasma-opus/issues/464)), the
+> ([#464](https://github.com/mikepadiernos/opus-fm/issues/464)), the
 > [five-region layout](#five-region-layout)
-> ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583)) and the
+> ([#583](https://github.com/mikepadiernos/opus-fm/issues/583)) and the
 > [first-run defaults review](#first-run-defaults-review)
-> ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461)) are
-> implemented too, and so are [toolbar custom items](#toolbar-custom-items)
-> ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492)),
+> ([#461](https://github.com/mikepadiernos/opus-fm/issues/461)) are implemented
+> too, and so are [toolbar custom items](#toolbar-custom-items)
+> ([#492](https://github.com/mikepadiernos/opus-fm/issues/492)),
 > [toolbar revert and reset](#toolbar-revert-and-reset)
-> ([#540](https://github.com/mikepadiernos/plasma-opus/issues/540)) and the
+> ([#540](https://github.com/mikepadiernos/opus-fm/issues/540)) and the
 > [built-in action reference](#built-in-action-reference)
-> ([#539](https://github.com/mikepadiernos/plasma-opus/issues/539)), and the
+> ([#539](https://github.com/mikepadiernos/opus-fm/issues/539)), and the
 > [visual conventions](#visual-conventions)
-> ([#462](https://github.com/mikepadiernos/plasma-opus/issues/462)). The
+> ([#462](https://github.com/mikepadiernos/opus-fm/issues/462)). The
 > [roadmap](../ROADMAP.md#m32-refinements) defines the scope of M32.03; its
 > issues and the project board track status. The [Proposal](#proposal) is kept
 > as the original design.
@@ -83,14 +82,14 @@ M32.03 asks to:
   translations and right-to-left layouts;
 - implement the five-region [interface design](../philosophy/designs.md) and
   review first-run defaults
-  ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583));
+  ([#583](https://github.com/mikepadiernos/opus-fm/issues/583));
 - extend the toolbar customizer with custom items, per-toolbar revert and reset,
   and a searchable reference of built-in actions;
 - harmonize spacing, alignment, icons, labels and visual hierarchy.
 
 ## Window restore after display changes
 
-[#483](https://github.com/mikepadiernos/plasma-opus/issues/483) keeps restored
+[#483](https://github.com/mikepadiernos/opus-fm/issues/483) keeps restored
 windows visible when the displays have changed since a placement was saved: a
 display was disconnected, or its resolution or scale changed. Saved placements
 are kept for when the display returns, and KWin keeps deciding where windows go
@@ -134,9 +133,9 @@ with physical displays, X11 and Wayland, has not been verified; see the
 
 ## Pane and panel recovery
 
-[#484](https://github.com/mikepadiernos/plasma-opus/issues/484) reviews how pane
-and panel sizes behave when the layout changes, and adds ways to recover a pane
-or panel that has become too small to use without resetting every size.
+[#484](https://github.com/mikepadiernos/opus-fm/issues/484) reviews how pane and
+panel sizes behave when the layout changes, and adds ways to recover a pane or
+panel that has become too small to use without resetting every size.
 
 | Change                         | Behaviour                                                                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -164,8 +163,8 @@ verified; the tests resize the window directly.
 
 ## Small windows, large text and right-to-left
 
-[#464](https://github.com/mikepadiernos/plasma-opus/issues/464) checks that the
-main window and dialogs stay usable on small screens, with large text and in
+[#464](https://github.com/mikepadiernos/opus-fm/issues/464) checks that the main
+window and dialogs stay usable on small screens, with large text and in
 right-to-left layouts. The target is a minimum size that fits 800 × 600 with the
 default font and 1024 × 600 with text 1.5 times larger.
 
@@ -185,7 +184,7 @@ default font and 1024 × 600 with text 1.5 times larger.
   and tallest pages. The dialog still opens large enough to show the pages
   without scrolling when the screen allows. The page list keeps the fixed width
   KDE Frameworks gives it. The sizes for **Preferences** are those after
-  [#226](https://github.com/mikepadiernos/plasma-opus/issues/226), which stopped
+  [#226](https://github.com/mikepadiernos/opus-fm/issues/226), which stopped
   pages shrinking below 40 characters by 10 lines; see
   [small windows and long translations](04-settings.md#small-windows-and-long-translations).
 - **Compare and Synchronize:** the options and help text scroll in a short
@@ -206,9 +205,9 @@ not been verified; the tests scale the font instead. See the
 
 ## Five-region layout
 
-[#583](https://github.com/mikepadiernos/plasma-opus/issues/583) maps the
-five-region [interface structure](../philosophy/designs.md#interface-structure)
-onto the main window:
+[#583](https://github.com/mikepadiernos/opus-fm/issues/583) maps the five-region
+[interface structure](../philosophy/designs.md#interface-structure) onto the
+main window:
 
 - **Header:** the menu bar and main toolbar.
 - **Left and right columns:** the window's left and right dock areas.
@@ -256,10 +255,9 @@ item.
 
 ## First-run defaults review
 
-[#461](https://github.com/mikepadiernos/plasma-opus/issues/461) reviewed the
-layout a new configuration starts with against the five regions. The defaults
-were last set deliberately, so the review keeps them; no saved configuration is
-changed.
+[#461](https://github.com/mikepadiernos/opus-fm/issues/461) reviewed the layout
+a new configuration starts with against the five regions. The defaults were last
+set deliberately, so the review keeps them; no saved configuration is changed.
 
 | Part            | Default                                                      | Why it stays                                                     |
 | --------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -280,10 +278,10 @@ an explicit reset, as the [execution order](#execution-order) requires.
 
 ## Toolbar custom items
 
-[#492](https://github.com/mikepadiernos/plasma-opus/issues/492) extends the
-toolbar customizer to custom items: the scripts and commands saved in **Scripts
-and Custom Commands…**. Choose **Customize Main Toolbar** to edit the main
-toolbar and both pane toolbars.
+[#492](https://github.com/mikepadiernos/opus-fm/issues/492) extends the toolbar
+customizer to custom items: the scripts and commands saved in **Scripts and
+Custom Commands…**. Choose **Customize Main Toolbar** to edit the main toolbar
+and both pane toolbars.
 
 - **Adding:** Drag a saved command from the **Toolbar Actions** list onto the
   main toolbar or either pane toolbar. A command can be on the main toolbar and
@@ -325,12 +323,12 @@ including renamed commands and other open windows.
 
 ## Toolbar widgets and edge placement
 
-[#921](https://github.com/mikepadiernos/plasma-opus/issues/921) makes each
-pane's **Location Bar** an entry in **Customize Main Toolbar**. Add, remove or
-reorder it using **Add to Toolbar** and **Items on This Toolbar**, or drag it
-between its pane toolbar and the main toolbar. A location bar remains bound to
-its original pane. In narrow panes, it temporarily takes the first position so
-it remains reachable while navigation buttons overflow; the saved order is
+[#921](https://github.com/mikepadiernos/opus-fm/issues/921) makes each pane's
+**Location Bar** an entry in **Customize Main Toolbar**. Add, remove or reorder
+it using **Add to Toolbar** and **Items on This Toolbar**, or drag it between
+its pane toolbar and the main toolbar. A location bar remains bound to its
+original pane. In narrow panes, it temporarily takes the first position so it
+remains reachable while navigation buttons overflow; the saved order is
 unchanged and is shown while customizing. Full breadcrumbs are centered with the
 toolbar controls, with a small edge gap and slightly smaller text.
 
@@ -360,9 +358,9 @@ restarts, placement, reset and narrow panes.
 
 ## Toolbar revert and reset
 
-[#540](https://github.com/mikepadiernos/plasma-opus/issues/540) adds ways to
-undo toolbar edits one toolbar at a time. Toolbar edits are saved as they are
-made, and the **Toolbar Actions** panel now says so.
+[#540](https://github.com/mikepadiernos/opus-fm/issues/540) adds ways to undo
+toolbar edits one toolbar at a time. Toolbar edits are saved as they are made,
+and the **Toolbar Actions** panel now says so.
 
 | Action             | Where                                                                                                       | Restores                                                                           |
 | ------------------ | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -398,10 +396,10 @@ limits.
 
 ## Built-in action reference
 
-[#539](https://github.com/mikepadiernos/plasma-opus/issues/539) turns the
-**Toolbar Actions** list into a searchable reference of the built-in actions
-that are not on a toolbar yet, so they can be added to customized toolbars
-without resetting them. Choose **Customize Main Toolbar** to open it.
+[#539](https://github.com/mikepadiernos/opus-fm/issues/539) turns the **Toolbar
+Actions** list into a searchable reference of the built-in actions that are not
+on a toolbar yet, so they can be added to customized toolbars without resetting
+them. Choose **Customize Main Toolbar** to open it.
 
 - **Labelled entries:** each action shows its label and, below it, the menu that
   contains it, such as **Go**, and its shortcut. Its tooltip adds the action's
@@ -438,7 +436,7 @@ for the limits.
 
 ## Visual conventions
 
-[#462](https://github.com/mikepadiernos/plasma-opus/issues/462) gives panels,
+[#462](https://github.com/mikepadiernos/opus-fm/issues/462) gives panels,
 dialogs and bars one set of spacing, heading and header conventions, taken from
 KDE rather than chosen per widget. Fonts, colours and icons still come from the
 active style, colour scheme and icon theme.
@@ -485,7 +483,7 @@ tag (M23) panels into the region model, and integrate later panes as they become
 available without blocking this work. M27 shipped office documents as a
 read-only preview in the preview panel plus **Open in Office Application**, not
 as a separate embedded pane. Track this work in
-[#583](https://github.com/mikepadiernos/plasma-opus/issues/583).
+[#583](https://github.com/mikepadiernos/opus-fm/issues/583).
 
 ### Customization mode
 
@@ -643,34 +641,33 @@ overflow keyboard accessible and make action target panes clear.
 1. Inventory defaults and saved layouts for both pane orientations, panels, tabs
    and toolbars. Agree on revised defaults and apply them only to new
    configurations or explicitly confirmed resets.
-   ([#461](https://github.com/mikepadiernos/plasma-opus/issues/461))
+   ([#461](https://github.com/mikepadiernos/opus-fm/issues/461))
 2. Establish KDE-native spacing, alignment, icons and visual hierarchy; check
    small windows, high DPI, long translations and right-to-left layouts.
    Preserve theme choices and keep both panes and essential controls usable.
-   ([#462](https://github.com/mikepadiernos/plasma-opus/issues/462),
-   [#464](https://github.com/mikepadiernos/plasma-opus/issues/464))
+   ([#462](https://github.com/mikepadiernos/opus-fm/issues/462),
+   [#464](https://github.com/mikepadiernos/opus-fm/issues/464))
 3. Review restore behaviour after monitor, resolution and scale changes, and
    splitter or panel changes after orientation, maximize, hide and swap. Provide
    recovery for unusably small panels without discarding saved geometry or
    overriding window-manager placement.
-   ([#483](https://github.com/mikepadiernos/plasma-opus/issues/483),
-   [#484](https://github.com/mikepadiernos/plasma-opus/issues/484))
+   ([#483](https://github.com/mikepadiernos/opus-fm/issues/483),
+   [#484](https://github.com/mikepadiernos/opus-fm/issues/484))
 4. Implement the [five-region layout](#regions) and
    [customization mode](#customization-mode), preserving existing placements and
-   saved layouts.
-   ([#583](https://github.com/mikepadiernos/plasma-opus/issues/583))
+   saved layouts. ([#583](https://github.com/mikepadiernos/opus-fm/issues/583))
 5. Extend the existing customizer for custom items on the main and each pane
    toolbar. Preserve per-toolbar order, labels and icons across restarts, and
    report unavailable items without silently deleting saved choices. Coordinate
    pane targeting and keyboard access with [interaction](03-interaction.md).
-   ([#492](https://github.com/mikepadiernos/plasma-opus/issues/492),
-   [#493](https://github.com/mikepadiernos/plasma-opus/issues/493))
+   ([#492](https://github.com/mikepadiernos/opus-fm/issues/492),
+   [#493](https://github.com/mikepadiernos/opus-fm/issues/493))
 6. Provide a searchable, labelled reference for built-in actions, including
    newly introduced actions, as a sliding or floating pane without resetting
    customized toolbars. Add session-level toolbar edit reversion and confirmed
    individual-toolbar reset without changing other toolbars, menus or saved
-   commands. ([#539](https://github.com/mikepadiernos/plasma-opus/issues/539),
-   [#540](https://github.com/mikepadiernos/plasma-opus/issues/540))
+   commands. ([#539](https://github.com/mikepadiernos/opus-fm/issues/539),
+   [#540](https://github.com/mikepadiernos/opus-fm/issues/540))
 7. Test restored and new layouts, placements and pane state, missing actions,
    customization mode on and off, keyboard access and reset, screen changes,
    large text and both pane orientations. Keep previous user settings intact in

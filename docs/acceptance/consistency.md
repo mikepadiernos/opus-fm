@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Acceptance index](https://img.shields.io/badge/acceptance-index-3daee9?style=flat-square)](README.md)
 [![Roadmap: M32 refinements](https://img.shields.io/badge/roadmap-M32%20refinements-8957e5?style=flat-square)](../ROADMAP.md#m32-refinements)
-[![Issue #806](https://img.shields.io/badge/issue-%23806-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/806)
+[![Issue #806](https://img.shields.io/badge/issue-%23806-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/806)
 ![M32.01 Consistency and accessibility](https://img.shields.io/badge/M32.01-Consistency%20and%20accessibility-8957e5?style=flat-square)
 
 **Goal:** check labels, shortcuts, icons and accessible names consistently
@@ -81,11 +81,11 @@ The full list, with frequency and severity, is in the
 [Acceptance index](README.md) ·
 [M32.01 Review and acceptance](../refinements/00-review-and-acceptance.md)
 
-[issue-227]: https://github.com/mikepadiernos/plasma-opus/issues/227
-[issue-458]: https://github.com/mikepadiernos/plasma-opus/issues/458
-[issue-461]: https://github.com/mikepadiernos/plasma-opus/issues/461
-[issue-463]: https://github.com/mikepadiernos/plasma-opus/issues/463
-[issue-465]: https://github.com/mikepadiernos/plasma-opus/issues/465
-[issue-467]: https://github.com/mikepadiernos/plasma-opus/issues/467
-[issue-472]: https://github.com/mikepadiernos/plasma-opus/issues/472
-[issue-806]: https://github.com/mikepadiernos/plasma-opus/issues/806
+[issue-227]: https://github.com/mikepadiernos/opus-fm/issues/227
+[issue-458]: https://github.com/mikepadiernos/opus-fm/issues/458
+[issue-461]: https://github.com/mikepadiernos/opus-fm/issues/461
+[issue-463]: https://github.com/mikepadiernos/opus-fm/issues/463
+[issue-465]: https://github.com/mikepadiernos/opus-fm/issues/465
+[issue-467]: https://github.com/mikepadiernos/opus-fm/issues/467
+[issue-472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[issue-806]: https://github.com/mikepadiernos/opus-fm/issues/806

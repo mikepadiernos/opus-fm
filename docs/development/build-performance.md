@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Development guide](https://img.shields.io/badge/guide-development-3daee9?style=flat-square)](README.md)
 [![M32.06 Performance](https://img.shields.io/badge/M32.06-Performance%20and%20startup-8957e5?style=flat-square)](../refinements/05-performance.md)
-[![Issue #677](https://img.shields.io/badge/issue-%23677-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/677)
+[![Issue #677](https://img.shields.io/badge/issue-%23677-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/677)
 
 How long Plasma Opus takes to build from scratch and after a change, where that
 time goes, and the opt-in settings that make development builds faster. The
