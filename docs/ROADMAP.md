@@ -2737,9 +2737,9 @@ vertical toolbar spacer has a
 The missing global menu has a
 [Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
 multi-pane customization awaits a
-[complete reference](TODO.md#multi-pane-customization-966). The media-column,
-selection-metadata PRs retain an
-[application verification handoff](TODO.md#open-application-pr-verification).
+[complete reference](TODO.md#multi-pane-customization-966). The merged media
+columns and selection metadata await a
+[Plasma review](TODO.md#media-and-metadata-on-plasma).
 
 Each feature item ends with a link to its board issue, such as [#44]. When
 adding an item, create its issue first, then add the link and its definition at
