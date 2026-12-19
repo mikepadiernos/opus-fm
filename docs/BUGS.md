@@ -27,11 +27,11 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![No][no]   | ![Review][review]           |
-| [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![No][no]   | ![Review][review]           |
-| [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![No][no]   | ![Review][review]           |
-| [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![No][no]   | ![Review][review]           |
-| [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Review][review]           |
+| [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![Yes][yes] | ![Merged][merged]           |
+| [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![Yes][yes] | ![Merged][merged]           |
+| [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![Yes][yes] | ![Merged][merged]           |
+| [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![Yes][yes] | ![Merged][merged]           |
+| [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![Yes][yes] | ![Merged][merged]           |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![Yes][yes] | ![Merged][merged]           |
@@ -55,7 +55,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#890][issue-890]   | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Merged][merged]           |
 | [#889][issue-889]   | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Merged][merged]           |
 | [#887][issue-887]   | [Card view cards do not follow the configured corner radius](#card-corner-radius)                                      | ![Yes][yes] | ![Merged][merged]           |
-| [#885][issue-885]   | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Review][review]           |
+| [#885][issue-885]   | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![Yes][yes] | ![Merged][merged]           |
 | [#863][issue-863]   | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847]   | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845]   | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
@@ -119,131 +119,6 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
-
-### settingslayouttest measures a tab before its layout settles
-
-- **Issue:** [#1072][issue-1072] ![Review][review]
-- **Severity:** Low (tests only; makes CI runs fail intermittently).
-- **Summary:** `pagesFitTheMinimumSize(large text)` reported the Plasma Vault
-  group as 524 pixels high, below its 547-pixel minimum.
-- **Evidence:** A CI run on `develop` failed with that single problem; the test
-  passes locally.
-- **Steps to reproduce:** Run the `settingslayout` tests repeatedly under load;
-  the failure is intermittent.
-- **Expected behaviour:** Each tab is measured once its layout has settled, and
-  a layout that stays too small still fails.
-- **Actual behaviour:** The test measured each tab after five rounds of event
-  processing. The Plasma Vault group asks Plasma Vault for its vaults when shown
-  and fills its list when the reply arrives, so its content could grow after the
-  last round, before the layout was redone. The cause is inferred.
-- **Resolution:** A tab with problems is measured again every 50 milliseconds
-  for up to three seconds, and only problems that remain fail the test. The
-  three `settingslayout` entries passed three repeats under `ctest -j3`.
-  Test-only change.
-
-[issue-1072]: https://github.com/mikepadiernos/opus-fm/issues/1072
-
-### moveintonewfolderuitest starts the second undo too early
-
-- **Issue:** [#1070][issue-1070] ![Review][review]
-- **Severity:** Low (tests only; makes CI runs fail intermittently).
-- **Summary:** `createsTheFolderMovesTheItemsAndRecordsBothSteps` can hang until
-  its 300-second timeout.
-- **Evidence:** A CI run on `develop` logged "Could not remove folder
-  …/target/Bundle." and then timed out.
-- **Steps to reproduce:** Run `moveintonewfolderuitest` repeatedly under load;
-  the failure is intermittent and didn't reproduce locally.
-- **Expected behaviour:** Each undo finishes before the next starts.
-- **Actual behaviour:** The test started the second undo once the moved files
-  were back and undo was available, without waiting for the first undo job to
-  finish. Removing the new folder could then fail, and KIO's undo shows a modal
-  error that nothing closes, so the test hung. The cause is inferred from the
-  log.
-- **Resolution:** The test waits for `FileUndoManager::undoJobFinished` after
-  each undo, as `undoredotest` does. It passed 20 repeats beside four busy
-  processes. Test-only change.
-
-[issue-1070]: https://github.com/mikepadiernos/opus-fm/issues/1070
-
-### Going up sometimes loses the folder just left
-
-- **Issue:** [#1068][issue-1068] ![Review][review]
-- **Severity:** Low (selection after a false deletion report; makes CI runs fail
-  intermittently).
-- **Summary:** After going to the parent folder with the Vim keys, the folder
-  just left is sometimes neither current nor selected.
-- **Evidence:** CI failed intermittently after the [#800][issue-800] fix, in
-  `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` and
-  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`, with
-  four test suites running at once. Neither failed in local repeats under load.
-- **Steps to reproduce:** Select an item, then make KIO report the shown folder
-  deleted while it still exists, as `KDirWatch::setDeleted()` does in the test.
-- **Expected behaviour:** The folder is listed again with the same current and
-  selected items.
-- **Actual behaviour:** Since [#696][issue-696], a folder KIO wrongly reports
-  deleted is listed again, but its items were removed from the model first, so
-  the current and selected items were lost. Under load, KIO's updates of `/tmp`,
-  which other tests change, can make that report right after going up, and
-  probably caused the CI failures.
-- **Resolution:** The view keeps the current and selected items when KIO
-  reports the shown folder deleted, before the model removes them, and restores
-  them once the folder is listed again, unless something else was chosen
-  meanwhile. A relist after duplicated items does the same.
-  `mainwindowtest::relistingAFolderReportedDeletedKeepsTheSelection` failed
-  before the fix and passes after it.
-
-[issue-1068]: https://github.com/mikepadiernos/opus-fm/issues/1068
-
-### mainwindowtest reads the fake mpv output too early
-
-- **Issue:** [#1065][issue-1065] ![Review][review]
-- **Severity:** Low (tests only; makes CI runs fail intermittently).
-- **Summary:** `opensMediaWithMpvWithoutShellInterpolation` can read an empty
-  file instead of the arguments its fake `mpv` script wrote.
-- **Evidence:** The CI run for
-  [#1064](https://github.com/mikepadiernos/opus-fm/pull/1064) failed at
-  `tests/mainwindowtest.cpp:458` with an empty actual value.
-- **Steps to reproduce:** Run `mainwindowtest` on a loaded machine, such as a CI
-  runner; the failure is intermittent.
-- **Expected behaviour:** The test waits until the arguments are written.
-- **Actual behaviour:** The fake script writes with `printf … > file`. The shell
-  creates the file before `printf` writes to it, and the test waited only for the
-  file to exist before reading it once.
-- **Resolution:** The test polls the file's contents with `QTRY_COMPARE`, as the
-  Ark tests beside it do. Test-only change.
-
-[issue-1065]: https://github.com/mikepadiernos/opus-fm/issues/1065
-
-### mainwindowtest cases fail in the CI image
-
-- **Issue:** [#1053][issue-1053] ![Review][review]
-- **Severity:** Low (tests only; makes CI runs fail).
-- **Summary:** `keyboardHintsLabelAndActivateTargets` and
-  `narrowWindowsOverflowToolbarActions` fail in the Fedora 44 development image
-  that CI uses.
-- **Evidence:** The CI workflow of
-  [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047) on unchanged
-  `main` passed 291 of 292 CTest entries; `opusfm-mainwindowtest` failed with
-  these two cases, at `tests/mainwindowtest.cpp:3312` (no hint label for a
-  location segment) and `:8380` (`navigator->width() >= 80`). Both pass on a
-  CachyOS host with Qt 6.12.1.
-- **Steps to reproduce:** In the dev container, run `ctest` with
-  `-R opusfm-mainwindowtest --output-on-failure` on a `build-container` tree, or
-  run the CI workflow.
-- **Expected behaviour:** Both cases pass in the development image.
-- **Actual behaviour:** Both fail in the full suite. The cause is order, not the
-  image: `tagPanelFollowsTheSelection` shows the tag dock, and KXmlGui saves the
-  window state, including visible docks, into the shared state configuration's
-  `MainWindow` group. The test window is destroyed without a close event, so
-  hiding the dock again isn't saved, and later windows open with the tag dock,
-  which narrows each pane to about 389 pixels. Running only those two tests
-  reproduces the failure on the CachyOS host as well.
-- **Resolution:** `MainWindowTest::init()` also resets the `MainWindow` and
-  `Panels` state groups, so no test inherits another's dock layout. The full
-  `mainwindowtest` passes twice in the development container (144 passed) and in
-  both halves that previously failed. Test-only change.
-
-[issue-1053]: https://github.com/mikepadiernos/opus-fm/issues/1053
 
 ### Global menu is absent for the running window
 
@@ -325,32 +200,149 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-903]: https://github.com/mikepadiernos/opus-fm/issues/903
 
-### Missing entry to add a folder to Places
-
-- **Issue:** [#885][issue-885] ![Review][review]
-- **Severity:** Medium (Places context menu).
-- **Summary:** The reported folder context menu has no entry for adding the
-  selected folder to Places.
-- **Evidence:** The user's `Library` folder menu includes Add to Favorites but
-  omits Add to Places or an equivalent entry.
-- **Steps to reproduce:** Browse to a folder, right-click it and inspect its
-  context menu.
-- **Expected behaviour:** An entry adds the selected folder to Places.
-- **Actual behaviour:** The reported menu omits that entry.
-- **Resolution:** A folder's menu in a pane has offered **Add to Places** since
-  the fix for the keyboard selection regression in #893, and the **Go** menu
-  lists it too; the reported menu came from an older build. The menu of a folder
-  in the **Folders** tree, alone or in the combined panel, still offered only
-  **Add to Favorites**; it now also offers **Add to Places**, disabled when the
-  folder is already a place. `mainwindowtest::folderContextMenuOffersAddToPlaces`
-  and `combinedpaneltest::folderTreeMenuAddsToPlaces` cover both menus. Bookmark
-  persistence on a Plasma session wasn't checked.
-
-[issue-885]: https://github.com/mikepadiernos/opus-fm/issues/885
-
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### settingslayouttest measures a tab before its layout settles
+
+- **Issue:** [#1072][issue-1072] ![Merged][merged]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `pagesFitTheMinimumSize(large text)` reported the Plasma Vault
+  group as 524 pixels high, below its 547-pixel minimum.
+- **Evidence:** A CI run on `develop` failed with that single problem; the test
+  passes locally.
+- **Steps to reproduce:** Run the `settingslayout` tests repeatedly under load;
+  the failure is intermittent.
+- **Expected behaviour:** Each tab is measured once its layout has settled, and
+  a layout that stays too small still fails.
+- **Actual behaviour:** The test measured each tab after five rounds of event
+  processing. The Plasma Vault group asks Plasma Vault for its vaults when shown
+  and fills its list when the reply arrives, so its content could grow after the
+  last round, before the layout was redone. The cause is inferred.
+- **Resolution:** Merged in
+  [#1073](https://github.com/mikepadiernos/opus-fm/pull/1073) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075). A
+  tab with problems is measured again every 50 milliseconds for up to three
+  seconds, and only problems that remain fail the test. The three
+  `settingslayout` entries passed three repeats under `ctest -j3`. Test-only
+  change.
+
+[issue-1072]: https://github.com/mikepadiernos/opus-fm/issues/1072
+
+### moveintonewfolderuitest starts the second undo too early
+
+- **Issue:** [#1070][issue-1070] ![Merged][merged]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `createsTheFolderMovesTheItemsAndRecordsBothSteps` can hang until
+  its 300-second timeout.
+- **Evidence:** A CI run on `develop` logged "Could not remove folder
+  …/target/Bundle." and then timed out.
+- **Steps to reproduce:** Run `moveintonewfolderuitest` repeatedly under load;
+  the failure is intermittent and didn't reproduce locally.
+- **Expected behaviour:** Each undo finishes before the next starts.
+- **Actual behaviour:** The test started the second undo once the moved files
+  were back and undo was available, without waiting for the first undo job to
+  finish. Removing the new folder could then fail, and KIO's undo shows a modal
+  error that nothing closes, so the test hung. The cause is inferred from the
+  log.
+- **Resolution:** Merged in
+  [#1071](https://github.com/mikepadiernos/opus-fm/pull/1071) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075).
+  The test waits for `FileUndoManager::undoJobFinished` after each undo, as
+  `undoredotest` does. It passed 20 repeats beside four busy processes.
+  Test-only change.
+
+[issue-1070]: https://github.com/mikepadiernos/opus-fm/issues/1070
+
+### Going up sometimes loses the folder just left
+
+- **Issue:** [#1068][issue-1068] ![Merged][merged]
+- **Severity:** Low (selection after a false deletion report; makes CI runs fail
+  intermittently).
+- **Summary:** After going to the parent folder with the Vim keys, the folder
+  just left is sometimes neither current nor selected.
+- **Evidence:** CI failed intermittently after the [#800][issue-800] fix, in
+  `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` and
+  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`, with
+  four test suites running at once. Neither failed in local repeats under load.
+- **Steps to reproduce:** Select an item, then make KIO report the shown folder
+  deleted while it still exists, as `KDirWatch::setDeleted()` does in the test.
+- **Expected behaviour:** The folder is listed again with the same current and
+  selected items.
+- **Actual behaviour:** Since [#696][issue-696], a folder KIO wrongly reports
+  deleted is listed again, but its items were removed from the model first, so
+  the current and selected items were lost. Under load, KIO's updates of `/tmp`,
+  which other tests change, can make that report right after going up, and
+  probably caused the CI failures.
+- **Resolution:** Merged in
+  [#1069](https://github.com/mikepadiernos/opus-fm/pull/1069) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075).
+  The view keeps the current and selected items when KIO reports the shown
+  folder deleted, before the model removes them, and restores them once the
+  folder is listed again, unless something else was chosen meanwhile. A relist
+  after duplicated items does the same.
+  `mainwindowtest::relistingAFolderReportedDeletedKeepsTheSelection` failed
+  before the fix and passes after it.
+
+[issue-1068]: https://github.com/mikepadiernos/opus-fm/issues/1068
+
+### mainwindowtest reads the fake mpv output too early
+
+- **Issue:** [#1065][issue-1065] ![Merged][merged]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `opensMediaWithMpvWithoutShellInterpolation` can read an empty
+  file instead of the arguments its fake `mpv` script wrote.
+- **Evidence:** The CI run for
+  [#1064](https://github.com/mikepadiernos/opus-fm/pull/1064) failed at
+  `tests/mainwindowtest.cpp:458` with an empty actual value.
+- **Steps to reproduce:** Run `mainwindowtest` on a loaded machine, such as a CI
+  runner; the failure is intermittent.
+- **Expected behaviour:** The test waits until the arguments are written.
+- **Actual behaviour:** The fake script writes with `printf … > file`. The shell
+  creates the file before `printf` writes to it, and the test waited only for the
+  file to exist before reading it once.
+- **Resolution:** Merged in
+  [#1066](https://github.com/mikepadiernos/opus-fm/pull/1066) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075).
+  The test polls the file's contents with `QTRY_COMPARE`, as the Ark tests
+  beside it do. Test-only change.
+
+[issue-1065]: https://github.com/mikepadiernos/opus-fm/issues/1065
+
+### mainwindowtest cases fail in the CI image
+
+- **Issue:** [#1053][issue-1053] ![Merged][merged]
+- **Severity:** Low (tests only; makes CI runs fail).
+- **Summary:** `keyboardHintsLabelAndActivateTargets` and
+  `narrowWindowsOverflowToolbarActions` fail in the Fedora 44 development image
+  that CI uses.
+- **Evidence:** The CI workflow of
+  [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047) on unchanged
+  `main` passed 291 of 292 CTest entries; `opusfm-mainwindowtest` failed with
+  these two cases, at `tests/mainwindowtest.cpp:3312` (no hint label for a
+  location segment) and `:8380` (`navigator->width() >= 80`). Both pass on a
+  CachyOS host with Qt 6.12.1.
+- **Steps to reproduce:** In the dev container, run `ctest` with
+  `-R opusfm-mainwindowtest --output-on-failure` on a `build-container` tree, or
+  run the CI workflow.
+- **Expected behaviour:** Both cases pass in the development image.
+- **Actual behaviour:** Both fail in the full suite. The cause is order, not the
+  image: `tagPanelFollowsTheSelection` shows the tag dock, and KXmlGui saves the
+  window state, including visible docks, into the shared state configuration's
+  `MainWindow` group. The test window is destroyed without a close event, so
+  hiding the dock again isn't saved, and later windows open with the tag dock,
+  which narrows each pane to about 389 pixels. Running only those two tests
+  reproduces the failure on the CachyOS host as well.
+- **Resolution:** Merged in
+  [#1063](https://github.com/mikepadiernos/opus-fm/pull/1063) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075).
+  `MainWindowTest::init()` also resets the `MainWindow` and `Panels` state
+  groups, so no test inherits another's dock layout. The full `mainwindowtest`
+  passes twice in the development container (144 passed) and in both halves that
+  previously failed. Test-only change.
+
+[issue-1053]: https://github.com/mikepadiernos/opus-fm/issues/1053
 
 ### Batch rename without RENAME_NOREPLACE
 
@@ -801,6 +793,32 @@ In the same order as the [tracking table](#current-tracked-issues).
   recorded.
 
 [issue-887]: https://github.com/mikepadiernos/opus-fm/issues/887
+
+### Missing entry to add a folder to Places
+
+- **Issue:** [#885][issue-885] ![Merged][merged]
+- **Severity:** Medium (Places context menu).
+- **Summary:** The reported folder context menu has no entry for adding the
+  selected folder to Places.
+- **Evidence:** The user's `Library` folder menu includes Add to Favorites but
+  omits Add to Places or an equivalent entry.
+- **Steps to reproduce:** Browse to a folder, right-click it and inspect its
+  context menu.
+- **Expected behaviour:** An entry adds the selected folder to Places.
+- **Actual behaviour:** The reported menu omits that entry.
+- **Resolution:** Merged in
+  [#1067](https://github.com/mikepadiernos/opus-fm/pull/1067) and published on
+  `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075). A
+  folder's menu in a pane has offered **Add to Places** since the fix for the
+  keyboard selection regression in #893, and the **Go** menu lists it too; the
+  reported menu came from an older build. The menu of a folder in the
+  **Folders** tree, alone or in the combined panel, still offered only **Add to
+  Favorites**; it now also offers **Add to Places**, disabled when the folder is
+  already a place. `mainwindowtest::folderContextMenuOffersAddToPlaces` and
+  `combinedpaneltest::folderTreeMenuAddsToPlaces` cover both menus. Bookmark
+  persistence on a Plasma session wasn't checked.
+
+[issue-885]: https://github.com/mikepadiernos/opus-fm/issues/885
 
 ### Lower pane shows folders but no files
 
