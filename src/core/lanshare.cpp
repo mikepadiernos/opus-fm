@@ -1119,7 +1119,8 @@ private:
             return;
         }
         const QStorageInfo storage(folder);
-        if (storage.isValid() && storage.bytesAvailable() >= 0 && m_remaining + freeSpaceMargin > storage.bytesAvailable()) {
+        // Subtract the margin rather than add it to the declared length, which can be close to the qint64 maximum.
+        if (storage.isValid() && storage.bytesAvailable() >= 0 && m_remaining > storage.bytesAvailable() - freeSpaceMargin) {
             respond(507);
             return;
         }
