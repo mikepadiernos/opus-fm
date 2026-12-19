@@ -24,3 +24,13 @@ QUrl UrlPrivacy::withoutCredentials(const QUrl &url)
     sanitized.setQuery(query);
     return sanitized;
 }
+
+QUrl UrlPrivacy::withoutSecrets(const QUrl &url)
+{
+    if (!url.isValid()) {
+        return url.adjusted(QUrl::RemovePassword);
+    }
+    QUrl sanitized = withoutCredentials(url);
+    sanitized.setUserName(url.userName());
+    return sanitized;
+}
