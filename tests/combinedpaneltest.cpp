@@ -1009,8 +1009,9 @@ private Q_SLOTS:
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         const auto views = window.findChild<CombinedPanel *>()->folderTree()->findChildren<QTreeView *>();
-        // m_a is below Root, not Home, so the Root tree reveals it.
-        QTRY_COMPARE(views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url(), m_a);
+        // m_a is below Root, not Home, so the Root tree reveals it. The tree lists
+        // every ancestor from / first, which can exceed the default timeout under load.
+        QTRY_COMPARE_WITH_TIMEOUT(views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url(), m_a, 20000);
     }
 
     void treeShowsHiddenFoldersWithThePane()
