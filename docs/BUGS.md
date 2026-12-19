@@ -54,7 +54,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#863][issue-863]   | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847]   | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845]   | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
-| [#817][issue-817]   | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Backlog][backlog]         |
+| [#817][issue-817]   | [Unreachable WebDAV sync remote is reported missing instead of Offline](#unreachable-sync-remote-reported-missing)     | ![No][no]   | ![Review][review]           |
 | [#803][issue-803]   | [Cancelling a tag library refresh can still mark entries missing](#canceled-library-refresh-marks-missing)             | ![Yes][yes] | ![Merged][merged]           |
 | [#802][issue-802]   | [Nextcloud search and tag tests list favourites results under load](#nextcloud-assets-dialog-stale-favourites)         | ![Yes][yes] | ![Merged][merged]           |
 | [#800][issue-800]   | [Vim go-to-parent tests lose the selection under load](#vim-go-to-parent-selection-under-load)                         | ![Yes][yes] | ![Merged][merged]           |
@@ -359,7 +359,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Unreachable sync remote reported missing
 
-- **Issue:** [#817][issue-817] ![Backlog][backlog]
+- **Issue:** [#817][issue-817] ![Review][review]
 - **Severity:** Medium (cloud sync, WebDAV remotes)
 - **Summary:** A sync pair whose WebDAV server refuses connections is treated as
   if its remote folder were missing, instead of ending with the Offline outcome.
@@ -375,10 +375,13 @@ In the same order as the [tracking table](#current-tracked-issues).
   it classifies errors. The first run plans to create the remote folder; later
   runs fail with "The remote folder ... is missing", which advises removing the
   pair.
-- **Resolution:** Not fixed. `cloudsyncrunnertest::unreachableRemoteEndsOffline`
-  reproduces the first-run case as an expected failure. Proposed: check that the
-  server answers before treating `ERR_DOES_NOT_EXIST` as a missing remote,
-  verified against real Nextcloud and plain WebDAV servers.
+- **Resolution:** When listing the remote reports `ERR_DOES_NOT_EXIST`, the
+  runner now checks the remote's parent folders up to the server root. If one
+  exists, the folder is missing as before; if none does, or a check reports a
+  connection error, the run ends Offline and changes nothing.
+  `cloudsyncrunnertest::unreachableRemoteEndsOffline`, previously an expected
+  failure, now passes, and the missing-folder tests still pass. Checking against
+  real Nextcloud and plain WebDAV servers was not possible here.
 
 ### Combined panel tree test timeout
 
