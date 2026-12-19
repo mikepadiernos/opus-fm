@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![No][no]   | ![Review][review]           |
 | [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Review][review]           |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![Yes][yes] | ![Merged][merged]           |
@@ -115,6 +116,26 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### mainwindowtest reads the fake mpv output too early
+
+- **Issue:** [#1065][issue-1065] ![Review][review]
+- **Severity:** Low (tests only; makes CI runs fail intermittently).
+- **Summary:** `opensMediaWithMpvWithoutShellInterpolation` can read an empty
+  file instead of the arguments its fake `mpv` script wrote.
+- **Evidence:** The CI run for
+  [#1064](https://github.com/mikepadiernos/opus-fm/pull/1064) failed at
+  `tests/mainwindowtest.cpp:458` with an empty actual value.
+- **Steps to reproduce:** Run `mainwindowtest` on a loaded machine, such as a CI
+  runner; the failure is intermittent.
+- **Expected behaviour:** The test waits until the arguments are written.
+- **Actual behaviour:** The fake script writes with `printf … > file`. The shell
+  creates the file before `printf` writes to it, and the test waited only for the
+  file to exist before reading it once.
+- **Resolution:** The test polls the file's contents with `QTRY_COMPARE`, as the
+  Ark tests beside it do. Test-only change.
+
+[issue-1065]: https://github.com/mikepadiernos/opus-fm/issues/1065
 
 ### mainwindowtest cases fail in the CI image
 
