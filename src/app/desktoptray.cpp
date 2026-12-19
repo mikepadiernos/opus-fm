@@ -312,11 +312,20 @@ void DesktopTray::createItem()
     m_item->setCategory(KStatusNotifierItem::ApplicationStatus);
     m_item->setTitle(AppIdentity::displayName());
     m_item->setToolTipTitle(AppIdentity::displayName());
-    if (QIcon::hasThemeIcon(AppIdentity::desktopFileName())) {
-        m_item->setIconByName(AppIdentity::desktopFileName());
-        m_item->setToolTipIconByName(AppIdentity::desktopFileName());
+    // The tray shows the monochrome symbolic icon, which follows the panel's
+    // text colour; the blue application icon is for launchers and windows.
+    const QString iconName = AppIdentity::desktopFileName();
+    const QString symbolicName = iconName + QStringLiteral("-symbolic");
+    if (QIcon::hasThemeIcon(symbolicName)) {
+        m_item->setIconByName(symbolicName);
+    } else if (QIcon::hasThemeIcon(iconName)) {
+        m_item->setIconByName(iconName);
     } else {
         m_item->setIconByPixmap(AppIdentity::applicationIcon());
+    }
+    if (QIcon::hasThemeIcon(iconName)) {
+        m_item->setToolTipIconByName(iconName);
+    } else {
         m_item->setToolTipIconByPixmap(AppIdentity::applicationIcon());
     }
 

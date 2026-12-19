@@ -296,6 +296,8 @@ add_library(opusfm_core STATIC
     shortcuttooltip.cpp
     shortcuttooltip.h
     session.h
+    systemsettingsmodule.cpp
+    systemsettingsmodule.h
     tabcolors.cpp
     tabcolors.h
     startup.cpp

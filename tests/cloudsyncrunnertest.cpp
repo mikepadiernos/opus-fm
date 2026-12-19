@@ -371,9 +371,9 @@ private Q_SLOTS:
         const Report report = sync(Runner::Run::Preview);
         QCOMPARE(readFile(local(QStringLiteral("a.txt"))), QByteArray("one"));
         // The WebDAV worker reports a refused connection as ERR_DOES_NOT_EXIST,
-        // which the runner takes for a missing remote folder.
-        QEXPECT_FAIL("", "#817: an unreachable WebDAV remote is reported missing", Abort);
+        // which must not be taken for a missing remote folder.
         QCOMPARE(report.outcome, Report::Outcome::Offline);
+        QVERIFY(report.preview.isEmpty());
         QVERIFY(!report.message.isEmpty());
     }
 

@@ -219,7 +219,16 @@ private:
     void startFstabMount(const QString &id, Mount mount);
     void poll(const QString &id);
     void finish(const QString &id, const QString &error);
-    void releaseFolder(const Mount &mount);
+    /// Whether releaseFolder() waits for a stale mount's cleanup.
+    enum class Release {
+        /// Clean up in the background, so the interface keeps responding.
+        Background,
+        /// Wait a bounded time, for when the application is quitting.
+        Wait,
+    };
+    /// Lazily unmounts a stale sshfs mount at @p mount's folder, giving up after a
+    /// timeout, then removes the folder if Plasma Opus created it and calls @p done.
+    void releaseFolder(const Mount &mount, Release release = Release::Background, const std::function<void()> &done = {});
     void unmountFstab(const QString &id);
     void runUnmount(const QString &id, const QString &program, const QStringList &arguments);
     void unmountNow(const Mount &mount);

@@ -49,7 +49,7 @@ This is a structural illustration, not a fixed arrangement of panels; layouts
 and panel placement stay configurable. The
 [layout refinements](../refinements/02-layouts.md#five-region-layout)
 ([M32.03](../ROADMAP.md#m32-refinements),
-[#583](https://github.com/mikepadiernos/plasma-opus/issues/583)) map the regions
+[#583](https://github.com/mikepadiernos/opus-fm/issues/583)) map the regions
 onto the window:
 
 - **Header:** the menu bar and main toolbar.
@@ -71,7 +71,7 @@ configurable keyboard binding, including the header, columns, footer and their
 panes, as well as sliding and floating panes. Bindings should respect the active
 context and avoid intercepting text entry or terminal input; see the
 [shortcut settings milestone](../ROADMAP.md#m31-keyboard-shortcut-settings) and
-[#463](https://github.com/mikepadiernos/plasma-opus/issues/463).
+[#463](https://github.com/mikepadiernos/opus-fm/issues/463).
 
 ## Panes
 
@@ -159,12 +159,12 @@ A workspace is a named profile for a workflow. The target profile can include
 features, layout, theme and other preferences, and optionally be associated with
 a KDE Plasma Activity with settings selected per Activity.
 
-| Part                                        | Milestone                                                                                                                        | Status                                                                  |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Workspace management, layouts and snapshots | [M15](../ROADMAP.md#m15-workspaces), [M16](../ROADMAP.md#m16-workspace-settings)                                                 | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
-| Theme profiles and appearance overrides     | [M17](../ROADMAP.md#m17-themes), [M18](../ROADMAP.md#m18-theme-settings)                                                         | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
-| Activity associations                       | [M27](../ROADMAP.md#m27-integrations), [M28](../ROADMAP.md#m28-integration-settings)                                             | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
-| Local note vault                            | [#565](https://github.com/mikepadiernos/plasma-opus/issues/565), [#566](https://github.com/mikepadiernos/plasma-opus/issues/566) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| Part                                        | Milestone                                                                                                                | Status                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Workspace management, layouts and snapshots | [M15](../ROADMAP.md#m15-workspaces), [M16](../ROADMAP.md#m16-workspace-settings)                                         | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| Theme profiles and appearance overrides     | [M17](../ROADMAP.md#m17-themes), [M18](../ROADMAP.md#m18-theme-settings)                                                 | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| Activity associations                       | [M27](../ROADMAP.md#m27-integrations), [M28](../ROADMAP.md#m28-integration-settings)                                     | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
+| Local note vault                            | [#565](https://github.com/mikepadiernos/opus-fm/issues/565), [#566](https://github.com/mikepadiernos/opus-fm/issues/566) | ![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square) |
 
 Plasma Opus provides workspace management through **View › Workspaces › Manage
 Workspaces…**, with location assignments, saved layouts, explicit pane and tab
@@ -190,7 +190,7 @@ including saved searches and folder comparison or synchronization profiles.
 Profiles remain separate from workspace layouts and reusable elsewhere.
 Switching a workspace does not run tasks or change shared defaults; existing
 previews and confirmations still apply. See
-[#585](https://github.com/mikepadiernos/plasma-opus/issues/585).
+[#585](https://github.com/mikepadiernos/opus-fm/issues/585).
 
 A workspace can optionally use one of its assigned local locations as an editor
 vault, chosen with **Use as Editor Vault** in **Workspaces**. This gives it a

@@ -1,7 +1,7 @@
 # Release notes template
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
-[![Latest release](https://img.shields.io/github/v/release/mikepadiernos/plasma-opus?style=flat-square&color=3daee9)](https://github.com/mikepadiernos/plasma-opus/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/mikepadiernos/opus-fm?style=flat-square&color=3daee9)](https://github.com/mikepadiernos/opus-fm/releases/latest)
 [![Branding](https://img.shields.io/badge/branding-assets-3daee9?style=flat-square)](../BRANDING.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](../CAVEATS.md)
 
@@ -33,8 +33,8 @@ previous releases.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mikepadiernos/plasma-opus/v[version]/src/app/branding/plasma-opus-logo-dark.svg">
-    <img src="https://raw.githubusercontent.com/mikepadiernos/plasma-opus/v[version]/src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="384" height="80">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mikepadiernos/opus-fm/v[version]/src/app/branding/plasma-opus-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/mikepadiernos/opus-fm/v[version]/src/app/branding/plasma-opus-logo.svg" alt="Plasma Opus" width="384" height="80">
   </picture>
 </p>
 
@@ -50,10 +50,10 @@ on.]
 ### Caveats
 
 [Known limitations of the new features, linked to
-`https://github.com/mikepadiernos/plasma-opus/blob/v[version]/docs/CAVEATS.md`.]
+`https://github.com/mikepadiernos/opus-fm/blob/v[version]/docs/CAVEATS.md`.]
 
 ### Install
 
 Build and install for the current user with `./install.sh`; see the
-[README](https://github.com/mikepadiernos/plasma-opus/blob/v[version]/README.md#build-and-run)
+[README](https://github.com/mikepadiernos/opus-fm/blob/v[version]/README.md#build-and-run)
 for dependencies and options.

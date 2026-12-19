@@ -46,6 +46,7 @@
 #include "startuppresentation.h"
 #include "startupprofile.h"
 #include "symbolicicon.h"
+#include "systemsettingsmodule.h"
 #include "tagfieldmanagerwidget.h"
 #include "taggingsettings.h"
 #include "taglibrary.h"
@@ -70,7 +71,6 @@
 #include <KNSCore/Entry>
 #include <KNSWidgets/Button>
 #include <KPageWidget>
-#include <KPluginMetaData>
 #include <KSharedConfig>
 #include <KStandardAction>
 #include <KStandardGuiItem>
@@ -105,7 +105,6 @@
 #include <QMetaEnum>
 #include <QMetaProperty>
 #include <QPointer>
-#include <QProcess>
 #include <QPushButton>
 #include <QScopedValueRollback>
 #include <QScreen>
@@ -194,15 +193,15 @@ QPushButton *systemSettingsHandoffButton(const QString &text, const QString &nam
     button->setObjectName(name);
     SettingsEffect::mark(button, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
     QObject::connect(button, &QPushButton::clicked, button, [module, status] {
-        const auto qmlModule = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), module);
-        const auto widgetModule = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings_qwidgets"), module);
-        if (!qmlModule.isValid() && !widgetModule.isValid()) {
+        if (!SystemSettingsModule::isInstalled(module)) {
             status->setText(i18nc("@info %1 is a System Settings module", "The System Settings module %1 is not installed.", module));
             return;
         }
-        const QString launcher = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-        if (launcher.isEmpty() || !QProcess::startDetached(launcher, {module})) {
+        const auto launchFailed = [status](const QString &) {
             status->setText(i18nc("@info", "Could not open the System Settings module."));
+        };
+        if (const QString error = SystemSettingsModule::open(module, {}, status, launchFailed); !error.isEmpty()) {
+            launchFailed(error);
             return;
         }
         status->setText(i18nc("@info", "Opened System Settings. Changes there affect the desktop, not only Plasma Opus."));
@@ -1203,14 +1202,16 @@ QWidget *SettingsDialog::createLanguagePage()
     plasmaStatus->setTextFormat(Qt::PlainText);
     layout->addWidget(plasmaStatus);
     connect(plasmaSettings, &QPushButton::clicked, page, [plasmaStatus] {
-        const auto plugin = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), QStringLiteral("kcm_regionandlang"));
-        if (!plugin.isValid()) {
+        const QString module = QStringLiteral("kcm_regionandlang");
+        if (!SystemSettingsModule::isInstalled(module)) {
             plasmaStatus->setText(i18nc("@info", "Plasma's Region & Language settings are not installed."));
             return;
         }
-        const QString launcher = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-        if (launcher.isEmpty() || !QProcess::startDetached(launcher, {QStringLiteral("kcm_regionandlang")})) {
+        const auto launchFailed = [plasmaStatus](const QString &) {
             plasmaStatus->setText(i18nc("@info", "Could not launch Plasma's Region & Language settings."));
+        };
+        if (const QString error = SystemSettingsModule::open(module, {}, plasmaStatus, launchFailed); !error.isEmpty()) {
+            launchFailed(error);
             return;
         }
         plasmaStatus->setText(
@@ -2363,15 +2364,16 @@ QWidget *SettingsDialog::createAssociationsPage()
     layout->addWidget(status);
     layout->addStretch();
     connect(open, &QPushButton::clicked, page, [status] {
-        const auto plugin = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), QStringLiteral("kcm_filetypes"));
-        const auto widgetPlugin = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings_qwidgets"), QStringLiteral("kcm_filetypes"));
-        if (!plugin.isValid() && !widgetPlugin.isValid()) {
+        const QString module = QStringLiteral("kcm_filetypes");
+        if (!SystemSettingsModule::isInstalled(module)) {
             status->setText(i18nc("@info", "KDE File Associations settings are not installed."));
             return;
         }
-        const QString launcher = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-        if (launcher.isEmpty() || !QProcess::startDetached(launcher, {QStringLiteral("kcm_filetypes")})) {
+        const auto launchFailed = [status](const QString &) {
             status->setText(i18nc("@info", "Could not launch KDE File Associations settings."));
+        };
+        if (const QString error = SystemSettingsModule::open(module, {}, status, launchFailed); !error.isEmpty()) {
+            launchFailed(error);
             return;
         }
         status->setText(i18nc("@info", "Requested KDE File Associations. Changes affect shared desktop defaults."));

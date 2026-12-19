@@ -115,6 +115,10 @@ Q_SIGNALS:
 
 private:
     void listRemote();
+    /// Tells a missing remote folder from an unreachable server, which some KIO
+    /// workers report the same way, by checking @p folder and then its ancestors.
+    void checkRemoteAncestor(const QUrl &folder);
+    void remoteFolderMissing();
     void planRun();
     void checkSpace();
     void createRoots();

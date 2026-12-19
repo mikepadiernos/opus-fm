@@ -5,6 +5,7 @@
 #include "appidentity.h"
 #include "nextclouddesktop.h"
 #include "rclone.h"
+#include "urlprivacy.h"
 
 #include <KIO/Global>
 #include <KLocalizedString>
@@ -109,7 +110,7 @@ Resolution resolutionFromKey(const QString &key)
 
 QUrl storedUrl(const QUrl &url)
 {
-    return url.adjusted(QUrl::RemovePassword | QUrl::StripTrailingSlash | QUrl::NormalizePathSegments);
+    return UrlPrivacy::withoutSecrets(url.adjusted(QUrl::StripTrailingSlash | QUrl::NormalizePathSegments));
 }
 
 /// The rclone remote name and path of "name:path".
