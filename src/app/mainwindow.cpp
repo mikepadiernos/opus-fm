@@ -3202,18 +3202,6 @@ void MainWindow::addToPlaces()
 {
     const KFileItemList selected = actionItems();
     bool addedSelection = false;
-    const auto addPlace = [this](const QUrl &url, const QString &name) {
-        if (!url.isValid() || url.isEmpty()) {
-            return;
-        }
-        for (int row = 0; row < m_placesModel->rowCount(); ++row) {
-            const QModelIndex index = m_placesModel->index(row, 0);
-            if (m_placesModel->url(index) == url) {
-                return;
-            }
-        }
-        m_placesModel->addPlace(name, url);
-    };
     for (const KFileItem &item : selected) {
         if (item.isDir()) {
             addPlace(item.targetUrl(), item.text());
@@ -3230,6 +3218,23 @@ void MainWindow::addToPlaces()
             name = i18nc("@label", "Folder");
         }
         addPlace(url, name);
+    }
+}
+
+bool MainWindow::isPlace(const QUrl &url) const
+{
+    for (int row = 0; row < m_placesModel->rowCount(); ++row) {
+        if (m_placesModel->url(m_placesModel->index(row, 0)) == url) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void MainWindow::addPlace(const QUrl &url, const QString &name)
+{
+    if (url.isValid() && !url.isEmpty() && !isPlace(url)) {
+        m_placesModel->addPlace(name, url);
     }
 }
 
@@ -10661,6 +10666,8 @@ void MainWindow::showFolderTreeMenu(const QUrl &url, const QPoint &globalPos)
     }
     QAction *favorite = menu.addAction(QIcon::fromTheme(QStringLiteral("bookmark-new")), i18nc("@action:inmenu", "Add to Favorites"));
     favorite->setEnabled(!m_favorites->contains(url));
+    QAction *place = menu.addAction(QIcon::fromTheme(QStringLiteral("bookmark-new")), i18nc("@action:inmenu", "Add to Places"));
+    place->setEnabled(!isPlace(url));
     menu.addSeparator();
     QAction *properties = menu.addAction(QIcon::fromTheme(QStringLiteral("document-properties")), i18nc("@action:inmenu", "Properties"));
 
@@ -10671,6 +10678,8 @@ void MainWindow::showFolderTreeMenu(const QUrl &url, const QPoint &globalPos)
         inactivePane()->setUrl(url);
     } else if (chosen == favorite) {
         m_favorites->add(url);
+    } else if (chosen == place) {
+        addPlace(url, url.fileName().isEmpty() ? url.toDisplayString(QUrl::PreferLocalFile) : url.fileName());
     } else if (chosen == properties) {
         FileOperations::showProperties(KFileItemList{KFileItem(url)}, this);
     }
