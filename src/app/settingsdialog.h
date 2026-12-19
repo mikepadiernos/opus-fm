@@ -380,6 +380,7 @@ private:
     QWidget *createSelectionPage();
     QWidget *createFiltersPage();
     QWidget *createFolderFormatsPage();
+    QWidget *createFolderTypeColumnsPage();
     QWidget *createYaziActivationPage();
     QWidget *createYaziColumnsPage();
     QWidget *createYaziKeyboardPage();

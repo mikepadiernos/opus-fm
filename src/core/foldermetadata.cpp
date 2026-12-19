@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "foldermetadata.h"
+#include "mediacolumns.h"
 
 #include <KLocalizedString>
 
@@ -28,15 +29,21 @@ const QStringList AllowedLabels{QStringLiteral("red"),
                                 QStringLiteral("purple"),
                                 QStringLiteral("pink"),
                                 QStringLiteral("gray")};
-const QStringList AllowedColumns{QStringLiteral("type"),
-                                 QStringLiteral("size"),
-                                 QStringLiteral("date"),
-                                 QStringLiteral("mode"),
-                                 QStringLiteral("owner"),
-                                 QStringLiteral("group"),
-                                 QStringLiteral("links"),
-                                 QStringLiteral("dims"),
-                                 QStringLiteral("rating")};
+const QStringList AllowedColumns = [] {
+    QStringList columns{QStringLiteral("type"),
+                        QStringLiteral("size"),
+                        QStringLiteral("date"),
+                        QStringLiteral("mode"),
+                        QStringLiteral("owner"),
+                        QStringLiteral("group"),
+                        QStringLiteral("links"),
+                        QStringLiteral("dims"),
+                        QStringLiteral("rating")};
+    for (const auto &column : MediaColumns::columns()) {
+        columns.append(column.key);
+    }
+    return columns;
+}();
 const QStringList AllowedViews{QStringLiteral("list"), QStringLiteral("grid"), QStringLiteral("compact"), QStringLiteral("cards")};
 const QStringList AllowedGroups{QStringLiteral("none"),
                                 QStringLiteral("name"),
