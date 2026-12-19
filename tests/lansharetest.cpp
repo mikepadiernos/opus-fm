@@ -14,6 +14,8 @@
 #include <QTest>
 #include <QTimer>
 
+#include <limits>
+
 namespace
 {
 const QString token = QStringLiteral("testtoken");
@@ -285,6 +287,16 @@ private Q_SLOTS:
         QCOMPARE(request("PUT /testtoken/shared/b.txt HTTP/1.1\r\nContent-Length: 1\r\n\r\nx").status, 403);
         QVERIFY(!QFile::exists(path(QStringLiteral("uploads/b.txt"))));
 
+        const QStringList leftovers = QDir(path(QStringLiteral("uploads"))).entryList({QStringLiteral(".opus-upload-*")}, QDir::Files | QDir::Hidden);
+        QVERIFY2(leftovers.isEmpty(), qPrintable(leftovers.join(QLatin1Char(','))));
+    }
+
+    void refusesUploadsLargerThanTheFreeSpace()
+    {
+        startServer(path(QStringLiteral("uploads")));
+        const QByteArray length = QByteArray::number(std::numeric_limits<qint64>::max());
+        QCOMPARE(request("PUT /testtoken/uploads/huge.bin HTTP/1.1\r\nContent-Length: " + length + "\r\n\r\n").status, 507);
+        QVERIFY(!QFile::exists(path(QStringLiteral("uploads/huge.bin"))));
         const QStringList leftovers = QDir(path(QStringLiteral("uploads"))).entryList({QStringLiteral(".opus-upload-*")}, QDir::Files | QDir::Hidden);
         QVERIFY2(leftovers.isEmpty(), qPrintable(leftovers.join(QLatin1Char(','))));
     }
