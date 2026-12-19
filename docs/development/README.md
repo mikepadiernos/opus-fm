@@ -113,10 +113,10 @@ checkout on subsequent runs.
 ## Dev container
 
 On hosts without the Linux build dependencies, such as macOS, build and test in
-the headless Docker dev container. It extends the `plasma-impresario-dev` image,
-which `tools/dev-container/run.sh` builds from a sibling `plasma-impresario`
-checkout, or from `IMPRESARIO_DIR`, when it is missing. Use the separate
-`build-container` tree so it does not collide with a host build:
+the headless Docker dev container, a Fedora 44 image that
+`tools/dev-container/run.sh` builds from `tools/dev-container/Containerfile` and
+rebuilds when that file changes. Use the separate `build-container` tree so it
+does not collide with a host build:
 
 ```bash
 tools/dev-container/run.sh sh -c 'cmake -S . -B build-container -G Ninja -DCMAKE_BUILD_TYPE=Debug && cmake --build build-container'
@@ -124,10 +124,11 @@ tools/dev-container/run.sh ctest --test-dir build-container --output-on-failure 
 ```
 
 Run `tools/dev-container/run.sh` without a command for an interactive shell, or
-with `--rebuild` to rebuild the image. The repository is mounted at `/src`, and
-ccache data persists between runs, up to `CCACHE_MAXSIZE` (20G unless set). The
-image includes the mold linker for
-[faster development builds](build-performance.md).
+with `--rebuild` to rebuild the image, for example to pick up Fedora updates. On
+networks that intercept TLS, set `EXTRA_CA_FILE` to the root certificate to
+trust while building. The repository is mounted at `/src`, and ccache data
+persists between runs, up to `CCACHE_MAXSIZE` (20G unless set). The image
+includes the mold linker for [faster development builds](build-performance.md).
 
 The image applies available Fedora security updates. For
 `kf6-karchive-6.33.0-1.fc44`, it also builds the matching upstream release with

@@ -964,6 +964,13 @@ FolderView::FolderView(QWidget *parent)
     updateFolderSizeRefreshTimer();
     m_lister->setAutoErrorHandlingEnabled(false);
     m_lister->setMainWindow(window());
+    // Connected before the model, which removes the rows: if KIO wrongly reports
+    // the shown folder deleted, it is listed again with these items chosen.
+    connect(m_lister, &KDirLister::itemsDeleted, this, [this](const KFileItemList &items) {
+        if (isShownFolder(items) && !m_keptSelection) {
+            m_keptSelection = currentSelection();
+        }
+    });
     m_model->setDirLister(m_lister);
     m_model->setJobTransfersVisible(true);
     m_proxy->setSourceModel(m_model);
@@ -1129,6 +1136,7 @@ FolderView::FolderView(QWidget *parent)
         m_rootItemsPending = false;
         Q_EMIT loadingChanged(false);
     });
+    connect(this, &FolderView::listingReady, this, &FolderView::restoreKeptSelection);
     connect(m_lister, &KDirLister::listingDirCompleted, this, [this](const QUrl &url) {
         if (m_historyExpanding) {
             m_historyListingJobs.remove(url.adjusted(QUrl::StripTrailingSlash));
@@ -1367,6 +1375,7 @@ void FolderView::setUrl(const QUrl &url)
     }
     cancelFolderSizeJobs();
     m_folder = url;
+    m_keptSelection.reset();
     updateRemoteFolder();
     if (m_flat) {
         m_proxy->setFlatBase(url);
@@ -1398,13 +1407,9 @@ void FolderView::openListing()
 
 void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
 {
-    const QUrl listing = (m_flat ? FlatView::listingUrl(m_folder) : m_folder).adjusted(QUrl::StripTrailingSlash);
-    const bool folderDeleted = std::any_of(deletedItems.cbegin(), deletedItems.cend(), [&listing](const KFileItem &item) {
-        return item.url().adjusted(QUrl::StripTrailingSlash) == listing;
-    });
     // KIO reports the folder deleted more than once for one change. A check of
     // a folder the view has since left doesn't hold back one for the new folder.
-    if (!folderDeleted || m_gateBlocked || m_checkingDeletedFolder == m_folder) {
+    if (!isShownFolder(deletedItems) || m_gateBlocked || m_checkingDeletedFolder == m_folder) {
         return;
     }
     // KIO forgets a folder when an update of its parent misses it, even if the
@@ -1418,10 +1423,12 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
             m_checkingDeletedFolder.clear();
         }
         if (job->error() || !job->statResult().isDir() || m_folder != folder) {
+            if (m_keptSelection && m_keptSelection->folder == folder) {
+                m_keptSelection.reset();
+            }
             return;
         }
-        cancelFolderSizeJobs();
-        openListing();
+        relistKeepingSelection();
         // A folder tree can list the folder again at the same moment. Joining
         // its listing can make KIO send this view the items twice, so check
         // once that listing has finished.
@@ -1439,11 +1446,54 @@ void FolderView::relistIfItemsDuplicated()
     for (int row = 0; row < m_model->rowCount(); ++row) {
         const QUrl url = m_model->itemForIndex(m_model->index(row, 0)).url();
         if (urls.contains(url)) {
-            cancelFolderSizeJobs();
-            openListing();
+            relistKeepingSelection();
             return;
         }
         urls.insert(url);
+    }
+}
+
+void FolderView::relistKeepingSelection()
+{
+    if (!m_keptSelection) {
+        m_keptSelection = currentSelection();
+    }
+    cancelFolderSizeJobs();
+    openListing();
+}
+
+FolderView::KeptSelection FolderView::currentSelection() const
+{
+    KeptSelection kept{m_folder, currentItem().url(), {}};
+    const KFileItemList selected = selectedItems();
+    for (const KFileItem &item : selected) {
+        kept.selected.append(item.url());
+    }
+    return kept;
+}
+
+bool FolderView::isShownFolder(const KFileItemList &items) const
+{
+    const QUrl listing = (m_flat ? FlatView::listingUrl(m_folder) : m_folder).adjusted(QUrl::StripTrailingSlash);
+    return std::any_of(items.cbegin(), items.cend(), [&listing](const KFileItem &item) {
+        return item.url().adjusted(QUrl::StripTrailingSlash) == listing;
+    });
+}
+
+void FolderView::restoreKeptSelection()
+{
+    if (!m_keptSelection) {
+        return;
+    }
+    const KeptSelection kept = *std::exchange(m_keptSelection, std::nullopt);
+    QItemSelectionModel *selection = currentView()->selectionModel();
+    if (kept.folder != m_folder || selection->hasSelection() || currentView()->currentIndex().isValid()) {
+        return;
+    }
+    selectUrls(kept.selected);
+    const QModelIndex current = m_proxy->mapFromSource(m_model->indexForUrl(kept.current));
+    if (current.isValid()) {
+        selection->setCurrentIndex(current, QItemSelectionModel::NoUpdate);
     }
 }
 
