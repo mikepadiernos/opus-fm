@@ -1135,6 +1135,7 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_loading = true;
+            m_readyAwaitsItems = false;
             m_rootItemsPending = true;
             m_listingError.clear();
             m_loadingMessageDelay->start();
@@ -1148,6 +1149,7 @@ FolderView::FolderView(QWidget *parent)
     });
     connect(m_lister, &KDirLister::canceled, this, [this] {
         m_loading = false;
+        m_readyAwaitsItems = false;
         m_rootItemsPending = false;
         Q_EMIT loadingChanged(false);
     });
@@ -1163,6 +1165,12 @@ FolderView::FolderView(QWidget *parent)
             applyMediaFolderDefaults();
         }
         if (m_loading && url.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
+            // KIO can report a folder it already holds, such as one another
+            // lister listed, complete before passing its items on to the model.
+            if (m_model->rowCount() == 0 && !m_lister->itemsForDir(url).isEmpty()) {
+                m_readyAwaitsItems = true;
+                return;
+            }
             m_loading = false;
             Q_EMIT listingReady();
         }
@@ -1196,6 +1204,10 @@ FolderView::FolderView(QWidget *parent)
         const QUrl listing = m_flat ? FlatView::listingUrl(m_folder) : m_folder;
         if (directory.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_rootItemsPending = false;
+            if (std::exchange(m_readyAwaitsItems, false)) {
+                m_loading = false;
+                Q_EMIT listingReady();
+            }
         }
         if (automaticFolderSizes() && !m_flat) {
             queueFolderSizes(items);
