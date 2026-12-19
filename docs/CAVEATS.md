@@ -3853,7 +3853,9 @@ improvements** for each topic; all of them link to the same issue comment.
   information, usually from NetworkManager. Saved pairs keep a remote's user
   name but not its password, fragment or credential-like query parameters such
   as `token`, so a server that needs a token in the address needs a saved
-  sign-in instead.
+  sign-in instead. A remote folder counts as missing only when one of its parent
+  folders, up to the server root, answers; otherwise the run ends Offline, so a
+  server that reports every parent as missing is treated as unreachable.
   ([#718](https://github.com/mikepadiernos/plasma-opus/issues/718))
 - **Cloud activity:** Speeds and remaining times are shown only for transfers in
   the transfer queue; rclone mounts and sync runs show their status, not their
