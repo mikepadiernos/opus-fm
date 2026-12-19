@@ -697,6 +697,20 @@ install_files() {
     fi
     count="$(grep -c . "$BUILD_DIR/install_manifest.txt" 2>/dev/null || true)"
     note "${count:-0} files installed or up to date"
+    remove_obsolete_icons
+}
+
+# Earlier versions installed fixed-size icons with the previous artwork; icon
+# loaders prefer them over the scalable icon at those sizes.
+remove_obsolete_icons() {
+    local size icon
+    for size in 16x16 22x22 32x32; do
+        icon="$prefix/share/icons/hicolor/$size/apps/$APP_ID.svg"
+        if [ -f "$icon" ]; then
+            as_owner rm -f -- "$icon"
+            note "removed the obsolete icon $icon"
+        fi
+    done
 }
 
 # Checks the launcher's public name and both executable names under $prefix;
