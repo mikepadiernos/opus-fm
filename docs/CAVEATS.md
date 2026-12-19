@@ -1026,10 +1026,13 @@ these limits ([#362](https://github.com/mikepadiernos/opus-fm/issues/362)):
 Batch rename has these limits
 ([#372](https://github.com/mikepadiernos/opus-fm/issues/372)):
 
-- **Inputs and destinations:** Only local items are supported. The destination
-  filesystem must support Linux atomic no-replace renames. Preview rejects
-  existing destinations, rename chains, swaps, and selections containing both a
-  folder and its descendants.
+- **Inputs and destinations:** Only local items are supported. Where the
+  filesystem supports Linux no-replace renames, or hard links for files, a
+  rename never replaces an existing name. Elsewhere, such as for folders on FUSE
+  mounts like rclone, the name is checked just before a plain rename, so an item
+  created at that moment can be replaced. Preview rejects existing destinations,
+  rename chains, swaps, and selections containing both a folder and its
+  descendants.
 - **Patterns and metadata:** Metadata tokens depend on installed KDE extractors
   and embedded fields; missing metadata and invalid names prevent application.
   Regular expressions are case-sensitive and apply to base names only,
@@ -1044,11 +1047,11 @@ Batch rename has these limits
 - **Recommendation:** Review the preview and back up important items first. Use
   valid patterns and metadata fields present on every selected file; install KDE
   metadata extractors if needed. Use `(?i)` for case-insensitive regex matching
-  and avoid expensive expressions. Use a filesystem that supports atomic
-  no-replace renames. After an error or cancellation, inspect the displayed
-  results and filesystem before retrying; manually rename completed items back
-  if needed. Reapply per-folder annotations to new names and remove stale
-  entries as appropriate.
+  and avoid expensive expressions. On FUSE or network mounts, avoid renaming
+  while other programs create items in the same folder. After an error or
+  cancellation, inspect the displayed results and filesystem before retrying;
+  manually rename completed items back if needed. Reapply per-folder annotations
+  to new names and remove stale entries as appropriate.
   - Comment: [#372.7024683530][comment-372]
 - **Alternative:** Try a separate batch renamer on copies.
   - Comment:
