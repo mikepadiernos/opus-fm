@@ -3,6 +3,7 @@
 #include "tagpanel.h"
 
 #include "libraryregistry.h"
+#include "selectionmetadata.h"
 #include "tagassignment.h"
 #include "tageditdialog.h"
 #include "taggingsettings.h"
@@ -21,6 +22,7 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QSet>
+#include <QTabWidget>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -66,6 +68,8 @@ TagPanel::TagPanel(QWidget *parent)
     : QWidget(parent)
     , m_title(new QLabel(this))
     , m_options(new QToolButton(this))
+    , m_tabs(new QTabWidget(this))
+    , m_metadata(new SelectionMetadata(this))
     , m_filter(new QLineEdit(this))
     , m_list(new QTreeWidget(this))
     , m_create(new QPushButton(QIcon::fromTheme(QStringLiteral("tag-new"), QIcon::fromTheme(QStringLiteral("list-add"))),
@@ -144,11 +148,21 @@ TagPanel::TagPanel(QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(UiConventions::panelMargins());
     layout->addLayout(header);
-    layout->addWidget(m_filter);
-    layout->addWidget(m_list, 1);
-    layout->addLayout(buttons);
-    layout->addWidget(m_status);
+    auto *tags = new QWidget(m_tabs);
+    auto *tagLayout = new QVBoxLayout(tags);
+    tagLayout->setContentsMargins(0, 0, 0, 0);
+    tagLayout->addWidget(m_filter);
+    tagLayout->addWidget(m_list, 1);
+    tagLayout->addLayout(buttons);
+    tagLayout->addWidget(m_status);
+    m_tabs->addTab(tags, i18nc("@title:tab", "Tags"));
+    m_tabs->addTab(m_metadata, i18nc("@title:tab", "Metadata"));
+    layout->addWidget(m_tabs, 1);
     setFocusProxy(m_filter);
+    connect(m_tabs, &QTabWidget::currentChanged, this, [this](int index) {
+        setFocusProxy(index == 0 ? static_cast<QWidget *>(m_filter) : m_metadata);
+    });
+    connect(m_metadata, &SelectionMetadata::editRequested, this, &TagPanel::metadataEditRequested);
 
     connect(m_filter, &QLineEdit::textChanged, this, [this] {
         applyFilter();
@@ -182,8 +196,14 @@ TagPanel::TagPanel(QWidget *parent)
     reload();
 }
 
+void TagPanel::refreshMetadata(const QString &path)
+{
+    m_metadata->refresh(path);
+}
+
 void TagPanel::setContext(const QUrl &folder, const KFileItemList &items)
 {
+    m_metadata->setItems(items);
     QString root;
     QStringList paths;
     QStringList relativePaths;
@@ -376,6 +396,7 @@ void TagPanel::setTitleVisible(bool visible)
 
 void TagPanel::focusSearch()
 {
+    m_tabs->setCurrentIndex(0);
     m_filter->setFocus(Qt::ShortcutFocusReason);
     m_filter->selectAll();
 }
