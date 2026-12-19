@@ -49,11 +49,27 @@ image with clang-format 22.1.8.
 
 ## Current status
 
-The repository has no `.github/workflows/` directory or CI workflow. Adding one
-that only uses host packages would not reproduce the documented Fedora 44 Qt/KDE
-toolchain. The container runner is the known reproducible environment. An
-isolated Fedora guest now has both the sibling checkout and the development
-image; the application and full suite have run there.
+`.github/workflows/ci.yml`
+([#1030](https://github.com/mikepadiernos/opus-fm/issues/1030)) runs on pull
+requests and pushes to `develop`, `review` and `main`, and on demand. It builds
+Plasma Impresario's base image and the Plasma Opus image from their
+Containerfiles, so it uses the documented Fedora 44 toolchain rather than host
+packages. In that image it checks tracked C++ sources with the non-rewriting
+`clang-format` check above, builds a Release tree with tests (thin archives,
+ccache kept between runs), and runs `ctest -j4` offscreen in a private D-Bus
+session with a private runtime directory. Release rather than Debug keeps the
+test binaries within the runner's disk space. Sanitizers, static analysis,
+coverage, Markdown linting and Plasma-session checks are not part of it.
+
+On 2026-12-19, the first runs on the workflow's branch and on unchanged `main`
+took 30 and 33 minutes: 4 to 7 minutes building the images, 20 to 22 minutes
+compiling without a warm compiler cache and under 4 minutes testing. Formatting
+and the build passed, and 291 of 292 CTest entries passed in about 216 seconds.
+`opusfm-mainwindowtest` failed with the same two cases in both runs,
+`keyboardHintsLabelAndActivateTargets` and
+`narrowWindowsOverflowToolbarActions`, which pass on a CachyOS host with Qt
+6.12.1, including with the Fusion style
+([#1053](https://github.com/mikepadiernos/opus-fm/issues/1053)).
 
 On 2026-12-15, the integrated Fedora run passed all 289 CTest entries in 484.64
 seconds, using offscreen Qt, a short private runtime directory and a private
@@ -68,9 +84,7 @@ The guest retains `~/opus-m32-integrated-build.log`,
 These results do not replace the separate Plasma-session and sanitizer
 observations.
 
-The evaluation therefore recommends CI implementation but does not claim that a
-CI workflow has run or been merged. Sanitizer and analysis reports must remain
-explicit about unavailable runners.
+Sanitizer and analysis reports must remain explicit about unavailable runners.
 
 The analysis runner now propagates failed invocations and identifies their
 reports ([#899](https://github.com/mikepadiernos/opus-fm/issues/899)). Its new
