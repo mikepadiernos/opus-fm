@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Backlog][backlog]         |
+| [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Review][review]           |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![Yes][yes] | ![Merged][merged]           |
@@ -118,7 +118,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### mainwindowtest cases fail in the CI image
 
-- **Issue:** [#1053][issue-1053] ![Backlog][backlog]
+- **Issue:** [#1053][issue-1053] ![Review][review]
 - **Severity:** Low (tests only; makes CI runs fail).
 - **Summary:** `keyboardHintsLabelAndActivateTargets` and
   `narrowWindowsOverflowToolbarActions` fail in the Fedora 44 development image
@@ -133,10 +133,17 @@ In the same order as the [tracking table](#current-tracked-issues).
   `-R opusfm-mainwindowtest --output-on-failure` on a `build-container` tree, or
   run the CI workflow.
 - **Expected behaviour:** Both cases pass in the development image.
-- **Actual behaviour:** Both fail. The
-  [`install.sh` naming report](#installed-application-still-uses-the-old-plasma-opus-name)
-  already noted a narrow-window toolbar width failure.
-- **Resolution:** Not fixed.
+- **Actual behaviour:** Both fail in the full suite. The cause is order, not the
+  image: `tagPanelFollowsTheSelection` shows the tag dock, and KXmlGui saves the
+  window state, including visible docks, into the shared state configuration's
+  `MainWindow` group. The test window is destroyed without a close event, so
+  hiding the dock again isn't saved, and later windows open with the tag dock,
+  which narrows each pane to about 389 pixels. Running only those two tests
+  reproduces the failure on the CachyOS host as well.
+- **Resolution:** `MainWindowTest::init()` also resets the `MainWindow` and
+  `Panels` state groups, so no test inherits another's dock layout. The full
+  `mainwindowtest` passes twice in the development container (144 passed) and in
+  both halves that previously failed. Test-only change.
 
 [issue-1053]: https://github.com/mikepadiernos/opus-fm/issues/1053
 

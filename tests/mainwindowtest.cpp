@@ -6800,6 +6800,10 @@ private Q_SLOTS:
         }
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("WindowLayout"));
+        // KXmlGui saves the window state, including which docks show, without a close event;
+        // a dock left open by an earlier test would narrow the panes of the next window.
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("MainWindow"));
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Panels"));
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.deleteEntry("IgnoreList");
         files.deleteEntry("ExtensionColors");
