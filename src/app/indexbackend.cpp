@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "indexbackend.h"
+#include "systemsettingsmodule.h"
 
 #include <KFileMetaData/ExtractorCollection>
 #include <KLocalizedString>
-#include <KPluginMetaData>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusServiceWatcher>
 #include <QDBusVariant>
-#include <QProcess>
-#include <QStandardPaths>
 
 #ifdef OPUSFM_HAVE_BALOO
 #include <Baloo/File>
@@ -134,14 +132,12 @@ bool SystemIndexBackend::openSettings(QString *error)
 
 bool SystemIndexBackend::launchSettings(QString *error)
 {
-    const auto plugin = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings"), QStringLiteral("kcm_baloofile"));
-    const auto widgetPlugin = KPluginMetaData::findPluginById(QStringLiteral("plasma/kcms/systemsettings_qwidgets"), QStringLiteral("kcm_baloofile"));
-    if (!plugin.isValid() && !widgetPlugin.isValid()) {
+    const QString module = QStringLiteral("kcm_baloofile");
+    if (!SystemSettingsModule::isInstalled(module)) {
         *error = i18nc("@info", "KDE File Search settings are not installed.");
         return false;
     }
-    const QString launcher = QStandardPaths::findExecutable(QStringLiteral("kcmshell6"));
-    if (launcher.isEmpty() || !QProcess::startDetached(launcher, {QStringLiteral("kcm_baloofile")})) {
+    if (!SystemSettingsModule::open(module).isEmpty()) {
         *error = i18nc("@info", "Could not launch KDE File Search settings.");
         return false;
     }
