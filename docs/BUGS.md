@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![No][no]   | ![Review][review]           |
 | [#1065][issue-1065] | [`mainwindowtest` reads the fake mpv output too early](#mainwindowtest-reads-the-fake-mpv-output-too-early)            | ![No][no]   | ![Review][review]           |
 | [#1053][issue-1053] | [`mainwindowtest` cases fail in the CI image](#mainwindowtest-cases-fail-in-the-ci-image)                              | ![No][no]   | ![Review][review]           |
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![Yes][yes] | ![Merged][merged]           |
@@ -116,6 +117,35 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Going up sometimes loses the folder just left
+
+- **Issue:** [#1068][issue-1068] ![Review][review]
+- **Severity:** Low (selection after a false deletion report; makes CI runs fail
+  intermittently).
+- **Summary:** After going to the parent folder with the Vim keys, the folder
+  just left is sometimes neither current nor selected.
+- **Evidence:** CI failed intermittently after the [#800][issue-800] fix, in
+  `yazimodeuitest::vimKeysGoToTheParentAndOpenFolders` and
+  `vimnavigationuitest::goesToTheParentOpensAndMovesThroughHistoryAndTabs`, with
+  four test suites running at once. Neither failed in local repeats under load.
+- **Steps to reproduce:** Select an item, then make KIO report the shown folder
+  deleted while it still exists, as `KDirWatch::setDeleted()` does in the test.
+- **Expected behaviour:** The folder is listed again with the same current and
+  selected items.
+- **Actual behaviour:** Since [#696][issue-696], a folder KIO wrongly reports
+  deleted is listed again, but its items were removed from the model first, so
+  the current and selected items were lost. Under load, KIO's updates of `/tmp`,
+  which other tests change, can make that report right after going up, and
+  probably caused the CI failures.
+- **Resolution:** The view keeps the current and selected items when KIO
+  reports the shown folder deleted, before the model removes them, and restores
+  them once the folder is listed again, unless something else was chosen
+  meanwhile. A relist after duplicated items does the same.
+  `mainwindowtest::relistingAFolderReportedDeletedKeepsTheSelection` failed
+  before the fix and passes after it.
+
+[issue-1068]: https://github.com/mikepadiernos/opus-fm/issues/1068
 
 ### mainwindowtest reads the fake mpv output too early
 
