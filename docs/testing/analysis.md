@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](README.md)](README.md)
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
-[![Issue #475](https://img.shields.io/badge/issue-%23475-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/475)
+[![Issue #475](https://img.shields.io/badge/issue-%23475-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/475)
 
 This record collects the static-analysis and dependency-check evidence for
 M32.07. Static analysis produces leads, not proof of correctness or security,
@@ -65,11 +65,10 @@ failure tests exercise tracking, but remote-worker construction timing was not
 established.
 
 The analysis driver had hidden the failed invocation with an unconditional
-success fallback.
-[#899](https://github.com/mikepadiernos/plasma-opus/issues/899) adds
-failing-then-passing isolated runner tests and explicit failure/report messages.
-Ordinary findings remain nonfatal; engine failures no longer mean a completed
-run. Reports still require inspection.
+success fallback. [#899](https://github.com/mikepadiernos/opus-fm/issues/899)
+adds failing-then-passing isolated runner tests and explicit failure/report
+messages. Ordinary findings remain nonfatal; engine failures no longer mean a
+completed run. Reports still require inspection.
 
 ## PVS-Studio evaluation
 
@@ -112,7 +111,7 @@ desktop's system packages or cover every dependency.
 The image also backports the pinned upstream KArchive byte-parser correction for
 the exact affected Fedora package. Its deterministic upstream regression and 100
 consecutive application archive-suite runs passed. See
-[#892](https://github.com/mikepadiernos/plasma-opus/issues/892) and the
+[#892](https://github.com/mikepadiernos/opus-fm/issues/892) and the
 [unpatched-library caveat](../CAVEATS.md#karchive-7z-header-bytes).
 
 ## Security review

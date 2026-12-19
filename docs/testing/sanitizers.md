@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](README.md)](README.md)
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
-[![Issue #678](https://img.shields.io/badge/issue-%23678-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/678)
+[![Issue #678](https://img.shields.io/badge/issue-%23678-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/678)
 
 Plasma Opus provides opt-in AddressSanitizer and UndefinedBehaviorSanitizer
 builds, plus a separate ThreadSanitizer build. Ordinary debug and release builds
