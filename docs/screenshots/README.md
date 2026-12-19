@@ -11,7 +11,10 @@ what each one shows and how they were captured.
 > [dev container](../development/README.md#dev-container), so they show no KWin
 > decorations, blur or Plasma theme. They use the Plasma Opus Dark colour scheme
 > with Breeze widgets and icons, and synthetic demo files. The Card view and
-> settings pages were recaptured after the M18 and M20 merges.
+> settings pages were recaptured after the M18 and M20 merges. On 2026-12-18 the
+> logo preview in the Branding settings screenshot was replaced with a headless
+> capture of the current logo, which carries the definitive application icon;
+> the rest of that page is unchanged.
 
 ## Gallery
 

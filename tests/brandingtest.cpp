@@ -74,9 +74,11 @@ private Q_SLOTS:
         QVERIFY(logo.contains("#232629"));
         const QByteArray result = Branding::recolor(logo, QColor(0xfc, 0xfc, 0xfc), QColor(200, 40, 50));
         QVERIFY(!result.contains("#232629"));
-        QVERIFY(!result.contains("#3daee9"));
+        QVERIFY(!result.contains("color: #3daee9"));
         QVERIFY(result.contains("color: #fcfcfc"));
         QVERIFY(result.contains("color: #c82832"));
+        // The folder mark is not a colour-scheme element, so it stays blue.
+        QVERIFY(result.contains("fill=\"#3daee9\""));
     }
 
     void timing()
