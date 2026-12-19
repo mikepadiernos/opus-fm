@@ -452,10 +452,12 @@ private Q_SLOTS:
         qputenv("MPV_TEST_OUTPUT", outputPath.toLocal8Bit());
         const QString file = directory.filePath(QStringLiteral("video '$(touch unwanted)'.mp4"));
         QCOMPARE(FileOperations::openWithMpv({QUrl::fromLocalFile(file)}), QString());
-        QTRY_VERIFY(QFile::exists(outputPath));
-        QFile output(outputPath);
-        QVERIFY(output.open(QIODevice::ReadOnly));
-        QCOMPARE(output.readAll(), QByteArray("--\n") + QFile::encodeName(file) + '\n');
+        // The script's redirection creates the file before printf writes to it.
+        const auto arguments = [&outputPath] {
+            QFile output(outputPath);
+            return output.open(QIODevice::ReadOnly) ? output.readAll() : QByteArray();
+        };
+        QTRY_COMPARE(arguments(), QByteArray("--\n") + QFile::encodeName(file) + '\n');
         QVERIFY(!QFile::exists(directory.filePath(QStringLiteral("unwanted"))));
         QVERIFY(!FileOperations::openWithMpv({QUrl(QStringLiteral("sftp://example.invalid/video.mp4"))}).isEmpty());
         qputenv("PATH", QByteArray());
@@ -6800,6 +6802,10 @@ private Q_SLOTS:
         }
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("WindowLayout"));
+        // KXmlGui saves the window state, including which docks show, without a close event;
+        // a dock left open by an earlier test would narrow the panes of the next window.
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("MainWindow"));
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Panels"));
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.deleteEntry("IgnoreList");
         files.deleteEntry("ExtensionColors");
@@ -7768,6 +7774,34 @@ private Q_SLOTS:
         QCOMPARE(view->itemCount(), 0);
     }
 
+    // GH1068: listing the folder again after such a report keeps the current
+    // and selected items, such as the folder just left after going up.
+    void relistingAFolderReportedDeletedKeepsTheSelection()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("sub")));
+        QFile file(dir.filePath(QStringLiteral("file.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(dir.path())});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        const QUrl sub = QUrl::fromLocalFile(dir.filePath(QStringLiteral("sub")));
+        view->selectUrls({sub});
+        QCOMPARE(view->selectedItems().size(), 1);
+
+        QSignalSpy relisted(view, &FolderView::listingReady);
+        KDirWatch::self()->setDeleted(dir.path());
+        QVERIFY(relisted.wait());
+        QTRY_COMPARE(view->itemCount(), 2);
+        QCOMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().constFirst().url(), sub);
+        QCOMPARE(view->currentView()->currentIndex().data().toString(), QStringLiteral("sub"));
+    }
+
     void opensDuplicateFinderForLocalFolder()
     {
         QTemporaryDir dir;
@@ -8601,6 +8635,33 @@ private Q_SLOTS:
         const qsizetype properties = groupOf("properties");
         QVERIFY2(trash >= 0 && occupied > trash && compress > occupied && properties > compress, qPrintable(described.join(QLatin1String(" | "))));
         QCOMPARE(groups.last(), QStringList{QStringLiteral("properties")});
+    }
+
+    // GH885: a single folder's menu adds it to Places as well as Favorites.
+    void folderContextMenuOffersAddToPlaces()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        view->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/sub")))});
+        const KFileItemList items = view->selectedItems();
+        QCOMPARE(items.size(), 1);
+        QStringList names;
+        QTimer::singleShot(0, &window, [&names] {
+            auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            QVERIFY(popup);
+            for (QAction *entry : popup->actions()) {
+                names.append(entry->objectName());
+            }
+            popup->close();
+        });
+        Q_EMIT view->contextMenuRequested(view->mapToGlobal(QPoint(1, 1)), items);
+        QVERIFY2(names.contains(QStringLiteral("add_to_places")), qPrintable(names.join(QLatin1Char(' '))));
+        QVERIFY(names.contains(QStringLiteral("add_to_favorites")));
+        QVERIFY(window.actionCollection()->action(QStringLiteral("add_to_places"))->isEnabled());
     }
 
     void actionStateRefreshesAfterListingAndTabChanges()
