@@ -723,6 +723,10 @@ private:
     void addToFavorites();
     /// Adds the selected folders, or the current folder, to Places.
     void addToPlaces();
+    /// Whether @p url is already one of the Places.
+    bool isPlace(const QUrl &url) const;
+    /// Adds @p url to Places as @p name, unless it is invalid or already there.
+    void addPlace(const QUrl &url, const QString &name);
     /**
      * Extracts each selected archive into a new folder named after it in
      * the other pane's folder, never overwriting an existing one.

@@ -52,7 +52,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#890][issue-890]   | [Fedora validation regressions](#fedora-validation-regressions)                                                        | ![Yes][yes] | ![Merged][merged]           |
 | [#889][issue-889]   | [Session tab URLs can persist credentials](#session-tab-urls-can-persist-credentials)                                  | ![Yes][yes] | ![Merged][merged]           |
 | [#887][issue-887]   | [Card view cards do not follow the configured corner radius](#card-corner-radius)                                      | ![Yes][yes] | ![Merged][merged]           |
-| [#885][issue-885]   | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Development][development] |
+| [#885][issue-885]   | [The folder context menu has no entry to add a folder to Places](#missing-entry-to-add-a-folder-to-places)             | ![No][no]   | ![Review][review]           |
 | [#863][issue-863]   | [Lower pane shows folders but no files in the same folder](#lower-pane-shows-folders-but-no-files)                     | ![Yes][yes] | ![Merged][merged]           |
 | [#847][issue-847]   | [Showing hidden files while a cached folder lists can add hidden items twice](#duplicate-hidden-items-while-listing)   | ![Yes][yes] | ![Merged][merged]           |
 | [#845][issue-845]   | [Grouping with pinned items first can crash the icons and cards views](#pinned-items-split-groups)                     | ![Yes][yes] | ![Merged][merged]           |
@@ -250,7 +250,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Missing entry to add a folder to Places
 
-- **Issue:** [#885][issue-885] ![Development][development]
+- **Issue:** [#885][issue-885] ![Review][review]
 - **Severity:** Medium (Places context menu).
 - **Summary:** The reported folder context menu has no entry for adding the
   selected folder to Places.
@@ -260,10 +260,14 @@ In the same order as the [tracking table](#current-tracked-issues).
   context menu.
 - **Expected behaviour:** An entry adds the selected folder to Places.
 - **Actual behaviour:** The reported menu omits that entry.
-- **Resolution:** The original pointer-specific report remains open. The
-  separately reproduced keyboard selection regression is fixed in #893; its
-  actual Wayland menu exposes Add to Places. That does not independently verify
-  the pointer scenario or bookmark persistence from this report.
+- **Resolution:** A folder's menu in a pane has offered **Add to Places** since
+  the fix for the keyboard selection regression in #893, and the **Go** menu
+  lists it too; the reported menu came from an older build. The menu of a folder
+  in the **Folders** tree, alone or in the combined panel, still offered only
+  **Add to Favorites**; it now also offers **Add to Places**, disabled when the
+  folder is already a place. `mainwindowtest::folderContextMenuOffersAddToPlaces`
+  and `combinedpaneltest::folderTreeMenuAddsToPlaces` cover both menus. Bookmark
+  persistence on a Plasma session wasn't checked.
 
 [issue-885]: https://github.com/mikepadiernos/opus-fm/issues/885
 
