@@ -452,10 +452,12 @@ private Q_SLOTS:
         qputenv("MPV_TEST_OUTPUT", outputPath.toLocal8Bit());
         const QString file = directory.filePath(QStringLiteral("video '$(touch unwanted)'.mp4"));
         QCOMPARE(FileOperations::openWithMpv({QUrl::fromLocalFile(file)}), QString());
-        QTRY_VERIFY(QFile::exists(outputPath));
-        QFile output(outputPath);
-        QVERIFY(output.open(QIODevice::ReadOnly));
-        QCOMPARE(output.readAll(), QByteArray("--\n") + QFile::encodeName(file) + '\n');
+        // The script's redirection creates the file before printf writes to it.
+        const auto arguments = [&outputPath] {
+            QFile output(outputPath);
+            return output.open(QIODevice::ReadOnly) ? output.readAll() : QByteArray();
+        };
+        QTRY_COMPARE(arguments(), QByteArray("--\n") + QFile::encodeName(file) + '\n');
         QVERIFY(!QFile::exists(directory.filePath(QStringLiteral("unwanted"))));
         QVERIFY(!FileOperations::openWithMpv({QUrl(QStringLiteral("sftp://example.invalid/video.mp4"))}).isEmpty());
         qputenv("PATH", QByteArray());
@@ -6800,6 +6802,10 @@ private Q_SLOTS:
         }
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("WindowLayout"));
+        // KXmlGui saves the window state, including which docks show, without a close event;
+        // a dock left open by an earlier test would narrow the panes of the next window.
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("MainWindow"));
+        KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Panels"));
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.deleteEntry("IgnoreList");
         files.deleteEntry("ExtensionColors");
