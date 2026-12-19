@@ -24,6 +24,7 @@ Each finding was checked in the code and links to the issue that tracks it.
 - [Findings](#findings)
 - [Board reconciliation](#board-reconciliation)
 - [Quick-win plan](#quick-win-plan)
+- [Progress](#progress)
 - [Not quick](#not-quick)
 
 ## Method
@@ -158,6 +159,36 @@ Small, self-contained items, in the order they are being taken:
    [#1035](https://github.com/mikepadiernos/opus-fm/issues/1035): shared System
    Settings launcher and repository links.
 9. [#1030](https://github.com/mikepadiernos/opus-fm/issues/1030): CI workflow.
+
+## Progress
+
+As of 2026-12-19, these quick wins are merged into `main` through
+[#1051](https://github.com/mikepadiernos/opus-fm/pull/1051) and
+[#1052](https://github.com/mikepadiernos/opus-fm/pull/1052); each pull request
+records its verification:
+
+| Issue                                                         | Pull request                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| [#1024](https://github.com/mikepadiernos/opus-fm/issues/1024) | [#1037](https://github.com/mikepadiernos/opus-fm/pull/1037) |
+| [#1025](https://github.com/mikepadiernos/opus-fm/issues/1025) | [#1038](https://github.com/mikepadiernos/opus-fm/pull/1038) |
+| [#797](https://github.com/mikepadiernos/opus-fm/issues/797)   | [#1039](https://github.com/mikepadiernos/opus-fm/pull/1039) |
+| [#1026](https://github.com/mikepadiernos/opus-fm/issues/1026) | [#1040](https://github.com/mikepadiernos/opus-fm/pull/1040) |
+| [#1027](https://github.com/mikepadiernos/opus-fm/issues/1027) | [#1041](https://github.com/mikepadiernos/opus-fm/pull/1041) |
+| [#1028](https://github.com/mikepadiernos/opus-fm/issues/1028) | [#1042](https://github.com/mikepadiernos/opus-fm/pull/1042) |
+| [#817](https://github.com/mikepadiernos/opus-fm/issues/817)   | [#1043](https://github.com/mikepadiernos/opus-fm/pull/1043) |
+| [#1035](https://github.com/mikepadiernos/opus-fm/issues/1035) | [#1045](https://github.com/mikepadiernos/opus-fm/pull/1045) |
+| [#1034](https://github.com/mikepadiernos/opus-fm/issues/1034) | [#1048](https://github.com/mikepadiernos/opus-fm/pull/1048) |
+| [#1029](https://github.com/mikepadiernos/opus-fm/issues/1029) | [#1049](https://github.com/mikepadiernos/opus-fm/pull/1049) |
+
+Still open from the plan:
+[#820](https://github.com/mikepadiernos/opus-fm/issues/820), which needs a new
+remote-preview setting shared by the preview panel and Yazi mode, and
+[#1030](https://github.com/mikepadiernos/opus-fm/issues/1030), whose workflow is
+in [#1047](https://github.com/mikepadiernos/opus-fm/pull/1047). Its runs passed
+formatting and the build, and 291 of 292 test entries. Two `mainwindowtest`
+cases also fail on unchanged `main` in the CI image while passing on this
+CachyOS host ([#1053](https://github.com/mikepadiernos/opus-fm/issues/1053)), so
+the workflow is not merged yet.
 
 ## Not quick
 
