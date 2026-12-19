@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1082][issue-1082] | [Folder reported listed before its items arrive](#a-folder-is-reported-listed-before-its-items-reach-the-view)         | ![No][no]   | ![Review][review]           |
+| [#1082][issue-1082] | [Folder reported listed before its items arrive](#a-folder-is-reported-listed-before-its-items-reach-the-view)         | ![Yes][yes] | ![Merged][merged]           |
 | [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![Yes][yes] | ![Merged][merged]           |
 | [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![Yes][yes] | ![Merged][merged]           |
 | [#1068][issue-1068] | [Going up sometimes loses the folder just left](#going-up-sometimes-loses-the-folder-just-left)                        | ![Yes][yes] | ![Merged][merged]           |
@@ -121,32 +121,6 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### A folder is reported listed before its items reach the view
-
-- **Issue:** [#1082][issue-1082] ![Review][review]
-- **Severity:** Low (selection after going up; makes CI runs fail
-  intermittently).
-- **Summary:** After going to the parent folder, the folder just left is
-  sometimes neither current nor selected. The [#1068][issue-1068] fix covered a
-  different cause.
-- **Evidence:** `vimnavigationuitest` and `yazimodeuitest` kept failing in CI,
-  including on pull requests #1080 and #1081. Running them while other processes
-  created and removed folders in `/tmp` reproduced it within about six runs.
-- **Steps to reproduce:** List a folder, leave it, then open it again, so KIO
-  serves it from its cache, and report it complete before its items reach the
-  view, as `filtertest::listingReadyWaitsForTheItems` does.
-- **Expected behaviour:** `FolderView::listingReady` fires once the folder's
-  items are in the view.
-- **Actual behaviour:** KIO reported the folder complete while its lister held
-  the items but the model had none yet. The view reported the listing ready, so
-  selecting the folder just left found nothing.
-- **Resolution:** When the folder is reported complete with items the model
-  hasn't received, the view stays loading and reports the listing ready once
-  they arrive. The new test failed before the fix and passes after it. Under the
-  same `/tmp` churn, both go-to-parent tests passed 60 runs each.
-
-[issue-1082]: https://github.com/mikepadiernos/opus-fm/issues/1082
-
 ### Global menu is absent for the running window
 
 - **Issue:** [#970][issue-970] ![Development][development]
@@ -230,6 +204,35 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### A folder is reported listed before its items reach the view
+
+- **Issue:** [#1082][issue-1082] ![Merged][merged]
+- **Severity:** Low (selection after going up; makes CI runs fail
+  intermittently).
+- **Summary:** After going to the parent folder, the folder just left is
+  sometimes neither current nor selected. The [#1068][issue-1068] fix covered a
+  different cause.
+- **Evidence:** `vimnavigationuitest` and `yazimodeuitest` kept failing in CI,
+  including on pull requests #1080 and #1081. Running them while other processes
+  created and removed folders in `/tmp` reproduced it within about six runs.
+- **Steps to reproduce:** List a folder, leave it, then open it again, so KIO
+  serves it from its cache, and report it complete before its items reach the
+  view, as `filtertest::listingReadyWaitsForTheItems` does.
+- **Expected behaviour:** `FolderView::listingReady` fires once the folder's
+  items are in the view.
+- **Actual behaviour:** KIO reported the folder complete while its lister held
+  the items but the model had none yet. The view reported the listing ready, so
+  selecting the folder just left found nothing.
+- **Resolution:** Merged in
+  [#1083](https://github.com/mikepadiernos/opus-fm/pull/1083) and published on
+  `main` through [#1085](https://github.com/mikepadiernos/opus-fm/pull/1085).
+  When the folder is reported complete with items the model hasn't received, the
+  view stays loading and reports the listing ready once they arrive. The new
+  test failed before the fix and passes after it. Under the same `/tmp` churn,
+  both go-to-parent tests passed 60 runs each.
+
+[issue-1082]: https://github.com/mikepadiernos/opus-fm/issues/1082
 
 ### settingslayouttest measures a tab before its layout settles
 
