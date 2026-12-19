@@ -32,7 +32,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Backlog][backlog]         |
 | [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Backlog][backlog]         |
 | [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Backlog][backlog]         |
-| [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Backlog][backlog]         |
+| [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Review][review]           |
 | [#998][issue-998]   | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#974][issue-974]   | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#972][issue-972]   | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
@@ -212,7 +212,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### LAN share upload size overflow
 
-- **Issue:** [#1024][issue-1024] ![Backlog][backlog]
+- **Issue:** [#1024][issue-1024] ![Review][review]
 - **Severity:** Medium (security, LAN share uploads; needs the share token).
 - **Summary:** The upload free-space check adds a 16 MiB margin to the declared
   length, which overflows for lengths close to the 64-bit maximum and skips the
@@ -225,7 +225,11 @@ In the same order as the [tracking table](#current-tracked-issues).
   close to the maximum `qint64`.
 - **Expected behaviour:** The upload is refused with 507.
 - **Actual behaviour:** The free-space check is skipped.
-- **Resolution:** Not fixed.
+- **Resolution:** The check now subtracts the margin from the available space
+  instead of adding it to the declared length, so any declared length larger
+  than the free space minus the margin gets 507.
+  `lansharetest::refusesUploadsLargerThanTheFreeSpace` sends the maximum
+  `qint64` length; it crashed with `std::bad_alloc` before the fix.
 
 [issue-1024]: https://github.com/mikepadiernos/opus-fm/issues/1024
 
