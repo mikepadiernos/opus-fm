@@ -30,7 +30,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#1029][issue-1029] | [Batch rename fails on filesystems without `RENAME_NOREPLACE`](#batch-rename-without-rename_noreplace)                 | ![No][no]   | ![Backlog][backlog]         |
 | [#1028][issue-1028] | [Stale sshfs cleanup and 7z password tests can block without a timeout](#commands-without-a-timeout)                   | ![No][no]   | ![Backlog][backlog]         |
 | [#1027][issue-1027] | [Compressing to ZIP or tar can replace a file created after the name was chosen](#compress-can-replace-a-new-file)     | ![No][no]   | ![Backlog][backlog]         |
-| [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Backlog][backlog]         |
+| [#1026][issue-1026] | [Cloud sync stores remote user names and credential query parameters](#cloud-sync-stores-url-credentials)              | ![No][no]   | ![Review][review]           |
 | [#1025][issue-1025] | [LAN share records sessions before checking the share token](#lan-share-sessions-before-token-check)                   | ![No][no]   | ![Review][review]           |
 | [#1024][issue-1024] | [LAN share upload size check can overflow](#lan-share-upload-size-overflow)                                            | ![No][no]   | ![Review][review]           |
 | [#998][issue-998]   | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
@@ -174,7 +174,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Cloud sync stores URL credentials
 
-- **Issue:** [#1026][issue-1026] ![Backlog][backlog]
+- **Issue:** [#1026][issue-1026] ![Review][review]
 - **Severity:** Medium (privacy, cloud sync configuration).
 - **Summary:** Sync pair remotes are stored with only the password removed, so
   user names and credential-like query parameters reach the configuration.
@@ -186,7 +186,14 @@ In the same order as the [tracking table](#current-tracked-issues).
   or a `token` query parameter, then inspect the configuration file.
 - **Expected behaviour:** Stored remotes contain no credentials.
 - **Actual behaviour:** The user name and query parameters are stored.
-- **Resolution:** Not fixed.
+- **Resolution:** A new `UrlPrivacy::withoutSecrets` removes the password,
+  fragment and credential-like query parameters but keeps the user name, which
+  identifies the account and the sign-in KIO saved for it. Cloud sync remotes
+  and the folders of activity associations, which kept query parameters the same
+  way, are stored through it; the
+  [cloud sync caveat](CAVEATS.md#remote-and-cloud-access) records the behaviour.
+  `cloudsynctest::storesRemotesWithoutCredentials` and
+  `activityassociationstest::storesFoldersWithoutSecrets` failed before the fix.
 
 [issue-1026]: https://github.com/mikepadiernos/opus-fm/issues/1026
 
