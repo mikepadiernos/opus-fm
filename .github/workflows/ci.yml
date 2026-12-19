@@ -32,19 +32,9 @@ jobs:
         with:
           path: opus-fm
 
-      - name: Check out Plasma Impresario for the base image
-        uses: actions/checkout@v4
-        with:
-          repository: mikepadiernos/plasma-impresario
-          path: plasma-impresario
-
-      - name: Build the development images
+      - name: Build the development image
         run: |
-          docker build -t plasma-impresario-dev \
-            -f plasma-impresario/tools/dev-container/Containerfile \
-            plasma-impresario/tools/dev-container
           docker build -t plasma-opus-dev \
-            --build-arg BASE_IMAGE=plasma-impresario-dev \
             -f opus-fm/tools/dev-container/Containerfile \
             opus-fm/tools/dev-container
 
