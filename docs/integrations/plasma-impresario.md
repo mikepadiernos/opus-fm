@@ -16,7 +16,7 @@ IMAP mail client formerly named Plasma Mail, and other mail clients.
 **Plasma Impresario**
 
 > [!NOTE] **Implemented:** **File › Send and Share › Send by Email…**
-> ([#656](https://github.com/mikepadiernos/plasma-opus/issues/656)), under
+> ([#656](https://github.com/mikepadiernos/opus-fm/issues/656)), under
 > [Compose with selected files](#compose-with-selected-files); Plasma
 > Impresario's composer still opens without the files. Plasma Opus drags already
 > provide file URLs. **Planned:** the other workflows under
@@ -54,15 +54,15 @@ action.
 
 ## Planned features
 
-| Workflow                                                                        | Milestone                                                                                               |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [Compose with selected files](#compose-with-selected-files)                     | M27.09 Send by Email ([M27](../ROADMAP.md#m27-integrations))                                            |
-| [Drag and drop into a draft](#drag-and-drop-into-a-draft)                       | M27.09 Mail attachments                                                                                 |
-| [Save received attachments into a pane](#save-received-attachments-into-a-pane) | M27.09 Mail attachments                                                                                 |
-| [Reveal saved attachments](#reveal-saved-attachments)                           | M27.01 `org.freedesktop.FileManager1` ([#279](https://github.com/mikepadiernos/plasma-opus/issues/279)) |
-| [Preview and open mail files](#preview-and-open-mail-files)                     | M27.09 Mail file preview                                                                                |
-| [Share links in a draft](#share-links-in-a-draft)                               | [M29](../ROADMAP.md#m29-nextcloud-integration) shares                                                   |
-| [Workspaces and Plasma Activities](#workspaces-and-plasma-activities)           | M27.09 Shared context with Plasma Impresario                                                            |
+| Workflow                                                                        | Milestone                                                                                           |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [Compose with selected files](#compose-with-selected-files)                     | M27.09 Send by Email ([M27](../ROADMAP.md#m27-integrations))                                        |
+| [Drag and drop into a draft](#drag-and-drop-into-a-draft)                       | M27.09 Mail attachments                                                                             |
+| [Save received attachments into a pane](#save-received-attachments-into-a-pane) | M27.09 Mail attachments                                                                             |
+| [Reveal saved attachments](#reveal-saved-attachments)                           | M27.01 `org.freedesktop.FileManager1` ([#279](https://github.com/mikepadiernos/opus-fm/issues/279)) |
+| [Preview and open mail files](#preview-and-open-mail-files)                     | M27.09 Mail file preview                                                                            |
+| [Share links in a draft](#share-links-in-a-draft)                               | [M29](../ROADMAP.md#m29-nextcloud-integration) shares                                               |
+| [Workspaces and Plasma Activities](#workspaces-and-plasma-activities)           | M27.09 Shared context with Plasma Impresario                                                        |
 
 ### Compose with selected files
 
@@ -70,13 +70,13 @@ action.
 > the context menu. **Preferences › Applications › Mail** shows the default mail
 > client, opens Plasma's Default Applications settings to change it, and turns
 > the action on or off
-> ([#666](https://github.com/mikepadiernos/plasma-opus/issues/666)). Its
-> **Remote files** setting chooses whether Send by Email asks before downloading
-> private local copies of remote files or skips them; it never downloads them
-> without asking
-> ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667)). Its limits
-> are recorded under [Desktop integration](../CAVEATS.md#desktop-integration)
-> and [Integration settings](../CAVEATS.md#integration-settings).
+> ([#666](https://github.com/mikepadiernos/opus-fm/issues/666)). Its **Remote
+> files** setting chooses whether Send by Email asks before downloading private
+> local copies of remote files or skips them; it never downloads them without
+> asking ([#667](https://github.com/mikepadiernos/opus-fm/issues/667)). Its
+> limits are recorded under
+> [Desktop integration](../CAVEATS.md#desktop-integration) and
+> [Integration settings](../CAVEATS.md#integration-settings).
 
 - Offer an explicit **Send by Email** action for selected files. Use KIO's
   `KEMailClientLauncherJob`, which starts the user's preferred `mailto:`
@@ -105,7 +105,7 @@ action.
 > [!TIP] **Implemented:** files can be dragged from the **Send by Email** list
 > into any composer, including remote files once their private local copies are
 > ready, unless **Preferences › Applications › Mail** is set to skip remote
-> files ([#667](https://github.com/mikepadiernos/plasma-opus/issues/667)). Its
+> files ([#667](https://github.com/mikepadiernos/opus-fm/issues/667)). Its
 > limits are recorded under
 > [Desktop integration](../CAVEATS.md#desktop-integration) and
 > [Integration settings](../CAVEATS.md#integration-settings).
@@ -137,7 +137,7 @@ action.
   an explicit save, it may ask the file manager to reveal the saved location
   through `org.freedesktop.FileManager1`, which Plasma Opus provides while it is
   the default folder handler
-  ([#279](https://github.com/mikepadiernos/plasma-opus/issues/279)).
+  ([#279](https://github.com/mikepadiernos/opus-fm/issues/279)).
 - Preserve the selected destination, file identity and conflict handling; show
   errors for unavailable or removed files. Do not access message stores,
   download attachments automatically or infer that a saved file is safe.
@@ -149,9 +149,9 @@ action.
 > and **Open** act on the attachments only when asked. Clear **Preview mail
 > files (.eml) in the preview panel** under **Preferences › Applications ›
 > Mail** to show them as plain text instead
-> ([#668](https://github.com/mikepadiernos/plasma-opus/issues/668)). Its limits
-> are recorded under [Desktop integration](../CAVEATS.md#desktop-integration)
-> and [Integration settings](../CAVEATS.md#integration-settings).
+> ([#668](https://github.com/mikepadiernos/opus-fm/issues/668)). Its limits are
+> recorded under [Desktop integration](../CAVEATS.md#desktop-integration) and
+> [Integration settings](../CAVEATS.md#integration-settings).
 
 - Preview local `.eml` (`message/rfc822`) files in the preview panel as plain
   text: show headers, the plain-text body or a sanitized text rendering, and the
@@ -268,11 +268,11 @@ views could also work with Nextcloud Calendar, Maps, Deck and Notes.
 ### Notes and journal
 
 - **Plasma Opus:** Extend the planned workspace vault
-  ([#565](https://github.com/mikepadiernos/plasma-opus/issues/565)) with an
-  optional journal: create or open a dated Markdown note in a configured vault
-  folder, using a configurable file-name pattern and template. Notes remain
-  ordinary files that other editors can open. Folder notes from M03 remain
-  separate short metadata.
+  ([#565](https://github.com/mikepadiernos/opus-fm/issues/565)) with an optional
+  journal: create or open a dated Markdown note in a configured vault folder,
+  using a configurable file-name pattern and template. Notes remain ordinary
+  files that other editors can open. Folder notes from M03 remain separate short
+  metadata.
 - **With Plasma Impresario:** Its planned capture action could create a note in
   the vault, or append to the current journal note, from selected message text.
   Plasma Opus should accept this only through standard handoffs or a defined

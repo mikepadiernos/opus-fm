@@ -1237,6 +1237,6 @@ The **Set in** column names pages of Preferences.
 
 The limitations of the keyboard shortcut settings, with recommendations, are
 tracked in [Caveats: Keyboard shortcuts](../CAVEATS.md#keyboard-shortcuts)
-([#771](https://github.com/mikepadiernos/plasma-opus/issues/771)). The milestone
+([#771](https://github.com/mikepadiernos/opus-fm/issues/771)). The milestone
 plan is in the roadmap under
 [M31: Keyboard shortcut settings](../ROADMAP.md#m31-keyboard-shortcut-settings).

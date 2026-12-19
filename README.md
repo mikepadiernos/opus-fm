@@ -16,7 +16,7 @@ The short name and preferred command are `opus-fm`; `opus-file-manager` remains
 available for existing launchers and scripts.
 
 <p align="center">
-  <a href="https://github.com/mikepadiernos/plasma-opus/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mikepadiernos/plasma-opus?style=flat-square&color=3daee9"></a>
+  <a href="https://github.com/mikepadiernos/opus-fm/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/mikepadiernos/opus-fm?style=flat-square&color=3daee9"></a>
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=cplusplus&logoColor=white">
   <img alt="Qt 6.8+" src="https://img.shields.io/badge/Qt-6.8%2B-41CD52?style=flat-square&logo=qt&logoColor=white">
   <img alt="KDE Frameworks 6.20+" src="https://img.shields.io/badge/KDE%20Frameworks-6.20%2B-1D99F3?style=flat-square&logo=kde&logoColor=white">
@@ -38,7 +38,7 @@ available for existing launchers and scripts.
 ![Plasma Opus File Manager with stacked Details and Icons panes and an image preview](preview.png)
 
 > [!NOTE] The latest published MVP is
-> [v0.2.0](https://github.com/mikepadiernos/plasma-opus/releases/tag/v0.2.0),
+> [v0.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v0.2.0),
 > released after M14. Since then, `main` has gained M15–M32: workspaces
 > (M15–M16), themes (M17–M18), branding (M19–M20), advanced search (M21–M22),
 > native tagging (M23–M24), Yazi mode (M25–M26), desktop integrations (M27–M28)
@@ -47,7 +47,7 @@ available for existing launchers and scripts.
 > through M32 are merged into `main`; the milestone badges below are not
 > included in v0.2.0. See the [roadmap](docs/ROADMAP.md#at-a-glance) for project
 > status and the
-> [release page](https://github.com/mikepadiernos/plasma-opus/releases) for
+> [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions.
 
 ## Features
