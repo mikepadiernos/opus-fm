@@ -280,6 +280,24 @@ private:
     void relistIfFolderStillExists(const KFileItemList &deletedItems);
     /// Lists the folder again if it shows an item more than once.
     void relistIfItemsDuplicated();
+    /// The current and selected items of a folder, kept while it is listed again.
+    struct KeptSelection {
+        QUrl folder;
+        QUrl current;
+        QList<QUrl> selected;
+    };
+    /**
+     * Lists the folder again, then restores its current and selected items,
+     * kept before KIO removed them or now, once it is listed, unless something
+     * else was chosen meanwhile.
+     */
+    void relistKeepingSelection();
+    /// The current and selected items, to keep while the folder is listed again.
+    KeptSelection currentSelection() const;
+    /// Whether @p items include the shown folder itself.
+    bool isShownFolder(const KFileItemList &items) const;
+    /// Restores the items relistKeepingSelection() kept, if still in the same folder.
+    void restoreKeptSelection();
     void onActivated(const QModelIndex &index);
     /// A view's own activation: Alt asks for Properties instead of opening.
     void onViewActivated(const QModelIndex &index);
@@ -376,6 +394,8 @@ private:
     bool m_gateBlocked = false;
     /// The folder whose check, started by relistIfFolderStillExists(), is running.
     QUrl m_checkingDeletedFolder;
+    /// The current and selected items to restore after relistKeepingSelection().
+    std::optional<KeptSelection> m_keptSelection;
     /// Whether hidden items sort last by the folder format or a choice for this listing; unset follows the setting.
     std::optional<bool> m_formatHiddenLast;
     /// Items a job passed to followRemoval() is removing, and what to select instead.

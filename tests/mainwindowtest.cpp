@@ -7774,6 +7774,34 @@ private Q_SLOTS:
         QCOMPARE(view->itemCount(), 0);
     }
 
+    // GH1068: listing the folder again after such a report keeps the current
+    // and selected items, such as the folder just left after going up.
+    void relistingAFolderReportedDeletedKeepsTheSelection()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("sub")));
+        QFile file(dir.filePath(QStringLiteral("file.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.close();
+        MainWindow window;
+        window.openUrls({QUrl::fromLocalFile(dir.path())});
+        window.show();
+        FolderView *view = window.activePane()->view();
+        QTRY_COMPARE(view->itemCount(), 2);
+        const QUrl sub = QUrl::fromLocalFile(dir.filePath(QStringLiteral("sub")));
+        view->selectUrls({sub});
+        QCOMPARE(view->selectedItems().size(), 1);
+
+        QSignalSpy relisted(view, &FolderView::listingReady);
+        KDirWatch::self()->setDeleted(dir.path());
+        QVERIFY(relisted.wait());
+        QTRY_COMPARE(view->itemCount(), 2);
+        QCOMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().constFirst().url(), sub);
+        QCOMPARE(view->currentView()->currentIndex().data().toString(), QStringLiteral("sub"));
+    }
+
     void opensDuplicateFinderForLocalFolder()
     {
         QTemporaryDir dir;
