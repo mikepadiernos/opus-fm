@@ -3,7 +3,7 @@
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](README.md)](README.md)
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
-[![Issue #679](https://img.shields.io/badge/issue-%23679-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/plasma-opus/issues/679)
+[![Issue #679](https://img.shields.io/badge/issue-%23679-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/679)
 
 This record evaluates the tests, formatting and static analysis that could run
 in CI and separates ordinary checks from sanitizer and Plasma-session checks.
@@ -73,8 +73,8 @@ CI workflow has run or been merged. Sanitizer and analysis reports must remain
 explicit about unavailable runners.
 
 The analysis runner now propagates failed invocations and identifies their
-reports ([#899](https://github.com/mikepadiernos/plasma-opus/issues/899)). Its
-new regression passed separately in the verified Fedora container: three CTest
+reports ([#899](https://github.com/mikepadiernos/opus-fm/issues/899)). Its new
+regression passed separately in the verified Fedora container: three CTest
 entries including setup and cleanup, in 0.27 seconds. The integrated 289-entry
 run preceded this runner-only change; the current registration contains 290
 entries. All 994 tracked source, test and tool files were hash-compared with the

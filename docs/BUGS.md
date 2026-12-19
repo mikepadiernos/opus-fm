@@ -277,7 +277,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   application in the same session and follow the
   [investigation handoff](TODO.md#global-menu-on-plasma-970).
 
-[issue-970]: https://github.com/mikepadiernos/plasma-opus/issues/970
+[issue-970]: https://github.com/mikepadiernos/opus-fm/issues/970
 
 ### Abbreviated location editing spacing
 
@@ -296,7 +296,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Resolution:** Match full-breadcrumb spacing while abbreviated mode is being
   edited, and restore its original spacing when editing ends.
 
-[issue-954]: https://github.com/mikepadiernos/plasma-opus/issues/954
+[issue-954]: https://github.com/mikepadiernos/opus-fm/issues/954
 
 ### File chooser view controls do not follow the name filter
 
@@ -336,7 +336,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   workspace. Do not apply a speculative global plugin-path override; see the
   [remaining handoff](TODO.md#native-kio-worker-discovery-903).
 
-[issue-903]: https://github.com/mikepadiernos/plasma-opus/issues/903
+[issue-903]: https://github.com/mikepadiernos/opus-fm/issues/903
 
 ### Missing entry to add a folder to Places
 
@@ -355,7 +355,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   actual Wayland menu exposes Add to Places. That does not independently verify
   the pointer scenario or bookmark persistence from this report.
 
-[issue-885]: https://github.com/mikepadiernos/plasma-opus/issues/885
+[issue-885]: https://github.com/mikepadiernos/opus-fm/issues/885
 
 ### Unreachable sync remote reported missing
 
@@ -454,14 +454,14 @@ In the same order as the [tracking table](#current-tracked-issues).
   replacing explicitly selected toolchains.
 - **Actual behaviour:** The installer reports mpv unavailable and can mix Qt and
   KDE installations.
-- **Resolution:** [#975](https://github.com/mikepadiernos/plasma-opus/pull/975)
+- **Resolution:** [#975](https://github.com/mikepadiernos/opus-fm/pull/975)
   selects native Qt and `pkg-config` for fresh builds when the default tool
   misses system mpv and matching system dependencies are available. It preserves
   existing or explicitly selected configurations and warns if the selected
   configuration misses mpv. Installer tests and a fresh native configure verify
   detection.
 
-[issue-974]: https://github.com/mikepadiernos/plasma-opus/issues/974
+[issue-974]: https://github.com/mikepadiernos/opus-fm/issues/974
 
 ### Installed application still uses the old Plasma Opus name
 
@@ -511,7 +511,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   are synchronized. The fix still needs verification in the affected desktop
   session. See the [verification handoff](TODO.md#lower-pane-tab-on-plasma-925).
 
-[issue-925]: https://github.com/mikepadiernos/plasma-opus/issues/925
+[issue-925]: https://github.com/mikepadiernos/opus-fm/issues/925
 
 ### Main toolbar expanding spacer does not expand vertically
 
@@ -529,7 +529,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   orientations. Offscreen regression tests cover restored and newly added
   spacers; verification in a Plasma session remains pending.
 
-[issue-923]: https://github.com/mikepadiernos/plasma-opus/issues/923
+[issue-923]: https://github.com/mikepadiernos/opus-fm/issues/923
 
 ### Yazi chooser Enter opens instead of confirming folders
 
@@ -546,13 +546,13 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** Enter and Right Arrow share the folder-opening command,
   so the dialog stays open inside the highlighted folder.
 - **Resolution:** Merged in
-  [#915](https://github.com/mikepadiernos/plasma-opus/pull/915). Chooser-scoped
+  [#915](https://github.com/mikepadiernos/opus-fm/pull/915). Chooser-scoped
   confirmation handles the middle column without changing parent-column
   navigation or ordinary file-manager shortcuts. Regression tests cover keypad
   Enter, Vim, empty folders and Save filename entry. The native installation and
   isolated Wayland chooser check pass.
 
-[issue-914]: https://github.com/mikepadiernos/plasma-opus/issues/914
+[issue-914]: https://github.com/mikepadiernos/opus-fm/issues/914
 
 ### mpv-enabled installation fails to link
 
@@ -569,7 +569,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** CMake lists the optional headers, but Ninja reuses
   autogen output from the disabled configuration.
 - **Resolution:** Merged in
-  [#908](https://github.com/mikepadiernos/plasma-opus/pull/908). Enabled and
+  [#908](https://github.com/mikepadiernos/opus-fm/pull/908). Enabled and
   disabled builds use separate autogen output directories. Four disabled/enabled
   transitions pass, as do the installer, native playback and missing-library
   checks. The reported checkout was updated, rebuilt and installed successfully
@@ -577,7 +577,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   was corrected by selecting native Qt; see
   [native Qt discovery](development/README.md#native-qt-discovery).
 
-[issue-907]: https://github.com/mikepadiernos/plasma-opus/issues/907
+[issue-907]: https://github.com/mikepadiernos/opus-fm/issues/907
 
 ### Analysis runner hides analyzer failures
 
@@ -597,7 +597,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   cover ordinary findings, failed invocations and a Clazy abort. Analyzer
   findings remain nonfatal; engine limitations still need triage.
 
-[issue-899]: https://github.com/mikepadiernos/plasma-opus/issues/899
+[issue-899]: https://github.com/mikepadiernos/opus-fm/issues/899
 
 ### Keyboard context menu clears selection
 
@@ -617,7 +617,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   Shift+F10 on Plasma Wayland retains the selected fixture folder and shows Add
   to Places.
 
-[issue-893]: https://github.com/mikepadiernos/plasma-opus/issues/893
+[issue-893]: https://github.com/mikepadiernos/opus-fm/issues/893
 
 ### Development image rejects valid encrypted 7z archives
 
@@ -640,7 +640,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   application's archive suite. Unpatched desktop libraries remain affected; see
   [the caveat](CAVEATS.md#karchive-7z-header-bytes).
 
-[issue-892]: https://github.com/mikepadiernos/plasma-opus/issues/892
+[issue-892]: https://github.com/mikepadiernos/opus-fm/issues/892
 
 ### Fedora validation regressions
 
@@ -669,9 +669,9 @@ In the same order as the [tracking table](#current-tracked-issues).
   explicitly enables `CMAKE_EXPORT_COMPILE_COMMANDS`; the database is verified,
   and the integrated 289-entry rerun passes. The
   [analysis record](testing/analysis.md) documents the remaining engine limit.
-  Fix: [#891](https://github.com/mikepadiernos/plasma-opus/pull/891).
+  Fix: [#891](https://github.com/mikepadiernos/opus-fm/pull/891).
 
-[issue-890]: https://github.com/mikepadiernos/plasma-opus/issues/890
+[issue-890]: https://github.com/mikepadiernos/opus-fm/issues/890
 
 ### Session tab URLs can persist credentials
 
@@ -1352,45 +1352,45 @@ In the same order as the [tracking table](#current-tracked-issues).
 [untriaged]: https://img.shields.io/badge/Untriaged-cf222e?style=flat-square
 [yes]: https://img.shields.io/badge/Yes-2ea44f?style=flat-square
 [no]: https://img.shields.io/badge/No-cf222e?style=flat-square
-[issue-37]: https://github.com/mikepadiernos/plasma-opus/issues/37
-[issue-378]: https://github.com/mikepadiernos/plasma-opus/issues/378
-[issue-383]: https://github.com/mikepadiernos/plasma-opus/issues/383
-[issue-444]: https://github.com/mikepadiernos/plasma-opus/issues/444
-[issue-446]: https://github.com/mikepadiernos/plasma-opus/issues/446
-[issue-457]: https://github.com/mikepadiernos/plasma-opus/issues/457
-[issue-476]: https://github.com/mikepadiernos/plasma-opus/issues/476
-[issue-477]: https://github.com/mikepadiernos/plasma-opus/issues/477
-[issue-478]: https://github.com/mikepadiernos/plasma-opus/issues/478
-[issue-479]: https://github.com/mikepadiernos/plasma-opus/issues/479
-[issue-532]: https://github.com/mikepadiernos/plasma-opus/issues/532
-[issue-533]: https://github.com/mikepadiernos/plasma-opus/issues/533
-[issue-549]: https://github.com/mikepadiernos/plasma-opus/issues/549
-[issue-555]: https://github.com/mikepadiernos/plasma-opus/issues/555
-[issue-558]: https://github.com/mikepadiernos/plasma-opus/issues/558
-[issue-560]: https://github.com/mikepadiernos/plasma-opus/issues/560
-[issue-605]: https://github.com/mikepadiernos/plasma-opus/issues/605
-[issue-606]: https://github.com/mikepadiernos/plasma-opus/issues/606
-[issue-682]: https://github.com/mikepadiernos/plasma-opus/issues/682
-[issue-694]: https://github.com/mikepadiernos/plasma-opus/issues/694
-[issue-696]: https://github.com/mikepadiernos/plasma-opus/issues/696
-[issue-752]: https://github.com/mikepadiernos/plasma-opus/issues/752
-[issue-756]: https://github.com/mikepadiernos/plasma-opus/issues/756
-[issue-785]: https://github.com/mikepadiernos/plasma-opus/issues/785
-[issue-797]: https://github.com/mikepadiernos/plasma-opus/issues/797
-[issue-798]: https://github.com/mikepadiernos/plasma-opus/issues/798
-[issue-800]: https://github.com/mikepadiernos/plasma-opus/issues/800
-[issue-802]: https://github.com/mikepadiernos/plasma-opus/issues/802
-[issue-803]: https://github.com/mikepadiernos/plasma-opus/issues/803
-[issue-817]: https://github.com/mikepadiernos/plasma-opus/issues/817
-[issue-845]: https://github.com/mikepadiernos/plasma-opus/issues/845
-[issue-847]: https://github.com/mikepadiernos/plasma-opus/issues/847
-[issue-863]: https://github.com/mikepadiernos/plasma-opus/issues/863
-[issue-889]: https://github.com/mikepadiernos/plasma-opus/issues/889
-[issue-919]: https://github.com/mikepadiernos/plasma-opus/issues/919
-[pr-299]: https://github.com/mikepadiernos/plasma-opus/pull/299
-[pr-385]: https://github.com/mikepadiernos/plasma-opus/pull/385
-[pr-404]: https://github.com/mikepadiernos/plasma-opus/pull/404
-[pr-451]: https://github.com/mikepadiernos/plasma-opus/pull/451
-[pr-452]: https://github.com/mikepadiernos/plasma-opus/pull/452
-[pr-454]: https://github.com/mikepadiernos/plasma-opus/pull/454
-[pr-459]: https://github.com/mikepadiernos/plasma-opus/pull/459
+[issue-37]: https://github.com/mikepadiernos/opus-fm/issues/37
+[issue-378]: https://github.com/mikepadiernos/opus-fm/issues/378
+[issue-383]: https://github.com/mikepadiernos/opus-fm/issues/383
+[issue-444]: https://github.com/mikepadiernos/opus-fm/issues/444
+[issue-446]: https://github.com/mikepadiernos/opus-fm/issues/446
+[issue-457]: https://github.com/mikepadiernos/opus-fm/issues/457
+[issue-476]: https://github.com/mikepadiernos/opus-fm/issues/476
+[issue-477]: https://github.com/mikepadiernos/opus-fm/issues/477
+[issue-478]: https://github.com/mikepadiernos/opus-fm/issues/478
+[issue-479]: https://github.com/mikepadiernos/opus-fm/issues/479
+[issue-532]: https://github.com/mikepadiernos/opus-fm/issues/532
+[issue-533]: https://github.com/mikepadiernos/opus-fm/issues/533
+[issue-549]: https://github.com/mikepadiernos/opus-fm/issues/549
+[issue-555]: https://github.com/mikepadiernos/opus-fm/issues/555
+[issue-558]: https://github.com/mikepadiernos/opus-fm/issues/558
+[issue-560]: https://github.com/mikepadiernos/opus-fm/issues/560
+[issue-605]: https://github.com/mikepadiernos/opus-fm/issues/605
+[issue-606]: https://github.com/mikepadiernos/opus-fm/issues/606
+[issue-682]: https://github.com/mikepadiernos/opus-fm/issues/682
+[issue-694]: https://github.com/mikepadiernos/opus-fm/issues/694
+[issue-696]: https://github.com/mikepadiernos/opus-fm/issues/696
+[issue-752]: https://github.com/mikepadiernos/opus-fm/issues/752
+[issue-756]: https://github.com/mikepadiernos/opus-fm/issues/756
+[issue-785]: https://github.com/mikepadiernos/opus-fm/issues/785
+[issue-797]: https://github.com/mikepadiernos/opus-fm/issues/797
+[issue-798]: https://github.com/mikepadiernos/opus-fm/issues/798
+[issue-800]: https://github.com/mikepadiernos/opus-fm/issues/800
+[issue-802]: https://github.com/mikepadiernos/opus-fm/issues/802
+[issue-803]: https://github.com/mikepadiernos/opus-fm/issues/803
+[issue-817]: https://github.com/mikepadiernos/opus-fm/issues/817
+[issue-845]: https://github.com/mikepadiernos/opus-fm/issues/845
+[issue-847]: https://github.com/mikepadiernos/opus-fm/issues/847
+[issue-863]: https://github.com/mikepadiernos/opus-fm/issues/863
+[issue-889]: https://github.com/mikepadiernos/opus-fm/issues/889
+[issue-919]: https://github.com/mikepadiernos/opus-fm/issues/919
+[pr-299]: https://github.com/mikepadiernos/opus-fm/pull/299
+[pr-385]: https://github.com/mikepadiernos/opus-fm/pull/385
+[pr-404]: https://github.com/mikepadiernos/opus-fm/pull/404
+[pr-451]: https://github.com/mikepadiernos/opus-fm/pull/451
+[pr-452]: https://github.com/mikepadiernos/opus-fm/pull/452
+[pr-454]: https://github.com/mikepadiernos/opus-fm/pull/454
+[pr-459]: https://github.com/mikepadiernos/opus-fm/pull/459
