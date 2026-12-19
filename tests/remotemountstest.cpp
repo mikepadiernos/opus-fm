@@ -5,11 +5,15 @@
 #include <KConfig>
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
+
+#include <algorithm>
 
 using RemoteMounts::Backend;
 using RemoteProfiles::Protocol;
@@ -37,6 +41,7 @@ private Q_SLOTS:
     {
         qunsetenv("FAKE_FAIL");
         qunsetenv("FAKE_BUSY");
+        qunsetenv("FAKE_HANG");
         QFile::remove(m_arguments);
         QFile::remove(m_marker);
     }
@@ -330,6 +335,37 @@ private Q_SLOTS:
         QVERIFY(!QFileInfo::exists(path));
     }
 
+    void cleansUpStaleMountsWithoutBlocking()
+    {
+        RemoteMountManager manager;
+        manager.setMountCheck([this](const QString &) {
+            return QFile::exists(m_arguments);
+        });
+        QSignalSpy mounted(&manager, &RemoteMountManager::mounted);
+        QSignalSpy unmounted(&manager, &RemoteMountManager::unmounted);
+        const RemoteProfiles::Profile remote = profile(Protocol::Sftp);
+        RemoteMounts::Options options;
+        options.backend = Backend::Sshfs;
+        manager.mount(remote, options);
+        QVERIFY(mounted.wait(5000));
+
+        // The mount outlives sshfs, and fusermount hangs while cleaning it up.
+        qputenv("FAKE_HANG", "1");
+        QElapsedTimer sinceTick;
+        sinceTick.start();
+        qint64 longestGap = 0;
+        QTimer ticks;
+        connect(&ticks, &QTimer::timeout, &ticks, [&] {
+            longestGap = std::max(longestGap, sinceTick.restart());
+        });
+        ticks.start(50);
+        manager.unmount(remote.id);
+        QVERIFY(unmounted.wait(15000));
+        longestGap = std::max(longestGap, sinceTick.elapsed());
+        QVERIFY2(longestGap < 1000, qPrintable(QString::number(longestGap)));
+        QVERIFY(!QFileInfo::exists(RemoteMounts::mountPoint(remote, options)));
+    }
+
     void reportsSshfsFailures()
     {
         qputenv("FAKE_FAIL", "1");
@@ -607,6 +643,7 @@ private:
                     "if [ \"$1\" != -f ]; then exit 0; fi\n"
                     "exec /bin/sleep 30\n");
         writeScript(QStringLiteral("fusermount3"),
+                    "if [ -n \"$FAKE_HANG\" ]; then exec /bin/sleep 30; fi\n"
                     "{ echo fusermount3; printf '%s\\n' \"$@\"; } > \"$FAKE_MARKER\"\n"
                     "rm -f \"$FAKE_ARGS\"\n");
         writeScript(QStringLiteral("mount.davfs"), "exit 0\n");
