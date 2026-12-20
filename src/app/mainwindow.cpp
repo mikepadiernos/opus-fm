@@ -2732,19 +2732,28 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
 
 void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
 {
+    const QString localTarget = target.isLocalFile() ? target.toLocalFile() : QString();
+    const bool partialExisted = !localTarget.isEmpty() && QFileInfo::exists(CompressedFile::partialCopyPath(localTarget));
     KIO::CopyJob *copy = KIO::copyAs(source, target);
     // A file that appeared at the target since it was named is kept.
     copy->setAutoRename(true);
     KIO::FileUndoManager::self()->recordCopyJob(copy);
     FileOperations::operationHistory()->trackCopyJob(copy);
     KJobWidgets::setWindow(copy, this);
-    connect(copy, &KJob::result, this, [this, target](KJob *copied) {
-        if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
-            showStatusMessage(i18nc("@info:status archive extraction",
-                                    "Extraction failed: %1. A partial file may remain at %2.",
-                                    copied->errorString(),
-                                    target.toDisplayString(QUrl::PreferLocalFile)));
+    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted](KJob *copied) {
+        if (!copied->error()) {
+            return;
         }
+        const bool discarded = !localTarget.isEmpty() && CompressedFile::discardPartialCopy(localTarget, partialExisted);
+        if (copied->error() == KIO::ERR_USER_CANCELED) {
+            return;
+        }
+        if (discarded) {
+            showStatusMessage(i18nc("@info:status archive extraction", "Extraction failed: %1.", copied->errorString()));
+            return;
+        }
+        const QString leftover = localTarget.isEmpty() ? target.toDisplayString(QUrl::PreferLocalFile) : CompressedFile::partialCopyPath(localTarget);
+        showStatusMessage(i18nc("@info:status archive extraction", "Extraction failed: %1. A partial file may remain at %2.", copied->errorString(), leftover));
     });
 }
 
