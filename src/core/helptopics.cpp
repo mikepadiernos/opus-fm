@@ -25,8 +25,8 @@ const QString OnlineRoot = QStringLiteral("https://github.com/mikepadiernos/plas
 struct SettingsPage {
     QString id;
     HelpTopics::Topic page;
-    /// The help for the page's tabs by index, where it differs from the page's.
-    QHash<int, HelpTopics::Topic> tabs;
+    /// The help for the page's tabs by their keys, where it differs from the page's.
+    QHash<QString, HelpTopics::Topic> tabs;
 };
 
 const QList<SettingsPage> &settingsPages()
@@ -46,21 +46,21 @@ const QList<SettingsPage> &settingsPages()
             {QStringLiteral("view-file-columns"),
              {Yazi, QStringLiteral("settings")},
              {
-                 {0, {Yazi, QStringLiteral("activation")}},
-                 {1, {Yazi, QStringLiteral("columns")}},
-                 {2, {Yazi, QStringLiteral("keyboard-1")}},
-                 {3, {Yazi, QStringLiteral("preview")}},
-                 {4, {Yazi, QStringLiteral("workspace-layouts")}},
+                 {QStringLiteral("activation"), {Yazi, QStringLiteral("activation")}},
+                 {QStringLiteral("columns"), {Yazi, QStringLiteral("columns")}},
+                 {QStringLiteral("keyboard"), {Yazi, QStringLiteral("keyboard-1")}},
+                 {QStringLiteral("preview"), {Yazi, QStringLiteral("preview")}},
+                 {QStringLiteral("workspace-layouts"), {Yazi, QStringLiteral("workspace-layouts")}},
              }},
             {QStringLiteral("input-keyboard"),
              {Keyboard, QString()},
              {
-                 {0, {Keyboard, QStringLiteral("the-shortcuts-tab")}},
-                 {1, {Keyboard, QStringLiteral("navigation")}},
-                 {2, {Keyboard, QStringLiteral("vim-style-navigation")}},
-                 {3, {Keyboard, QStringLiteral("hint-settings")}},
-                 {4, {Keyboard, QStringLiteral("command-palette")}},
-                 {5, {Keyboard, QStringLiteral("keyboard-hint-settings")}},
+                 {QStringLiteral("shortcuts"), {Keyboard, QStringLiteral("the-shortcuts-tab")}},
+                 {QStringLiteral("navigation"), {Keyboard, QStringLiteral("navigation")}},
+                 {QStringLiteral("vim-mode"), {Keyboard, QStringLiteral("vim-style-navigation")}},
+                 {QStringLiteral("hints"), {Keyboard, QStringLiteral("hint-settings")}},
+                 {QStringLiteral("command-palette"), {Keyboard, QStringLiteral("command-palette")}},
+                 {QStringLiteral("keyboard-hints"), {Keyboard, QStringLiteral("keyboard-hint-settings")}},
              }},
             {QStringLiteral("application-menu"), interface, {}},
             {QStringLiteral("package-x-generic"), {Plasma, QStringLiteral("archives-and-application-packages")}, {}},
@@ -68,24 +68,26 @@ const QList<SettingsPage> &settingsPages()
             {QStringLiteral("tag"),
              {Tagging, QStringLiteral("settings")},
              {
-                 {0, {Tagging, QStringLiteral("privacy-tab")}},
-                 {1, {Tagging, QStringLiteral("libraries-tab")}},
-                 {2, {Tagging, QStringLiteral("tags-tab")}},
-                 {3, {Tagging, QStringLiteral("search-tab")}},
-                 {4, {Tagging, QStringLiteral("fields-tab")}},
-                 {5, {Tagging, QStringLiteral("embedded-metadata-tab")}},
+                 {QStringLiteral("privacy"), {Tagging, QStringLiteral("privacy-tab")}},
+                 {QStringLiteral("libraries"), {Tagging, QStringLiteral("libraries-tab")}},
+                 {QStringLiteral("tags"), {Tagging, QStringLiteral("tags-tab")}},
+                 {QStringLiteral("search"), {Tagging, QStringLiteral("search-tab")}},
+                 {QStringLiteral("fields"), {Tagging, QStringLiteral("fields-tab")}},
+                 {QStringLiteral("embedded-metadata"), {Tagging, QStringLiteral("embedded-metadata-tab")}},
              }},
             {QStringLiteral("view-grid"), {Readme, QStringLiteral("find-and-organize")}, {}},
             {QStringLiteral("view-preview"), {Readme, QStringLiteral("browse-and-preview")}, {}},
             {QStringLiteral("view-pim-notes"), {Plasma, QStringLiteral("editors-documents-and-media")}, {}},
-            {QStringLiteral("utilities-terminal"), {Readme, QStringLiteral("manage-files")}, {{0, terminals}}},
-            {QStringLiteral("plasma"), {Plasma, QStringLiteral("desktop-services")}, {{10, {Plasma, QStringLiteral("search-and-indexing")}}}},
+            {QStringLiteral("utilities-terminal"), {Readme, QStringLiteral("manage-files")}, {{QStringLiteral("embedded-terminal"), terminals}}},
+            {QStringLiteral("plasma"),
+             {Plasma, QStringLiteral("desktop-services")},
+             {{QStringLiteral("baloo"), {Plasma, QStringLiteral("search-and-indexing")}}}},
             {QStringLiteral("applications-other"),
              {Plasma, QStringLiteral("editors-documents-and-media")},
-             {{0, terminals}, {5, {Plasma, QStringLiteral("archives-and-application-packages")}}}},
+             {{QStringLiteral("terminal"), terminals}, {QStringLiteral("packages"), {Plasma, QStringLiteral("archives-and-application-packages")}}}},
             {QStringLiteral("folder-cloud"),
              {Plasma, QStringLiteral("accounts-remote-access-and-synchronization")},
-             {{4, {Nextcloud, QStringLiteral("nextcloud-settings-m30")}}}},
+             {{QStringLiteral("nextcloud"), {Nextcloud, QStringLiteral("nextcloud-settings-m30")}}}},
             {QStringLiteral("security-high"), {Plasma, QStringLiteral("access-control-and-automation")}, {}},
         };
     }();
@@ -114,11 +116,11 @@ Topic forContext(Context context)
     return {Readme, QString()};
 }
 
-Topic forSettingsPage(const QString &pageId, int tab)
+Topic forSettingsPage(const QString &pageId, const QString &tabKey)
 {
     for (const SettingsPage &page : settingsPages()) {
         if (page.id == pageId) {
-            return page.tabs.value(tab, page.page);
+            return page.tabs.value(tabKey, page.page);
         }
     }
     return {Readme, QStringLiteral("customize-the-interface")};
@@ -131,6 +133,19 @@ QStringList settingsPageIds()
         ids.append(page.id);
     }
     return ids;
+}
+
+QStringList settingsTabKeys(const QString &pageId)
+{
+    QStringList keys;
+    for (const SettingsPage &page : settingsPages()) {
+        if (page.id == pageId) {
+            for (const QString &key : page.tabs.keys()) {
+                keys.append(key);
+            }
+        }
+    }
+    return keys;
 }
 
 QStringList installedDocuments()

@@ -4,11 +4,14 @@
 #include "archives.h"
 
 #include <KCompressionDevice>
+#include <KIO/CopyJob>
 #include <KIO/ListJob>
 #include <KIO/StatJob>
 #include <KIO/StoredTransferJob>
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QMimeDatabase>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -311,6 +314,38 @@ private Q_SLOTS:
         QVERIFY(!get->exec());
         QCOMPARE(get->error(), int(KIO::ERR_CANNOT_READ));
     }
+    void discardsPartialCopyLeftByFailedKioCopy()
+    {
+        const QString path = write(u"partial.txt.gz"_s, KCompressionDevice::GZip, QByteArray(100000, 'q'));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.resize(file.size() - 4));
+        file.close();
+        const QString folder = m_root.filePath(u"failed-copy"_s);
+        QVERIFY(QDir().mkpath(folder));
+        const QString target = QDir(folder).filePath(u"partial.txt"_s);
+        KIO::CopyJob *copy = KIO::copyAs(CompressedFile::innerUrl(path), QUrl::fromLocalFile(target), KIO::HideProgressInfo);
+        QVERIFY(!copy->exec());
+        QVERIFY(CompressedFile::discardPartialCopy(target, false));
+        QVERIFY(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+    }
+
+    void keepsPartialFileThatPredatesTheCopy()
+    {
+        const QString target = m_root.filePath(u"predated.txt"_s);
+        QFile partial(CompressedFile::partialCopyPath(target));
+        QVERIFY(partial.open(QIODevice::WriteOnly));
+        QCOMPARE(partial.write("mine"), qint64(4));
+        partial.close();
+        QVERIFY(CompressedFile::discardPartialCopy(target, true));
+        QVERIFY(QFileInfo::exists(partial.fileName()));
+    }
+
+    void discardingWithoutPartialFileSucceeds()
+    {
+        QVERIFY(CompressedFile::discardPartialCopy(m_root.filePath(u"none.txt"_s), false));
+    }
+
     void refusesOtherFiles()
     {
         CompressedFile::Reader missing(m_root.filePath(u"missing.gz"_s), u"application/gzip"_s);
