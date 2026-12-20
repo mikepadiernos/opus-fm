@@ -8,11 +8,14 @@
 #include <QDir>
 #include <QFile>
 #include <QImage>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include <algorithm>
+
+#include <unistd.h>
 
 class LiveSearchTest : public QObject
 {
@@ -155,6 +158,31 @@ private Q_SLOTS:
         QVERIFY(LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName, {}, {}, filter).paths.isEmpty());
         filter.excludedFolders = {QStringLiteral("relative")};
         QVERIFY(!LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName, {}, {}, filter).errors.isEmpty());
+    }
+
+    void reportsUnreadableFoldersAsErrors()
+    {
+        if (::geteuid() == 0) {
+            QSKIP("Permissions don't restrict root.");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("locked")));
+        QFile hidden(root.filePath(QStringLiteral("locked/match-hidden")));
+        QVERIFY(hidden.open(QIODevice::WriteOnly));
+        hidden.close();
+        QFile visible(root.filePath(QStringLiteral("match-visible")));
+        QVERIFY(visible.open(QIODevice::WriteOnly));
+        visible.close();
+        const QString locked = root.filePath(QStringLiteral("locked"));
+        QVERIFY(QFile::setPermissions(locked, QFileDevice::Permissions()));
+        const auto restore = qScopeGuard([&locked] {
+            QFile::setPermissions(locked, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+        const auto result = LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName);
+        QCOMPARE(result.paths, QStringList{visible.fileName()});
+        QCOMPARE(result.errors.size(), 1);
+        QVERIFY(result.errors.first().contains(locked));
     }
 
     void capsResults()
