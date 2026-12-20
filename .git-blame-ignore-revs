@@ -1,3 +1,3 @@
 # Formatting-only commits for git blame --ignore-revs-file and GitHub blame.
 # pre-commit shfmt and ruff formatters (#1095)
-fc539cdbc0fc35e779f361a903aff1b060f0c0c3
+1353e5fcfa5c648c1cc0de9b7bf53921d9d98382
