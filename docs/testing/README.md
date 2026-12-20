@@ -24,7 +24,7 @@ workflow, integration and analysis reviews these build on.
 | [Privacy and secret handling](privacy.md)           | [#474]                 | Synthetic credential handling, backups, workspace locations and remaining privacy limits                        |
 | [Static analysis and dependencies](analysis.md)     | [#475]                 | clang-tidy, Clazy and Cppcheck results, dependency review and residual limits                                   |
 | [Sanitizer runs](sanitizers.md)                     | [#678]                 | Opt-in ASan/UBSan and ThreadSanitizer builds and remaining environment limits                                   |
-| [CI evaluation](ci.md)                              | [#679]                 | Candidate jobs, separation and unavailable headless/Plasma runners                                              |
+| [Continuous integration](ci.md)                     | [#679]                 | The `lint` and `build` jobs, candidate jobs, separation and unavailable Plasma runners                          |
 | [Functional and desktop walkthroughs](workflows.md) | [#471], [#472], [#491] | First-run and experienced workflows, native keyboard/Orca observations, representative matrix and explicit gaps |
 
 ## Running the tests
