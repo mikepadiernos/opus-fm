@@ -936,6 +936,10 @@ of different kinds.
 
 - **Save failures:** The test replaces the settings file with a folder, so
   writing it fails, then removes the folder before Retry.
+- **Arrow-key controls:** **Tagging › Privacy** changes the new-library storage
+  combo box and **Tools › File Tools** raises the split part size spin box.
+  Each is found by search, changed with Down or Up, and walked through Apply,
+  defaults, Cancel and a failed save.
 - **Notes:** Three of the check boxes must carry a note and the rest must not:
   **Show previews in new windows** and **Show hidden files in new windows**,
   which apply later and, for hidden files, can be overridden by a folder's saved
