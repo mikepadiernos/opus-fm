@@ -1035,8 +1035,8 @@ Batch rename has these limits
   rename never replaces an existing name. Elsewhere, such as for folders on FUSE
   mounts like rclone, the name is checked just before a plain rename, so an item
   created at that moment can be replaced. Preview rejects existing destinations,
-  rename chains, swaps, and selections containing both a folder and its
-  descendants.
+  rename chains, swaps, names longer than the folder's file system allows and
+  selections containing both a folder and its descendants.
 - **Patterns and metadata:** Metadata tokens depend on installed KDE extractors
   and embedded fields; missing metadata and invalid names prevent application.
   Regular expressions are case-sensitive and apply to base names only,
@@ -1193,7 +1193,7 @@ Checksum files have these limits
 - **Format and inputs:** Checksum files use UTF-8 GNU-style SHA-256 manifests
   and local regular files in the same folder. Other algorithms, remote files,
   symbolic links, path entries and non-UTF-8 names are unsupported.
-- **Size:** Manifests are limited to 10,000 entries.
+- **Size:** Manifests are limited to 10,000 entries of at most 64 KiB per line.
 - **Races:** Files can change during hashing; cancellation near completion can
   race with publication of the checksum file.
 
