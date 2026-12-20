@@ -755,14 +755,8 @@ KPageWidgetItem *SettingsDialog::addTabbedPage(const QList<Tab> &tabs, const QSt
 
 HelpTopics::Topic SettingsDialog::helpTopic() const
 {
-    const KPageWidgetItem *current = currentPage();
-    for (const auto &[item, iconName] : m_pageIcons) {
-        if (item == current) {
-            const QTabWidget *tabs = m_pageTabs.value(item);
-            return HelpTopics::forSettingsPage(iconName, tabs ? tabs->currentIndex() : -1);
-        }
-    }
-    return HelpTopics::forSettingsPage(QString(), -1);
+    const SettingsPages::PageRef ref = currentPageRef();
+    return HelpTopics::forSettingsPage(ref.page, ref.tab);
 }
 
 QStringList SettingsDialog::pageIds() const

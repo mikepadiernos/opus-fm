@@ -2003,6 +2003,12 @@ void MainWindow::connectPane(Pane *pane)
     });
     connect(pane, &Pane::tabCountChanged, this, &MainWindow::updateTabBars);
     connect(pane, &Pane::statusMessage, this, &MainWindow::showStatusMessage);
+    connect(pane, &Pane::folderStatusMessage, this, [this, pane](const QString &message) {
+        showFolderStatusMessage(pane, pane->url(), message);
+    });
+    connect(pane, &Pane::urlChanged, this, [this, pane](const QUrl &url) {
+        withdrawFolderStatusMessage(pane, url);
+    });
     connect(pane->view(), &FolderView::listingReady, this, [this, pane] {
         fetchNextcloudPermissions(pane);
         if (pane == m_active) {
@@ -2726,19 +2732,28 @@ void MainWindow::extractArchive(const QUrl &archive, const QUrl &target)
 
 void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
 {
+    const QString localTarget = target.isLocalFile() ? target.toLocalFile() : QString();
+    const bool partialExisted = !localTarget.isEmpty() && QFileInfo::exists(CompressedFile::partialCopyPath(localTarget));
     KIO::CopyJob *copy = KIO::copyAs(source, target);
     // A file that appeared at the target since it was named is kept.
     copy->setAutoRename(true);
     KIO::FileUndoManager::self()->recordCopyJob(copy);
     FileOperations::operationHistory()->trackCopyJob(copy);
     KJobWidgets::setWindow(copy, this);
-    connect(copy, &KJob::result, this, [this, target](KJob *copied) {
-        if (copied->error() && copied->error() != KIO::ERR_USER_CANCELED) {
-            showStatusMessage(i18nc("@info:status archive extraction",
-                                    "Extraction failed: %1. A partial file may remain at %2.",
-                                    copied->errorString(),
-                                    target.toDisplayString(QUrl::PreferLocalFile)));
+    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted](KJob *copied) {
+        if (!copied->error()) {
+            return;
         }
+        const bool discarded = !localTarget.isEmpty() && CompressedFile::discardPartialCopy(localTarget, partialExisted);
+        if (copied->error() == KIO::ERR_USER_CANCELED) {
+            return;
+        }
+        if (discarded) {
+            showStatusMessage(i18nc("@info:status archive extraction", "Extraction failed: %1.", copied->errorString()));
+            return;
+        }
+        const QString leftover = localTarget.isEmpty() ? target.toDisplayString(QUrl::PreferLocalFile) : CompressedFile::partialCopyPath(localTarget);
+        showStatusMessage(i18nc("@info:status archive extraction", "Extraction failed: %1. A partial file may remain at %2.", copied->errorString(), leftover));
     });
 }
 
@@ -5600,6 +5615,32 @@ void MainWindow::showStatusMessage(const QString &message)
     statusBar()->showMessage(message, 5000);
 }
 
+void MainWindow::showFolderStatusMessage(Pane *pane, const QUrl &folder, const QString &message)
+{
+    // A result that arrives after its pane left the folder still names what it
+    // measured, but there is no shown folder left to withdraw it from.
+    if (pane && pane->url() == folder) {
+        m_folderStatusPane = pane;
+        m_folderStatusFolder = folder;
+        m_folderStatusText = message;
+    }
+    showStatusMessage(message);
+}
+
+void MainWindow::withdrawFolderStatusMessage(Pane *pane, const QUrl &url)
+{
+    if (pane != m_folderStatusPane || url == m_folderStatusFolder) {
+        return;
+    }
+    // A newer message replaces this one on screen, and is left alone.
+    if (statusBar()->currentMessage() == m_folderStatusText) {
+        statusBar()->clearMessage();
+    }
+    m_folderStatusPane.clear();
+    m_folderStatusFolder.clear();
+    m_folderStatusText.clear();
+}
+
 void MainWindow::recordFolderVisit(Pane *pane, const QUrl &url)
 {
     if (!url.isValid() || url.isEmpty()) {
@@ -5867,18 +5908,22 @@ void MainWindow::calculateOccupiedSpace()
     if (items.isEmpty()) {
         return;
     }
-    showStatusMessage(i18nc("@info:status", "Calculating occupied space…"));
+    QPointer<Pane> pane = activePane();
+    const QUrl folder = pane->url();
+    showFolderStatusMessage(pane, folder, i18nc("@info:status", "Calculating occupied space…"));
     // The result can arrive after other navigation, so name what was measured.
     const QString subject = items.size() == 1 ? items.first().name() : i18ncp("@info:status", "%1 item", "%1 items", items.size());
     KIO::DirectorySizeJob *job = KIO::directorySize(items);
     FolderSizes::Tracker::watch(job);
     KJobWidgets::setWindow(job, this);
-    connect(job, &KJob::result, this, [this, job, subject] {
+    connect(job, &KJob::result, this, [this, job, subject, pane, folder] {
         if (job->error()) {
-            showStatusMessage(i18nc("@info:status %1 is a name or item count, %2 the error",
-                                    "Could not calculate the occupied space of %1: %2",
-                                    subject,
-                                    job->errorString()));
+            showFolderStatusMessage(pane,
+                                    folder,
+                                    i18nc("@info:status %1 is a name or item count, %2 the error",
+                                          "Could not calculate the occupied space of %1: %2",
+                                          subject,
+                                          job->errorString()));
             return;
         }
         const FolderSizes::Tracker *tracker = FolderSizes::Tracker::of(job);
@@ -5892,7 +5937,7 @@ void MainWindow::calculateOccupiedSpace()
         if (unreadable > 0) {
             message += u' ' + FolderSizes::leftOutSentence(int(unreadable));
         }
-        showStatusMessage(message);
+        showFolderStatusMessage(pane, folder, message);
     });
 }
 
