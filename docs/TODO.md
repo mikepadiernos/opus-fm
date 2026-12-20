@@ -24,7 +24,7 @@ are grouped by milestone or cross-cutting work:
 
 | Group                                                                 | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
 | --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Open application PR verification](#open-application-pr-verification) | 1        | Isolated base/branch comparison and affected-session Plasma review                                                                  | —                                                         |
+| [Media and metadata on Plasma](#media-and-metadata-on-plasma)         | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                         |
 | [Multi-pane customization](#multi-pane-customization-966)             | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
 | [Native installation](#native-installation)                           | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
 | [M27: Integrations](#m27-integrations)                                | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
@@ -69,7 +69,7 @@ Every handoff, in the order it appears:
 
 | Handoff                                                                                       | Milestone                                                                      | Issues                                                                                                                                         | Board status                                      |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [Open application PR verification](#open-application-pr-verification)                         | Cross-cutting                                                                  | [#964], [#968]                                                                                                                                 | Development                                       |
+| [Media and metadata on Plasma](#media-and-metadata-on-plasma)                                 | Cross-cutting                                                                  | [#964], [#968]                                                                                                                                 | ![Merged][merged]                                 |
 | [Global menu on Plasma](#global-menu-on-plasma-970)                                           | Cross-cutting                                                                  | [#970]                                                                                                                                         | ![Development][development]                       |
 | [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]                                                                                                                                         | Backlog                                           |
 | [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]                                                                                                                                         | ![Development][development]                       |
@@ -159,37 +159,33 @@ with more than one issue label the first field **Milestone and issues**.
 > every link to it from other documents, such as `ROADMAP.md`, `CAVEATS.md` and
 > `philosophy/designs.md`.
 
-## Open application PR verification
+## Media and metadata on Plasma
 
 - **Issues and status:** Media columns
-  [#964](https://github.com/mikepadiernos/opus-fm/issues/964), selection
-  metadata [#968](https://github.com/mikepadiernos/opus-fm/issues/968) remain
-  **Development**, confirmed on 2026-12-18. PRs
-  [#965](https://github.com/mikepadiernos/opus-fm/pull/965) and
-  [#969](https://github.com/mikepadiernos/opus-fm/pull/969) were closed without
-  merging on 2026-12-19; their branches are unchanged. Reopen them once the
-  steps below pass.
-- **Confirmed state:** An integrated native Qt 6.12.1/Frameworks 6.33 build
-  passes media-column/model, folder-metadata, filter, settings, preferences,
-  identity, tray, KRunner, chooser, installer and mpv checks. Tag-panel metadata
-  and real ExifTool saves pass with system Perl. The metadata edit/placement
-  cases pass without skipped tests. PR #991 repairs stale editor-button and
-  clipboard-action test lookups; preview editing and the full five-region layout
-  suite now pass. The full main-window suite finishes with 141 passing and two
-  failing cases: archive launching and narrow-window toolbar width. Settings
-  consistency also finds third-party service-menu wording, and the Nextcloud
-  menu test sees an extra item.
-- **Blocker:** A complete isolated comparison against the unchanged base and the
-  required real Plasma visual/keyboard review remain unverified. Focused
-  integrated tests do not establish that each PR's complete suite passes.
-- **Steps to resume:** Use matching native Qt/KDE or the documented container;
-  run the complete suite on the unchanged base and each updated PR branch. On
-  this CachyOS host, put `/usr/bin` before Homebrew and retain
-  `/usr/bin/vendor_perl` on the test process's PATH so ExifTool uses system
-  Perl; do not change the user's global environment. Attribute the remaining
-  failures, resolve regressions, and perform each PR's documented Plasma review.
-  Update the branch handoffs and issue comments before advancing them. Do not
-  install the combined verification branch over the user's preview.
+  [#964](https://github.com/mikepadiernos/opus-fm/issues/964) and selection
+  metadata [#968](https://github.com/mikepadiernos/opus-fm/issues/968) are
+  **Merged**, confirmed on 2026-12-19. They were reapplied to `develop` in
+  [#1080](https://github.com/mikepadiernos/opus-fm/pull/1080) and
+  [#1081](https://github.com/mikepadiernos/opus-fm/pull/1081) and published on
+  `main` through [#1085](https://github.com/mikepadiernos/opus-fm/pull/1085).
+- **Confirmed state:** The full suite passed in CI on both pull requests and on
+  `develop`, in the standalone Fedora 44 image, after
+  [#1083](https://github.com/mikepadiernos/opus-fm/pull/1083) fixed the
+  intermittent go-to-parent failures.
+- **Blocker:** The required visual and keyboard review on Plasma hasn't been
+  done.
+- **Steps to resume:** On Plasma, open local audio, video and image folders, and
+  mixed and empty ones, and check the columns they show; then change
+  **Preferences › View › Folder Type Columns** and check that open folders
+  without an explicit format follow, while locked, local and inherited formats
+  still win. In the tag panel, check the metadata tab with local and remote
+  items, mixed selections, narrow widths, keyboard focus, and light and dark
+  themes, and the edit, preview and save flow, including a selection change
+  while editing. When running the tests natively on the CachyOS host, put
+  `/usr/bin` before Homebrew and keep `/usr/bin/vendor_perl` on the test
+  process's `PATH` so ExifTool uses system Perl, without changing the global
+  environment. Record differences in the related caveat or a new bug, then
+  remove this entry.
 
 [#964]: https://github.com/mikepadiernos/opus-fm/issues/964
 [#968]: https://github.com/mikepadiernos/opus-fm/issues/968
