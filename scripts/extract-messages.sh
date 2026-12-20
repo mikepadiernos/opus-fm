@@ -11,7 +11,7 @@ rewritten=$(mktemp)
 sources=$(mktemp)
 trap 'rm -f -- "$resources" "$rewritten" "$sources"' EXIT
 
-find src -type f \( -name '*.ui' -o -name '*.rc' -o -name '*.kcfg' \) -exec extractrc {} + > "$resources"
+find src -type f \( -name '*.ui' -o -name '*.rc' -o -name '*.kcfg' \) -exec extractrc {} + >"$resources"
 # Point each message at its resource line. Newer extractrc versions put
 # context comments between the file marker and the message, so the #line
 # directive is moved above them and offset to keep them next to the message.
@@ -32,10 +32,10 @@ awk '
         pending = 0
     }
     { print }
-' "$resources" > "$rewritten"
-find src -type f \( -name '*.cpp' -o -name '*.h' \) > "$sources"
+' "$resources" >"$rewritten"
+find src -type f \( -name '*.cpp' -o -name '*.h' \) >"$sources"
 LC_ALL=C sort -o "$sources" "$sources"
-printf '%s\n' "$rewritten" >> "$sources"
+printf '%s\n' "$rewritten" >>"$sources"
 
 xgettext --language=C++ --from-code=UTF-8 --kde \
     --keyword=i18n:1 --keyword=i18nc:1c,2 \

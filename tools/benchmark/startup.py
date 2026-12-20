@@ -359,8 +359,12 @@ def main():
     parser.add_argument("--no-dbus-session", action="store_true", help="use the current D-Bus session; Plasma Opus must not be running")
     parser.add_argument("--keep", action="store_true", help="keep the temporary profiles")
     parser.add_argument("--summarize", type=Path, metavar="FILE", help="summarise FILE instead of running")
-    parser.add_argument("--compare", nargs=2, metavar=("BASE", "CANDIDATE"), help="with --summarize, compare the runs labelled CANDIDATE with those labelled BASE")
-    parser.add_argument("--check", action="store_true", help="fail when a run fails or its marks are missing, repeated, out of order or timed out; no time limits")
+    parser.add_argument(
+        "--compare", nargs=2, metavar=("BASE", "CANDIDATE"), help="with --summarize, compare the runs labelled CANDIDATE with those labelled BASE"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="fail when a run fails or its marks are missing, repeated, out of order or timed out; no time limits"
+    )
     parser.add_argument("--markdown", action="store_true", help="summarise as Markdown tables")
     args = parser.parse_args()
     if args.compare and not args.summarize:
