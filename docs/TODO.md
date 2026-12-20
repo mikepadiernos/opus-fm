@@ -15,25 +15,24 @@ platform, service and hardware checks; they are not open milestone work.
 
 ## Contents
 
-The full board inventory was last reconciled on 2026-11-30. M32 issue statuses
-were rechecked on 2026-12-15 and are **Merged**; confirm other issue statuses
-before resuming their handoffs.
+The full board inventory was last reconciled with these handoffs on 2026-12-19;
+confirm an issue's status before resuming its handoff.
 
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
 are grouped by milestone or cross-cutting work:
 
-| Group                                                                 | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
-| --------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [Media and metadata on Plasma](#media-and-metadata-on-plasma)         | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                         |
-| [Multi-pane customization](#multi-pane-customization-966)             | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
-| [Native installation](#native-installation)                           | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
-| [M27: Integrations](#m27-integrations)                                | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
-| [M28: Integration settings](#m28-integration-settings)                | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)              | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                    | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings)    | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
-| [M32: Refinements](#m32-refinements)                                  | 2        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
-| [Caveat blockers](#caveat-blockers)                                   | 4        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
+| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                   |
+| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Media and metadata on Plasma](#media-and-metadata-on-plasma)      | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                         |
+| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
+| [Native installation](#native-installation)                        | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
+| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
+| [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
+| [Caveat blockers](#caveat-blockers)                                | 4        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
 
 ## Caveat closure queue
 
@@ -61,9 +60,11 @@ implementation work in increasing difficulty.
 
 Current implementation target: issue
 [#843](https://github.com/mikepadiernos/opus-fm/issues/843), **Next item after
-removal**. The proposed follow-up work is to cover Cut and Paste, drag-and-drop
-moves, and track removed items until KIO reports the actual result rather than
-using a fixed post-job window.
+removal**, in **Review**.
+[#944](https://github.com/mikepadiernos/opus-fm/pull/944) made **Cut** and
+**Paste** moves select the next remaining item. The remaining proposed work is
+to follow drag-and-drop moves and to track removed items until KIO reports the
+actual result rather than using a fixed post-job window.
 
 Every handoff, in the order it appears:
 
@@ -134,6 +135,7 @@ Every handoff, in the order it appears:
 | [Shortcut hints on Plasma](#shortcut-hints-on-plasma-234)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#234]                                                                                                                                         | ![Merged][merged]                                 |
 | [Shortcut hint settings on Plasma](#shortcut-hint-settings-on-plasma-235)                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#235]                                                                                                                                         | ![Merged][merged]                                 |
 | [Keyboard hints on Plasma](#keyboard-hints-on-plasma-762)                                     | [M31](ROADMAP.md#m31-keyboard-shortcut-settings)                               | [#762]                                                                                                                                         | ![Merged][merged]                                 |
+| [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
@@ -2466,8 +2468,8 @@ section doesn't name its blocker, the entry says so.
 1. Check the upstream status of each item. For [#894], confirm that the
    installed KArchive contains `381140f`. For the others, check the release
    notes of the owning component: KFileMetaData for [#374], KDE's dialogs and
-   `KFileItemDelegate` for [#436] and [#440], KIO for [#853] and [#856], and
-   KDE Frameworks for [#869].
+   `KFileItemDelegate` for [#436] and [#440], KIO for [#853] and [#856], and KDE
+   Frameworks for [#869].
 2. For [#894] and [#36], build against a fixed KArchive, then extract a 7z
    archive with a 0xFF coder-property byte, with and without a password.
 3. When an upstream release contains a fix, repeat the check in its caveat on
@@ -2492,8 +2494,7 @@ section doesn't name its blocker, the entry says so.
 - **Confirmed state:** CAVEATS.md records each limit with the checks that ran
   and the ones that didn't.
 - **Caveat:** [Themes](CAVEATS.md#themes),
-  [Theme settings](CAVEATS.md#theme-settings),
-  [Branding](CAVEATS.md#branding),
+  [Theme settings](CAVEATS.md#theme-settings), [Branding](CAVEATS.md#branding),
   [Small windows and large text](CAVEATS.md#small-windows-and-large-text),
   [Region placement varies by pane](CAVEATS.md#region-placement-varies-by-pane),
   [Animations](CAVEATS.md#animations),
@@ -2562,24 +2563,24 @@ section doesn't name its blocker, the entry says so.
   blocked.
 - **Confirmed state:** Automated tests and source review cover these behaviours.
   CAVEATS.md records what each check didn't cover.
-- **Caveat:** [Visual conventions](CAVEATS.md#visual-conventions), [Destructive
-  confirmations](CAVEATS.md#destructive-confirmations), [Operation source and
-  destination](CAVEATS.md#operation-source-and-destination), [Batch
-  outcomes](CAVEATS.md#batch-outcomes), [Application
-  states](CAVEATS.md#application-states), [Workflow
-  accessibility](CAVEATS.md#workflow-accessibility), [Icon-only
-  controls](CAVEATS.md#icon-only-controls), [Filter
-  visibility](CAVEATS.md#filter-visibility), [Difficult
-  filenames](CAVEATS.md#difficult-filenames), [Preferences
-  defaults](CAVEATS.md#preferences-defaults), [Preferences
-  accessibility](CAVEATS.md#preferences-accessibility), [Preferences small
-  windows](CAVEATS.md#preferences-small-windows), [Preferences list
-  filters](CAVEATS.md#preferences-list-filters), [Preferences scope and
-  precedence](CAVEATS.md#preferences-scope-and-precedence), [Preferences
-  consistency](CAVEATS.md#preferences-consistency), [Preferences contextual
-  help](CAVEATS.md#preferences-contextual-help), [Preferences favourite
-  pages](CAVEATS.md#preferences-favourite-pages) and [Preferences responsive
-  status](CAVEATS.md#preferences-responsive-status).
+- **Caveat:** [Visual conventions](CAVEATS.md#visual-conventions),
+  [Destructive confirmations](CAVEATS.md#destructive-confirmations),
+  [Operation source and destination](CAVEATS.md#operation-source-and-destination),
+  [Batch outcomes](CAVEATS.md#batch-outcomes),
+  [Application states](CAVEATS.md#application-states),
+  [Workflow accessibility](CAVEATS.md#workflow-accessibility),
+  [Icon-only controls](CAVEATS.md#icon-only-controls),
+  [Filter visibility](CAVEATS.md#filter-visibility),
+  [Difficult filenames](CAVEATS.md#difficult-filenames),
+  [Preferences defaults](CAVEATS.md#preferences-defaults),
+  [Preferences accessibility](CAVEATS.md#preferences-accessibility),
+  [Preferences small windows](CAVEATS.md#preferences-small-windows),
+  [Preferences list filters](CAVEATS.md#preferences-list-filters),
+  [Preferences scope and precedence](CAVEATS.md#preferences-scope-and-precedence),
+  [Preferences consistency](CAVEATS.md#preferences-consistency),
+  [Preferences contextual help](CAVEATS.md#preferences-contextual-help),
+  [Preferences favourite pages](CAVEATS.md#preferences-favourite-pages) and
+  [Preferences responsive status](CAVEATS.md#preferences-responsive-status).
 
 **Steps to resume:**
 
@@ -2633,6 +2634,9 @@ section doesn't name its blocker, the entry says so.
 [#436]: https://github.com/mikepadiernos/opus-fm/issues/436
 [#440]: https://github.com/mikepadiernos/opus-fm/issues/440
 [#443]: https://github.com/mikepadiernos/opus-fm/issues/443
+[#472]: https://github.com/mikepadiernos/opus-fm/issues/472
+[#475]: https://github.com/mikepadiernos/opus-fm/issues/475
+[#491]: https://github.com/mikepadiernos/opus-fm/issues/491
 [#563]: https://github.com/mikepadiernos/opus-fm/issues/563
 [#564]: https://github.com/mikepadiernos/opus-fm/issues/564
 [#565]: https://github.com/mikepadiernos/opus-fm/issues/565
@@ -2657,6 +2661,7 @@ section doesn't name its blocker, the entry says so.
 [#671]: https://github.com/mikepadiernos/opus-fm/issues/671
 [#672]: https://github.com/mikepadiernos/opus-fm/issues/672
 [#676]: https://github.com/mikepadiernos/opus-fm/issues/676
+[#678]: https://github.com/mikepadiernos/opus-fm/issues/678
 [#680]: https://github.com/mikepadiernos/opus-fm/issues/680
 [#687]: https://github.com/mikepadiernos/opus-fm/issues/687
 [#689]: https://github.com/mikepadiernos/opus-fm/issues/689

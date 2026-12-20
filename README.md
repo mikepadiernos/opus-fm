@@ -61,7 +61,9 @@ Both behaviours can be changed in Preferences.
 - **Panes and tabs:** side-by-side or stacked panes with tabs, history and
   session restoration.
 - **Views:** Details, Icons, Compact, Card or flat views, with filtering and
-  per-folder formats. Folder icons for dot-prefixed directories are darker when
+  per-folder formats. Details view adds audio, video or image columns to folders
+  that mostly hold that type of media, set under **Preferences › View › Folder
+  Type Columns**. Folder icons for dot-prefixed directories are darker when
   shown, independently of folder colour settings.
 - **Preview and edit:** preview documents and media, use the image gallery, edit
   text with drafts and edit supported media metadata. Preview, text and metadata
