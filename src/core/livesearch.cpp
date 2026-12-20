@@ -46,7 +46,9 @@ TextRead readText(const QFileInfo &entry, QString &contents, QString &error)
     if (bytes.size() > MaxTextSize || bytes.contains('\0')) {
         return TextRead::Skipped;
     }
-    QStringDecoder decoder(QStringDecoder::Utf8);
+    // Stateless decoding reports a character left unfinished at the end of the
+    // file as an error instead of holding it back for more input.
+    QStringDecoder decoder(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
     contents = decoder.decode(bytes);
     return decoder.hasError() ? TextRead::Skipped : TextRead::Text;
 }
