@@ -12,6 +12,7 @@ if(OPUSFM_HAVE_MPV)
         ${PROJECT_SOURCE_DIR} ${Qt6_DIR} ${PKG_CONFIG_EXECUTABLE})
 endif()
 add_test(NAME opusfm-analysis-runner COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/analysisrunnertest.sh ${PROJECT_SOURCE_DIR}/tools/analysis/run.sh)
+add_test(NAME opusfm-strip-ai-attribution COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/stripaiattributiontest.sh ${PROJECT_SOURCE_DIR}/tools/git/strip-ai-attribution.py)
 
 set(opusfm_desktop_file ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.desktop)
 set(opusfm_metainfo_file ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.metainfo.xml)

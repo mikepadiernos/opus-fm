@@ -2,6 +2,9 @@
 # Keep the clang-format revision in step with the dev container's clang-format
 # (tools/dev-container/Containerfile) so both format C++ identically.
 exclude: ^(po/|tests/data/)
+# The file checks run before a commit; only the attribution hook below reads
+# commit messages. Install it with `pre-commit install --hook-type commit-msg`.
+default_stages: [pre-commit, pre-merge-commit, pre-push, manual]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -36,3 +39,10 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
+  - repo: local
+    hooks:
+      - id: strip-ai-attribution
+        name: strip AI attribution from the commit message
+        entry: tools/git/strip-ai-attribution.py
+        language: script
+        stages: [commit-msg]
