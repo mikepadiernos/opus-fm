@@ -6904,29 +6904,30 @@ Cancel, a failed save and the notes on later or shared effects
 representative, not exhaustive; see
 [settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
 
-- **Check boxes and text fields only:** Eleven check boxes and four checked text
-  and folder fields are walked. Combo boxes, spin boxes, list editors and
+- **Few combo and spin rows:** Eleven check boxes, four checked text and folder
+  fields, one combo box (**Tagging › Privacy**) and one spin box (**Tools ›
+  File Tools**) are walked. Other combo boxes, spin boxes, list editors and
   settings shared with KIO, the Places panel or global shortcuts aren't; the
   dialog-wide tests and the tests of their own sections cover them.
 - **Manual rows:** A new page isn't walked until a row is added for it.
 - **Save failures:** The test makes saving fail by replacing the settings file
-  with a folder, and only for the check boxes. The tests run as root in the
-  container, so a read-only file isn't exercised.
+  with a folder, for the check boxes and the two arrow-key rows. The tests run
+  as root in the container, so a read-only file isn't exercised.
 - **Headless:** The walk runs offscreen without a Plasma session, so Orca and
   Plasma's own key handling aren't checked.
 
 - **Recommendation:** When a page is added, add a row for one of its settings,
   as the
   [settings pages checklist](development/settings-pages.md#checklist-for-a-new-page)
-  says. For a combo box, spin box or list editor, extend the walk with a row
-  type that changes the value from the keyboard. Check a read-only settings file
+  says. For another combo box, spin box or list editor, add a row of a matching
+  kind; the arrow-key rows show the pattern. Check a read-only settings file
   as a normal user, and Orca, on Plasma. No workaround is needed: settings that
   aren't walked are still covered by the dialog-wide tests for search, defaults,
   validation, scope and impact.
   - Comment:
     [#879.7354606497](https://github.com/mikepadiernos/opus-fm/issues/879#issuecomment-7354606497)
 - **Proposed improvements:**
-  - Add rows for combo boxes and spin boxes, changed with the arrow keys.
+  - Add rows for the remaining combo boxes, spin boxes and list editors.
   - Fail a dialog-wide test when a top-level page has no row.
   - Walk a save failure with a read-only file when the tests don't run as root.
 
