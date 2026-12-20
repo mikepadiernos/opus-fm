@@ -670,7 +670,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         hiddenLast->setChecked(m_view->sortHiddenLast());
     });
     connect(m_view, &FolderView::goUpRequested, this, &Pane::goUp);
-    connect(m_view, &FolderView::listingFailed, this, &Pane::statusMessage);
+    connect(m_view, &FolderView::listingFailed, this, &Pane::folderStatusMessage);
     connect(m_view, &FolderView::operationFailed, this, &Pane::statusMessage);
     connect(m_view, &FolderView::dropRefused, this, &Pane::statusMessage);
     connect(m_view, &FolderView::listingFailed, this, [this] {

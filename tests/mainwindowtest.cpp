@@ -8173,6 +8173,36 @@ private Q_SLOTS:
         QVERIFY(!window.statusBar()->currentMessage().isEmpty());
     }
 
+    void aFolderErrorIsWithdrawnWhenThePaneLeavesItsFolder()
+    {
+        MainWindow window;
+        window.openUrls({m_a, m_b});
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        QSignalSpy failed(pane->view(), &FolderView::listingFailed);
+        pane->setUrl(QUrl::fromLocalFile(m_root.filePath(QStringLiteral("missing"))));
+        QTRY_COMPARE(failed.size(), 1);
+        QVERIFY(!window.statusBar()->currentMessage().isEmpty());
+
+        pane->setUrl(m_b);
+        QTRY_VERIFY(window.statusBar()->currentMessage().isEmpty());
+    }
+
+    void anOccupiedSpaceResultIsWithdrawnWhenThePaneLeavesItsFolder()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        pane->view()->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")))});
+
+        window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
+        QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("occupied in")));
+
+        pane->setUrl(m_b);
+        QTRY_VERIFY(window.statusBar()->currentMessage().isEmpty());
+    }
+
     void secondaryFolderErrorsKeepThePendingReveal()
     {
         // Unreadable folder metadata is reported, but it is not a listing
