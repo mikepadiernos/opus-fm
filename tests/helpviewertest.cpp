@@ -237,42 +237,47 @@ private Q_SLOTS:
     void preferencesHelpFollowsThePageAndTab_data()
     {
         QTest::addColumn<QString>("page");
-        QTest::addColumn<int>("tab");
+        QTest::addColumn<QString>("tab");
         QTest::addColumn<QString>("title");
         QTest::addColumn<QString>("document");
         QTest::addColumn<QString>("section");
-        QTest::newRow("vim") << u"input-keyboard"_s << 2 << u"Vim Mode"_s << u"docs/guides/keyboard.md"_s << u"vim-style-navigation"_s;
-        QTest::newRow("keyboard hints") << u"input-keyboard"_s << 5 << u"Keyboard Hints"_s << u"docs/guides/keyboard.md"_s << u"keyboard-hint-settings"_s;
-        QTest::newRow("yazi keyboard") << u"view-file-columns"_s << 2 << u"Keyboard"_s << u"docs/guides/yazi-mode.md"_s << u"keyboard-1"_s;
-        QTest::newRow("yazi layouts") << u"view-file-columns"_s << 4 << u"Workspace Layouts"_s << u"docs/guides/yazi-mode.md"_s << u"workspace-layouts"_s;
-        QTest::newRow("tag privacy") << u"tag"_s << 0 << u"Privacy"_s << u"docs/guides/tagging.md"_s << u"privacy-tab"_s;
-        QTest::newRow("embedded metadata") << u"tag"_s << 5 << u"Embedded Metadata"_s << u"docs/guides/tagging.md"_s << u"embedded-metadata-tab"_s;
-        QTest::newRow("terminal") << u"utilities-terminal"_s << 0 << u"Embedded Terminal"_s << u"docs/integrations/kde-plasma.md"_s
+        QTest::newRow("vim") << u"input-keyboard"_s << u"vim-mode"_s << u"Vim Mode"_s << u"docs/guides/keyboard.md"_s << u"vim-style-navigation"_s;
+        QTest::newRow("keyboard hints") << u"input-keyboard"_s << u"keyboard-hints"_s << u"Keyboard Hints"_s << u"docs/guides/keyboard.md"_s
+                                        << u"keyboard-hint-settings"_s;
+        QTest::newRow("yazi keyboard") << u"view-file-columns"_s << u"keyboard"_s << u"Keyboard"_s << u"docs/guides/yazi-mode.md"_s << u"keyboard-1"_s;
+        QTest::newRow("yazi layouts") << u"view-file-columns"_s << u"workspace-layouts"_s << u"Workspace Layouts"_s << u"docs/guides/yazi-mode.md"_s
+                                      << u"workspace-layouts"_s;
+        QTest::newRow("tag privacy") << u"tag"_s << u"privacy"_s << u"Privacy"_s << u"docs/guides/tagging.md"_s << u"privacy-tab"_s;
+        QTest::newRow("embedded metadata") << u"tag"_s << u"embedded-metadata"_s << u"Embedded Metadata"_s << u"docs/guides/tagging.md"_s
+                                           << u"embedded-metadata-tab"_s;
+        QTest::newRow("terminal") << u"utilities-terminal"_s << u"embedded-terminal"_s << u"Embedded Terminal"_s << u"docs/integrations/kde-plasma.md"_s
                                   << u"terminals-and-command-history"_s;
-        QTest::newRow("tools") << u"utilities-terminal"_s << 1 << u"Search"_s << u"README.md"_s << u"manage-files"_s;
-        QTest::newRow("baloo") << u"plasma"_s << 10 << u"Baloo"_s << u"docs/integrations/kde-plasma.md"_s << u"search-and-indexing"_s;
-        QTest::newRow("terminal integration") << u"applications-other"_s << 0 << u"Terminal"_s << u"docs/integrations/kde-plasma.md"_s
+        QTest::newRow("tools") << u"utilities-terminal"_s << u"search"_s << u"Search"_s << u"README.md"_s << u"manage-files"_s;
+        QTest::newRow("baloo") << u"plasma"_s << u"baloo"_s << u"Baloo"_s << u"docs/integrations/kde-plasma.md"_s << u"search-and-indexing"_s;
+        QTest::newRow("terminal integration") << u"applications-other"_s << u"terminal"_s << u"Terminal"_s << u"docs/integrations/kde-plasma.md"_s
                                               << u"terminals-and-command-history"_s;
-        QTest::newRow("packages") << u"applications-other"_s << 5 << u"Packages"_s << u"docs/integrations/kde-plasma.md"_s
+        QTest::newRow("packages") << u"applications-other"_s << u"packages"_s << u"Packages"_s << u"docs/integrations/kde-plasma.md"_s
                                   << u"archives-and-application-packages"_s;
-        QTest::newRow("nextcloud") << u"folder-cloud"_s << 4 << u"Nextcloud"_s << u"docs/integrations/nextcloud.md"_s << u"nextcloud-settings-m30"_s;
-        QTest::newRow("interface") << u"window"_s << 1 << u"Folders and Tabs"_s << u"README.md"_s << u"customize-the-interface"_s;
+        QTest::newRow("nextcloud") << u"folder-cloud"_s << u"nextcloud"_s << u"Nextcloud"_s << u"docs/integrations/nextcloud.md"_s
+                                   << u"nextcloud-settings-m30"_s;
+        QTest::newRow("interface") << u"window"_s << u"folders-and-tabs"_s << u"Folders and Tabs"_s << u"README.md"_s << u"customize-the-interface"_s;
     }
 
     void preferencesHelpFollowsThePageAndTab()
     {
         QFETCH(QString, page);
-        QFETCH(int, tab);
+        QFETCH(QString, tab);
         QFETCH(QString, title);
         QFETCH(QString, document);
         QFETCH(QString, section);
         KFilePlacesModel places;
         SettingsDialog dialog(&places, nullptr);
-        dialog.showPage(page, tab);
+        QVERIFY(dialog.showPageRef({page, tab}));
+        QCOMPARE(dialog.currentPageRef(), (SettingsPages::PageRef{page, tab}));
         bool titled = false;
         const auto tabWidgets = dialog.currentPage()->widget()->findChildren<QTabWidget *>();
         for (const QTabWidget *tabs : tabWidgets) {
-            titled = titled || (tabs->currentIndex() == tab && tabs->tabText(tab).remove(u'&') == title);
+            titled = titled || tabs->tabText(tabs->currentIndex()).remove(u'&') == title;
         }
         QVERIFY2(titled, qPrintable(title));
         QCOMPARE(dialog.helpTopic(), (HelpTopics::Topic{document, section}));
@@ -290,6 +295,13 @@ private Q_SLOTS:
         KFilePlacesModel places;
         SettingsDialog dialog(&places, nullptr);
         QCOMPARE(dialog.pageIds(), HelpTopics::settingsPageIds());
+        // Help is looked up by tab key, so each key must name a tab of the dialog.
+        const QList<SettingsPages::PageRef> refs = dialog.pageRefs();
+        for (const QString &page : HelpTopics::settingsPageIds()) {
+            for (const QString &tab : HelpTopics::settingsTabKeys(page)) {
+                QVERIFY2(refs.contains({page, tab}), qPrintable(page + u'/' + tab));
+            }
+        }
         QPushButton *help = dialogHelpButton(&dialog);
         QVERIFY(help);
         QCOMPARE(help->shortcut(), KStandardShortcut::shortcut(KStandardShortcut::Help).value(0));
@@ -338,8 +350,9 @@ private Q_SLOTS:
         }
         QList<HelpTopics::Topic> topics;
         for (const QString &id : HelpTopics::settingsPageIds()) {
-            for (int tab = -1; tab < 16; ++tab) {
-                topics.append(HelpTopics::forSettingsPage(id, tab));
+            topics.append(HelpTopics::forSettingsPage(id, QString()));
+            for (const QString &key : HelpTopics::settingsTabKeys(id)) {
+                topics.append(HelpTopics::forSettingsPage(id, key));
             }
         }
         for (const HelpTopics::Context context : {HelpTopics::Context::MainWindow,
