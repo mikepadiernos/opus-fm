@@ -45,6 +45,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 cmake --build build --target clang-format   # format all C++ sources
+pre-commit run --all-files                  # the CI lint job's hooks
 ./build/bin/opus-fm [path...]
 ```
 
