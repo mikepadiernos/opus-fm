@@ -53,7 +53,10 @@ fi
 say() { printf '%s==>%s %s%s%s\n' "$BLUE$BOLD" "$RESET" "$BOLD" "$*" "$RESET"; }
 note() { printf '    %s\n' "$*"; }
 warn() { printf '%swarning:%s %s\n' "$YELLOW$BOLD" "$RESET" "$*" >&2; }
-die() { printf '%serror:%s %s\n' "$RED$BOLD" "$RESET" "$*" >&2; exit 1; }
+die() {
+    printf '%serror:%s %s\n' "$RED$BOLD" "$RESET" "$*" >&2
+    exit 1
+}
 heading() { printf '\n%s%s%s\n' "$BOLD" "$*" "$RESET"; }
 
 usage() {
@@ -104,19 +107,34 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --user) scope=user ;;
         --system) scope=system ;;
-        --prefix) shift; prefix="${1:-}"; [ -n "$prefix" ] || die "--prefix needs a directory"; scope=custom ;;
-        --prefix=*) prefix="${1#*=}"; [ -n "$prefix" ] || die "--prefix needs a directory"; scope=custom ;;
+        --prefix)
+            shift
+            prefix="${1:-}"
+            [ -n "$prefix" ] || die "--prefix needs a directory"
+            scope=custom
+            ;;
+        --prefix=*)
+            prefix="${1#*=}"
+            [ -n "$prefix" ] || die "--prefix needs a directory"
+            scope=custom
+            ;;
         --default) make_default=1 ;;
         --file-chooser) file_chooser=1 ;;
         --debug) build_type=Debug ;;
-        --jobs|-j) shift; jobs="${1:-}" ;;
+        --jobs | -j)
+            shift
+            jobs="${1:-}"
+            ;;
         --jobs=*) jobs="${1#*=}" ;;
         --clean) clean=1 ;;
         -D?*) cmake_args+=("$1") ;;
         --check) mode=check ;;
         --deps) mode=deps ;;
         --uninstall) mode=uninstall ;;
-        -h|--help) usage; exit 0 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
         *) die "unknown option: $1 (see --help)" ;;
     esac
     shift
@@ -124,7 +142,7 @@ done
 
 if [ -n "$jobs" ]; then
     case "$jobs" in
-        *[!0-9]*|0) die "--jobs needs a positive number" ;;
+        *[!0-9]* | 0) die "--jobs needs a positive number" ;;
     esac
 fi
 
@@ -180,7 +198,8 @@ case "$scope" in
         prefix="$HOME/.local"
         if [ "$mode" = uninstall ] && [ -n "$(cache_value CMAKE_INSTALL_PREFIX)" ]; then
             prefix="$(cache_value CMAKE_INSTALL_PREFIX)"
-        fi ;;
+        fi
+        ;;
 esac
 
 prefix_writable() {
@@ -217,10 +236,10 @@ distro_family() {
         ids="$(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}")"
     fi
     case " $ids " in
-        *" arch "*|*" manjaro "*|*" endeavouros "*|*" cachyos "*) echo arch ;;
-        *" fedora "*|*" rhel "*|*" centos "*|*" nobara "*) echo fedora ;;
-        *" debian "*|*" ubuntu "*|*" neon "*|*" linuxmint "*|*" pop "*) echo debian ;;
-        *" opensuse"*|*" suse "*|*" sles "*) echo suse ;;
+        *" arch "* | *" manjaro "* | *" endeavouros "* | *" cachyos "*) echo arch ;;
+        *" fedora "* | *" rhel "* | *" centos "* | *" nobara "*) echo fedora ;;
+        *" debian "* | *" ubuntu "* | *" neon "* | *" linuxmint "* | *" pop "*) echo debian ;;
+        *" opensuse"* | *" suse "* | *" sles "*) echo suse ;;
         *) echo unknown ;;
     esac
 }
@@ -243,11 +262,11 @@ package_for() {
         arch:ecm) echo extra-cmake-modules ;;
         arch:pkgconfig) echo pkgconf ;;
         arch:archive) echo libarchive ;;
-        arch:qt-base|arch:qt-private|arch:qt-opengl) echo qt6-base ;;
+        arch:qt-base | arch:qt-private | arch:qt-opengl) echo qt6-base ;;
         arch:qt-qml) echo qt6-declarative ;;
         arch:qt-multimedia) echo qt6-multimedia ;;
         arch:activities) echo plasma-activities ;;
-        arch:kf-kio|arch:kf-solid|arch:kf-baloo|arch:kf-prison) echo "$module" ;;
+        arch:kf-kio | arch:kf-solid | arch:kf-baloo | arch:kf-prison) echo "$module" ;;
         arch:kf-syntaxhighlighting) echo syntax-highlighting ;;
         arch:kf-*) echo "k$module" ;;
         arch:accounts) echo libaccounts-qt ;;
@@ -258,12 +277,12 @@ package_for() {
         fedora:ecm) echo extra-cmake-modules ;;
         fedora:pkgconfig) echo pkgconf-pkg-config ;;
         fedora:archive) echo libarchive-devel ;;
-        fedora:qt-base|fedora:qt-opengl) echo qt6-qtbase-devel ;;
+        fedora:qt-base | fedora:qt-opengl) echo qt6-qtbase-devel ;;
         fedora:qt-private) echo qt6-qtbase-private-devel ;;
         fedora:qt-qml) echo qt6-qtdeclarative-devel ;;
         fedora:qt-multimedia) echo qt6-qtmultimedia-devel ;;
         fedora:activities) echo plasma-activities-devel ;;
-        fedora:kf-kio|fedora:kf-solid|fedora:kf-baloo|fedora:kf-prison) echo "kf6-$module-devel" ;;
+        fedora:kf-kio | fedora:kf-solid | fedora:kf-baloo | fedora:kf-prison) echo "kf6-$module-devel" ;;
         fedora:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
         fedora:kf-*) echo "kf6-k$module-devel" ;;
         fedora:accounts) echo libaccounts-qt6-devel ;;
@@ -296,13 +315,14 @@ package_for() {
         suse:qt-qml) echo qt6-declarative-devel ;;
         suse:qt-multimedia) echo qt6-multimedia-devel ;;
         suse:activities) echo plasma6-activities-devel ;;
-        suse:kf-kio|suse:kf-solid|suse:kf-baloo|suse:kf-prison) echo "kf6-$module-devel" ;;
+        suse:kf-kio | suse:kf-solid | suse:kf-baloo | suse:kf-prison) echo "kf6-$module-devel" ;;
         suse:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
         suse:kf-*) echo "kf6-k$module-devel" ;;
         suse:mpv) echo mpv-devel ;;
 
-        arch:*|fedora:*|debian:*|suse:*)
-            case "$token" in cmake|gettext) echo "$token" ;; esac ;;
+        arch:* | fedora:* | debian:* | suse:*)
+            case "$token" in cmake | gettext) echo "$token" ;; esac
+            ;;
     esac
 }
 
@@ -315,7 +335,7 @@ token_for_cmake_package() {
         Gettext) echo gettext ;;
         PkgConfig) echo pkgconfig ;;
         AccountsQt6) echo accounts ;;
-        Qt6Qml|Qt6Quick*) echo qt-qml ;;
+        Qt6Qml | Qt6Quick*) echo qt-qml ;;
         Qt6Multimedia*) echo qt-multimedia ;;
         Qt6OpenGL*) echo qt-opengl ;;
         Qt6*Private) echo qt-private ;;
@@ -553,11 +573,12 @@ prefer_native_mpv_toolchain() {
     [ -z "${CMAKE_PREFIX_PATH:-}${CMAKE_TOOLCHAIN_FILE:-}${Qt6_DIR:-}${Qt6_ROOT:-}${KF6CoreAddons_DIR:-}${ECM_DIR:-}${PKG_CONFIG:-}${PKG_CONFIG_PATH:-}${PKG_CONFIG_LIBDIR:-}${PKG_CONFIG_SYSROOT_DIR:-}" ] || return 0
     for arg in "${cmake_args[@]}"; do
         case "$arg" in
-            -DQt6*_DIR=*|-DQt6*_DIR:*|-DQt6*_ROOT=*|-DQt6*_ROOT:*|-DKF6*_DIR=*|-DKF6*_DIR:*|\
-            -DECM_DIR=*|-DECM_DIR:*|-DPKG_CONFIG_EXECUTABLE=*|-DPKG_CONFIG_EXECUTABLE:*|\
-            -DCMAKE_PREFIX_PATH=*|-DCMAKE_PREFIX_PATH:*|-DCMAKE_TOOLCHAIN_FILE=*|-DCMAKE_TOOLCHAIN_FILE:*|\
-            -DCMAKE_FIND_ROOT_PATH=*|-DCMAKE_FIND_ROOT_PATH:*|-DCMAKE_SYSROOT=*|-DCMAKE_SYSROOT:*)
-                return 0 ;;
+            -DQt6*_DIR=* | -DQt6*_DIR:* | -DQt6*_ROOT=* | -DQt6*_ROOT:* | -DKF6*_DIR=* | -DKF6*_DIR:* | \
+                -DECM_DIR=* | -DECM_DIR:* | -DPKG_CONFIG_EXECUTABLE=* | -DPKG_CONFIG_EXECUTABLE:* | \
+                -DCMAKE_PREFIX_PATH=* | -DCMAKE_PREFIX_PATH:* | -DCMAKE_TOOLCHAIN_FILE=* | -DCMAKE_TOOLCHAIN_FILE:* | \
+                -DCMAKE_FIND_ROOT_PATH=* | -DCMAKE_FIND_ROOT_PATH:* | -DCMAKE_SYSROOT=* | -DCMAKE_SYSROOT:*)
+                return 0
+                ;;
         esac
     done
     command -v pkg-config >/dev/null || return 0
@@ -602,19 +623,24 @@ report_features() {
     heading "Toolchain"
     toolchain_report
     heading "Optional features in this build"
-    on=0; cache_found KF6Baloo_DIR && on=1
+    on=0
+    cache_found KF6Baloo_DIR && on=1
     feature_line $on "Indexed search" "needs Baloo development files"
-    on=0; cache_found KF6Prison_DIR && on=1
+    on=0
+    cache_found KF6Prison_DIR && on=1
     feature_line $on "QR codes for local network links" "needs KF6 Prison development files"
-    on=0; cache_found AccountsQt6_DIR && on=1
+    on=0
+    cache_found AccountsQt6_DIR && on=1
     feature_line $on "KDE Online Accounts folders" "needs AccountsQt6 development files"
-    on=0; cache_found MPV_FOUND && cache_found Qt6OpenGLWidgets_DIR && on=1
+    on=0
+    cache_found MPV_FOUND && cache_found Qt6OpenGLWidgets_DIR && on=1
     feature_line $on "Embedded mpv playback" "needs libmpv and Qt OpenGL Widgets development files"
     if [ "$on" = 0 ] && ! cache_found MPV_FOUND && [ -x /usr/bin/pkg-config ] &&
         /usr/bin/pkg-config --exists mpv 2>/dev/null; then
         warn "system pkg-config can find mpv, but the selected build configuration cannot; see docs/development/README.md#native-qt-discovery"
     fi
-    on=0; cache_found GETTEXT_MSGFMT_EXECUTABLE && on=1
+    on=0
+    cache_found GETTEXT_MSGFMT_EXECUTABLE && on=1
     feature_line $on "Translations" "needs gettext's msgfmt"
     for entry in "${RUNTIME_TOOLS[@]}"; do
         IFS='|' read -r tool feature _ <<<"$entry"
@@ -910,5 +936,5 @@ install_plasma_opus() {
 case "$mode" in
     deps) print_deps ;;
     uninstall) uninstall ;;
-    install|check) install_plasma_opus ;;
+    install | check) install_plasma_opus ;;
 esac

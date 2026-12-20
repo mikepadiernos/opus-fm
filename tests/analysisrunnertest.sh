@@ -7,11 +7,11 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf -- "$tmpdir"' EXIT
 mkdir -p "$tmpdir/project/tools/analysis" "$tmpdir/project/src" "$tmpdir/build" "$tmpdir/bin"
 cp "$1" "$tmpdir/project/tools/analysis/run.sh"
-printf '[]\n' > "$tmpdir/build/compile_commands.json"
+printf '[]\n' >"$tmpdir/build/compile_commands.json"
 touch "$tmpdir/project/src/example.cpp"
-printf '#!/bin/sh\nexit 0\n' > "$tmpdir/bin/cmake"
-printf '#!/bin/sh\nprintf "1\\n"\n' > "$tmpdir/bin/nproc"
-cat > "$tmpdir/bin/analyzer" <<'EOF'
+printf '#!/bin/sh\nexit 0\n' >"$tmpdir/bin/cmake"
+printf '#!/bin/sh\nprintf "1\\n"\n' >"$tmpdir/bin/nproc"
+cat >"$tmpdir/bin/analyzer" <<'EOF'
 #!/bin/sh
 if [ "${1-}" = --version ]; then
     echo "clazy version 1.0"
@@ -37,7 +37,7 @@ chmod +x "$tmpdir/bin/"*
 export PATH="$tmpdir/bin:$PATH"
 runner="$tmpdir/project/tools/analysis/run.sh"
 
-FAIL_TOOL= CRASH_TOOL= sh "$runner" all "$tmpdir/build" > "$tmpdir/warnings.log" 2>&1
+FAIL_TOOL= CRASH_TOOL= sh "$runner" all "$tmpdir/build" >"$tmpdir/warnings.log" 2>&1
 for report in clang-tidy clazy cppcheck; do
     grep -q 'synthetic diagnostic' "$tmpdir/build/analysis/$report.txt"
 done
