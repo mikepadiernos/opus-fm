@@ -2811,19 +2811,19 @@ The M19 branding and its M20 settings have these limits
 - **High contrast:** The startup presentation uses the colour scheme's window
   and text colours with a solid border, but the folder keeps its blue and the
   word "Opus" keeps the accent colour, which can contrast less with the card
-  than the text does.
-  The version and description are always drawn in the text colour.
+  than the text does. The version and description are always drawn in the text
+  colour.
 - **Screen readers:** The presentation has an accessible name (name and version)
   and description, but it is not announced when it appears, so it doesn't
   interrupt reading.
 - **Duration:** The presentation stays for two seconds; the duration can't be
   changed.
-- **Icon themes and other desktops:** The application and symbolic icons
-  install to `hicolor`, so an icon theme that ships its own
-  `org.kde.opusfilemanager` icon takes precedence. The application icon is
-  always blue (`#3daee9`) and does not follow the Plasma accent. The tray uses
-  the symbolic icon, which follows the panel's text colour only where the tray
-  applies the colour scheme; elsewhere it uses its built-in dark grey.
+- **Icon themes and other desktops:** The application and symbolic icons install
+  to `hicolor`, so an icon theme that ships its own `org.kde.opusfilemanager`
+  icon takes precedence. The application icon is always blue (`#3daee9`) and
+  does not follow the Plasma accent. The tray uses the symbolic icon, which
+  follows the panel's text colour only where the tray applies the colour scheme;
+  elsewhere it uses its built-in dark grey.
 - **Release notes:** The v0.1.0 and v0.2.0 release notes predate the
   [release notes template](releases/TEMPLATE.md) and were not rewritten.
 - **Plasma session:** The presentation, its settings preview and the icons have
@@ -4313,16 +4313,16 @@ settings control is described under [Desktop integration](#desktop-integration).
   settings are unverified there
   ([Plasma check](TODO.md#activity-associations-on-plasma-391)).
   ([#391](https://github.com/mikepadiernos/opus-fm/issues/391))
-- **KDE Connect sharing:** Clearing **Offer File › Send to Device… to send files
-  with KDE Connect** under **Preferences › KDE Plasma › KDE Connect** hides the
-  action from the menus and toolbars; KDE Connect's own **Send to** entry in the
-  context menu, where installed, is not affected. When **Choose the device the
-  files were last sent to again** is cleared, the dialog chooses the first
-  device, by name, that can receive files, and the device used last is forgotten
-  once the change is applied. Only the device's KDE Connect identifier is
-  remembered, in the Plasma Opus state file. **Configure KDE Connect…** opens
-  KDE Connect's settings. The container has no KDE Connect, so opening its
-  settings is unverified there
+- **KDE Connect sharing:** Clearing **Offer File › Send and Share › Send to
+  Device… to send files with KDE Connect** under **Preferences › KDE Plasma ›
+  KDE Connect** hides the action from the menus and toolbars; KDE Connect's own
+  **Send to** entry in the context menu, where installed, is not affected. When
+  **Choose the device the files were last sent to again** is cleared, the dialog
+  chooses the first device, by name, that can receive files, and the device used
+  last is forgotten once the change is applied. Only the device's KDE Connect
+  identifier is remembered, in the Plasma Opus state file. **Configure KDE
+  Connect…** opens KDE Connect's settings. The container has no KDE Connect, so
+  opening its settings is unverified there
   ([Plasma check](TODO.md#kde-connect-settings-on-plasma-393)).
   ([#393](https://github.com/mikepadiernos/opus-fm/issues/393))
 - **KRunner discovery:** Clearing **Offer saved workspaces and Favorites in
@@ -4403,10 +4403,10 @@ settings control is described under [Desktop integration](#desktop-integration).
   - **KDE Connect sharing:** Clear **Choose the device the files were last sent
     to again** under **Preferences › KDE Plasma › KDE Connect** when several
     people or devices share the computer, so each send starts from the first
-    available device. Clear **Offer File › Send to Device… to send files with
-    KDE Connect** if you send files with KDE Connect's own **Send to** entry
-    instead, and use **Configure KDE Connect…** to pair devices or turn on file
-    sharing for them.
+    available device. Clear **Offer File › Send and Share › Send to Device… to
+    send files with KDE Connect** if you send files with KDE Connect's own
+    **Send to** entry instead, and use **Configure KDE Connect…** to pair
+    devices or turn on file sharing for them.
   - **KRunner discovery:** Clear the workspaces and Favorites that should not
     appear in search results under **Preferences › KDE Plasma › KRunner**, for
     example private folders when the screen is shared, then start a new search.
