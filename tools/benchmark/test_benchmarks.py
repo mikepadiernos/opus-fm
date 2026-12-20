@@ -16,8 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import build  # noqa: E402
-import startup  # noqa: E402
+import build
+import startup
 
 
 def profile(
@@ -95,7 +95,7 @@ class StartupCompareTest(unittest.TestCase):
         after = [profile("after", times={"window-interactive": value, "done": 499.0 + index}) for index, value in enumerate((60.0, 61.0, 62.0, 63.0))]
         result = startup.comparison(before + after, "before", "after")
         rows = {row[0]: row for row in result["warm"]}
-        name, base, candidate, change, beyond = rows["window-interactive"]
+        _name, base, candidate, change, beyond = rows["window-interactive"]
         self.assertEqual((base, candidate, change, beyond), (103.0, 61.5, -41.5, True))
         self.assertFalse(rows["done"][4])
 

@@ -143,7 +143,7 @@ def main():
                 print(entry["filename"])
         return 0
     if args.markdown:
-        print("| Area | Files | Lines | Covered | Test files | Files below {:.0f}% |".format(args.below))
+        print(f"| Area | Files | Lines | Covered | Test files | Files below {args.below:.0f}% |")
         print("| ---- | ----: | ----: | ------: | ---------: | ---- |")
     for name, count, total, covered, test_count, low in rows:
         percent = 100.0 * covered / total if total else 0.0
