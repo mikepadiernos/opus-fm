@@ -16,6 +16,7 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KCoreConfigSkeleton>
 #include <KFilePlacesModel>
 #include <KLineEdit>
 #include <KMessageWidget>
@@ -24,12 +25,14 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -74,6 +77,41 @@ QString storedText(const QString &entry)
     const KConfigSkeletonItem *item = Settings::self()->findItem(entry);
     KConfig file(settingsFile(), KConfig::SimpleConfig);
     return text(file.group(item->group()).readEntry(item->key(), item->getDefault()));
+}
+
+/// What a combo box's index or a spin box's value shows.
+int shown(const QWidget *control)
+{
+    if (const auto *combo = qobject_cast<const QComboBox *>(control)) {
+        return combo->currentIndex();
+    }
+    return qobject_cast<const QSpinBox *>(control)->value();
+}
+
+/// The number the app uses for @p entry: a choice's index, or a whole number.
+int currentNumber(const QString &entry)
+{
+    return Settings::self()->findItem(entry)->property().toInt();
+}
+
+/// The number a fresh start of the app would read for @p entry. A choice is
+/// stored by name, so the name is mapped back to its index.
+int storedNumber(const QString &entry)
+{
+    const KConfigSkeletonItem *item = Settings::self()->findItem(entry);
+    KConfig file(settingsFile(), KConfig::SimpleConfig);
+    const KConfigGroup group = file.group(item->group());
+    if (const auto *choice = dynamic_cast<const KCoreConfigSkeleton::ItemEnum *>(item)) {
+        const QList<KCoreConfigSkeleton::ItemEnum::Choice> choices = choice->choices();
+        const QString name = group.readEntry(item->key(), choices.value(item->getDefault().toInt()).name);
+        for (int index = 0; index < choices.size(); ++index) {
+            if (choices.at(index).name == name) {
+                return index;
+            }
+        }
+        return -1;
+    }
+    return group.readEntry(item->key(), item->getDefault().toInt());
 }
 }
 
@@ -308,6 +346,99 @@ private Q_SLOTS:
         QCOMPARE(currentText(entry), valid);
         QCOMPARE(storedText(entry), valid);
         QCOMPARE(text(edit->text()), valid);
+    }
+
+    void controlIsChangedWithArrowKeys_data()
+    {
+        QTest::addColumn<QString>("page");
+        QTest::addColumn<QString>("tab");
+        QTest::addColumn<QString>("entry");
+        QTest::addColumn<QString>("search");
+        QTest::newRow("Tagging › Privacy: combo box") << u"tag"_s << u"privacy"_s << u"NewLibraryStorage"_s << u"store metadata"_s;
+        QTest::newRow("Tools › File Tools: spin box") << u"utilities-terminal"_s << u"file-tools"_s << u"SplitPartSizeMiB"_s << u"split part size"_s;
+    }
+
+    void controlIsChangedWithArrowKeys()
+    {
+        QFETCH(QString, page);
+        QFETCH(QString, tab);
+        QFETCH(QString, entry);
+        QFETCH(QString, search);
+        const PageRef ref{page, tab};
+        QVERIFY2(m_dialog->pageRefs().contains(ref), qPrintable(ref.toString()));
+        QWidget *control = m_dialog->findChild<QWidget *>(u"kcfg_"_s + entry);
+        QVERIFY(control);
+        auto *combo = qobject_cast<QComboBox *>(control);
+        QVERIFY(combo || qobject_cast<QSpinBox *>(control));
+        // Down moves a combo box to the next choice; Up raises a spin box.
+        const int forward = combo ? Qt::Key_Down : Qt::Key_Up;
+        const int backward = combo ? Qt::Key_Up : Qt::Key_Down;
+        const int initial = shown(control);
+        QCOMPARE(currentNumber(entry), initial);
+        QCOMPARE(storedNumber(entry), initial);
+        const int changed = initial + 1;
+
+        // Search: the setting is found by its label and Return focuses it.
+        QLineEdit *field = searchField();
+        QVERIFY(field);
+        field->setFocus();
+        QTest::keyClicks(field, search);
+        QCOMPARE(m_dialog->currentPageRef(), ref);
+        QTest::keyClick(field, Qt::Key_Return);
+        QTRY_COMPARE(QApplication::focusWidget(), control);
+        field->clear();
+        QCOMPARE(m_dialog->currentPageRef(), ref);
+
+        // Keyboard: an arrow key changes it; Apply waits for it.
+        control->setFocus();
+        QTest::keyClick(control, forward);
+        QCOMPARE(shown(control), changed);
+        QTRY_VERIFY(applyButton()->isEnabled());
+        QCOMPARE(currentNumber(entry), initial);
+
+        // Defaults: the tab's defaults show the default again, without applying.
+        m_dialog->button(QDialogButtonBox::RestoreDefaults)->click();
+        QCOMPARE(shown(control), initial);
+        QTRY_VERIFY(!applyButton()->isEnabled());
+
+        // Apply: the change is used and saved for the next start.
+        QTest::keyClick(control, forward);
+        QTRY_VERIFY(applyButton()->isEnabled());
+        applyButton()->click();
+        QTRY_VERIFY(!applyButton()->isEnabled());
+        QCOMPARE(currentNumber(entry), changed);
+        QCOMPARE(storedNumber(entry), changed);
+
+        // Cancel: an edit that isn't applied is dropped.
+        QTest::keyClick(control, backward);
+        QCOMPARE(shown(control), initial);
+        QTest::keyClick(m_dialog.get(), Qt::Key_Escape);
+        QTRY_VERIFY(!m_dialog->isVisible());
+        QCOMPARE(shown(control), changed);
+        QCOMPARE(currentNumber(entry), changed);
+        QCOMPARE(storedNumber(entry), changed);
+
+        // A failed save keeps Preferences open with the change, and can be retried.
+        m_dialog->show();
+        QVERIFY(QTest::qWaitForWindowExposed(m_dialog.get()));
+        QVERIFY(m_dialog->showPageRef(ref));
+        QFile::remove(settingsFile());
+        QVERIFY(QDir().mkpath(settingsFile()));
+        QTest::keyClick(control, backward);
+        QTRY_VERIFY(applyButton()->isEnabled());
+        m_dialog->button(QDialogButtonBox::Ok)->click();
+        auto *message = m_dialog->findChild<KMessageWidget *>(u"settingsSaveMessage"_s);
+        QVERIFY(message);
+        QTRY_VERIFY(!message->isHidden());
+        QCOMPARE(message->messageType(), KMessageWidget::Error);
+        QVERIFY(m_dialog->isVisible());
+        QCOMPARE(currentNumber(entry), initial);
+        QVERIFY(QDir(settingsFile()).removeRecursively());
+        auto *retry = m_dialog->findChild<QAction *>(u"settingsSaveRetry"_s);
+        QVERIFY(retry);
+        retry->trigger();
+        QCOMPARE(message->messageType(), KMessageWidget::Positive);
+        QCOMPARE(storedNumber(entry), initial);
     }
 
 private:

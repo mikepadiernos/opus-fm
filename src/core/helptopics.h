@@ -42,14 +42,17 @@ enum class Context {
 Topic forContext(Context context);
 
 /**
- * The help for tab @p tab of the settings page identified by @p pageId, the
- * untranslated icon name that is unique to each page, or the page's own
- * help when the tab has none. Unknown pages get the interface help.
+ * The help for the tab with the key @p tabKey of the settings page identified
+ * by @p pageId, the untranslated icon name that is unique to each page, or the
+ * page's own help when the tab has none. Unknown pages get the interface help.
  */
-Topic forSettingsPage(const QString &pageId, int tab);
+Topic forSettingsPage(const QString &pageId, const QString &tabKey);
 
 /// The identifiers of the settings pages, in the order Preferences shows them.
 QStringList settingsPageIds();
+
+/// The keys of the tabs of the settings page @p pageId that have help of their own.
+QStringList settingsTabKeys(const QString &pageId);
 
 /// Every document the application installs, relative to the help folder.
 QStringList installedDocuments();

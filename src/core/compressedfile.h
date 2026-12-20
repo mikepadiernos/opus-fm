@@ -34,6 +34,17 @@ QUrl browseUrl(const QString &localPath);
 /// The decompressed file inside browseUrl().
 QUrl innerUrl(const QString &localPath);
 
+/// The partial file KIO writes while copying to @p localTarget, which a failed copy leaves behind.
+QString partialCopyPath(const QString &localTarget);
+
+/**
+ * Removes the partial file a failed copy to @p localTarget left behind. A
+ * partial file that was already there before the copy began, @p existedBefore,
+ * isn't the copy's to remove and is kept. Returns false only when a partial
+ * file from the copy could not be removed.
+ */
+bool discardPartialCopy(const QString &localTarget, bool existedBefore);
+
 /**
  * Reads the decompressed data of a single compressed file with libarchive,
  * which reports damaged and truncated data as errors rather than ending the
