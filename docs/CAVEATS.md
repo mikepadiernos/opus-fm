@@ -28,106 +28,110 @@ first; related issues follow. The two long sections,
 [Desktop integration](#desktop-integration) and
 [Integration settings](#integration-settings), have their own topic index.
 
-| Group                       | Caveat                                                                   | Tracking issues                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| **Browsing and viewing**    | [Archives](#archives)                                                    | [#265][issue-265], [#255][issue-255], [#256][issue-256], [#732][issue-732], [#36][issue-36]                      |
-|                             | [Ark integration](#ark-integration)                                      | [#313][issue-313], [#280][issue-280], [#647][issue-647]                                                          |
-|                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          |
-|                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                |
-|                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] |
-|                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             |
-|                             | [External document viewers](#external-document-viewers)                  | [#858][issue-858], [#764][issue-764]                                                                             |
-|                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       |
-|                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                |
-|                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                |
-| **Search and operations**   | [Search](#search)                                                        | [#362][issue-362], [#733][issue-733], [#441][issue-441], [#442][issue-442], [#734][issue-734]                    |
-|                             | [Batch rename](#batch-rename)                                            | [#372][issue-372]                                                                                                |
-|                             | [Metadata editing](#metadata-editing)                                    | [#374][issue-374]                                                                                                |
-|                             | [Transfer queue](#transfer-queue)                                        | [#375][issue-375]                                                                                                |
-|                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                |
-|                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                |
-|                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                |
-|                             | [Split and combine files](#split-and-combine-files)                      | [#318][issue-318]                                                                                                |
-|                             | [Native tagging](#native-tagging)                                        | [#714][issue-714]                                                                                                |
-|                             | [Tagging settings](#tagging-settings)                                    | [#716][issue-716]                                                                                                |
-| **Comparison and analysis** | [Filtered folder comparison](#filtered-folder-comparison)                | [#376][issue-376]                                                                                                |
-|                             | [Folder synchronization](#folder-synchronization)                        | [#377][issue-377]                                                                                                |
-|                             | [File comparison](#file-comparison)                                      | [#311][issue-311]                                                                                                |
-|                             | [Folder content chart](#folder-content-chart)                            | [#315][issue-315]                                                                                                |
-|                             | [Pane folder comparison](#pane-folder-comparison)                        | [#317][issue-317]                                                                                                |
-|                             | [Cushion treemap](#cushion-treemap)                                      | [#335][issue-335]                                                                                                |
-|                             | [Duplicate finder](#duplicate-finder)                                    | [#336][issue-336]                                                                                                |
-| **Workspaces and panes**    | [Workspace layouts](#workspace-layouts)                                  | [#700][issue-700]                                                                                                |
-|                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                |
-|                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                |
-|                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             |
-|                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             |
-|                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             |
-|                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             |
-|                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             |
-|                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             |
-|                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             |
-|                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             |
-|                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             |
-|                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             |
-|                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             |
-|                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             |
-|                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             |
-|                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             |
-|                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             |
-|                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             |
-|                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             |
-|                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             |
-|                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             |
-|                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             |
-|                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             |
-|                             | [Single compressed files](#single-compressed-files)                      | [#855][issue-855], [#746][issue-746]                                                                             |
-|                             | [Redo for file operations](#redo-for-file-operations)                    | [#856][issue-856], [#747][issue-747]                                                                             |
-| **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                |
-|                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                |
-|                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                |
-|                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                |
-|                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             |
-|                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             |
-|                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             |
-|                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             |
-|                             | [Built-in action reference](#built-in-action-reference)                  | [#828][issue-828], [#539][issue-539]                                                                             |
-|                             | [Visual conventions](#visual-conventions)                                | [#829][issue-829], [#462][issue-462]                                                                             |
-| **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                |
-|                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                |
-| **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                |
-|                             | [Integration settings](#integration-settings)                            | [#759][issue-759]                                                                                                |
-|                             | [Nextcloud integration](#nextcloud-integration)                          | [#767][issue-767]                                                                                                |
-|                             | [Nextcloud settings](#nextcloud-settings)                                | [#769][issue-769]                                                                                                |
-|                             | [Keyboard shortcuts](#keyboard-shortcuts)                                | [#771][issue-771]                                                                                                |
-|                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             |
-|                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                |
-|                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             |
-|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          |
-|                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             |
-|                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             |
-|                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             |
-|                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             |
-|                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             |
-|                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             |
-|                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             |
-|                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             |
-|                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             |
-|                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             |
-|                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             |
-|                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             |
-|                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             |
-|                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             |
-|                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             |
-|                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             |
-|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             |
-|                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             |
-|                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             |
-|                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             |
-|                             | [Imported settings and profiles](#imported-settings-and-profiles)        | [#883][issue-883], [#473][issue-473]                                                                             |
-|                             | [Terminal folder names](#terminal-folder-names)                          | [#884][issue-884], [#473][issue-473]                                                                             |
-|                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                |
-|                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                |
+The **Status** column shows the project board status of the main tracking
+issue as of 2026-12-20. Related issues can be further along, so check the
+[project board](https://github.com/users/mikepadiernos/projects/3) for them.
+
+| Group                       | Caveat                                                                   | Tracking issues                                                                                                  | Status                      |
+| --------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| **Browsing and viewing**    | [Archives](#archives)                                                    | [#265][issue-265], [#255][issue-255], [#256][issue-256], [#732][issue-732], [#36][issue-36]                      | ![Backlog][backlog]         |
+|                             | [Ark integration](#ark-integration)                                      | [#313][issue-313], [#280][issue-280], [#647][issue-647]                                                          | ![Backlog][backlog]         |
+|                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          | ![Backlog][backlog]         |
+|                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                | ![Backlog][backlog]         |
+|                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] | ![Backlog][backlog]         |
+|                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             | ![Backlog][backlog]         |
+|                             | [External document viewers](#external-document-viewers)                  | [#858][issue-858], [#764][issue-764]                                                                             | ![Backlog][backlog]         |
+|                             | [Editor](#editor)                                                        | [#307][issue-307], [#267][issue-267], [#309][issue-309], [#755][issue-755]                                       | ![Backlog][backlog]         |
+|                             | [Yazi mode](#yazi-mode)                                                  | [#723][issue-723]                                                                                                | ![Backlog][backlog]         |
+|                             | [Yazi mode settings](#yazi-mode-settings)                                | [#725][issue-725]                                                                                                | ![Backlog][backlog]         |
+| **Search and operations**   | [Search](#search)                                                        | [#362][issue-362], [#733][issue-733], [#441][issue-441], [#442][issue-442], [#734][issue-734]                    | ![Backlog][backlog]         |
+|                             | [Batch rename](#batch-rename)                                            | [#372][issue-372]                                                                                                | ![Backlog][backlog]         |
+|                             | [Metadata editing](#metadata-editing)                                    | [#374][issue-374]                                                                                                | ![Backlog][backlog]         |
+|                             | [Transfer queue](#transfer-queue)                                        | [#375][issue-375]                                                                                                | ![Backlog][backlog]         |
+|                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
+|                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
+|                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
+|                             | [Split and combine files](#split-and-combine-files)                      | [#318][issue-318]                                                                                                | ![Backlog][backlog]         |
+|                             | [Native tagging](#native-tagging)                                        | [#714][issue-714]                                                                                                | ![Backlog][backlog]         |
+|                             | [Tagging settings](#tagging-settings)                                    | [#716][issue-716]                                                                                                | ![Backlog][backlog]         |
+| **Comparison and analysis** | [Filtered folder comparison](#filtered-folder-comparison)                | [#376][issue-376]                                                                                                | ![Backlog][backlog]         |
+|                             | [Folder synchronization](#folder-synchronization)                        | [#377][issue-377]                                                                                                | ![Backlog][backlog]         |
+|                             | [File comparison](#file-comparison)                                      | [#311][issue-311]                                                                                                | ![Backlog][backlog]         |
+|                             | [Folder content chart](#folder-content-chart)                            | [#315][issue-315]                                                                                                | ![Backlog][backlog]         |
+|                             | [Pane folder comparison](#pane-folder-comparison)                        | [#317][issue-317]                                                                                                | ![Backlog][backlog]         |
+|                             | [Cushion treemap](#cushion-treemap)                                      | [#335][issue-335]                                                                                                | ![Backlog][backlog]         |
+|                             | [Duplicate finder](#duplicate-finder)                                    | [#336][issue-336]                                                                                                | ![Backlog][backlog]         |
+| **Workspaces and panes**    | [Workspace layouts](#workspace-layouts)                                  | [#700][issue-700]                                                                                                | ![Backlog][backlog]         |
+|                             | [Workspace settings](#workspace-settings)                                | [#609][issue-609]                                                                                                | ![Backlog][backlog]         |
+|                             | [Linked pane navigation](#linked-pane-navigation)                        | [#322][issue-322]                                                                                                | ![Backlog][backlog]         |
+|                             | [Late results](#late-results)                                            | [#830][issue-830], [#489][issue-489]                                                                             | ![Development][development] |
+|                             | [Destructive confirmations](#destructive-confirmations)                  | [#831][issue-831], [#487][issue-487]                                                                             | ![Backlog][backlog]         |
+|                             | [Operation source and destination](#operation-source-and-destination)    | [#832][issue-832], [#542][issue-542]                                                                             | ![Backlog][backlog]         |
+|                             | [Batch outcomes](#batch-outcomes)                                        | [#833][issue-833], [#488][issue-488]                                                                             | ![Backlog][backlog]         |
+|                             | [Application states](#application-states)                                | [#834][issue-834], [#465][issue-465]                                                                             | ![Backlog][backlog]         |
+|                             | [Workflow accessibility](#workflow-accessibility)                        | [#835][issue-835], [#463][issue-463]                                                                             | ![Backlog][backlog]         |
+|                             | [Icon-only controls](#icon-only-controls)                                | [#836][issue-836], [#485][issue-485]                                                                             | ![Backlog][backlog]         |
+|                             | [Filter visibility](#filter-visibility)                                  | [#837][issue-837], [#543][issue-543]                                                                             | ![Backlog][backlog]         |
+|                             | [Difficult filenames](#difficult-filenames)                              | [#838][issue-838], [#486][issue-486]                                                                             | ![Backlog][backlog]         |
+|                             | [Contextual help](#contextual-help)                                      | [#839][issue-839], [#467][issue-467]                                                                             | ![Backlog][backlog]         |
+|                             | [Context-sensitive help](#context-sensitive-help)                        | [#840][issue-840], [#541][issue-541]                                                                             | ![Development][development] |
+|                             | [Toolbar items by keyboard](#toolbar-items-by-keyboard)                  | [#841][issue-841], [#493][issue-493]                                                                             | ![Backlog][backlog]         |
+|                             | [Animations](#animations)                                                | [#842][issue-842], [#469][issue-469]                                                                             | ![Backlog][backlog]         |
+|                             | [Next item after removal](#next-item-after-removal)                      | [#843][issue-843], [#738][issue-738]                                                                             | ![Review][review]           |
+|                             | [Hidden items last](#hidden-items-last)                                  | [#844][issue-844], [#739][issue-739]                                                                             | ![Backlog][backlog]         |
+|                             | [Move into new folder](#move-into-new-folder)                            | [#849][issue-849], [#740][issue-740]                                                                             | ![Backlog][backlog]         |
+|                             | [Alt opens Properties](#alt-opens-properties)                            | [#850][issue-850], [#741][issue-741]                                                                             | ![Backlog][backlog]         |
+|                             | [Tabs in new windows](#tabs-in-new-windows)                              | [#851][issue-851], [#742][issue-742]                                                                             | ![Backlog][backlog]         |
+|                             | [Incomplete folder sizes](#incomplete-folder-sizes)                      | [#852][issue-852], [#743][issue-743]                                                                             | ![Backlog][backlog]         |
+|                             | [Operations panel](#operations-panel)                                    | [#853][issue-853], [#744][issue-744]                                                                             | ![Backlog][backlog]         |
+|                             | [Space before extraction](#space-before-extraction)                      | [#854][issue-854], [#745][issue-745]                                                                             | ![Backlog][backlog]         |
+|                             | [Single compressed files](#single-compressed-files)                      | [#855][issue-855], [#746][issue-746]                                                                             | ![Development][development] |
+|                             | [Redo for file operations](#redo-for-file-operations)                    | [#856][issue-856], [#747][issue-747]                                                                             | ![Backlog][backlog]         |
+| **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                | ![Backlog][backlog]         |
+|                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                | ![Development][development] |
+|                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                | ![Backlog][backlog]         |
+|                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                | ![Backlog][backlog]         |
+|                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             | ![Development][development] |
+|                             | [Region placement varies by pane](#region-placement-varies-by-pane)      | [#825][issue-825], [#583][issue-583]                                                                             | ![Backlog][backlog]         |
+|                             | [Toolbar custom items](#toolbar-custom-items)                            | [#826][issue-826], [#492][issue-492]                                                                             | ![Backlog][backlog]         |
+|                             | [Toolbar revert and reset](#toolbar-revert-and-reset)                    | [#827][issue-827], [#540][issue-540]                                                                             | ![Backlog][backlog]         |
+|                             | [Built-in action reference](#built-in-action-reference)                  | [#828][issue-828], [#539][issue-539]                                                                             | ![Backlog][backlog]         |
+|                             | [Visual conventions](#visual-conventions)                                | [#829][issue-829], [#462][issue-462]                                                                             | ![Backlog][backlog]         |
+| **Languages**               | [Jalali dates](#jalali-dates)                                            | [#436][issue-436]                                                                                                | ![Backlog][backlog]         |
+|                             | [Translation format overrides](#translation-format-overrides)            | [#440][issue-440]                                                                                                | ![Backlog][backlog]         |
+| **Setup and tools**         | [Desktop integration](#desktop-integration)                              | [#728][issue-728]                                                                                                | ![Backlog][backlog]         |
+|                             | [Integration settings](#integration-settings)                            | [#759][issue-759]                                                                                                | ![Development][development] |
+|                             | [Nextcloud integration](#nextcloud-integration)                          | [#767][issue-767]                                                                                                | ![Development][development] |
+|                             | [Nextcloud settings](#nextcloud-settings)                                | [#769][issue-769]                                                                                                | ![Development][development] |
+|                             | [Keyboard shortcuts](#keyboard-shortcuts)                                | [#771][issue-771]                                                                                                | ![Development][development] |
+|                             | [Embedded terminal](#embedded-terminal)                                  | [#321][issue-321], [#364][issue-364]                                                                             | ![Backlog][backlog]         |
+|                             | [Settings backups](#settings-backups)                                    | [#433][issue-433]                                                                                                | ![Backlog][backlog]         |
+|                             | [Preferences saving](#preferences-saving)                                | [#859][issue-859], [#397][issue-397]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences dismissal](#preferences-dismissal)                          | [#860][issue-860], [#490][issue-490], [#222][issue-222]                                                          | ![Backlog][backlog]         |
+|                             | [Preferences validation](#preferences-validation)                        | [#861][issue-861], [#224][issue-224]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences defaults](#preferences-defaults)                            | [#862][issue-862], [#223][issue-223]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences effects](#preferences-effects)                              | [#865][issue-865], [#396][issue-396]                                                                             | ![Backlog][backlog]         |
+|                             | [Settings restore preview](#settings-restore-preview)                    | [#866][issue-866], [#398][issue-398]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences accessibility](#preferences-accessibility)                  | [#867][issue-867], [#225][issue-225]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences small windows](#preferences-small-windows)                  | [#868][issue-868], [#226][issue-226]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences search](#preferences-search)                                | [#869][issue-869], [#220][issue-220]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences list filters](#preferences-list-filters)                    | [#870][issue-870], [#545][issue-545]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences scope and precedence](#preferences-scope-and-precedence)    | [#871][issue-871], [#395][issue-395]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences consistency](#preferences-consistency)                      | [#872][issue-872], [#221][issue-221]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences contextual help](#preferences-contextual-help)              | [#873][issue-873], [#227][issue-227]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences favourite pages](#preferences-favourite-pages)              | [#874][issue-874], [#544][issue-544]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences responsive status](#preferences-responsive-status)          | [#875][issue-875], [#399][issue-399]                                                                             | ![Backlog][backlog]         |
+|                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             | ![Backlog][backlog]         |
+|                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             | ![Backlog][backlog]         |
+|                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             | ![Backlog][backlog]         |
+|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             | ![Development][development] |
+|                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             | ![Backlog][backlog]         |
+|                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             | ![Backlog][backlog]         |
+|                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             | ![Backlog][backlog]         |
+|                             | [Imported settings and profiles](#imported-settings-and-profiles)        | [#883][issue-883], [#473][issue-473]                                                                             | ![Backlog][backlog]         |
+|                             | [Terminal folder names](#terminal-folder-names)                          | [#884][issue-884], [#473][issue-473]                                                                             | ![Backlog][backlog]         |
+|                             | [Build, installation and references](#build-installation-and-references) | -                                                                                                                | —                           |
+|                             | [Installing optional alternatives](#installing-optional-alternatives)    | -                                                                                                                | —                           |
 
 ## Archives
 
@@ -1667,9 +1671,11 @@ and fixed.
   the gallery, searches, checksums, the font preview, occupied space and
   Nextcloud requests. Asynchronous work added later needs its own check, and
   KDE's own dialogs, such as KIO job and properties dialogs, weren't audited.
-- **Status bar messages stay:** A status bar message from earlier work, such as
-  a folder error or an occupied space result, can still appear after navigating.
-  It names what it describes but isn't withdrawn.
+- **Status bar messages after navigation:** A folder error or occupied space
+  result is withdrawn when its pane leaves that folder, unless a newer message
+  has replaced it. A result that arrives after its pane has left the folder
+  still appears, names what it measured and isn't withdrawn. Other status bar
+  messages, such as operation errors, aren't tied to a folder and still stay.
 - **Yazi status unlinks for good:** Once a pane leaves the folder of a search
   started with its Yazi keys, its status row no longer follows that search, even
   after returning to the folder.
@@ -1687,13 +1693,15 @@ and fixed.
   leaving the folder of a search started with the Yazi keys, follow and cancel
   it from the search panel. To repeat an indexed search live in another folder,
   run the search again there. In the file chooser, open the folder in Plasma
-  Opus to see secondary folder errors. Report any pane, panel or dialog that
+  Opus to see secondary folder errors. A folder error or occupied space result
+  clears when its pane leaves that folder. Report any pane, panel or dialog that
   shows results for an item or folder no longer shown, with the steps and
   whether the location was remote.
   - Comment:
     [#830.7322091022](https://github.com/mikepadiernos/opus-fm/issues/830#issuecomment-7322091022)
 - **Proposed improvements:**
-  - Withdraw status bar messages tied to a folder when the pane leaves it.
+  - Keep a result that arrives after its pane left the folder from looking
+    current, such as by withdrawing it or naming its folder.
   - Add a shared request token helper in `src/core/` for asynchronous callbacks.
   - Extend the hung remote benchmark to check late results with slow listings.
   - Report secondary folder errors in the file chooser without treating them as
@@ -2099,9 +2107,6 @@ changed.
 - **Simplified HTML:** HTML blocks in the documentation are turned into plain
   Markdown, so centred blocks, collapsible sections and some tables lose their
   layout.
-- **Tab positions:** Help for a Preferences tab follows the tab's position on
-  its page. Tests guard the mapping, but a reordered tab needs the mapping
-  updated.
 - **Build folders:** Running from a build folder without installing has no local
   help; the viewer says so and offers the online page.
 - **Not in KHelpCenter:** No KDE handbook is built with KDocTools, so the help
@@ -2607,17 +2612,20 @@ changed.
 - **Local files only:** Compressed files on remote locations aren't browsed this
   way.
 - **Integrity checks:** Damaged or truncated data stops the extraction with an
-  error, and a partial file may remain at the destination. Gzip files are
-  checked against their stored checksum and length; data after the last gzip
-  member is ignored, as `gzip` does.
+  error. When the destination is a local folder, the partial copy the
+  extraction created is removed, and a partial file that was already there
+  before is kept. When the destination is remote, a partial file may remain
+  there. Gzip files are checked against their stored checksum and length; data
+  after the last gzip member is ignored, as `gzip` does.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
   in other applications and the system file chooser weren't checked on Plasma.
 
 - **Recommendation:** Use **Extract to Other Pane** to get a decompressed copy
   whose size, type and contents other applications can rely on, and extract it
   to a local folder with room to spare, since the size is unknown in advance. If
-  an extraction reports damaged or truncated data, delete the partial file it
-  names before trying again, and get a fresh copy of the compressed file. When
+  an extraction to a remote folder reports damaged or truncated data, delete the
+  partial file it names before trying again. Local extractions remove their
+  partial copy, so only a fresh copy of the compressed file is needed. When
   opening such a file hands it to another application, check that Plasma Opus is
   fully installed, including its KIO plugin, rather than run from a copied
   executable. For formats it doesn't support, use Ark or the command line.
@@ -2629,7 +2637,6 @@ changed.
   - Use the original name a gzip file stores, when it's safe and differs from
     the suffix-less name.
   - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
-  - Remove a partial file when an extraction fails.
 
 ## Redo for file operations
 
@@ -6904,29 +6911,30 @@ Cancel, a failed save and the notes on later or shared effects
 representative, not exhaustive; see
 [settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
 
-- **Check boxes and text fields only:** Eleven check boxes and four checked text
-  and folder fields are walked. Combo boxes, spin boxes, list editors and
+- **Few combo and spin rows:** Eleven check boxes, four checked text and folder
+  fields, one combo box (**Tagging › Privacy**) and one spin box (**Tools ›
+  File Tools**) are walked. Other combo boxes, spin boxes, list editors and
   settings shared with KIO, the Places panel or global shortcuts aren't; the
   dialog-wide tests and the tests of their own sections cover them.
 - **Manual rows:** A new page isn't walked until a row is added for it.
 - **Save failures:** The test makes saving fail by replacing the settings file
-  with a folder, and only for the check boxes. The tests run as root in the
-  container, so a read-only file isn't exercised.
+  with a folder, for the check boxes and the two arrow-key rows. The tests run
+  as root in the container, so a read-only file isn't exercised.
 - **Headless:** The walk runs offscreen without a Plasma session, so Orca and
   Plasma's own key handling aren't checked.
 
 - **Recommendation:** When a page is added, add a row for one of its settings,
   as the
   [settings pages checklist](development/settings-pages.md#checklist-for-a-new-page)
-  says. For a combo box, spin box or list editor, extend the walk with a row
-  type that changes the value from the keyboard. Check a read-only settings file
+  says. For another combo box, spin box or list editor, add a row of a matching
+  kind; the arrow-key rows show the pattern. Check a read-only settings file
   as a normal user, and Orca, on Plasma. No workaround is needed: settings that
   aren't walked are still covered by the dialog-wide tests for search, defaults,
   validation, scope and impact.
   - Comment:
     [#879.7354606497](https://github.com/mikepadiernos/opus-fm/issues/879#issuecomment-7354606497)
 - **Proposed improvements:**
-  - Add rows for combo boxes and spin boxes, changed with the arrow keys.
+  - Add rows for the remaining combo boxes, spin boxes and list editors.
   - Fail a dialog-wide test when a top-level page has no row.
   - Walk a save failure with a read-only file when the tests don't run as root.
 
@@ -7482,3 +7490,9 @@ dependency and varies with the chosen output method.
   https://github.com/mikepadiernos/opus-fm/issues/755#issuecomment-7207460156
 [comment-759]:
   https://github.com/mikepadiernos/opus-fm/issues/759#issuecomment-7210936724
+[backlog]: https://img.shields.io/badge/Backlog-6e7781?style=flat-square
+[defined]: https://img.shields.io/badge/Defined-bc4c00?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
+[review]: https://img.shields.io/badge/Review-2f81f7?style=flat-square
+[completed]: https://img.shields.io/badge/Completed-2da44e?style=flat-square
+[merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square

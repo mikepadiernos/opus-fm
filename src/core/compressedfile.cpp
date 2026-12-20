@@ -196,6 +196,20 @@ QUrl CompressedFile::innerUrl(const QString &localPath)
     return url;
 }
 
+QString CompressedFile::partialCopyPath(const QString &localTarget)
+{
+    return localTarget + QStringLiteral(".part");
+}
+
+bool CompressedFile::discardPartialCopy(const QString &localTarget, bool existedBefore)
+{
+    const QString partial = partialCopyPath(localTarget);
+    if (existedBefore || !QFileInfo::exists(partial)) {
+        return true;
+    }
+    return QFile::remove(partial);
+}
+
 CompressedFile::Reader::Reader(const QString &localPath, const QString &mimeType)
     : d(std::make_unique<Private>())
 {
