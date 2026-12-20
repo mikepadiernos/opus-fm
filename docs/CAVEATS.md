@@ -2103,9 +2103,6 @@ changed.
 - **Simplified HTML:** HTML blocks in the documentation are turned into plain
   Markdown, so centred blocks, collapsible sections and some tables lose their
   layout.
-- **Tab positions:** Help for a Preferences tab follows the tab's position on
-  its page. Tests guard the mapping, but a reordered tab needs the mapping
-  updated.
 - **Build folders:** Running from a build folder without installing has no local
   help; the viewer says so and offers the online page.
 - **Not in KHelpCenter:** No KDE handbook is built with KDocTools, so the help
