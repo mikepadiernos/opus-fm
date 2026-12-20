@@ -85,6 +85,11 @@ private Q_SLOTS:
         QCOMPARE(result.scannedEntries, 1);
         QCOMPARE(result.paths.size(), 1);
         QVERIFY(result.limited);
+        // A budget that is used up exactly by the last entry is not a limit.
+        const auto exact = LiveSearch::find(root.path(), QStringLiteral("needle"), LiveSearch::Field::FileName, {}, {}, {}, 2);
+        QCOMPARE(exact.scannedEntries, 2);
+        QCOMPARE(exact.paths.size(), 2);
+        QVERIFY(!exact.limited);
     }
 
     void rejectsInvalidInputAndCancels()
@@ -161,10 +166,17 @@ private Q_SLOTS:
     {
         QTemporaryDir root;
         QVERIFY(root.isValid());
-        for (int i = 0; i < 5001; ++i) {
+        for (int i = 0; i < 5000; ++i) {
             QFile file(root.filePath(QStringLiteral("match-%1").arg(i)));
             QVERIFY(file.open(QIODevice::WriteOnly));
         }
+        // Exactly as many matches as the limit is a complete result.
+        const auto atLimit = LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName);
+        QCOMPARE(atLimit.paths.size(), 5000);
+        QVERIFY(!atLimit.limited);
+        QFile extra(root.filePath(QStringLiteral("match-5000")));
+        QVERIFY(extra.open(QIODevice::WriteOnly));
+        extra.close();
         const auto result = LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName);
         QCOMPARE(result.paths.size(), 5000);
         QVERIFY(result.limited);
