@@ -94,16 +94,16 @@ summarize() {
 
 mkdir -p "$out/cppcheck-cache"
 case "$tool" in
-clang-tidy) run_clang_tidy ;;
-clazy) run_clazy ;;
-cppcheck) run_cppcheck ;;
-all)
-    run_clang_tidy
-    run_clazy
-    run_cppcheck
-    ;;
-*)
-    echo "usage: $0 [clang-tidy|clazy|cppcheck|all] [build-dir]" >&2
-    exit 2
-    ;;
+    clang-tidy) run_clang_tidy ;;
+    clazy) run_clazy ;;
+    cppcheck) run_cppcheck ;;
+    all)
+        run_clang_tidy
+        run_clazy
+        run_cppcheck
+        ;;
+    *)
+        echo "usage: $0 [clang-tidy|clazy|cppcheck|all] [build-dir]" >&2
+        exit 2
+        ;;
 esac
