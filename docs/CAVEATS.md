@@ -1667,9 +1667,11 @@ and fixed.
   the gallery, searches, checksums, the font preview, occupied space and
   Nextcloud requests. Asynchronous work added later needs its own check, and
   KDE's own dialogs, such as KIO job and properties dialogs, weren't audited.
-- **Status bar messages stay:** A status bar message from earlier work, such as
-  a folder error or an occupied space result, can still appear after navigating.
-  It names what it describes but isn't withdrawn.
+- **Status bar messages after navigation:** A folder error or occupied space
+  result is withdrawn when its pane leaves that folder, unless a newer message
+  has replaced it. A result that arrives after its pane has left the folder
+  still appears, names what it measured and isn't withdrawn. Other status bar
+  messages, such as operation errors, aren't tied to a folder and still stay.
 - **Yazi status unlinks for good:** Once a pane leaves the folder of a search
   started with its Yazi keys, its status row no longer follows that search, even
   after returning to the folder.
@@ -1687,13 +1689,15 @@ and fixed.
   leaving the folder of a search started with the Yazi keys, follow and cancel
   it from the search panel. To repeat an indexed search live in another folder,
   run the search again there. In the file chooser, open the folder in Plasma
-  Opus to see secondary folder errors. Report any pane, panel or dialog that
+  Opus to see secondary folder errors. A folder error or occupied space result
+  clears when its pane leaves that folder. Report any pane, panel or dialog that
   shows results for an item or folder no longer shown, with the steps and
   whether the location was remote.
   - Comment:
     [#830.7322091022](https://github.com/mikepadiernos/opus-fm/issues/830#issuecomment-7322091022)
 - **Proposed improvements:**
-  - Withdraw status bar messages tied to a folder when the pane leaves it.
+  - Keep a result that arrives after its pane left the folder from looking
+    current, such as by withdrawing it or naming its folder.
   - Add a shared request token helper in `src/core/` for asynchronous callbacks.
   - Extend the hung remote benchmark to check late results with slow listings.
   - Report secondary folder errors in the file chooser without treating them as

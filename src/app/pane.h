@@ -382,6 +382,11 @@ Q_SIGNALS:
     void tabDetachRequested(int index, const QPoint &globalPos);
     void workspaceLayoutChanged();
     void statusMessage(const QString &message);
+    /**
+     * A message about the folder the pane shows, such as a listing failure.
+     * The window withdraws it when the pane leaves that folder.
+     */
+    void folderStatusMessage(const QString &message);
     void searchRequested();
     void yaziModeChanged(bool enabled);
     void yaziPreviewChanged(bool visible);
