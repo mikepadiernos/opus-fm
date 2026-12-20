@@ -1470,18 +1470,18 @@ bool SearchWidget::startSearch()
                     result.canceled = part.canceled;
                     result.limited = part.limited;
                     for (const QString &path : part.paths) {
-                        if (!seen.contains(path)) {
-                            seen.insert(path);
-                            result.paths.append(path);
+                        if (seen.contains(path)) {
+                            continue;
                         }
                         if (result.paths.size() >= 5000) {
                             result.limited = true;
                             break;
                         }
+                        seen.insert(path);
+                        result.paths.append(path);
                     }
-                    if (result.scannedEntries >= 200000) {
-                        result.limited = true;
-                    }
+                    // A used-up entry budget is reported by the next root's search
+                    // when it has entries left to scan.
                     if (result.canceled || result.limited) {
                         break;
                     }
