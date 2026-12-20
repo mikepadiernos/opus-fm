@@ -1,0 +1,4 @@
+# Words that are code identifiers, GPG record fields, test data or regular
+# expression prefixes rather than typos.
+[codespell]
+ignore-words-list = activit,anumber,archiv,caf,defaultin,doubleclick,fpr,goup,ordner,pre-selects,reprot,tru,uptodate,vailable

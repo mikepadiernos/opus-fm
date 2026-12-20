@@ -1,0 +1,3 @@
+# Python style for the tools under tools/, checked by the CI lint job.
+# Matches the 160-column limit in .clang-format.
+line-length = 160

@@ -49,9 +49,7 @@ def run(command, env, log):
         out.write(result.stdout)
     seconds = time.monotonic() - started
     if result.returncode != 0:
-        sys.exit(
-            f"error: {' '.join(command)} failed with exit code {result.returncode}; see {log}"
-        )
+        sys.exit(f"error: {' '.join(command)} failed with exit code {result.returncode}; see {log}")
     steps = 0
     for line in result.stdout.splitlines():
         match = STEP.match(line)
@@ -67,11 +65,7 @@ def kind(output):
     if output.endswith(".a"):
         return "archive"
     name = Path(output).name
-    if (
-        output.startswith("bin/")
-        or "/bin/" in output
-        or (output.endswith(".so") or ".so." in name)
-    ):
+    if output.startswith("bin/") or "/bin/" in output or (output.endswith(".so") or ".so." in name):
         return "link"
     return "other"
 
@@ -118,13 +112,8 @@ def breakdown(build_dir, top, offset=0):
         totals[kind(output)] = totals.get(kind(output), 0) + seconds
     slowest = sorted(steps.items(), key=lambda item: item[1], reverse=True)[:top]
     return {
-        "stepSeconds": {
-            name: round(value, 1) for name, value in sorted(totals.items())
-        },
-        "slowest": [
-            {"output": output, "seconds": round(seconds, 1)}
-            for output, seconds in slowest
-        ],
+        "stepSeconds": {name: round(value, 1) for name, value in sorted(totals.items())},
+        "slowest": [{"output": output, "seconds": round(seconds, 1)} for output, seconds in slowest],
     }
 
 
@@ -164,12 +153,7 @@ def describe(args):
 
 def record(output, run_info, scenario, **values):
     with open(output, "a", encoding="utf-8") as out:
-        out.write(
-            json.dumps(
-                {"run": run_info, "scenario": scenario, **values}, separators=(",", ":")
-            )
-            + "\n"
-        )
+        out.write(json.dumps({"run": run_info, "scenario": scenario, **values}, separators=(",", ":")) + "\n")
 
 
 def build_command(args):
@@ -185,21 +169,15 @@ def benchmark(args):
     scenarios = args.scenarios.split(",")
     for scenario in scenarios:
         if scenario not in SCENARIOS:
-            sys.exit(
-                f"error: unknown scenario {scenario}; choose from {', '.join(SCENARIOS)}"
-            )
-    touched = [
-        Path(path) if Path(path).is_absolute() else ROOT / path for path in args.touch
-    ]
+            sys.exit(f"error: unknown scenario {scenario}; choose from {', '.join(SCENARIOS)}")
+    touched = [Path(path) if Path(path).is_absolute() else ROOT / path for path in args.touch]
     for path in touched:
         if not path.exists():
             sys.exit(f"error: {path} doesn't exist")
     if "touch" in scenarios and not touched:
         sys.exit("error: the touch scenario needs at least one --touch file")
 
-    configure = ["cmake", "-S", str(ROOT), "-B", str(args.build_dir), "-G", "Ninja"] + [
-        f"-D{value}" for value in args.cmake_arg
-    ]
+    configure = ["cmake", "-S", str(ROOT), "-B", str(args.build_dir), "-G", "Ninja"] + [f"-D{value}" for value in args.cmake_arg]
     if "clean" in scenarios:
         if args.build_dir.exists():
             shutil.rmtree(args.build_dir)
@@ -257,31 +235,18 @@ def summarize(path, markdown):
         label = entry["run"]["label"]
         if entry["scenario"] == "clean":
             clean.append(entry)
-            groups.setdefault((label, "clean build", ""), []).append(
-                entry["buildSeconds"]
-            )
-            groups.setdefault((label, "configure", ""), []).append(
-                entry["configureSeconds"]
-            )
+            groups.setdefault((label, "clean build", ""), []).append(entry["buildSeconds"])
+            groups.setdefault((label, "configure", ""), []).append(entry["configureSeconds"])
         elif entry["scenario"] == "noop":
-            groups.setdefault((label, "no-op build", ""), []).append(
-                entry["buildSeconds"]
-            )
+            groups.setdefault((label, "no-op build", ""), []).append(entry["buildSeconds"])
         else:
-            groups.setdefault((label, "touch", entry["file"]), []).append(
-                entry["buildSeconds"]
-            )
-    rows = [
-        (label, scenario, file, statistics.median(values), len(values))
-        for (label, scenario, file), values in groups.items()
-    ]
+            groups.setdefault((label, "touch", entry["file"]), []).append(entry["buildSeconds"])
+    rows = [(label, scenario, file, statistics.median(values), len(values)) for (label, scenario, file), values in groups.items()]
     if markdown:
         print("| Label | Scenario | File | Median s | Runs |")
         print("| ----- | -------- | ---- | -------: | ---: |")
         for label, scenario, file, median, count in rows:
-            print(
-                f"| {label} | {scenario} | {f'`{file}`' if file else '-'} | {median:.1f} | {count} |"
-            )
+            print(f"| {label} | {scenario} | {f'`{file}`' if file else '-'} | {median:.1f} | {count} |")
     else:
         for label, scenario, file, median, count in rows:
             print(f"{label:20} {scenario:12} {file:50} {median:8.1f} s  n={count}")
@@ -290,9 +255,7 @@ def summarize(path, markdown):
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         entry = json.loads(line) if line.strip() else None
         if entry and "stepSeconds" in entry:
-            print(
-                f"  {entry['run']['label']} {entry['scenario']} {entry.get('file', '')}: {entry['stepSeconds']}"
-            )
+            print(f"  {entry['run']['label']} {entry['scenario']} {entry.get('file', '')}: {entry['stepSeconds']}")
     for entry in clean:
         print()
         print(f"{entry['run']['label']}: slowest clean build steps, in seconds")
@@ -301,17 +264,13 @@ def summarize(path, markdown):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
         "--build-dir",
         type=Path,
         help="build tree to configure, build and, for the clean scenario, delete",
     )
-    parser.add_argument(
-        "--label", default="build", help="name recorded with each scenario"
-    )
+    parser.add_argument("--label", default="build", help="name recorded with each scenario")
     parser.add_argument(
         "--output",
         type=Path,
@@ -334,9 +293,7 @@ def main():
         default=1,
         help="repetitions of the no-op and touch scenarios",
     )
-    parser.add_argument(
-        "--jobs", type=int, default=os.cpu_count() or 1, help="parallel build jobs"
-    )
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="parallel build jobs")
     parser.add_argument("--target", help="build only this target")
     parser.add_argument(
         "--cmake-arg",
@@ -346,26 +303,20 @@ def main():
         help="cache entry passed to CMake as -DNAME=VALUE; repeatable",
     )
     parser.add_argument("--ccache", action="store_true", help="leave ccache enabled")
-    parser.add_argument(
-        "--top", type=int, default=15, help="slowest clean build steps to record"
-    )
+    parser.add_argument("--top", type=int, default=15, help="slowest clean build steps to record")
     parser.add_argument(
         "--summarize",
         metavar="FILE",
         help="summarise a results file instead of building",
     )
-    parser.add_argument(
-        "--markdown", action="store_true", help="summarise as a Markdown table"
-    )
+    parser.add_argument("--markdown", action="store_true", help="summarise as a Markdown table")
     args = parser.parse_args()
     if args.summarize:
         summarize(args.summarize, args.markdown)
         return
     if not args.build_dir or not args.output:
         parser.error("--build-dir and --output are needed unless --summarize is given")
-    if not (
-        args.build_dir / "CMakeCache.txt"
-    ).exists() and "clean" not in args.scenarios.split(","):
+    if not (args.build_dir / "CMakeCache.txt").exists() and "clean" not in args.scenarios.split(","):
         print(
             f"note: {args.build_dir} isn't configured yet, so it's configured and built first",
             file=sys.stderr,
@@ -374,11 +325,7 @@ def main():
     args.output = args.output.resolve()
     if args.build_dir == ROOT or ROOT.is_relative_to(args.build_dir):
         parser.error("--build-dir must not be the source tree or contain it")
-    if (
-        args.build_dir.exists()
-        and any(args.build_dir.iterdir())
-        and not (args.build_dir / "CMakeCache.txt").exists()
-    ):
+    if args.build_dir.exists() and any(args.build_dir.iterdir()) and not (args.build_dir / "CMakeCache.txt").exists():
         parser.error(f"{args.build_dir} isn't empty and isn't a CMake build tree")
     benchmark(args)
 
