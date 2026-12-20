@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1114][issue-1114] | [`compressedfiletest` crashes after its tests pass](#compressedfiletest-crashes-after-its-tests-pass)                  | ![No][no]   | ![Backlog][backlog]         |
 | [#1082][issue-1082] | [Folder reported listed before its items arrive](#a-folder-is-reported-listed-before-its-items-reach-the-view)         | ![Yes][yes] | ![Merged][merged]           |
 | [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![Yes][yes] | ![Merged][merged]           |
 | [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![Yes][yes] | ![Merged][merged]           |
@@ -120,6 +121,29 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### compressedfiletest crashes after its tests pass
+
+- **Issue:** [#1114][issue-1114] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `opusfm-compressedfiletest` sometimes ends with a segmentation
+  fault after every test function, including `cleanupTestCase()`, has passed.
+- **Evidence:** On 2026-12-20 it crashed on five CI runs on `main`, `develop`
+  and a documentation-only pull request, and passed on reruns and other runs
+  with identical files. The KIO copy tests added in
+  [#1104](https://github.com/mikepadiernos/opus-fm/pull/1104) arrived shortly
+  before the first crash.
+- **Steps to reproduce:** Run the CI workflow, or
+  `ctest -R opusfm-compressedfiletest --repeat until-fail:50` in the development
+  image.
+- **Expected behaviour:** The test exits cleanly after its functions pass.
+- **Actual behaviour:** The process sometimes crashes during teardown.
+- **Resolution:** Not fixed. The likely cause is a KIO job or worker connection
+  from the copy tests outliving the test functions; rerun the failed job until
+  it is fixed. Application behaviour is not affected.
+
+[issue-1114]: https://github.com/mikepadiernos/opus-fm/issues/1114
 
 ### Global menu is absent for the running window
 
@@ -330,8 +354,8 @@ In the same order as the [tracking table](#current-tracked-issues).
   runner; the failure is intermittent.
 - **Expected behaviour:** The test waits until the arguments are written.
 - **Actual behaviour:** The fake script writes with `printf … > file`. The shell
-  creates the file before `printf` writes to it, and the test waited only for the
-  file to exist before reading it once.
+  creates the file before `printf` writes to it, and the test waited only for
+  the file to exist before reading it once.
 - **Resolution:** Merged in
   [#1066](https://github.com/mikepadiernos/opus-fm/pull/1066) and published on
   `main` through [#1075](https://github.com/mikepadiernos/opus-fm/pull/1075).
