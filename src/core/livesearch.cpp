@@ -187,11 +187,11 @@ LiveSearch::Result LiveSearch::find(const QString &folder,
                 matches = contents.contains(text, Qt::CaseInsensitive);
             }
             if (matches) {
-                result.paths.append(entry.absoluteFilePath());
                 if (result.paths.size() >= MaxResults) {
                     result.limited = true;
                     return result;
                 }
+                result.paths.append(entry.absoluteFilePath());
             }
         }
     }
