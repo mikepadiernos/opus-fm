@@ -175,6 +175,9 @@ Development → Review → Completed → Merged**; never move an item backward.
 - Do not add AI/agent attribution or credit to Plasma Opus in code, user-facing
   UI, documentation, release notes, commits, pull requests, or shipped
   artifacts.
+- Do not add `Co-authored-by` or "Generated with" trailers for AI assistants or
+  coding agents to commits. The `commit-msg` hook in `.pre-commit-config.yaml`
+  removes them; install it with `pre-commit install --hook-type commit-msg`.
 - Before deployment, remove any existing AI/agent attribution from shipped
   output. Preserve legally required third-party copyright and license notices.
 
