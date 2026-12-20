@@ -7,7 +7,7 @@
 
 ![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
 
-A whole-application review of `main` at `1e209fa` (2026-12-18), covering the
+A whole-application review of `main` at `2bbbb73` (2026-12-18), covering the
 interface layer, core logic, build, tests, documentation and the project board.
 Each finding was checked in the code and links to the issue that tracks it.
 
@@ -130,7 +130,7 @@ were reconciled with a progress comment on each issue:
 | [#950](https://github.com/mikepadiernos/opus-fm/issues/950) | Closed, Completed; merged through #951 | Moved to Merged                                                   |
 
 [#885](https://github.com/mikepadiernos/opus-fm/issues/885) has its context-menu
-fix on `main` (`e6c052b`) but still needs the pointer scenario checked on
+fix on `main` (`815a426`) but still needs the pointer scenario checked on
 Plasma; branch `fix/GH885-places-menu` holds an unmerged navigation-menu change.
 [#843](https://github.com/mikepadiernos/opus-fm/issues/843) has its fixes on
 `main`, but its caveat still lists Move to Trash and the moves as unchecked on
