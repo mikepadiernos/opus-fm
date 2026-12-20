@@ -113,6 +113,96 @@ private Q_SLOTS:
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), QByteArray("source"));
     }
+
+    void rejectsMalformedManifestEntries_data()
+    {
+        QTest::addColumn<QByteArray>("manifest");
+        const QByteArray zeros(64, '0');
+        QTest::newRow("absolute name") << zeros + "  /etc/passwd\n";
+        QTest::newRow("parent name") << zeros + "  ..\n";
+        QTest::newRow("current name") << zeros + "  .\n";
+        QTest::newRow("invalid UTF-8") << zeros + "  \xff\n";
+        QTest::newRow("escaped NUL") << QByteArray("\\") + zeros + "  a\\0\n";
+        QTest::newRow("trailing backslash") << QByteArray("\\") + zeros + "  a\\\n";
+        QTest::newRow("non-hex digest") << QByteArray(63, '0') + "g  input\n";
+        QTest::newRow("MD5 digest") << QByteArray(32, '0') + "  input\n";
+        QTest::newRow("single space") << zeros + " input\n";
+        QTest::newRow("blank line") << zeros + "  input\n\n";
+    }
+
+    void rejectsMalformedManifestEntries()
+    {
+        QFETCH(QByteArray, manifest);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile input(dir.filePath(QStringLiteral("input")));
+        QVERIFY(input.open(QIODevice::WriteOnly));
+        input.close();
+        QFile output(dir.filePath(QStringLiteral("sums")));
+        QVERIFY(output.open(QIODevice::WriteOnly));
+        QCOMPARE(output.write(manifest), manifest.size());
+        output.close();
+        const auto result = Checksums::verify(output.fileName());
+        QVERIFY(!result.error.isEmpty());
+        QVERIFY(result.entries.isEmpty());
+    }
+
+    void rejectsOversizedLinesWithoutSplittingThem()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile victim(dir.filePath(QStringLiteral("victim")));
+        QVERIFY(victim.open(QIODevice::WriteOnly));
+        victim.close();
+        // The first 65,536 bytes form a valid entry on their own; the rest of
+        // the same line would be a second valid entry if the line were split.
+        const QByteArray zeros(64, '0');
+        QByteArray line = zeros + "  " + QByteArray(65536 - 66, 'a');
+        QCOMPARE(line.size(), 65536);
+        line += zeros + "  victim\n";
+        QFile output(dir.filePath(QStringLiteral("sums")));
+        QVERIFY(output.open(QIODevice::WriteOnly));
+        QCOMPARE(output.write(line), line.size());
+        output.close();
+        const auto oversized = Checksums::verify(output.fileName());
+        QVERIFY(!oversized.error.isEmpty());
+        QVERIFY(oversized.entries.isEmpty());
+
+        // A line of exactly 65,536 bytes, including its line break, is accepted.
+        QVERIFY(output.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        const QByteArray longest = zeros + "  " + QByteArray(65536 - 67, 'b') + "\n";
+        QCOMPARE(longest.size(), 65536);
+        QCOMPARE(output.write(longest), longest.size());
+        output.close();
+        const auto atLimit = Checksums::verify(output.fileName());
+        QVERIFY2(atLimit.error.isEmpty(), qPrintable(atLimit.error));
+        QCOMPARE(atLimit.entries.size(), 1);
+        QVERIFY(!atLimit.entries.first().error.isEmpty());
+    }
+
+    void limitsTheNumberOfEntries()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QByteArray lines;
+        for (int i = 0; i < 10000; ++i) {
+            lines += QByteArray(64, '0') + "  missing-" + QByteArray::number(i) + "\n";
+        }
+        QFile output(dir.filePath(QStringLiteral("sums")));
+        QVERIFY(output.open(QIODevice::WriteOnly));
+        QCOMPARE(output.write(lines), lines.size());
+        output.close();
+        const auto atLimit = Checksums::verify(output.fileName());
+        QVERIFY2(atLimit.error.isEmpty(), qPrintable(atLimit.error));
+        QCOMPARE(atLimit.entries.size(), 10000);
+
+        QVERIFY(output.open(QIODevice::Append));
+        QVERIFY(output.write(QByteArray(64, '0') + "  missing-last\n") > 0);
+        output.close();
+        const auto overLimit = Checksums::verify(output.fileName());
+        QVERIFY(!overLimit.error.isEmpty());
+        QVERIFY(overLimit.entries.isEmpty());
+    }
 };
 
 QTEST_GUILESS_MAIN(ChecksumsTest)
