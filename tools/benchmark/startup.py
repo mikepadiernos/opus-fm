@@ -20,6 +20,7 @@ Modes:
 """
 
 import argparse
+import itertools
 import json
 import os
 import shutil
@@ -68,7 +69,7 @@ def drop_caches():
     command = ["tee", "/proc/sys/vm/drop_caches"]
     if os.geteuid() != 0:
         command = ["sudo", "-n"] + command
-    result = subprocess.run(command, input=b"3\n", stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    result = subprocess.run(command, input=b"3\n", stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False)
     if result.returncode != 0:
         sys.exit("Could not drop the page cache: " + result.stderr.decode(errors="replace").strip())
 
@@ -96,7 +97,7 @@ def run_once(args, folders, mode, index):
             command = ["dbus-run-session", "--"] + command
         started = time.monotonic()
         try:
-            result = subprocess.run(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=args.timeout)
+            result = subprocess.run(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=args.timeout, check=False)
         except subprocess.TimeoutExpired:
             print(f"{mode} run {index}: timed out after {args.timeout} s", file=sys.stderr)
             return None
@@ -178,7 +179,7 @@ def problems(line):
     repeated = sorted({name for name in names if names.count(name) > 1})
     if repeated:
         found.append("repeated marks: " + ", ".join(repeated))
-    for before, after in zip(marks, marks[1:]):
+    for before, after in itertools.pairwise(marks):
         if after["ms"] < before["ms"]:
             found.append(f"{after['name']} is earlier than {before['name']}")
             break
