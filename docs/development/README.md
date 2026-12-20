@@ -307,6 +307,15 @@ changes reach `main`. A production emergency may use a `hotfix/…` branch into
 `review` and `develop`. See the shared and
 [project instructions](../../CLAUDE.md) for the full workflow.
 
+Branch protection on `develop`, `review` and `main`
+([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) requires a pull
+request, resolved review conversations and a passing `Format, build and test`
+check from [CI](../testing/ci.md), and blocks force pushes and deletion. No
+approving review is required. Only `develop` also requires a pull request's
+branch to be up to date: promotions leave merge commits on `review` and `main`
+that `develop` never contains, so the three branches match by content rather
+than by commit. Do not push to them directly to realign their commits.
+
 ## Bugs, caveats and pending work
 
 | Kind         | Issue title and label        | Record in                   | Notes                                                                                     |
