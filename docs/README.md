@@ -180,5 +180,5 @@ testing records.
 | [Privacy](testing/privacy.md)                    | Synthetic credentials, storage, backups and privacy limitations    |
 | [Analysis and dependencies](testing/analysis.md) | Static analyzers, dependency checks and unavailable tooling        |
 | [Sanitizers](testing/sanitizers.md)              | ASan, UBSan and ThreadSanitizer runs and limits                    |
-| [CI evaluation](testing/ci.md)                   | Test, formatting, analysis and sanitizer job recommendations       |
+| [Continuous integration](testing/ci.md)          | CI jobs, required checks and candidates for further jobs           |
 | [Workflow walkthroughs](testing/workflows.md)    | Native desktop, keyboard, accessibility and usability observations |

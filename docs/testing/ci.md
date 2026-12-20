@@ -1,14 +1,19 @@
-# CI evaluation
+# Continuous integration
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Testing records](README.md)](README.md)
 [![M32.07 Testing](../refinements/06-testing.md)](../refinements/06-testing.md)
 [![Issue #679](https://img.shields.io/badge/issue-%23679-6e7781?style=flat-square&logo=github)](https://github.com/mikepadiernos/opus-fm/issues/679)
 
-This record evaluates the tests, formatting and static analysis that could run
-in CI and separates ordinary checks from sanitizer and Plasma-session checks.
+This record describes the `lint` and `build` jobs that run on every pull request
+and protected-branch push, and evaluates which further checks could join them.
+It separates ordinary checks from sanitizer and Plasma-session checks. See
+[Current status](#current-status) for what runs today.
 
 ## Candidate jobs
+
+Configure and build, the QtTest suites and C++ formatting now run in the CI
+workflow, the build in a Release tree; the other candidates remain manual.
 
 | Job                 | Command                                                                                                    | Environment                                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -83,9 +88,13 @@ compiling without a warm compiler cache and under 4 minutes testing. Formatting
 and the build passed, and 291 of 292 CTest entries passed in about 216 seconds.
 `opusfm-mainwindowtest` failed with the same two cases in both runs,
 `keyboardHintsLabelAndActivateTargets` and
-`narrowWindowsOverflowToolbarActions`, which pass on a CachyOS host with Qt
-6.12.1, including with the Fusion style
-([#1053](https://github.com/mikepadiernos/opus-fm/issues/1053)).
+`narrowWindowsOverflowToolbarActions`. The cause was a dock layout saved by an
+earlier test, not the image; resetting the saved window state between tests
+fixed it ([#1053](https://github.com/mikepadiernos/opus-fm/issues/1053),
+[report](../BUGS.md#mainwindowtest-cases-fail-in-the-ci-image)). Later the same
+day, the `main` run after the lint job merged passed `lint` and `build`, with
+all 295 CTest entries passing in 241 seconds and the `build` job taking 12
+minutes with a warm compiler cache.
 
 On 2026-12-15, the integrated Fedora run passed all 289 CTest entries in 484.64
 seconds, using offscreen Qt, a short private runtime directory and a private
