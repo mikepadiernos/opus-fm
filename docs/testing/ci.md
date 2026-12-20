@@ -61,6 +61,13 @@ directory. Release rather than Debug keeps the test binaries within the runner's
 disk space. Sanitizers, static analysis, coverage, Markdown linting and
 Plasma-session checks are not part of it.
 
+Its `Format, build and test` job is a required check: branch protection on
+`develop`, `review` and `main`
+([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) blocks a pull
+request from merging until it passes. See
+[Branches and commits](../development/README.md#branches-and-commits) for the
+other protection rules.
+
 On 2026-12-19, the first runs on the workflow's branch and on unchanged `main`
 took 30 and 33 minutes: 4 to 7 minutes building the images, 20 to 22 minutes
 compiling without a warm compiler cache and under 4 minutes testing. Formatting
