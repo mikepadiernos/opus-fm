@@ -539,6 +539,9 @@ private:
     void updateWindowTitle();
     void updateTabBars();
     void showStatusMessage(const QString &message);
+    /// Shows a message about @p folder, which @p pane shows, until the pane leaves it.
+    void showFolderStatusMessage(Pane *pane, const QUrl &folder, const QString &message);
+    void withdrawFolderStatusMessage(Pane *pane, const QUrl &url);
     void recordFolderVisit(Pane *pane, const QUrl &url);
     void savePopularFolderVisits();
     void populatePopularFolders();
@@ -793,6 +796,10 @@ private:
     QPointer<OperationsDialog> m_operationsDialog;
     QPointer<KeyboardMapDialog> m_keyboardMap;
     QPointer<CommandPaletteBar> m_commandPalette;
+    // The pane and folder that the status bar message on screen describes.
+    QPointer<Pane> m_folderStatusPane;
+    QUrl m_folderStatusFolder;
+    QString m_folderStatusText;
     ActivityController *m_activityController = nullptr;
     KdeConnectClient *m_kdeConnect = nullptr;
     MountBackend *m_mountBackend = nullptr;
