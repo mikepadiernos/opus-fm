@@ -1,5 +1,6 @@
-# Builds and tests Plasma Opus File Manager in the documented Fedora
-# development image. See docs/testing/ci.md for what runs and what doesn't.
+# Lints with the pinned pre-commit hooks, and builds and tests Plasma Opus File
+# Manager in the documented Fedora development image. See docs/testing/ci.md for
+# what runs and what doesn't.
 name: CI
 
 on:
@@ -17,8 +18,31 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
-    name: Format, build and test
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==4.7.0
+
+      - name: Run pre-commit hooks
+        run: pre-commit run --all-files --show-diff-on-failure
+
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -28,7 +52,7 @@ jobs:
           df -h /
 
       - name: Check out Plasma Opus
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: opus-fm
 
@@ -38,16 +62,8 @@ jobs:
             -f opus-fm/tools/dev-container/Containerfile \
             opus-fm/tools/dev-container
 
-      - name: Check C++ formatting
-        run: |
-          docker run --rm -v "$PWD/opus-fm:/src" plasma-opus-dev sh -c '
-            git config --global --add safe.directory /src
-            clang-format --version
-            git ls-files -z -- "src/*.cpp" "src/*.h" "tests/*.cpp" "tests/*.h" |
-              xargs -0 -r clang-format --dry-run --Werror'
-
       - name: Restore the compiler cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ccache
           key: ccache-${{ github.ref_name }}-${{ github.sha }}
