@@ -318,6 +318,12 @@ up to date: promotions leave merge commits on `review` and `main` that `develop`
 never contains, so the three branches match by content rather than by commit. Do
 not push to them directly to realign their commits.
 
+> [!NOTE] On 2026-12-20 every branch and tag was rewritten to remove AI
+> co-author trailers from commit messages. File contents did not change, but
+> most commit IDs did. In a clone made before then, fetch with
+> `git fetch --prune --force origin`, then reset each local branch to its remote
+> branch after saving any uncommitted work, or clone again.
+
 ## Bugs, caveats and pending work
 
 | Kind         | Issue title and label        | Record in                   | Notes                                                                                     |
