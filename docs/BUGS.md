@@ -27,10 +27,13 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1122][issue-1122] | [Batch rename accepts names longer than the file system allows][report-1122]                                           | ![No][no]   | ![Review][review]           |
-| [#1121][issue-1121] | [A file ending partway through a UTF-8 character is treated as text][report-1121]                                      | ![No][no]   | ![Review][review]           |
-| [#1120][issue-1120] | [Live search reports a limit at exactly the maximum][report-1120]                                                      | ![No][no]   | ![Review][review]           |
-| [#1119][issue-1119] | [Checksum verification splits over-long manifest lines][report-1119]                                                   | ![No][no]   | ![Review][review]           |
+| [#1132][issue-1132] | [`terminalpaneltest` history search sometimes finds atuin running][report-1132]                                        | ![No][no]   | ![Backlog][backlog]         |
+| [#1131][issue-1131] | [`moveintonewfolderuitest` sometimes undoes the folder before the move][report-1131]                                   | ![No][no]   | ![Backlog][backlog]         |
+| [#1130][issue-1130] | [`runnermatchestest` can match its random temporary folder name][report-1130]                                          | ![No][no]   | ![Backlog][backlog]         |
+| [#1122][issue-1122] | [Batch rename accepts names longer than the file system allows][report-1122]                                           | ![Yes][yes] | ![Merged][merged]           |
+| [#1121][issue-1121] | [A file ending partway through a UTF-8 character is treated as text][report-1121]                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#1120][issue-1120] | [Live search reports a limit at exactly the maximum][report-1120]                                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#1119][issue-1119] | [Checksum verification splits over-long manifest lines][report-1119]                                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1114][issue-1114] | [`compressedfiletest` crashes after its tests pass](#compressedfiletest-crashes-after-its-tests-pass)                  | ![No][no]   | ![Backlog][backlog]         |
 | [#1082][issue-1082] | [Folder reported listed before its items arrive](#a-folder-is-reported-listed-before-its-items-reach-the-view)         | ![Yes][yes] | ![Merged][merged]           |
 | [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![Yes][yes] | ![Merged][merged]           |
@@ -126,103 +129,72 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Batch rename accepts names longer than the file system allows
+### terminalpaneltest history search sometimes finds atuin running
 
-- **Issue:** [#1122][issue-1122] ![Review][review]
-- **Severity:** Low (batch rename; earlier items stay renamed).
-- **Summary:** The preview accepted a resulting name longer than the folder's
-  file system allows, usually 255 bytes, and the batch then stopped partway.
-- **Evidence:** Found while assessing the
-  [name boundaries](EDGE.md#rename-duplicates-and-synchronization) edge case. A
-  256-byte name, and one of 128 accented characters, passed the preview.
-- **Steps to reproduce:** Select files named `a` and `bb` and rename them with
-  the pattern `{name}` followed by 254 letters.
-- **Expected behaviour:** The preview marks the too-long name as an error and
-  nothing is renamed.
-- **Actual behaviour:** The preview was valid; applying it renamed `a` and
-  stopped at `bb` with "File name too long". Names were checked only for
-  emptiness, `.`, `..`, `/` and NUL.
-- **Resolution:** In review in
-  [#1126](https://github.com/mikepadiernos/opus-fm/pull/1126). The preview
-  checks each name against the folder's limit in bytes of the encoded name. The
-  new test failed before the fix and passes after it.
+- **Issue:** [#1132][issue-1132] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `historySearchFollowsTheSessionSetting` sometimes times out
+  waiting for its history-search marker.
+- **Evidence:** CI run 50689472510 for
+  [#1128](https://github.com/mikepadiernos/opus-fm/pull/1128) failed at
+  `tests/terminalpaneltest.cpp:267` with the status "The terminal session is
+  running atuin. Finish it or open another session, then search command history
+  again."; a rerun of the same commit passed.
+- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Expected behaviour:** Each history search in the test runs and writes its
+  marker.
+- **Actual behaviour:** The search in the new-session mode is refused as if its
+  session were busy. The cause has not been established.
+- **Resolution:** Not fixed; rerun the failed job. Application behaviour is not
+  known to be affected.
 
-[issue-1122]: https://github.com/mikepadiernos/opus-fm/issues/1122
-[report-1122]: #batch-rename-accepts-names-longer-than-the-file-system-allows
+[issue-1132]: https://github.com/mikepadiernos/opus-fm/issues/1132
+[report-1132]: #terminalpaneltest-history-search-sometimes-finds-atuin-running
 
-### A file ending partway through a UTF-8 character is treated as text
+### moveintonewfolderuitest sometimes undoes the folder before the move
 
-- **Issue:** [#1121][issue-1121] ![Review][review]
-- **Severity:** Low (content search and text preview).
-- **Summary:** Content search searched such a file instead of skipping it as
-  invalid UTF-8, and the preview showed it as complete text without the
-  unfinished character.
-- **Evidence:** Found while assessing the
-  [search limits and encodings](EDGE.md#search-and-filters) and
-  [preview boundaries](EDGE.md#preview-editing-and-metadata) edge cases.
-- **Steps to reproduce:** Create a file containing `needle ` followed by the
-  bytes `e2 82`, the start of `€`. Search folder contents for `needle`, and
-  preview the file.
-- **Expected behaviour:** Search skips the file and the preview reports it as
-  unsupported, as for other invalid UTF-8.
-- **Actual behaviour:** Search listed it as a match and the preview showed
-  `needle ` as complete text. Both decoded with a stateful `QStringDecoder`,
-  which holds an unfinished final character back instead of reporting an error.
-- **Resolution:** In review in
-  [#1125](https://github.com/mikepadiernos/opus-fm/pull/1125). Whole files are
-  decoded statelessly; a truncated preview still drops a character cut by its
-  limit. The new tests failed before the fix and pass after it.
+- **Issue:** [#1131][issue-1131] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `createsTheFolderMovesTheItemsAndRecordsBothSteps` sometimes
+  finds the moved files still in the new folder after its first undo.
+- **Evidence:** CI run 50691723798 for
+  [#1129](https://github.com/mikepadiernos/opus-fm/pull/1129) logged `Could not
+  remove folder …/target/Bundle.` and failed at
+  `tests/moveintonewfolderuitest.cpp:99`; a rerun passed. The same warning
+  preceded the hang fixed in [#1070][issue-1070].
+- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Expected behaviour:** The first undo returns the moved files.
+- **Actual behaviour:** The files stay in the new folder and removing it fails.
+  A likely cause is that the test undoes once the files appear, before the
+  move's undo record is added, so undo reverts the folder creation instead.
+- **Resolution:** Not fixed; rerun the failed job.
 
-[issue-1121]: https://github.com/mikepadiernos/opus-fm/issues/1121
-[report-1121]: #a-file-ending-partway-through-a-utf-8-character-is-treated-as-text
+[issue-1131]: https://github.com/mikepadiernos/opus-fm/issues/1131
+[report-1131]: #moveintonewfolderuitest-sometimes-undoes-the-folder-before-the-move
 
-### Live search reports a limit at exactly the maximum
+### runnermatchestest can match its random temporary folder name
 
-- **Issue:** [#1120][issue-1120] ![Review][review]
-- **Severity:** Low (search panel notice).
-- **Summary:** A search with exactly 5,000 matches, or a search of several
-  folders that scanned exactly 200,000 entries, said its results might be
-  incomplete.
-- **Evidence:** Found while assessing the
-  [search limits and encodings](EDGE.md#search-and-filters) edge case.
-- **Steps to reproduce:** Search a folder containing exactly 5,000 files whose
-  names match.
-- **Expected behaviour:** All matches are listed and the search is complete.
-- **Actual behaviour:** The panel showed **Search limit reached; results may be
-  incomplete**. The limit was set when the 5,000th match was added, and when the
-  scanned count reached 200,000, without checking for anything left out.
-- **Resolution:** In review in
-  [#1124](https://github.com/mikepadiernos/opus-fm/pull/1124). The limit is
-  reported only when a further match or entry arrives. The new test failed
-  before the fix and passes after it.
+- **Issue:** [#1130][issue-1130] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `ranksExactPrefixAndWordMatches` sometimes finds a match for
+  the query `zz`, which should match nothing.
+- **Evidence:** CI run 50687584615 for
+  [#1127](https://github.com/mikepadiernos/opus-fm/pull/1127) failed at
+  `tests/runnermatchestest.cpp:77`; a rerun of the same commit passed.
+- **Steps to reproduce:** Run the test until its temporary folder's random
+  suffix contains `zz` in any case, about once in 200 runs.
+- **Expected behaviour:** The test's queries match only the names it sets up.
+- **Actual behaviour:** `match()` also scores a location by its folder name,
+  and the test's location is its `runnermatchestest-XXXXXX` temporary folder.
+  The cause is inferred from the code.
+- **Resolution:** Not fixed; rerun the failed job. Use a fixed folder name
+  inside the temporary folder for the test's location.
 
-[issue-1120]: https://github.com/mikepadiernos/opus-fm/issues/1120
-[report-1120]: #live-search-reports-a-limit-at-exactly-the-maximum
-
-### Checksum verification splits over-long manifest lines
-
-- **Issue:** [#1119][issue-1119] ![Review][review]
-- **Severity:** Medium (checksum verification reads a file the manifest
-  shouldn't reach).
-- **Summary:** A manifest line longer than the 64 KiB limit was read as two
-  entries, so the rest of the line could name an unrelated file in the
-  manifest's folder.
-- **Evidence:** Found while assessing the
-  [checksum manifest boundaries](EDGE.md#archives-checksums-and-split-files)
-  edge case; a test fixture had an unrelated file opened and hashed.
-- **Steps to reproduce:** Write a manifest whose first line is a valid entry
-  padded to exactly 65,536 bytes, followed on the same line by a valid entry for
-  another file in the folder, and verify it.
-- **Expected behaviour:** The manifest is rejected and no file is read.
-- **Actual behaviour:** Both entries were verified. `readLine()` returns at most
-  the requested size, so the length check never fired.
-- **Resolution:** In review in
-  [#1123](https://github.com/mikepadiernos/opus-fm/pull/1123). A line that
-  stops without a line break before the end of the file is rejected as
-  oversized. The new test failed before the fix and passes after it.
-
-[issue-1119]: https://github.com/mikepadiernos/opus-fm/issues/1119
-[report-1119]: #checksum-verification-splits-over-long-manifest-lines
+[issue-1130]: https://github.com/mikepadiernos/opus-fm/issues/1130
+[report-1130]: #runnermatchestest-can-match-its-random-temporary-folder-name
 
 ### compressedfiletest crashes after its tests pass
 
@@ -330,6 +302,109 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Batch rename accepts names longer than the file system allows
+
+- **Issue:** [#1122][issue-1122] ![Merged][merged]
+- **Severity:** Low (batch rename; earlier items stay renamed).
+- **Summary:** The preview accepted a resulting name longer than the folder's
+  file system allows, usually 255 bytes, and the batch then stopped partway.
+- **Evidence:** Found while assessing the
+  [name boundaries](EDGE.md#rename-duplicates-and-synchronization) edge case. A
+  256-byte name, and one of 128 accented characters, passed the preview.
+- **Steps to reproduce:** Select files named `a` and `bb` and rename them with
+  the pattern `{name}` followed by 254 letters.
+- **Expected behaviour:** The preview marks the too-long name as an error and
+  nothing is renamed.
+- **Actual behaviour:** The preview was valid; applying it renamed `a` and
+  stopped at `bb` with "File name too long". Names were checked only for
+  emptiness, `.`, `..`, `/` and NUL.
+- **Resolution:** Merged in
+  [#1126](https://github.com/mikepadiernos/opus-fm/pull/1126) and published on
+  `main` through [#1129](https://github.com/mikepadiernos/opus-fm/pull/1129).
+  The preview checks each name against the folder's limit in bytes of the
+  encoded name. The new test failed before the fix and passes after it.
+
+[issue-1122]: https://github.com/mikepadiernos/opus-fm/issues/1122
+[report-1122]: #batch-rename-accepts-names-longer-than-the-file-system-allows
+
+### A file ending partway through a UTF-8 character is treated as text
+
+- **Issue:** [#1121][issue-1121] ![Merged][merged]
+- **Severity:** Low (content search and text preview).
+- **Summary:** Content search searched such a file instead of skipping it as
+  invalid UTF-8, and the preview showed it as complete text without the
+  unfinished character.
+- **Evidence:** Found while assessing the
+  [search limits and encodings](EDGE.md#search-and-filters) and
+  [preview boundaries](EDGE.md#preview-editing-and-metadata) edge cases.
+- **Steps to reproduce:** Create a file containing `needle ` followed by the
+  bytes `e2 82`, the start of `€`. Search folder contents for `needle`, and
+  preview the file.
+- **Expected behaviour:** Search skips the file and the preview reports it as
+  unsupported, as for other invalid UTF-8.
+- **Actual behaviour:** Search listed it as a match and the preview showed
+  `needle ` as complete text. Both decoded with a stateful `QStringDecoder`,
+  which holds an unfinished final character back instead of reporting an error.
+- **Resolution:** Merged in
+  [#1125](https://github.com/mikepadiernos/opus-fm/pull/1125) and published on
+  `main` through [#1129](https://github.com/mikepadiernos/opus-fm/pull/1129).
+  Whole files are decoded statelessly; a truncated preview still drops a
+  character cut by its limit. The new tests failed before the fix and pass after
+  it.
+
+[issue-1121]: https://github.com/mikepadiernos/opus-fm/issues/1121
+[report-1121]: #a-file-ending-partway-through-a-utf-8-character-is-treated-as-text
+
+### Live search reports a limit at exactly the maximum
+
+- **Issue:** [#1120][issue-1120] ![Merged][merged]
+- **Severity:** Low (search panel notice).
+- **Summary:** A search with exactly 5,000 matches, or a search of several
+  folders that scanned exactly 200,000 entries, said its results might be
+  incomplete.
+- **Evidence:** Found while assessing the
+  [search limits and encodings](EDGE.md#search-and-filters) edge case.
+- **Steps to reproduce:** Search a folder containing exactly 5,000 files whose
+  names match.
+- **Expected behaviour:** All matches are listed and the search is complete.
+- **Actual behaviour:** The panel showed **Search limit reached; results may be
+  incomplete**. The limit was set when the 5,000th match was added, and when the
+  scanned count reached 200,000, without checking for anything left out.
+- **Resolution:** Merged in
+  [#1124](https://github.com/mikepadiernos/opus-fm/pull/1124) and published on
+  `main` through [#1129](https://github.com/mikepadiernos/opus-fm/pull/1129).
+  The limit is reported only when a further match or entry arrives. The new test
+  failed before the fix and passes after it.
+
+[issue-1120]: https://github.com/mikepadiernos/opus-fm/issues/1120
+[report-1120]: #live-search-reports-a-limit-at-exactly-the-maximum
+
+### Checksum verification splits over-long manifest lines
+
+- **Issue:** [#1119][issue-1119] ![Merged][merged]
+- **Severity:** Medium (checksum verification reads a file the manifest
+  shouldn't reach).
+- **Summary:** A manifest line longer than the 64 KiB limit was read as two
+  entries, so the rest of the line could name an unrelated file in the
+  manifest's folder.
+- **Evidence:** Found while assessing the
+  [checksum manifest boundaries](EDGE.md#archives-checksums-and-split-files)
+  edge case; a test fixture had an unrelated file opened and hashed.
+- **Steps to reproduce:** Write a manifest whose first line is a valid entry
+  padded to exactly 65,536 bytes, followed on the same line by a valid entry for
+  another file in the folder, and verify it.
+- **Expected behaviour:** The manifest is rejected and no file is read.
+- **Actual behaviour:** Both entries were verified. `readLine()` returns at most
+  the requested size, so the length check never fired.
+- **Resolution:** Merged in
+  [#1123](https://github.com/mikepadiernos/opus-fm/pull/1123) and published on
+  `main` through [#1129](https://github.com/mikepadiernos/opus-fm/pull/1129). A
+  line that stops without a line break before the end of the file is rejected as
+  oversized. The new test failed before the fix and passes after it.
+
+[issue-1119]: https://github.com/mikepadiernos/opus-fm/issues/1119
+[report-1119]: #checksum-verification-splits-over-long-manifest-lines
 
 ### A folder is reported listed before its items reach the view
 
