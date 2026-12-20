@@ -50,21 +50,30 @@ image with clang-format 22.1.8.
 ## Current status
 
 `.github/workflows/ci.yml`
-([#1030](https://github.com/mikepadiernos/opus-fm/issues/1030)) runs on pull
-requests and pushes to `develop`, `review` and `main`, and on demand. It builds
-the development image from `tools/dev-container/Containerfile`, so it uses the
-documented Fedora 44 toolchain rather than host packages. In that image it
-checks tracked C++ sources with the non-rewriting `clang-format` check above,
-builds a Release tree with tests (thin archives, ccache kept between runs), and
-runs `ctest -j4` offscreen in a private D-Bus session with a private runtime
-directory. Release rather than Debug keeps the test binaries within the runner's
-disk space. Sanitizers, static analysis, coverage, Markdown linting and
-Plasma-session checks are not part of it.
+([#1030](https://github.com/mikepadiernos/opus-fm/issues/1030),
+[#1095](https://github.com/mikepadiernos/opus-fm/issues/1095)) runs on pull
+requests and pushes to `develop`, `review` and `main`, and on demand. Its two
+jobs run in parallel:
 
-Its `Format, build and test` job is a required check: branch protection on
-`develop`, `review` and `main`
-([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) blocks a pull
-request from merging until it passes. See
+| Job     | What it runs                                                                                                                                                                                                                                                                                                                |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint`  | `pre-commit run --all-files --show-diff-on-failure` with the hooks pinned in `.pre-commit-config.yaml`: whitespace, end-of-file, merge-conflict, YAML and JSON checks; clang-format 22.1.8, the dev image's version, on C++ sources; shfmt; ruff and ruff format; and codespell                                             |
+| `build` | Builds the development image from `tools/dev-container/Containerfile`, so it uses the documented Fedora 44 toolchain rather than host packages. In that image it builds a Release tree with tests (thin archives, ccache kept between runs) and runs `ctest -j4` offscreen in a private D-Bus session and runtime directory |
+
+The hooks that rewrite files fail the job when they change anything, so `lint`
+is a non-rewriting check in CI. Release rather than Debug keeps the test
+binaries within the runner's disk space. Sanitizers, static analysis, coverage,
+Markdown linting and Plasma-session checks are not part of it. Markdown linting
+stays out until the existing findings, mostly line length and inline HTML, are
+cleaned up.
+
+When the dev image's clang-format changes, update the `mirrors-clang-format`
+revision in `.pre-commit-config.yaml` to the same version, so `lint` and
+`cmake --build build --target clang-format` keep formatting C++ identically.
+
+Both jobs are required checks: branch protection on `develop`, `review` and
+`main` ([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) blocks a
+pull request from merging until `lint` and `build` pass. See
 [Branches and commits](../development/README.md#branches-and-commits) for the
 other protection rules.
 
