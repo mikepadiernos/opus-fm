@@ -68,7 +68,7 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 
 | Issue             | Scenario                                                               | Automated                     | Manual check                   |
 | ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------ |
-| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]           | Not recorded                   |
 | [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Not assessed][not-assessed] | Not recorded                   |
 | [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Not assessed][not-assessed] | Not recorded                   |
 | [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Not assessed][not-assessed] | Not recorded                   |
@@ -77,19 +77,19 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 | [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not assessed][not-assessed] | Not recorded                   |
 | [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Not assessed][not-assessed] | Not recorded                   |
 | [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                   |
-| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                   |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]           | Not recorded                   |
 | [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Not assessed][not-assessed] | Not recorded                   |
 | [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Not assessed][not-assessed] | Not recorded                   |
 | [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Not assessed][not-assessed] | Not recorded                   |
 | [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Not assessed][not-assessed] | Not recorded                   |
 | [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Not assessed][not-assessed] | Not recorded                   |
-| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]           | Not recorded                   |
 | [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]           | Not recorded                   |
-| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Not assessed][not-assessed] | Not recorded                   |
-| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                   |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]           | Not recorded                   |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]           | Not recorded                   |
 | [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Not assessed][not-assessed] | Not recorded                   |
 | [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Not assessed][not-assessed] | Not recorded                   |
-| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Not assessed][not-assessed] | Not recorded                   |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]           | Not recorded                   |
 | [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Not assessed][not-assessed] | Not recorded                   |
 | [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]           | Changes from another process   |
 | [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]           | A real FAT or FUSE destination |
@@ -108,10 +108,13 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Exercise:** Restore tabs with an invalid URL before a valid active tab.
   - **Verify:** The intended tab is selected, and pinned, locked and named tabs
     are kept.
-  - **Coverage:** Not assessed.
-  - **Note:** `sanitizePane()` in `src/core/session.cpp` removes invalid URLs
-    but clamps the original active index against the shortened list, so it can
-    select a different surviving tab.
+  - **Coverage:** [Session tests](../tests/sessiontest.cpp) cover the selected
+    tab when earlier tabs, or the current tab itself, are dropped, and the
+    pinned count, locked tabs and names that survive. Restoring such a session
+    in the window is not assessed.
+  - **Note:** `sanitizePane()` in `src/core/session.cpp` remaps the current tab
+    past dropped ones; if the current tab is dropped, the next kept tab becomes
+    current.
 - **Unavailable locations** · [#495][issue-495]
   - **Exercise:** Restore local folders that were deleted or unmounted and
     remote tabs that are offline or require authentication.
@@ -251,7 +254,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     and newline-containing names, and a folder together with its child in the
     same selection.
   - **Verify:** Validation, and the actual filesystem's naming rules.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Rename tests](../tests/batchrenametest.cpp) cover empty,
+    `/` and NUL results, a folder with its child, and names at and beyond the
+    folder's name-length limit, counted in bytes. Unicode normalization,
+    leading-dot and newline results are not assessed.
+  - **Note:** The preview rejects a name longer than the folder's file system
+    allows, usually 255 bytes, so the batch no longer stops partway with “File
+    name too long” ([#1122][issue-1122]). Names that differ only in Unicode
+    normalization, start with a dot or contain a line break are accepted.
   - **Note:** Do not assume all filesystems behave alike. Listings, search
     results and the rename preview mark direction, control and invisible
     characters and edge spaces, and explain them in tooltips;
@@ -308,7 +318,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     outside the manifest directory.
   - **Verify:** Rejected entries cannot cause an unrelated file to be read or
     overwritten.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Checksum tests](../tests/checksumstest.cpp) cover escaped
+    backslashes and line breaks, absolute, parent and invalid UTF-8 names, bad
+    escapes, malformed digests, blank lines, a line at and beyond the 64 KiB
+    limit and 10,000 and 10,001 entries. Each malformed manifest is rejected
+    before any file is read.
+  - **Note:** An oversized line is rejected as a whole; previously, the part
+    after the first 64 KiB was read as another entry and could name an
+    unrelated file in the same folder ([#1119][issue-1119]).
 - **Split and combine interruptions** · [#510][issue-510]
   - **Exercise:** Test empty files, exact part boundaries, missing or reordered
     parts, an existing output, a full destination and cancellation during
@@ -372,13 +389,27 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     200,000-scanned-entry limits, and content at and beyond the 2 MiB limit.
     Include UTF-8, invalid UTF-8 and binary files.
   - **Verify:** Limits, skipped files and incomplete results are visible.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Live-search tests](../tests/livesearchtest.cpp) cover
+    exactly 5,000 and 5,001 matches, an entry budget used up exactly and
+    exceeded, files at and beyond 2 MiB, NUL bytes, invalid UTF-8, a character
+    left unfinished at the end of a file and multibyte matches. The 200,000
+    entry budget shared by several search folders is not assessed.
+  - **Note:** Exactly 5,000 matches, or a search that scans exactly its entry
+    budget, is complete and no longer says results may be incomplete
+    ([#1120][issue-1120]). A file that ends partway through a character is
+    skipped as invalid UTF-8 ([#1121][issue-1121]).
 - **Filters and traversal** · [#512][issue-512]
   - **Exercise:** Combine maximum depth, excluded subtrees, hidden entries,
     unreadable directories and symlink loops.
   - **Verify:** Exclusions are applied consistently, and errors are
     distinguished from no matches.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Live-search tests](../tests/livesearchtest.cpp) cover depth
+    limits, excluded subtrees and their siblings, an excluded or relative root,
+    linked folders that are not followed and an unreadable folder reported as an
+    error, when not run as root. Hidden entries, which live search always
+    includes, are not assessed.
+  - **Note:** Excluding the search folder itself returns no results and no
+    notice, which looks the same as no matches.
   - **Note:** The pane's name filter shows its scope and a _shown of total_
     count, and its tooltip counts the items Ignored names and other filters
     hide; a filter restored with the session shows the filter bar.
@@ -423,7 +454,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Exercise:** Test text truncated inside a multibyte character, invalid
     encoding, images at byte and pixel limits, corrupt files and remote URLs.
   - **Verify:** Truncation, unsupported content and errors remain distinct.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Preview tests](../tests/previewcontenttest.cpp) cover text at
+    and beyond the limit, a limit inside a character, a file that ends partway
+    through a character, NUL bytes, invalid UTF-8, images at and beyond the byte
+    and pixel limits, corrupt and truncated images, missing files, folders and
+    remote URLs.
+  - **Note:** A file that ends partway through a character is unsupported, as
+    other invalid UTF-8 is; previously it was shown as complete text without
+    the unfinished character ([#1121][issue-1121]).
 - **Changing or interrupted edits** · [#516][issue-516]
   - **Exercise:** Change a file externally while it is open, interrupt saving,
     or switch documents with unsaved visual Markdown edits.
@@ -1169,3 +1207,7 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 [issue-747]: https://github.com/mikepadiernos/opus-fm/issues/747
 [issue-763]: https://github.com/mikepadiernos/opus-fm/issues/763
 [issue-764]: https://github.com/mikepadiernos/opus-fm/issues/764
+[issue-1119]: https://github.com/mikepadiernos/opus-fm/issues/1119
+[issue-1120]: https://github.com/mikepadiernos/opus-fm/issues/1120
+[issue-1121]: https://github.com/mikepadiernos/opus-fm/issues/1121
+[issue-1122]: https://github.com/mikepadiernos/opus-fm/issues/1122
