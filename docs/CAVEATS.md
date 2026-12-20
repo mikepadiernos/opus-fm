@@ -2611,17 +2611,20 @@ changed.
 - **Local files only:** Compressed files on remote locations aren't browsed this
   way.
 - **Integrity checks:** Damaged or truncated data stops the extraction with an
-  error, and a partial file may remain at the destination. Gzip files are
-  checked against their stored checksum and length; data after the last gzip
-  member is ignored, as `gzip` does.
+  error. When the destination is a local folder, the partial copy the
+  extraction created is removed, and a partial file that was already there
+  before is kept. When the destination is remote, a partial file may remain
+  there. Gzip files are checked against their stored checksum and length; data
+  after the last gzip member is ignored, as `gzip` does.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
   in other applications and the system file chooser weren't checked on Plasma.
 
 - **Recommendation:** Use **Extract to Other Pane** to get a decompressed copy
   whose size, type and contents other applications can rely on, and extract it
   to a local folder with room to spare, since the size is unknown in advance. If
-  an extraction reports damaged or truncated data, delete the partial file it
-  names before trying again, and get a fresh copy of the compressed file. When
+  an extraction to a remote folder reports damaged or truncated data, delete the
+  partial file it names before trying again. Local extractions remove their
+  partial copy, so only a fresh copy of the compressed file is needed. When
   opening such a file hands it to another application, check that Plasma Opus is
   fully installed, including its KIO plugin, rather than run from a copied
   executable. For formats it doesn't support, use Ark or the command line.
@@ -2633,7 +2636,6 @@ changed.
   - Use the original name a gzip file stores, when it's safe and differs from
     the suffix-less name.
   - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
-  - Remove a partial file when an extraction fails.
 
 ## Redo for file operations
 
