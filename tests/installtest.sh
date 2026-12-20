@@ -7,7 +7,7 @@ set -euo pipefail
 tmpdir="$(mktemp -d)"
 trap 'rm -rf -- "$tmpdir"' EXIT
 sed -e "s|/etc/os-release|$tmpdir/os-release|g" \
-    -e "s|/usr/bin/pkg-config|$tmpdir/native/bin/pkg-config|g" "$1" > "$tmpdir/install.sh"
+    -e "s|/usr/bin/pkg-config|$tmpdir/native/bin/pkg-config|g" "$1" >"$tmpdir/install.sh"
 # The installer reads the Qt and KDE Frameworks minimums from CMakeLists.txt.
 cp "$(dirname "$1")/CMakeLists.txt" "$tmpdir/CMakeLists.txt"
 
@@ -21,12 +21,12 @@ kf_min="$(sed -n 's/^set(KF_MIN_VERSION \(.*\))/\1/p' "$tmpdir/CMakeLists.txt")"
 
 check() {
     local id="$1" like="$2" required="$3" optional="$4" output line
-    printf 'ID=%s\nID_LIKE="%s"\n' "$id" "$like" > "$tmpdir/os-release"
+    printf 'ID=%s\nID_LIKE="%s"\n' "$id" "$like" >"$tmpdir/os-release"
     output="$(run --deps)"
     line="$(grep -Fm1 "$required" <<<"$output")" || return 1
     [[ "$output" == *"$optional"* ]] || return 1
     [[ "$output" == *"Package versions must meet the minimums above"* ]] || return 1
-        [[ "$output" == *"Qt $qt_min+"* && "$output" == *"KDE Frameworks $kf_min+"* ]] || return 1
+    [[ "$output" == *"Qt $qt_min+"* && "$output" == *"KDE Frameworks $kf_min+"* ]] || return 1
     printf '%s\n' "$line"
 }
 
@@ -53,7 +53,7 @@ suse="$(check opensuse-tumbleweed suse 'sudo zypper install' 'sudo zypper instal
 [[ " $suse " == *' kf6-solid-devel '* && " $suse " == *' kf6-syntax-highlighting-devel '* ]]
 [[ " $suse " == *' plasma6-activities-devel '* && " $suse " == *' kf6-extra-cmake-modules '* ]]
 
-printf 'ID=unknown\n' > "$tmpdir/os-release"
+printf 'ID=unknown\n' >"$tmpdir/os-release"
 output="$(run --deps)"
 [[ "$output" == *'libarchive'* && "$output" == *'Network, Qml, Xml'* && "$output" == *'colorscheme'* ]]
 
@@ -61,23 +61,26 @@ verify_identity() (
     prefix="$tmpdir/install-prefix"
     DESKTOP_ID=org.kde.opusfilemanager.desktop
     APP_NAME='Plasma Opus File Manager'
-    die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+    die() {
+        printf 'error: %s\n' "$*" >&2
+        exit 1
+    }
     source <(sed -n '/^verify_installed_identity() {/,/^}/p' "$tmpdir/install.sh")
     verify_installed_identity
 )
 
 mkdir -p "$tmpdir/install-prefix/bin" "$tmpdir/install-prefix/share/applications"
-printf '#!/bin/sh\nexit 0\n' > "$tmpdir/install-prefix/bin/opus-file-manager"
+printf '#!/bin/sh\nexit 0\n' >"$tmpdir/install-prefix/bin/opus-file-manager"
 chmod +x "$tmpdir/install-prefix/bin/opus-file-manager"
 ln -s opus-file-manager "$tmpdir/install-prefix/bin/opus-fm"
 desktop="$tmpdir/install-prefix/share/applications/org.kde.opusfilemanager.desktop"
-printf '[Desktop Entry]\nName=Plasma Opus\n' > "$desktop"
+printf '[Desktop Entry]\nName=Plasma Opus\n' >"$desktop"
 if output="$(verify_identity 2>&1)"; then
     echo 'Installer accepted the obsolete launcher name' >&2
     exit 1
 fi
 [[ "$output" == *'launcher name'* ]]
-printf '[Desktop Entry]\nName=Plasma Opus File Manager\n' > "$desktop"
+printf '[Desktop Entry]\nName=Plasma Opus File Manager\n' >"$desktop"
 verify_identity
 rm "$tmpdir/install-prefix/bin/opus-fm"
 if output="$(verify_identity 2>&1)"; then exit 1; fi
@@ -94,7 +97,7 @@ refresh_caches() (
     PATH="$tmpdir/cache-tools:$PATH" refresh_desktop_db
 )
 mkdir -p "$tmpdir/cache-tools"
-printf '#!/bin/sh\nexit 1\n' > "$tmpdir/cache-tools/update-desktop-database"
+printf '#!/bin/sh\nexit 1\n' >"$tmpdir/cache-tools/update-desktop-database"
 cp "$tmpdir/cache-tools/update-desktop-database" "$tmpdir/cache-tools/kbuildsycoca6"
 chmod +x "$tmpdir/cache-tools/update-desktop-database" "$tmpdir/cache-tools/kbuildsycoca6"
 output="$(refresh_caches 2>&1)"
@@ -117,7 +120,7 @@ if output="$(run --bogus 2>&1)"; then exit 1; fi
 # Fake build tools: CMake fails to configure like a system missing KPackage
 # and Qt Qml.
 mkdir -p "$tmpdir/bin" "$tmpdir/home"
-cat > "$tmpdir/bin/cmake" <<'EOF'
+cat >"$tmpdir/bin/cmake" <<'EOF'
 #!/bin/sh
 if [ "$1" = --version ]; then echo "cmake version 3.30.0"; exit 0; fi
 cat <<'LOG'
@@ -129,10 +132,10 @@ CMake Error at /usr/share/ECM/find-modules/FindKF6.cmake:93 (find_package):
 LOG
 exit 1
 EOF
-printf '#!/bin/sh\nexit 0\n' > "$tmpdir/bin/ninja"
+printf '#!/bin/sh\nexit 0\n' >"$tmpdir/bin/ninja"
 cp "$tmpdir/bin/ninja" "$tmpdir/bin/c++"
 chmod +x "$tmpdir/bin/cmake" "$tmpdir/bin/ninja" "$tmpdir/bin/c++"
-printf 'ID=fedora\n' > "$tmpdir/os-release"
+printf 'ID=fedora\n' >"$tmpdir/os-release"
 
 if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/build" run --check 2>&1)"; then exit 1; fi
 [[ "$output" == *'Configuring failed.'* && "$output" == *'KF6Package'* && "$output" == *'Qt6Qml'* ]]
@@ -141,7 +144,7 @@ if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/build" run --che
 
 # A build tree that installed elsewhere is not reused for another prefix.
 printf 'CMAKE_INSTALL_PREFIX:PATH=/opt/opus\nCMAKE_HOME_DIRECTORY:INTERNAL=%s\nCMAKE_GENERATOR:INTERNAL=Ninja\n' \
-    "$tmpdir" > "$tmpdir/build/CMakeCache.txt"
+    "$tmpdir" >"$tmpdir/build/CMakeCache.txt"
 touch "$tmpdir/build/install_manifest.txt"
 if output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/build" run 2>&1)"; then exit 1; fi
 [[ "$output" == *'installed Plasma Opus File Manager under /opt/opus'* ]]
@@ -163,11 +166,11 @@ unset FAKE_PATH_HAS_MPV FAKE_NO_SYSTEM_MPV FAKE_OLD_SYSTEM_QT
 mkdir -p "$tmpdir/native/bin" "$tmpdir/native/lib/cmake/Qt6" "$tmpdir/native/lib/cmake/KF6CoreAddons"
 touch "$tmpdir/native/lib/cmake/Qt6/Qt6Config.cmake"
 touch "$tmpdir/native/lib/cmake/KF6CoreAddons/KF6CoreAddonsConfig.cmake"
-cat > "$tmpdir/bin/pkg-config" <<'EOF'
+cat >"$tmpdir/bin/pkg-config" <<'EOF'
 #!/bin/sh
 [ "${FAKE_PATH_HAS_MPV:-0}" = 1 ]
 EOF
-cat > "$tmpdir/native/bin/pkg-config" <<'EOF'
+cat >"$tmpdir/native/bin/pkg-config" <<'EOF'
 #!/bin/sh
 case "$1" in
     --exists) [ "${FAKE_NO_SYSTEM_MPV:-0}" != 1 ] ;;
@@ -176,7 +179,7 @@ case "$1" in
     *) exit 1 ;;
 esac
 EOF
-cat > "$tmpdir/bin/cmake" <<'EOF'
+cat >"$tmpdir/bin/cmake" <<'EOF'
 #!/usr/bin/env bash
 if [ "$1" = --version ]; then echo "cmake version 3.30.0"; exit 0; fi
 printf '%s\n' "$@" > "$FAKE_CMAKE_ARGS"
@@ -221,7 +224,7 @@ if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_AR
 if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi
 
 mkdir -p "$tmpdir/cached"
-printf 'CMAKE_HOME_DIRECTORY:INTERNAL=%s\nCMAKE_GENERATOR:INTERNAL=Ninja\n' "$tmpdir" > "$tmpdir/cached/CMakeCache.txt"
+printf 'CMAKE_HOME_DIRECTORY:INTERNAL=%s\nCMAKE_GENERATOR:INTERNAL=Ninja\n' "$tmpdir" >"$tmpdir/cached/CMakeCache.txt"
 output="$(PATH="$tmpdir/bin:$PATH" OPUSFM_BUILD_DIR="$tmpdir/cached" run --check 2>&1)"
 if grep -Fxq -- "-DPKG_CONFIG_EXECUTABLE=$FAKE_NATIVE_PKGCONFIG" "$FAKE_CMAKE_ARGS"; then exit 1; fi
 if grep -Fxq -- "-DQt6_DIR=$FAKE_NATIVE_LIBDIR/cmake/Qt6" "$FAKE_CMAKE_ARGS"; then exit 1; fi

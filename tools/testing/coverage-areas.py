@@ -105,12 +105,8 @@ def tests_by_area(headers):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument(
-        "summary", type=Path, help="summary.json from tools/testing/coverage.sh"
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("summary", type=Path, help="summary.json from tools/testing/coverage.sh")
     parser.add_argument("--markdown", action="store_true", help="print Markdown tables")
     parser.add_argument(
         "--below",
@@ -126,9 +122,7 @@ def main():
     args = parser.parse_args()
     data = json.loads(args.summary.read_text(encoding="utf-8"))
     files = [entry for entry in data["files"] if entry["filename"].startswith("src/")]
-    headers = {
-        Path(header).name: area_of(header) for header in (ROOT / "src").rglob("*.h")
-    }
+    headers = {Path(header).name: area_of(header) for header in (ROOT / "src").rglob("*.h")}
     tests = tests_by_area(headers)
     order = [name for name, _ in AREAS] + [OTHER]
     rows = []
@@ -139,11 +133,7 @@ def main():
         total = sum(entry["line_total"] for entry in members)
         covered = sum(entry["line_covered"] for entry in members)
         low = sorted(
-            (
-                entry
-                for entry in members
-                if entry["line_total"] >= 20 and entry["line_percent"] < args.below
-            ),
+            (entry for entry in members if entry["line_total"] >= 20 and entry["line_percent"] < args.below),
             key=lambda entry: entry["line_percent"],
         )
         rows.append((name, len(members), total, covered, len(tests.get(name, ())), low))
@@ -153,39 +143,21 @@ def main():
                 print(entry["filename"])
         return 0
     if args.markdown:
-        print(
-            "| Area | Files | Lines | Covered | Test files | Files below {:.0f}% |".format(
-                args.below
-            )
-        )
+        print(f"| Area | Files | Lines | Covered | Test files | Files below {args.below:.0f}% |")
         print("| ---- | ----: | ----: | ------: | ---------: | ---- |")
     for name, count, total, covered, test_count, low in rows:
         percent = 100.0 * covered / total if total else 0.0
-        names = (
-            ", ".join(
-                f"`{Path(entry['filename']).parent.name}/{Path(entry['filename']).name}` {entry['line_percent']:.0f}%"
-                for entry in low
-            )
-            or "-"
-        )
+        names = ", ".join(f"`{Path(entry['filename']).parent.name}/{Path(entry['filename']).name}` {entry['line_percent']:.0f}%" for entry in low) or "-"
         if args.markdown:
-            print(
-                f"| {name} | {count} | {total} | {percent:.0f}% | {test_count} | {names} |"
-            )
+            print(f"| {name} | {count} | {total} | {percent:.0f}% | {test_count} | {names} |")
         else:
-            print(
-                f"{name:32} {count:4} files {total:6} lines {percent:5.1f}% {test_count:4} tests  {names}"
-            )
+            print(f"{name:32} {count:4} files {total:6} lines {percent:5.1f}% {test_count:4} tests  {names}")
     total = sum(row[2] for row in rows)
     covered = sum(row[3] for row in rows)
     if args.markdown:
-        print(
-            f"| **All of src/** | {len(files)} | {total} | {100.0 * covered / total:.0f}% | {len(list((ROOT / 'tests').glob('*.cpp')))} | |"
-        )
+        print(f"| **All of src/** | {len(files)} | {total} | {100.0 * covered / total:.0f}% | {len(list((ROOT / 'tests').glob('*.cpp')))} | |")
     else:
-        print(
-            f"{'All of src/':32} {len(files):4} files {total:6} lines {100.0 * covered / total:5.1f}%"
-        )
+        print(f"{'All of src/':32} {len(files):4} files {total:6} lines {100.0 * covered / total:5.1f}%")
     return 0
 
 

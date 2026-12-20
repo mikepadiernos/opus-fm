@@ -26,9 +26,15 @@ configure() {
         -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF -DCMAKE_AUTOGEN_PARALLEL=1 \
         -DQt6_DIR="$qt_dir" -DPKG_CONFIG_EXECUTABLE="$pkg_config" \
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6OpenGLWidgets="$1" \
-        >"$tmpdir/configure.log" 2>&1 || { cat "$tmpdir/configure.log"; return 1; }
+        >"$tmpdir/configure.log" 2>&1 || {
+        cat "$tmpdir/configure.log"
+        return 1
+    }
     cmake --build "$tmpdir/build" --target opusfm_core_autogen opusfm_app_autogen -j1 \
-        >"$tmpdir/build.log" 2>&1 || { cat "$tmpdir/build.log"; return 1; }
+        >"$tmpdir/build.log" 2>&1 || {
+        cat "$tmpdir/build.log"
+        return 1
+    }
 }
 
 check_metadata() {
