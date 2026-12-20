@@ -13,6 +13,7 @@
 #include <QSet>
 
 #include <cerrno>
+#include <climits>
 #include <cstring>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -61,6 +62,17 @@ bool exists(const QString &path)
 {
     const QFileInfo info(path);
     return info.exists() || info.isSymLink();
+}
+
+/// Whether the folder's file system accepts a name this long, counted in bytes
+/// of the file name encoding as the kernel does, not in characters.
+bool fitsNameLimit(const QString &folder, const QString &name)
+{
+    long limit = ::pathconf(QFile::encodeName(folder).constData(), _PC_NAME_MAX);
+    if (limit < 0) {
+        limit = NAME_MAX;
+    }
+    return QFile::encodeName(name).size() <= limit;
 }
 
 QString targetName(const BatchRename::Input &input, const QString &pattern, qint64 number, int padding, QString &error)
@@ -262,7 +274,9 @@ BatchRename::Plan BatchRename::plan(const QList<Input> &inputs, const Rule &rule
                                                         : targetName(input, rule.pattern, qint64(rule.start) + i, rule.padding, row.error);
             if (row.error.isEmpty()) {
                 row.destination = QFileInfo(row.source).dir().absoluteFilePath(name);
-                if (destinations.contains(row.destination)) {
+                if (!fitsNameLimit(QFileInfo(row.source).absolutePath(), name)) {
+                    row.error = i18nc("@info", "The resulting name is longer than this folder allows.");
+                } else if (destinations.contains(row.destination)) {
                     row.error = i18nc("@info", "Another item has the same destination.");
                 } else if (row.destination != row.source && exists(row.destination)) {
                     row.error = i18nc("@info", "The destination already exists.");

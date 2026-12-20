@@ -72,6 +72,28 @@ private Q_SLOTS:
         QVERIFY(!BatchRename::plan({inputs.first(), inputs.first()}, QStringLiteral("{n}"), 1, 2).valid());
     }
 
+    void rejectsNamesLongerThanTheFilesystemAllows()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QFile source(root.filePath(QStringLiteral("source")));
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.close();
+        const QList<BatchRename::Input> inputs{{source.fileName(), {}}};
+        // The usual limit is 255 bytes in the file name's encoding, not 255 characters.
+        QVERIFY(BatchRename::plan(inputs, QString(255, QLatin1Char('a')), 1, 2).valid());
+        QVERIFY(!BatchRename::plan(inputs, QString(256, QLatin1Char('a')), 1, 2).valid());
+        const QString accented = QString(127, QChar(0x00e9));
+        QVERIFY(BatchRename::plan(inputs, accented + QLatin1Char('a'), 1, 2).valid());
+        const auto tooLong = BatchRename::plan(inputs, accented + QChar(0x00e9), 1, 2);
+        QVERIFY(!tooLong.valid());
+        QVERIFY(!tooLong.rows.first().error.isEmpty());
+
+        BatchRename::Rule rule{QStringLiteral("source"), QString(256, QLatin1Char('b')), true, 1, 2};
+        QVERIFY(!BatchRename::plan(inputs, rule).valid());
+        QVERIFY(QFile::exists(source.fileName()));
+    }
+
     void previewsRegexCapturesAndRejectsInvalidRules()
     {
         QTemporaryDir root;
