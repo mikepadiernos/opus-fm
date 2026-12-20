@@ -1193,7 +1193,7 @@ Checksum files have these limits
 - **Format and inputs:** Checksum files use UTF-8 GNU-style SHA-256 manifests
   and local regular files in the same folder. Other algorithms, remote files,
   symbolic links, path entries and non-UTF-8 names are unsupported.
-- **Size:** Manifests are limited to 10,000 entries.
+- **Size:** Manifests are limited to 10,000 entries of at most 64 KiB per line.
 - **Races:** Files can change during hashing; cancellation near completion can
   race with publication of the checksum file.
 

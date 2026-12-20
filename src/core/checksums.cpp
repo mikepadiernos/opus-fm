@@ -242,7 +242,11 @@ Checksums::Result Checksums::verify(const QString &manifest, const Cancel &cance
             return result;
         }
         const QByteArray line = file.readLine(MaxLine + 1);
-        if (file.error() != QFileDevice::NoError || line.size() > MaxLine || inputs.size() >= MaxEntries) {
+        // readLine() stops at the size limit without a line break, so an
+        // unfinished line before the end of the file is an oversized one; its
+        // rest must not be read as another entry.
+        const bool oversized = line.size() > MaxLine || (!line.endsWith('\n') && !file.atEnd());
+        if (file.error() != QFileDevice::NoError || oversized || inputs.size() >= MaxEntries) {
             result.error = i18nc("@info", "Cannot read the checksum file, or it exceeds the supported limits.");
             return result;
         }

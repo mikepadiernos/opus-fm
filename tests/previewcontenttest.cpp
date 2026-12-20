@@ -60,6 +60,68 @@ private Q_SLOTS:
         QCOMPARE(Preview::load(url, QStringLiteral("text/plain")).kind, PreviewContent::Kind::Unsupported);
     }
 
+    void unfinishedCharactersAreUnsupportedUnlessTruncated()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile file(dir.filePath(QStringLiteral("text.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write("price \xe2\x82"), 8);
+        file.close();
+        const QUrl url = QUrl::fromLocalFile(file.fileName());
+        // A file that ends partway through a character isn't valid UTF-8.
+        QCOMPARE(Preview::load(url, QStringLiteral("text/plain")).kind, PreviewContent::Kind::Unsupported);
+        // Cutting it before that character for the limit shows the rest.
+        PreviewContent content = Preview::load(url, QStringLiteral("text/plain"), 7);
+        QCOMPARE(content.kind, PreviewContent::Kind::Text);
+        QCOMPARE(content.text, QStringLiteral("price "));
+        QVERIFY(content.truncated);
+
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(file.write("price \xe2\x82\xac"), 9);
+        file.close();
+        content = Preview::load(url, QStringLiteral("text/plain"));
+        QCOMPARE(content.kind, PreviewContent::Kind::Text);
+        QCOMPARE(content.text, QString::fromUtf8("price \xe2\x82\xac"));
+        QVERIFY(!content.truncated);
+    }
+
+    void imagesAtTheLimitsAndCorruptImages()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("image.png"));
+        const QUrl url = QUrl::fromLocalFile(path);
+        QImage atPixelLimit(8000, 5000, QImage::Format_Mono);
+        atPixelLimit.fill(Qt::color0);
+        QVERIFY(atPixelLimit.save(path));
+        PreviewContent content = Preview::loadImage(url, 96);
+        QCOMPARE(content.kind, PreviewContent::Kind::Image);
+        QCOMPARE(content.image.size(), QSize(96, 60));
+
+        QImage small(4, 4, QImage::Format_RGB32);
+        small.fill(Qt::green);
+        QVERIFY(small.save(path));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.resize(8 * 1024 * 1024));
+        file.close();
+        QCOMPARE(Preview::load(url, QStringLiteral("image/png")).kind, PreviewContent::Kind::Image);
+
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(file.write("not an image"), 12);
+        file.close();
+        content = Preview::load(url, QStringLiteral("image/png"));
+        QCOMPARE(content.kind, PreviewContent::Kind::Error);
+        QVERIFY(!content.text.isEmpty());
+
+        QVERIFY(small.save(path));
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.resize(file.size() / 2));
+        file.close();
+        QCOMPARE(Preview::load(url, QStringLiteral("image/png")).kind, PreviewContent::Kind::Error);
+    }
+
     void imageAndErrors()
     {
         QTemporaryDir dir;

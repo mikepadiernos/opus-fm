@@ -81,10 +81,12 @@ PreviewContent load(const QUrl &url, bool image, bool text, int imageDimension, 
     if (bytes.contains('\0')) {
         return {PreviewContent::Kind::Unsupported, {}, {}, false};
     }
-    QStringDecoder decoder(QStringDecoder::Utf8);
     PreviewContent result;
     result.kind = PreviewContent::Kind::Text;
     result.truncated = bytes.size() > textLimit;
+    // A character cut by the limit is held back and dropped, but one left
+    // unfinished at the end of the file makes stateless decoding fail.
+    QStringDecoder decoder(QStringDecoder::Utf8, result.truncated ? QStringDecoder::Flag::Default : QStringDecoder::Flag::Stateless);
     result.text = decoder.decode(QByteArrayView(bytes.constData(), std::min<qsizetype>(bytes.size(), textLimit)));
     if (decoder.hasError()) {
         return {PreviewContent::Kind::Unsupported, {}, {}, false};
