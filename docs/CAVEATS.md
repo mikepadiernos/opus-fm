@@ -1035,8 +1035,8 @@ Batch rename has these limits
   rename never replaces an existing name. Elsewhere, such as for folders on FUSE
   mounts like rclone, the name is checked just before a plain rename, so an item
   created at that moment can be replaced. Preview rejects existing destinations,
-  rename chains, swaps, and selections containing both a folder and its
-  descendants.
+  rename chains, swaps, names longer than the folder's file system allows and
+  selections containing both a folder and its descendants.
 - **Patterns and metadata:** Metadata tokens depend on installed KDE extractors
   and embedded fields; missing metadata and invalid names prevent application.
   Regular expressions are case-sensitive and apply to base names only,
