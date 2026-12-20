@@ -58,8 +58,9 @@ QList<HelpTopics::Topic> everyTopic()
         topics.append(HelpTopics::forContext(context));
     }
     for (const QString &id : HelpTopics::settingsPageIds()) {
-        for (int tab = -1; tab < 16; ++tab) {
-            topics.append(HelpTopics::forSettingsPage(id, tab));
+        topics.append(HelpTopics::forSettingsPage(id, QString()));
+        for (const QString &key : HelpTopics::settingsTabKeys(id)) {
+            topics.append(HelpTopics::forSettingsPage(id, key));
         }
     }
     return topics;
@@ -180,9 +181,9 @@ private Q_SLOTS:
 
     void unknownSettingsPagesGetTheInterfaceHelp()
     {
-        QCOMPARE(HelpTopics::forSettingsPage(u"no-such-page"_s, 0), (HelpTopics::Topic{u"README.md"_s, u"customize-the-interface"_s}));
+        QCOMPARE(HelpTopics::forSettingsPage(u"no-such-page"_s, u"shortcuts"_s), (HelpTopics::Topic{u"README.md"_s, u"customize-the-interface"_s}));
         // A tab without help of its own gets its page's.
-        QCOMPARE(HelpTopics::forSettingsPage(u"input-keyboard"_s, 40), (HelpTopics::Topic{u"docs/guides/keyboard.md"_s, QString()}));
+        QCOMPARE(HelpTopics::forSettingsPage(u"input-keyboard"_s, u"no-such-tab"_s), (HelpTopics::Topic{u"docs/guides/keyboard.md"_s, QString()}));
     }
 
     void everyTopicIsAnInstalledSection()
