@@ -31,7 +31,7 @@ could not be exercised ([#810][issue-810]).
 | Item      | Value                                                                 |
 | --------- | --------------------------------------------------------------------- |
 | Date      | 2026-11-30                                                            |
-| Branch    | `feature/M32-refinements`, based on `main` at `2d04b28`               |
+| Branch    | `feature/M32-refinements`, based on `main` at `d75aabc`               |
 | Host      | Dev container (Fedora 44), arm64, 4 CPUs, 8 GiB, in a Colima VM       |
 | Toolchain | GCC 16.2.1, Debug build                                               |
 | Libraries | Qt 6.11.2, KDE Frameworks 6.32                                        |
