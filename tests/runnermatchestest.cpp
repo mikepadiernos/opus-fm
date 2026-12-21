@@ -72,7 +72,11 @@ private Q_SLOTS:
 
     void ranksExactPrefixAndWordMatches()
     {
-        const QList<Target> all = targets(catalog(), {{QUrl::fromLocalFile(m_dir.path()), QStringLiteral("Project Notes")}}, {});
+        // A location also matches by its folder name, so it gets a fixed one: the
+        // temporary folder's random suffix could contain a query such as "zz".
+        const QString notes = m_dir.filePath(QStringLiteral("notes"));
+        QVERIFY(QDir().mkpath(notes));
+        const QList<Target> all = targets(catalog(), {{QUrl::fromLocalFile(notes), QStringLiteral("Project Notes")}}, {});
         QVERIFY(match(all, QStringLiteral("p")).isEmpty());
         QVERIFY(match(all, QStringLiteral("zz")).isEmpty());
 

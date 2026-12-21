@@ -17,6 +17,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <optional>
+
 using namespace Qt::StringLiterals;
 
 class CompressedFileTest : public QObject
@@ -45,6 +47,12 @@ private:
 private Q_SLOTS:
     void initTestCase()
     {
+        // KIO runs workers in threads of this process by default. A worker
+        // can still be finishing a failed copy when the last test returns,
+        // and the process then crashed while exiting. Separate worker
+        // processes can't outlive the test this way. KIO reads this once,
+        // before its first job.
+        qputenv("KIO_ENABLE_WORKER_THREADS", "0");
         QStandardPaths::setTestModeEnabled(true);
         QVERIFY(m_root.isValid());
     }
@@ -327,7 +335,67 @@ private Q_SLOTS:
         KIO::CopyJob *copy = KIO::copyAs(CompressedFile::innerUrl(path), QUrl::fromLocalFile(target), KIO::HideProgressInfo);
         QVERIFY(!copy->exec());
         QVERIFY(CompressedFile::discardPartialCopy(target, false));
-        QVERIFY(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+        // The worker writing the target can create the partial file after the job fails.
+        std::optional<bool> discarded;
+        CompressedFile::discardLatePartialCopy(target, this, {}, [&discarded](bool result) {
+            discarded = result;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(discarded.has_value(), 10000);
+        QVERIFY(*discarded);
+        QVERIFY2(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty(),
+                 qPrintable(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).join(u',')));
+    }
+
+    void discardsAPartialFileThatAppearsLate()
+    {
+        const QString target = m_root.filePath(u"late.txt"_s);
+        const QString partial = CompressedFile::partialCopyPath(target);
+        std::optional<bool> discarded;
+        CompressedFile::discardLatePartialCopy(
+            target,
+            this,
+            {},
+            [&discarded](bool result) {
+                discarded = result;
+            },
+            1000);
+        QTest::qWait(250);
+        {
+            QFile file(partial);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("partial"), qint64(7));
+        }
+        QTRY_VERIFY(!QFileInfo::exists(partial));
+        QTRY_VERIFY_WITH_TIMEOUT(discarded.has_value(), 5000);
+        QVERIFY(*discarded);
+    }
+
+    void leavesThePartialFileOfANewerCopy()
+    {
+        const QString target = m_root.filePath(u"newer.txt"_s);
+        const QString partial = CompressedFile::partialCopyPath(target);
+        {
+            QFile file(partial);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("partial"), qint64(7));
+        }
+        bool superseded = false;
+        std::optional<bool> discarded;
+        CompressedFile::discardLatePartialCopy(
+            target,
+            this,
+            [&superseded] {
+                return superseded;
+            },
+            [&discarded](bool result) {
+                discarded = result;
+            },
+            1000);
+        superseded = true;
+        QTRY_VERIFY_WITH_TIMEOUT(discarded.has_value(), 5000);
+        QVERIFY(*discarded);
+        QVERIFY(QFileInfo::exists(partial));
+        QVERIFY(QFile::remove(partial));
     }
 
     void keepsPartialFileThatPredatesTheCopy()
