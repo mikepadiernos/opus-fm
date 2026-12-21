@@ -1551,8 +1551,10 @@ moved to Trash after confirmation. It has these limits
 
 - **Changes:** It rechecks affected groups before asking, but files can change
   afterward.
-- **Entry types:** Symbolic links are skipped; hard links may appear as separate
-  paths, and unknown entry types are skipped.
+- **Entry types:** Symbolic links and unknown entry types are skipped. Paths
+  that reach the same file, such as hard links or a folder mounted twice, count
+  as one file, listed under the first path found, so they are never offered as
+  duplicates of each other.
 - **Scans and hashes:** Errors are shown, but scans are unbounded and matching
   hashes are not a guarantee of byte identity.
 
