@@ -1172,6 +1172,9 @@ FolderView::FolderView(QWidget *parent)
                 return;
             }
             m_loading = false;
+            // Loading can end here rather than in completed(), so the
+            // loading message isn't left in place.
+            updateListingState();
             Q_EMIT listingReady();
         }
     });
@@ -1206,6 +1209,7 @@ FolderView::FolderView(QWidget *parent)
             m_rootItemsPending = false;
             if (std::exchange(m_readyAwaitsItems, false)) {
                 m_loading = false;
+                updateListingState();
                 Q_EMIT listingReady();
             }
         }
