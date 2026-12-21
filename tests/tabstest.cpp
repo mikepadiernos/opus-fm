@@ -86,10 +86,10 @@ private Q_SLOTS:
     {
         Settings::setConfirmClosingMultipleTabs(false);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("TabColors"));
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
     }
 
     void pinnedAndLockedTabsShowStateAndNoCloseButton()

@@ -145,7 +145,7 @@ private Q_SLOTS:
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.deleteEntry("IgnoreList");
         files.deleteEntry("ExtensionColors");
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         Settings::self()->setDefaults();
         Settings::self()->save();
     }
@@ -182,7 +182,7 @@ private Q_SLOTS:
             }
             KConfig config(QStringLiteral("kservicemenurc"), KConfig::NoGlobals);
             config.deleteGroup(QStringLiteral("Show"));
-            config.sync();
+            config.syncNow();
             Settings::self()->setDefaults();
             Settings::self()->save();
         });
@@ -1062,12 +1062,12 @@ private Q_SLOTS:
         QVERIFY(WorkspaceCatalog::create(source, QStringLiteral("Other"), QStringLiteral("O"), error));
         QVERIFY(WorkspaceCatalog::create(source, QStringLiteral("Home"), QStringLiteral("H"), error));
         QVERIFY(WorkspaceCatalog::save(sourceConfig->group(QStringLiteral("Workspaces")), source, error));
-        QVERIFY(sourceConfig->sync());
+        QVERIFY(sourceConfig->syncNow());
         const QString archive = root.filePath(QStringLiteral("profiles.tar.gz"));
         const QStringList ids{source.workspaces.at(0).id, source.workspaces.at(1).id, source.workspaces.at(2).id};
         const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("state")));
         state->group(QStringLiteral("WindowLayout")).writeEntry("Stacked", true);
-        QVERIFY(state->sync());
+        QVERIFY(state->syncNow());
         const QString exportError = SettingsBackup::createWorkspaceProfiles(archive, sourceConfig, state, ids);
         QVERIFY2(exportError.isEmpty(), qPrintable(exportError));
 
@@ -1075,7 +1075,7 @@ private Q_SLOTS:
         WorkspaceCatalog::Catalog current;
         QVERIFY(WorkspaceCatalog::create(current, QStringLiteral("Work"), QStringLiteral("Existing"), error));
         QVERIFY(WorkspaceCatalog::save(config->group(QStringLiteral("Workspaces")), current, error));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
 
         KFilePlacesModel places;
         SettingsDialog dialog(&places, nullptr);
@@ -1147,7 +1147,7 @@ private Q_SLOTS:
                  qPrintable(error));
         QVERIFY2(WorkspaceCatalog::activate(catalog, research, error), qPrintable(error));
         QVERIFY2(WorkspaceCatalog::save(KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
 
         KFilePlacesModel places;
         SettingsDialog dialog(&places, nullptr);
@@ -1166,7 +1166,7 @@ private Q_SLOTS:
 
         QVERIFY2(WorkspaceCatalog::remove(catalog, catalog.workspaces.last().id, error), qPrintable(error));
         QVERIFY2(WorkspaceCatalog::save(KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         dialog.reloadWorkspaces();
         QCOMPARE(summary->count(), 1);
     }
@@ -1178,7 +1178,7 @@ private Q_SLOTS:
         QVERIFY2(WorkspaceCatalog::create(catalog, QStringLiteral("Research"), QStringLiteral("RS"), error), qPrintable(error));
         const QString id = catalog.workspaces.first().id;
         QVERIFY2(WorkspaceCatalog::save(KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
 
         KFilePlacesModel places;
         {
@@ -1195,7 +1195,7 @@ private Q_SLOTS:
 
         QVERIFY2(WorkspaceCatalog::remove(catalog, id, error), qPrintable(error));
         QVERIFY2(WorkspaceCatalog::save(KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         {
             SettingsDialog dialog(&places, nullptr);
             auto *startup = dialog.findChild<StartupWorkspaceCombo *>(QStringLiteral("kcfg_StartupWorkspace"));
@@ -1775,7 +1775,7 @@ private Q_SLOTS:
         KFilePlacesModel places;
         auto history = KSharedConfig::openStateConfig()->group(QStringLiteral("SearchHistory"));
         SearchHistory::save(history, {QStringLiteral("alpha"), QStringLiteral("beta")});
-        QVERIFY(history.sync());
+        QVERIFY(history.syncNow());
         const auto restore = qScopeGuard([] {
             Settings::setDefaultSearchResultPresentation(Settings::EnumDefaultSearchResultPresentation::FullPaths);
             Settings::setRetainSearchHistory(true);
@@ -1826,7 +1826,7 @@ private Q_SLOTS:
         const auto restore = qScopeGuard([&] {
             customization.deleteGroup();
             savedCustomization.copyTo(&customization);
-            config->sync();
+            config->syncNow();
             Settings::setToolbarSearchOpensPanel(true);
             Settings::self()->save();
         });
@@ -3453,7 +3453,7 @@ private Q_SLOTS:
     {
         const auto restore = qScopeGuard([] {
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Workspaces"));
-            KSharedConfig::openConfig()->sync();
+            KSharedConfig::openConfig()->syncNow();
             Settings::self()->setDefaults();
             Settings::self()->save();
         });
@@ -3523,7 +3523,7 @@ private Q_SLOTS:
         layout.session = session;
         QVERIFY2(WorkspaceCatalog::setLayout(catalog, workspace.id, layout, error), qPrintable(error));
         QVERIFY2(WorkspaceCatalog::save(KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         const QMap<QString, QString> savedWorkspaces = KSharedConfig::openConfig()->group(QStringLiteral("Workspaces")).entryMap();
         const auto workspacesUnchanged = [&catalog, &savedWorkspaces] {
             KSharedConfig::openConfig()->reparseConfiguration();
@@ -4479,7 +4479,7 @@ private Q_SLOTS:
     {
         KConfigGroup previews = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("PreviewSettings"));
         previews.writeEntry("MaximumSize", qulonglong(5 * 1024 * 1024));
-        previews.sync();
+        previews.syncNow();
 
         KFilePlacesModel places;
         SettingsDialog dialog(&places, nullptr);
@@ -4543,7 +4543,7 @@ private Q_SLOTS:
         const auto config = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals);
         config->deleteGroup(QStringLiteral("Confirmations"));
         config->deleteGroup(QStringLiteral("PreviewSettings"));
-        config->sync();
+        config->syncNow();
     }
 
 private:
