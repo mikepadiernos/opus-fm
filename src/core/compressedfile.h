@@ -5,7 +5,10 @@
 #include <QString>
 #include <QUrl>
 
+#include <functional>
 #include <memory>
+
+class QObject;
 
 /**
  * Single compressed files that aren't archives, such as `dump.sql.gz`, shown
@@ -44,6 +47,23 @@ QString partialCopyPath(const QString &localTarget);
  * file from the copy could not be removed.
  */
 bool discardPartialCopy(const QString &localTarget, bool existedBefore);
+
+/**
+ * Keeps discarding the partial file of a failed copy to @p localTarget for
+ * @p window milliseconds. A copy job reports its error as soon as reading
+ * fails, while KIO's worker for the destination may still be writing, and it
+ * keeps a partial file of a few kilobytes or more; so the partial file can
+ * appear after the copy has failed. Stops early when @p superseded returns
+ * true, such as when a new copy to the same target starts and the partial
+ * file is its own. Calls @p done once, with false only when a partial file
+ * from the copy could not be removed. Only call this when no partial file
+ * existed before the copy began.
+ */
+void discardLatePartialCopy(const QString &localTarget,
+                            QObject *context,
+                            const std::function<bool()> &superseded,
+                            const std::function<void(bool discarded)> &done,
+                            int window = 3000);
 
 /**
  * Reads the decompressed data of a single compressed file with libarchive,
