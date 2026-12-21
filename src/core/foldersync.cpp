@@ -836,8 +836,10 @@ QString copyFile(int sourceDirectory,
                  const Entry &destination,
                  const std::function<QString()> &validateParents,
                  const std::function<bool()> &canceled,
-                 CopyRateLimit &rateLimit)
+                 CopyRateLimit &rateLimit,
+                 bool &installed)
 {
+    installed = false;
     QString error;
     if (!currentEntry(sourceDirectory, name, sourcePath, source, error) || !currentEntry(destinationDirectory, name, destinationPath, destination, error)) {
         return error;
@@ -942,6 +944,8 @@ QString copyFile(int sourceDirectory,
         staging.remove(error);
         return error;
     }
+    // From here on the new file is in place, even if cleaning up fails.
+    installed = true;
     if (!sameDescriptorAt(destinationDirectory, name, output.get())) {
         error = hasBackup ? i18nc("@info", "The installed file changed unexpectedly; inspect the backup at %1.", backupPath)
                           : i18nc("@info", "The installed file changed unexpectedly: %1", destinationPath);
@@ -959,8 +963,9 @@ QString copyFile(int sourceDirectory,
     return error;
 }
 
-QString deleteFile(int directory, const QByteArray &name, const QString &path, const Entry &expected)
+QString deleteFile(int directory, const QByteArray &name, const QString &path, const Entry &expected, bool &deleted)
 {
+    deleted = false;
     QString error;
     StagingDirectory staging(directory, path);
     if (!staging.create(error)) {
@@ -981,6 +986,8 @@ QString deleteFile(int directory, const QByteArray &name, const QString &path, c
         if (!restore.isEmpty()) {
             error += QLatin1Char(' ') + restore;
         }
+    } else {
+        deleted = true;
     }
     staging.remove(error);
     return error;
@@ -1049,64 +1056,68 @@ FolderSync::ApplyResult FolderSync::apply(const Comparison &comparison,
         const QString parent = parentOf(row.relativePath);
         const QByteArray name = nameOf(row.relativePath);
         const QString targetPath = QDir(rootPaths[targetSide]).filePath(row.relativePath);
-        FileDescriptor targetParent(checkedParent(roots[targetSide], parent, directories[targetSide], result.error));
-        if (targetParent.get() < 0) {
-            break;
-        }
-        const auto validateParent = [&](int side) -> QString {
-            FileDescriptor currentRoot(::open(QFile::encodeName(rootPaths[side]).constData(), O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW));
-            if (!sameDirectory(currentRoot.get(), directories[side].value(QString()))) {
-                return i18nc("@info", "A root folder changed during synchronization: %1", rootPaths[side]);
-            }
+        // Whether the operation's change took effect, even if a later step,
+        // such as removing a temporary folder, failed.
+        bool done = false;
+        const auto perform = [&]() -> QString {
             QString error;
-            FileDescriptor currentParent(checkedParent(currentRoot.get(), parent, directories[side], error));
-            return error;
-        };
-        if (action == Action::DeleteLeft || action == Action::DeleteRight) {
-            result.error = validateParent(targetSide);
-            if (result.error.isEmpty()) {
-                result.error = deleteFile(targetParent.get(), name, targetPath, target);
+            FileDescriptor targetParent(checkedParent(roots[targetSide], parent, directories[targetSide], error));
+            if (targetParent.get() < 0) {
+                return error;
             }
-        } else {
+            const auto validateParent = [&](int side) -> QString {
+                FileDescriptor currentRoot(::open(QFile::encodeName(rootPaths[side]).constData(), O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW));
+                if (!sameDirectory(currentRoot.get(), directories[side].value(QString()))) {
+                    return i18nc("@info", "A root folder changed during synchronization: %1", rootPaths[side]);
+                }
+                QString parentError;
+                FileDescriptor currentParent(checkedParent(currentRoot.get(), parent, directories[side], parentError));
+                return parentError;
+            };
+            if (action == Action::DeleteLeft || action == Action::DeleteRight) {
+                error = validateParent(targetSide);
+                return error.isEmpty() ? deleteFile(targetParent.get(), name, targetPath, target, done) : error;
+            }
             const QString sourcePath = QDir(rootPaths[sourceSide]).filePath(row.relativePath);
-            FileDescriptor sourceParent(checkedParent(roots[sourceSide], parent, directories[sourceSide], result.error));
+            FileDescriptor sourceParent(checkedParent(roots[sourceSide], parent, directories[sourceSide], error));
             if (sourceParent.get() < 0) {
-                break;
+                return error;
             }
             if (source.kind == Kind::Directory) {
-                if (!currentEntry(sourceParent.get(), name, sourcePath, source, result.error)
-                    || !currentEntry(targetParent.get(), name, targetPath, target, result.error)) {
-                    break;
+                if (!currentEntry(sourceParent.get(), name, sourcePath, source, error) || !currentEntry(targetParent.get(), name, targetPath, target, error)) {
+                    return error;
                 }
-                result.error = validateParent(sourceSide);
-                if (result.error.isEmpty()) {
-                    result.error = validateParent(targetSide);
+                error = validateParent(sourceSide);
+                if (error.isEmpty()) {
+                    error = validateParent(targetSide);
                 }
-                if (!result.error.isEmpty()) {
-                    break;
+                if (!error.isEmpty()) {
+                    return error;
                 }
                 if (::mkdirat(targetParent.get(), name.constData(), 0777) != 0) {
-                    result.error = systemError(targetPath);
-                } else {
-                    Entry created;
-                    if (snapshotAt(targetParent.get(), name, targetPath, created, result.error)) {
-                        directories[targetSide].insert(row.relativePath, created);
-                    }
+                    return systemError(targetPath);
                 }
-            } else {
-                const auto validateParents = [&] {
-                    const QString error = validateParent(sourceSide);
-                    return error.isEmpty() ? validateParent(targetSide) : error;
-                };
-                result.error =
-                    copyFile(sourceParent.get(), targetParent.get(), name, sourcePath, targetPath, source, target, validateParents, canceled, rateLimit);
+                done = true;
+                Entry created;
+                if (snapshotAt(targetParent.get(), name, targetPath, created, error)) {
+                    directories[targetSide].insert(row.relativePath, created);
+                }
+                return error;
             }
+            const auto validateParents = [&] {
+                const QString parentError = validateParent(sourceSide);
+                return parentError.isEmpty() ? validateParent(targetSide) : parentError;
+            };
+            return copyFile(sourceParent.get(), targetParent.get(), name, sourcePath, targetPath, source, target, validateParents, canceled, rateLimit, done);
+        };
+        result.error = perform();
+        if (done) {
+            result.completed.append(row.relativePath);
         }
         if (!result.error.isEmpty()) {
             result.error += QLatin1Char(' ') + i18nc("@info", "This or earlier operations may already have changed files.");
             break;
         }
-        result.completed.append(row.relativePath);
     }
     return result;
 }

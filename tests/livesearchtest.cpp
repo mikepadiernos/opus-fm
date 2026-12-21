@@ -178,7 +178,12 @@ private Q_SLOTS:
         QVERIFY(boundaryResult.paths.contains(boundary.fileName()));
         QVERIFY(!boundaryResult.paths.contains(excluded));
         filter.excludedFolders = {root.path()};
-        QVERIFY(LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName, {}, {}, filter).paths.isEmpty());
+        const auto excludedRoot = LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName, {}, {}, filter);
+        QVERIFY(excludedRoot.paths.isEmpty());
+        QVERIFY(excludedRoot.errors.isEmpty());
+        // Excluding the search folder itself is reported, not shown as no matches.
+        QCOMPARE(excludedRoot.notices.size(), 1);
+        QVERIFY(excludedRoot.notices.first().contains(root.path()));
         filter.excludedFolders = {QStringLiteral("relative")};
         QVERIFY(!LiveSearch::find(root.path(), QStringLiteral("match"), LiveSearch::Field::FileName, {}, {}, filter).errors.isEmpty());
     }
