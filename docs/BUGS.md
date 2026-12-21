@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1134][issue-1134] | [Scrollbar and focus colours ignore the app-local accent][report-1134]                                                 | ![No][no]   | ![Review][review]           |
 | [#1122][issue-1122] | [Batch rename accepts names longer than the file system allows][report-1122]                                           | ![No][no]   | ![Review][review]           |
 | [#1121][issue-1121] | [A file ending partway through a UTF-8 character is treated as text][report-1121]                                      | ![No][no]   | ![Review][review]           |
 | [#1120][issue-1120] | [Live search reports a limit at exactly the maximum][report-1120]                                                      | ![No][no]   | ![Review][review]           |
@@ -125,6 +126,42 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Scrollbar and focus colours ignore the app-local accent
+
+- **Issue:** [#1134][issue-1134] ![Review][review]
+- **Severity:** Low (appearance; scrollbar handles and style focus and hover
+  colours).
+- **Summary:** With an app-local colour scheme and an accent, selections,
+  checkboxes and pane headers used the accent, but scrollbar handles and other
+  focus and hover colours drawn by the widget style kept the scheme's blue.
+- **Evidence:** The reporter's screenshots, with **Colour scheme** set to the
+  installed scheme that Plasma also uses, **Accent colour** following Plasma's
+  red accent and the Starkly widget style, show blue handles on the focused
+  folder view and the toolbar editor's list.
+- **Steps to reproduce:** Choose an accent other than the scheme's own in
+  Plasma's System Settings, choose an installed scheme or bundled preset in
+  **Preferences › Colour scheme**, then focus or hover a scrolling view.
+- **Expected behaviour:** Scrollbar handles and other style focus and hover
+  colours use the same accent as selections.
+- **Actual behaviour:** The accent changed only the Qt palette roles
+  `Highlight`, `Accent` and `HighlightedText`. Breeze-based styles and KDE
+  widgets read selection, focus and hover colours through `KColorScheme`, from
+  the scheme file or `kdeglobals`. Plasma applies its accent to `kdeglobals`
+  but not to installed `.colors` files, and the bundled presets set `#3daee9`.
+  A custom accent while following Plasma had the same gap.
+- **Resolution:** In review in
+  [#1136](https://github.com/mikepadiernos/opus-fm/pull/1136). When selection
+  or accent roles are overridden, Plasma Opus writes a copy of the scheme, or of
+  Plasma's colours, with them applied as Plasma applies its accent, points
+  `KColorScheme` at it and rewrites it when Plasma's colours change. The new
+  `colorschemestest` cases failed without the copy and pass with it. Other
+  custom colour roles still reach only the Qt palette; see
+  [Theme settings](CAVEATS.md#theme-settings). The result with Starkly wasn't
+  checked on Plasma.
+
+[issue-1134]: https://github.com/mikepadiernos/opus-fm/issues/1134
+[report-1134]: #scrollbar-and-focus-colours-ignore-the-app-local-accent
 
 ### Batch rename accepts names longer than the file system allows
 
