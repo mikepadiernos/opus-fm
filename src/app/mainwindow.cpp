@@ -2734,17 +2734,35 @@ void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
 {
     const QString localTarget = target.isLocalFile() ? target.toLocalFile() : QString();
     const bool partialExisted = !localTarget.isEmpty() && QFileInfo::exists(CompressedFile::partialCopyPath(localTarget));
+    // Each extraction to a target supersedes the late cleanup of an earlier one.
+    const int generation = localTarget.isEmpty() ? 0 : ++m_extractionGenerations[localTarget];
     KIO::CopyJob *copy = KIO::copyAs(source, target);
     // A file that appeared at the target since it was named is kept.
     copy->setAutoRename(true);
     KIO::FileUndoManager::self()->recordCopyJob(copy);
     FileOperations::operationHistory()->trackCopyJob(copy);
     KJobWidgets::setWindow(copy, this);
-    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted](KJob *copied) {
+    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted, generation](KJob *copied) {
         if (!copied->error()) {
             return;
         }
         const bool discarded = !localTarget.isEmpty() && CompressedFile::discardPartialCopy(localTarget, partialExisted);
+        if (discarded && !localTarget.isEmpty() && !partialExisted) {
+            // The worker writing the target may still create the partial file.
+            CompressedFile::discardLatePartialCopy(
+                localTarget,
+                this,
+                [this, localTarget, generation] {
+                    return m_extractionGenerations.value(localTarget) != generation;
+                },
+                [this, localTarget](bool lateDiscarded) {
+                    if (!lateDiscarded) {
+                        showStatusMessage(i18nc("@info:status archive extraction",
+                                                "Extraction failed. A partial file may remain at %1.",
+                                                CompressedFile::partialCopyPath(localTarget)));
+                    }
+                });
+        }
         if (copied->error() == KIO::ERR_USER_CANCELED) {
             return;
         }

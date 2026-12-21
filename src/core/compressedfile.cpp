@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMimeDatabase>
+#include <QTimer>
 
 #include <archive.h>
 #include <zlib.h>
@@ -208,6 +209,40 @@ bool CompressedFile::discardPartialCopy(const QString &localTarget, bool existed
         return true;
     }
     return QFile::remove(partial);
+}
+
+void CompressedFile::discardLatePartialCopy(const QString &localTarget,
+                                            QObject *context,
+                                            const std::function<bool()> &superseded,
+                                            const std::function<void(bool discarded)> &done,
+                                            int window)
+{
+    constexpr int Interval = 100;
+    auto *timer = new QTimer(context);
+    timer->setInterval(Interval);
+    auto elapsed = std::make_shared<int>(0);
+    const auto finish = [timer, done](bool discarded) {
+        timer->stop();
+        timer->deleteLater();
+        if (done) {
+            done(discarded);
+        }
+    };
+    QObject::connect(timer, &QTimer::timeout, timer, [localTarget, superseded, finish, elapsed, window] {
+        if (superseded && superseded()) {
+            finish(true);
+            return;
+        }
+        if (!discardPartialCopy(localTarget, false)) {
+            finish(false);
+            return;
+        }
+        *elapsed += Interval;
+        if (*elapsed >= window) {
+            finish(true);
+        }
+    });
+    timer->start();
 }
 
 CompressedFile::Reader::Reader(const QString &localPath, const QString &mimeType)

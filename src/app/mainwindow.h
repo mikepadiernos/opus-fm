@@ -998,6 +998,8 @@ private:
     QMenu *m_remoteConnectionsMenu = nullptr;
     QHash<QString, int> m_popularFolderVisits;
     QHash<QString, QAction *> m_customCommandActions;
+    /// The number of extractions started to each local target, so a late cleanup can tell it was superseded.
+    QHash<QString, int> m_extractionGenerations;
     QHash<Pane *, QUrl> m_lastFolderByPane;
     QHash<Pane *, QUrl> m_jumpBackPoints;
     bool m_jumpingBack = false;
