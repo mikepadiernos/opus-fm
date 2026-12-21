@@ -82,18 +82,21 @@ Both behaviours can be changed in Preferences.
 ### Manage files
 
 - **File operations:** KDE file actions, queued transfers, undo, batch rename,
-  duplicate finding and listing export. **Tools › Operations…** lists the
-  session's copies, moves, trash and deletes with reports and Retry Failed.
-  **File › Create Symbolic Link…** names the link and places it beside its
-  target, in the other pane's folder or in another folder, with an absolute or
-  relative target path. Links can also be created on remote hosts whose KIO
-  worker supports them, such as SFTP, when the link and its target are on the
-  same host.
+  duplicate finding and listing export to CSV or PDF from **File › Export**.
+  **Tools › Operations…** lists the session's copies, moves, trash and deletes
+  with reports and Retry Failed. **File › Create Symbolic Link…** names the link
+  and places it beside its target, in the other pane's folder or in another
+  folder, with an absolute or relative target path. Links can also be created on
+  remote hosts whose KIO worker supports them, such as SFTP, when the link and
+  its target are on the same host.
 - **Archives and file tools:** browse and manage archives, including
-  AES-encrypted ZIP creation and protected extraction. Extraction checks the
-  space it needs first and asks when it may not fit. Single compressed files
-  such as `dump.sql.gz` open like a folder holding the decompressed file. Create
-  and verify SHA-256 checksum files, and split and combine files.
+  AES-encrypted ZIP creation and **File › Archive › Extract Password-Protected
+  Archive to Other Pane…**. Extraction checks the space it needs first and asks
+  when it may not fit. Single compressed files such as `dump.sql.gz` open like a
+  folder holding the decompressed file. **Tools › Checksums › Create SHA-256
+  Checksum File…** and **Verify SHA-256 Checksum File** create and check
+  checksum files, and **Tools › Split File…** and **Combine Files…** split and
+  join large files.
 - **Compare and sync:** compare files or folders and preview per-item actions
   before synchronizing local folders.
 - **Automate:** save scripts and commands, and preview them before running them.
@@ -240,6 +243,20 @@ Without arguments, the configured startup or restored session is used. When
 Plasma Opus File Manager is already running, the arguments open in the existing
 window.
 
+| Option                      | What it does                                                                                                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--workspace <id>`          | Switches to the saved workspace with this id, asking first as any workspace switch does. KRunner opens workspaces this way; ids are stored in the `Workspaces` group of `opus-file-managerrc` |
+| `--reset-appearance`        | Resets the global appearance options to their defaults before the window opens, keeping folder colour rules. Use it when a theme makes the window hard to use                                 |
+| `--no-workspace-appearance` | Ignores the appearance options attached to workspaces for this session                                                                                                                        |
+| `--install-portal`          | Makes Plasma Opus the file chooser for portal-enabled applications, then exits                                                                                                                |
+| `--uninstall-portal`        | Restores the previous file chooser, then exits                                                                                                                                                |
+| `--background-sync`         | Starts in the system tray without a window and synchronizes cloud sync pairs. Used by **Start Plasma Opus in the system tray at login** in **Preferences › Remote and Cloud › Sync**          |
+| `--background-mount`        | Starts in the system tray without a window and mounts the connections chosen to mount at startup. Used by the matching option in **Preferences › Remote and Cloud › Remote Drives**           |
+| `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                           |
+
+`--workspace` and `--reset-appearance` also work while Plasma Opus is running.
+`opus-fm --help` lists every option, including the standard Qt and KDE ones.
+
 ### Install
 
 Run `./install.sh` to build a release and install it for the current user under
@@ -319,10 +336,13 @@ and the [translation guide](po/README.md) for language setup.
   Swap current tabs or whole pane sides, dim the inactive pane, and save or
   reset splitter sizes by orientation. Double-click a divider to rebalance the
   panes or panels beside it; docked panels regain their size when a maximized
-  window is restored and maximized again. Change combined panel section order,
-  visibility and titles; embedded panel titles can be hidden separately from
-  navigation-panel titles. Both panes stay side by side in small windows, and
-  **Preferences** and other large dialogs scroll rather than outgrow small
+  window is restored and maximized again. Move the second pane into a tab or its
+  own window, and lock or inherit folder formats; see
+  [panes, tab bars and folder formats](docs/guides/panes-and-folders.md). Change
+  the combined panel's section order, visibility and titles with **View ›
+  Customize Combined Panel…**; embedded panel titles can be hidden separately
+  from navigation-panel titles. Both panes stay side by side in small windows,
+  and **Preferences** and other large dialogs scroll rather than outgrow small
   screens, large text or long translations.
 - **Toolbars:** configure the main and pane toolbars and hamburger menu, choose
   button appearance and lock editing. Toolbar context menus provide editing and
@@ -424,6 +444,7 @@ for possible scenarios that are not confirmed bugs.
 | Area      | Guide                                                              | What it covers                                                |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
 | Index     | [Documentation index](docs/README.md)                              | All guides, plans, integrations and upstream references       |
+| Features  | [Panes and folders](docs/guides/panes-and-folders.md)              | Pane arrangement, tab bars, folder formats and folder sizes   |
 | Features  | [Native tagging](docs/guides/tagging.md)                           | Library format, tags, fields, search, backups and settings    |
 | Features  | [Yazi mode](docs/guides/yazi-mode.md)                              | Per-pane column browsing, keys, persistence and settings      |
 | Features  | [Keyboard](docs/guides/keyboard.md)                                | Shortcuts, key sequences, hints, Vim-style keys and keymaps   |

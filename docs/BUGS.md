@@ -214,43 +214,6 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-970]: https://github.com/mikepadiernos/opus-fm/issues/970
 
-### Abbreviated location editing spacing
-
-- **Issue:** [#954][issue-954] ![Merged][merged]
-- **Severity:** Low (location bar appearance).
-- **Summary:** The editable location field has less space beside the toolbar
-  controls when entered from abbreviated breadcrumbs than from full breadcrumbs.
-- **Evidence:** The reporter's screenshot shows different gaps beside the
-  location field in the two panes.
-- **Steps to reproduce:** Choose **Abbreviated Breadcrumbs**, click the location
-  bar to edit it, and compare it with an editable full-breadcrumb bar.
-- **Expected behaviour:** Both editing fields have consistent gaps beside the
-  adjacent controls.
-- **Actual behaviour:** Abbreviated mode removes the spacing used by full
-  breadcrumbs.
-- **Resolution:** Match full-breadcrumb spacing while abbreviated mode is being
-  edited, and restore its original spacing when editing ends.
-
-[issue-954]: https://github.com/mikepadiernos/opus-fm/issues/954
-
-### File chooser view controls do not follow the name filter
-
-- **Issue:** [#919][issue-919] ![Merged][merged]
-- **Severity:** Low (file chooser layout).
-- **Summary:** The Details, Grid and Yazi controls are separated from the
-  name-filter field.
-- **Evidence:** The request places the three view controls to the right of the
-  file chooser's filter.
-- **Steps to reproduce:** Open the file chooser and look at the location row.
-- **Expected behaviour:** The three view controls appear immediately after the
-  name-filter field.
-- **Actual behaviour:** The controls remain in a separate row inside the folder
-  browser.
-- **Resolution:** PR #920 moved the view controls into the location row after
-  the name-filter field. Native tests cover their order and vertical centering
-  without depending on widget-style heights. Published on `main` through #994;
-  the issue is closed as completed and the board status is **Merged**.
-
 ### Local file KIO worker cannot be created
 
 - **Issue:** [#903][issue-903] ![Development][development]
@@ -1107,6 +1070,28 @@ In the same order as the [tracking table](#current-tracked-issues).
 [issue-972]: https://github.com/mikepadiernos/opus-fm/issues/972
 [report-972]: #installed-application-still-uses-the-old-plasma-opus-name
 
+### Abbreviated location editing spacing
+
+- **Issue:** [#954][issue-954] ![Merged][merged]
+- **Severity:** Low (location bar appearance).
+- **Summary:** The editable location field has less space beside the toolbar
+  controls when entered from abbreviated breadcrumbs than from full breadcrumbs.
+- **Evidence:** The reporter's screenshot shows different gaps beside the
+  location field in the two panes.
+- **Steps to reproduce:** Choose **Abbreviated Breadcrumbs**, click the location
+  bar to edit it, and compare it with an editable full-breadcrumb bar.
+- **Expected behaviour:** Both editing fields have consistent gaps beside the
+  adjacent controls.
+- **Actual behaviour:** Abbreviated mode removes the spacing used by full
+  breadcrumbs.
+- **Resolution:** [#955](https://github.com/mikepadiernos/opus-fm/pull/955)
+  matches the full-breadcrumb spacing while an abbreviated location is being
+  edited and restores its original spacing when editing ends. It was published
+  on `main` through [#961](https://github.com/mikepadiernos/opus-fm/pull/961);
+  the issue is closed as completed and the board status is **Merged**.
+
+[issue-954]: https://github.com/mikepadiernos/opus-fm/issues/954
+
 ### Lower pane tab is blank in stacked layout
 
 - **Issue:** [#925][issue-925] ![Merged][merged]
@@ -1142,6 +1127,24 @@ In the same order as the [tracking table](#current-tracked-issues).
   spacers; verification in a Plasma session remains pending.
 
 [issue-923]: https://github.com/mikepadiernos/opus-fm/issues/923
+
+### File chooser view controls do not follow the name filter
+
+- **Issue:** [#919][issue-919] ![Merged][merged]
+- **Severity:** Low (file chooser layout).
+- **Summary:** The Details, Grid and Yazi controls are separated from the
+  name-filter field.
+- **Evidence:** The request places the three view controls to the right of the
+  file chooser's filter.
+- **Steps to reproduce:** Open the file chooser and look at the location row.
+- **Expected behaviour:** The three view controls appear immediately after the
+  name-filter field.
+- **Actual behaviour:** The controls remain in a separate row inside the folder
+  browser.
+- **Resolution:** PR #920 moved the view controls into the location row after
+  the name-filter field. Native tests cover their order and vertical centering
+  without depending on widget-style heights. Published on `main` through #994;
+  the issue is closed as completed and the board status is **Merged**.
 
 ### Yazi chooser Enter opens instead of confirming folders
 
