@@ -91,9 +91,12 @@ private Q_SLOTS:
 
         // Undo the move first, then the new folder. Each undo finishes before
         // the next starts, or removing the folder could fail and show an error.
+        // The files arrive before the move job finishes and records its undo
+        // step, and undo is already available for the new folder, so wait for
+        // the move to be the step undo would revert.
         KIO::FileUndoManager *undo = KIO::FileUndoManager::self();
         QSignalSpy finished(undo, &KIO::FileUndoManager::undoJobFinished);
-        QTRY_VERIFY(undo->isUndoAvailable());
+        QTRY_COMPARE(undo->undoText(), QStringLiteral("Und&o: Move"));
         undo->undo();
         QVERIFY(finished.wait());
         QVERIFY(QFile::exists(path(QStringLiteral("source/a.txt"))) && QFile::exists(path(QStringLiteral("source/b.txt"))));
