@@ -7949,6 +7949,18 @@ private Q_SLOTS:
         QCOMPARE(right->url(), QUrl::fromLocalFile(dir.filePath(QStringLiteral("right/inner"))));
         QVERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("unlinked")));
 
+        // A link leading outside the starting folder unlinks the panes too.
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("outside")));
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("right/escape")));
+        QVERIFY(QFile::link(dir.filePath(QStringLiteral("outside")), dir.filePath(QStringLiteral("left/escape"))));
+        left->setUrl(leftRoot);
+        right->setUrl(rightRoot);
+        link->setChecked(true);
+        QVERIFY(link->isChecked());
+        left->setUrl(QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/escape"))));
+        QVERIFY(!link->isChecked());
+        QCOMPARE(right->url(), rightRoot);
+
         // Going above the starting folder also unlinks rather than moving the other pane outside its own.
         left->setUrl(leftRoot);
         right->setUrl(rightRoot);
