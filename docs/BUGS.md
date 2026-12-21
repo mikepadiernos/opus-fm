@@ -27,21 +27,21 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![No][no]   | ![Backlog][backlog]         |
-| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Backlog][backlog]         |
-| [#1149][issue-1149] | [`terminalpaneltest` reads the stand-in atuin arguments too early][report-1149]                                        | ![No][no]   | ![Backlog][backlog]         |
+| [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![No][no]   | ![Review][review]           |
+| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Development][development] |
+| [#1149][issue-1149] | [`terminalpaneltest` reads the stand-in atuin arguments too early][report-1149]                                        | ![No][no]   | ![Review][review]           |
 | [#1141][issue-1141] | [Searching an excluded folder looks like no matches][report-1141]                                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1139][issue-1139] | [Folder sync leaves a completed change out of its report][report-1139]                                                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1138][issue-1138] | [Duplicate finder lists one file under two paths as duplicates][report-1138]                                           | ![Yes][yes] | ![Merged][merged]           |
-| [#1132][issue-1132] | [`terminalpaneltest` history search sometimes finds atuin running][report-1132]                                        | ![No][no]   | ![Backlog][backlog]         |
-| [#1131][issue-1131] | [`moveintonewfolderuitest` sometimes undoes the folder before the move][report-1131]                                   | ![No][no]   | ![Backlog][backlog]         |
-| [#1130][issue-1130] | [`runnermatchestest` can match its random temporary folder name][report-1130]                                          | ![No][no]   | ![Backlog][backlog]         |
+| [#1132][issue-1132] | [`terminalpaneltest` history search sometimes finds atuin running][report-1132]                                        | ![No][no]   | ![Review][review]           |
+| [#1131][issue-1131] | [`moveintonewfolderuitest` sometimes undoes the folder before the move][report-1131]                                   | ![No][no]   | ![Review][review]           |
+| [#1130][issue-1130] | [`runnermatchestest` can match its random temporary folder name][report-1130]                                          | ![No][no]   | ![Review][review]           |
 | [#1122][issue-1122] | [Batch rename accepts names longer than the file system allows][report-1122]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1121][issue-1121] | [A file ending partway through a UTF-8 character is treated as text][report-1121]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1120][issue-1120] | [Live search reports a limit at exactly the maximum][report-1120]                                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1119][issue-1119] | [Checksum verification splits over-long manifest lines][report-1119]                                                   | ![Yes][yes] | ![Merged][merged]           |
-| [#1114][issue-1114] | [`compressedfiletest` crashes after its tests pass](#compressedfiletest-crashes-after-its-tests-pass)                  | ![No][no]   | ![Backlog][backlog]         |
+| [#1114][issue-1114] | [`compressedfiletest` crashes after its tests pass](#compressedfiletest-crashes-after-its-tests-pass)                  | ![No][no]   | ![Review][review]           |
 | [#1082][issue-1082] | [Folder reported listed before its items arrive](#a-folder-is-reported-listed-before-its-items-reach-the-view)         | ![Yes][yes] | ![Merged][merged]           |
 | [#1072][issue-1072] | [Preferences layout test measures too early](#settingslayouttest-measures-a-tab-before-its-layout-settles)             | ![Yes][yes] | ![Merged][merged]           |
 | [#1070][issue-1070] | [Second undo starts too early in a move test](#moveintonewfolderuitest-starts-the-second-undo-too-early)               | ![Yes][yes] | ![Merged][merged]           |
@@ -138,9 +138,9 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### compressedfiletest sometimes finds a partial copy left after a failed copy
 
-- **Issue:** [#1151][issue-1151] ![Backlog][backlog]
-- **Severity:** Low (tests only; intermittently fails the required `build`
-  check).
+- **Issue:** [#1151][issue-1151] ![Review][review]
+- **Severity:** Low (local extraction of single compressed files; also
+  intermittently fails the required `build` check).
 - **Summary:** `discardsPartialCopyLeftByFailedKioCopy` sometimes finds an item
   in the destination folder after the failed copy.
 - **Evidence:** CI run 50721317984 for
@@ -150,16 +150,25 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
 - **Expected behaviour:** The destination folder is empty once the failed copy
   is cleaned up.
-- **Actual behaviour:** The folder still had an item when checked. Inferred
-  cause: the check can run before the partial copy is discarded.
-- **Resolution:** Not fixed; rerun the failed job.
+- **Actual behaviour:** When reading fails, `FileCopyJob` reports the error and
+  kills its put job quietly while KIO's destination worker keeps running and
+  keeps a partial file of a few kilobytes or more, so the partial file could
+  appear after the extraction had discarded it. A failed extraction to a local
+  folder could then leave it without a mention. Reproduced locally in 3 of 320
+  runs under load.
+- **Resolution:** In review in
+  [#1155](https://github.com/mikepadiernos/opus-fm/pull/1155). The copy's
+  partial file is discarded again for three seconds after the failure, stopping
+  when a newer extraction to the same target starts, and a partial file that
+  can't be removed is reported. None of 320 runs under load failed after the
+  fix.
 
 [issue-1151]: https://github.com/mikepadiernos/opus-fm/issues/1151
 [report-1151]: #compressedfiletest-sometimes-finds-a-partial-copy-left-after-a-failed-copy
 
 ### combinedpaneltest tree sometimes has no current item
 
-- **Issue:** [#1150][issue-1150] ![Backlog][backlog]
+- **Issue:** [#1150][issue-1150] ![Development][development]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `treeFollowsTheActivePane` sometimes finds no current item in the
@@ -173,14 +182,19 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Expected behaviour:** The tree shows the active pane's folder as current.
 - **Actual behaviour:** The tree's current index had no URL. Inferred cause: the
   check runs before the tree has listed and selected the folder.
-- **Resolution:** Not fixed; rerun the failed job.
+- **Resolution:** Not fixed. It didn't reproduce in about 400 local runs under
+  CPU load, folder churn beside the test's folder and whole-program runs.
+  [#1160](https://github.com/mikepadiernos/opus-fm/pull/1160) makes a failure
+  report the active pane, the tree's current item and which ancestors the tree
+  has listed; investigate with that output from the next CI failure, and rerun
+  the failed job meanwhile.
 
 [issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
 [report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
 
 ### terminalpaneltest reads the stand-in atuin arguments too early
 
-- **Issue:** [#1149][issue-1149] ![Backlog][backlog]
+- **Issue:** [#1149][issue-1149] ![Review][review]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `historySearchRunsOnlyInIdleSessions` sometimes reads only the
@@ -192,17 +206,21 @@ In the same order as the [tracking table](#current-tracked-issues).
   different failure in the same file.
 - **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
 - **Expected behaviour:** The test reads all the arguments the stand-in wrote.
-- **Actual behaviour:** Only the first argument was read. Inferred cause: the
-  test reads the file as soon as it exists, while the stand-in may still be
-  writing.
-- **Resolution:** Not fixed; rerun the failed job.
+- **Actual behaviour:** Only the first argument was read: the stand-in wrote its
+  arguments with one shell redirection, which isn't atomic, and the test read
+  the marker as soon as it existed. The cause is inferred; the failure didn't
+  reproduce locally.
+- **Resolution:** In review in
+  [#1159](https://github.com/mikepadiernos/opus-fm/pull/1159). The stand-in
+  writes its arguments under another name and renames that into place. Test-only
+  change.
 
 [issue-1149]: https://github.com/mikepadiernos/opus-fm/issues/1149
 [report-1149]: #terminalpaneltest-reads-the-stand-in-atuin-arguments-too-early
 
 ### terminalpaneltest history search sometimes finds atuin running
 
-- **Issue:** [#1132][issue-1132] ![Backlog][backlog]
+- **Issue:** [#1132][issue-1132] ![Review][review]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `historySearchFollowsTheSessionSetting` sometimes times out
@@ -215,17 +233,21 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
 - **Expected behaviour:** Each history search in the test runs and writes its
   marker.
-- **Actual behaviour:** The search in the new-session mode is refused as if its
-  session were busy. The cause has not been established.
-- **Resolution:** Not fixed; rerun the failed job. Application behaviour is not
-  known to be affected.
+- **Actual behaviour:** After a search in a newly opened session, the test
+  searched in that session again at once, while the stand-in `atuin` could still
+  be running there; the panel then correctly refused the busy session.
+  Reproduced in 2 of 200 runs under load.
+- **Resolution:** In review in
+  [#1159](https://github.com/mikepadiernos/opus-fm/pull/1159). The test waits
+  until the session is idle before searching in it again. None of 200 runs
+  failed after the fix. Test-only change.
 
 [issue-1132]: https://github.com/mikepadiernos/opus-fm/issues/1132
 [report-1132]: #terminalpaneltest-history-search-sometimes-finds-atuin-running
 
 ### moveintonewfolderuitest sometimes undoes the folder before the move
 
-- **Issue:** [#1131][issue-1131] ![Backlog][backlog]
+- **Issue:** [#1131][issue-1131] ![Review][review]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `createsTheFolderMovesTheItemsAndRecordsBothSteps` sometimes
@@ -237,17 +259,21 @@ In the same order as the [tracking table](#current-tracked-issues).
   preceded the hang fixed in [#1070][issue-1070].
 - **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
 - **Expected behaviour:** The first undo returns the moved files.
-- **Actual behaviour:** The files stay in the new folder and removing it fails.
-  A likely cause is that the test undoes once the files appear, before the
-  move's undo record is added, so undo reverts the folder creation instead.
-- **Resolution:** Not fixed; rerun the failed job.
+- **Actual behaviour:** The moved files arrive before the move job finishes and
+  records its undo step, and undo is already available for the new folder, so
+  the test's first undo could revert the folder, which fails because it isn't
+  empty. Reproduced in 72 of 320 runs under load and folder churn.
+- **Resolution:** In review in
+  [#1158](https://github.com/mikepadiernos/opus-fm/pull/1158). The test waits
+  until the undo text names the move. None of 320 runs failed after the fix.
+  Test-only change.
 
 [issue-1131]: https://github.com/mikepadiernos/opus-fm/issues/1131
 [report-1131]: #moveintonewfolderuitest-sometimes-undoes-the-folder-before-the-move
 
 ### runnermatchestest can match its random temporary folder name
 
-- **Issue:** [#1130][issue-1130] ![Backlog][backlog]
+- **Issue:** [#1130][issue-1130] ![Review][review]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `ranksExactPrefixAndWordMatches` sometimes finds a match for
@@ -261,15 +287,16 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Actual behaviour:** `match()` also scores a location by its folder name,
   and the test's location is its `runnermatchestest-XXXXXX` temporary folder.
   The cause is inferred from the code.
-- **Resolution:** Not fixed; rerun the failed job. Use a fixed folder name
-  inside the temporary folder for the test's location.
+- **Resolution:** In review in
+  [#1157](https://github.com/mikepadiernos/opus-fm/pull/1157). The test uses a
+  fixed folder name inside its temporary folder. Test-only change.
 
 [issue-1130]: https://github.com/mikepadiernos/opus-fm/issues/1130
 [report-1130]: #runnermatchestest-can-match-its-random-temporary-folder-name
 
 ### compressedfiletest crashes after its tests pass
 
-- **Issue:** [#1114][issue-1114] ![Backlog][backlog]
+- **Issue:** [#1114][issue-1114] ![Review][review]
 - **Severity:** Low (tests only; intermittently fails the required `build`
   check).
 - **Summary:** `opusfm-compressedfiletest` sometimes ends with a segmentation
@@ -284,9 +311,13 @@ In the same order as the [tracking table](#current-tracked-issues).
   image.
 - **Expected behaviour:** The test exits cleanly after its functions pass.
 - **Actual behaviour:** The process sometimes crashes during teardown.
-- **Resolution:** Not fixed. The likely cause is a KIO job or worker connection
-  from the copy tests outliving the test functions; rerun the failed job until
-  it is fixed. Application behaviour is not affected.
+- **Resolution:** In review in
+  [#1156](https://github.com/mikepadiernos/opus-fm/pull/1156). The cause is that
+  KIO runs workers in threads of the test process by default, and a worker
+  finishing the failed copy could still be running when the last test returned.
+  The test program now runs KIO workers as separate processes. It crashed or
+  aborted 4 times in 320 runs under load before, and none of 480 after.
+  Test-only change.
 
 [issue-1114]: https://github.com/mikepadiernos/opus-fm/issues/1114
 
