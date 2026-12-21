@@ -294,7 +294,9 @@ private Q_SLOTS:
         QVERIFY(search.contains(QStringLiteral("<d:literal>image/%</d:literal>")));
         QVERIFY(search.contains(QStringLiteral("<oc:favorite/></d:prop><d:literal>1</d:literal>")));
         QVERIFY(search.contains(QStringLiteral("<d:and>")));
-        QVERIFY(search.contains(QStringLiteral("<d:nresults>51</d:nresults>")));
+        // The limit, one to tell whether there were more, and the user's own folder,
+        // which Nextcloud counts without returning it.
+        QVERIFY(search.contains(QStringLiteral("<d:nresults>52</d:nresults>")));
         const QString any = Nextcloud::searchRequest(account(), Nextcloud::SearchQuery{QStringLiteral("x"), Nextcloud::AssetType::Any, false, 10});
         QVERIFY(!any.contains(QStringLiteral("<d:and>")));
         QVERIFY(Nextcloud::searchRequest(account(), {QString(), Nextcloud::AssetType::Documents, false, 10}).contains(QStringLiteral("application/pdf")));
@@ -495,7 +497,7 @@ private Q_SLOTS:
         QCOMPARE(sent.target, QByteArray("/remote.php/dav/"));
         QVERIFY(sent.body.startsWith("<?xml"));
         QVERIFY(sent.body.endsWith("</d:searchrequest>"));
-        QVERIFY(sent.body.contains("<d:nresults>3</d:nresults>"));
+        QVERIFY(sent.body.contains("<d:nresults>4</d:nresults>"));
         const Nextcloud::AssetResults results = listed.value(request);
         QVERIFY2(results.error.isEmpty(), qPrintable(results.error));
         QCOMPARE(results.items.size(), 2);
