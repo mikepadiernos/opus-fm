@@ -330,7 +330,7 @@ QString install(const Paths &paths, KConfigGroup &backup)
         backup.writeEntry(PreviousConfigKey, current);
     }
     backup.writeEntry(WrittenConfigKey, written);
-    if (!backup.sync()) {
+    if (!backup.syncNow()) {
         return i18nc("@info", "Could not save a backup of the portal configuration.");
     }
     return writeFile(paths.configFile(), written);
@@ -359,7 +359,7 @@ QString uninstall(const Paths &paths, KConfigGroup &backup)
         return error;
     }
     backup.deleteGroup();
-    if (!backup.sync()) {
+    if (!backup.syncNow()) {
         return i18nc("@info", "Could not remove the backup of the portal configuration.");
     }
     return {};

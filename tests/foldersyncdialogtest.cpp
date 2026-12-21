@@ -109,7 +109,7 @@ private Q_SLOTS:
         options.compareContents = false;
         options.compareSymlinks = false;
         QString error;
-        QVERIFY2(FolderSyncProfiles::save(config->group(QStringLiteral("FolderSyncProfiles")), {{QStringLiteral("Profile"), options}}, &error),
+        QVERIFY2(FolderSyncProfiles::save(config->group(QStringLiteral("FolderSyncProfiles")), {{QStringLiteral("Profile"), options, {}}}, &error),
                  qPrintable(error));
         FolderSyncDialog dialog(root.path(), root.path(), nullptr, config);
         auto *recursion = dialog.findChild<QCheckBox *>(QStringLiteral("folderSyncRecursive"));

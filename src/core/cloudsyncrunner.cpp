@@ -1013,7 +1013,7 @@ void Scheduler::setAccountPaused(const QString &account, bool paused)
     }
     KConfigGroup group = m_config->group(QStringLiteral("CloudSync"));
     group.writeEntry("PausedAccounts", accounts);
-    group.sync();
+    group.syncNow();
     for (const Pair &pair : std::as_const(m_pairs)) {
         if (accountKey(pair) == account) {
             Q_EMIT statusChanged(pair.id);
@@ -1038,7 +1038,7 @@ void Scheduler::setBackgroundPaused(bool paused)
     }
     KConfigGroup group = m_config->group(QStringLiteral("CloudSync"));
     group.writeEntry("BackgroundPaused", paused);
-    group.sync();
+    group.syncNow();
     if (!paused) {
         QTimer::singleShot(0, this, &Scheduler::checkDue);
         return;
@@ -1082,7 +1082,7 @@ void Scheduler::setPausesOnMeteredConnections(bool pause)
 {
     KConfigGroup group = m_config->group(QStringLiteral("CloudSync"));
     group.writeEntry("PauseOnMeteredConnections", pause);
-    group.sync();
+    group.syncNow();
 }
 
 int Scheduler::defaultIntervalMinutes() const

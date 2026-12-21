@@ -41,19 +41,19 @@ Appearance appearance(const KConfigGroup &own, const KConfigGroup &shared)
 void setIconName(KConfigGroup own, const QString &iconName)
 {
     own.writeEntry(IconNameKey, iconName);
-    own.sync();
+    own.syncNow();
 }
 
 void setLabel(KConfigGroup own, const QString &label)
 {
     own.writeEntry(LabelKey, label);
-    own.sync();
+    own.syncNow();
 }
 
 void setButtonStyle(KConfigGroup own, int style)
 {
     own.writeEntry(ButtonStyleKey, style);
-    own.sync();
+    own.syncNow();
 }
 
 void rememberLabel(KConfigGroup customization, const QString &name, const QString &label)
@@ -64,7 +64,7 @@ void rememberLabel(KConfigGroup customization, const QString &name, const QStrin
     KConfigGroup labels = customization.group(QLatin1String(LabelsGroup));
     if (labels.readEntry(name, QString()) != label) {
         labels.writeEntry(name, label);
-        labels.sync();
+        labels.syncNow();
     }
 }
 
@@ -114,7 +114,7 @@ void keepSharedAppearance(KConfigGroup own, const KConfigGroup &shared, const QM
         changed = true;
     }
     if (changed) {
-        own.sync();
+        own.syncNow();
     }
 }
 
@@ -127,7 +127,7 @@ void resetAppearance(KConfigGroup own, const KConfigGroup &shared)
             own.deleteEntry(key);
         }
     }
-    own.sync();
+    own.syncNow();
 }
 
 Snapshot Snapshot::capture(const KConfigGroup &group, const QStringList &excluded)
@@ -156,7 +156,7 @@ void Snapshot::restore(KConfigGroup group, const QStringList &excluded) const
             target.writeEntry(entry.key(), entry.value());
         }
     }
-    group.sync();
+    group.syncNow();
 }
 
 QMap<QString, QString> Snapshot::entries(const QStringList &path) const

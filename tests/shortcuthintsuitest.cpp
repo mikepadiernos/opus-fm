@@ -78,7 +78,7 @@ private Q_SLOTS:
         Settings::setStartupMode(Settings::EnumStartupMode::RestoreSession);
         Settings::self()->save();
         KSharedConfig::openStateConfig()->deleteGroup(u"Session"_s);
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void cleanup()

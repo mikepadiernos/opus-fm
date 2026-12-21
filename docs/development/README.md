@@ -331,7 +331,15 @@ not push to them directly to realign their commits.
 | Bug          | `[bug] …`, label `bug`       | [Reported bugs](../BUGS.md) | Link the report and issue both ways; update the status when it changes                    |
 | Caveat       | `[caveat] …`, label `caveat` | [Caveats](../CAVEATS.md)    | Describe the limitation and a recommendation; post the recommendation as an issue comment |
 | Blocked task | Existing issue or milestone  | [Pending tasks](../TODO.md) | Record the blocker, confirmed state and steps to resume; link it from the roadmap         |
-| Edge case    | None until confirmed         | [Edge cases](../EDGE.md)    | A possible scenario to test, not a confirmed bug                                          |
+| Edge case    | `[edge] …`                   | [Edge cases](../EDGE.md)    | A scenario to test, not a confirmed bug; close it once complete, as described below       |
+
+An edge case is complete when every part the development container and CI can
+test is covered by tests, every other part is a manual check in
+[pending tasks](../TODO.md) or a limitation in [caveats](../CAVEATS.md), and
+every finding recorded for it is fixed, tracked as a bug, recorded as a caveat
+or handed off. Mark it **Complete** in the [edge cases](../EDGE.md) and close
+its issue as completed. Confirmed defects are tracked as bugs and don't keep an
+edge case open.
 
 Every bug and caveat issue is added to the project board. Bug and caveat issues
 stay open until they are resolved, even after a related milestone merges.

@@ -190,7 +190,7 @@ private Q_SLOTS:
         QCOMPARE(target.insertDetachedTab(0, unpinned, false), 2);
         QVERIFY(target.isLocked(2));
         QCOMPARE(target.currentIndex(), 1);
-        QCOMPARE(target.insertDetachedTab(0, TabModel::DetachedTab{}), -1);
+        QCOMPARE(target.insertDetachedTab(0, TabModel::DetachedTab{.history = NavigationHistory{}, .name = {}}), -1);
     }
 
     void moveTabTracksCurrent()

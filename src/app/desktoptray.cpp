@@ -102,12 +102,12 @@ void DesktopTray::applyGlobalShortcut()
             const QKeySequence kept = QKeySequence::fromString(state.readEntry(DisabledGlobalShortcutKey, QString()), QKeySequence::PortableText);
             KGlobalAccel::self()->setShortcut(m_toggleAction, kept.isEmpty() ? QList<QKeySequence>() : QList<QKeySequence>{kept}, KGlobalAccel::NoAutoloading);
             state.deleteEntry(DisabledGlobalShortcutKey);
-            state.sync();
+            state.syncNow();
         }
     } else if (!Settings::globalShortcut() && registered) {
         KConfigGroup state = trayState();
         state.writeEntry(DisabledGlobalShortcutKey, KGlobalAccel::self()->shortcut(m_toggleAction).value(0).toString(QKeySequence::PortableText));
-        state.sync();
+        state.syncNow();
         KGlobalAccel::self()->removeAllShortcuts(m_toggleAction);
     }
 }
@@ -161,7 +161,7 @@ void DesktopTray::setGlobalShortcut(const QKeySequence &sequence)
     }
     KConfigGroup state = trayState();
     state.writeEntry(DisabledGlobalShortcutKey, sequence.toString(QKeySequence::PortableText));
-    state.sync();
+    state.syncNow();
 }
 
 void DesktopTray::setHostProbe(std::function<bool()> probe)

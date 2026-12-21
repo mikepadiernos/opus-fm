@@ -61,8 +61,8 @@ private Q_SLOTS:
         config->group(u"RestoreTestEdited"_s).writeEntry("Value", u"backup"_s);
         config->group(u"RestoreTestDeleted"_s).writeEntry("Value", u"backup"_s);
         state->group(u"RestoreTestLayout"_s).writeEntry("Main", 320);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
 
         m_dialog = std::make_unique<SettingsDialog>(&m_places, nullptr);
         m_dialog->setDismissalConfirmation([](const QString &, bool) {
@@ -80,8 +80,8 @@ private Q_SLOTS:
         // Kept as they are by a restore.
         config->group(u"CustomCommands"_s).writeEntry("Command", u"tool"_s);
         state->group(u"Session"_s).writeEntry("Tab", u"/current"_s);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         m_rows.clear();
         m_texts.clear();
     }

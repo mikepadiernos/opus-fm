@@ -665,7 +665,7 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     connect(this, &QDialog::finished, this, [this] {
         KConfigGroup pages = SettingsPages::stateGroup();
         SettingsPages::setLastPage(pages, currentPageRef());
-        pages.sync();
+        pages.syncNow();
         if (const auto next = std::exchange(m_afterClose, nullptr)) {
             next();
         }
@@ -886,7 +886,7 @@ void SettingsDialog::storeFavoritePageTitles()
         }
     }
     SettingsPages::setTitles(group, titles);
-    group.sync();
+    group.syncNow();
 }
 
 void SettingsDialog::updateFavoritePageButton()
@@ -2014,7 +2014,7 @@ QWidget *SettingsDialog::createSearchPage()
     connect(clearHistory, &QPushButton::clicked, this, [clearHistory, history] {
         KConfigGroup group = history();
         SearchHistory::save(group, {});
-        group.sync();
+        group.syncNow();
         clearHistory->setEnabled(false);
     });
     layout->addLayout(panel);
@@ -5578,7 +5578,7 @@ void SettingsDialog::refreshServiceMenus()
                 [key](bool shown) {
                     KConfig config(QLatin1String(ServiceMenus::ConfigFile), KConfig::NoGlobals);
                     config.group(QLatin1String(ServiceMenus::ShowGroup)).writeEntry(key, shown);
-                    config.sync();
+                    config.syncNow();
                 },
                 shownByDefault,
                 SettingsImpact::Impact::ServiceMenus);
@@ -5641,7 +5641,7 @@ QWidget *SettingsDialog::createConfirmationsPage()
             [key](bool confirm) {
                 KConfigGroup group = kioConfirmations();
                 group.writeEntry(key, confirm);
-                group.sync();
+                group.syncNow();
             },
             defaultValue,
             SettingsImpact::Impact::KioSettings);
@@ -5712,7 +5712,7 @@ void SettingsDialog::updateSettings()
             }
         }
         group.writeEntry("Patterns", patterns);
-        group.sync();
+        group.syncNow();
         const QSignalBlocker blocker(m_selectionFilters);
         m_selectionFilters->setRules(patterns);
         m_savedSelectionFilters = m_selectionFilters->rules();
@@ -5721,7 +5721,7 @@ void SettingsDialog::updateSettings()
     if (previewLimit != m_savedPreviewLimit) {
         KConfigGroup previews = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("PreviewSettings"));
         previews.writeEntry("MaximumSize", previewLimit);
-        previews.sync();
+        previews.syncNow();
         m_savedPreviewLimit = previewLimit;
     }
     for (const SharedToggle &toggle : std::as_const(m_sharedToggles)) {
@@ -5730,14 +5730,14 @@ void SettingsDialog::updateSettings()
     if (const auto associations = m_activityAssociations->associations(); associations != m_savedActivityAssociations) {
         const KSharedConfigPtr config = KSharedConfig::openConfig();
         ActivityAssociations::save(config->group(QLatin1String(ActivityAssociations::Group)), associations);
-        config->sync();
+        config->syncNow();
         m_savedActivityAssociations = associations;
     }
     if (const auto assignments = m_desktopWorkspaces->assignments(); assignments != m_savedDesktopWorkspaces) {
         const KSharedConfigPtr config = KSharedConfig::openConfig();
         KConfigGroup group = config->group(QStringLiteral("KWinVirtualDesktops"));
         KWinScript::writeDesktopWorkspaces(group, assignments);
-        config->sync();
+        config->syncNow();
         m_savedDesktopWorkspaces = assignments;
     }
     // The workspace vaults are stored with their workspaces; a failure is reported in their group.

@@ -595,7 +595,7 @@ QString writeIntegration(const QString &appImage, const QString &embeddedDesktop
     }
     group.writeEntry("Terminal", terminal);
     group.writeEntry("X-AppImage-Path", QFileInfo(appImage).absoluteFilePath());
-    if (!config.sync()) {
+    if (!config.syncNow()) {
         return i18nc("@info", "Could not write the menu entry %1.", file);
     }
     return {};

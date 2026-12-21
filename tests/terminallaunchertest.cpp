@@ -425,7 +425,7 @@ private Q_SLOTS:
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("RemoteProfiles"));
         const auto removeProfiles = qScopeGuard([&group] {
             group.deleteGroup();
-            group.sync();
+            group.syncNow();
         });
         QVERIFY(RemoteProfiles::save(group, profiles));
 
@@ -573,7 +573,7 @@ private Q_SLOTS:
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("RemoteProfiles"));
         const auto removeProfiles = qScopeGuard([&group] {
             group.deleteGroup();
-            group.sync();
+            group.syncNow();
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("RemoteMounts"));
         });
         QVERIFY(RemoteProfiles::save(group, profiles));

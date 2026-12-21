@@ -70,7 +70,7 @@ private Q_SLOTS:
         Settings::self()->setDefaults();
         QApplication::setQuitOnLastWindowClosed(true);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Tray"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void registersTheGlobalShortcutAction()

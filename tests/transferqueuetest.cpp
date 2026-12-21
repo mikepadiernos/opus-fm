@@ -2,6 +2,8 @@
 
 #include "transferqueue.h"
 
+#include <QHash>
+#include <QPointer>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -156,6 +158,110 @@ private Q_SLOTS:
         QCOMPARE(canceled.size(), 1);
         QCoreApplication::processEvents();
         QVERIFY(!waitingStarted);
+    }
+
+    void cancelsAPausedTransferAndStartsTheNext()
+    {
+        TransferQueue queue;
+        QPointer<FakeTransfer> first;
+        FakeTransfer *second = nullptr;
+        auto *one = queue.enqueue(QStringLiteral("one"), [&] {
+            first = new FakeTransfer;
+            return first.data();
+        });
+        auto *two = queue.enqueue(QStringLiteral("two"), [&] {
+            second = new FakeTransfer;
+            return second;
+        });
+        QTRY_COMPARE(one->state(), QueuedTransfer::State::Running);
+        QVERIFY(one->suspend());
+        QCOMPARE(one->state(), QueuedTransfer::State::Paused);
+        QCOMPARE(two->state(), QueuedTransfer::State::Waiting);
+
+        QSignalSpy result(one, &KJob::result);
+        QVERIFY(one->kill(KJob::EmitResult));
+        QCOMPARE(one->state(), QueuedTransfer::State::Canceled);
+        QCOMPARE(result.size(), 1);
+        QCOMPARE(one->error(), int(KJob::KilledJobError));
+        // The paused job is stopped, and the waiting transfer takes its place.
+        QTRY_VERIFY(!first);
+        QTRY_COMPARE(two->state(), QueuedTransfer::State::Running);
+        QVERIFY(second);
+        second->finish();
+        QCOMPARE(two->state(), QueuedTransfer::State::Completed);
+    }
+
+    void startsTheNextTransferAfterAFailure()
+    {
+        TransferQueue queue;
+        FakeTransfer *first = nullptr;
+        FakeTransfer *second = nullptr;
+        auto *one = queue.enqueue(QStringLiteral("one"), [&] {
+            first = new FakeTransfer;
+            return first;
+        });
+        auto *two = queue.enqueue(QStringLiteral("two"), [&] {
+            second = new FakeTransfer;
+            return second;
+        });
+        QTRY_VERIFY(first);
+        QCOMPARE(two->state(), QueuedTransfer::State::Waiting);
+        first->finish(KJob::UserDefinedError);
+        QCOMPARE(one->state(), QueuedTransfer::State::Failed);
+        QVERIFY(!one->failure().isEmpty());
+        QTRY_COMPARE(two->state(), QueuedTransfer::State::Running);
+        QVERIFY(second);
+        second->finish();
+        QCOMPARE(two->state(), QueuedTransfer::State::Completed);
+    }
+
+    void clearingFinishedKeepsActiveTransfers()
+    {
+        TransferQueue queue;
+        queue.setConcurrency(2);
+        QHash<QString, FakeTransfer *> jobs;
+        const auto add = [&queue, &jobs](const QString &name) {
+            return queue.enqueue(name, [&jobs, name] {
+                auto *job = new FakeTransfer;
+                jobs.insert(name, job);
+                return job;
+            });
+        };
+        auto *completed = add(QStringLiteral("completed"));
+        auto *failed = add(QStringLiteral("failed"));
+        QTRY_VERIFY(jobs.contains(QStringLiteral("completed")) && jobs.contains(QStringLiteral("failed")));
+        jobs.value(QStringLiteral("completed"))->finish();
+        jobs.value(QStringLiteral("failed"))->finish(KJob::UserDefinedError);
+        QCOMPARE(completed->state(), QueuedTransfer::State::Completed);
+        QCOMPARE(failed->state(), QueuedTransfer::State::Failed);
+
+        auto *running = add(QStringLiteral("running"));
+        auto *paused = add(QStringLiteral("paused"));
+        auto *waiting = add(QStringLiteral("waiting"));
+        auto *canceled = add(QStringLiteral("canceled"));
+        QTRY_COMPARE(running->state(), QueuedTransfer::State::Running);
+        QTRY_COMPARE(paused->state(), QueuedTransfer::State::Running);
+        QVERIFY(paused->suspend());
+        QCOMPARE(waiting->state(), QueuedTransfer::State::Waiting);
+        QVERIFY(canceled->kill(KJob::EmitResult));
+        QCOMPARE(canceled->state(), QueuedTransfer::State::Canceled);
+
+        queue.clearFinished();
+        QCOMPARE(queue.entries(), (QList<QueuedTransfer *>{running, paused, waiting}));
+        QCOMPARE(running->state(), QueuedTransfer::State::Running);
+        QCOMPARE(paused->state(), QueuedTransfer::State::Paused);
+        QCOMPARE(waiting->state(), QueuedTransfer::State::Waiting);
+
+        // The kept transfers are still controlled by the queue.
+        QVERIFY(paused->resume());
+        QCOMPARE(paused->state(), QueuedTransfer::State::Running);
+        jobs.value(QStringLiteral("running"))->finish();
+        QCOMPARE(running->state(), QueuedTransfer::State::Completed);
+        QTRY_COMPARE(waiting->state(), QueuedTransfer::State::Running);
+        jobs.value(QStringLiteral("paused"))->finish(KJob::UserDefinedError);
+        QCOMPARE(paused->state(), QueuedTransfer::State::Failed);
+        jobs.value(QStringLiteral("waiting"))->finish();
+        QCOMPARE(waiting->state(), QueuedTransfer::State::Completed);
     }
 
     void handlesFactoryFailure()

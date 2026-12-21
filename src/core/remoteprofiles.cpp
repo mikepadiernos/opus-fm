@@ -358,7 +358,7 @@ bool RemoteProfiles::save(KConfigGroup group, QList<Profile> &profiles, QString 
         }
     }
     group.writeEntry(orderKey, order);
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         if (error) {
             *error = i18nc("@info", "Could not save remote connections.");
         }

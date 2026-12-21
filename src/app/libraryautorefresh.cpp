@@ -154,7 +154,7 @@ void LibraryAutoRefresh::recordRefresh(const QString &root, const QDateTime &tim
 {
     KConfigGroup group = refreshTimes();
     group.writeEntry(timeKey(root), time.toUTC());
-    group.sync();
+    group.syncNow();
 }
 
 void LibraryAutoRefresh::startNext()

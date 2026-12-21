@@ -83,7 +83,7 @@ void SystemKWinBackend::setPluginEnabled(bool enabled)
     KConfig kwinrc(QStringLiteral("kwinrc"), KConfig::NoGlobals);
     KConfigGroup plugins = pluginsGroup(kwinrc);
     plugins.writeEntry(KWinScript::enabledKey(), enabled);
-    kwinrc.sync();
+    kwinrc.syncNow();
 }
 
 void SystemKWinBackend::forgetPluginEnabled()
@@ -91,7 +91,7 @@ void SystemKWinBackend::forgetPluginEnabled()
     KConfig kwinrc(QStringLiteral("kwinrc"), KConfig::NoGlobals);
     KConfigGroup plugins = pluginsGroup(kwinrc);
     plugins.deleteEntry(KWinScript::enabledKey());
-    kwinrc.sync();
+    kwinrc.syncNow();
 }
 
 void SystemKWinBackend::startScripts()
@@ -258,7 +258,7 @@ void KWinIntegration::setOptions(const KWinScript::Options &options)
 {
     KConfigGroup group = m_config->group(QStringLiteral("KWinScript"));
     KWinScript::writeOptions(group, options);
-    group.sync();
+    group.syncNow();
     requestSync();
 }
 
@@ -271,7 +271,7 @@ void KWinIntegration::setDropDown(const KWinScript::DropDown &dropDown)
 {
     KConfigGroup group = m_config->group(QStringLiteral("KWinScript"));
     KWinScript::writeDropDown(group, dropDown);
-    group.sync();
+    group.syncNow();
     requestSync();
 }
 
@@ -284,7 +284,7 @@ void KWinIntegration::setDesktopWorkspaces(const QMap<QString, QString> &assignm
 {
     KConfigGroup group = m_config->group(QStringLiteral("KWinVirtualDesktops"));
     KWinScript::writeDesktopWorkspaces(group, assignments);
-    m_config->sync();
+    m_config->syncNow();
 }
 
 QList<KWinScript::Desktop> KWinIntegration::desktops() const
@@ -421,7 +421,7 @@ void KWinIntegration::WindowChanged(const QString &placement)
     }
     KConfigGroup group = m_stateConfig->group(QStringLiteral("KWinWindowPlacements"));
     KWinScript::writePlacement(group, workspaceId, *parsed);
-    group.sync();
+    group.syncNow();
 }
 
 void KWinIntegration::DesktopsChanged(const QString &desktops)

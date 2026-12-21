@@ -67,7 +67,7 @@ private Q_SLOTS:
         second.primaryFolder = QUrl::fromLocalFile(QDir::homePath());
         second.removed = true;
         ActivityAssociations::save(config.group(QLatin1String(ActivityAssociations::Group)), {second, first});
-        config.sync();
+        config.syncNow();
 
         KConfig reread(dir.filePath(QStringLiteral("rc")), KConfig::SimpleConfig);
         const QList<Association> loaded = ActivityAssociations::load(reread.group(QLatin1String(ActivityAssociations::Group)));
