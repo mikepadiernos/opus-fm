@@ -285,13 +285,13 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     selection keeping a file in each group, including tied dates, and excluded
     symbolic links and missing files; [dialog
     tests](../tests/duplicatefinderdialogtest.cpp) cover refusing stale groups
-    and confirming before a whole group is trashed. Hard links and a file
-    reached through two paths are not assessed.
-  - **Note:** Candidates are told apart by path, not by device and inode. A file
-    reached through two paths, such as a bind mount inside the scanned folder,
-    would form a group by itself, and trashing one path would remove the only
-    copy. Hard links are listed as separate files; see [duplicate
-    finder](CAVEATS.md#duplicate-finder).
+    and confirming before a whole group is trashed. They also cover a hard link
+    and a file reached through a linked folder, which count as one file.
+  - **Note:** Paths that reach the same file count as one file, listed under the
+    first path found, so they are never offered as duplicates of each other;
+    previously, a file reached through a bind mount inside the scanned folder
+    could be trashed as a duplicate of itself ([#1138][issue-1138]). See
+    [duplicate finder](CAVEATS.md#duplicate-finder).
 - **Stale sync plan** · [#505][issue-505]
   - **Exercise:** Change a source, target or parent directory after comparison,
     including replacing a directory with a symlink.
@@ -304,10 +304,11 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     operations completed before a failure; [dialog
     tests](../tests/foldersyncdialogtest.cpp) cover reporting a changed
     destination. A source parent or a root replaced by a link is not assessed.
-  - **Note:** When a copy fails after its new file was installed, or a created
-    folder can't be inspected afterwards, that operation is left out of the
-    completed list; the error says that this or earlier operations may already
-    have changed files.
+  - **Note:** A copy whose new file was installed before a later step failed,
+    such as removing its staging folder, is listed as completed, and every
+    failure says that this or earlier operations may already have changed files
+    ([#1139][issue-1139]). Sync tests cover a staging folder that can't be
+    removed.
 - **Overlapping or aliased roots** · [#506][issue-506]
   - **Exercise:** Compare nested roots, symlinked roots and files sharing an
     inode.
@@ -467,8 +468,9 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     linked folders that are not followed and an unreadable folder reported as an
     error, when not run as root. Hidden entries, which live search always
     includes, are not assessed.
-  - **Note:** Excluding the search folder itself returns no results and no
-    notice, which looks the same as no matches.
+  - **Note:** Excluding the search folder itself returns no results and a notice
+    naming the folder, so it isn't mistaken for no matches
+    ([#1141][issue-1141]).
   - **Note:** The pane's name filter shows its scope and a _shown of total_
     count, and its tooltip counts the items Ignored names and other filters
     hide; a filter restored with the session shows the filter bar.
@@ -637,11 +639,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Coverage:** [Backup tests](../tests/settingsbackuptest.cpp) cover corrupt,
     oversized, locked and credential-bearing backups refused before staging or
     applying, with settings unchanged, and a restore that waits for startup and
-    then removes its pending file. A failure between restoring settings and
-    layout and an unwritable destination are not assessed.
+    then removes its pending file. When not run as root, they also cover a
+    layout that can't be written, after which the settings are rolled back and
+    the error says so, and a pending restore that can't be removed. An
+    unwritable settings file is not assessed.
   - **Note:** If a restore succeeds but its pending file can't be removed,
-    startup shows **Could Not Restore Settings**, says to remove the file only
-    to cancel the restore and quits; the next start applies the restore again.
+    Plasma Opus starts with the restored settings and warns that the backup will
+    be restored again at the next start unless the file is removed
+    ([#1140][issue-1140]).
 - **Sensitive data in backups** · [#520][issue-520]
   - **Exercise:** Use synthetic secrets in varied key names, values and URLs.
   - **Verify:** The actual backup and restored configuration.
@@ -666,9 +671,9 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     a helper program without shell interpolation. Paths with line breaks or
     Unicode are not assessed.
   - **Note:** Selected paths are absolute, so a name with a leading dash can't
-    become an option. With several items selected, `{path}` and `%f` use the
-    first in sorted order, not the current item, and leave out the others
-    without notice.
+    become an option. As the command dialog states, `{path}` and `%f` use the
+    first selected item in sorted order, and `{paths}` and `%F` use all of
+    them.
 - **Configuration changed elsewhere** · [#522][issue-522]
   - **Exercise:** Open settings in multiple windows and change shared KDE or
     immediately applied data while another dialog has pending edits.
@@ -1302,3 +1307,7 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 [issue-1120]: https://github.com/mikepadiernos/opus-fm/issues/1120
 [issue-1121]: https://github.com/mikepadiernos/opus-fm/issues/1121
 [issue-1122]: https://github.com/mikepadiernos/opus-fm/issues/1122
+[issue-1138]: https://github.com/mikepadiernos/opus-fm/issues/1138
+[issue-1139]: https://github.com/mikepadiernos/opus-fm/issues/1139
+[issue-1140]: https://github.com/mikepadiernos/opus-fm/issues/1140
+[issue-1141]: https://github.com/mikepadiernos/opus-fm/issues/1141
