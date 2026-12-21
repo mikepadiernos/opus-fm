@@ -210,7 +210,7 @@ QString writeAccentScheme(const QString &file, const ColorSchemes::Overrides &ov
             group.writeEntry("DecorationHover", accent);
         }
     }
-    return config.sync() ? target : QString();
+    return config.syncNow() ? target : QString();
 }
 
 /// Installed scheme files by base name; earlier, user folders win.
