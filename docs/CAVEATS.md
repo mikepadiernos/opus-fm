@@ -1437,8 +1437,9 @@ Folder synchronization has these limits
   but not necessarily ownership, ACLs, extended attributes, sparse layout or
   other metadata. Linux `renameat2` with `RENAME_NOREPLACE` support is required.
 - **Recovery and races:** Operations are not registered with KIO undo or
-  transactional. Errors or cancellation can leave partial results, and the
-  current operation may already have changed files. Private `.opus-sync-*`
+  transactional. Errors or cancellation can leave partial results. An operation
+  whose change took effect is listed as completed even if a later step, such as
+  removing its staging folder, failed. Private `.opus-sync-*`
   staging folders or backups may remain after errors or crashes. Snapshot and
   identity checks reduce but cannot eliminate races with other processes
   changing or moving items.
