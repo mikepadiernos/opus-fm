@@ -381,6 +381,114 @@ private Q_SLOTS:
         QTRY_COMPARE(view->selectedItems().first().url(), second);
     }
 
+    void tabChangesDuringLoadingKeepEachTabsState()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("a")));
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("b")));
+        for (int i = 0; i < 80; ++i) {
+            QFile file(root.filePath(QStringLiteral("a/%1.txt").arg(i, 3, 10, QLatin1Char('0'))));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        QFile other(root.filePath(QStringLiteral("b/other.txt")));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.close();
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a")));
+        const QUrl b = QUrl::fromLocalFile(root.filePath(QStringLiteral("b")));
+        const QUrl selected = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/005.txt")));
+        const QUrl revealed = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/070.txt")));
+        const QUrl otherUrl = QUrl::fromLocalFile(other.fileName());
+        MainWindow window;
+        Pane *pane = paneWith(window, {a});
+        window.resize(600, 300);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = pane->view();
+        auto *scroll = view->currentView()->verticalScrollBar();
+
+        // The first tab remembers a selection and scroll position in a, then shows b.
+        QTRY_COMPARE(view->itemCount(), 80);
+        view->selectUrls({selected});
+        QTRY_VERIFY(scroll->maximum() > 5);
+        scroll->setValue(5);
+        pane->setUrl(b);
+        QTRY_COMPARE(view->itemCount(), 1);
+        QTRY_VERIFY(!view->isLoading());
+        // A second tab shows b with its own selection.
+        pane->openInNewTab(b, true);
+        QTRY_VERIFY(!view->isLoading());
+        view->selectUrls({otherUrl});
+
+        // Going back in the first tab, then switching away before its listing finishes.
+        pane->tabs()->setCurrentIndex(0);
+        QTRY_VERIFY(!view->isLoading());
+        pane->goBack();
+        QCOMPARE(pane->url(), a);
+        pane->tabs()->setCurrentIndex(1);
+        // A late end of the first tab's listing doesn't restore its state into the second tab.
+        Q_EMIT view->loadingChanged(false);
+        QTRY_COMPARE(view->url(), b);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QCOMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().first().url(), otherUrl);
+
+        // The first tab still gets its own state back once it is shown.
+        pane->tabs()->setCurrentIndex(0);
+        QTRY_COMPARE(view->itemCount(), 80);
+        QTRY_COMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().first().url(), selected);
+        QTRY_COMPARE(scroll->value(), 5);
+
+        // A reveal started in one tab isn't finished in another tab showing the same folder.
+        pane->openInNewTab(b, true);
+        QTRY_VERIFY(!view->isLoading());
+        pane->revealUrl(revealed);
+        QCOMPARE(pane->url(), a);
+        pane->tabs()->setCurrentIndex(0);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QCOMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().first().url(), selected);
+
+        // Moving a tab while its folder loads keeps its state with it.
+        pane->tabs()->setCurrentIndex(1);
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        view->selectUrls({otherUrl});
+        pane->tabs()->setCurrentIndex(0);
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        pane->goBack();
+        QVERIFY(pane->tabs()->moveTab(0, 2));
+        QCOMPARE(pane->tabs()->currentIndex(), 2);
+        QTRY_COMPARE(view->itemCount(), 80);
+        QTRY_COMPARE(view->selectedItems().size(), 1);
+        QCOMPARE(view->selectedItems().first().url(), selected);
+
+        // Closing the loading tab leaves the tab shown next with its own state.
+        const int loading = pane->tabs()->currentIndex();
+        const int next = loading == pane->tabs()->count() - 1 ? loading - 1 : loading + 1;
+        pane->tabs()->setCurrentIndex(next);
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        view->selectUrls({otherUrl});
+        pane->tabs()->setCurrentIndex(loading);
+        QTRY_VERIFY(!view->isLoading());
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        pane->goBack();
+        QVERIFY(pane->tabs()->closeTab(loading));
+        Q_EMIT view->loadingChanged(false);
+        QCOMPARE(pane->tabs()->count(), 2);
+        QTRY_COMPARE(view->url(), b);
+        QTRY_VERIFY(!view->isLoading());
+        QTRY_COMPARE(view->selectedItems().size(), 1);
+        QTest::qWait(100);
+        QCOMPARE(view->selectedItems().first().url(), otherUrl);
+    }
+
     void historyRestoresSelectionInsideExpandedFolders()
     {
         QTemporaryDir root;
