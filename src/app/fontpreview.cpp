@@ -39,7 +39,7 @@ void migrateSampleText()
         Settings::self()->save();
     }
     state.deleteEntry("SampleText");
-    state.sync();
+    state.syncNow();
 }
 }
 

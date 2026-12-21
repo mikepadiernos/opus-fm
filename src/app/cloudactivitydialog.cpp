@@ -500,7 +500,7 @@ void CloudActivityDialog::saveLimits()
     m_cacheAge->setEnabled(limits.cacheMiB > 0);
     KConfigGroup group = m_config->group(limitsGroup);
     CloudActivity::saveLimits(group, limits);
-    group.sync();
+    group.syncNow();
     Q_EMIT limitsChanged(limits);
 }
 

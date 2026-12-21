@@ -134,7 +134,7 @@ void migrate(const QString &uiRcPath)
     const ShortcutStorage::XmlGuiShortcuts found = takeFromUiRc(uiRcPath);
     if (!found.shortcuts.isEmpty() || !ShortcutStorage::isCurrent(shortcuts)) {
         ShortcutStorage::migrate(shortcuts, found);
-        shortcuts.sync();
+        shortcuts.syncNow();
     }
 }
 
@@ -171,7 +171,7 @@ void save(KXmlGuiWindow *window)
         ShortcutStorage::write(shortcuts, action->objectName(), action->shortcuts(), defaults(action));
     }
     ShortcutStorage::markCurrent(shortcuts);
-    shortcuts.sync();
+    shortcuts.syncNow();
     // The actions already have what KDE's editor saved there, which is now stored.
     takeFromUiRc(window->localXMLFile());
 }
@@ -181,7 +181,7 @@ void forget(const QString &name)
     KConfigGroup shortcuts = group();
     if (!name.isEmpty() && name != QLatin1String(ShortcutStorage::VersionKey) && shortcuts.hasKey(name)) {
         shortcuts.deleteEntry(name);
-        shortcuts.sync();
+        shortcuts.syncNow();
     }
 }
 

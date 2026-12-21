@@ -588,7 +588,7 @@ QGroupBox *SettingsDialog::createFileChooserGroup()
     connect(forget, &QPushButton::clicked, group, [=] {
         const KSharedConfigPtr state = sharedState();
         state->deleteGroup(FileChooser::stateGroupName());
-        if (state->sync()) {
+        if (state->syncNow()) {
             report(message, KMessageWidget::Positive, i18nc("@info", "The file chooser no longer remembers the folders of earlier choices."));
         } else {
             report(message, KMessageWidget::Error, i18nc("@info", "Could not forget the folders of earlier choices."));

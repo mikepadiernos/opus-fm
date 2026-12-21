@@ -129,7 +129,7 @@ void ActivityController::setAssociations(const QList<ActivityAssociations::Assoc
 {
     auto config = KSharedConfig::openConfig();
     ActivityAssociations::save(config->group(QLatin1String(ActivityAssociations::Group)), associations);
-    config->sync();
+    config->syncNow();
 }
 
 void ActivityController::applySettings()
