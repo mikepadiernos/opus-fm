@@ -462,6 +462,38 @@ private Q_SLOTS:
         QCOMPARE(second.readAll(), QByteArray("unexpected"));
     }
 
+    void reportsAnInstalledCopyWhoseCleanupFailed()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("left")));
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("right")));
+        QVERIFY(writeFile(root.filePath(QStringLiteral("left/a")), "first"));
+        QVERIFY(writeFile(root.filePath(QStringLiteral("left/b")), "second"));
+        const auto comparison = FolderSync::compare(root.filePath(QStringLiteral("left")), root.filePath(QStringLiteral("right")), {});
+        QVERIFY2(comparison.error.isEmpty(), qPrintable(comparison.error));
+        // While the first file is copied, put an unexpected item in its
+        // temporary folder, so removing that folder fails after installation.
+        bool blocked = false;
+        const auto result = FolderSync::apply(comparison, {FolderSync::Action::CopyToRight, FolderSync::Action::CopyToRight}, false, false, [&] {
+            const QDir destination(root.filePath(QStringLiteral("right")));
+            const QStringList stages = destination.entryList({QStringLiteral(".opus-sync-*")}, QDir::Hidden | QDir::Dirs);
+            if (!blocked && stages.size() == 1) {
+                blocked = writeFile(QDir(destination.filePath(stages.first())).filePath(QStringLiteral("unexpected")), "x");
+            }
+            return false;
+        });
+        QVERIFY(blocked);
+        QVERIFY(!result.error.isEmpty());
+        QVERIFY(result.error.contains(QStringLiteral("may already have changed files")));
+        QFile first(root.filePath(QStringLiteral("right/a")));
+        QVERIFY(first.open(QIODevice::ReadOnly));
+        QCOMPARE(first.readAll(), QByteArray("first"));
+        // The installed file is reported, and the batch stops before the next.
+        QCOMPARE(result.completed, QStringList({QStringLiteral("a")}));
+        QVERIFY(!QFile::exists(root.filePath(QStringLiteral("right/b"))));
+    }
+
     void refusesChangedSourcesAndDeletionTargets()
     {
         QTemporaryDir root;

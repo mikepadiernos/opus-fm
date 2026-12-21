@@ -19,6 +19,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <unistd.h>
+
 namespace
 {
 bool writeEntries(KTar &archive, const QByteArray &settings, const QByteArray &layout)
@@ -327,6 +329,70 @@ private Q_SLOTS:
         QTest::newRow("escaped session group") << settings << QByteArray("[Sess\\x69on]\nTab=/backup\n") << true << QStringLiteral("Session") << QString();
         QTest::newRow("escaped expanded folders") << settings << QByteArray("[Panels]\nFolders\\x45xpanded=/backup\n") << true << QStringLiteral("Panels")
                                                   << QStringLiteral("FoldersExpanded");
+    }
+
+    void reportsARestoreWhosePendingFileRemains()
+    {
+        if (::geteuid() == 0) {
+            QSKIP("Permissions don't restrict root.");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, "[Preferences]\nTheme=restored\n", "[SplitterSizes]\nMain=320\n"));
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        // The pending restore can't be removed from a folder that can't be written.
+        QVERIFY(QFile::setPermissions(dataDirectory, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto restore = qScopeGuard([&dataDirectory] {
+            QFile::setPermissions(dataDirectory, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+
+        bool applied = false;
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state, &applied);
+        QVERIFY(!error.isEmpty());
+        QVERIFY(applied);
+        QCOMPARE(config->group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("restored"));
+        QVERIFY(QFile::exists(SettingsBackup::pendingRestorePath(dataDirectory)));
+    }
+
+    void rollsBackAndSaysSoWhenTheLayoutCannotBeRestored()
+    {
+        if (::geteuid() == 0) {
+            QSKIP("Permissions don't restrict root.");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("state")));
+        const QString stateFolder = root.filePath(QStringLiteral("state"));
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(QDir(stateFolder).filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
+        QVERIFY(config->sync());
+        QVERIFY(state->sync());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, "[Preferences]\nTheme=restored\n", "[SplitterSizes]\nMain=320\n"));
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        // The layout can't be replaced in a folder that can't be written.
+        QVERIFY(QFile::setPermissions(stateFolder, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto restore = qScopeGuard([&stateFolder] {
+            QFile::setPermissions(stateFolder, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+
+        bool applied = true;
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state, &applied);
+        QVERIFY(!applied);
+        QVERIFY2(error.contains(QStringLiteral("rolled back")), qPrintable(error));
+        config->reparseConfiguration();
+        QCOMPARE(config->group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("current"));
+        QVERIFY(QFile::exists(SettingsBackup::pendingRestorePath(dataDirectory)));
     }
 
     void neverRestoresExcludedSettingsHiddenFromTextFilters()
