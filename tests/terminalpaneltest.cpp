@@ -40,6 +40,18 @@
 #include <QToolButton>
 #include <QTreeView>
 
+namespace
+{
+/// A stand-in for atuin that records its arguments in @p marker. It writes
+/// them under another name and renames that into place, so the marker never
+/// appears half written.
+QByteArray standInAtuin(const QString &marker)
+{
+    const QByteArray path = marker.toLocal8Bit();
+    return "#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + path + ".tmp'\nmv '" + path + ".tmp' '" + path + "'\n";
+}
+}
+
 class TerminalPanelTest : public QObject
 {
     Q_OBJECT
@@ -147,7 +159,7 @@ private Q_SLOTS:
         QVERIFY(QDir().mkpath(QFileInfo(atuin).absolutePath()));
         QFile script(atuin);
         QVERIFY(script.open(QIODevice::WriteOnly));
-        script.write("#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + marker.toLocal8Bit() + "'\n");
+        script.write(standInAtuin(marker));
         script.close();
         QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
         action->trigger();
@@ -203,7 +215,7 @@ private Q_SLOTS:
         QVERIFY(QDir().mkpath(QFileInfo(atuin).absolutePath()));
         QFile script(atuin);
         QVERIFY(script.open(QIODevice::WriteOnly));
-        script.write("#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + marker.toLocal8Bit() + "'\n");
+        script.write(standInAtuin(marker));
         script.close();
         QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
         QVERIFY(QDir().mkpath(QFileInfo(Atuin::databasePath()).absolutePath()));
@@ -261,7 +273,17 @@ private Q_SLOTS:
         QCOMPARE(tabs->currentIndex(), 1);
 
         // The new-session mode opens one even beside an idle session, unless it has just been opened.
+        // The stand-in can still be running in the session the last search opened, which then
+        // counts as busy, so wait until it has exited.
         Settings::setAtuinSession(Settings::EnumAtuinSession::New);
+        TerminalInterface *opened = nullptr;
+        for (auto *part : panel.findChildren<KParts::ReadOnlyPart *>()) {
+            if (part->widget() == tabs->currentWidget()) {
+                opened = qobject_cast<TerminalInterface *>(part);
+            }
+        }
+        QVERIFY(opened);
+        QTRY_VERIFY(opened->foregroundProcessId() <= 0 || opened->foregroundProcessId() == opened->terminalProcessId());
         QVERIFY(QFile::remove(marker));
         panel.searchHistory(QUrl::fromLocalFile(folder.path()), true);
         QTRY_VERIFY2(QFile::exists(marker) && QFileInfo(marker).size() > 0, qPrintable(status->text()));
