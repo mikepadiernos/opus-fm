@@ -788,8 +788,8 @@ report, details, cancelling, clearing and a missing destination, and
 [#745](https://github.com/mikepadiernos/opus-fm/issues/745) checks the space an
 extraction needs before it starts, as in
 [Luciole](../philosophy/inspirations.md#luciole--interaction-details). **Extract
-to Other Pane**, through KIO or Ark, and **Extract Protected Archive to Other
-Pane** estimate the need in the background, then compare it with the
+to Other Pane**, through KIO or Ark, and **Extract Password-Protected Archive to
+Other Pane…** estimate the need in the background, then compare it with the
 destination's free space.
 
 - **Estimate:** The sizes the archive records, read from its headers with
@@ -847,8 +847,8 @@ application.
   extracting and by **Test Archive Integrity**, rather than producing a shorter
   file. Gzip files are checked against their stored checksum and length; the
   other formats use their own integrity checks.
-- **Other actions:** **Extract Protected Archive to Other Pane** doesn't apply
-  to these files, and **Open in Ark** stays available.
+- **Other actions:** **Extract Password-Protected Archive to Other Pane…**
+  doesn't apply to these files, and **Open in Ark** stays available.
 
 Plasma Opus serves these folders with its own read-only KIO worker, under the
 `opus-compressed` scheme. The worker doesn't claim these MIME types, so Dolphin

@@ -2535,9 +2535,9 @@ limits ([#853](https://github.com/mikepadiernos/opus-fm/issues/853),
 
 ## Space before extraction
 
-**Extract to Other Pane** and **Extract Protected Archive to Other Pane**
-estimate the space an extraction needs and ask before extracting when it may not
-fit, with these limits
+**Extract to Other Pane** and **Extract Password-Protected Archive to Other
+Pane…** estimate the space an extraction needs and ask before extracting when it
+may not fit, with these limits
 ([#854](https://github.com/mikepadiernos/opus-fm/issues/854),
 [#745](https://github.com/mikepadiernos/opus-fm/issues/745)). See
 [interaction](refinements/03-interaction.md#space-before-extraction) for what
