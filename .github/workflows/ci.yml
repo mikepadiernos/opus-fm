@@ -1,6 +1,7 @@
-# Lints with the pinned pre-commit hooks, and builds and tests Plasma Opus File
-# Manager in the documented Fedora development image. See docs/testing/ci.md for
-# what runs and what doesn't.
+# Lints with the pinned pre-commit hooks, validates the desktop and AppStream
+# files, and builds and tests Plasma Opus File Manager in the documented Fedora
+# development image. Advisory cppcheck and the scheduled sanitizer and stability
+# runs are described in docs/testing/ci.md.
 name: CI
 
 on:
@@ -8,14 +9,25 @@ on:
     branches: [develop, review, main]
   push:
     branches: [develop, review, main]
+  schedule:
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+
+env:
+  CONTAINER_CONTEXT: tools/dev-container
+  DEV_IMAGE: plasma-opus-dev
+  CMAKE_EXTRA_ARGS: "-DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DOPUSFM_THIN_ARCHIVES=ON"
+  PER_TEST_TIMEOUT: "900"
+  STABILITY_REPEATS: "5"
+  CPPCHECK_PATHS: src
+  CPPCHECK_STD: c++20
 
 jobs:
   lint:
@@ -24,6 +36,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -42,6 +56,45 @@ jobs:
       - name: Run pre-commit hooks
         run: pre-commit run --all-files --show-diff-on-failure
 
+      - name: Install desktop and AppStream validators
+        run: sudo apt-get update && sudo apt-get install -y appstream desktop-file-utils
+
+      - name: Validate desktop files
+        run: find . -name '*.desktop' -not -path './.git/*' -exec desktop-file-validate {} +
+
+      - name: Validate AppStream metadata
+        run: find . -name '*.metainfo.xml' -not -path './.git/*' -exec appstreamcli validate --no-net {} +
+
+  static-analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Run cppcheck
+        run: |
+          touch cppcheck.txt
+          cppcheck --enable=warning,style,performance --inline-suppr --quiet \
+            --std="$CPPCHECK_STD" --suppress=missingIncludeSystem \
+            --output-file=cppcheck.txt "$CPPCHECK_PATHS"
+          {
+            echo "### cppcheck findings"
+            echo '```'
+            cat cppcheck.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Set the repository variable REQUIRE_CPPCHECK_CLEAN to "true" to fail on any finding.
+      - name: Require a clean cppcheck report
+        if: vars.REQUIRE_CPPCHECK_CLEAN == 'true'
+        run: test -e cppcheck.txt && test ! -s cppcheck.txt
+
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
@@ -51,16 +104,13 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
-      - name: Check out Plasma Opus
+      - name: Checkout
         uses: actions/checkout@v7
         with:
-          path: opus-fm
+          persist-credentials: false
 
       - name: Build the development image
-        run: |
-          docker build -t plasma-opus-dev \
-            -f opus-fm/tools/dev-container/Containerfile \
-            opus-fm/tools/dev-container
+        run: docker build -t "$DEV_IMAGE" -f "$CONTAINER_CONTEXT/Containerfile" "$CONTAINER_CONTEXT"
 
       - name: Restore the compiler cache
         uses: actions/cache@v6
@@ -75,17 +125,96 @@ jobs:
       - name: Build
         run: |
           mkdir -p ccache
-          docker run --rm -v "$PWD/opus-fm:/src" -v "$PWD/ccache:/ccache" \
-            -e CCACHE_MAXSIZE=3G --tmpfs /src/.git/hooks plasma-opus-dev sh -c '
-            cmake -S . -B build-ci -G Ninja -DCMAKE_BUILD_TYPE=Release \
-              -DBUILD_TESTING=ON -DOPUSFM_THIN_ARCHIVES=ON &&
+          docker run --rm --tmpfs /src/.git/hooks -v "$GITHUB_WORKSPACE:/src" \
+            -v "$GITHUB_WORKSPACE/ccache:/ccache" -w /src \
+            -e CCACHE_DIR=/ccache -e CCACHE_MAXSIZE=3G -e CMAKE_EXTRA_ARGS \
+            "$DEV_IMAGE" sh -c '
+            cmake -S . -B build-ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+              -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+              $CMAKE_EXTRA_ARGS &&
             cmake --build build-ci &&
             ccache --show-stats'
-          df -h /
 
       - name: Test
         run: |
-          docker run --rm --shm-size=1g -v "$PWD/opus-fm:/src" plasma-opus-dev sh -c '
+          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -e PER_TEST_TIMEOUT -e QT_QPA_PLATFORM=offscreen "$DEV_IMAGE" sh -c '
+            export HOME="$(mktemp -d /tmp/home.XXXXXX)"
             export XDG_RUNTIME_DIR="$(mktemp -d /tmp/xdg.XXXXXX)"
             dbus-run-session -- ctest --test-dir build-ci --output-on-failure \
-              --timeout 900 -j4'
+              --no-tests=error --timeout "$PER_TEST_TIMEOUT" -j4'
+
+  sanitizers:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: ["address,undefined", "thread"]
+    env:
+      SANITIZER: ${{ matrix.sanitizer }}
+      ASAN_OPTIONS: halt_on_error=1:abort_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      TSAN_OPTIONS: halt_on_error=1
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the development image
+        run: docker build -t "$DEV_IMAGE" -f "$CONTAINER_CONTEXT/Containerfile" "$CONTAINER_CONTEXT"
+
+      - name: Build and test with sanitizer
+        run: |
+          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -e PER_TEST_TIMEOUT -e QT_QPA_PLATFORM=offscreen -e SANITIZER \
+            -e ASAN_OPTIONS -e UBSAN_OPTIONS -e TSAN_OPTIONS "$DEV_IMAGE" sh -c '
+            export HOME="$(mktemp -d /tmp/home.XXXXXX)"
+            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/xdg.XXXXXX)"
+            dbus-run-session -- sh tools/testing/sanitizers.sh "$SANITIZER" build-sanitize \
+              --no-tests=error --timeout "$PER_TEST_TIMEOUT" -j4'
+
+  stability:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the development image
+        run: docker build -t "$DEV_IMAGE" -f "$CONTAINER_CONTEXT/Containerfile" "$CONTAINER_CONTEXT"
+
+      - name: Build
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -e CMAKE_EXTRA_ARGS "$DEV_IMAGE" sh -c '
+            cmake -S . -B build-stability -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DBUILD_TESTING=ON $CMAKE_EXTRA_ARGS &&
+            cmake --build build-stability'
+
+      # -j1 keeps load-sensitive tests from competing for CPU with each other.
+      - name: Repeat tests until failure
+        run: |
+          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -e PER_TEST_TIMEOUT -e STABILITY_REPEATS -e QT_QPA_PLATFORM=offscreen \
+            "$DEV_IMAGE" sh -c '
+            export HOME="$(mktemp -d /tmp/home.XXXXXX)"
+            export XDG_RUNTIME_DIR="$(mktemp -d /tmp/xdg.XXXXXX)"
+            dbus-run-session -- ctest --test-dir build-stability --output-on-failure \
+              --no-tests=error --timeout "$PER_TEST_TIMEOUT" \
+              --repeat until-fail:"$STABILITY_REPEATS" --schedule-random -j1'
