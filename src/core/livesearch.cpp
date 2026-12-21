@@ -93,6 +93,8 @@ LiveSearch::Result LiveSearch::find(const QString &folder,
         }
     }
     if (filter.excludes(root.absoluteFilePath())) {
+        // Say so, or excluding the whole folder looks the same as no matches.
+        result.notices.append(i18nc("@info", "The search folder is excluded, so it wasn't searched: %1", root.absoluteFilePath()));
         return result;
     }
 
