@@ -373,7 +373,7 @@ bool NextcloudAccounts::save(KConfigGroup group, QList<Account> &accounts, QStri
         entry.writeEntry("Realm", account.realm);
     }
     group.writeEntry(orderKey, order);
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         if (error) {
             *error = i18nc("@info", "Could not save the Nextcloud accounts.");
         }

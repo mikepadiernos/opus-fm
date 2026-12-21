@@ -89,9 +89,9 @@ bool ViewSettings::migrateColumns(KConfigGroup &legacy, KConfigGroup &views)
             views.writeEntry(key, columns.contains(column));
         }
     }
-    views.sync();
+    views.syncNow();
     legacy.deleteEntry("VisibleColumns");
-    legacy.sync();
+    legacy.syncNow();
     return true;
 }
 

@@ -115,7 +115,7 @@ QString FolderGates::save()
     } else {
         group.writeEntry(GatesKey, entries);
     }
-    if (!m_config->sync()) {
+    if (!m_config->syncNow()) {
         return i18nc("@info:status password-gated folders", "The password settings could not be saved.");
     }
     return {};

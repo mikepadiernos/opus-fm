@@ -245,5 +245,5 @@ void FavoritesModel::save()
     }
     m_group.writeEntry(UrlsKey, urls());
     m_group.writeEntry(TitlesKey, titles);
-    m_group.sync();
+    m_group.syncNow();
 }

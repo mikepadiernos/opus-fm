@@ -29,7 +29,7 @@ void store(QStringList roots)
     roots.sort();
     KConfigGroup config = group();
     config.writePathEntry("Roots", roots);
-    config.sync();
+    config.syncNow();
 }
 }
 
