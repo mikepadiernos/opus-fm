@@ -136,7 +136,7 @@ uint FileChooserPortal::start(FileChooser::Mode mode,
                 state->reparseConfiguration();
                 KConfigGroup group = state->group(FileChooser::stateGroupName());
                 FileChooser::rememberFolder(group, dialog->request().appId, FileChooser::acceptedFolder(dialog->request(), dialog->chooserResult()));
-                state->sync();
+                state->syncNow();
             }
         }
         if (closable) {
