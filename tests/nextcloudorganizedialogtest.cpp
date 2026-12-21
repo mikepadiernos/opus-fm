@@ -392,7 +392,7 @@ private Q_SLOTS:
         child<QPushButton>(dialog, "nextcloudAssetsRun")->click();
         QTRY_VERIFY_WITH_TIMEOUT(status->text().contains(QStringLiteral("Only the first 100 results are listed")), 20000);
         QCOMPARE(results->topLevelItemCount(), 100);
-        QVERIFY(requests("SEARCH").last().body.contains("<d:nresults>101</d:nresults>"));
+        QVERIFY(requests("SEARCH").last().body.contains("<d:nresults>102</d:nresults>"));
 
         // A server that refuses the query says so.
         child<QLineEdit>(dialog, "nextcloudAssetsText")->setText(QStringLiteral("unsupported"));

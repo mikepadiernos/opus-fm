@@ -323,8 +323,10 @@ QString Nextcloud::searchRequest(const NextcloudAccounts::Account &account, cons
         conditions.append(like(QStringLiteral("<d:displayname/>"), QStringLiteral("%")));
     }
     const QString where = conditions.size() == 1 ? conditions.first() : QStringLiteral("<d:and>") + conditions.join(QString()) + QStringLiteral("</d:and>");
-    // One more result than shown tells whether the server had more.
-    const int requested = boundedLimit(query.limit) + 1;
+    // One more result than shown tells whether the server had more. Nextcloud
+    // counts the user's own folder, which a name search can match, toward the
+    // limit without returning it, so ask for one more again.
+    const int requested = boundedLimit(query.limit) + 2;
     return QStringLiteral(
                "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
                "<d:searchrequest xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\" xmlns:nc=\"http://nextcloud.org/ns\"><d:basicsearch>"
