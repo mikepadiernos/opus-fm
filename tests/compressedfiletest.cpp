@@ -336,7 +336,8 @@ private Q_SLOTS:
         });
         QTRY_VERIFY_WITH_TIMEOUT(discarded.has_value(), 10000);
         QVERIFY(*discarded);
-        QVERIFY2(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty(), qPrintable(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).join(u',')));
+        QVERIFY2(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty(),
+                 qPrintable(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).join(u',')));
     }
 
     void discardsAPartialFileThatAppearsLate()
