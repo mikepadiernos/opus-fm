@@ -11,10 +11,10 @@
 
 #include <KActionCollection>
 #include <KDirLister>
-#include <KIO/Global>
 #include <KDirModel>
 #include <KFilePlacesModel>
 #include <KFilePlacesView>
+#include <KIO/Global>
 #include <KSharedConfig>
 
 #include <QAccessible>
@@ -39,9 +39,9 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalSpy>
+#include <QSortFilterProxyModel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
-#include <QSortFilterProxyModel>
 #include <QTest>
 #include <QTimer>
 #include <QToolButton>
