@@ -77,41 +77,41 @@ coverage is missing. The ten scenarios that were not assessed were audited
 against the tests on 2026-12-21, and tests for the gaps found were added then.
 The **Manual check** column lists what automated tests cannot reach.
 
-| Issue             | Scenario                                                               | Automated           | Manual check                             |
-| ----------------- | ---------------------------------------------------------------------- | ------------------- | ---------------------------------------- |
-| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial] | Not recorded                             |
-| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial] | Offline and authenticating remote tabs   |
-| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Partial][partial] | None needed                              |
-| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial] | None needed                              |
-| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial] | Remote link creation over SFTP           |
-| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial] | A destination disconnected mid-copy      |
-| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Partial][partial] | None needed                              |
-| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial] | The job tracker after closing the dialog |
-| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial] | Not recorded                             |
-| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial] | Not recorded                             |
-| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial] | Not recorded                             |
-| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial] | Not recorded                             |
-| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial] | Not recorded                             |
-| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial] | Not recorded                             |
-| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial] | Not recorded                             |
-| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial] | Not recorded                             |
-| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial] | Not recorded                             |
-| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial] | Not recorded                             |
-| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial] | Not recorded                             |
-| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial] | A real index while indexing or stale     |
-| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial] | Not recorded                             |
-| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial] | Not recorded                             |
-| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial] | KTextEditor's changed-on-disk prompt     |
-| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial] | Changes from another process             |
-| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial] | A real FAT or FUSE destination           |
-| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial] | Not recorded                             |
-| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial] | Not recorded                             |
-| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial] | Not recorded                             |
-| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial] | A full disk or a sync tool               |
-| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial] | High DPI; translations; KWin             |
-| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial] | Konsole profiles under KWin              |
-| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial] | Plasma session; KWin effects             |
-| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial] | KDE-controlled displays                  |
+| Issue             | Scenario                                                               | Automated             | Manual check                             |
+| ----------------- | ---------------------------------------------------------------------- | --------------------- | ---------------------------------------- |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]   | Not recorded                             |
+| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial]   | Offline and authenticating remote tabs   |
+| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Complete][complete] | None needed                              |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial]   | None needed                              |
+| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]   | Remote link creation over SFTP           |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial]   | A destination disconnected mid-copy      |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Partial][partial]   | None needed                              |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial]   | The job tracker after closing the dialog |
+| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]   | Not recorded                             |
+| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial]   | Not recorded                             |
+| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial]   | Not recorded                             |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]   | Not recorded                             |
+| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]   | Not recorded                             |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]   | Not recorded                             |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial]   | A real index while indexing or stale     |
+| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]   | Not recorded                             |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial]   | KTextEditor's changed-on-disk prompt     |
+| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]   | Changes from another process             |
+| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]   | A real FAT or FUSE destination           |
+| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]   | Not recorded                             |
+| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial]   | Not recorded                             |
+| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial]   | Not recorded                             |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]   | A full disk or a sync tool               |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]   | High DPI; translations; KWin             |
+| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial]   | Konsole profiles under KWin              |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]   | Plasma session; KWin effects             |
+| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial]   | KDE-controlled displays                  |
 
 ## Navigation and sessions
 
@@ -151,10 +151,9 @@ The **Manual check** column lists what automated tests cannot reach.
     both panes following each other, unlinking when the matching folder is
     missing, refusing to link a missing folder at startup and keeping the link
     when tabs are swapped. They also cover a symbolic link that stays inside the
-    roots, a matching folder or root removed after linking, and going above the
-    starting folder from the window, which unlinks the panes and leaves the
-    other pane where it was. Escaping through a symbolic link is checked only in
-    the core function, not from the window.
+    roots, one that leads outside them, a matching folder or root removed after
+    linking, and going above the starting folder from the window, which unlinks
+    the panes and leaves the other pane where it was.
 - **Changing tabs during loading** · [#497][issue-497]
   - **Exercise:** Switch, close or move tabs while a folder listing or history
     selection is still loading.
