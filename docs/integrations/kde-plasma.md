@@ -1244,8 +1244,10 @@ before Plasma Opus shows a local folder. A protected folder starts locked in
 each session: Plasma Opus shows it with a lock icon and an **Unlock…** bar, and
 does not list, preview, search, copy, move, trash or open a terminal in it or
 anything inside it until it is unlocked. **Lock Protected Folders** locks them
-again, and the same submenu changes or removes a password. Plasma Opus stores a
-salted PBKDF2-SHA256 verifier, never the password.
+again. **Change Password…** sets a new password for the selected protected
+folder after the current one is entered, and **Remove Password Protection…**
+stops requiring a password for it. Plasma Opus stores a salted PBKDF2-SHA256
+verifier, never the password.
 
 > [!WARNING] The gate applies only inside Plasma Opus and is not encryption;
 > other applications open the folder freely.
