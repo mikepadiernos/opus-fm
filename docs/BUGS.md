@@ -27,10 +27,13 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1141][issue-1141] | [Searching an excluded folder looks like no matches][report-1141]                                                      | ![No][no]   | ![Review][review]           |
-| [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![No][no]   | ![Review][review]           |
-| [#1139][issue-1139] | [Folder sync leaves a completed change out of its report][report-1139]                                                 | ![No][no]   | ![Review][review]           |
-| [#1138][issue-1138] | [Duplicate finder lists one file under two paths as duplicates][report-1138]                                           | ![No][no]   | ![Review][review]           |
+| [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![No][no]   | ![Backlog][backlog]         |
+| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Backlog][backlog]         |
+| [#1149][issue-1149] | [`terminalpaneltest` reads the stand-in atuin arguments too early][report-1149]                                        | ![No][no]   | ![Backlog][backlog]         |
+| [#1141][issue-1141] | [Searching an excluded folder looks like no matches][report-1141]                                                      | ![Yes][yes] | ![Merged][merged]           |
+| [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![Yes][yes] | ![Merged][merged]           |
+| [#1139][issue-1139] | [Folder sync leaves a completed change out of its report][report-1139]                                                 | ![Yes][yes] | ![Merged][merged]           |
+| [#1138][issue-1138] | [Duplicate finder lists one file under two paths as duplicates][report-1138]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1132][issue-1132] | [`terminalpaneltest` history search sometimes finds atuin running][report-1132]                                        | ![No][no]   | ![Backlog][backlog]         |
 | [#1131][issue-1131] | [`moveintonewfolderuitest` sometimes undoes the folder before the move][report-1131]                                   | ![No][no]   | ![Backlog][backlog]         |
 | [#1130][issue-1130] | [`runnermatchestest` can match its random temporary folder name][report-1130]                                          | ![No][no]   | ![Backlog][backlog]         |
@@ -133,100 +136,69 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### Searching an excluded folder looks like no matches
+### compressedfiletest sometimes finds a partial copy left after a failed copy
 
-- **Issue:** [#1141][issue-1141] ![Review][review]
-- **Severity:** Low (search panel status).
-- **Summary:** A live search whose folder is itself excluded returned no results
-  and no notice.
-- **Evidence:** Found while assessing the [filters and
-  traversal](EDGE.md#search-and-filters) edge case.
-- **Steps to reproduce:** Add the folder being searched to the search exclusions
-  and search it.
-- **Expected behaviour:** The panel says the search folder is excluded and
-  wasn't searched.
-- **Actual behaviour:** The panel reported a finished search with no matches;
-  `LiveSearch::find()` returned an empty result without a notice.
-- **Resolution:** In review in
-  [#1145](https://github.com/mikepadiernos/opus-fm/pull/1145). A notice names
-  the excluded folder. The updated test failed before the fix and passes after
-  it.
+- **Issue:** [#1151][issue-1151] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `discardsPartialCopyLeftByFailedKioCopy` sometimes finds an item
+  in the destination folder after the failed copy.
+- **Evidence:** CI run 50721317984 for
+  [#1146](https://github.com/mikepadiernos/opus-fm/pull/1146) failed at
+  `tests/compressedfiletest.cpp:330`; a rerun passed. [#1114][issue-1114] is a
+  different failure of the same test program.
+- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Expected behaviour:** The destination folder is empty once the failed copy
+  is cleaned up.
+- **Actual behaviour:** The folder still had an item when checked. Inferred
+  cause: the check can run before the partial copy is discarded.
+- **Resolution:** Not fixed; rerun the failed job.
 
-[issue-1141]: https://github.com/mikepadiernos/opus-fm/issues/1141
-[report-1141]: #searching-an-excluded-folder-looks-like-no-matches
+[issue-1151]: https://github.com/mikepadiernos/opus-fm/issues/1151
+[report-1151]: #compressedfiletest-sometimes-finds-a-partial-copy-left-after-a-failed-copy
 
-### A successful restore is reported as failed when its pending file remains
+### combinedpaneltest tree sometimes has no current item
 
-- **Issue:** [#1140][issue-1140] ![Review][review]
-- **Severity:** Medium (settings restore; a later start restores the backup
-  again over newer changes).
-- **Summary:** When a restore was applied but its pending file couldn't be
-  removed, startup said the settings couldn't be restored and quit.
-- **Evidence:** Found while assessing the [interrupted
-  restore](EDGE.md#settings-backups-and-commands) edge case.
-- **Steps to reproduce:** Stage a restore, make the folder holding the pending
-  restore read-only and start Plasma Opus.
-- **Expected behaviour:** Plasma Opus starts with the restored settings and
-  warns that the pending file must be removed.
-- **Actual behaviour:** **Could Not Restore Settings** said to remove the file
-  only to cancel the restore, and the next start applied it again.
-  `applyPendingRestore()` returned only an error message, so startup couldn't
-  tell this case from a failed restore.
-- **Resolution:** In review in
-  [#1144](https://github.com/mikepadiernos/opus-fm/pull/1144). Startup learns
-  whether the restore was applied, warns and continues; a restore rolled back
-  after a layout write failure says that nothing was restored. The new tests
-  pass as an unprivileged user and are skipped as root.
+- **Issue:** [#1150][issue-1150] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `treeFollowsTheActivePane` sometimes finds no current item in the
+  folder tree.
+- **Evidence:** CI run 50721173301 for
+  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143) failed at
+  `tests/combinedpaneltest.cpp:1072`; other runs passed.
+  [#797](#combined-panel-tree-test-timeout) fixed an earlier timeout in the same
+  test.
+- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Expected behaviour:** The tree shows the active pane's folder as current.
+- **Actual behaviour:** The tree's current index had no URL. Inferred cause: the
+  check runs before the tree has listed and selected the folder.
+- **Resolution:** Not fixed; rerun the failed job.
 
-[issue-1140]: https://github.com/mikepadiernos/opus-fm/issues/1140
-[report-1140]: #a-successful-restore-is-reported-as-failed-when-its-pending-file-remains
+[issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
+[report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
 
-### Folder sync leaves a completed change out of its report
+### terminalpaneltest reads the stand-in atuin arguments too early
 
-- **Issue:** [#1139][issue-1139] ![Review][review]
-- **Severity:** Low (folder synchronization report).
-- **Summary:** After a failure, the completed list could leave out the operation
-  that had already changed files.
-- **Evidence:** Found while assessing the [stale sync
-  plan](EDGE.md#rename-duplicates-and-synchronization) edge case.
-- **Steps to reproduce:** Synchronize two new files and, while the first is
-  copied, put another item in its `.opus-sync-*` staging folder.
-- **Expected behaviour:** The installed file is listed as completed and the
-  error says changes may already have been made.
-- **Actual behaviour:** The file was installed but the completed list was empty.
-  An operation was listed only when it returned no error, although a copy can
-  fail after installing its file.
-- **Resolution:** In review in
-  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143). Each operation
-  reports whether its change took effect and is listed either way; every failure
-  carries the may-have-changed note. The new test failed before the fix and
-  passes after it.
+- **Issue:** [#1149][issue-1149] ![Backlog][backlog]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `historySearchRunsOnlyInIdleSessions` sometimes reads only the
+  first argument the stand-in `atuin` wrote.
+- **Evidence:** CI run 50721173301 for
+  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143) failed at
+  `tests/terminalpaneltest.cpp:175` with `search` where `search` and
+  `--interactive` were expected; a later run passed. [#1132][issue-1132] is a
+  different failure in the same file.
+- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Expected behaviour:** The test reads all the arguments the stand-in wrote.
+- **Actual behaviour:** Only the first argument was read. Inferred cause: the
+  test reads the file as soon as it exists, while the stand-in may still be
+  writing.
+- **Resolution:** Not fixed; rerun the failed job.
 
-[issue-1139]: https://github.com/mikepadiernos/opus-fm/issues/1139
-[report-1139]: #folder-sync-leaves-a-completed-change-out-of-its-report
-
-### Duplicate finder lists one file under two paths as duplicates
-
-- **Issue:** [#1138][issue-1138] ![Review][review]
-- **Severity:** High (duplicate finder; could trash the only copy of a file).
-- **Summary:** A file reached through two paths, such as a folder mounted twice
-  or a hard link, formed a duplicate group of itself.
-- **Evidence:** Found while assessing the [duplicate selection
-  changes](EDGE.md#rename-duplicates-and-synchronization) edge case.
-- **Steps to reproduce:** Find duplicates among `real/a` and `alias/a`, where
-  `alias` is a link to `real`, or among a file and a hard link to it.
-- **Expected behaviour:** Paths that reach the same file count as one file.
-- **Actual behaviour:** They formed a group, and automatic selection marked one
-  path for removal; with a bind mount that removes the only copy. Inputs were
-  deduplicated by path, not by device and inode.
-- **Resolution:** In review in
-  [#1142](https://github.com/mikepadiernos/opus-fm/pull/1142). The first path to
-  each device and inode is kept, as with `fdupes` by default, so hard links are
-  no longer listed as duplicates. The new test failed before the fix and passes
-  after it.
-
-[issue-1138]: https://github.com/mikepadiernos/opus-fm/issues/1138
-[report-1138]: #duplicate-finder-lists-one-file-under-two-paths-as-duplicates
+[issue-1149]: https://github.com/mikepadiernos/opus-fm/issues/1149
+[report-1149]: #terminalpaneltest-reads-the-stand-in-atuin-arguments-too-early
 
 ### terminalpaneltest history search sometimes finds atuin running
 
@@ -401,6 +373,105 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Searching an excluded folder looks like no matches
+
+- **Issue:** [#1141][issue-1141] ![Merged][merged]
+- **Severity:** Low (search panel status).
+- **Summary:** A live search whose folder is itself excluded returned no results
+  and no notice.
+- **Evidence:** Found while assessing the [filters and
+  traversal](EDGE.md#search-and-filters) edge case.
+- **Steps to reproduce:** Add the folder being searched to the search exclusions
+  and search it.
+- **Expected behaviour:** The panel says the search folder is excluded and
+  wasn't searched.
+- **Actual behaviour:** The panel reported a finished search with no matches;
+  `LiveSearch::find()` returned an empty result without a notice.
+- **Resolution:** Merged in
+  [#1145](https://github.com/mikepadiernos/opus-fm/pull/1145) and published on
+  `main` through [#1148](https://github.com/mikepadiernos/opus-fm/pull/1148). A
+  notice names the excluded folder. The updated test failed before the fix and
+  passes after it.
+
+[issue-1141]: https://github.com/mikepadiernos/opus-fm/issues/1141
+[report-1141]: #searching-an-excluded-folder-looks-like-no-matches
+
+### A successful restore is reported as failed when its pending file remains
+
+- **Issue:** [#1140][issue-1140] ![Merged][merged]
+- **Severity:** Medium (settings restore; a later start restores the backup
+  again over newer changes).
+- **Summary:** When a restore was applied but its pending file couldn't be
+  removed, startup said the settings couldn't be restored and quit.
+- **Evidence:** Found while assessing the [interrupted
+  restore](EDGE.md#settings-backups-and-commands) edge case.
+- **Steps to reproduce:** Stage a restore, make the folder holding the pending
+  restore read-only and start Plasma Opus.
+- **Expected behaviour:** Plasma Opus starts with the restored settings and
+  warns that the pending file must be removed.
+- **Actual behaviour:** **Could Not Restore Settings** said to remove the file
+  only to cancel the restore, and the next start applied it again.
+  `applyPendingRestore()` returned only an error message, so startup couldn't
+  tell this case from a failed restore.
+- **Resolution:** Merged in
+  [#1144](https://github.com/mikepadiernos/opus-fm/pull/1144) and published on
+  `main` through [#1148](https://github.com/mikepadiernos/opus-fm/pull/1148).
+  Startup learns whether the restore was applied, warns and continues; a restore
+  rolled back after a layout write failure says that nothing was restored. The
+  new tests pass as an unprivileged user and are skipped as root.
+
+[issue-1140]: https://github.com/mikepadiernos/opus-fm/issues/1140
+[report-1140]: #a-successful-restore-is-reported-as-failed-when-its-pending-file-remains
+
+### Folder sync leaves a completed change out of its report
+
+- **Issue:** [#1139][issue-1139] ![Merged][merged]
+- **Severity:** Low (folder synchronization report).
+- **Summary:** After a failure, the completed list could leave out the operation
+  that had already changed files.
+- **Evidence:** Found while assessing the [stale sync
+  plan](EDGE.md#rename-duplicates-and-synchronization) edge case.
+- **Steps to reproduce:** Synchronize two new files and, while the first is
+  copied, put another item in its `.opus-sync-*` staging folder.
+- **Expected behaviour:** The installed file is listed as completed and the
+  error says changes may already have been made.
+- **Actual behaviour:** The file was installed but the completed list was empty.
+  An operation was listed only when it returned no error, although a copy can
+  fail after installing its file.
+- **Resolution:** Merged in
+  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143) and published on
+  `main` through [#1148](https://github.com/mikepadiernos/opus-fm/pull/1148).
+  Each operation reports whether its change took effect and is listed either
+  way; every failure carries the may-have-changed note. The new test failed
+  before the fix and passes after it.
+
+[issue-1139]: https://github.com/mikepadiernos/opus-fm/issues/1139
+[report-1139]: #folder-sync-leaves-a-completed-change-out-of-its-report
+
+### Duplicate finder lists one file under two paths as duplicates
+
+- **Issue:** [#1138][issue-1138] ![Merged][merged]
+- **Severity:** High (duplicate finder; could trash the only copy of a file).
+- **Summary:** A file reached through two paths, such as a folder mounted twice
+  or a hard link, formed a duplicate group of itself.
+- **Evidence:** Found while assessing the [duplicate selection
+  changes](EDGE.md#rename-duplicates-and-synchronization) edge case.
+- **Steps to reproduce:** Find duplicates among `real/a` and `alias/a`, where
+  `alias` is a link to `real`, or among a file and a hard link to it.
+- **Expected behaviour:** Paths that reach the same file count as one file.
+- **Actual behaviour:** They formed a group, and automatic selection marked one
+  path for removal; with a bind mount that removes the only copy. Inputs were
+  deduplicated by path, not by device and inode.
+- **Resolution:** Merged in
+  [#1142](https://github.com/mikepadiernos/opus-fm/pull/1142) and published on
+  `main` through [#1148](https://github.com/mikepadiernos/opus-fm/pull/1148).
+  The first path to each device and inode is kept, as with `fdupes` by default,
+  so hard links are no longer listed as duplicates. The new test failed before
+  the fix and passes after it.
+
+[issue-1138]: https://github.com/mikepadiernos/opus-fm/issues/1138
+[report-1138]: #duplicate-finder-lists-one-file-under-two-paths-as-duplicates
 
 ### Batch rename accepts names longer than the file system allows
 
