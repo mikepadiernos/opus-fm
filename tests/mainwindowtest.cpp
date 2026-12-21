@@ -290,7 +290,7 @@ public:
             QFile::remove(m_path);
         }
         KSharedConfig::openConfig()->deleteGroup(QLatin1String(ShortcutStorage::Group));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
     }
 
     QString contents() const
@@ -1065,7 +1065,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog] {
             config->reparseConfiguration();
             KConfigGroup saved = config->group(QStringLiteral("Workspaces"));
@@ -1074,7 +1074,7 @@ private Q_SLOTS:
             } else {
                 saved.deleteEntry("Catalog");
             }
-            saved.sync();
+            saved.syncNow();
         });
 
         MainWindow window;
@@ -1153,7 +1153,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog] {
             config->reparseConfiguration();
             KConfigGroup saved = config->group(QStringLiteral("Workspaces"));
@@ -1162,7 +1162,7 @@ private Q_SLOTS:
             } else {
                 saved.deleteEntry("Catalog");
             }
-            saved.sync();
+            saved.syncNow();
         });
 
         MainWindow window;
@@ -1211,7 +1211,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const bool confirmOverwrite = Settings::confirmWorkspaceLayoutOverwrite();
         Settings::setConfirmWorkspaceLayoutOverwrite(false);
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog, confirmOverwrite] {
@@ -1223,7 +1223,7 @@ private Q_SLOTS:
             } else {
                 saved.deleteEntry("Catalog");
             }
-            saved.sync();
+            saved.syncNow();
         });
         const auto answerYes = [] {
             if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
@@ -1319,7 +1319,7 @@ private Q_SLOTS:
         QVERIFY(WorkspaceCatalog::setVault(catalog, id, WorkspaceCatalog::locationId(m_a), error));
         QVERIFY(WorkspaceCatalog::activate(catalog, id, error));
         QVERIFY2(WorkspaceCatalog::save(workspaces, catalog, error), qPrintable(error));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         const auto restore = qScopeGuard([config, savedFavorites, savedWorkspaces]() mutable {
             config->reparseConfiguration();
             auto favorites = config->group(QStringLiteral("Favorites"));
@@ -1328,7 +1328,7 @@ private Q_SLOTS:
             workspaces.deleteGroup();
             savedFavorites.copyTo(&favorites);
             savedWorkspaces.copyTo(&workspaces);
-            config->sync();
+            config->syncNow();
         });
         {
             MainWindow window;
@@ -1378,7 +1378,7 @@ private Q_SLOTS:
         workspaces.copyTo(&savedWorkspaces);
         favorites.deleteGroup();
         workspaces.deleteGroup();
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         const auto restore = qScopeGuard([config, savedFavorites, savedWorkspaces]() mutable {
             config->reparseConfiguration();
             auto favorites = config->group(QStringLiteral("Favorites"));
@@ -1387,7 +1387,7 @@ private Q_SLOTS:
             workspaces.deleteGroup();
             savedFavorites.copyTo(&favorites);
             savedWorkspaces.copyTo(&workspaces);
-            config->sync();
+            config->syncNow();
         });
         MainWindow window;
         window.openUrls({m_a, m_b});
@@ -1509,14 +1509,14 @@ private Q_SLOTS:
         KConfigGroup savedWorkspaces = backup->group(QStringLiteral("Workspaces"));
         workspaces.copyTo(&savedWorkspaces);
         workspaces.deleteGroup();
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         const auto restore = qScopeGuard([config, savedWorkspaces]() mutable {
             EffectiveAppearance::setLayer({});
             config->reparseConfiguration();
             auto workspaces = config->group(QStringLiteral("Workspaces"));
             workspaces.deleteGroup();
             savedWorkspaces.copyTo(&workspaces);
-            config->sync();
+            config->syncNow();
         });
         MainWindow window;
         window.openUrls({m_a, m_b});
@@ -1606,7 +1606,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog] {
             config->reparseConfiguration();
             KConfigGroup group = config->group(QStringLiteral("Workspaces"));
@@ -1615,7 +1615,7 @@ private Q_SLOTS:
             } else {
                 group.deleteEntry("Catalog");
             }
-            group.sync();
+            group.syncNow();
         });
 
         MainWindow window;
@@ -1725,12 +1725,12 @@ private Q_SLOTS:
         const auto restorePaneToolbars = qScopeGuard([config, paneToolbars, savedPaneToolbars]() mutable {
             paneToolbars.deleteGroup();
             savedPaneToolbars.copyTo(&paneToolbars);
-            config->sync();
+            config->syncNow();
         });
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog] {
             config->reparseConfiguration();
             KConfigGroup group = config->group(QStringLiteral("Workspaces"));
@@ -1739,7 +1739,7 @@ private Q_SLOTS:
             } else {
                 group.deleteEntry("Catalog");
             }
-            group.sync();
+            group.syncNow();
         });
         const auto editorOpening = Settings::editorOpening();
         const auto restoreEditor = qScopeGuard([editorOpening] {
@@ -1761,7 +1761,7 @@ private Q_SLOTS:
             } else {
                 panels.deleteEntry("Layout");
             }
-            panels.sync();
+            panels.syncNow();
         });
         Settings::setEditorOpening(Settings::EnumEditorOpening::Panel);
         Settings::setPreviewPlacement(Settings::EnumPreviewPlacement::Right);
@@ -2326,14 +2326,14 @@ private Q_SLOTS:
         const bool hadPlacement = layout.hasKey(QStringLiteral("SecondPanePlacement"));
         const QString previousPlacement = layout.readEntry("SecondPanePlacement", QString());
         layout.writeEntry("SecondPanePlacement", QStringLiteral("split"));
-        state->sync();
+        state->syncNow();
         const auto restorePlacement = qScopeGuard([&] {
             if (hadPlacement) {
                 layout.writeEntry("SecondPanePlacement", previousPlacement);
             } else {
                 layout.deleteEntry("SecondPanePlacement");
             }
-            state->sync();
+            state->syncNow();
         });
 
         MainWindow window;
@@ -2376,14 +2376,14 @@ private Q_SLOTS:
         const bool hadPlacement = layout.hasKey(QStringLiteral("SecondPanePlacement"));
         const QString previousPlacement = layout.readEntry("SecondPanePlacement", QString());
         layout.writeEntry("SecondPanePlacement", QStringLiteral("split"));
-        state->sync();
+        state->syncNow();
         const auto restorePlacement = qScopeGuard([&] {
             if (hadPlacement) {
                 layout.writeEntry("SecondPanePlacement", previousPlacement);
             } else {
                 layout.deleteEntry("SecondPanePlacement");
             }
-            state->sync();
+            state->syncNow();
         });
 
         const auto previousDestination = Settings::paneMoveDestination();
@@ -2549,7 +2549,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             group.deleteGroup();
             saved.copyTo(&group);
-            config->sync();
+            config->syncNow();
         });
         QString error;
         const CustomCommands::Command command{QStringLiteral("Toolbar command"), QStringLiteral("/bin/echo"), {QStringLiteral("{dir}")}, {}};
@@ -2621,7 +2621,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             group.deleteGroup();
             saved.copyTo(&group);
-            config->sync();
+            config->syncNow();
         });
         const auto presetId = [](const QString &name) {
             return QStringLiteral("custom_command_preset_") + QString::fromLatin1(QCryptographicHash::hash(name.toUtf8(), QCryptographicHash::Sha256).toHex());
@@ -2644,7 +2644,7 @@ private Q_SLOTS:
         stored.writeEntry(presetId(command.name), QStringLiteral("Ctrl+Alt+F10; Ctrl+Alt+F11; Ctrl+Alt+F12"));
         stored.writeEntry(presetId(later.name), QStringLiteral("Ctrl+Alt+F9"));
         stored.writeEntry("open_gallery", QStringLiteral("Space; Ctrl+Alt+F8"));
-        config->sync();
+        config->syncNow();
 
         MainWindow window;
         window.openUrls({m_a, m_b});
@@ -2726,7 +2726,7 @@ private Q_SLOTS:
             saved.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPanes.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
             if (!xmlPath.isEmpty()) {
                 if (xmlExisted) {
                     QFile file(xmlPath);
@@ -3449,7 +3449,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             commands.deleteGroup();
             saved.copyTo(&commands);
-            config->sync();
+            config->syncNow();
             CommandPalette::clearHistory(state);
             Settings::setCommandPaletteSavedCommands(true);
         });
@@ -3634,7 +3634,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             customization.deleteGroup();
             saved.copyTo(&customization);
-            config->sync();
+            config->syncNow();
         });
 
         for (const Qt::ToolBarArea area : {Qt::LeftToolBarArea, Qt::RightToolBarArea}) {
@@ -3674,7 +3674,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             customization.deleteGroup();
             saved.copyTo(&customization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         customization.writeEntry("ToolbarArea", int(Qt::LeftToolBarArea));
@@ -3734,7 +3734,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             customization.deleteGroup();
             saved.copyTo(&customization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         {
@@ -3803,7 +3803,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             panes.deleteGroup();
             saved.copyTo(&panes);
-            config->sync();
+            config->syncNow();
         });
         panes.deleteGroup();
 
@@ -4091,7 +4091,7 @@ private Q_SLOTS:
             savedGroup.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPaneGroup.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         paneCustomization.deleteGroup();
@@ -4180,7 +4180,7 @@ private Q_SLOTS:
             savedGroup.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPaneGroup.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         paneCustomization.deleteGroup();
@@ -4301,7 +4301,7 @@ private Q_SLOTS:
         KConfigGroup terminalAppearance = customization.group(QStringLiteral("Entries")).group(QStringLiteral("open_terminal"));
         terminalAppearance.writeEntry("ButtonStyle", static_cast<int>(Qt::ToolButtonTextOnly));
         terminalAppearance.writeEntry("IconName", customIconName);
-        customization.sync();
+        customization.syncNow();
         MainWindow restored;
         auto *restoredToolbar = restored.toolBar();
         Pane *restoredPane = restored.activePane();
@@ -4340,7 +4340,7 @@ private Q_SLOTS:
             config->deleteGroup(QStringLiteral("ToolbarCustomization"));
             KConfigGroup restored = config->group(QStringLiteral("ToolbarCustomization"));
             saved.copyTo(&restored);
-            config->sync();
+            config->syncNow();
         });
         const auto choose = [](QToolBar *toolbar, const QString &name) {
             QTimer::singleShot(0, [name] {
@@ -4410,7 +4410,7 @@ private Q_SLOTS:
                 KConfigGroup restored = config->group(name);
                 backup->group(name).copyTo(&restored);
             }
-            config->sync();
+            config->syncNow();
         });
         QString paneId;
         {
@@ -4503,7 +4503,7 @@ private Q_SLOTS:
             config->deleteGroup(QStringLiteral("ToolbarCustomization"));
             KConfigGroup restoredMain = config->group(QStringLiteral("ToolbarCustomization"));
             savedMain.copyTo(&restoredMain);
-            config->sync();
+            config->syncNow();
         });
         QString paneId;
         {
@@ -4634,7 +4634,7 @@ private Q_SLOTS:
             } else {
                 appearance.deleteEntry(QStringLiteral("ButtonStyle"));
             }
-            appearance.sync();
+            appearance.syncNow();
             if (customize->isChecked()) {
                 customize->trigger();
             }
@@ -4690,7 +4690,7 @@ private Q_SLOTS:
                 KConfigGroup restored = config->group(name);
                 backup->group(name).copyTo(&restored);
             }
-            config->sync();
+            config->syncNow();
         });
         KConfigGroup commands = config->group(QStringLiteral("CustomCommands"));
         const CustomCommands::Command command{QStringLiteral("Build docs"), QStringLiteral("/bin/echo"), {QStringLiteral("{dir}")}, {}};
@@ -4908,7 +4908,7 @@ private Q_SLOTS:
                 KConfigGroup restored = config->group(name);
                 backup->group(name).copyTo(&restored);
             }
-            config->sync();
+            config->syncNow();
         });
         KConfigGroup commands = config->group(QStringLiteral("CustomCommands"));
         const CustomCommands::Command command{QStringLiteral("Build docs"), QStringLiteral("/bin/echo"), {QStringLiteral("{dir}")}, {}};
@@ -5199,7 +5199,7 @@ private Q_SLOTS:
             savedCustomization.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPaneCustomization.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         paneCustomization.deleteGroup();
@@ -5208,7 +5208,7 @@ private Q_SLOTS:
         ToolbarItems::setLabel(sharedBack, QStringLiteral("Shared Back"));
         KConfigGroup goMenuGroup = customization.group(QStringLiteral("Menus")).group(QStringLiteral("go"));
         goMenuGroup.writeEntry(QStringLiteral("Order"), QStringList{QStringLiteral("go_home")});
-        config->sync();
+        config->syncNow();
 
         MainWindow window;
         QTemporaryDir root;
@@ -5335,15 +5335,15 @@ private Q_SLOTS:
             savedCustomization.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPaneCustomization.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
             state.deleteEntry("KnownActions");
-            state.sync();
+            state.syncNow();
         });
         customization.deleteGroup();
         paneCustomization.deleteGroup();
         state.deleteEntry("KnownActions");
-        state.sync();
-        config->sync();
+        state.syncNow();
+        config->syncNow();
 
         MainWindow window;
         QTemporaryDir root;
@@ -5476,7 +5476,7 @@ private Q_SLOTS:
             savedCustomization.copyTo(&customization);
             paneCustomization.deleteGroup();
             savedPaneCustomization.copyTo(&paneCustomization);
-            config->sync();
+            config->syncNow();
         });
         customization.deleteGroup();
         paneCustomization.deleteGroup();
@@ -5625,7 +5625,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             toolbars.deleteGroup();
             saved.copyTo(&toolbars);
-            config->sync();
+            config->syncNow();
         });
         toolbars.deleteGroup();
 
@@ -5688,7 +5688,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             sizes.deleteGroup();
             savedSizes.copyTo(&sizes);
-            state->sync();
+            state->syncNow();
         });
         // The window saves its dock layout when it closes; keep the enlarged panel from later tests.
         QList<std::pair<KConfigGroup, KConfigGroup>> windowStates;
@@ -5702,7 +5702,7 @@ private Q_SLOTS:
             for (auto &[group, saved] : windowStates) {
                 group.deleteGroup();
                 saved.copyTo(&group);
-                group.config()->sync();
+                group.config()->syncNow();
             }
         });
 
@@ -5796,7 +5796,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             sizes.deleteGroup();
             savedSizes.copyTo(&sizes);
-            state->sync();
+            state->syncNow();
         });
         sizes.deleteGroup();
 
@@ -6565,7 +6565,7 @@ private Q_SLOTS:
         QCOMPARE(view->selectedItems().size(), 1);
         QCOMPARE(view->selectedItems().first().name(), QStringLiteral("keep.txt"));
         config->deleteGroup(QStringLiteral("SavedPathFilters"));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
     }
 
     void startupFoldersAndPaneDefaultsApply()
@@ -6579,7 +6579,7 @@ private Q_SLOTS:
         KSharedConfig::openConfig()->group(QStringLiteral("Navigation")).writeEntry("FollowSymlinks", true);
         KSharedConfig::openConfig()->group(QStringLiteral("Views")).writeEntry("DefaultViewMode", QStringLiteral("Icons"));
         KSharedConfig::openConfig()->group(QStringLiteral("Views")).writeEntry("ShowHiddenFiles", true);
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         Settings::self()->load();
 
         MainWindow window;
@@ -6840,7 +6840,7 @@ private Q_SLOTS:
         QFile::remove(m_root.filePath(QStringLiteral("b/.mfm.json")));
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->group(QStringLiteral("Session")).writeEntry("Stacked", false);
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("PopularFolders"));
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("SelectionFilters"));
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("View"));
@@ -6869,7 +6869,7 @@ private Q_SLOTS:
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.deleteEntry("IgnoreList");
         files.deleteEntry("ExtensionColors");
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         Settings::self()->setDefaults();
         Settings::setConfirmClosingMultipleTabs(false);
         Settings::setLinkPanesAtStartup(false);
@@ -8365,7 +8365,7 @@ private Q_SLOTS:
         KConfigGroup tabs = KSharedConfig::openConfig()->group(QStringLiteral("Tabs"));
         tabs.writeEntry("ShowIcons", false);
         tabs.writeEntry("Expand", true);
-        tabs.sync();
+        tabs.syncNow();
         Settings::self()->load();
 
         MainWindow window;
@@ -8387,7 +8387,7 @@ private Q_SLOTS:
         panels.writeEntry("FavoritesVisible", false);
         panels.writeEntry("PlacesVisible", false);
         panels.writeEntry("FoldersVisible", false);
-        panels.sync();
+        panels.syncNow();
         Settings::self()->load();
 
         MainWindow window;
@@ -8874,7 +8874,7 @@ private Q_SLOTS:
         KConfigGroup files = KSharedConfig::openConfig()->group(QStringLiteral("Files"));
         files.writeEntry("IgnoreList", QStringList{QStringLiteral("sub")});
         files.writeEntry("ExtensionColors", QStringList{QStringLiteral("txt=#123456")});
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
 
         MainWindow window;
         window.openUrls({m_a});

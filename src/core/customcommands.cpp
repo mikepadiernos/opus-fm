@@ -186,7 +186,7 @@ bool CustomCommands::save(KConfigGroup group, const QList<Command> &commands, QS
     }
     const QByteArray previous = group.readEntry("Commands", QByteArray());
     group.writeEntry("Commands", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Commands", previous);
         if (error) {
             *error = i18nc("@info", "Could not save commands to configuration.");

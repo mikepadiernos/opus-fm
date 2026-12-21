@@ -506,7 +506,7 @@ void ToolbarCustomizer::resetToDefaults()
     }
 
     m_restoring = false;
-    config->sync();
+    config->syncNow();
     installButtonFilter(nullptr);
     applyAppearanceSettings();
     populateActions();
@@ -684,7 +684,7 @@ void ToolbarCustomizer::restoreMainToolbar(const ToolbarItems::Snapshot *snapsho
             return pane && pane->toolBar()->actions().contains(action) && action->isVisible();
         });
         group.writeEntry("Actions", items);
-        group.sync();
+        group.syncNow();
         restoreToolbar();
     } else {
         rebuildDefaultToolbar();
@@ -808,7 +808,7 @@ bool ToolbarCustomizer::eventFilter(QObject *watched, QEvent *event)
                 if (area != Qt::NoToolBarArea) {
                     KConfigGroup group = toolbarGroup(m_toolbar);
                     group.writeEntry("ToolbarArea", int(area));
-                    group.sync();
+                    group.syncNow();
                 }
             });
         }
@@ -953,7 +953,7 @@ void ToolbarCustomizer::addToolbarLayoutMenu(QMenu *menu)
         connect(choice, &QAction::triggered, this, [this, area] {
             KConfigGroup group = toolbarGroup(m_toolbar);
             group.writeEntry("ToolbarArea", int(area));
-            group.sync();
+            group.syncNow();
             m_window->addToolBar(area, m_toolbar);
         });
     }
@@ -974,7 +974,7 @@ void ToolbarCustomizer::addToolbarLayoutMenu(QMenu *menu)
             } else {
                 group.writeEntry("ToolbarButtonStyle", style);
             }
-            group.sync();
+            group.syncNow();
             applyAppearanceSettings();
         });
     }
@@ -1152,7 +1152,7 @@ void ToolbarCustomizer::rememberReferenceNames()
 {
     KConfigGroup state = KSharedConfig::openStateConfig()->group(QLatin1String(ToolbarGroup));
     state.writeEntry(KnownActionsKey, ToolbarReference::knownNames(state.readEntry(KnownActionsKey, QStringList()), referenceNames()));
-    state.sync();
+    state.syncNow();
 }
 
 QHash<QAction *, QString> ToolbarCustomizer::menuLocations() const
@@ -1831,7 +1831,7 @@ void ToolbarCustomizer::saveToolbar()
         }
     }
     group.writeEntry("Actions", items);
-    group.sync();
+    group.syncNow();
 }
 
 void ToolbarCustomizer::restoreToolbar()
@@ -2287,7 +2287,7 @@ void ToolbarCustomizer::saveMenuCustomizations(QMenu *menu)
         }
     }
     group.writeEntry(QStringLiteral("Order"), order);
-    group.sync();
+    group.syncNow();
 }
 
 QStringList ToolbarCustomizer::toolbarConfiguration() const
@@ -2315,7 +2315,7 @@ void ToolbarCustomizer::setToolbarConfiguration(const QStringList &actions)
 {
     KConfigGroup group = KSharedConfig::openConfig()->group(QLatin1String(ToolbarGroup));
     group.writeEntry(QStringLiteral("Actions"), actions);
-    group.sync();
+    group.syncNow();
     restoreToolbar();
 }
 

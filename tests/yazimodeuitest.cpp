@@ -301,7 +301,7 @@ private Q_SLOTS:
         Settings::setYaziLeftPaneRestore(true);
         Settings::setYaziRightPaneRestore(true);
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void isOffByDefaultAndTogglesEachPane()
@@ -2124,7 +2124,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const bool restoreViews = Settings::workspaceRestoreViews();
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog, restoreViews] {
             Settings::setWorkspaceRestoreViews(restoreViews);
@@ -2135,7 +2135,7 @@ private Q_SLOTS:
             } else {
                 saved.deleteEntry("Catalog");
             }
-            saved.sync();
+            saved.syncNow();
         });
         // Yazi mode is a workspace behavior of its own, restored even without the views.
         Settings::setWorkspaceRestoreViews(false);
@@ -2196,7 +2196,7 @@ private Q_SLOTS:
         const bool hadCatalog = group.hasKey("Catalog");
         const QByteArray previousCatalog = group.readEntry("Catalog", QByteArray());
         group.deleteEntry("Catalog");
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
         const auto restore = qScopeGuard([config, hadCatalog, previousCatalog] {
             Settings::setYaziWorkspaceRestoreMode(true);
             Settings::setYaziWorkspaceRestoreColumns(true);
@@ -2207,7 +2207,7 @@ private Q_SLOTS:
             } else {
                 saved.deleteEntry("Catalog");
             }
-            saved.sync();
+            saved.syncNow();
         });
         Settings::setYaziWorkspaceRestoreMode(false);
         Settings::setYaziWorkspaceRestoreColumns(false);
@@ -2932,10 +2932,10 @@ private Q_SLOTS:
         // KIO asks before trashing when the user chose so.
         KSharedConfig::Ptr kiorc = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals);
         kiorc->group(QStringLiteral("Confirmations")).writeEntry("ConfirmTrash", true);
-        kiorc->sync();
+        kiorc->syncNow();
         const auto restore = qScopeGuard([kiorc] {
             kiorc->group(QStringLiteral("Confirmations")).deleteEntry("ConfirmTrash");
-            kiorc->sync();
+            kiorc->syncNow();
         });
         MainWindow window;
         showWithFocusOnItems(window, QUrl::fromLocalFile(folder.path()), true);

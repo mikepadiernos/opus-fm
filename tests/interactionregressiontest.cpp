@@ -166,10 +166,10 @@ private Q_SLOTS:
             for (const QString &group : {u"ToolbarCustomization"_s, u"PaneToolbars"_s, u"MainWindow"_s, u"Session"_s}) {
                 config->deleteGroup(group);
             }
-            config->sync();
+            config->syncNow();
         }
         KSharedConfig::openConfig()->deleteGroup(QLatin1String(ShortcutStorage::Group));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         QFile::remove(m_uiRc);
     }
 
@@ -405,7 +405,7 @@ private Q_SLOTS:
         const QKeySequence f9(Qt::Key_F9);
         ShortcutStorage::write(shortcuts, u"open_gallery"_s, {f9}, {QKeySequence(Qt::Key_Space)});
         ShortcutStorage::markCurrent(shortcuts);
-        config->sync();
+        config->syncNow();
 
         // A ui.rc file saved by an earlier release, with its own toolbar and no newer actions.
         QVERIFY(QDir().mkpath(QFileInfo(m_uiRc).absolutePath()));
@@ -458,7 +458,7 @@ private Q_SLOTS:
         ShortcutStorage::write(shortcuts, u"open_gallery"_s, {f9}, {QKeySequence(Qt::Key_Space)});
         ShortcutStorage::markCurrent(shortcuts);
         config->group(u"ToolbarCustomization"_s).writeEntry(u"Actions"_s, QStringList{u"action:go_home"_s});
-        config->sync();
+        config->syncNow();
 
         MainWindow window;
         QCOMPARE(objectNames(window.toolBar()->actions()), QStringList{u"go_home"_s});

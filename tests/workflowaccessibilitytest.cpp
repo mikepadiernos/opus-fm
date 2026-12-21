@@ -146,7 +146,7 @@ private Q_SLOTS:
         for (const QString &group : state->groupList()) {
             state->deleteGroup(group);
         }
-        state->sync();
+        state->syncNow();
     }
 
     void hidingAFocusedPanelReturnsFocusToTheActivePane_data()

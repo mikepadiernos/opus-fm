@@ -102,7 +102,7 @@ void FolderView::saveColumnLayout()
     KConfigGroup group = KSharedConfig::openStateConfig()->group(QStringLiteral("DetailsColumnLayouts"));
     group.writeEntry(key, m_details->header()->saveState());
     group.writeEntry(key + QStringLiteral("Rating"), ratingColumn());
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         Q_EMIT operationFailed(i18nc("@info", "Could not save the column layout."));
     }
 }

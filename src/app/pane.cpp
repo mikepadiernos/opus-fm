@@ -2473,7 +2473,7 @@ void Pane::setToolbarConfiguration(const QStringList &actions, const QStringList
     group.writeEntry(QStringLiteral("Actions"), actions);
     group.writeEntry(QStringLiteral("Visible"), visible);
     group.writeEntry(QStringLiteral("Hidden"), hidden);
-    group.sync();
+    group.syncNow();
     restoreToolbarConfiguration();
 }
 
@@ -2487,7 +2487,7 @@ void Pane::saveToolbarConfiguration(const QStringList &order, const QStringList 
         return order.contains(name);
     });
     group.writeEntry(QStringLiteral("Hidden"), hidden);
-    group.sync();
+    group.syncNow();
 }
 
 void Pane::saveCurrentToolbarConfiguration()

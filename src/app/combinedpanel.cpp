@@ -682,7 +682,7 @@ void CombinedPanel::configureSections()
             titles.writeEntry(it.key(), it.value());
         }
     }
-    config.sync();
+    config.syncNow();
     applySections();
     setCollapsedSections(collapsedSections());
 }

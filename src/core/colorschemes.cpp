@@ -142,7 +142,7 @@ QString writePreset(const Preset &preset)
     KConfigGroup general = config.group(QStringLiteral("General"));
     general.writeEntry("ColorScheme", QFileInfo(file).completeBaseName());
     general.writeEntry("Name", preset.schemeName);
-    return config.sync() ? file : QString();
+    return config.syncNow() ? file : QString();
 }
 
 /// Installed scheme files by base name; earlier, user folders win.

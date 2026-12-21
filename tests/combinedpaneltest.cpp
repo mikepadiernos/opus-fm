@@ -103,10 +103,10 @@ private Q_SLOTS:
         Settings::setConfirmClosingMultipleTabs(false);
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Favorites"));
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Panels"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void folderTreeShowsEachRootAndOnlyFolders()
@@ -540,7 +540,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             sections.deleteGroup();
             saved.copyTo(&sections);
-            config->sync();
+            config->syncNow();
         });
         sections.deleteGroup();
         sections.group(QStringLiteral("Titles")).writeEntry("favorites", QStringLiteral("R&&D &Zebra"));
@@ -677,7 +677,7 @@ private Q_SLOTS:
             Settings::setPlacesVisible(placesVisible);
             Settings::setFoldersVisible(foldersVisible);
             Settings::self()->save();
-            config->sync();
+            config->syncNow();
         });
         group.deleteGroup();
         Settings::setFavoritesVisible(true);

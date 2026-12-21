@@ -45,7 +45,7 @@ private:
         KConfig config(m_installed + QLatin1Char('/') + fileName, KConfig::SimpleConfig);
         config.group(QStringLiteral("General")).writeEntry("Name", name);
         config.group(QStringLiteral("Colors:Window")).writeEntry("BackgroundNormal", window);
-        QVERIFY(config.sync());
+        QVERIFY(config.syncNow());
     }
 
 private Q_SLOTS:

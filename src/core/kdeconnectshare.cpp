@@ -126,7 +126,7 @@ void rememberDevice(const QString &deviceId)
     }
     KConfigGroup state = stateGroup();
     state.writeEntry("LastDevice", deviceId);
-    state.sync();
+    state.syncNow();
 }
 
 void forgetDevice()
@@ -134,7 +134,7 @@ void forgetDevice()
     KConfigGroup state = stateGroup();
     if (state.hasKey("LastDevice")) {
         state.deleteEntry("LastDevice");
-        state.sync();
+        state.syncNow();
     }
 }
 }
