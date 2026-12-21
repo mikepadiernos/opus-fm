@@ -147,7 +147,7 @@ private Q_SLOTS:
 
         // The script's own writes are what the settings read back.
         KConfigGroup written = settings->config()->group(QStringLiteral("KWinScript"));
-        writeDropDown(written, {.edge = Edge::Bottom, .width = 5});
+        writeDropDown(written, {.edge = Edge::Bottom, .width = 5, .screen = {}, .workspaceId = {}});
         settings->load();
         QVERIFY(!settings->dropDownEnabled());
         QCOMPARE(settings->dropDownEdge(), Settings::EnumDropDownEdge::Bottom);
