@@ -8,6 +8,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <unistd.h>
+
 namespace
 {
 bool write(const QString &path, const QByteArray &data)
@@ -51,6 +53,36 @@ private Q_SLOTS:
         QCOMPARE(result.groups.first().digest.size(), 64);
         QCOMPARE(lastProgress, 3);
         QVERIFY(QFile::exists(a) && QFile::exists(b) && QFile::exists(c) && QFile::exists(d));
+    }
+
+    void countsAFileReachedThroughSeveralPathsOnce()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("real")));
+        const QString a = dir.filePath(QStringLiteral("real/a"));
+        const QString copy = dir.filePath(QStringLiteral("real/copy"));
+        const QString hardLink = dir.filePath(QStringLiteral("real/hard-link"));
+        QVERIFY(write(a, "data"));
+        QVERIFY(write(copy, "data"));
+        QCOMPARE(::link(QFile::encodeName(a).constData(), QFile::encodeName(hardLink).constData()), 0);
+        // A linked folder stands in for a bind mount: the same file under another path.
+        QVERIFY(QFile::link(dir.filePath(QStringLiteral("real")), dir.filePath(QStringLiteral("alias"))));
+        const QString alias = dir.filePath(QStringLiteral("alias/a"));
+
+        const auto alone = DuplicateFinder::find({a, alias, hardLink});
+        QVERIFY(alone.errors.isEmpty());
+        QVERIFY(alone.groups.isEmpty());
+
+        const auto withCopy = DuplicateFinder::find({a, alias, hardLink, copy});
+        QVERIFY(withCopy.errors.isEmpty());
+        QCOMPARE(withCopy.groups.size(), 1);
+        QCOMPARE(withCopy.groups.first().paths, (QStringList{a, copy}));
+
+        // A group from before the paths were known to be one file is stale.
+        const DuplicateFinder::Group stale{4, withCopy.groups.first().digest, {a, alias}};
+        QVERIFY(!DuplicateFinder::revalidate({stale}).isEmpty());
+        QVERIFY(QFile::exists(a) && QFile::exists(copy) && QFile::exists(hardLink));
     }
 
     void reportsInvalidFilesAndCancellation()
