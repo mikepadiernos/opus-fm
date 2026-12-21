@@ -177,9 +177,11 @@ QList<ContrastIssue> contrastIssues(const QPalette &palette, const QList<QPalett
  * Applies a scheme to this application's palette and to the colours that
  * KDE widgets read through KColorScheme.
  * @param id a ColorScheme setting value; empty follows the Plasma scheme
- * @param customColors CustomColors setting entries layered over the scheme;
- *        KDE widgets that read colours through KColorScheme still use the
- *        scheme's colours
+ * @param customColors CustomColors setting entries layered over the scheme.
+ *        Selection and accent roles also reach KColorScheme, and so widget
+ *        styles and KDE widgets, through a copy of the scheme with them
+ *        applied to its selection, focus and hover colours; other roles
+ *        reach only the palette
  * @param highContrast whether the platform asks for high contrast, in which
  *        case the Plasma scheme is followed without custom colours so that
  *        app-local colours do not override the accessibility preference
@@ -187,4 +189,15 @@ QList<ContrastIssue> contrastIssues(const QPalette &palette, const QList<QPalett
  *          scheme is followed and the setting is left unchanged
  */
 bool apply(const QString &id, const QStringList &customColors = {}, bool highContrast = highContrastPreferred());
+
+/**
+ * Whether the colours that apply() gives these settings hold a copy of
+ * Plasma's colours, so that apply() must be called again when Plasma's
+ * colours change: Plasma's accent over an app-local scheme, or selection and
+ * accent roles over Plasma's scheme.
+ * @param id a ColorScheme setting value
+ * @param accent an AccentColor setting value
+ * @param customColors CustomColors setting entries
+ */
+bool snapshotsPlasmaColors(const QString &id, const QString &accent, const QStringList &customColors);
 }
