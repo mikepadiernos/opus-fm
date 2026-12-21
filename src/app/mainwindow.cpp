@@ -908,13 +908,14 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
             this,
             &MainWindow::applyContrastDependentAppearance);
 #endif
-    // An app-local scheme does not follow Plasma's palette, so Plasma's accent
-    // is layered over it again when it changes.
+    // Colours that hold a copy of Plasma's colours are applied again when
+    // Plasma's colours change.
     m_plasmaColorsWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
     connect(m_plasmaColorsWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group, const QByteArrayList &names) {
         if ((group.name() == QLatin1String("General") || group.name().startsWith(QLatin1String("Colors:")))
-            && EffectiveAppearance::accentColor() == QLatin1String(ColorSchemes::PlasmaAccent)
-            && !ColorSchemes::path(EffectiveAppearance::colorScheme()).isEmpty()) {
+            && ColorSchemes::snapshotsPlasmaColors(EffectiveAppearance::colorScheme(),
+                                                   EffectiveAppearance::accentColor(),
+                                                   EffectiveAppearance::customColors())) {
             applyColorScheme();
         }
         // Plasma's animation speed; instant turns Plasma Opus's motion off too.

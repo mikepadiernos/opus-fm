@@ -145,6 +145,74 @@ QString writePreset(const Preset &preset)
     return config.sync() ? file : QString();
 }
 
+/// File name of the scheme copy that carries accent roles to KColorScheme.
+constexpr auto AccentSchemeFileName = "OpusAccent.colors";
+
+bool hasAccentRoles(const ColorSchemes::Overrides &overrides)
+{
+    return overrides.contains(QPalette::Highlight) || overrides.contains(QPalette::HighlightedText) || overrides.contains(QPalette::Accent);
+}
+
+/**
+ * Writes a copy of a scheme with the selection and accent roles of
+ * @p overrides applied as Plasma applies its accent to kdeglobals. Widget
+ * styles and KDE widgets read selection, focus and hover colours through
+ * KColorScheme rather than the palette, so they use the copy.
+ * @param file the scheme file, or empty for Plasma's colours in kdeglobals
+ * @returns the copy's path, or an empty string when it cannot be written
+ */
+QString writeAccentScheme(const QString &file, const ColorSchemes::Overrides &overrides)
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/color-schemes");
+    if (!QDir().mkpath(folder)) {
+        return {};
+    }
+    const KSharedConfigPtr source =
+        file.isEmpty() ? KSharedConfig::openConfig(QStringLiteral("kdeglobals")) : KSharedConfig::openConfig(file, KConfig::SimpleConfig);
+    source->reparseConfiguration();
+    const QString target = folder + QLatin1Char('/') + QLatin1String(AccentSchemeFileName);
+    KConfig config(target, KConfig::SimpleConfig);
+    for (const QString &group : config.groupList()) {
+        config.deleteGroup(group);
+    }
+    for (const QString &group : source->groupList()) {
+        if (group.startsWith(QLatin1String("Colors:")) || group.startsWith(QLatin1String("ColorEffects:")) || group == QLatin1String("WM")) {
+            KConfigGroup copy = config.group(group);
+            source->group(group).copyTo(&copy);
+        }
+    }
+    config.group(QStringLiteral("General")).writeEntry("Name", source->group(QStringLiteral("General")).readEntry("Name", QString()));
+
+    KConfigGroup selection = config.group(QStringLiteral("Colors:Selection"));
+    if (const QColor highlight = overrides.value(QPalette::Highlight); highlight.isValid()) {
+        selection.writeEntry("BackgroundNormal", highlight);
+        selection.writeEntry("BackgroundAlternate", highlight);
+    }
+    if (const QColor text = overrides.value(QPalette::HighlightedText); text.isValid()) {
+        selection.writeEntry("ForegroundNormal", text);
+        selection.writeEntry("ForegroundInactive", text);
+    }
+    if (const QColor accent = overrides.value(QPalette::Accent); accent.isValid()) {
+        QStringList sets{QStringLiteral("Colors:View"),
+                         QStringLiteral("Colors:Window"),
+                         QStringLiteral("Colors:Button"),
+                         QStringLiteral("Colors:Selection"),
+                         QStringLiteral("Colors:Tooltip"),
+                         QStringLiteral("Colors:Complementary")};
+        // Writing header colours to a scheme without them would make KDE
+        // widgets treat it as having its own header colours.
+        if (config.hasGroup(QStringLiteral("Colors:Header"))) {
+            sets.append(QStringLiteral("Colors:Header"));
+        }
+        for (const QString &set : std::as_const(sets)) {
+            KConfigGroup group = config.group(set);
+            group.writeEntry("DecorationFocus", accent);
+            group.writeEntry("DecorationHover", accent);
+        }
+    }
+    return config.sync() ? target : QString();
+}
+
 /// Installed scheme files by base name; earlier, user folders win.
 QList<std::pair<QString, QString>> installedFiles()
 {
@@ -459,19 +527,34 @@ QList<ColorSchemes::ContrastIssue> ColorSchemes::contrastIssues(const QPalette &
     return issues;
 }
 
+bool ColorSchemes::snapshotsPlasmaColors(const QString &id, const QString &accent, const QStringList &customColors)
+{
+    if (!path(id).isEmpty()) {
+        return accent == QLatin1String(PlasmaAccent);
+    }
+    return hasAccentRoles(parseOverrides(withAccent(id, accent, customColors)));
+}
+
 bool ColorSchemes::apply(const QString &id, const QStringList &customColors, bool highContrast)
 {
     const QString file = highContrast ? QString() : path(id);
     const Overrides overrides = highContrast ? Overrides() : parseOverrides(customColors);
-    if (file.isEmpty()) {
+    const QString accentScheme = hasAccentRoles(overrides) ? writeAccentScheme(file, overrides) : QString();
+    const QString schemePath = accentScheme.isEmpty() ? file : accentScheme;
+    if (schemePath.isEmpty()) {
         QCoreApplication::instance()->setProperty(SchemePathProperty, QVariant());
+    } else {
+        QCoreApplication::instance()->setProperty(SchemePathProperty, schemePath);
+        // KColorScheme keeps the scheme open, so a rewritten file is read again.
+        KSharedConfig::openConfig(schemePath)->reparseConfiguration();
+    }
+    if (file.isEmpty()) {
         // A palette without resolved roles resolves entirely against the
         // platform theme, so later Plasma scheme changes are followed again;
         // custom colours resolve only their own roles.
         QGuiApplication::setPalette(withOverrides(QPalette(), overrides));
         return highContrast || id.isEmpty();
     }
-    QCoreApplication::instance()->setProperty(SchemePathProperty, file);
     const KSharedConfigPtr config = KSharedConfig::openConfig(file, KConfig::SimpleConfig);
     config->reparseConfiguration();
     QGuiApplication::setPalette(withOverrides(KColorScheme::createApplicationPalette(config), overrides));

@@ -2,6 +2,7 @@
 
 #include "colorschemes.h"
 
+#include <KColorScheme>
 #include <KConfig>
 #include <KConfigGroup>
 
@@ -291,6 +292,74 @@ private Q_SLOTS:
         QCOMPARE(overrides.value(QPalette::Accent), QColor(plasma.rgb()));
         QCOMPARE(overrides.value(QPalette::Highlight), QColor(plasma.rgb()));
         QCOMPARE(overrides.value(QPalette::Window), QColor(0x40, 0x50, 0x60));
+    }
+
+    void accentReachesKdeColoursThroughACopyOfTheScheme()
+    {
+        const QString installed = m_installed + QStringLiteral("/AccentTest.colors");
+        {
+            KConfig config(installed, KConfig::SimpleConfig);
+            config.group(QStringLiteral("General")).writeEntry("Name", QStringLiteral("Accent Test"));
+            config.group(QStringLiteral("Colors:Window")).writeEntry("BackgroundNormal", QStringLiteral("10,20,30"));
+            for (const QString &set : {QStringLiteral("Colors:View"), QStringLiteral("Colors:Window"), QStringLiteral("Colors:Selection")}) {
+                config.group(set).writeEntry("DecorationFocus", QStringLiteral("61,174,233"));
+                config.group(set).writeEntry("DecorationHover", QStringLiteral("61,174,233"));
+            }
+            config.group(QStringLiteral("Colors:Selection")).writeEntry("BackgroundNormal", QStringLiteral("61,174,233"));
+            config.group(QStringLiteral("Colors:Header")).group(QStringLiteral("Inactive")).writeEntry("BackgroundNormal", QStringLiteral("1,2,3"));
+            QVERIFY(config.sync());
+        }
+        const QColor red(0xc0, 0x10, 0x20);
+        const QStringList accent = ColorSchemes::serializeOverrides(ColorSchemes::accentOverrides(ColorSchemes::palette(QStringLiteral("AccentTest")), red));
+        QVERIFY(ColorSchemes::apply(QStringLiteral("AccentTest"), accent));
+
+        const QString copy = qApp->property("KDE_COLOR_SCHEME_PATH").toString();
+        QVERIFY(copy.startsWith(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)));
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::View).decoration(KColorScheme::FocusColor).color(), red);
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::Window).decoration(KColorScheme::HoverColor).color(), red);
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::Selection).background().color(), red);
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::Window).background().color(), QColor(10, 20, 30));
+        QCOMPARE(KConfig(copy, KConfig::SimpleConfig).group(QStringLiteral("Colors:Header")).group(QStringLiteral("Inactive")).readEntry("BackgroundNormal"),
+                 QStringLiteral("1,2,3"));
+        QCOMPARE(QGuiApplication::palette().color(QPalette::Active, QPalette::Accent), red);
+        // The installed scheme is left unchanged.
+        QCOMPARE(KConfig(installed, KConfig::SimpleConfig).group(QStringLiteral("Colors:View")).readEntry("DecorationFocus"), QStringLiteral("61,174,233"));
+
+        // A new accent rewrites the copy that KColorScheme already read.
+        const QColor green(0x20, 0x90, 0x30);
+        QVERIFY(ColorSchemes::apply(QStringLiteral("AccentTest"), {QStringLiteral("Accent=#209030")}));
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::View).decoration(KColorScheme::FocusColor).color(), green);
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::Selection).background().color(), QColor(61, 174, 233));
+
+        // Without accent roles, KDE widgets read the installed scheme itself.
+        QVERIFY(ColorSchemes::apply(QStringLiteral("AccentTest"), {QStringLiteral("Window=#405060")}));
+        QCOMPARE(qApp->property("KDE_COLOR_SCHEME_PATH").toString(), installed);
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::View).decoration(KColorScheme::FocusColor).color(), QColor(61, 174, 233));
+    }
+
+    void accentOverPlasmaReachesKdeColours()
+    {
+        const QColor red(0xc0, 0x10, 0x20);
+        QVERIFY(ColorSchemes::apply(QString(), {QStringLiteral("Accent=#c01020")}));
+        QVERIFY(qApp->property("KDE_COLOR_SCHEME_PATH").toString().endsWith(QLatin1String("/OpusAccent.colors")));
+        QCOMPARE(KColorScheme(QPalette::Active, KColorScheme::Button).decoration(KColorScheme::FocusColor).color(), red);
+        QVERIFY(!QGuiApplication::palette().isBrushSet(QPalette::Active, QPalette::Base));
+
+        QVERIFY(ColorSchemes::apply(QString()));
+        QVERIFY(!qApp->property("KDE_COLOR_SCHEME_PATH").isValid());
+        QCOMPARE(QGuiApplication::palette(), m_platform);
+    }
+
+    void plasmaColourChangesReapplySnapshots()
+    {
+        install(QStringLiteral("SnapshotTest.colors"), QStringLiteral("Snapshot Test"), QStringLiteral("1,2,3"));
+        const QString plasma = QLatin1String(ColorSchemes::PlasmaAccent);
+        QVERIFY(ColorSchemes::snapshotsPlasmaColors(QStringLiteral("SnapshotTest"), plasma, {}));
+        QVERIFY(!ColorSchemes::snapshotsPlasmaColors(QStringLiteral("SnapshotTest"), QStringLiteral("#c01020"), {}));
+        QVERIFY(!ColorSchemes::snapshotsPlasmaColors(QString(), plasma, {}));
+        QVERIFY(!ColorSchemes::snapshotsPlasmaColors(QString(), QString(), {QStringLiteral("Window=#405060")}));
+        QVERIFY(ColorSchemes::snapshotsPlasmaColors(QString(), QStringLiteral("#c01020"), {}));
+        QVERIFY(ColorSchemes::snapshotsPlasmaColors(QString(), QString(), {QStringLiteral("Highlight=#405060")}));
     }
 
     void paneTintKeepsViewTextReadable()
