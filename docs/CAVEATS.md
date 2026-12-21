@@ -2616,8 +2616,9 @@ changed.
   way.
 - **Integrity checks:** Damaged or truncated data stops the extraction with an
   error. When the destination is a local folder, the partial copy the
-  extraction created is removed, and a partial file that was already there
-  before is kept. When the destination is remote, a partial file may remain
+  extraction created is removed, including one KIO's worker writes in the few
+  seconds after the failure, and a partial file that was already there before
+  is kept. When the destination is remote, a partial file may remain
   there. Gzip files are checked against their stored checksum and length; data
   after the last gzip member is ignored, as `gzip` does.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
