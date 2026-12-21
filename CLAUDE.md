@@ -159,6 +159,15 @@ Development → Review → Completed → Merged**; never move an item backward.
   3. Post the recommendation as an issue comment and link to it from the
      document. Update the comment when the recommendation changes; do not leave
      conflicting guidance.
+- Prefix edge-case issue titles with `[edge] ` and link each issue from its
+  scenario in `docs/EDGE.md`. Apply the shared edge-case completion rule: a
+  scenario is complete when every part the development container and CI can
+  test is covered by tests, every other part is a manual check with a handoff in
+  `docs/TODO.md` or a limitation in `docs/CAVEATS.md`, and every finding
+  recorded for it is fixed, tracked as a `[bug]`, recorded as a caveat or handed
+  off. Then mark it **Complete** in the `docs/EDGE.md` coverage summary, close
+  its issue as completed and move it to Completed, and to Merged once the tests
+  and records reach `main`. Move it to Development when work on it starts.
 
 ## Branches and merging
 

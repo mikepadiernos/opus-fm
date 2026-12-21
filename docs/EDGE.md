@@ -16,6 +16,13 @@ status.
 > restrictions and workarounds are in [caveats](CAVEATS.md); confirmed reports
 > belong in [reported bugs](BUGS.md).
 
+> [!IMPORTANT] A scenario is complete when every part the development container
+> and CI can test is covered by tests, every other part is a manual check in
+> [pending tasks](TODO.md) or a limitation in [caveats](CAVEATS.md), and every
+> note recorded for it is fixed, tracked as a bug, recorded as a caveat or
+> handed off. It is then marked ![Complete][complete] and its issue is closed as
+> completed.
+
 > [!WARNING] Use temporary fixtures, synthetic credentials and isolated
 > configuration, home and trash locations. Never test destructive operations
 > against real user data, a live Baloo index or production remote services.
@@ -61,6 +68,7 @@ Each workflow section ends with its source files, tests and caveats.
 
 ## Coverage summary
 
+![Complete][complete] means the scenario meets the completion rule above.
 ![Partial][partial] means some of the scenario has recorded automated coverage.
 ![Not covered][not-covered] means the existing tests were audited and none
 exercises the scenario. ![Not assessed][not-assessed] means existing tests have
@@ -1321,6 +1329,7 @@ The **Manual check** column lists what automated tests cannot reach.
 [Alt opens Properties](CAVEATS.md#alt-opens-properties) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
+[complete]: https://img.shields.io/badge/Complete-1a7f37?style=flat-square
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-covered]:
   https://img.shields.io/badge/Not%20covered-6e7781?style=flat-square
