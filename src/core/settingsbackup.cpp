@@ -112,7 +112,7 @@ QString copySanitizedConfig(const QString &sourcePath, const QString &destinatio
         destination.deleteGroup(name);
         copySanitizedGroup(source.group(name), destinationGroup, name, stateConfig, allowWorkspaceCatalog);
     }
-    if (!destination.sync()) {
+    if (!destination.syncNow()) {
         return i18nc("@info", "Could not write the sanitized settings file.");
     }
     return {};
@@ -530,7 +530,7 @@ mergeCurrentExcludedSettings(const QString &currentPath, const QByteArray &backu
             }
         }
     }
-    if (!restored.sync()) {
+    if (!restored.syncNow()) {
         *error = i18nc("@info", "Could not prepare restored settings.");
         return {};
     }
@@ -622,7 +622,7 @@ createArchive(const QString &archivePath, const KSharedConfig::Ptr &appConfig, c
     if (!appConfig || !stateConfig || configPath(appConfig).isEmpty() || configPath(stateConfig).isEmpty()) {
         return i18nc("@info", "The application settings are unavailable.");
     }
-    if (!appConfig->sync() || !stateConfig->sync()) {
+    if (!appConfig->syncNow() || !stateConfig->syncNow()) {
         return i18nc("@info", "Could not save the current settings before creating the backup.");
     }
     QTemporaryDir temporary;
@@ -715,7 +715,7 @@ QString SettingsBackup::inspect(const QString &archivePath, Preview *preview, co
     if (appPath.isEmpty() || statePath.isEmpty() || appPath == statePath) {
         return i18nc("@info", "The application settings are unavailable.");
     }
-    if (!appConfig->sync() || !stateConfig->sync()) {
+    if (!appConfig->syncNow() || !stateConfig->syncNow()) {
         return i18nc("@info", "Could not save the current settings to compare them with the backup.");
     }
     QTemporaryDir temporary;
@@ -829,7 +829,7 @@ QString SettingsBackup::importWorkspaceProfiles(const QString &archivePath,
             return !workspaceIds->contains(workspace.id);
         });
     }
-    if (!appConfig->sync()) {
+    if (!appConfig->syncNow()) {
         return i18nc("@info", "Could not save current settings before importing workspace profiles.");
     }
     const KConfigGroup group = appConfig->group(QStringLiteral("Workspaces"));
@@ -889,8 +889,12 @@ QString SettingsBackup::stageRestore(const QString &archivePath, const QString &
     return writeAtomically(pendingRestorePath(dataDirectory), bytes);
 }
 
-QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig)
+QString
+SettingsBackup::applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig, bool *applied)
 {
+    if (applied) {
+        *applied = false;
+    }
     const QString pendingPath = pendingRestorePath(dataDirectory);
     if (!QFileInfo::exists(pendingPath)) {
         return {};
@@ -906,7 +910,7 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
     if (!readArchive(pendingPath, &contents, &error)) {
         return error;
     }
-    if (!appConfig->sync() || !stateConfig->sync()) {
+    if (!appConfig->syncNow() || !stateConfig->syncNow()) {
         return i18nc("@info", "Could not save current settings before applying the restore.");
     }
 
@@ -946,10 +950,13 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
                 return i18nc("@info", "%1 The partially restored application settings could not be removed.", error);
             }
         }
-        return error;
+        return i18nc("@info", "%1 The application settings were rolled back, so nothing was restored.", error);
     }
     appConfig->reparseConfiguration();
     stateConfig->reparseConfiguration();
+    if (applied) {
+        *applied = true;
+    }
     if (!QFile::remove(pendingPath)) {
         return i18nc("@info", "Settings were restored, but the pending restore file could not be removed.");
     }

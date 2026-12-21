@@ -81,5 +81,5 @@ void TaggingSettings::migrateTagPanelPlacement()
         Settings::self()->save();
     }
     state.deleteEntry("Placement");
-    state.sync();
+    state.syncNow();
 }

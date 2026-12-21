@@ -201,8 +201,19 @@ int main(int argc, char **argv)
 
     KDBusService service(KDBusService::Unique);
     const QString dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    const QString restoreError = SettingsBackup::applyPendingRestore(dataDirectory, KSharedConfig::openConfig(), KSharedConfig::openStateConfig());
-    if (!restoreError.isEmpty()) {
+    bool restoreApplied = false;
+    const QString restoreError =
+        SettingsBackup::applyPendingRestore(dataDirectory, KSharedConfig::openConfig(), KSharedConfig::openStateConfig(), &restoreApplied);
+    if (!restoreError.isEmpty() && restoreApplied) {
+        // The settings were restored; only the pending restore remains, and it
+        // would replace any later changes at the next start.
+        QMessageBox::warning(nullptr,
+                             i18nc("@title:window", "Settings Restored"),
+                             i18nc("@info",
+                                   "%1\n\nRemove %2, or the backup will be restored again the next time Plasma Opus starts.",
+                                   restoreError,
+                                   QDir::toNativeSeparators(SettingsBackup::pendingRestorePath(dataDirectory))));
+    } else if (!restoreError.isEmpty()) {
         QMessageBox::critical(nullptr,
                               i18nc("@title:window", "Could Not Restore Settings"),
                               i18nc("@info",

@@ -52,7 +52,7 @@ QList<QUrl> loadTabUrls(KConfigGroup group)
     if (changed) {
         if (!group.isEntryImmutable(TabsKey)) {
             group.writeEntry(TabsKey, cleaned);
-            if (group.sync()) {
+            if (group.syncNow()) {
                 return result;
             }
         }

@@ -1437,8 +1437,9 @@ Folder synchronization has these limits
   but not necessarily ownership, ACLs, extended attributes, sparse layout or
   other metadata. Linux `renameat2` with `RENAME_NOREPLACE` support is required.
 - **Recovery and races:** Operations are not registered with KIO undo or
-  transactional. Errors or cancellation can leave partial results, and the
-  current operation may already have changed files. Private `.opus-sync-*`
+  transactional. Errors or cancellation can leave partial results. An operation
+  whose change took effect is listed as completed even if a later step, such as
+  removing its staging folder, failed. Private `.opus-sync-*`
   staging folders or backups may remain after errors or crashes. Snapshot and
   identity checks reduce but cannot eliminate races with other processes
   changing or moving items.
@@ -1551,8 +1552,10 @@ moved to Trash after confirmation. It has these limits
 
 - **Changes:** It rechecks affected groups before asking, but files can change
   afterward.
-- **Entry types:** Symbolic links are skipped; hard links may appear as separate
-  paths, and unknown entry types are skipped.
+- **Entry types:** Symbolic links and unknown entry types are skipped. Paths
+  that reach the same file, such as hard links or a folder mounted twice, count
+  as one file, listed under the first path found, so they are never offered as
+  duplicates of each other.
 - **Scans and hashes:** Errors are shown, but scans are unbounded and matching
   hashes are not a guarantee of byte identity.
 
@@ -2532,9 +2535,9 @@ limits ([#853](https://github.com/mikepadiernos/opus-fm/issues/853),
 
 ## Space before extraction
 
-**Extract to Other Pane** and **Extract Protected Archive to Other Pane**
-estimate the space an extraction needs and ask before extracting when it may not
-fit, with these limits
+**Extract to Other Pane** and **Extract Password-Protected Archive to Other
+Pane…** estimate the space an extraction needs and ask before extracting when it
+may not fit, with these limits
 ([#854](https://github.com/mikepadiernos/opus-fm/issues/854),
 [#745](https://github.com/mikepadiernos/opus-fm/issues/745)). See
 [interaction](refinements/03-interaction.md#space-before-extraction) for what
@@ -2613,8 +2616,9 @@ changed.
   way.
 - **Integrity checks:** Damaged or truncated data stops the extraction with an
   error. When the destination is a local folder, the partial copy the
-  extraction created is removed, and a partial file that was already there
-  before is kept. When the destination is remote, a partial file may remain
+  extraction created is removed, including one KIO's worker writes in the few
+  seconds after the failure, and a partial file that was already there before
+  is kept. When the destination is remote, a partial file may remain
   there. Gzip files are checked against their stored checksum and length; data
   after the last gzip member is ignored, as `gzip` does.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
@@ -5391,8 +5395,9 @@ The M29 Nextcloud integration has these limits
   tags and sharing from the capabilities, and file search is assumed from the
   `dav` app on Nextcloud 15 or later without trying a search. **Remove…** asks
   `kpasswdserver` to forget the app password; whether that also removes the KDE
-  Wallet entry is unverified. Accounts aren't added to Places. The container has
-  no Nextcloud server, KDE Wallet or Plasma session
+  Wallet entry is unverified. Accounts aren't added to Places. On a Nextcloud 34
+  server, the `WWW-Authenticate` realm was the theming name, as the account
+  stores it; signing in with Login Flow, KDE Wallet and Plasma weren't checked
   ([real-server check](TODO.md#nextcloud-accounts-on-a-real-server-588)).
   ([#588](https://github.com/mikepadiernos/opus-fm/issues/588))
 - **Nextcloud browsing:** Server permissions are read with a separate `PROPFIND`
@@ -5405,7 +5410,8 @@ The M29 Nextcloud integration has these limits
   usually as a generic access error without Nextcloud's reason. When the
   permissions can't be read, for example when KDE's password server has no app
   password for an account from KDE Online Accounts, nothing is disabled.
-  Accounts aren't added to Places. Checked only against a fake server
+  Accounts aren't added to Places. The permissions request was checked against
+  a Nextcloud 34 server; the actions were checked only against a fake server
   ([real-server check](TODO.md#nextcloud-browsing-on-a-real-server-365)).
   ([#365](https://github.com/mikepadiernos/opus-fm/issues/365))
 - **Nextcloud previews:** Only the preview panel asks the server for previews.
@@ -5423,8 +5429,9 @@ The M29 Nextcloud integration has these limits
   appear. Which `nc:metadata-*` properties exist depends on the server version
   and its apps; values are shown as the server sends them, without units, up to
   60 lines. Server tags appear only in the **Nextcloud server** section and are
-  never written to Plasma Opus tag libraries. Checked only against a fake server
-  and recorded Nextcloud 26 and 29 responses
+  never written to Plasma Opus tag libraries. The metadata and preview requests
+  were checked against a Nextcloud 34 server; the panels were checked only
+  against a fake server and recorded Nextcloud 26 and 29 responses
   ([real-server check](TODO.md#nextcloud-previews-on-a-real-server-589)).
   ([#589](https://github.com/mikepadiernos/opus-fm/issues/589))
 - **Nextcloud search and tags:** **Search and Organize…** searches only file
@@ -5439,8 +5446,10 @@ The M29 Nextcloud integration has these limits
   mark favourites or show server tags. **Create Tag…** creates the tag on the
   server as soon as it is confirmed, so it remains when the dialog is cancelled.
   Changes made in the web interface appear after the next search or after a
-  minute in the information panel. Checked only against a fake server and
-  recorded Nextcloud responses
+  minute in the information panel. A name search can take several seconds on a
+  large server. The requests were checked against a Nextcloud 34 server; the
+  dialogs were checked only against a fake server and recorded Nextcloud
+  responses
   ([real-server check](TODO.md#nextcloud-asset-search-on-a-real-server-590)).
   ([#590](https://github.com/mikepadiernos/opus-fm/issues/590))
 - **Nextcloud Photos:** **Photos…** browses albums, shared albums and places in
@@ -5456,9 +5465,11 @@ The M29 Nextcloud integration has these limits
   renamed or deleted. Adding sends a `COPY` per file and counts a photo already
   in the album as added; removing sends a `DELETE` per photo, only for an entry
   directly in an album. Shared albums that don't report `oc:permissions` offer
-  adding and removing, and the server's refusal is shown. Property names, entry
-  names and shared-album permissions are unverified against a real server;
-  checked only against a fake server
+  adding and removing, and the server's refusal is shown. On a large library,
+  the server can take minutes to list places, and its proxy can end the request
+  with an error, so **Places** may not load. The collection names and album
+  properties were checked against a Nextcloud 34 server; photo properties and
+  shared-album permissions were checked only against a fake server
   ([real-server check](TODO.md#nextcloud-photos-on-a-real-server-671)).
   ([#671](https://github.com/mikepadiernos/opus-fm/issues/671))
 - **Nextcloud shares:** **Shares…** creates and changes only public links and
@@ -5475,7 +5486,8 @@ The M29 Nextcloud integration has these limits
   only while **Offer Send by Email for selected files** is on; the password must
   be sent another way. Permission combinations, such as file drops and editable
   file links, and the server's error messages are unverified against a real
-  server; checked only against a fake server
+  server. The sharing capabilities and share list were checked against a
+  Nextcloud 34 server; changes were checked only against a fake server
   ([real-server check](TODO.md#nextcloud-shares-on-a-real-server-591)).
   ([#591](https://github.com/mikepadiernos/opus-fm/issues/591))
 - **Nextcloud desktop client:** **Go › Nextcloud › Desktop Client** reads only

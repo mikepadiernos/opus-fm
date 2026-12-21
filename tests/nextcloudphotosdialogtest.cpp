@@ -271,8 +271,9 @@ private Q_SLOTS:
             [](const Account &, bool) { },
             {},
             NextcloudMenu::AccountHandlers{[&opened](const Account &account) {
-                opened.append(account.id);
-            }});
+                                               opened.append(account.id);
+                                           },
+                                           {}});
         auto *photos = menu.findChild<QAction *>(QStringLiteral("nextcloudPhotos"));
         QVERIFY(photos);
         photos->trigger();

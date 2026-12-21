@@ -16,6 +16,13 @@ status.
 > restrictions and workarounds are in [caveats](CAVEATS.md); confirmed reports
 > belong in [reported bugs](BUGS.md).
 
+> [!IMPORTANT] A scenario is complete when every part the development container
+> and CI can test is covered by tests, every other part is a manual check in
+> [pending tasks](TODO.md) or a limitation in [caveats](CAVEATS.md), and every
+> note recorded for it is fixed, tracked as a bug, recorded as a caveat or
+> handed off. It is then marked ![Complete][complete] and its issue is closed as
+> completed.
+
 > [!WARNING] Use temporary fixtures, synthetic credentials and isolated
 > configuration, home and trash locations. Never test destructive operations
 > against real user data, a live Baloo index or production remote services.
@@ -61,46 +68,50 @@ Each workflow section ends with its source files, tests and caveats.
 
 ## Coverage summary
 
+![Complete][complete] means the scenario meets the completion rule above.
 ![Partial][partial] means some of the scenario has recorded automated coverage.
-![Not assessed][not-assessed] means existing tests have not been audited against
-the scenario; it is a gap to check, not proof that coverage is missing. The
-**Manual check** column lists what automated tests cannot reach.
+![Not covered][not-covered] means the existing tests were audited and none
+exercises the scenario. ![Not assessed][not-assessed] means existing tests have
+not been audited against the scenario; it is a gap to check, not proof that
+coverage is missing. The ten scenarios that were not assessed were audited
+against the tests on 2026-12-21, and tests for the gaps found were added then.
+The **Manual check** column lists what automated tests cannot reach.
 
-| Issue             | Scenario                                                               | Automated                     | Manual check                   |
-| ----------------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------ |
-| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]           | Not recorded                   |
-| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Not assessed][not-assessed] | Not recorded                   |
-| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Not assessed][not-assessed] | Not recorded                   |
-| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Not assessed][not-assessed] | Not recorded                   |
-| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]           | Remote link creation over SFTP |
-| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Not assessed][not-assessed] | Not recorded                   |
-| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not assessed][not-assessed] | Not recorded                   |
-| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Not assessed][not-assessed] | Not recorded                   |
-| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]           | Not recorded                   |
-| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]           | Not recorded                   |
-| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]           | Not recorded                   |
-| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial]           | Not recorded                   |
-| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial]           | Not recorded                   |
-| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial]           | Not recorded                   |
-| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial]           | Not recorded                   |
-| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]           | Not recorded                   |
-| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]           | Not recorded                   |
-| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]           | Not recorded                   |
-| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]           | Not recorded                   |
-| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Not assessed][not-assessed] | Not recorded                   |
-| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]           | Not recorded                   |
-| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]           | Not recorded                   |
-| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Not assessed][not-assessed] | Not recorded                   |
-| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]           | Changes from another process   |
-| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]           | A real FAT or FUSE destination |
-| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]           | Not recorded                   |
-| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial]           | Not recorded                   |
-| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial]           | Not recorded                   |
-| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]           | A full disk or a sync tool     |
-| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]           | High DPI; translations; KWin   |
-| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Not assessed][not-assessed] | Not recorded                   |
-| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]           | Plasma session; KWin effects   |
-| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Not assessed][not-assessed] | Not recorded                   |
+| Issue             | Scenario                                                               | Automated             | Manual check                             |
+| ----------------- | ---------------------------------------------------------------------- | --------------------- | ---------------------------------------- |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]   | Not recorded                             |
+| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial]   | Offline and authenticating remote tabs   |
+| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Complete][complete] | None needed                              |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial]   | None needed                              |
+| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]   | Remote link creation over SFTP           |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial]   | A destination disconnected mid-copy      |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Partial][partial]   | None needed                              |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial]   | The job tracker after closing the dialog |
+| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]   | Not recorded                             |
+| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial]   | Not recorded                             |
+| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial]   | Not recorded                             |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]   | Not recorded                             |
+| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]   | Not recorded                             |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]   | Not recorded                             |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial]   | A real index while indexing or stale     |
+| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]   | Not recorded                             |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial]   | KTextEditor's changed-on-disk prompt     |
+| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]   | Changes from another process             |
+| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]   | A real FAT or FUSE destination           |
+| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]   | Not recorded                             |
+| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial]   | Not recorded                             |
+| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial]   | Not recorded                             |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]   | A full disk or a sync tool               |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]   | High DPI; translations; KWin             |
+| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial]   | Konsole profiles under KWin              |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]   | Plasma session; KWin effects             |
+| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial]   | KDE-controlled displays                  |
 
 ## Navigation and sessions
 
@@ -119,19 +130,44 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Exercise:** Restore local folders that were deleted or unmounted and
     remote tabs that are offline or require authentication.
   - **Verify:** Errors are visible, and other tabs and saved layouts survive.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Session tests](../tests/sessiontest.cpp) cover saving remote
+    tab URLs without their credentials and keeping tabs whose folders are
+    missing. [Main window tests](../tests/mainwindowtest.cpp) cover a folder
+    that can't be listed being reported in the view and the status bar, and the
+    report being withdrawn when the pane leaves it. They also cover a workspace
+    whose folder is missing: the folder is named while both panes keep their
+    tabs and the saved layout. Restoring a startup session with a deleted or
+    unmounted folder, including as the active tab, is not assessed, and nor are
+    offline remote tabs or ones that need a password.
 - **Linked folder boundaries** · [#496][issue-496]
   - **Exercise:** Navigate through symlinks to locations inside and outside the
     linked roots, or remove a corresponding folder after linking.
   - **Verify:** Navigation cannot escape the roots, and a missing target does
     not unexpectedly move the other pane.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Linked navigation tests](../tests/linkednavigationtest.cpp)
+    cover mapping subfolders and roots, and refusing a missing matching folder,
+    a location above the root, a remote location and symbolic links that point
+    outside either root. [Main window tests](../tests/mainwindowtest.cpp) cover
+    both panes following each other, unlinking when the matching folder is
+    missing, refusing to link a missing folder at startup and keeping the link
+    when tabs are swapped. They also cover a symbolic link that stays inside the
+    roots, one that leads outside them, a matching folder or root removed after
+    linking, and going above the starting folder from the window, which unlinks
+    the panes and leaves the other pane where it was.
 - **Changing tabs during loading** · [#497][issue-497]
   - **Exercise:** Switch, close or move tabs while a folder listing or history
     selection is still loading.
   - **Verify:** Late results do not change the wrong tab, pane, selection or
     scroll position.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Main window tests](../tests/mainwindowtest.cpp) cover a late
+    end of loading after **Go Up** within one tab, and
+    [tab tests](../tests/tabstest.cpp) cover separate selections for tabs of the
+    same folder and history restore once loading has finished. They also switch,
+    move and close tabs while a history restore is pending, with a late end of
+    loading, and check that each tab keeps its own selection and scroll position
+    and that a pending reveal isn't finished in another tab. Moving a loading
+    tab to a new window, and late results reaching the other pane, are not
+    assessed.
   - **Note:** A tab moved to a new window leaves its pane with
     `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab to
     **Reopen Closed Tab**. [Tab window tests](../tests/tabwindowuitest.cpp)
@@ -184,7 +220,13 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Exercise:** Cancel a waiting, paused or running transfer, or disconnect a
     test destination mid-copy.
   - **Verify:** The final queue state, partial output and subsequent jobs.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Transfer queue tests](../tests/transferqueuetest.cpp) cover
+    cancelling waiting and running jobs, pausing and resuming, and a failed or
+    destroyed job ending as failed;
+    [queue dialog tests](../tests/transferqueuedialogtest.cpp) cover the cancel
+    prompt. They also cover cancelling a paused transfer and the next transfer
+    starting after a cancel or a failure. The partial output a cancelled real
+    copy leaves is not assessed.
   - **Note:** Do not assume cancellation rolls back KIO work.
   - **Note:** **Tools › Operations…** lists each queued transfer, paste, drop,
     trash and delete of the session with its final state. Cancelling there asks
@@ -201,13 +243,29 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     before it starts.
   - **Verify:** The selected conflict policy and any confirmation still apply to
     the actual destination.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Queue dialog tests](../tests/transferqueuedialogtest.cpp)
+    hold the queue with a running job, queue copies with the Skip, Rename and
+    Overwrite policies, then create their destinations and change the policy.
+    Each copy applies the policy it was queued with to the destination that now
+    exists. The Ask policy's prompt for a queued transfer is not assessed.
 - **Queue lifecycle** · [#501][issue-501]
   - **Exercise:** Change concurrency while jobs are paused or finishing, close
     the queue dialog, and clear finished jobs.
   - **Verify:** Running jobs remain controlled, and failures are not displayed
     as successes.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Transfer queue tests](../tests/transferqueuetest.cpp) cover
+    lowering and removing the concurrency limit while a job is paused, pausing
+    the whole queue, failed jobs reported as failed and clearing a finished
+    queue. [Operation history tests](../tests/operationhistorytest.cpp) cover
+    clearing while an operation runs, and
+    [Yazi mode tests](../tests/yazimodeuitest.cpp) cover a failed job in the
+    transfer indicator and closing the dialog while a job runs. Transfer queue
+    tests also cover clearing the queue while transfers are running, waiting and
+    paused, which keeps them and their control; queue dialog tests cover a
+    reopened dialog that still pauses and resumes a running transfer, shows a
+    failed one as **Failed** with its error, and clears only the finished one.
+    Changing the concurrency setting in **Preferences** during transfers is not
+    assessed.
 
 - **Redo evaluation** · [#747][issue-747]
   - **Exercise:** Undo a copy, move, rename, batch rename, new folder or trash,
@@ -262,8 +320,8 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     and newline-containing names, and a folder together with its child in the
     same selection.
   - **Verify:** Validation, and the actual filesystem's naming rules.
-  - **Coverage:** [Rename tests](../tests/batchrenametest.cpp) cover empty,
-    `/` and NUL results, a folder with its child, and names at and beyond the
+  - **Coverage:** [Rename tests](../tests/batchrenametest.cpp) cover empty, `/`
+    and NUL results, a folder with its child, and names at and beyond the
     folder's name-length limit, counted in bytes. Unicode normalization,
     leading-dot and newline results are not assessed.
   - **Note:** The preview rejects a name longer than the folder's file system
@@ -283,15 +341,16 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Coverage:** [Duplicate finder tests](../tests/duplicatefindertest.cpp)
     cover revalidating modified, removed and cancelled candidates, automatic
     selection keeping a file in each group, including tied dates, and excluded
-    symbolic links and missing files; [dialog
-    tests](../tests/duplicatefinderdialogtest.cpp) cover refusing stale groups
-    and confirming before a whole group is trashed. Hard links and a file
-    reached through two paths are not assessed.
-  - **Note:** Candidates are told apart by path, not by device and inode. A file
-    reached through two paths, such as a bind mount inside the scanned folder,
-    would form a group by itself, and trashing one path would remove the only
-    copy. Hard links are listed as separate files; see [duplicate
-    finder](CAVEATS.md#duplicate-finder).
+    symbolic links and missing files;
+    [dialog tests](../tests/duplicatefinderdialogtest.cpp) cover refusing stale
+    groups and confirming before a whole group is trashed. They also cover a
+    hard link and a file reached through a linked folder, which count as one
+    file.
+  - **Note:** Paths that reach the same file count as one file, listed under the
+    first path found, so they are never offered as duplicates of each other;
+    previously, a file reached through a bind mount inside the scanned folder
+    could be trashed as a duplicate of itself ([#1138][issue-1138]). See
+    [duplicate finder](CAVEATS.md#duplicate-finder).
 - **Stale sync plan** · [#505][issue-505]
   - **Exercise:** Change a source, target or parent directory after comparison,
     including replacing a directory with a symlink.
@@ -301,13 +360,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     that appeared, changed sources and deletion targets, a target parent
     replaced by a symbolic link, a parent moved and a temporary file replaced
     during a copy, a folder replaced by a link during comparison and the
-    operations completed before a failure; [dialog
-    tests](../tests/foldersyncdialogtest.cpp) cover reporting a changed
+    operations completed before a failure;
+    [dialog tests](../tests/foldersyncdialogtest.cpp) cover reporting a changed
     destination. A source parent or a root replaced by a link is not assessed.
-  - **Note:** When a copy fails after its new file was installed, or a created
-    folder can't be inspected afterwards, that operation is left out of the
-    completed list; the error says that this or earlier operations may already
-    have changed files.
+  - **Note:** A copy whose new file was installed before a later step failed,
+    such as removing its staging folder, is listed as completed, and every
+    failure says that this or earlier operations may already have changed files
+    ([#1139][issue-1139]). Sync tests cover a staging folder that can't be
+    removed.
 - **Overlapping or aliased roots** · [#506][issue-506]
   - **Exercise:** Compare nested roots, symlinked roots and files sharing an
     inode.
@@ -349,19 +409,20 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     password-protected extraction refusing `..`, absolute and backslash names,
     links, a hard link and a FIFO, removing the folder it created and keeping an
     existing destination; [archive writer tests](../tests/archivewritertest.cpp)
-    cover a ZIP with a traversal name, and [archive browsing
-    tests](../tests/archivebrowsingtest.cpp) cover a second extraction making a
-    new folder. Duplicate entries, truncated data and hostile entries in the
-    normal extraction, which copies through KIO, are not assessed.
+    cover a ZIP with a traversal name, and
+    [archive browsing tests](../tests/archivebrowsingtest.cpp) cover a second
+    extraction making a new folder. Duplicate entries, truncated data and
+    hostile entries in the normal extraction, which copies through KIO, are not
+    assessed.
 - **Protected archive failures** · [#508][issue-508]
   - **Exercise:** Try wrong passwords, unsupported entry types, missing optional
     tools and cancellation or write failure.
   - **Verify:** Error messages, and whether partial output remains.
   - **Coverage:** [Archive tests](../tests/archivestest.cpp) cover a wrong 7-Zip
     password, which leaves no folder, unsupported entry types and integrity
-    results for missing and wrong passwords and unsupported formats; [archive
-    writer tests](../tests/archivewritertest.cpp) cover a wrong ZIP password. A
-    missing `7z` program and write failures are not assessed.
+    results for missing and wrong passwords and unsupported formats;
+    [archive writer tests](../tests/archivewritertest.cpp) cover a wrong ZIP
+    password. A missing `7z` program and write failures are not assessed.
   - **Note:** Protected extraction can't be cancelled once it starts.
   - **Note:** Encrypted ZIP entry names are not secret.
 - **Checksum manifest boundaries** · [#509][issue-509]
@@ -376,8 +437,8 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     limit and 10,000 and 10,001 entries. Each malformed manifest is rejected
     before any file is read.
   - **Note:** An oversized line is rejected as a whole; previously, the part
-    after the first 64 KiB was read as another entry and could name an
-    unrelated file in the same folder ([#1119][issue-1119]).
+    after the first 64 KiB was read as another entry and could name an unrelated
+    file in the same folder ([#1119][issue-1119]).
 - **Split and combine interruptions** · [#510][issue-510]
   - **Exercise:** Test empty files, exact part boundaries, missing or reordered
     parts, an existing output, a full destination and cancellation during
@@ -388,10 +449,10 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Coverage:** [Split tests](../tests/filesplittertest.cpp) cover an empty
     file, exact part boundaries, an existing part, parts combined in the given
     and reversed order, a missing part, cancelled splitting and combining and
-    output permissions under several umasks; [archive
-    tests](../tests/archivewritertest.cpp) cover archive volumes, and [split
-    dialog tests](../tests/filesplitdialogtest.cpp) cover the chosen order and
-    existing destinations. A full destination is not assessed.
+    output permissions under several umasks;
+    [archive tests](../tests/archivewritertest.cpp) cover archive volumes, and
+    [split dialog tests](../tests/filesplitdialogtest.cpp) cover the chosen
+    order and existing destinations. A full destination is not assessed.
 - **Space before extraction** · [#745][issue-745]
   - **Exercise:** Extract zip, plain tar, compressed tar and protected archives
     into a nearly full folder, with the temporary folder on the same and on
@@ -448,11 +509,11 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     200,000-scanned-entry limits, and content at and beyond the 2 MiB limit.
     Include UTF-8, invalid UTF-8 and binary files.
   - **Verify:** Limits, skipped files and incomplete results are visible.
-  - **Coverage:** [Live-search tests](../tests/livesearchtest.cpp) cover
-    exactly 5,000 and 5,001 matches, an entry budget used up exactly and
-    exceeded, files at and beyond 2 MiB, NUL bytes, invalid UTF-8, a character
-    left unfinished at the end of a file and multibyte matches. The 200,000
-    entry budget shared by several search folders is not assessed.
+  - **Coverage:** [Live-search tests](../tests/livesearchtest.cpp) cover exactly
+    5,000 and 5,001 matches, an entry budget used up exactly and exceeded, files
+    at and beyond 2 MiB, NUL bytes, invalid UTF-8, a character left unfinished
+    at the end of a file and multibyte matches. The 200,000 entry budget shared
+    by several search folders is not assessed.
   - **Note:** Exactly 5,000 matches, or a search that scans exactly its entry
     budget, is complete and no longer says results may be incomplete
     ([#1120][issue-1120]). A file that ends partway through a character is
@@ -467,8 +528,9 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     linked folders that are not followed and an unreadable folder reported as an
     error, when not run as root. Hidden entries, which live search always
     includes, are not assessed.
-  - **Note:** Excluding the search folder itself returns no results and no
-    notice, which looks the same as no matches.
+  - **Note:** Excluding the search folder itself returns no results and a notice
+    naming the folder, so it isn't mistaken for no matches
+    ([#1141][issue-1141]).
   - **Note:** The pane's name filter shows its scope and a _shown of total_
     count, and its tooltip counts the items Ignored names and other filters
     hide; a filter restored with the session shows the filter bar.
@@ -489,7 +551,18 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     unindexed workspace locations.
   - **Verify:** Notices and cancellation, and that a different search scope is
     not silently substituted.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Indexed search tests](../tests/indexedsearchtest.cpp) run a
+    real Baloo indexer in a temporary home when `baloo_file` and
+    `dbus-run-session` are installed. They cover type and date queries, indexed
+    and excluded folders searched together without other roots, and notices for
+    folders that aren't indexed, disabled or file-name-only indexing and a
+    missing database. [Index status tests](../tests/indexstatustest.cpp),
+    [index status dialog tests](../tests/indexstatusdialogtest.cpp) and
+    [search widget tests](../tests/searchwidgettest.cpp) cover suspended,
+    incomplete and excluded warnings, and that live search is only offered after
+    an indexed search, never substituted. Files changed or renamed after
+    indexing, unreadable index data and cancelling an indexed search are not
+    assessed.
   - **Note:** Do not assume indexed results are complete.
 - **Changing search state** · [#514][issue-514]
   - **Exercise:** Cancel a search while results arrive, start a new search or
@@ -528,14 +601,23 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     and pixel limits, corrupt and truncated images, missing files, folders and
     remote URLs.
   - **Note:** A file that ends partway through a character is unsupported, as
-    other invalid UTF-8 is; previously it was shown as complete text without
-    the unfinished character ([#1121][issue-1121]).
+    other invalid UTF-8 is; previously it was shown as complete text without the
+    unfinished character ([#1121][issue-1121]).
 - **Changing or interrupted edits** · [#516][issue-516]
   - **Exercise:** Change a file externally while it is open, interrupt saving,
     or switch documents with unsaved visual Markdown edits.
   - **Verify:** Conflict handling, draft recovery and preservation of both the
     source file and unsaved content.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Editor panel tests](../tests/editorpaneltest.cpp) cover
+    recovering a draft without overwriting the source, consent and a draft
+    before visual Markdown editing, refusing to switch or close while visual
+    edits can't be synchronized, and keeping unsaved edits when a switch or
+    close is cancelled. [Draft store tests](../tests/draftstoretest.cpp) cover
+    drafts changed by another writer and malformed drafts. They also cover a
+    save that fails because the document's folder was removed: the edits stay in
+    the document and its draft until a later save succeeds. A file changed
+    outside Plasma Opus while it is open, and switching after visual edits that
+    were synchronized, are not assessed.
 - **Metadata limits and concurrent edits** · [#517][issue-517]
   - **Exercise:** Use malformed or oversized `.mfm.json`, unknown fields and
     simultaneous changes from another process.
@@ -637,11 +719,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
   - **Coverage:** [Backup tests](../tests/settingsbackuptest.cpp) cover corrupt,
     oversized, locked and credential-bearing backups refused before staging or
     applying, with settings unchanged, and a restore that waits for startup and
-    then removes its pending file. A failure between restoring settings and
-    layout and an unwritable destination are not assessed.
+    then removes its pending file. When not run as root, they also cover a
+    layout that can't be written, after which the settings are rolled back and
+    the error says so, and a pending restore that can't be removed. An
+    unwritable settings file is not assessed.
   - **Note:** If a restore succeeds but its pending file can't be removed,
-    startup shows **Could Not Restore Settings**, says to remove the file only
-    to cancel the restore and quits; the next start applies the restore again.
+    Plasma Opus starts with the restored settings and warns that the backup will
+    be restored again at the next start unless the file is removed
+    ([#1140][issue-1140]).
 - **Sensitive data in backups** · [#520][issue-520]
   - **Exercise:** Use synthetic secrets in varied key names, values and URLs.
   - **Verify:** The actual backup and restored configuration.
@@ -666,9 +751,8 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     a helper program without shell interpolation. Paths with line breaks or
     Unicode are not assessed.
   - **Note:** Selected paths are absolute, so a name with a leading dash can't
-    become an option. With several items selected, `{path}` and `%f` use the
-    first in sorted order, not the current item, and leave out the others
-    without notice.
+    become an option. As the command dialog states, `{path}` and `%f` use the
+    first selected item in sorted order, and `{paths}` and `%F` use all of them.
 - **Configuration changed elsewhere** · [#522][issue-522]
   - **Exercise:** Open settings in multiple windows and change shared KDE or
     immediately applied data while another dialog has pending edits.
@@ -1107,7 +1191,14 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     exist.
   - **Verify:** The reported state, and that hiding the panel does not
     unexpectedly end sessions.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Terminal panel tests](../tests/terminalpaneltest.cpp) cover a
+    missing component, remote and missing folders reported without replacing
+    sessions, and the same session surviving when the panel is hidden and
+    reopened or moved with the layout.
+    [Terminal provider tests](../tests/terminalproviderstest.cpp) cover the
+    availability checks. The session tests skip without KonsolePart, and whether
+    they run in CI isn't recorded. Hiding the panel with several sessions and
+    moving it through the placement setting are not assessed.
 - **Theme and motion** · [#525][issue-525]
   - **Exercise:** Switch themes and icon sizes, including themes without
     symbolic variants. Change **Animations** in **Preferences › Themes › Motion
@@ -1126,7 +1217,15 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
     missing translations and mixed KDE and Plasma Opus formatting.
   - **Verify:** The documented distinction between Plasma Opus and
     KDE-controlled displays.
-  - **Coverage:** Not assessed.
+  - **Coverage:** [Localized date tests](../tests/localizeddatestest.cpp) cover
+    Jalali dates and date groups across month and year boundaries, calendar and
+    format overrides and digit sets;
+    [main window tests](../tests/mainwindowtest.cpp) cover Persian dates and the
+    ISO override in the Details view.
+    [Translation tests](../tests/translationtest.cpp) cover language fallback.
+    KDE-controlled displays such as Icons view details, KDE dialogs and
+    tooltips, mixed formatting on one screen and untranslated strings are not
+    assessed.
 - **Startup profiling** · [#477][issue-477]
   - **Exercise:** Start with `OPUSFM_STARTUP_PROFILE` naming a file, with and
     without the settings and pages flags; name a file in a read-only folder;
@@ -1229,7 +1328,10 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 [Alt opens Properties](CAVEATS.md#alt-opens-properties) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
+[complete]: https://img.shields.io/badge/Complete-1a7f37?style=flat-square
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
+[not-covered]:
+  https://img.shields.io/badge/Not%20covered-6e7781?style=flat-square
 [not-assessed]:
   https://img.shields.io/badge/Not%20assessed-6e7781?style=flat-square
 [issue-397]: https://github.com/mikepadiernos/opus-fm/issues/397
@@ -1302,3 +1404,7 @@ the scenario; it is a gap to check, not proof that coverage is missing. The
 [issue-1120]: https://github.com/mikepadiernos/opus-fm/issues/1120
 [issue-1121]: https://github.com/mikepadiernos/opus-fm/issues/1121
 [issue-1122]: https://github.com/mikepadiernos/opus-fm/issues/1122
+[issue-1138]: https://github.com/mikepadiernos/opus-fm/issues/1138
+[issue-1139]: https://github.com/mikepadiernos/opus-fm/issues/1139
+[issue-1140]: https://github.com/mikepadiernos/opus-fm/issues/1140
+[issue-1141]: https://github.com/mikepadiernos/opus-fm/issues/1141

@@ -202,7 +202,7 @@ private Q_SLOTS:
         const QString secret = makeFolder(QStringLiteral("damaged/secret"));
         KSharedConfigPtr c = config(QStringLiteral("damagedrc"));
         c->group(QStringLiteral("FolderGates")).writeEntry("Gates", QStringList{secret + QStringLiteral("\tgarbage")});
-        c->sync();
+        c->syncNow();
         FolderGates g(c);
         QVERIFY(g.isLocked(QUrl::fromLocalFile(secret)));
         QCOMPARE(g.unlock(secret, QStringLiteral("garbage")), FolderGates::Check::Damaged);

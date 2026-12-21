@@ -95,7 +95,7 @@ private Q_SLOTS:
     {
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("DetailsColumnLayouts"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         QFile::remove(m_root.filePath(QStringLiteral("a/.mfm.json")));
         QFile::remove(m_root.filePath(QStringLiteral("b/.mfm.json")));
     }
@@ -1743,6 +1743,29 @@ private Q_SLOTS:
         Q_EMIT lister->listingDirCompleted(url);
         QTRY_COMPARE(view.itemCount(), 3);
         QTRY_COMPARE(countsWhenReady, QList<int>{3});
+    }
+
+    void listingStateFollowsTheEndOfLoading()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QUrl url = QUrl::fromLocalFile(directory.path());
+        FolderView view;
+        view.setUrl(url);
+        QTRY_VERIFY(!view.isLoading());
+        QTRY_VERIFY2(view.listingStateText().startsWith(QStringLiteral("This folder is empty")), qPrintable(view.listingStateText()));
+
+        // A listing that ends only through listingDirCompleted, after the
+        // loading message showed, says what the folder holds rather than
+        // still loading.
+        auto *lister = view.findChild<KDirLister *>();
+        QVERIFY(lister);
+        Q_EMIT lister->started(url);
+        QVERIFY(view.isLoading());
+        QTRY_VERIFY2(view.listingStateText().startsWith(QStringLiteral("Loading")), qPrintable(view.listingStateText()));
+        Q_EMIT lister->listingDirCompleted(url);
+        QVERIFY(!view.isLoading());
+        QVERIFY2(view.listingStateText().startsWith(QStringLiteral("This folder is empty")), qPrintable(view.listingStateText()));
     }
 
     void selectionMarkersAndModeToggleWithoutActivation()

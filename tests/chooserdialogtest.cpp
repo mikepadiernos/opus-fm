@@ -686,7 +686,7 @@ private Q_SLOTS:
         }
         const KSharedConfigPtr state = KSharedConfig::openStateConfig();
         state->deleteGroup(stateGroupName());
-        QVERIFY(state->sync());
+        QVERIFY(state->syncNow());
         Settings::self()->setDefaults();
         Settings::setFileChooserStartFolder(Settings::EnumFileChooserStartFolder::LastFolder);
         QVERIFY(Settings::self()->save());
@@ -747,7 +747,7 @@ private Q_SLOTS:
         bus.unregisterObject(FileChooserPortal::objectPath());
         QDBusConnection::disconnectFromBus(QStringLiteral("chooser-folder-client"));
         state->deleteGroup(stateGroupName());
-        QVERIFY(state->sync());
+        QVERIFY(state->syncNow());
     }
 
     void answersRequestsOnTheBus()

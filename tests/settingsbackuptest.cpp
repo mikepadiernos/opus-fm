@@ -19,6 +19,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <unistd.h>
+
 namespace
 {
 bool writeEntries(KTar &archive, const QByteArray &settings, const QByteArray &layout)
@@ -71,8 +73,8 @@ private Q_SLOTS:
         state->group(QStringLiteral("Session")).writeEntry("RemoteTab", QStringLiteral("sftp://user:password@example.invalid/folder"));
         state->group(QStringLiteral("Flat")).writeEntry("Locations", QStringList{QStringLiteral("sftp://user:password@example.invalid/folder")});
         state->group(QStringLiteral("Panels")).writeEntry("FoldersExpanded", QStringList{QStringLiteral("/home/current-folder")});
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         QCOMPARE(preferences.readEntry("AccessToken", QString()), QStringLiteral("secret-token"));
 
         const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
@@ -113,8 +115,8 @@ private Q_SLOTS:
         state->group(QStringLiteral("Session")).writeEntry("RemoteTab", QStringLiteral("/current/session"));
         state->group(QStringLiteral("Flat")).writeEntry("Locations", QStringList{QStringLiteral("/current/flat")});
         state->group(QStringLiteral("Panels")).writeEntry("FoldersExpanded", QStringList{QStringLiteral("/current/expanded")});
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         const QString dataDirectory = root.filePath(QStringLiteral("data"));
         QVERIFY(SettingsBackup::stageRestore(archivePath, dataDirectory).isEmpty());
         QCOMPARE(preferences.readEntry("Theme", QString()), QStringLiteral("blue"));
@@ -153,8 +155,8 @@ private Q_SLOTS:
         config->group(QStringLiteral("Deleted")).writeEntry("First", 1);
         config->group(QStringLiteral("Deleted")).writeEntry("Second", 2);
         state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 320);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
         QVERIFY2(SettingsBackup::create(archivePath, config, state).isEmpty(), "backup creation failed");
 
@@ -271,8 +273,8 @@ private Q_SLOTS:
         // Written with a [$e] marker, which a backup must not need.
         config->group(QStringLiteral("Tag Libraries")).writePathEntry("Roots", QStringList{QDir::homePath() + QStringLiteral("/Music")});
         state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 320);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         QVERIFY(QFileInfo::exists(configPath));
 
         const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
@@ -286,7 +288,7 @@ private Q_SLOTS:
         }
 
         config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("blue"));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         SettingsBackup::Preview preview;
         QCOMPARE(SettingsBackup::inspect(archivePath, &preview, config, state), QString());
         QVERIFY(preview.compared);
@@ -329,6 +331,70 @@ private Q_SLOTS:
                                                   << QStringLiteral("FoldersExpanded");
     }
 
+    void reportsARestoreWhosePendingFileRemains()
+    {
+        if (::geteuid() == 0) {
+            QSKIP("Permissions don't restrict root.");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, "[Preferences]\nTheme=restored\n", "[SplitterSizes]\nMain=320\n"));
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        // The pending restore can't be removed from a folder that can't be written.
+        QVERIFY(QFile::setPermissions(dataDirectory, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto restore = qScopeGuard([&dataDirectory] {
+            QFile::setPermissions(dataDirectory, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+
+        bool applied = false;
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state, &applied);
+        QVERIFY(!error.isEmpty());
+        QVERIFY(applied);
+        QCOMPARE(config->group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("restored"));
+        QVERIFY(QFile::exists(SettingsBackup::pendingRestorePath(dataDirectory)));
+    }
+
+    void rollsBackAndSaysSoWhenTheLayoutCannotBeRestored()
+    {
+        if (::geteuid() == 0) {
+            QSKIP("Permissions don't restrict root.");
+        }
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("state")));
+        const QString stateFolder = root.filePath(QStringLiteral("state"));
+        const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerrc")), KConfig::SimpleConfig);
+        const auto state = KSharedConfig::openConfig(QDir(stateFolder).filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
+        config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
+        state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
+        const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
+        QVERIFY(writeBackup(archivePath, "[Preferences]\nTheme=restored\n", "[SplitterSizes]\nMain=320\n"));
+        const QString dataDirectory = root.filePath(QStringLiteral("data"));
+        QVERIFY(placePendingRestore(archivePath, dataDirectory));
+        // The layout can't be replaced in a folder that can't be written.
+        QVERIFY(QFile::setPermissions(stateFolder, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        const auto restore = qScopeGuard([&stateFolder] {
+            QFile::setPermissions(stateFolder, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
+
+        bool applied = true;
+        const QString error = SettingsBackup::applyPendingRestore(dataDirectory, config, state, &applied);
+        QVERIFY(!applied);
+        QVERIFY2(error.contains(QStringLiteral("rolled back")), qPrintable(error));
+        config->reparseConfiguration();
+        QCOMPARE(config->group(QStringLiteral("Preferences")).readEntry("Theme", QString()), QStringLiteral("current"));
+        QVERIFY(QFile::exists(SettingsBackup::pendingRestorePath(dataDirectory)));
+    }
+
     void neverRestoresExcludedSettingsHiddenFromTextFilters()
     {
         QFETCH(QByteArray, settings);
@@ -342,8 +408,8 @@ private Q_SLOTS:
         const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
         config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
         state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
         QVERIFY(writeBackup(archivePath, settings, layout));
 
@@ -388,8 +454,8 @@ private Q_SLOTS:
         const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("opus-file-managerstaterc")), KConfig::SimpleConfig);
         config->group(QStringLiteral("Preferences")).writeEntry("Theme", QStringLiteral("current"));
         state->group(QStringLiteral("SplitterSizes")).writeEntry("Main", 640);
-        QVERIFY(config->sync());
-        QVERIFY(state->sync());
+        QVERIFY(config->syncNow());
+        QVERIFY(state->syncNow());
         const QString archivePath = root.filePath(QStringLiteral("settings.tar.gz"));
         QVERIFY(writeBackup(archivePath, settings, layout));
 
@@ -462,7 +528,7 @@ private Q_SLOTS:
         const WorkspaceCatalog::Layout layout{QByteArray("window"), {200, 300}, {500, 100}, true, false, std::nullopt, session};
         QVERIFY(WorkspaceCatalog::setLayout(source, selectedId, layout, error));
         QVERIFY(WorkspaceCatalog::save(sourceConfig->group(QStringLiteral("Workspaces")), source, error));
-        QVERIFY(sourceConfig->sync());
+        QVERIFY(sourceConfig->syncNow());
 
         const QString archivePath = root.filePath(QStringLiteral("workspaces.tar.gz"));
         const QString exportError = SettingsBackup::createWorkspaceProfiles(archivePath, sourceConfig, sourceState, {selectedId});
@@ -484,9 +550,9 @@ private Q_SLOTS:
         const QString currentId = target.workspaces.first().id;
         QVERIFY(WorkspaceCatalog::activate(target, currentId, error));
         QVERIFY(WorkspaceCatalog::save(targetConfig->group(QStringLiteral("Workspaces")), target, error));
-        QVERIFY(targetConfig->sync());
+        QVERIFY(targetConfig->syncNow());
         targetConfig->group(QStringLiteral("Preferences")).writeEntry("Keep", true);
-        QVERIFY(targetConfig->sync());
+        QVERIFY(targetConfig->syncNow());
 
         SettingsBackup::WorkspaceProfilesPreview preview;
         QVERIFY2(SettingsBackup::inspectWorkspaceProfiles(archivePath, targetConfig, &preview).isEmpty(), "profile preview failed");
@@ -523,13 +589,13 @@ private Q_SLOTS:
         QVERIFY(WorkspaceCatalog::create(source, QStringLiteral("Work"), QStringLiteral("W"), error));
         QVERIFY(WorkspaceCatalog::create(source, QStringLiteral("Other"), QStringLiteral("O"), error));
         QVERIFY(WorkspaceCatalog::save(sourceConfig->group(QStringLiteral("Workspaces")), source, error));
-        QVERIFY(sourceConfig->sync());
+        QVERIFY(sourceConfig->syncNow());
         const QString workId = source.workspaces.first().id;
         const QString otherId = source.workspaces.last().id;
         const QString archivePath = root.filePath(QStringLiteral("workspaces.tar.gz"));
         const auto state = KSharedConfig::openConfig(root.filePath(QStringLiteral("state")));
         state->group(QStringLiteral("WindowLayout")).writeEntry("Stacked", true);
-        QVERIFY(state->sync());
+        QVERIFY(state->syncNow());
         const QString exportError = SettingsBackup::createWorkspaceProfiles(archivePath, sourceConfig, state, {workId, otherId});
         QVERIFY2(exportError.isEmpty(), qPrintable(exportError));
 
@@ -537,7 +603,7 @@ private Q_SLOTS:
         WorkspaceCatalog::Catalog target;
         QVERIFY(WorkspaceCatalog::create(target, QStringLiteral("Work"), QStringLiteral("Existing"), error));
         QVERIFY(WorkspaceCatalog::save(targetConfig->group(QStringLiteral("Workspaces")), target, error));
-        QVERIFY(targetConfig->sync());
+        QVERIFY(targetConfig->syncNow());
 
         SettingsBackup::WorkspaceProfilesPreview preview;
         QVERIFY2(SettingsBackup::inspectWorkspaceProfiles(archivePath, targetConfig, &preview).isEmpty(), "profile preview failed");

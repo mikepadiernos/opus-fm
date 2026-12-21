@@ -625,7 +625,7 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     KConfigGroup searchDefaults = KSharedConfig::openConfig()->group(QStringLiteral("Search"));
     const bool searchDefaultsMigrated = SearchDefaults::migrate(searchDefaults);
     if (searchDefaultsMigrated) {
-        searchDefaults.sync();
+        searchDefaults.syncNow();
     }
     const bool cloudSyncMigrated = CloudSync::migrateStartAtLogin(KSharedConfig::openConfig()->group(QStringLiteral("CloudSync")));
     if (ViewSettings::migrateColumns(legacyView, views) || searchDefaultsMigrated || cloudSyncMigrated) {
@@ -2243,7 +2243,7 @@ void MainWindow::setPanelLayout(PanelLayout layout)
 
     KConfigGroup panels = KSharedConfig::openStateConfig()->group(QLatin1String(PanelsGroup));
     panels.writeEntry("Layout", combined ? QStringLiteral("Combined") : QStringLiteral("Separate"));
-    panels.sync();
+    panels.syncNow();
 }
 
 MainWindow::PanelLayout MainWindow::panelLayout() const
@@ -2541,7 +2541,7 @@ void MainWindow::editFolderLook(const QUrl &folder)
     } else {
         desktopEntry.writeEntry("Icon", iconName);
     }
-    if (!directoryConfig.sync()) {
+    if (!directoryConfig.syncNow()) {
         showStatusMessage(i18nc("@info:status", "Could not save the folder icon."));
         return;
     }
@@ -2735,17 +2735,35 @@ void MainWindow::extractCompressedFile(const QUrl &source, const QUrl &target)
 {
     const QString localTarget = target.isLocalFile() ? target.toLocalFile() : QString();
     const bool partialExisted = !localTarget.isEmpty() && QFileInfo::exists(CompressedFile::partialCopyPath(localTarget));
+    // Each extraction to a target supersedes the late cleanup of an earlier one.
+    const int generation = localTarget.isEmpty() ? 0 : ++m_extractionGenerations[localTarget];
     KIO::CopyJob *copy = KIO::copyAs(source, target);
     // A file that appeared at the target since it was named is kept.
     copy->setAutoRename(true);
     KIO::FileUndoManager::self()->recordCopyJob(copy);
     FileOperations::operationHistory()->trackCopyJob(copy);
     KJobWidgets::setWindow(copy, this);
-    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted](KJob *copied) {
+    connect(copy, &KJob::result, this, [this, target, localTarget, partialExisted, generation](KJob *copied) {
         if (!copied->error()) {
             return;
         }
         const bool discarded = !localTarget.isEmpty() && CompressedFile::discardPartialCopy(localTarget, partialExisted);
+        if (discarded && !localTarget.isEmpty() && !partialExisted) {
+            // The worker writing the target may still create the partial file.
+            CompressedFile::discardLatePartialCopy(
+                localTarget,
+                this,
+                [this, localTarget, generation] {
+                    return m_extractionGenerations.value(localTarget) != generation;
+                },
+                [this, localTarget](bool lateDiscarded) {
+                    if (!lateDiscarded) {
+                        showStatusMessage(i18nc("@info:status archive extraction",
+                                                "Extraction failed. A partial file may remain at %1.",
+                                                CompressedFile::partialCopyPath(localTarget)));
+                    }
+                });
+        }
         if (copied->error() == KIO::ERR_USER_CANCELED) {
             return;
         }
@@ -2959,7 +2977,7 @@ void MainWindow::addFileTypePlaces()
     } else {
         syncFileTypePlaces();
         state.writeEntry("Added", true);
-        state.sync();
+        state.syncNow();
     }
     // Removing an entry from Places hides its category, as clearing it in Preferences does.
     connect(m_placesModel, &QAbstractItemModel::rowsInserted, this, &MainWindow::rememberFileTypePlaces);
@@ -3947,7 +3965,7 @@ void MainWindow::setupActions()
         restoreSplitterSizes(false, true, true);
         const auto state = KSharedConfig::openStateConfig();
         state->group(QStringLiteral("SearchPanel")).writeEntry("Visible", shown);
-        state->sync();
+        state->syncNow();
         if (shown && !m_restoringSearchPanel) {
             search->focusQuery();
         } else if (!shown && hadFocus) {
@@ -4967,7 +4985,7 @@ void MainWindow::saveSession()
     KConfigGroup layout = state->group(QLatin1String(WindowLayoutGroup));
     layout.writeEntry("DualPane", m_dualLayoutAction->isChecked());
     layout.writeEntry("SecondPanePlacement", m_rightWindow ? QStringLiteral("window") : (m_secondPaneInTab ? QStringLiteral("tab") : QStringLiteral("split")));
-    state->sync();
+    state->syncNow();
 }
 
 bool MainWindow::otherWindowVisible() const
@@ -5691,7 +5709,7 @@ void MainWindow::savePopularFolderVisits()
     KConfigGroup group = KSharedConfig::openConfig()->group(QLatin1String(PopularFoldersGroup));
     group.writeEntry("Urls", urls);
     group.writeEntry("Visits", visits);
-    group.sync();
+    group.syncNow();
 }
 
 void MainWindow::populatePopularFolders()
@@ -5897,7 +5915,7 @@ void MainWindow::saveSelectionFilter()
     if (!patterns.contains(pattern)) {
         patterns.append(pattern);
         group.writeEntry("Patterns", patterns);
-        group.sync();
+        group.syncNow();
     }
     populateSelectionFilters();
     showStatusMessage(i18nc("@info:status", "Saved selection filter %1", pattern));
@@ -8420,7 +8438,7 @@ void removeRemoteMountPlace(KFilePlacesModel *model, const QUrl &url)
     QStringList places = state.readEntry(remoteMountPlacesKey, QStringList());
     places.removeAll(url.toString());
     state.writeEntry(remoteMountPlacesKey, places);
-    state.sync();
+    state.syncNow();
 }
 }
 
@@ -8448,7 +8466,7 @@ RemoteMountManager *MainWindow::remoteMounts()
                 places.append(url.toString());
             }
             state.writeEntry(remoteMountPlacesKey, places);
-            state.sync();
+            state.syncNow();
         }
         if (id != m_openAfterRemoteMount) {
             showStatusMessage(i18nc("@info:status %1 is a saved connection, %2 a folder", "Mounted %1 on %2", name, path));
@@ -9590,7 +9608,7 @@ void MainWindow::saveSplitterSizes()
             savePanelDockSize(dock, QStringLiteral("MetadataDock"));
         }
     }
-    state->sync();
+    state->syncNow();
 }
 
 void MainWindow::restoreSplitterSizes(bool panes, bool workspace, bool defaultsIfMissing)
@@ -9730,7 +9748,7 @@ void MainWindow::savePanelDockSize(QDockWidget *dock, const QString &name)
     const auto state = KSharedConfig::openStateConfig();
     KConfigGroup group = state->group(QLatin1String(SplitterSizesGroup)).group(QLatin1String(isStackedLayout() ? "Stacked" : "SideBySide"));
     group.writeEntry(LayoutRegions::dockSizeKey(name, area), qBound(1, int(qint64(across ? dock->width() : dock->height()) * 10000 / dimension), 6000));
-    state->sync();
+    state->syncNow();
 }
 
 void MainWindow::restorePanelDockSize(QDockWidget *dock, const QString &name)
@@ -9788,7 +9806,7 @@ void MainWindow::resetSplitterSizes()
             group.writeEntry(LayoutRegions::dockSizeKey(name, area), fraction);
         }
     }
-    state->sync();
+    state->syncNow();
     m_splitter->setSizes(QList<int>(m_splitter->count(), 1));
     m_workspaceSplitter->setSizes({3, 1, 1});
     m_searchSplitter->setSizes({3, 1});
@@ -10684,7 +10702,7 @@ void MainWindow::setFlat(bool flat)
     }
     KConfigGroup group = KSharedConfig::openStateConfig()->group(QLatin1String(FlatGroup));
     group.writeEntry("Locations", m_flatLocations);
-    group.sync();
+    group.syncNow();
     activePane()->view()->setFlat(flat);
     updateActions();
 }

@@ -97,7 +97,7 @@ private Q_SLOTS:
             const KSharedConfigPtr rc = KSharedConfig::openConfig(rcPath, KConfig::SimpleConfig);
             rc->reparseConfiguration();
             rc->group(QStringLiteral("Mcp")).writeEntry(key, value);
-            QVERIFY(rc->sync());
+            QVERIFY(rc->syncNow());
         };
         write(QStringLiteral("McpAccess"), QStringLiteral("Off"));
 

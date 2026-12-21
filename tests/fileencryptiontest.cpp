@@ -175,7 +175,7 @@ void FileEncryptionTest::identifiesFiles()
 
 void FileEncryptionTest::namesOutputs()
 {
-    const Options armor{.armor = true};
+    const Options armor{.recipients = {}, .signer = {}, .armor = true};
     QCOMPARE(outputName(Operation::Encrypt, QStringLiteral("a.txt")), QStringLiteral("a.txt.gpg"));
     QCOMPARE(outputName(Operation::Encrypt, QStringLiteral("a.txt"), armor), QStringLiteral("a.txt.asc"));
     QCOMPARE(outputName(Operation::Sign, QStringLiteral("a.txt")), QStringLiteral("a.txt.sig"));
@@ -193,16 +193,17 @@ void FileEncryptionTest::namesOutputs()
 
 void FileEncryptionTest::namesOutputsAsChosen()
 {
-    const Options pgp{.pgpSuffix = true};
+    const Options pgp{.recipients = {}, .signer = {}, .pgpSuffix = true};
     QCOMPARE(outputName(Operation::Encrypt, QStringLiteral("a.txt"), pgp), QStringLiteral("a.txt.pgp"));
     // Text output keeps its own suffix, and other tools keep theirs.
-    QCOMPARE(outputName(Operation::Encrypt, QStringLiteral("a.txt"), {.armor = true, .pgpSuffix = true}), QStringLiteral("a.txt.asc"));
+    QCOMPARE(outputName(Operation::Encrypt, QStringLiteral("a.txt"), {.recipients = {}, .signer = {}, .armor = true, .pgpSuffix = true}),
+             QStringLiteral("a.txt.asc"));
     QCOMPARE(outputName(Operation::Sign, QStringLiteral("a.txt"), pgp), QStringLiteral("a.txt.sig"));
     QCOMPARE(outputName(Operation::AesEncrypt, QStringLiteral("a.txt"), pgp), QStringLiteral("a.txt.aes"));
     QCOMPARE(identify(QStringLiteral("a.txt.pgp"), {}), Kind::Encrypted);
     QCOMPARE(outputName(Operation::Decrypt, QStringLiteral("a.txt.pgp")), QStringLiteral("a.txt"));
 
-    const Options marked{.markDecrypted = true};
+    const Options marked{.recipients = {}, .signer = {}, .markDecrypted = true};
     QCOMPARE(outputName(Operation::Decrypt, QStringLiteral("report.pdf.gpg"), marked), QStringLiteral("report (decrypted).pdf"));
     QCOMPARE(outputName(Operation::Decrypt, QStringLiteral("Report.PDF.asc"), marked), QStringLiteral("Report (decrypted).PDF"));
     QCOMPARE(outputName(Operation::AesDecrypt, QStringLiteral("backup.tar.gz.aes"), marked), QStringLiteral("backup (decrypted).tar.gz"));
@@ -620,7 +621,7 @@ void FileEncryptionTest::passesAesPasswordsThroughKeyFile()
 
     // Decrypted copies are named as chosen, beside the original that is kept.
     qputenv("PATH", QByteArray(bin.toLocal8Bit() + ':' + m_oldPath));
-    const Run marked = run(runner, Operation::AesDecrypt, {plain + QStringLiteral(".aes")}, {.markDecrypted = true}, password);
+    const Run marked = run(runner, Operation::AesDecrypt, {plain + QStringLiteral(".aes")}, {.recipients = {}, .signer = {}, .markDecrypted = true}, password);
     qputenv("PATH", m_oldPath);
     QCOMPARE(marked.outcomes.size(), 1);
     QVERIFY2(marked.outcomes.first().success, qPrintable(marked.outcomes.first().message));

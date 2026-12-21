@@ -109,7 +109,7 @@ private Q_SLOTS:
     {
         KConfigGroup state = KSharedConfig::openStateConfig()->group(QStringLiteral("FontPreview"));
         state.writeEntry("SampleText", QStringLiteral("Remembered text"));
-        state.sync();
+        state.syncNow();
         FontPreview preview;
         QCOMPARE(Settings::fontSampleText(), QStringLiteral("Remembered text"));
         QCOMPARE(preview.sampleText(), QStringLiteral("Remembered text"));
@@ -117,7 +117,7 @@ private Q_SLOTS:
 
         // Text already set wins over a remembered one, which is dropped.
         state.writeEntry("SampleText", QStringLiteral("Older text"));
-        state.sync();
+        state.syncNow();
         Settings::setFontSampleText(QStringLiteral("Chosen text"));
         Settings::self()->save();
         FontPreview another;

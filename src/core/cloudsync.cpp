@@ -613,7 +613,7 @@ bool CloudSync::save(KConfigGroup group, const QList<Pair> &pairs, QString *erro
         entry.writeEntry("ConflictChoice", resolutionKey(pair.conflictChoice));
         entry.writeEntry("Paused", pair.paused);
     }
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         if (error) {
             *error = i18nc("@info", "The cloud sync pairs could not be saved.");
         }
@@ -1390,5 +1390,5 @@ bool CloudSync::migrateStartAtLogin(KConfigGroup group)
         return false;
     }
     group.writeEntry("StartAtLogin", true);
-    return group.sync();
+    return group.syncNow();
 }

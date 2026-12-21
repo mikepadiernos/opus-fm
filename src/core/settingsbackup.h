@@ -86,5 +86,12 @@ QString importWorkspaceProfiles(const QString &archivePath,
                                 const QStringList *workspaceIds = nullptr);
 QString pendingRestorePath(const QString &dataDirectory);
 QString stageRestore(const QString &archivePath, const QString &dataDirectory);
-QString applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig);
+/**
+ * Applies a restore staged by stageRestore() and removes it.
+ * @p applied, when given, is set when the settings were restored, which can
+ * be the case even with an error: when the pending restore can't be removed,
+ * it would be applied again at the next start.
+ * @returns an error message, or an empty string on success
+ */
+QString applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig, bool *applied = nullptr);
 }

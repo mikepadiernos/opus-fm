@@ -502,7 +502,7 @@ void RemoteMounts::saveOptions(KConfigGroup group, const QString &id, const Opti
     entry.writeEntry("ReadOnly", options.readOnly);
     entry.writeEntry("Location", options.location);
     entry.writeEntry("AtStartup", options.atStartup);
-    group.sync();
+    group.syncNow();
 }
 
 void RemoteMounts::pruneOptions(KConfigGroup group, const QStringList &ids)
@@ -513,7 +513,7 @@ void RemoteMounts::pruneOptions(KConfigGroup group, const QStringList &ids)
             group.deleteGroup(id);
         }
     }
-    group.sync();
+    group.syncNow();
 }
 
 bool RemoteMounts::isStale(const QString &path)

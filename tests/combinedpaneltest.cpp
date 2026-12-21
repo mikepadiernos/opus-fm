@@ -10,9 +10,11 @@
 #include "workspacelocations.h"
 
 #include <KActionCollection>
+#include <KDirLister>
 #include <KDirModel>
 #include <KFilePlacesModel>
 #include <KFilePlacesView>
+#include <KIO/Global>
 #include <KSharedConfig>
 
 #include <QAccessible>
@@ -37,6 +39,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalSpy>
+#include <QSortFilterProxyModel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -100,10 +103,10 @@ private Q_SLOTS:
         Settings::setConfirmClosingMultipleTabs(false);
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Favorites"));
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Panels"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void folderTreeShowsEachRootAndOnlyFolders()
@@ -537,7 +540,7 @@ private Q_SLOTS:
         const auto cleanup = qScopeGuard([&] {
             sections.deleteGroup();
             saved.copyTo(&sections);
-            config->sync();
+            config->syncNow();
         });
         sections.deleteGroup();
         sections.group(QStringLiteral("Titles")).writeEntry("favorites", QStringLiteral("R&&D &Zebra"));
@@ -674,7 +677,7 @@ private Q_SLOTS:
             Settings::setPlacesVisible(placesVisible);
             Settings::setFoldersVisible(foldersVisible);
             Settings::self()->save();
-            config->sync();
+            config->syncNow();
         });
         group.deleteGroup();
         Settings::setFavoritesVisible(true);
@@ -1067,9 +1070,29 @@ private Q_SLOTS:
         window.show();
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         const auto views = window.findChild<CombinedPanel *>()->folderTree()->findChildren<QTreeView *>();
+        const auto current = [&views] {
+            return views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url();
+        };
+        // Which step of revealing m_a didn't happen, for a failure seen only in CI (#1150).
+        const auto state = [&window, &views, &current, this] {
+            const auto *proxy = qobject_cast<const QSortFilterProxyModel *>(views.at(1)->model());
+            const auto *model = proxy ? qobject_cast<const KDirModel *>(proxy->sourceModel()) : nullptr;
+            QStringList parts{QStringLiteral("active pane %1").arg(window.activePane()->url().toString()),
+                              QStringLiteral("current %1").arg(current().toString())};
+            for (QUrl url = m_a; model; url = KIO::upUrl(url).adjusted(QUrl::StripTrailingSlash)) {
+                parts.append(QStringLiteral("%1 %2").arg(url.path(), model->indexForUrl(url).isValid() ? QStringLiteral("listed") : QStringLiteral("missing")));
+                if (url.path().isEmpty() || url.path() == QLatin1String("/")) {
+                    break;
+                }
+            }
+            if (model) {
+                parts.append(QStringLiteral("lister %1").arg(model->dirLister()->isFinished() ? QStringLiteral("finished") : QStringLiteral("listing")));
+            }
+            return parts.join(QStringLiteral("; "));
+        };
         // m_a is below Root, not Home, so the Root tree reveals it. The tree lists
         // every ancestor from / first, which can exceed the default timeout under load.
-        QTRY_COMPARE_WITH_TIMEOUT(views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url(), m_a, 20000);
+        QTRY_VERIFY2_WITH_TIMEOUT(current() == m_a, qPrintable(state()), 20000);
     }
 
     void treeShowsHiddenFoldersWithThePane()

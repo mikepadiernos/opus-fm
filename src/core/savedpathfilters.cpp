@@ -63,7 +63,7 @@ bool SavedPathFilters::save(KConfigGroup group, const QList<Preset> &presets, QS
     }
     const QByteArray previous = group.readEntry("Filters", QByteArray());
     group.writeEntry("Filters", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Filters", previous);
         if (error) {
             *error = i18nc("@info", "Could not save path filters to configuration.");
