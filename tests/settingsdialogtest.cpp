@@ -3933,8 +3933,8 @@ private Q_SLOTS:
         const QUrl url = QUrl::fromLocalFile(file.fileName());
         QString error;
         QVERIFY(SavedSearches::save(searchGroup,
-                                    {{QStringLiteral("One"), QStringLiteral("term"), QUrl::fromLocalFile(root.path())},
-                                     {QStringLiteral("Two"), QStringLiteral("other"), QUrl::fromLocalFile(root.path())}},
+                                    {{.name = QStringLiteral("One"), .text = QStringLiteral("term"), .folder = QUrl::fromLocalFile(root.path()), .id = {}},
+                                     {.name = QStringLiteral("Two"), .text = QStringLiteral("other"), .folder = QUrl::fromLocalFile(root.path()), .id = {}}},
                                     &error));
         QVERIFY(SearchCollection::save(collectionGroup, {url}, &error));
         QVERIFY(SearchCollection::saveSaved(collectionGroup, {{QStringLiteral("Collection"), {url}}}, &error));
@@ -4018,14 +4018,16 @@ private Q_SLOTS:
         QVERIFY(root.isValid());
         const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("searchesrc")), KConfig::SimpleConfig);
         const auto group = config->group(QStringLiteral("SavedSearches"));
-        SavedSearches::Search invoices{QStringLiteral("Opus shared invoices"),
-                                       QStringLiteral("content:invoice size>1M"),
-                                       QUrl::fromLocalFile(root.path()),
-                                       LiveSearch::Field::Query};
-        const SavedSearches::Search wildcard{QStringLiteral("Opus shared wildcard"),
-                                             QStringLiteral("*.pdf"),
-                                             QUrl::fromLocalFile(root.path()),
-                                             LiveSearch::Field::Query};
+        SavedSearches::Search invoices{.name = QStringLiteral("Opus shared invoices"),
+                                       .text = QStringLiteral("content:invoice size>1M"),
+                                       .folder = QUrl::fromLocalFile(root.path()),
+                                       .field = LiveSearch::Field::Query,
+                                       .id = {}};
+        const SavedSearches::Search wildcard{.name = QStringLiteral("Opus shared wildcard"),
+                                             .text = QStringLiteral("*.pdf"),
+                                             .folder = QUrl::fromLocalFile(root.path()),
+                                             .field = LiveSearch::Field::Query,
+                                             .id = {}};
         QString error;
         QVERIFY(SavedSearches::save(group, {invoices, wildcard}, &error));
         KFilePlacesModel places;
@@ -4106,9 +4108,13 @@ private Q_SLOTS:
         const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("searchesrc")), KConfig::SimpleConfig);
         const auto group = config->group(QStringLiteral("SavedSearches"));
         QString error;
-        QVERIFY(SavedSearches::save(group, {{QStringLiteral("Work"), QStringLiteral("old"), QUrl::fromLocalFile(root.path())}}, &error));
+        QVERIFY(SavedSearches::save(group,
+                                    {{.name = QStringLiteral("Work"), .text = QStringLiteral("old"), .folder = QUrl::fromLocalFile(root.path()), .id = {}}},
+                                    &error));
         SearchStoreDialog dialog(nullptr, config);
-        QVERIFY(SavedSearches::save(group, {{QStringLiteral("Work"), QStringLiteral("new"), QUrl::fromLocalFile(root.path())}}, &error));
+        QVERIFY(SavedSearches::save(group,
+                                    {{.name = QStringLiteral("Work"), .text = QStringLiteral("new"), .folder = QUrl::fromLocalFile(root.path()), .id = {}}},
+                                    &error));
         QTimer::singleShot(0, [] {
             auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             QVERIFY(box);
