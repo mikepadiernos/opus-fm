@@ -307,7 +307,7 @@ private Q_SLOTS:
             }
             config.group(QStringLiteral("Colors:Selection")).writeEntry("BackgroundNormal", QStringLiteral("61,174,233"));
             config.group(QStringLiteral("Colors:Header")).group(QStringLiteral("Inactive")).writeEntry("BackgroundNormal", QStringLiteral("1,2,3"));
-            QVERIFY(config.sync());
+            QVERIFY(config.syncNow());
         }
         const QColor red(0xc0, 0x10, 0x20);
         const QStringList accent = ColorSchemes::serializeOverrides(ColorSchemes::accentOverrides(ColorSchemes::palette(QStringLiteral("AccentTest")), red));
