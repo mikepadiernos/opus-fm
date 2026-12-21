@@ -6,16 +6,23 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMap>
 #include <QSet>
+
+#include <sys/stat.h>
+#include <utility>
 
 DuplicateFinder::Result
 DuplicateFinder::find(const QStringList &paths, const Checksums::Cancel &cancel, const Checksums::Progress &progress, bool requireSameFileName)
 {
     Result result;
     QMap<qint64, QStringList> sizes;
-    QSet<QString> seen;
+    // Paths that reach the same file, such as hard links or a folder mounted
+    // twice, are one file: removing one path doesn't remove a copy, and may
+    // remove the only one. Keep the first path to each file.
+    QSet<std::pair<dev_t, ino_t>> seen;
     for (const QString &path : paths) {
         if (cancel && cancel()) {
             result.canceled = true;
@@ -23,10 +30,12 @@ DuplicateFinder::find(const QStringList &paths, const Checksums::Cancel &cancel,
         }
 
         const QFileInfo info(path);
-        if (!info.isAbsolute() || info.isSymLink() || !info.isFile()) {
+        struct stat status;
+        if (!info.isAbsolute() || info.isSymLink() || !info.isFile() || ::lstat(QFile::encodeName(info.absoluteFilePath()).constData(), &status) != 0
+            || !S_ISREG(status.st_mode)) {
             result.errors.append(i18nc("@info", "Not an existing regular file: %1", path));
-        } else if (!seen.contains(info.absoluteFilePath())) {
-            seen.insert(info.absoluteFilePath());
+        } else if (!seen.contains({status.st_dev, status.st_ino})) {
+            seen.insert({status.st_dev, status.st_ino});
             sizes[info.size()].append(info.absoluteFilePath());
         }
     }
