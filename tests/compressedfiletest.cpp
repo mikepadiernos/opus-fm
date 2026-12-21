@@ -45,6 +45,12 @@ private:
 private Q_SLOTS:
     void initTestCase()
     {
+        // KIO runs workers in threads of this process by default. A worker
+        // can still be finishing a failed copy when the last test returns,
+        // and the process then crashed while exiting. Separate worker
+        // processes can't outlive the test this way. KIO reads this once,
+        // before its first job.
+        qputenv("KIO_ENABLE_WORKER_THREADS", "0");
         QStandardPaths::setTestModeEnabled(true);
         QVERIFY(m_root.isValid());
     }
