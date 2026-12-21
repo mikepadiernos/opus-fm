@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![No][no]   | ![Review][review]           |
+| [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![No][no]   | ![Backlog][backlog]         |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
 | [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![Yes][yes] | ![Merged][merged]           |
@@ -138,32 +138,6 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
-
-### Nextcloud search isn't reported as cut short when it matches your folder
-
-- **Issue:** [#1170][issue-1170] ![Review][review]
-- **Severity:** Low (Nextcloud search results).
-- **Summary:** A Nextcloud search with more matches than the result limit, such
-  as one without text, wasn't reported as cut short.
-- **Evidence:** Against a self-hosted Nextcloud 34.0.7 server, searches by name
-  for `%` with `nresults` 4, 11, 101 and 501 returned 3, 10, 100 and 500 items
-  and never the user's own folder, while a name the folder doesn't match
-  returned all 11 requested.
-- **Steps to reproduce:** Open **Go › Nextcloud › _account_ › Search and
-  Organize…** on an account with more files than the limit and search without
-  text.
-- **Expected behaviour:** The dialog says that only the first results are
-  listed.
-- **Actual behaviour:** The search asked for one result more than the limit to
-  tell whether there were more, but Nextcloud counts the user's folder toward
-  the limit without returning it.
-- **Resolution:** In review in
-  [#1171](https://github.com/mikepadiernos/opus-fm/pull/1171), merged into
-  `develop`. The request asks for one more result. With the fix, the same server
-  reported a limit of 3 as cut short.
-
-[issue-1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
-[report-1170]: #nextcloud-search-isnt-reported-as-cut-short-when-it-matches-your-folder
 
 ### Show Toolbar can disappear from the Settings menu after a GUI rebuild
 
@@ -302,6 +276,33 @@ In the same order as the [tracking table](#current-tracked-issues).
 ## Completed reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Nextcloud search isn't reported as cut short when it matches your folder
+
+- **Issue:** [#1170][issue-1170] ![Merged][merged]
+- **Severity:** Low (Nextcloud search results).
+- **Summary:** A Nextcloud search with more matches than the result limit, such
+  as one without text, wasn't reported as cut short.
+- **Evidence:** Against a self-hosted Nextcloud 34.0.7 server, searches by name
+  for `%` with `nresults` 4, 11, 101 and 501 returned 3, 10, 100 and 500 items
+  and never the user's own folder, while a name the folder doesn't match
+  returned all 11 requested.
+- **Steps to reproduce:** Open **Go › Nextcloud › _account_ › Search and
+  Organize…** on an account with more files than the limit and search without
+  text.
+- **Expected behaviour:** The dialog says that only the first results are
+  listed.
+- **Actual behaviour:** The search asked for one result more than the limit to
+  tell whether there were more, but Nextcloud counts the user's folder toward
+  the limit without returning it.
+- **Resolution:** Merged in
+  [#1171](https://github.com/mikepadiernos/opus-fm/pull/1171) and published on
+  `main` through [#1174](https://github.com/mikepadiernos/opus-fm/pull/1174).
+  The request asks for one more result. With the fix, the same server reported a
+  limit of 3 as cut short.
+
+[issue-1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
+[report-1170]: #nextcloud-search-isnt-reported-as-cut-short-when-it-matches-your-folder
 
 ### A folder view can keep showing Loading after its listing finished
 
