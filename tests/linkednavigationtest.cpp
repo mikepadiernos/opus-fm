@@ -49,6 +49,34 @@ private Q_SLOTS:
         QVERIFY(!LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/link")))).error.isEmpty());
         QVERIFY(!LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/sub")))).error.isEmpty());
     }
+
+    void followsLinksInsideTheRootsAndNoticesRemovedFolders()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("left/sub")));
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("right/inner")));
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("right/sub")));
+        const QUrl left = QUrl::fromLocalFile(dir.filePath(QStringLiteral("left")));
+        const QUrl right = QUrl::fromLocalFile(dir.filePath(QStringLiteral("right")));
+
+        // A link that stays inside the root maps by the path it was opened through.
+        QVERIFY(QFile::link(dir.filePath(QStringLiteral("left/sub")), dir.filePath(QStringLiteral("left/inner"))));
+        const auto inner = LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/inner"))));
+        QVERIFY2(inner.error.isEmpty(), qPrintable(inner.error));
+        QCOMPARE(inner.target, QUrl::fromLocalFile(dir.filePath(QStringLiteral("right/inner"))));
+
+        // A matching folder removed after linking is reported, not followed.
+        QVERIFY(LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/sub")))).error.isEmpty());
+        QVERIFY(QDir(dir.filePath(QStringLiteral("right/sub"))).removeRecursively());
+        const auto removed = LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/sub"))));
+        QVERIFY(!removed.error.isEmpty());
+        QVERIFY(removed.target.isEmpty());
+
+        // So is a root removed after linking.
+        QVERIFY(QDir(dir.filePath(QStringLiteral("right"))).removeRecursively());
+        QVERIFY(!LinkedNavigation::target(left, right, QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/sub")))).error.isEmpty());
+    }
 };
 
 QTEST_GUILESS_MAIN(LinkedNavigationTest)
