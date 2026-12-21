@@ -1496,6 +1496,13 @@ recorded responses; the limitations are recorded under
   Nextcloud** and **Manage Nextcloud Accounts…**. `nextcloudaccounttest`,
   `nextcloudclienttest` and `nextcloudaccountsdialogtest` pass in the container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: an app password signs in to WebDAV and the OCS
+  user and capabilities endpoints, and the server's `WWW-Authenticate` realm
+  equals the capabilities' `theming.name`, which the account stores as its
+  realm, so KIO finds the stored app password. The steps below still need
+  Plasma, KDE Wallet and a browser.
 
 **Steps to resume:**
 
@@ -1538,6 +1545,12 @@ recorded responses; the limitations are recorded under
   the reason as the tooltip. `nextcloudclienttest` and
   `nextcloudaccountsdialogtest` pass in the container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: the `PROPFIND` returns `oc:permissions` for every
+  item, including `RMGCK` for group folder mount points, for which renaming,
+  moving and deleting are disabled and adding items is allowed. The steps below
+  still need Plasma and a second user.
 
 **Steps to resume:**
 
@@ -1575,6 +1588,14 @@ recorded responses; the limitations are recorded under
   `InformationPanel::setServerMetadata`. `nextcloudassetstest` and
   `nextcloudpreviewtest` pass in the container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: the metadata `PROPFIND` returns every property it
+  asks for except photo metadata a file doesn't have and the older
+  `nc:file-metadata-*` names, which Nextcloud 34 answers with 404 and the panel
+  leaves out. `index.php/core/preview` returns a PNG scaled within the requested
+  box, keeping the aspect ratio, and 404 for an unknown file ID. The steps below
+  still need Plasma and real photos.
 
 **Steps to resume:**
 
@@ -1610,6 +1631,14 @@ recorded responses; the limitations are recorded under
   **Nextcloud** context submenu use them. `nextcloudorganizetest` and
   `nextcloudorganizedialogtest` pass in the container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: `SEARCH` by name answers in 7 to 9 seconds. The
+  server counted the user's own folder toward `nresults` without returning it,
+  so a search matching everything wasn't reported as cut short ([#1170]); the
+  request now asks for one more result. Favourites `REPORT` and the
+  `systemtags/` listing answer in under a second. The steps below still need
+  Plasma and changes to favourites and tags.
 
 **Steps to resume:**
 
@@ -1653,6 +1682,14 @@ recorded responses; the limitations are recorded under
   Album…**. `nextcloudphotostest` and `nextcloudphotosdialogtest` pass in the
   container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: `photos/<user>/` has `albums/`, `sharedalbums/`
+  and `places/`, and `locations/` is missing. Albums report `nc:nbItems` but not
+  `d:displayname`, so their names come from the URL, as the code reads them.
+  Listing 128 places with the full property set took 114 seconds and ended with
+  HTTP 503 from the server's proxy, so **Places** can fail on a large library.
+  The steps below still need Plasma and a second user.
 
 **Steps to resume:**
 
@@ -1695,6 +1732,13 @@ recorded responses; the limitations are recorded under
   through `SendByEmailDialog::composeMessage`. `nextcloudsharestest` and
   `nextcloudsharesdialogtest` pass in the container.
 - **Caveat:** [Nextcloud integration](CAVEATS.md#nextcloud-integration).
+- **Protocol check:** On 2026-12-21, checked against a self-hosted Nextcloud
+  34.0.7 server, with read-only requests and one test file in a scratch folder
+  that was removed afterwards: the `files_sharing` capabilities have the fields
+  the share editor reads, `public.password.enforced`, `public.expire_date`,
+  `public.upload`, `resharing`, `group_sharing` and `default_permissions`, and
+  the OCS share list answers for a path. No shares were created; the steps below
+  still need Plasma, a second user and a mail client.
 
 **Steps to resume:**
 
@@ -2713,3 +2757,4 @@ section doesn't name its blocker, the entry says so.
 [#884]: https://github.com/mikepadiernos/opus-fm/issues/884
 [#894]: https://github.com/mikepadiernos/opus-fm/issues/894
 [#897]: https://github.com/mikepadiernos/opus-fm/issues/897
+[#1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
