@@ -889,8 +889,12 @@ QString SettingsBackup::stageRestore(const QString &archivePath, const QString &
     return writeAtomically(pendingRestorePath(dataDirectory), bytes);
 }
 
-QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig)
+QString
+SettingsBackup::applyPendingRestore(const QString &dataDirectory, const KSharedConfig::Ptr &appConfig, const KSharedConfig::Ptr &stateConfig, bool *applied)
 {
+    if (applied) {
+        *applied = false;
+    }
     const QString pendingPath = pendingRestorePath(dataDirectory);
     if (!QFileInfo::exists(pendingPath)) {
         return {};
@@ -946,10 +950,13 @@ QString SettingsBackup::applyPendingRestore(const QString &dataDirectory, const 
                 return i18nc("@info", "%1 The partially restored application settings could not be removed.", error);
             }
         }
-        return error;
+        return i18nc("@info", "%1 The application settings were rolled back, so nothing was restored.", error);
     }
     appConfig->reparseConfiguration();
     stateConfig->reparseConfiguration();
+    if (applied) {
+        *applied = true;
+    }
     if (!QFile::remove(pendingPath)) {
         return i18nc("@info", "Settings were restored, but the pending restore file could not be removed.");
     }
