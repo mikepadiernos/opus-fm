@@ -29,6 +29,15 @@ public:
     {
     }
 
+    void finish(int error = 0)
+    {
+        if (error) {
+            setError(error);
+            setErrorText(QStringLiteral("failure"));
+        }
+        emitResult();
+    }
+
 protected:
     bool doKill() override
     {
@@ -140,6 +149,134 @@ private Q_SLOTS:
         QCOMPARE(overwritten->error(), 0);
         QCOMPARE(read(destinationPath), QByteArray("new"));
         QVERIFY(!QFile::exists(sourcePath));
+    }
+
+    void appliesTheQueuedPolicyToDestinationsCreatedWhileWaiting()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("source")));
+        QVERIFY(QDir(root.path()).mkdir(QStringLiteral("destination")));
+        const auto write = [](const QString &path, const QByteArray &data) {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(data) == data.size();
+        };
+        const auto read = [](const QString &path) {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        const auto source = [&root](const QString &name) {
+            return QUrl::fromLocalFile(root.filePath(QStringLiteral("source/") + name));
+        };
+        const auto target = [&root](const QString &name) {
+            return root.filePath(QStringLiteral("destination/") + name);
+        };
+        for (const QString &name : {QStringLiteral("skip.txt"), QStringLiteral("rename.txt"), QStringLiteral("overwrite.txt")}) {
+            QVERIFY(write(source(name).toLocalFile(), "new " + name.toUtf8()));
+        }
+        const auto policy = Settings::transferConflictPolicy();
+        const bool enabled = Settings::transferQueueEnabled();
+        const int concurrency = Settings::transferQueueConcurrency();
+        const auto restore = qScopeGuard([policy, enabled, concurrency] {
+            Settings::setTransferConflictPolicy(policy);
+            Settings::setTransferQueueEnabled(enabled);
+            Settings::setTransferQueueConcurrency(concurrency);
+            FileOperations::transferQueue()->clearFinished();
+        });
+        Settings::setTransferQueueEnabled(true);
+        Settings::setTransferQueueConcurrency(1);
+        TransferQueue *queue = FileOperations::transferQueue();
+        QCOMPARE(queue->concurrency(), 1);
+
+        // A running transfer holds the queue, so the copies wait.
+        ControllableJob *blocker = nullptr;
+        auto *hold = queue->enqueue(QStringLiteral("blocker"), [&blocker] {
+            blocker = new ControllableJob;
+            return blocker;
+        });
+        QTRY_VERIFY(blocker);
+        const auto destination = QUrl::fromLocalFile(root.filePath(QStringLiteral("destination")));
+        Settings::setTransferConflictPolicy(Settings::EnumTransferConflictPolicy::Skip);
+        auto *skipped = qobject_cast<QueuedTransfer *>(FileOperations::copy({source(QStringLiteral("skip.txt"))}, destination, nullptr));
+        Settings::setTransferConflictPolicy(Settings::EnumTransferConflictPolicy::Rename);
+        auto *renamed = qobject_cast<QueuedTransfer *>(FileOperations::copy({source(QStringLiteral("rename.txt"))}, destination, nullptr));
+        Settings::setTransferConflictPolicy(Settings::EnumTransferConflictPolicy::Overwrite);
+        auto *overwritten = qobject_cast<QueuedTransfer *>(FileOperations::copy({source(QStringLiteral("overwrite.txt"))}, destination, nullptr));
+        QVERIFY(skipped && renamed && overwritten);
+        for (auto *transfer : {skipped, renamed, overwritten}) {
+            QCOMPARE(transfer->state(), QueuedTransfer::State::Waiting);
+        }
+
+        // The destinations appear after the transfers are queued, and a later
+        // policy change doesn't affect the transfers already queued.
+        QVERIFY(write(target(QStringLiteral("skip.txt")), "existing skip"));
+        QVERIFY(write(target(QStringLiteral("rename.txt")), "existing rename"));
+        QVERIFY(write(target(QStringLiteral("overwrite.txt")), "existing overwrite"));
+        Settings::setTransferConflictPolicy(Settings::EnumTransferConflictPolicy::Skip);
+        QSignalSpy skipResult(skipped, &KJob::result);
+        QSignalSpy renameResult(renamed, &KJob::result);
+        QSignalSpy overwriteResult(overwritten, &KJob::result);
+        blocker->finish();
+        QCOMPARE(hold->state(), QueuedTransfer::State::Completed);
+        QTRY_COMPARE_WITH_TIMEOUT(skipResult.size(), 1, 15000);
+        QTRY_COMPARE_WITH_TIMEOUT(renameResult.size(), 1, 15000);
+        QTRY_COMPARE_WITH_TIMEOUT(overwriteResult.size(), 1, 15000);
+        QCOMPARE(skipped->error(), 0);
+        QCOMPARE(renamed->error(), 0);
+        QCOMPARE(overwritten->error(), 0);
+
+        QCOMPARE(read(target(QStringLiteral("skip.txt"))), QByteArray("existing skip"));
+        QCOMPARE(read(target(QStringLiteral("rename.txt"))), QByteArray("existing rename"));
+        const QStringList renamedCopies = QDir(destination.toLocalFile()).entryList({QStringLiteral("rename*")}, QDir::Files);
+        QCOMPARE(renamedCopies.size(), 2);
+        const QString copy = renamedCopies.first() == QLatin1String("rename.txt") ? renamedCopies.last() : renamedCopies.first();
+        QCOMPARE(read(target(copy)), QByteArray("new rename.txt"));
+        QCOMPARE(read(target(QStringLiteral("overwrite.txt"))), QByteArray("new overwrite.txt"));
+    }
+
+    void reopenedDialogControlsTransfersAndShowsFailures()
+    {
+        TransferQueue queue;
+        queue.setConcurrency(2);
+        ControllableJob *failing = nullptr;
+        auto *running = queue.enqueue(QStringLiteral("running"), [] {
+            return new ControllableJob;
+        });
+        auto *failed = queue.enqueue(QStringLiteral("failed"), [&failing] {
+            failing = new ControllableJob;
+            return failing;
+        });
+        QTRY_COMPARE(running->state(), QueuedTransfer::State::Running);
+        QTRY_VERIFY(failing);
+        {
+            // Closing the dialog leaves the transfers running.
+            TransferQueueDialog first(&queue);
+            first.show();
+            first.close();
+        }
+        failing->finish(KJob::UserDefinedError);
+        QCOMPARE(failed->state(), QueuedTransfer::State::Failed);
+        QCOMPARE(running->state(), QueuedTransfer::State::Running);
+
+        TransferQueueDialog dialog(&queue);
+        auto *list = dialog.findChild<QTreeWidget *>(QStringLiteral("transferQueueList"));
+        QVERIFY(list);
+        QCOMPARE(list->topLevelItemCount(), 2);
+        QCOMPARE(list->topLevelItem(0)->text(1), QStringLiteral("Running"));
+        QCOMPARE(list->topLevelItem(1)->text(1), QStringLiteral("Failed"));
+        QCOMPARE(list->topLevelItem(1)->text(4), QStringLiteral("failure"));
+
+        list->setCurrentItem(list->topLevelItem(0));
+        dialog.findChild<QPushButton *>(QStringLiteral("transferQueuePause"))->click();
+        QCOMPARE(running->state(), QueuedTransfer::State::Paused);
+        dialog.findChild<QPushButton *>(QStringLiteral("transferQueueResume"))->click();
+        QCOMPARE(running->state(), QueuedTransfer::State::Running);
+
+        // Clearing removes only the failed transfer.
+        dialog.findChild<QPushButton *>(QStringLiteral("transferQueueClear"))->click();
+        QCOMPARE(list->topLevelItemCount(), 1);
+        QCOMPARE(list->topLevelItem(0)->text(0), QStringLiteral("running"));
+        QCOMPARE(running->state(), QueuedTransfer::State::Running);
     }
 
     void copiesThroughKio()
