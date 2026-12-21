@@ -7916,6 +7916,50 @@ private Q_SLOTS:
         QVERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("Show both panes")));
     }
 
+    void linkedPanesStayInsideTheirStartingFolders()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("left/sub")));
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("right/sub")));
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("right/inner")));
+        QVERIFY(QFile::link(dir.filePath(QStringLiteral("left/sub")), dir.filePath(QStringLiteral("left/inner"))));
+        const QUrl leftRoot = QUrl::fromLocalFile(dir.filePath(QStringLiteral("left")));
+        const QUrl rightRoot = QUrl::fromLocalFile(dir.filePath(QStringLiteral("right")));
+        MainWindow window;
+        window.openUrls({leftRoot, rightRoot});
+        window.show();
+        window.actionCollection()->action(QStringLiteral("dual_layout"))->setChecked(true);
+        auto *link = window.actionCollection()->action(QStringLiteral("link_panes"));
+        QVERIFY(link);
+        link->setChecked(true);
+        QVERIFY(link->isChecked());
+        Pane *left = window.activePane();
+        Pane *right = window.inactivePane();
+
+        // A link inside the starting folder is followed by the path it was opened through.
+        left->setUrl(QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/inner"))));
+        QCOMPARE(right->url(), QUrl::fromLocalFile(dir.filePath(QStringLiteral("right/inner"))));
+        QVERIFY(link->isChecked());
+
+        // A corresponding folder removed after linking unlinks the panes and leaves the other pane alone.
+        QVERIFY(QDir(dir.filePath(QStringLiteral("right/sub"))).removeRecursively());
+        left->setUrl(QUrl::fromLocalFile(dir.filePath(QStringLiteral("left/sub"))));
+        QVERIFY(!link->isChecked());
+        QCOMPARE(right->url(), QUrl::fromLocalFile(dir.filePath(QStringLiteral("right/inner"))));
+        QVERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("unlinked")));
+
+        // Going above the starting folder also unlinks rather than moving the other pane outside its own.
+        left->setUrl(leftRoot);
+        right->setUrl(rightRoot);
+        link->setChecked(true);
+        QVERIFY(link->isChecked());
+        left->goUp();
+        QCOMPARE(left->url(), QUrl::fromLocalFile(dir.path()));
+        QVERIFY(!link->isChecked());
+        QCOMPARE(right->url(), rightRoot);
+    }
+
     void linksInitialPaneFoldersOnlyWhenConfigured()
     {
         QTemporaryDir dir;
