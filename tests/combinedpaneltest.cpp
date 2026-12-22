@@ -174,6 +174,58 @@ private Q_SLOTS:
         QTRY_VERIFY(!revealed.isEmpty());
     }
 
+    void revealListsTheParentAgainWhenTheFolderIsMissing()
+    {
+        FolderTree tree({QUrl::fromLocalFile(m_root.path())});
+        tree.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&tree));
+        auto *view = tree.findChild<QTreeView *>();
+        auto *model = static_cast<KDirModel *>(static_cast<QSortFilterProxyModel *>(view->model())->sourceModel());
+        const auto current = [view] {
+            return view->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url();
+        };
+        const QUrl sub = url(QStringLiteral("a/sub"));
+        tree.reveal(sub);
+        QTRY_COMPARE_WITH_TIMEOUT(current(), sub, 20000);
+        tree.reveal(m_b);
+        QTRY_COMPARE_WITH_TIMEOUT(current(), m_b, 20000);
+
+        // A false deletion report away from the revealed folder leaves the listed parent without a folder
+        // that exists, and nothing lists it again (#1217).
+        KDirWatch::self()->setDeleted(m_a.toLocalFile());
+        QTRY_VERIFY_WITH_TIMEOUT(!model->indexForUrl(m_a).isValid(), 20000);
+        QTRY_VERIFY_WITH_TIMEOUT(model->dirLister()->isFinished(), 20000);
+        QVERIFY(QFileInfo::exists(m_a.toLocalFile()));
+
+        tree.reveal(sub);
+        QTRY_COMPARE_WITH_TIMEOUT(current(), sub, 20000);
+    }
+
+    void revealFollowsAFalseDeletionWhileItIsPending()
+    {
+        FolderTree tree({QUrl::fromLocalFile(m_root.path())});
+        tree.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&tree));
+        auto *view = tree.findChild<QTreeView *>();
+        auto *model = static_cast<KDirModel *>(static_cast<QSortFilterProxyModel *>(view->model())->sourceModel());
+        const auto current = [view] {
+            return view->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url();
+        };
+        const QUrl late = url(QStringLiteral("a/late"));
+        const auto removeLate = qScopeGuard([&late] {
+            QDir(late.toLocalFile()).removeRecursively();
+        });
+        // The reveal waits for a folder that doesn't exist yet, with a listed.
+        tree.reveal(late);
+        QTRY_VERIFY_WITH_TIMEOUT(model->indexForUrl(m_a).isValid() && model->dirLister()->isFinished(), 20000);
+
+        // A false deletion report of a while the reveal is pending drops a and stops watching it, so
+        // nothing would list it again when the folder appears (#1217).
+        KDirWatch::self()->setDeleted(m_a.toLocalFile());
+        QVERIFY(QDir().mkpath(late.toLocalFile()));
+        QTRY_COMPARE_WITH_TIMEOUT(current(), late, 20000);
+    }
+
     void revealUsesTheInnermostRoot()
     {
         FolderTree tree({QUrl::fromLocalFile(m_root.path()), m_a});

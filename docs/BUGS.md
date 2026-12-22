@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![No][no]   | ![Backlog][backlog]         |
+| [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![No][no]   | ![Review][review]           |
 | [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
@@ -146,7 +146,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Folder tree can miss a listed folder's child while revealing it
 
-- **Issue:** [#1217][issue-1217] ![Backlog][backlog]
+- **Issue:** [#1217][issue-1217] ![Review][review]
 - **Severity:** Low (folder tree selection; intermittently fails the required
   `build` check).
 - **Summary:** `treeFollowsTheActivePane` timed out with the folder's parent
@@ -154,19 +154,29 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Evidence:** CI run 51109282264 for
   [#1216](https://github.com/mikepadiernos/opus-fm/pull/1216) failed at
   `tests/combinedpaneltest.cpp:1099` after 67 seconds, with
-  `…/a missing; …/combinedpaneltest-KIRfps listed; /tmp listed; / listed;
-  lister finished`; the rerun and three other runs of the same code passed in 7
+  `…/a missing; …/combinedpaneltest-KIRfps listed; /tmp listed; / listed; lister finished`;
+  the rerun and three other runs of the same code passed in 7
   to 9 seconds. [#1150](#combinedpaneltest-tree-sometimes-has-no-current-item)
   fixed a different cause in the same test.
-- **Steps to reproduce:** Not reproduced locally; seen once in CI.
+- **Steps to reproduce:** Make KIO report a folder deleted while it still
+  exists, as `KDirWatch::setDeleted()` does, either while a reveal below it is
+  pending or while another folder is revealed, then reveal a folder below it.
 - **Expected behaviour:** The tree reveals and selects the active pane's
   folder.
-- **Actual behaviour:** The parent's listing finished without the folder, so
-  the reveal never completed and nothing listed the parent again. A listing
-  served from KIO's directory cache, or an update of `/tmp` that removed the
-  item, are possible causes; this is not confirmed.
-- **Resolution:** Not fixed. When a reveal finds the folder missing after its
-  parent's listing finishes, the tree should list the parent again.
+- **Actual behaviour:** The [#1150](#combinedpaneltest-tree-sometimes-has-no-current-item)
+  fix listed the parent again only for a false deletion at or above the folder
+  already revealed. A report during a pending reveal, or away from the revealed
+  folder, left the folder out of KIO's shared directory cache. `KDirModel` only
+  lists folders it hasn't listed yet, so later reveals in any tree waited
+  forever with the parent listed and the folder missing, as in CI.
+- **Resolution:** A false deletion at or above a pending reveal now lists the
+  parent again and continues the reveal, like one above the revealed folder.
+  When a finished listing misses an existing folder on the way to a pending
+  reveal, the tree lists its parent again, at most twice per reveal so folders
+  it never shows, such as hidden ones, can't loop.
+  `combinedpaneltest::revealListsTheParentAgainWhenTheFolderIsMissing` and
+  `revealFollowsAFalseDeletionWhileItIsPending` failed before the fix and pass
+  after it; the whole test passed 20 repeats under CPU load.
 
 [issue-1217]: https://github.com/mikepadiernos/opus-fm/issues/1217
 [report-1217]: #folder-tree-can-miss-a-listed-folders-child-while-revealing-it
