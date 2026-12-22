@@ -12,6 +12,7 @@
 #include <KActionCollection>
 #include <KDirLister>
 #include <KDirModel>
+#include <KDirWatch>
 #include <KFilePlacesModel>
 #include <KFilePlacesView>
 #include <KIO/Global>
@@ -26,6 +27,7 @@
 #include <QDockWidget>
 #include <QDropEvent>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QKeySequence>
 #include <QLayout>
@@ -1093,6 +1095,26 @@ private Q_SLOTS:
         // m_a is below Root, not Home, so the Root tree reveals it. The tree lists
         // every ancestor from / first, which can exceed the default timeout under load.
         QTRY_VERIFY2_WITH_TIMEOUT(current() == m_a, qPrintable(state()), 20000);
+    }
+
+    void treeRevealsTheFolderAgainAfterAFalseDeletion()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderTree *tree = window.findChild<CombinedPanel *>()->folderTree();
+        const auto views = tree->findChildren<QTreeView *>();
+        const auto current = [&views] {
+            return views.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url();
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(current() == m_a, 20000);
+
+        // Under load, KIO can report a folder deleted that still exists, as other tests change /tmp (#1150, #1068).
+        QSignalSpy revealed(tree, &FolderTree::revealed);
+        KDirWatch::self()->setDeleted(m_root.path());
+        QTRY_VERIFY_WITH_TIMEOUT(current() == m_a, 20000);
+        QVERIFY(QFileInfo::exists(m_root.path()));
     }
 
     void treeShowsHiddenFoldersWithThePane()
