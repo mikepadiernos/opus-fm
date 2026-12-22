@@ -62,9 +62,9 @@ Current implementation target: issue
 [#843](https://github.com/mikepadiernos/opus-fm/issues/843), **Next item after
 removal**, in **Review**.
 [#944](https://github.com/mikepadiernos/opus-fm/pull/944) made **Cut** and
-**Paste** moves select the next remaining item. The remaining proposed work is
-to follow drag-and-drop moves and to track removed items until KIO reports the
-actual result rather than using a fixed post-job window.
+**Paste** moves select the next remaining item; removed items are now followed
+until KIO reports them, and drag-and-drop moves within Plasma Opus are followed
+too. Checking **Move to Trash** and the moves in a Plasma session remains.
 
 Every handoff, in the order it appears:
 
