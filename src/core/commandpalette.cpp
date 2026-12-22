@@ -83,6 +83,6 @@ QStringList historyText(const QStringList &history)
 void clearHistory(KConfigGroup &state)
 {
     state.deleteEntry(HistoryKey);
-    state.sync();
+    state.syncNow();
 }
 }

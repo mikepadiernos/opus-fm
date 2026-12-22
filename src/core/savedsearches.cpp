@@ -142,7 +142,7 @@ bool SavedSearches::save(KConfigGroup group, const QList<Search> &searches, QStr
     }
     const QByteArray previous = group.readEntry("Searches", QByteArray());
     group.writeEntry("Searches", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Searches", previous);
         if (error) {
             *error = i18nc("@info", "Could not save searches to configuration.");

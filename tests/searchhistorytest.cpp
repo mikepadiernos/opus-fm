@@ -41,7 +41,7 @@ private Q_SLOTS:
         // Commas and quotes survive KConfig's list encoding.
         const QStringList queries{QStringLiteral("name:\"a, b\""), QStringLiteral("type:pdf")};
         SearchHistory::save(group, queries);
-        config->sync();
+        config->syncNow();
         config->reparseConfiguration();
         QCOMPARE(SearchHistory::load(group), queries);
         group.writeEntry("Queries", QStringList{QStringLiteral("x"), QStringLiteral(" "), QStringLiteral("x ")});

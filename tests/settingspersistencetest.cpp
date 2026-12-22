@@ -38,7 +38,7 @@ void writeEntry(const QString &path, const QString &group, const QString &key, c
 {
     KConfig other(path, KConfig::SimpleConfig);
     other.group(group).writeEntry(key, value);
-    QVERIFY(other.sync());
+    QVERIFY(other.syncNow());
 }
 }
 
@@ -91,7 +91,7 @@ private Q_SLOTS:
         {
             KConfig other(path, KConfig::SimpleConfig);
             other.group(u"General"_s).deleteEntry("Count");
-            QVERIFY(other.sync());
+            QVERIFY(other.syncNow());
         }
         QCOMPARE(SettingsPersistence::changedElsewhere(before, SettingsPersistence::stored(skeleton), SettingsPersistence::held(skeleton)),
                  QStringList{u"Name"_s});

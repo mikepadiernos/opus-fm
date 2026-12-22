@@ -309,7 +309,7 @@ private Q_SLOTS:
         rememberFolder(group, QString(), QUrl::fromLocalFile(QStringLiteral("/data/unknown")));
         rememberFolder(group, QStringLiteral("org.example.Other"), QUrl());
         rememberFolder(group, QStringLiteral("org.example.Other"), QUrl(QStringLiteral("sftp://host/data")));
-        QVERIFY(state.sync());
+        QVERIFY(state.syncNow());
 
         const KConfig reread(root.filePath(QStringLiteral("staterc")), KConfig::SimpleConfig);
         const KConfigGroup saved = reread.group(stateGroupName());

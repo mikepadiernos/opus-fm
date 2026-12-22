@@ -72,7 +72,7 @@ private Q_SLOTS:
         QVERIFY(write(QStringLiteral("BlurOff.colorscheme"), "[General]\nDescription=Blur Off\nOpacity=0.5\nBlur=false\n"));
         auto config = KSharedConfig::openConfig();
         config->group(QStringLiteral("Desktop Entry")).writeEntry("DefaultProfile", "BlurOn.profile");
-        config->sync();
+        config->syncNow();
     }
 
     void missingPluginIsReported()

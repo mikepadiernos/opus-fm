@@ -31,7 +31,7 @@ private Q_SLOTS:
         for (const QString &group : config->groupList()) {
             config->deleteGroup(group);
         }
-        config->sync();
+        config->syncNow();
 
         WorkspaceCatalog::Catalog catalog;
         QString error;
@@ -40,7 +40,7 @@ private Q_SLOTS:
         m_workspaceId = catalog.workspaces.first().id;
         FavoritesModel favorites(config->group(QStringLiteral("Favorites")));
         QVERIFY(favorites.add(QUrl::fromLocalFile(m_dir.path())));
-        config->sync();
+        config->syncNow();
         m_folderName = QUrl::fromLocalFile(m_dir.path()).fileName();
     }
 
@@ -136,7 +136,7 @@ private Q_SLOTS:
         QVERIFY(WorkspaceCatalog::load(config->group(QStringLiteral("Workspaces")), catalog, error));
         QVERIFY(WorkspaceCatalog::remove(catalog, m_workspaceId, error));
         QVERIFY(WorkspaceCatalog::save(config->group(QStringLiteral("Workspaces")), catalog, error));
-        config->sync();
+        config->syncNow();
         runner.Run(id, QString());
         QCOMPARE(launched.size(), 1);
     }

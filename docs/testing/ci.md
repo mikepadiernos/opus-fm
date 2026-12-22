@@ -13,7 +13,9 @@ It separates ordinary checks from sanitizer and Plasma-session checks. See
 ## Candidate jobs
 
 Configure and build, the QtTest suites and C++ formatting now run in the CI
-workflow, the build in a Release tree; the other candidates remain manual.
+workflow, the build in a Release tree; the sanitizer and stability jobs and the
+advisory cppcheck job are described under Current status; the other candidates
+remain manual.
 
 | Job                 | Command                                                                                                    | Environment                                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -57,28 +59,33 @@ image with clang-format 22.1.8.
 `.github/workflows/ci.yml`
 ([#1030](https://github.com/mikepadiernos/opus-fm/issues/1030),
 [#1095](https://github.com/mikepadiernos/opus-fm/issues/1095)) runs on pull
-requests and pushes to `develop`, `review` and `main`, and on demand. Its two
-jobs run in parallel:
+requests and pushes to `develop`, `review` and `main`, on a weekly schedule, and
+on demand. `lint` and `build` run in parallel and are the required checks.
+`static-analysis` is advisory. `sanitizers` and `stability` run only on the
+schedule and on demand, and they have not yet run on GitHub.
 
-| Job     | What it runs                                                                                                                                                                                                                                                                                                                |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint`  | `pre-commit run --all-files --show-diff-on-failure` with the hooks pinned in `.pre-commit-config.yaml`: whitespace, end-of-file, merge-conflict, YAML and JSON checks; clang-format 22.1.8, the dev image's version, on C++ sources; shfmt; ruff and ruff format; and codespell                                             |
-| `build` | Builds the development image from `tools/dev-container/Containerfile`, so it uses the documented Fedora 44 toolchain rather than host packages. In that image it builds a Release tree with tests (thin archives, ccache kept between runs) and runs `ctest -j4` offscreen in a private D-Bus session and runtime directory |
+| Job               | When it runs                   | What it runs                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lint`            | Every run; required            | `pre-commit run --all-files --show-diff-on-failure` with the hooks pinned in `.pre-commit-config.yaml`: whitespace, end-of-file, merge-conflict, YAML and JSON checks; clang-format 22.1.8, the dev image's version, on C++ sources; shfmt; ruff and ruff format; and codespell. It then runs `desktop-file-validate` on every `.desktop` file and `appstreamcli validate --no-net` on every `.metainfo.xml` file. |
+| `build`           | Every run; required            | Builds the development image from `tools/dev-container/Containerfile`, so it uses the documented Fedora 44 toolchain rather than host packages. In that image it builds a Release tree with tests (thin archives, ccache kept between runs) and runs `ctest -j4` offscreen in a private D-Bus session and runtime directory                                                                                        |
+| `static-analysis` | Every run; advisory            | `cppcheck --enable=warning,style,performance --inline-suppr --std=c++20` over `src`, with findings written to the job summary. Findings do not fail the job unless the repository variable `REQUIRE_CPPCHECK_CLEAN` is `true`.                                                                                                                                                                                     |
+| `sanitizers`      | Scheduled and manual runs only | `tools/testing/sanitizers.sh` with `address,undefined` and `thread`, each as a matrix job in the development image inside a private D-Bus session. The project script keeps its own sanitizer flags, so `OPUSFM_ASAN_UBSAN` and `OPUSFM_THREAD_SANITIZER` apply.                                                                                                                                                   |
+| `stability`       | Scheduled and manual runs only | Release build, then `ctest --repeat until-fail:5 --schedule-random -j1` to find load-sensitive and order-dependent failures.                                                                                                                                                                                                                                                                                       |
 
 The hooks that rewrite files fail the job when they change anything, so `lint`
 is a non-rewriting check in CI. Release rather than Debug keeps the test
-binaries within the runner's disk space. Sanitizers, static analysis, coverage,
-Markdown linting and Plasma-session checks are not part of it. Markdown linting
-stays out until the existing findings, mostly line length and inline HTML, are
-cleaned up.
+binaries within the runner's disk space. Coverage, Markdown linting and
+Plasma-session checks are not part of it. Markdown linting stays out until the
+existing findings, mostly line length and inline HTML, are cleaned up.
 
 When the dev image's clang-format changes, update the `mirrors-clang-format`
 revision in `.pre-commit-config.yaml` to the same version, so `lint` and
 `cmake --build build --target clang-format` keep formatting C++ identically.
 
-Both jobs are required checks: branch protection on `develop`, `review` and
-`main` ([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) blocks a
-pull request from merging until `lint` and `build` pass. See
+`lint` and `build` are the required checks: branch protection on `develop`,
+`review` and `main`
+([#1091](https://github.com/mikepadiernos/opus-fm/issues/1091)) blocks a pull
+request from merging until `lint` and `build` pass. See
 [Branches and commits](../development/README.md#branches-and-commits) for the
 other protection rules.
 

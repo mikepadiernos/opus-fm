@@ -74,44 +74,44 @@ Each workflow section ends with its source files, tests and caveats.
 exercises the scenario. ![Not assessed][not-assessed] means existing tests have
 not been audited against the scenario; it is a gap to check, not proof that
 coverage is missing. The ten scenarios that were not assessed were audited
-against the tests on 2026-12-21. The **Manual check** column lists what
-automated tests cannot reach.
+against the tests on 2026-12-21, and tests for the gaps found were added then.
+The **Manual check** column lists what automated tests cannot reach.
 
-| Issue             | Scenario                                                               | Automated                   | Manual check                             |
-| ----------------- | ---------------------------------------------------------------------- | --------------------------- | ---------------------------------------- |
-| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]         | Not recorded                             |
-| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial]         | Offline and authenticating remote tabs   |
-| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Partial][partial]         | None needed                              |
-| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial]         | None needed                              |
-| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]         | Remote link creation over SFTP           |
-| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial]         | A destination disconnected mid-copy      |
-| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Not covered][not-covered] | None needed                              |
-| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial]         | The job tracker after closing the dialog |
-| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]         | Not recorded                             |
-| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]         | Not recorded                             |
-| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]         | Not recorded                             |
-| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial]         | Not recorded                             |
-| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial]         | Not recorded                             |
-| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial]         | Not recorded                             |
-| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial]         | Not recorded                             |
-| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]         | Not recorded                             |
-| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]         | Not recorded                             |
-| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]         | Not recorded                             |
-| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]         | Not recorded                             |
-| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial]         | A real index while indexing or stale     |
-| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]         | Not recorded                             |
-| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]         | Not recorded                             |
-| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial]         | KTextEditor's changed-on-disk prompt     |
-| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]         | Changes from another process             |
-| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]         | A real FAT or FUSE destination           |
-| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]         | Not recorded                             |
-| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial]         | Not recorded                             |
-| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial]         | Not recorded                             |
-| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]         | A full disk or a sync tool               |
-| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]         | High DPI; translations; KWin             |
-| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial]         | Konsole profiles under KWin              |
-| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]         | Plasma session; KWin effects             |
-| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial]         | KDE-controlled displays                  |
+| Issue             | Scenario                                                               | Automated             | Manual check                             |
+| ----------------- | ---------------------------------------------------------------------- | --------------------- | ---------------------------------------- |
+| [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]   | Not recorded                             |
+| [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial]   | Offline and authenticating remote tabs   |
+| [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Complete][complete] | None needed                              |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial]   | None needed                              |
+| [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]   | Remote link creation over SFTP           |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial]   | A destination disconnected mid-copy      |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Partial][partial]   | None needed                              |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial]   | The job tracker after closing the dialog |
+| [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]   | Not recorded                             |
+| [#505][issue-505] | [Stale sync plan](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
+| [#506][issue-506] | [Overlapping or aliased roots](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
+| [#507][issue-507] | [Unsafe archive entries](#archives-checksums-and-split-files)          | ![Partial][partial]   | Not recorded                             |
+| [#508][issue-508] | [Protected archive failures](#archives-checksums-and-split-files)      | ![Partial][partial]   | Not recorded                             |
+| [#509][issue-509] | [Checksum manifest boundaries](#archives-checksums-and-split-files)    | ![Partial][partial]   | Not recorded                             |
+| [#510][issue-510] | [Split and combine interruptions](#archives-checksums-and-split-files) | ![Partial][partial]   | Not recorded                             |
+| [#511][issue-511] | [Search limits and encodings](#search-and-filters)                     | ![Partial][partial]   | Not recorded                             |
+| [#512][issue-512] | [Filters and traversal](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial]   | A real index while indexing or stale     |
+| [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
+| [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]   | Not recorded                             |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial]   | KTextEditor's changed-on-disk prompt     |
+| [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]   | Changes from another process             |
+| [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]   | A real FAT or FUSE destination           |
+| [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]   | Not recorded                             |
+| [#520][issue-520] | [Sensitive data in backups](#settings-backups-and-commands)            | ![Partial][partial]   | Not recorded                             |
+| [#521][issue-521] | [Command argument boundaries](#settings-backups-and-commands)          | ![Partial][partial]   | Not recorded                             |
+| [#522][issue-522] | [Configuration changed elsewhere](#settings-backups-and-commands)      | ![Partial][partial]   | A full disk or a sync tool               |
+| [#523][issue-523] | [Responsive and accessible controls](#interface-and-environment)       | ![Partial][partial]   | High DPI; translations; KWin             |
+| [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial]   | Konsole profiles under KWin              |
+| [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]   | Plasma session; KWin effects             |
+| [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial]   | KDE-controlled displays                  |
 
 ## Navigation and sessions
 
@@ -150,9 +150,10 @@ automated tests cannot reach.
     outside either root. [Main window tests](../tests/mainwindowtest.cpp) cover
     both panes following each other, unlinking when the matching folder is
     missing, refusing to link a missing folder at startup and keeping the link
-    when tabs are swapped. A symbolic link that stays inside the roots, escapes
-    attempted from the window, and a folder or root removed after linking are
-    not assessed.
+    when tabs are swapped. They also cover a symbolic link that stays inside the
+    roots, one that leads outside them, a matching folder or root removed after
+    linking, and going above the starting folder from the window, which unlinks
+    the panes and leaves the other pane where it was.
 - **Changing tabs during loading** · [#497][issue-497]
   - **Exercise:** Switch, close or move tabs while a folder listing or history
     selection is still loading.
@@ -161,10 +162,12 @@ automated tests cannot reach.
   - **Coverage:** [Main window tests](../tests/mainwindowtest.cpp) cover a late
     end of loading after **Go Up** within one tab, and
     [tab tests](../tests/tabstest.cpp) cover separate selections for tabs of the
-    same folder and history restore once loading has finished. No test switches,
-    closes or moves a tab while its listing or history restore is still loading,
-    so the guards in `src/app/pane.cpp` against late restores and reveals are
-    not exercised.
+    same folder and history restore once loading has finished. They also switch,
+    move and close tabs while a history restore is pending, with a late end of
+    loading, and check that each tab keeps its own selection and scroll position
+    and that a pending reveal isn't finished in another tab. Moving a loading
+    tab to a new window, and late results reaching the other pane, are not
+    assessed.
   - **Note:** A tab moved to a new window leaves its pane with
     `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab to
     **Reopen Closed Tab**. [Tab window tests](../tests/tabwindowuitest.cpp)
@@ -221,9 +224,9 @@ automated tests cannot reach.
     cancelling waiting and running jobs, pausing and resuming, and a failed or
     destroyed job ending as failed;
     [queue dialog tests](../tests/transferqueuedialogtest.cpp) cover the cancel
-    prompt. Cancelling a paused transfer, the next job starting after a cancel
-    or failure, and the partial output a cancelled real copy leaves are not
-    assessed.
+    prompt. They also cover cancelling a paused transfer and the next transfer
+    starting after a cancel or a failure. The partial output a cancelled real
+    copy leaves is not assessed.
   - **Note:** Do not assume cancellation rolls back KIO work.
   - **Note:** **Tools › Operations…** lists each queued transfer, paste, drop,
     trash and delete of the session with its final state. Cancelling there asks
@@ -240,12 +243,11 @@ automated tests cannot reach.
     before it starts.
   - **Verify:** The selected conflict policy and any confirmation still apply to
     the actual destination.
-  - **Coverage:** No test changes a destination between queuing and starting.
-    [Queue dialog tests](../tests/transferqueuedialogtest.cpp) cover the Skip,
-    Rename and Overwrite policies only for destinations that exist before the
-    transfer is queued. The policy is read when the transfer is queued and
-    applied by KIO when it starts, so a job that holds the queue at a
-    concurrency of one can test this locally.
+  - **Coverage:** [Queue dialog tests](../tests/transferqueuedialogtest.cpp)
+    hold the queue with a running job, queue copies with the Skip, Rename and
+    Overwrite policies, then create their destinations and change the policy.
+    Each copy applies the policy it was queued with to the destination that now
+    exists. The Ask policy's prompt for a queued transfer is not assessed.
 - **Queue lifecycle** · [#501][issue-501]
   - **Exercise:** Change concurrency while jobs are paused or finishing, close
     the queue dialog, and clear finished jobs.
@@ -257,10 +259,13 @@ automated tests cannot reach.
     queue. [Operation history tests](../tests/operationhistorytest.cpp) cover
     clearing while an operation runs, and
     [Yazi mode tests](../tests/yazimodeuitest.cpp) cover a failed job in the
-    transfer indicator and closing the dialog while a job runs. Clearing the
-    queue while jobs are running, waiting or paused, changing the concurrency
-    setting during transfers and controlling jobs after the dialog is reopened
-    are not assessed.
+    transfer indicator and closing the dialog while a job runs. Transfer queue
+    tests also cover clearing the queue while transfers are running, waiting and
+    paused, which keeps them and their control; queue dialog tests cover a
+    reopened dialog that still pauses and resumes a running transfer, shows a
+    failed one as **Failed** with its error, and clears only the finished one.
+    Changing the concurrency setting in **Preferences** during transfers is not
+    assessed.
 
 - **Redo evaluation** · [#747][issue-747]
   - **Exercise:** Undo a copy, move, rename, batch rename, new folder or trash,
@@ -608,9 +613,11 @@ automated tests cannot reach.
     before visual Markdown editing, refusing to switch or close while visual
     edits can't be synchronized, and keeping unsaved edits when a switch or
     close is cancelled. [Draft store tests](../tests/draftstoretest.cpp) cover
-    drafts changed by another writer and malformed drafts. A file changed
-    outside Plasma Opus while it is open, an interrupted or failed save, and
-    switching after visual edits that were synchronized are not assessed.
+    drafts changed by another writer and malformed drafts. They also cover a
+    save that fails because the document's folder was removed: the edits stay in
+    the document and its draft until a later save succeeds. A file changed
+    outside Plasma Opus while it is open, and switching after visual edits that
+    were synchronized, are not assessed.
 - **Metadata limits and concurrent edits** · [#517][issue-517]
   - **Exercise:** Use malformed or oversized `.mfm.json`, unknown fields and
     simultaneous changes from another process.

@@ -235,7 +235,7 @@ private Q_SLOTS:
         m_polls = 0;
         m_revocations = 0;
         KSharedConfig::openConfig()->deleteGroup(NextcloudAccounts::groupName());
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
     }
 
     void emptyStateExplainsHowToAddAnAccount()
@@ -281,7 +281,7 @@ private Q_SLOTS:
         QCOMPARE(child<QListWidget>(dialog, "nextcloudAccounts")->currentRow(), 0);
         QVERIFY(child<QLabel>(dialog, "nextcloudStatus")->text().contains(QStringLiteral("Signed in as")));
 
-        m_config->sync();
+        m_config->syncNow();
         QFile file(configPath());
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray saved = file.readAll();

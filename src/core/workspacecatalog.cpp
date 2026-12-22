@@ -766,7 +766,7 @@ bool WorkspaceCatalog::save(KConfigGroup group, const Catalog &catalog, QString 
     const bool hadPrevious = group.hasKey("Catalog");
     const QByteArray previous = group.readEntry("Catalog", QByteArray());
     group.writeEntry("Catalog", QJsonDocument(root).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         if (hadPrevious) {
             group.writeEntry("Catalog", previous);
         } else {

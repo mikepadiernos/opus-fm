@@ -32,7 +32,7 @@ private:
 
     StartupOptions options(Mode::type mode, Dual::type dual = Dual::AsLastUsed) const
     {
-        return {mode, dual, m_home, m_a, m_b};
+        return {mode, dual, m_home, m_a, m_b, {}, {}};
     }
 
 private Q_SLOTS:

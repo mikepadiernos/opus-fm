@@ -420,7 +420,7 @@ private Q_SLOTS:
         QTRY_COMPARE(photosListings(), 2);
 
         // The password went to the server only.
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         QVERIFY(!configContains(KSharedConfig::openStateConfig(), sharePassword));
         QVERIFY(!configContains(KSharedConfig::openConfig(), sharePassword));
         const QList<QLineEdit *> edits = dialog->findChildren<QLineEdit *>();

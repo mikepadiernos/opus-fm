@@ -73,9 +73,9 @@ private Q_SLOTS:
         for (const QString &group : state->groupList()) {
             state->deleteGroup(group);
         }
-        state->sync();
+        state->syncNow();
         Settings::self()->sharedConfig()->deleteGroup(u"MainWindow"_s);
-        Settings::self()->sharedConfig()->sync();
+        Settings::self()->sharedConfig()->syncNow();
     }
 
     void firstRunLayout()
@@ -196,7 +196,7 @@ private Q_SLOTS:
         // keep their regions.
         KSharedConfig::Ptr config = Settings::self()->sharedConfig();
         config->group(u"Tagging"_s).writeEntry("TagPanelPlacement", u"Below"_s);
-        config->sync();
+        config->syncNow();
         Settings::self()->load();
         QCOMPARE(Settings::tagPanelPlacement(), Settings::EnumTagPanelPlacement::Below);
         MainWindow window;

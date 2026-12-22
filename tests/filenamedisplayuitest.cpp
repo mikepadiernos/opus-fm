@@ -117,7 +117,7 @@ private Q_SLOTS:
         const auto config = KSharedConfig::openConfig(dir.filePath(u"searchrc"_s), KConfig::SimpleConfig);
         auto defaults = config->group(u"Search"_s);
         defaults.writeEntry("DefaultSearchResultPresentation", u"NamesAndFolders"_s);
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         SearchWidget search(QUrl::fromLocalFile(dir.path()), nullptr, config);
         auto *results = search.findChild<QTreeWidget *>(u"searchResults"_s);
         auto *start = search.findChild<QPushButton *>(u"searchStart"_s);

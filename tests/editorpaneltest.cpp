@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "editorpanel.h"
+#include "draftstore.h"
 #include "settings.h"
 #include "testicontheme.h"
 
@@ -539,6 +540,61 @@ private Q_SLOTS:
         QVERIFY(editor.document()->documentSave());
         QTRY_VERIFY(store.drafts(url, &error).isEmpty());
         QVERIFY(error.isEmpty());
+    }
+
+    void failedSaveKeepsTheEditsAndTheirDraft()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString folder = directory.filePath(QStringLiteral("notes"));
+        QVERIFY(QDir().mkpath(folder));
+        QFile source(QDir(folder).filePath(QStringLiteral("source.txt")));
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.write("original");
+        source.close();
+        const QUrl url = QUrl::fromLocalFile(source.fileName());
+        const QString path = directory.filePath(QStringLiteral("drafts"));
+        EditorPanel editor(nullptr, path);
+        editor.show();
+        QVERIFY(editor.openUrl(url));
+        QVERIFY(editor.document()->setText(QStringLiteral("unsaved work")));
+        DraftStore store(path);
+        QString error;
+        QTRY_COMPARE_WITH_TIMEOUT(store.drafts(url, &error).size(), 1, 5000);
+
+        // The folder disappears before saving, so the save can't be written.
+        // KTextEditor reports the failure in a dialog, which is dismissed.
+        QTimer dismiss;
+        dismiss.setInterval(50);
+        int dismissed = 0;
+        connect(&dismiss, &QTimer::timeout, this, [&dismissed] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                ++dismissed;
+                dialog->reject();
+            }
+        });
+        dismiss.start();
+        QVERIFY(QDir(folder).removeRecursively());
+        QVERIFY(!editor.document()->documentSave());
+        dismiss.stop();
+        QVERIFY(dismissed > 0);
+
+        // The edits and their draft survive the failed save. KTextEditor may
+        // already have added its final newline while trying to save.
+        QVERIFY(editor.document()->isModified());
+        QCOMPARE(editor.document()->text().trimmed(), QStringLiteral("unsaved work"));
+        const auto kept = store.drafts(url, &error);
+        QVERIFY(error.isEmpty());
+        QCOMPARE(kept.size(), 1);
+        QCOMPARE(kept.first().text.trimmed(), QStringLiteral("unsaved work"));
+
+        // Once the folder is back, saving writes the edits and removes the draft.
+        QVERIFY(QDir().mkpath(folder));
+        QVERIFY(editor.document()->documentSave());
+        QFile saved(source.fileName());
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        QCOMPARE(saved.readAll().trimmed(), QByteArray("unsaved work"));
+        QTRY_VERIFY(store.drafts(url, &error).isEmpty());
     }
 
     void vaultLinksOpenNotesAndListBacklinks()
