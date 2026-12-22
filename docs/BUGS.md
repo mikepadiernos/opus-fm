@@ -27,9 +27,9 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![No][no]   | ![Review][review]           |
+| [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
-| [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![No][no]   | ![Review][review]           |
+| [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
 | [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![Yes][yes] | ![Merged][merged]           |
 | [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Development][development] |
@@ -38,7 +38,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1139][issue-1139] | [Folder sync leaves a completed change out of its report][report-1139]                                                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1138][issue-1138] | [Duplicate finder lists one file under two paths as duplicates][report-1138]                                           | ![Yes][yes] | ![Merged][merged]           |
-| [#1134][issue-1134] | [Scrollbar and focus colours ignore the app-local accent][report-1134]                                                 | ![No][no]   | ![Review][review]           |
+| [#1134][issue-1134] | [Scrollbar and focus colours ignore the app-local accent][report-1134]                                                 | ![Yes][yes] | ![Merged][merged]           |
 | [#1132][issue-1132] | [`terminalpaneltest` history search sometimes finds atuin running][report-1132]                                        | ![Yes][yes] | ![Merged][merged]           |
 | [#1131][issue-1131] | [`moveintonewfolderuitest` sometimes undoes the folder before the move][report-1131]                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1130][issue-1130] | [`runnermatchestest` can match its random temporary folder name][report-1130]                                          | ![Yes][yes] | ![Merged][merged]           |
@@ -141,64 +141,6 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
-### integrationsettingstest reads the fake terminal output too early
-
-- **Issue:** [#1195][issue-1195] ![Review][review]
-- **Severity:** Low (tests only; intermittently fails the required `build`
-  check).
-- **Summary:** `terminalTabChoosesTheSeparateTerminal` read only part of the
-  arguments its fake terminal recorded.
-- **Evidence:** CI run 51001824334 for
-  [#1194](https://github.com/mikepadiernos/opus-fm/pull/1194) failed at
-  `tests/integrationsettingstest.cpp:1876` with one argument instead of two; a
-  second run of the same commit passed.
-- **Steps to reproduce:** Run `integrationsettingstest` on a loaded machine;
-  the failure is intermittent.
-- **Expected behaviour:** The test reads the arguments only once the stub has
-  written all of them.
-- **Actual behaviour:** The stand-in programs wrote with a shell redirect, so the
-  file could be non-empty before every line was written, and the test read it
-  once. [#1189](https://github.com/mikepadiernos/opus-fm/pull/1189) fixed the
-  same race in `terminallaunchertest`.
-- **Resolution:** The stand-in terminal, editors, office suite and rclone write a
-  temporary file and rename it into place, as in #1189. The two affected cases
-  passed 30 repeats beside two busy processes. Test-only change.
-
-[issue-1195]: https://github.com/mikepadiernos/opus-fm/issues/1195
-[report-1195]: #integrationsettingstest-reads-the-fake-terminal-output-too-early
-
-### Show Toolbar can disappear from the Settings menu after a GUI rebuild
-
-- **Issue:** [#1166][issue-1166] ![Review][review]
-- **Severity:** Low (Settings menu after toolbar changes; intermittently fails
-  the required `build` check).
-- **Summary:** After the window's GUI is rebuilt, **Settings › Show Toolbar**
-  can be missing from the Settings menu.
-- **Evidence:** CI run 50828775479 for
-  [#1165](https://github.com/mikepadiernos/opus-fm/pull/1165) failed
-  `toolbarVisibilityKeepsItsSettingsMenuGroup` at
-  `tests/mainwindowtest.cpp:3835`; it failed 2 of 200 local runs under load, on
-  a later rebuild each time.
-- **Steps to reproduce:** Rebuild the window's GUI repeatedly, as applying
-  toolbar changes does, and open the Settings menu.
-- **Expected behaviour:** Show Toolbar stays in the Settings menu after every
-  rebuild.
-- **Actual behaviour:** KXmlGui's toolbar menu handler rebuilds its action only
-  when it finds toolbars missing from its saved list of toolbar pointers, and a
-  rebuilt toolbar can take the old one's address. The action is then neither
-  recreated nor plugged into the rebuilt menu. The cause is inferred from
-  KXmlGui's source and an instrumented failure.
-- **Resolution:** The window owns **Show Toolbar** (`options_show_toolbar`)
-  instead of KXmlGui's toolbar menu handler. It sits before the handler's merge
-  point, so the Settings menu keeps its order, looks the main toolbar up each
-  time it is used, and follows the current toolbar's visibility after every
-  rebuild. Layout version 89 replaces saved menus. The visibility test now also
-  hides and shows the toolbar directly, and passed 100 repeats beside two busy
-  processes.
-
-[issue-1166]: https://github.com/mikepadiernos/opus-fm/issues/1166
-[report-1166]: #show-toolbar-can-disappear-from-the-settings-menu-after-a-gui-rebuild
-
 ### combinedpaneltest tree sometimes has no current item
 
 - **Issue:** [#1150][issue-1150] ![Development][development]
@@ -224,42 +166,6 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
 [report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
-
-### Scrollbar and focus colours ignore the app-local accent
-
-- **Issue:** [#1134][issue-1134] ![Review][review]
-- **Severity:** Low (appearance; scrollbar handles and style focus and hover
-  colours).
-- **Summary:** With an app-local colour scheme and an accent, selections,
-  checkboxes and pane headers used the accent, but scrollbar handles and other
-  focus and hover colours drawn by the widget style kept the scheme's blue.
-- **Evidence:** The reporter's screenshots, with **Colour scheme** set to the
-  installed scheme that Plasma also uses, **Accent colour** following Plasma's
-  red accent and the Starkly widget style, show blue handles on the focused
-  folder view and the toolbar editor's list.
-- **Steps to reproduce:** Choose an accent other than the scheme's own in
-  Plasma's System Settings, choose an installed scheme or bundled preset in
-  **Preferences › Colour scheme**, then focus or hover a scrolling view.
-- **Expected behaviour:** Scrollbar handles and other style focus and hover
-  colours use the same accent as selections.
-- **Actual behaviour:** The accent changed only the Qt palette roles
-  `Highlight`, `Accent` and `HighlightedText`. Breeze-based styles and KDE
-  widgets read selection, focus and hover colours through `KColorScheme`, from
-  the scheme file or `kdeglobals`. Plasma applies its accent to `kdeglobals`
-  but not to installed `.colors` files, and the bundled presets set `#3daee9`.
-  A custom accent while following Plasma had the same gap.
-- **Resolution:** In review in
-  [#1136](https://github.com/mikepadiernos/opus-fm/pull/1136). When selection
-  or accent roles are overridden, Plasma Opus writes a copy of the scheme, or of
-  Plasma's colours, with them applied as Plasma applies its accent, points
-  `KColorScheme` at it and rewrites it when Plasma's colours change. The new
-  `colorschemestest` cases failed without the copy and pass with it. Other
-  custom colour roles still reach only the Qt palette; see
-  [Theme settings](CAVEATS.md#theme-settings). The result with Starkly wasn't
-  checked on Plasma.
-
-[issue-1134]: https://github.com/mikepadiernos/opus-fm/issues/1134
-[report-1134]: #scrollbar-and-focus-colours-ignore-the-app-local-accent
 
 ### Global menu is absent for the running window
 
@@ -308,6 +214,33 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### integrationsettingstest reads the fake terminal output too early
+
+- **Issue:** [#1195][issue-1195] ![Merged][merged]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `terminalTabChoosesTheSeparateTerminal` read only part of the
+  arguments its fake terminal recorded.
+- **Evidence:** CI run 51001824334 for
+  [#1194](https://github.com/mikepadiernos/opus-fm/pull/1194) failed at
+  `tests/integrationsettingstest.cpp:1876` with one argument instead of two; a
+  second run of the same commit passed.
+- **Steps to reproduce:** Run `integrationsettingstest` on a loaded machine;
+  the failure is intermittent.
+- **Expected behaviour:** The test reads the arguments only once the stub has
+  written all of them.
+- **Actual behaviour:** The stand-in programs wrote with a shell redirect, so
+  the file could be non-empty before every line was written, and the test read
+  it once. [#1189](https://github.com/mikepadiernos/opus-fm/pull/1189) fixed the
+  same race in `terminallaunchertest`.
+- **Resolution:** The stand-in terminal, editors, office suite and rclone write
+  a temporary file and rename it into place, as in #1189. The two affected cases
+  passed 30 repeats beside two busy processes. Test-only change. Merged into
+  `main` through #1196 and the promotions after it.
+
+[issue-1195]: https://github.com/mikepadiernos/opus-fm/issues/1195
+[report-1195]: #integrationsettingstest-reads-the-fake-terminal-output-too-early
+
 ### Nextcloud search isn't reported as cut short when it matches your folder
 
 - **Issue:** [#1170][issue-1170] ![Merged][merged]
@@ -334,6 +267,38 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
 [report-1170]: #nextcloud-search-isnt-reported-as-cut-short-when-it-matches-your-folder
+
+### Show Toolbar can disappear from the Settings menu after a GUI rebuild
+
+- **Issue:** [#1166][issue-1166] ![Merged][merged]
+- **Severity:** Low (Settings menu after toolbar changes; intermittently fails
+  the required `build` check).
+- **Summary:** After the window's GUI is rebuilt, **Settings › Show Toolbar**
+  can be missing from the Settings menu.
+- **Evidence:** CI run 50828775479 for
+  [#1165](https://github.com/mikepadiernos/opus-fm/pull/1165) failed
+  `toolbarVisibilityKeepsItsSettingsMenuGroup` at
+  `tests/mainwindowtest.cpp:3835`; it failed 2 of 200 local runs under load, on
+  a later rebuild each time.
+- **Steps to reproduce:** Rebuild the window's GUI repeatedly, as applying
+  toolbar changes does, and open the Settings menu.
+- **Expected behaviour:** Show Toolbar stays in the Settings menu after every
+  rebuild.
+- **Actual behaviour:** KXmlGui's toolbar menu handler rebuilds its action only
+  when it finds toolbars missing from its saved list of toolbar pointers, and a
+  rebuilt toolbar can take the old one's address. The action is then neither
+  recreated nor plugged into the rebuilt menu. The cause is inferred from
+  KXmlGui's source and an instrumented failure.
+- **Resolution:** The window owns **Show Toolbar** (`options_show_toolbar`)
+  instead of KXmlGui's toolbar menu handler. It sits before the handler's merge
+  point, so the Settings menu keeps its order, looks the main toolbar up each
+  time it is used, and follows the current toolbar's visibility after every
+  rebuild. Layout version 89 replaces saved menus. The visibility test now also
+  hides and shows the toolbar directly, and passed 100 repeats beside two busy
+  processes. Merged into `main` through #1191 and the promotions after it.
+
+[issue-1166]: https://github.com/mikepadiernos/opus-fm/issues/1166
+[report-1166]: #show-toolbar-can-disappear-from-the-settings-menu-after-a-gui-rebuild
 
 ### A folder view can keep showing Loading after its listing finished
 
@@ -420,6 +385,42 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-1149]: https://github.com/mikepadiernos/opus-fm/issues/1149
 [report-1149]: #terminalpaneltest-reads-the-stand-in-atuin-arguments-too-early
+
+### Scrollbar and focus colours ignore the app-local accent
+
+- **Issue:** [#1134][issue-1134] ![Merged][merged]
+- **Severity:** Low (appearance; scrollbar handles and style focus and hover
+  colours).
+- **Summary:** With an app-local colour scheme and an accent, selections,
+  checkboxes and pane headers used the accent, but scrollbar handles and other
+  focus and hover colours drawn by the widget style kept the scheme's blue.
+- **Evidence:** The reporter's screenshots, with **Colour scheme** set to the
+  installed scheme that Plasma also uses, **Accent colour** following Plasma's
+  red accent and the Starkly widget style, show blue handles on the focused
+  folder view and the toolbar editor's list.
+- **Steps to reproduce:** Choose an accent other than the scheme's own in
+  Plasma's System Settings, choose an installed scheme or bundled preset in
+  **Preferences › Colour scheme**, then focus or hover a scrolling view.
+- **Expected behaviour:** Scrollbar handles and other style focus and hover
+  colours use the same accent as selections.
+- **Actual behaviour:** The accent changed only the Qt palette roles
+  `Highlight`, `Accent` and `HighlightedText`. Breeze-based styles and KDE
+  widgets read selection, focus and hover colours through `KColorScheme`, from
+  the scheme file or `kdeglobals`. Plasma applies its accent to `kdeglobals`
+  but not to installed `.colors` files, and the bundled presets set `#3daee9`.
+  A custom accent while following Plasma had the same gap.
+- **Resolution:** Merged in
+  [#1136](https://github.com/mikepadiernos/opus-fm/pull/1136). When selection
+  or accent roles are overridden, Plasma Opus writes a copy of the scheme, or of
+  Plasma's colours, with them applied as Plasma applies its accent, points
+  `KColorScheme` at it and rewrites it when Plasma's colours change. The new
+  `colorschemestest` cases failed without the copy and pass with it. Other
+  custom colour roles still reach only the Qt palette; see
+  [Theme settings](CAVEATS.md#theme-settings). The result with Starkly wasn't
+  checked on Plasma. Published on `main`.
+
+[issue-1134]: https://github.com/mikepadiernos/opus-fm/issues/1134
+[report-1134]: #scrollbar-and-focus-colours-ignore-the-app-local-accent
 
 ### terminalpaneltest history search sometimes finds atuin running
 
