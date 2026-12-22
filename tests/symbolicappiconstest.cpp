@@ -6,6 +6,7 @@
 #include "folderview.h"
 #include "mainwindow.h"
 #include "pane.h"
+#include "settings.h"
 #include "symbolicactionicons.h"
 #include "symbolicicon.h"
 #include "testicontheme.h"
@@ -37,6 +38,8 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        // The tests check the test theme's own folder colours.
+        Settings::setFolderIconsFollowAccent(false);
         QVERIFY(m_themeDir.isValid());
         QVERIFY(install(m_themeDir.path(),
                         {},

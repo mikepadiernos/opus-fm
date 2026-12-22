@@ -103,6 +103,8 @@ private Q_SLOTS:
     void init()
     {
         Settings::setConfirmClosingMultipleTabs(false);
+        // The tests check the test theme's own folder colours.
+        Settings::setFolderIconsFollowAccent(false);
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Favorites"));
         KSharedConfig::openConfig()->group(QStringLiteral("Confirmations")).writeEntry("ConfirmClosingMultipleTabs", false);
         KSharedConfig::openConfig()->syncNow();
