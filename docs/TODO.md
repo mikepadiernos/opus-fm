@@ -25,7 +25,7 @@ are grouped by milestone or cross-cutting work:
 | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | [Media and metadata on Plasma](#media-and-metadata-on-plasma)      | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                         |
 | [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                         |
-| [Native installation](#native-installation)                        | 4        | The affected desktop session and its installed Plasma Opus executable                                                               | [KIO report][native-kio-report]                           |
+| [Native installation](#native-installation)                        | 2        | A Plasma 6 session running the installed Plasma Opus executable                                                                     | —                                                         |
 | [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)     |
 | [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)   |
 | [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration) |
@@ -71,9 +71,7 @@ Every handoff, in the order it appears:
 | Handoff                                                                                       | Milestone                                                                      | Issues                                                                                                                                         | Board status                                      |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | [Media and metadata on Plasma](#media-and-metadata-on-plasma)                                 | Cross-cutting                                                                  | [#964], [#968]                                                                                                                                 | ![Merged][merged]                                 |
-| [Global menu on Plasma](#global-menu-on-plasma-970)                                           | Cross-cutting                                                                  | [#970]                                                                                                                                         | ![Development][development]                       |
 | [Multi-pane customization](#multi-pane-customization-966)                                     | Cross-cutting                                                                  | [#966]                                                                                                                                         | Backlog                                           |
-| [Native KIO worker discovery](#native-kio-worker-discovery-903)                               | Cross-cutting                                                                  | [#903]                                                                                                                                         | ![Development][development]                       |
 | [Lower pane tab on Plasma](#lower-pane-tab-on-plasma-925)                                     | Cross-cutting                                                                  | [#925]                                                                                                                                         | ![Merged][merged]                                 |
 | [Vertical toolbar spacer on Plasma](#vertical-toolbar-spacer-on-plasma-923)                   | Cross-cutting                                                                  | [#923]                                                                                                                                         | ![Merged][merged]                                 |
 | [mpv integration](#mpv-integration-563)                                                       | [M27](ROADMAP.md#m27-integrations)                                             | [#563], [#578]                                                                                                                                 | ![Merged][merged] ![Merged][merged]               |
@@ -209,50 +207,6 @@ with more than one issue label the first field **Milestone and issues**.
 [#966]: https://github.com/mikepadiernos/opus-fm/issues/966
 
 ## Native installation
-
-### Global menu on Plasma (#970)
-
-- **Issue:** [#970], **Development**, confirmed on 2026-12-17.
-- **Blocker:** The screenshot shows no global menu; its cause and the updated
-  preview's behaviour in the affected session remain unverified.
-- **Confirmed state:** The running older Opus process exports a populated
-  `com.canonical.dbusmenu` tree. Plasma has loaded the configured custom
-  global-menu applet on Wayland. The normal launcher uses the preserved
-  pre-spacer-fix binary; a second launch activates the existing instance.
-- **Steps to resume:** Quit the older instance, start the updated preview and
-  verify the active process executable. Compare its global menu with another KDE
-  application, then inspect the active window's menu association in KWin and the
-  applet without changing the user's desktop configuration. Verify the saved
-  side-toolbar spacer after restart.
-- **Report:**
-  [Global menu is absent](BUGS.md#global-menu-is-absent-for-the-running-window).
-
-[#970]: https://github.com/mikepadiernos/opus-fm/issues/970
-
-### Native KIO worker discovery (#903)
-
-- **Issue:** [#903](https://github.com/mikepadiernos/opus-fm/issues/903),
-  **Development**, confirmed on 2026-12-15.
-- **Blocker:** The screenshot's regular-session `Unknown protocol 'file'`
-  failure is not reproduced after the native reinstall.
-- **Confirmed state:** The installed application loads system Qt 6.12.1 and KIO
-  libraries. An actual Wayland run loaded the system file worker and both
-  directory listers added the synthetic fixture file. A separate native check
-  also discovers and selects the desktop's Starkly widget style.
-- **Report:**
-  [Local file KIO worker cannot be created](BUGS.md#local-file-kio-worker-cannot-be-created).
-- **Steps to resume:** Quit all old Plasma Opus windows and start the installed
-  executable in the affected desktop session. Check an empty test folder
-  containing one known file in both panes, then the original workspace. If the
-  failure persists, capture only the Qt/KIO library and plugin paths, versions
-  and worker error for that test folder. Compare them with the CMake-selected
-  native Qt installation; do not publish unfiltered real-home directory logs or
-  change desktop-wide plugin paths. Close the report only after the original
-  session is verified or a reproduced cause is fixed.
-
-[#903]: https://github.com/mikepadiernos/opus-fm/issues/903
-[native-kio-report]: BUGS.md#local-file-kio-worker-cannot-be-created
-[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 
 ### Lower pane tab on Plasma (#925)
 

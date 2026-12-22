@@ -2728,15 +2728,11 @@ branching and merging. Record blocked work in [pending tasks](TODO.md) and
 document feature limitations in [caveats and limitations](CAVEATS.md). Native
 dock and column-header spacing follows the
 [active widget style](CAVEATS.md#native-title-and-header-padding) ([#560]). The
-reported native KIO worker failure has a
-[separate verification handoff](TODO.md#native-kio-worker-discovery-903). The
 blank lower-pane tab has a
 [Plasma verification handoff](TODO.md#lower-pane-tab-on-plasma-925), and the
 vertical toolbar spacer has a
 [Plasma verification handoff](TODO.md#vertical-toolbar-spacer-on-plasma-923).
-The missing global menu has a
-[Plasma investigation handoff](TODO.md#global-menu-on-plasma-970). The requested
-multi-pane customization awaits a
+The requested multi-pane customization awaits a
 [complete reference](TODO.md#multi-pane-customization-966). The merged media
 columns and selection metadata await a
 [Plasma review](TODO.md#media-and-metadata-on-plasma).
