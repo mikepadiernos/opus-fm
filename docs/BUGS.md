@@ -62,14 +62,14 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#998][issue-998]   | [Show Toolbar moves to the end of Settings](#show-toolbar-moves-to-the-end-of-settings)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#974][issue-974]   | [Installer misses system mpv with Homebrew pkg-config](#installer-misses-system-mpv)                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#972][issue-972]   | [Installed application still uses the old name][report-972]                                                            | ![Yes][yes] | ![Merged][merged]           |
-| [#970][issue-970]   | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![No][no]   | ![Development][development] |
+| [#970][issue-970]   | [Global menu is absent for the running window](#global-menu-is-absent-for-the-running-window)                          | ![Yes][yes] | ![Merged][merged]           |
 | [#954][issue-954]   | [Abbreviated location editing has inconsistent icon spacing](#abbreviated-location-editing-spacing)                    | ![Yes][yes] | ![Merged][merged]           |
 | [#925][issue-925]   | [Lower pane tab is blank in stacked layout](#lower-pane-tab-is-blank-in-stacked-layout)                                | ![Yes][yes] | ![Merged][merged]           |
 | [#923][issue-923]   | [Main toolbar expanding spacer does not expand vertically](#main-toolbar-expanding-spacer-does-not-expand-vertically)  | ![Yes][yes] | ![Merged][merged]           |
 | [#919][issue-919]   | [File chooser view controls do not follow the name filter](#file-chooser-view-controls-do-not-follow-the-name-filter)  | ![Yes][yes] | ![Merged][merged]           |
 | [#914][issue-914]   | [Yazi chooser Enter opens instead of confirming folders](#yazi-chooser-enter-opens-instead-of-confirming-folders)      | ![Yes][yes] | ![Merged][merged]           |
 | [#907][issue-907]   | [Enabling mpv leaves Qt metadata missing at link time](#mpv-enabled-installation-fails-to-link)                        | ![Yes][yes] | ![Merged][merged]           |
-| [#903][issue-903]   | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![No][no]   | ![Development][development] |
+| [#903][issue-903]   | [Local file KIO worker cannot be created](#local-file-kio-worker-cannot-be-created)                                    | ![Yes][yes] | ![Merged][merged]           |
 | [#899][issue-899]   | [Analysis runner hides analyzer failures](#analysis-runner-hides-analyzer-failures)                                    | ![Yes][yes] | ![Merged][merged]           |
 | [#893][issue-893]   | [Keyboard context menu clears selection](#keyboard-context-menu-clears-selection)                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#892][issue-892]   | [Development image rejects valid encrypted 7z archives](#development-image-rejects-valid-encrypted-7z-archives)        | ![Yes][yes] | ![Merged][merged]           |
@@ -166,49 +166,6 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
 [report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
-
-### Global menu is absent for the running window
-
-- **Issue:** [#970][issue-970] ![Development][development]
-- **Severity:** Medium (desktop menu integration).
-- **Summary:** The configured Plasma global menu is absent while the reported
-  Plasma Opus window is active.
-- **Evidence:** The screenshot shows no global menu. The running process exports
-  a populated D-Bus menu, and the Wayland session has loaded a custom
-  global-menu applet. The running binary matches a preserved pre-spacer-fix
-  executable.
-- **Steps to reproduce:** Activate the reported Opus window in the affected
-  Plasma session and inspect the configured global menu.
-- **Expected behaviour:** The global menu shows the active window's menus.
-- **Actual behaviour:** The menu is not visible in the screenshot; the cause has
-  not been established.
-- **Resolution:** Not fixed. Compare the updated preview and another KDE
-  application in the same session and follow the
-  [investigation handoff](TODO.md#global-menu-on-plasma-970).
-
-[issue-970]: https://github.com/mikepadiernos/opus-fm/issues/970
-
-### Local file KIO worker cannot be created
-
-- **Issue:** [#903][issue-903] ![Development][development]
-- **Severity:** High (local folder browsing).
-- **Summary:** The reported native installation cannot list files in either pane
-  because the local KIO worker is unavailable.
-- **Evidence:** The screenshots show
-  `Unable to create KIO worker. Unknown protocol 'file'.` for both folders.
-- **Steps to reproduce:** Start the installed application in the affected
-  desktop session and open a local folder.
-- **Expected behaviour:** Both panes list local files through KIO.
-- **Actual behaviour:** Both panes show an error instead of their contents.
-- **Resolution:** The original session failure remains unconfirmed after the
-  native reinstall. A real Wayland run of the installed application loaded the
-  system `kio_file.so` and added the fixture file to both directory listers.
-  Native Qt also discovers the desktop's installed Starkly widget style. These
-  checks do not establish the original failure's cause or verify the original
-  workspace. Do not apply a speculative global plugin-path override; see the
-  [remaining handoff](TODO.md#native-kio-worker-discovery-903).
-
-[issue-903]: https://github.com/mikepadiernos/opus-fm/issues/903
 
 ## Completed reports
 
@@ -1139,6 +1096,28 @@ In the same order as the [tracking table](#current-tracked-issues).
 [issue-972]: https://github.com/mikepadiernos/opus-fm/issues/972
 [report-972]: #installed-application-still-uses-the-old-plasma-opus-name
 
+### Global menu is absent for the running window
+
+- **Issue:** [#970][issue-970] ![Merged][merged]
+- **Severity:** Medium (desktop menu integration).
+- **Summary:** The configured Plasma global menu is absent while the reported
+  Plasma Opus window is active.
+- **Evidence:** The screenshot shows no global menu. The running process exports
+  a populated D-Bus menu, and the Wayland session has loaded a custom
+  global-menu applet. The running binary matches a preserved pre-spacer-fix
+  executable.
+- **Steps to reproduce:** Activate the reported Opus window in the affected
+  Plasma session and inspect the configured global menu.
+- **Expected behaviour:** The global menu shows the active window's menus.
+- **Actual behaviour:** The menu is not visible in the screenshot; the cause has
+  not been established.
+- **Resolution:** The reporter confirmed on 2026-12-22 that the global menu now
+  works in the affected session. No further change was needed; the cause, most
+  likely the preserved older executable the launcher started, wasn't
+  established.
+
+[issue-970]: https://github.com/mikepadiernos/opus-fm/issues/970
+
 ### Abbreviated location editing spacing
 
 - **Issue:** [#954][issue-954] ![Merged][merged]
@@ -1262,6 +1241,25 @@ In the same order as the [tracking table](#current-tracked-issues).
   [native Qt discovery](development/README.md#native-qt-discovery).
 
 [issue-907]: https://github.com/mikepadiernos/opus-fm/issues/907
+
+### Local file KIO worker cannot be created
+
+- **Issue:** [#903][issue-903] ![Merged][merged]
+- **Severity:** High (local folder browsing).
+- **Summary:** The reported native installation cannot list files in either pane
+  because the local KIO worker is unavailable.
+- **Evidence:** The screenshots show
+  `Unable to create KIO worker. Unknown protocol 'file'.` for both folders.
+- **Steps to reproduce:** Start the installed application in the affected
+  desktop session and open a local folder.
+- **Expected behaviour:** Both panes list local files through KIO.
+- **Actual behaviour:** Both panes show an error instead of their contents.
+- **Resolution:** The reporter confirmed on 2026-12-22 that both panes now list
+  local folders in the affected session. No code change was needed after the
+  native reinstall; the original failure's cause wasn't established, and no
+  global plugin-path override was applied.
+
+[issue-903]: https://github.com/mikepadiernos/opus-fm/issues/903
 
 ### Analysis runner hides analyzer failures
 
