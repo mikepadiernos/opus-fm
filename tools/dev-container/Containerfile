@@ -113,12 +113,16 @@ RUN dnf -y upgrade --security \
     && dnf clean all
 
 # Fedora's 6.33.0-1 build mistakes a valid 0xFF header byte for end of input.
+# KDE's GitHub mirror has the same commits for when invent.kde.org refuses the CI runner (#1206).
 RUN if [ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' kf6-karchive)" = 6.33.0-1.fc44 ]; then \
         git init /tmp/opus-karchive \
-        && git -C /tmp/opus-karchive fetch --depth=2 \
-            https://invent.kde.org/frameworks/karchive.git \
-            8250e3267d3379386f62e94467bb87b3d4f4d0a5 \
-            381140f0a527d676d57b9fecef50bcfdc2c41b2c \
+        && for source in https://invent.kde.org/frameworks/karchive.git \
+                https://github.com/KDE/karchive.git; do \
+            git -C /tmp/opus-karchive fetch --depth=2 "$source" \
+                8250e3267d3379386f62e94467bb87b3d4f4d0a5 \
+                381140f0a527d676d57b9fecef50bcfdc2c41b2c \
+                && break; \
+        done \
         && git -C /tmp/opus-karchive checkout --detach \
             8250e3267d3379386f62e94467bb87b3d4f4d0a5 \
         && git -C /tmp/opus-karchive cherry-pick --no-commit \

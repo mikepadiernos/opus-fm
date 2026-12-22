@@ -13,11 +13,13 @@
 #include <KDirLister>
 #include <KDirModel>
 #include <KDirSortFilterProxyModel>
+#include <KIO/Global>
 #include <KLocalizedString>
 #include <KSharedConfig>
 
 #include <QDir>
 #include <QDropEvent>
+#include <QFileInfo>
 #include <QHeaderView>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -178,6 +180,28 @@ FolderTree::FolderTree(const QList<QUrl> &roots, QWidget *parent)
             }
         });
         connect(model, &KDirModel::rowsInserted, this, &FolderTree::tryReveal);
+        // Under load KIO can report a folder deleted that still exists (#1150, #1068). The lister then
+        // drops it and its subfolders, and the revealed folder would stay unselected.
+        connect(model->dirLister(), &KCoreDirLister::itemsDeleted, this, [this, tree, model](const KFileItemList &items) {
+            if (tree != m_revealedTree || m_revealedUrl.isEmpty()) {
+                return;
+            }
+            for (const KFileItem &item : items) {
+                if (item.isLocalFile() && isAtOrBelow(m_revealedUrl, item.url()) && QFileInfo::exists(item.localPath())) {
+                    model->dirLister()->updateDirectory(KIO::upUrl(item.url()));
+                    const QUrl url = m_revealedUrl;
+                    QMetaObject::invokeMethod(
+                        this,
+                        [this, url] {
+                            if (url == m_revealedUrl && m_pendingTree < 0) {
+                                reveal(url);
+                            }
+                        },
+                        Qt::QueuedConnection);
+                    return;
+                }
+            }
+        });
         tree->setContextMenuPolicy(Qt::CustomContextMenu);
         connect(tree, &QTreeView::customContextMenuRequested, this, [this, tree](const QPoint &pos) {
             const QModelIndex index = tree->indexAt(pos);
@@ -275,6 +299,7 @@ void FolderTree::tryReveal()
     const QModelIndex index = proxy->mapFromSource(source);
     m_pendingTree = -1;
     m_pendingReveal.clear();
+    m_revealedUrl = normalized(urlAt(index));
     tree->setCurrentIndex(index);
     m_revealedTree = tree;
     Q_EMIT revealed();
