@@ -28,7 +28,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
-| [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![No][no]   | ![Backlog][backlog]         |
+| [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![No][no]   | ![Review][review]           |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
 | [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![Yes][yes] | ![Merged][merged]           |
 | [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Development][development] |
@@ -142,7 +142,7 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### Show Toolbar can disappear from the Settings menu after a GUI rebuild
 
-- **Issue:** [#1166][issue-1166] ![Backlog][backlog]
+- **Issue:** [#1166][issue-1166] ![Review][review]
 - **Severity:** Low (Settings menu after toolbar changes; intermittently fails
   the required `build` check).
 - **Summary:** After the window's GUI is rebuilt, **Settings › Show Toolbar**
@@ -161,9 +161,13 @@ In the same order as the [tracking table](#current-tracked-issues).
   rebuilt toolbar can take the old one's address. The action is then neither
   recreated nor plugged into the rebuilt menu. The cause is inferred from
   KXmlGui's source and an instrumented failure.
-- **Resolution:** Not fixed; rerun the failed job. Recreating the handler after
-  a rebuild replaced the Settings menu container and was rejected. Fix upstream
-  in KXmlGui or own the Show Toolbar action in the application.
+- **Resolution:** The window owns **Show Toolbar** (`options_show_toolbar`)
+  instead of KXmlGui's toolbar menu handler. It sits before the handler's merge
+  point, so the Settings menu keeps its order, looks the main toolbar up each
+  time it is used, and follows the current toolbar's visibility after every
+  rebuild. Layout version 89 replaces saved menus. The visibility test now also
+  hides and shows the toolbar directly, and passed 100 repeats beside two busy
+  processes.
 
 [issue-1166]: https://github.com/mikepadiernos/opus-fm/issues/1166
 [report-1166]: #show-toolbar-can-disappear-from-the-settings-menu-after-a-gui-rebuild
