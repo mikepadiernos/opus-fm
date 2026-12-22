@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![No][no]   | ![Review][review]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![No][no]   | ![Review][review]           |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
@@ -139,6 +140,32 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### integrationsettingstest reads the fake terminal output too early
+
+- **Issue:** [#1195][issue-1195] ![Review][review]
+- **Severity:** Low (tests only; intermittently fails the required `build`
+  check).
+- **Summary:** `terminalTabChoosesTheSeparateTerminal` read only part of the
+  arguments its fake terminal recorded.
+- **Evidence:** CI run 51001824334 for
+  [#1194](https://github.com/mikepadiernos/opus-fm/pull/1194) failed at
+  `tests/integrationsettingstest.cpp:1876` with one argument instead of two; a
+  second run of the same commit passed.
+- **Steps to reproduce:** Run `integrationsettingstest` on a loaded machine;
+  the failure is intermittent.
+- **Expected behaviour:** The test reads the arguments only once the stub has
+  written all of them.
+- **Actual behaviour:** The stand-in programs wrote with a shell redirect, so the
+  file could be non-empty before every line was written, and the test read it
+  once. [#1189](https://github.com/mikepadiernos/opus-fm/pull/1189) fixed the
+  same race in `terminallaunchertest`.
+- **Resolution:** The stand-in terminal, editors, office suite and rclone write a
+  temporary file and rename it into place, as in #1189. The two affected cases
+  passed 30 repeats beside two busy processes. Test-only change.
+
+[issue-1195]: https://github.com/mikepadiernos/opus-fm/issues/1195
+[report-1195]: #integrationsettingstest-reads-the-fake-terminal-output-too-early
 
 ### Show Toolbar can disappear from the Settings menu after a GUI rebuild
 
