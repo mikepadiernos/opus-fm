@@ -81,6 +81,16 @@ QString openWithMpv(const QList<QUrl> &urls);
 KIO::DropJob *drop(const QDropEvent *event, const QUrl &destination, QWidget *window);
 
 /**
+ * Starts a KIO drop like drop(). When the drop moves items dragged from a
+ * folder view, that view follows their removal and selects the next item, as
+ * it does after Move to Other Pane.
+ * @param dragSource the widget the items were dragged from, as
+ *        QDropEvent::source() reports it; null for drags from other
+ *        applications
+ */
+KIO::DropJob *drop(const QDropEvent *event, const QUrl &destination, QWidget *window, QObject *dragSource);
+
+/**
  * Creates the folder @p name in @p destination, then moves @p sources into
  * it. KIO's undo history records both steps. An existing folder is never
  * reused or overwritten: if @p name already exists, nothing is created or

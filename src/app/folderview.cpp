@@ -1250,8 +1250,9 @@ FolderView::FolderView(QWidget *parent)
     });
     m_pendingRemovalExpiry = new QTimer(this);
     m_pendingRemovalExpiry->setSingleShot(true);
-    // KIO reports removed items shortly after the job ends; later removals are someone else's.
-    m_pendingRemovalExpiry->setInterval(5000);
+    // Removed items are followed until KIO reports them, however long after the job that is.
+    // This only stops following a folder whose worker never reports a removal.
+    m_pendingRemovalExpiry->setInterval(60000);
     connect(m_pendingRemovalExpiry, &QTimer::timeout, this, [this] {
         m_pendingRemoval.reset();
     });
@@ -2182,6 +2183,20 @@ void FolderView::followRemoval(const QList<QUrl> &urls, KJob *job)
         }
         if (finished->error() && !m_pendingRemoval->removedAny) {
             // Cancelled at KIO's confirmation, or nothing could be removed.
+            m_pendingRemoval.reset();
+            return;
+        }
+        // Local items that still exist weren't removed, so their later removal is someone else's.
+        QSet<QUrl> &remaining = m_pendingRemoval->remaining;
+        for (auto it = remaining.begin(); it != remaining.end();) {
+            const QFileInfo info(it->toLocalFile());
+            if (it->isLocalFile() && (info.exists() || info.isSymLink())) {
+                it = remaining.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        if (remaining.isEmpty()) {
             m_pendingRemoval.reset();
             return;
         }
