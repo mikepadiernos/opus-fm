@@ -181,25 +181,33 @@ FolderTree::FolderTree(const QList<QUrl> &roots, QWidget *parent)
         });
         connect(model, &KDirModel::rowsInserted, this, &FolderTree::tryReveal);
         // Under load KIO can report a folder deleted that still exists (#1150, #1068). The lister then
-        // drops it and its subfolders, and the revealed folder would stay unselected.
+        // drops it and its subfolders, and the revealed or pending folder would stay unselected (#1217).
         connect(model->dirLister(), &KCoreDirLister::itemsDeleted, this, [this, tree, model](const KFileItemList &items) {
-            if (tree != m_revealedTree || m_revealedUrl.isEmpty()) {
+            const bool pending = m_pendingTree >= 0 && m_trees.at(m_pendingTree) == tree;
+            const QUrl target = pending ? normalized(m_pendingReveal) : tree == m_revealedTree ? m_revealedUrl : QUrl();
+            if (target.isEmpty()) {
                 return;
             }
             for (const KFileItem &item : items) {
-                if (item.isLocalFile() && isAtOrBelow(m_revealedUrl, item.url()) && QFileInfo::exists(item.localPath())) {
+                if (item.isLocalFile() && isAtOrBelow(target, item.url()) && QFileInfo::exists(item.localPath())) {
                     model->dirLister()->updateDirectory(KIO::upUrl(item.url()));
-                    const QUrl url = m_revealedUrl;
                     QMetaObject::invokeMethod(
                         this,
-                        [this, url] {
-                            if (url == m_revealedUrl && m_pendingTree < 0) {
-                                reveal(url);
+                        [this, target, pending] {
+                            const bool current =
+                                pending ? m_pendingTree >= 0 && normalized(m_pendingReveal) == target : target == m_revealedUrl && m_pendingTree < 0;
+                            if (current) {
+                                reveal(target);
                             }
                         },
                         Qt::QueuedConnection);
                     return;
                 }
+            }
+        });
+        connect(model->dirLister(), &KCoreDirLister::completed, this, [this, tree] {
+            if (m_pendingTree >= 0 && m_trees.at(m_pendingTree) == tree) {
+                relistMissingFolder();
             }
         });
         tree->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -278,11 +286,46 @@ void FolderTree::reveal(const QUrl &url)
     for (QTreeView *tree : std::as_const(m_trees)) {
         tree->selectionModel()->clear();
     }
+    if (normalized(url) != m_relistedReveal) {
+        m_relistedReveal = normalized(url);
+        m_relists = 0;
+    }
     m_pendingReveal = url;
     m_pendingTree = innermost;
     auto *proxy = static_cast<KDirSortFilterProxyModel *>(m_trees.at(innermost)->model());
     static_cast<KDirModel *>(proxy->sourceModel())->expandToUrl(url);
     tryReveal();
+    relistMissingFolder();
+}
+
+void FolderTree::relistMissingFolder()
+{
+    // A folder that never appears, such as a hidden one, must not be listed again forever.
+    constexpr int MaxRelists = 2;
+    if (m_pendingTree < 0 || m_relists >= MaxRelists) {
+        return;
+    }
+    auto *proxy = static_cast<KDirSortFilterProxyModel *>(m_trees.at(m_pendingTree)->model());
+    auto *model = static_cast<KDirModel *>(proxy->sourceModel());
+    if (!model->dirLister()->isFinished()) {
+        return;
+    }
+    // KDirModel only lists folders it hasn't listed yet, so a folder missing from a finished listing of its parent,
+    // such as after a false deletion report, would never be revealed.
+    QUrl missing;
+    QUrl parent = normalized(m_pendingReveal);
+    while (!model->indexForUrl(parent).isValid()) {
+        missing = parent;
+        parent = normalized(KIO::upUrl(parent));
+        if (!isAtOrBelow(parent, m_roots.at(m_pendingTree)) || parent == missing) {
+            return;
+        }
+    }
+    if (missing.isEmpty() || !missing.isLocalFile() || !QFileInfo(missing.toLocalFile()).isDir()) {
+        return;
+    }
+    ++m_relists;
+    model->dirLister()->updateDirectory(parent);
 }
 
 void FolderTree::tryReveal()
@@ -299,6 +342,7 @@ void FolderTree::tryReveal()
     const QModelIndex index = proxy->mapFromSource(source);
     m_pendingTree = -1;
     m_pendingReveal.clear();
+    m_relistedReveal.clear();
     m_revealedUrl = normalized(urlAt(index));
     tree->setCurrentIndex(index);
     m_revealedTree = tree;
