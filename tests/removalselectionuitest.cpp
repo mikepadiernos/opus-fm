@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "fileoperations.h"
 #include "folderview.h"
+#include "settings.h"
 
 #include <KFileItem>
 #include <KIO/DeleteJob>
+#include <KIO/DropJob>
 #include <KJob>
 
 #include <QAbstractItemView>
 #include <QDBusConnection>
 #include <QDir>
+#include <QDropEvent>
 #include <QFile>
+#include <QMimeData>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -146,6 +151,42 @@ private Q_SLOTS:
         removeWithKio(view, {QStringLiteral("b.txt"), QStringLiteral("d.txt")});
         QTRY_COMPARE(view.itemCount(), 2);
         QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
+    }
+
+    void followsDragAndDropMoves_data()
+    {
+        QTest::addColumn<bool>("move");
+        QTest::newRow("move") << true;
+        QTest::newRow("copy") << false;
+    }
+
+    void followsDragAndDropMoves()
+    {
+        REQUIRE_SESSION_BUS();
+        QFETCH(bool, move);
+        const auto dropAction = Settings::dropAction();
+        Settings::setDropAction(move ? Settings::EnumDropAction::Move : Settings::EnumDropAction::Copy);
+        QTemporaryDir target;
+        QVERIFY(target.isValid());
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("b.txt"))});
+        QMimeData mime;
+        mime.setUrls({url(QStringLiteral("b.txt"))});
+        const QDropEvent event(QPointF(), Qt::CopyAction | Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier);
+        KIO::DropJob *job = FileOperations::drop(&event, QUrl::fromLocalFile(target.path()), nullptr, view.currentView()->viewport());
+        QVERIFY(job);
+        const bool finished = job->exec();
+        Settings::setDropAction(dropAction);
+        QVERIFY(finished);
+        if (move) {
+            QTRY_COMPARE(view.itemCount(), 3);
+            QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
+        } else {
+            QTRY_VERIFY(QFile::exists(target.filePath(QStringLiteral("b.txt"))));
+            QTest::qWait(100);
+            QCOMPARE(selectedNames(view), QStringList({QStringLiteral("b.txt")}));
+        }
     }
 
     void ignoresExternalRemovals()

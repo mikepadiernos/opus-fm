@@ -5,6 +5,7 @@
 #include "activityreporting.h"
 #include "executables.h"
 #include "foldergates.h"
+#include "folderview.h"
 #include "librarymovetracker.h"
 #include "newfolderdrop.h"
 #include "operationhistory.h"
@@ -430,6 +431,11 @@ void FileOperations::open(const KFileItem &item, QWidget *window)
 
 KIO::DropJob *FileOperations::drop(const QDropEvent *event, const QUrl &destination, QWidget *window)
 {
+    return drop(event, destination, window, event->source());
+}
+
+KIO::DropJob *FileOperations::drop(const QDropEvent *event, const QUrl &destination, QWidget *window, QObject *dragSource)
+{
     if (refusedByGates(event->mimeData() ? event->mimeData()->urls() : QList<QUrl>(), destination, window)) {
         return nullptr;
     }
@@ -449,6 +455,17 @@ KIO::DropJob *FileOperations::drop(const QDropEvent *event, const QUrl &destinat
     QObject::connect(job, &KIO::DropJob::copyJobStarted, FolderGates::instance(), &trackGateMoves);
     QObject::connect(job, &KIO::DropJob::copyJobStarted, operationHistory(), &OperationHistory::trackCopyJob);
     addMoveIntoNewFolderAction(job, destination, window);
+    for (QObject *object = dragSource; object; object = object->parent()) {
+        if (auto *view = qobject_cast<FolderView *>(object)) {
+            // Only a move removes the items from the view they were dragged from.
+            QObject::connect(job, &KIO::DropJob::copyJobStarted, view, [view](KIO::CopyJob *copy) {
+                if (copy->operationMode() == KIO::CopyJob::Move) {
+                    view->followRemoval(copy->srcUrls(), copy);
+                }
+            });
+            break;
+        }
+    }
     return job;
 }
 
