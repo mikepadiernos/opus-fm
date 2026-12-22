@@ -2230,9 +2230,11 @@ changed.
   pane's selection empty.
 - **First removed item:** With several items selected, the selection moves to
   the item after the first of them in view order, not after the last.
-- **Late notifications:** KIO reports removed items shortly after the operation
-  ends. Items reported more than 5 seconds after it ends leave the selection
-  alone, as an external change would.
+- **Late notifications:** Removed items are followed until KIO reports them,
+  however long after the operation that is. Local items that still exist when
+  it ends weren't removed, so their later removal is treated as an external
+  change. A folder whose KIO worker never reports a removal stops being
+  followed a minute after the operation ends.
 - **Originating pane only:** A pane that lists the same folder, or a folder the
   items are moved into, doesn't change its selection.
 - **Checked headlessly:** Deleting was checked in a headless session with a
@@ -2245,14 +2247,12 @@ changed.
   (<kbd>F6</kbd>), the **Move To** menu or **Cut** and **Paste** rather than
   drag and drop. When removing items that aren't next to each other, expect the
   selection to land after the first of them. If the selection doesn't move, for
-  example after a very slow remote operation, click an item or use the arrow
-  keys to select one again.
+  example in a remote folder that doesn't report removals, click an item or use
+  the arrow keys to select one again.
   - Comment:
     [#843.7333696859](https://github.com/mikepadiernos/opus-fm/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
   - Follow drag-and-drop moves started from the pane.
-  - Track the removed items until KIO reports them, rather than for a fixed time
-    after the operation ends.
   - Check **Move to Trash** and the moves in a Plasma session, and cover them in
     automated tests.
 
