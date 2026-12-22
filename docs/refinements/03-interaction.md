@@ -571,7 +571,9 @@ going after items leave a listing, as in
 - **Operations:** **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>),
   **Delete Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other
   Pane** (<kbd>F6</kbd>) and the **Move To** menu follow the removal, whether
-  they're started from a menu, a toolbar, a shortcut or Yazi keys.
+  they're started from a menu, a toolbar, a shortcut or Yazi keys. So do **Cut**
+  and **Paste** moves and items dragged from the pane and dropped anywhere in
+  Plasma Opus with a move.
 - **What is selected:** When the items leave the listing, the item that followed
   the first of them in view order is selected and made current, so the arrow
   keys continue from it. When nothing follows, the nearest item before them is
@@ -591,7 +593,8 @@ going after items leave a listing, as in
 `RemovalSelectionTest` covers the choice of item, including gaps, the last item,
 items inside removed folders, trailing slashes and remote URLs.
 `RemovalSelectionUiTest` covers deleting through KIO, external removals, a
-failed job, items the job left, items reported only after the job ends, a
+failed job, items the job left, items reported only after the job ends,
+drag-and-drop moves and copies, a
 selection changed meanwhile and another folder listed meanwhile;
 its KIO cases run under a private session bus. See
 [next item after removal](../CAVEATS.md#next-item-after-removal) for the limits.

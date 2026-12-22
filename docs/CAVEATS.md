@@ -2225,9 +2225,10 @@ with these limits ([#843](https://github.com/mikepadiernos/opus-fm/issues/843),
 [interaction](refinements/03-interaction.md#next-item-after-removal) for what
 changed.
 
-- **Other moves:** Items moved by **Cut** and **Paste** move the originating
-  pane's selection to the next remaining item. Drag-and-drop moves leave the
-  pane's selection empty.
+- **Other moves:** Items moved by **Cut** and **Paste**, or dragged from a pane
+  and dropped anywhere in Plasma Opus, move the originating pane's selection to
+  the next remaining item. Items dragged to another application leave the
+  pane's selection empty, because that application performs the move.
 - **First removed item:** With several items selected, the selection moves to
   the item after the first of them in view order, not after the last.
 - **Late notifications:** Removed items are followed until KIO reports them,
@@ -2244,15 +2245,14 @@ changed.
 - **Recommendation:** To keep working from the keyboard after clearing items,
   use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
   Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other Pane**
-  (<kbd>F6</kbd>), the **Move To** menu or **Cut** and **Paste** rather than
-  drag and drop. When removing items that aren't next to each other, expect the
+  (<kbd>F6</kbd>), the **Move To** menu, **Cut** and **Paste**, or drag and drop
+  within Plasma Opus. When removing items that aren't next to each other, expect the
   selection to land after the first of them. If the selection doesn't move, for
   example in a remote folder that doesn't report removals, click an item or use
   the arrow keys to select one again.
   - Comment:
     [#843.7333696859](https://github.com/mikepadiernos/opus-fm/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
-  - Follow drag-and-drop moves started from the pane.
   - Check **Move to Trash** and the moves in a Plasma session, and cover them in
     automated tests.
 
