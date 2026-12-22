@@ -278,6 +278,17 @@ void restoreAllDefaults(SettingsDialog &dialog)
 }
 }
 
+namespace
+{
+/// Ends a stand-in program's output command so the file appears complete or not at all: the shell
+/// writes a temporary file and renames it. `command -p` finds mv although the tests limit PATH.
+QByteArray redirectTo(const QString &output)
+{
+    const QByteArray path = output.toLocal8Bit();
+    return "> '" + path + ".tmp' && command -p mv '" + path + ".tmp' '" + path + "'\n";
+}
+}
+
 class IntegrationSettingsTest : public QObject
 {
     Q_OBJECT
@@ -1815,7 +1826,7 @@ private Q_SLOTS:
         const QString output = bin.filePath(QStringLiteral("arguments"));
         QFile konsole(bin.filePath(QStringLiteral("konsole")));
         QVERIFY(konsole.open(QIODevice::WriteOnly));
-        konsole.write("#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + output.toLocal8Bit() + "'\n");
+        konsole.write("#!/bin/sh\nprintf '%s\\n' \"$@\" " + redirectTo(output));
         konsole.close();
         QVERIFY(konsole.setPermissions(konsole.permissions() | QFileDevice::ExeOwner));
 
@@ -1984,7 +1995,7 @@ private Q_SLOTS:
         const auto install = [&bin, &output](const QString &name) {
             QFile script(bin.filePath(name));
             QVERIFY(script.open(QIODevice::WriteOnly));
-            script.write("#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" \"$PWD\" > '" + output.toLocal8Bit() + "'\n");
+            script.write("#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" \"$PWD\" " + redirectTo(output));
             script.close();
             QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
         };
@@ -2289,7 +2300,7 @@ private Q_SLOTS:
         const auto install = [&bin, &output](const QString &name) {
             QFile script(bin.filePath(name));
             QVERIFY(script.open(QIODevice::WriteOnly));
-            script.write("#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > '" + output.toLocal8Bit() + "'\n");
+            script.write("#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" " + redirectTo(output));
             script.close();
             QVERIFY(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
         };
@@ -3023,8 +3034,8 @@ private Q_SLOTS:
         rclone.write(
             "#!/bin/sh\n"
             "if [ \"$1\" = listremotes ]; then printf 'gdrive:   drive\\nwork docs:   box\\n'; exit 0; fi\n"
-            "printf '%s' \"$RCLONE_PASS\" > '"
-            + output.toLocal8Bit() + ".pass'\nprintf '%s\\n' \"$@\" > '" + output.toLocal8Bit() + "'\nexec /bin/sleep 30\n");
+            "printf '%s' \"$RCLONE_PASS\" "
+            + redirectTo(output + QStringLiteral(".pass")) + "printf '%s\\n' \"$@\" " + redirectTo(output) + "exec /bin/sleep 30\n");
         rclone.close();
         rclone.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         qputenv("PATH", bin.path().toLocal8Bit());

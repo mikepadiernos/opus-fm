@@ -571,7 +571,9 @@ going after items leave a listing, as in
 - **Operations:** **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>),
   **Delete Permanently** (<kbd>Shift</kbd>+<kbd>Delete</kbd>), **Move to Other
   Pane** (<kbd>F6</kbd>) and the **Move To** menu follow the removal, whether
-  they're started from a menu, a toolbar, a shortcut or Yazi keys.
+  they're started from a menu, a toolbar, a shortcut or Yazi keys. So do **Cut**
+  and **Paste** moves and items dragged from the pane and dropped anywhere in
+  Plasma Opus with a move.
 - **What is selected:** When the items leave the listing, the item that followed
   the first of them in view order is selected and made current, so the arrow
   keys continue from it. When nothing follows, the nearest item before them is
@@ -583,11 +585,17 @@ going after items leave a listing, as in
   cancelled at KIO's confirmation or fails before any item leaves, when you
   select something else while it runs, or when the pane lists another folder
   first.
+- **When KIO reports late:** Removed items are followed until the folder reports
+  them, not for a fixed time after the operation ends. Local items that still
+  exist when it ends weren't removed, so they aren't followed; a folder that
+  never reports a removal stops being followed after a minute.
 
 `RemovalSelectionTest` covers the choice of item, including gaps, the last item,
 items inside removed folders, trailing slashes and remote URLs.
 `RemovalSelectionUiTest` covers deleting through KIO, external removals, a
-failed job, a selection changed meanwhile and another folder listed meanwhile;
+failed job, items the job left, items reported only after the job ends,
+drag-and-drop moves and copies, a
+selection changed meanwhile and another folder listed meanwhile;
 its KIO cases run under a private session bus. See
 [next item after removal](../CAVEATS.md#next-item-after-removal) for the limits.
 
@@ -730,7 +738,8 @@ folder size that leaves something out, as in
   automatic folder sizes, that left out folders is shown as a lower bound, such
   as **≥ 1.2 GiB**. Its tooltip says how many folders couldn't be read, lists
   the first three relative to the measured folder, and gives the first error.
-  Complete sizes are shown as before.
+  Complete sizes are shown as before. Sorting by Size puts an incomplete size
+  after a complete one of the same value, since it is at least that large.
 - **Calculate Occupied Space:** The status message marks the total the same way
   and adds how many folders weren't included.
 - **Folder Content Chart:** Each incomplete entry and the total are marked, the
@@ -744,7 +753,8 @@ folder size that leaves something out, as in
 `FolderSizesTest` covers the marker, the tooltip, folders recorded once, a
 complete size, a subfolder too deep to list, a folder without read permission
 when not run as root, and a measured item that can't be listed. `FilterTest`,
-`ContentChartTest` and `MainWindowTest` cover the Size column, the chart and
+`ContentChartTest` and `MainWindowTest` cover the Size column, including the
+order of equal complete and incomplete sizes, the chart and
 **Calculate Occupied Space**. See
 [incomplete folder sizes](../CAVEATS.md#incomplete-folder-sizes) for the limits.
 
