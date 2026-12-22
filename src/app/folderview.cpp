@@ -730,6 +730,12 @@ protected:
                     if (leftValue != rightValue) {
                         return leftValue < rightValue;
                     }
+                    // An incomplete size is a lower bound, so it counts as the larger of equal values.
+                    const bool leftIncomplete = m_unreadableInFolders.contains(leftItem.url());
+                    const bool rightIncomplete = m_unreadableInFolders.contains(rightItem.url());
+                    if (leftIncomplete != rightIncomplete) {
+                        return rightIncomplete;
+                    }
                 }
             }
         }
