@@ -89,6 +89,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Redo for file operations](#redo-for-file-operations)                    | [#856][issue-856], [#747][issue-747]                                                                             | ![Backlog][backlog]         |
 | **Appearance**              | [Themes](#themes)                                                        | [#680][issue-680]                                                                                                | ![Backlog][backlog]         |
 |                             | [Theme settings](#theme-settings)                                        | [#687][issue-687]                                                                                                | ![Development][development] |
+|                             | [Accent-coloured folder icons](#accent-coloured-folder-icons)            | [#1213][issue-1213], [#1212][issue-1212]                                                                         | ![Backlog][backlog]         |
 |                             | [Branding](#branding)                                                    | [#689][issue-689]                                                                                                | ![Backlog][backlog]         |
 |                             | [Native title and header padding](#native-title-and-header-padding)      | [#560][issue-560]                                                                                                | ![Backlog][backlog]         |
 |                             | [Small windows and large text](#small-windows-and-large-text)            | [#824][issue-824], [#464][issue-464]                                                                             | ![Development][development] |
@@ -2753,6 +2754,46 @@ The M17 theme options have these limits
   - Name skipped theme profiles and offer to export or remove them.
   - Edit folder colour rules per workspace.
 
+## Accent-coloured folder icons
+
+Folder icons follow the accent colour, also with icon themes whose folders keep
+their own colour, unless **Folder icons follow the accent colour** is turned off
+on the **Folder Colours** settings page
+([#1213][issue-1213], [#1212][issue-1212]):
+
+- **Dominant hue only:** Only the icon's main hue becomes the accent. Greys,
+  outlines and other hues keep their colours, so multicoloured folder artwork
+  keeps its secondary colours. Mostly grey or monochrome folders stay as they
+  are.
+- **Recognised by icon name:** Icons named `folder…`, `inode-directory…`,
+  `user-home` and `user-desktop` are recoloured. Other places, such as network,
+  trash and devices, keep the icon theme's colours, as do folder previews and
+  custom folder icons with other names.
+- **Own colours win:** Folders with a colour from Folder Appearance or a folder
+  colour rule show that colour with the **Coloured icons** style; badges are
+  drawn on the accent-coloured folder.
+- **Inside the application only:** The installed application icon, the tray
+  icon and other applications, such as Dolphin and file dialogs, are not
+  affected.
+
+- **Recommendation:**
+  - Keep the option on with icon themes whose folders don't follow the accent,
+    so folders match the rest of the application.
+  - To see the icon theme's own folder artwork, for example a multicoloured
+    theme that looks wrong when recoloured, turn the option off. A workspace's
+    appearance or theme profile can turn it on or off for that workspace only.
+  - To give a folder a fixed colour whatever the accent, set it in **Folder
+    Appearance** or add a folder colour rule and choose **Coloured icons**.
+  - To make icons outside Plasma Opus follow the accent too, use an icon theme
+    whose folders use `ColorScheme-Accent`, such as Breeze.
+  - Comment:
+    [#1213.7957339782](https://github.com/mikepadiernos/opus-fm/issues/1213#issuecomment-7957339782)
+- **Proposed improvements:**
+  - Recognise folders by type rather than icon name, so custom folder icons
+    follow the accent.
+  - Offer a recolouring strength, or keep secondary hues of multicoloured themes
+    in proportion.
+
 ## Theme settings
 
 The M18 theme settings have these limits
@@ -2828,9 +2869,8 @@ The M19 branding and its M20 settings have these limits
 ([#689](https://github.com/mikepadiernos/opus-fm/issues/689)):
 
 - **High contrast:** The startup presentation uses the colour scheme's window
-  and text colours with a solid border, but the folder keeps its blue and the
-  word "Opus" keeps the accent colour, which can contrast less with the card
-  than the text does. The version and description are always drawn in the text
+  and text colours with a solid border, but the folder and the word "Opus" keep
+  the accent colour, which can contrast less with the card than the text does. The version and description are always drawn in the text
   colour.
 - **Screen readers:** The presentation has an accessible name (name and version)
   and description, but it is not announced when it appears, so it doesn't
@@ -7436,6 +7476,8 @@ dependency and varies with the chosen output method.
 [issue-399]: https://github.com/mikepadiernos/opus-fm/issues/399
 [issue-400]: https://github.com/mikepadiernos/opus-fm/issues/400
 [issue-395]: https://github.com/mikepadiernos/opus-fm/issues/395
+[issue-1212]: https://github.com/mikepadiernos/opus-fm/issues/1212
+[issue-1213]: https://github.com/mikepadiernos/opus-fm/issues/1213
 [comment-36]:
   https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7021740511
 [comment-255]:

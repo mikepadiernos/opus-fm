@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![No][no]   | ![Review][review]           |
 | [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
@@ -141,6 +142,40 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### Folder icons stay blue instead of following the accent colour
+
+- **Issue:** [#1212][issue-1212] ![Review][review]
+- **Severity:** Medium (appearance; folders in every view, Places, Favourites
+  and tabs).
+- **Summary:** With an icon theme whose folders keep their own colour, folder
+  icons stayed blue while the rest of the application followed the accent
+  colour.
+- **Evidence:** With the `AMoleNameEd` icon theme and colour scheme and
+  `AccentColor=plasma`, the folder list, folder tree, Places and tabs showed
+  blue folders under a non-blue accent. The startup presentation's folder mark
+  was always Breeze blue too.
+- **Steps to reproduce:** Choose an icon theme whose folder icons don't use
+  `ColorScheme-Accent` and a non-blue accent colour, then open any folder.
+- **Expected behaviour:** Folder icons follow the theme's accent colour, like
+  the rest of the application.
+- **Actual behaviour:** Folder icons kept the icon theme's own blue. The
+  application only recoloured folders with a colour of their own, and the
+  startup logo drew its mark in a fixed `#3daee9`.
+- **Resolution:** Folder icons are recoloured to the palette's accent by their
+  dominant hue, keeping greys, outlines, emblems and transparency; selected
+  icons blend in the selection text colour as KDE does. File lists, the folder
+  tree, Yazi columns, folder previews, Places, Favourites and tabs use it, and
+  folder colours and badges still take precedence. **Folder icons follow the
+  accent colour** on the Folder Colours settings page, on by default and
+  available to theme profiles and workspace appearance, turns it off. The
+  startup presentation draws the folder mark in the accent too. Covered by
+  `FolderColorsTest` and `BrandingTest`. The remaining limits are in
+  [Accent-coloured folder icons](CAVEATS.md#accent-coloured-folder-icons)
+  ([#1213](https://github.com/mikepadiernos/opus-fm/issues/1213)).
+
+[issue-1212]: https://github.com/mikepadiernos/opus-fm/issues/1212
+[report-1212]: #folder-icons-stay-blue-instead-of-following-the-accent-colour
 
 ## Completed reports
 

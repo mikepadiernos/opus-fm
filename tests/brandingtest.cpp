@@ -77,8 +77,9 @@ private Q_SLOTS:
         QVERIFY(!result.contains("color: #3daee9"));
         QVERIFY(result.contains("color: #fcfcfc"));
         QVERIFY(result.contains("color: #c82832"));
-        // The folder mark is not a colour-scheme element, so it stays blue.
-        QVERIFY(result.contains("fill=\"#3daee9\""));
+        // The folder mark follows the accent too, so no Breeze blue remains.
+        QVERIFY(!result.contains("#3daee9"));
+        QVERIFY(result.contains("fill=\"#c82832\""));
     }
 
     void timing()

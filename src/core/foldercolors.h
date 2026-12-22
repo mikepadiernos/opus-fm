@@ -52,14 +52,38 @@ void clearCache();
 QString themedIconName(const QString &iconName, const QColor &color);
 
 /**
- * Shows @p color on a folder icon in @p style.
+ * Shows @p color on a folder icon in @p style. Without a colour, or in the
+ * Name and Hidden styles, the folder follows the accent colour, as
+ * followAccent() does; a badge is drawn on the accent-coloured folder.
  * @param icon the icon as the view would draw it, including overlays
  * @param iconName the item's icon name, used for themed variants
  * @param overlays the item's emblems; icons with emblems are tinted rather
  *        than replaced, so the emblems stay visible
- * @returns @p icon unchanged for an invalid colour or the Name and Hidden styles
+ * @returns @p icon unchanged for previews and other icons that aren't the
+ *          theme's icon for @p iconName
  */
 QIcon decorate(const QIcon &icon, const QString &iconName, const QStringList &overlays, const QColor &color, Style style);
+
+/**
+ * Whether @p iconName is a folder icon that follows the accent colour: plain
+ * and special folders ("folder", "folder-documents", "inode-directory"), and
+ * the home and desktop folders.
+ */
+bool isFolderIconName(const QString &iconName);
+
+/**
+ * Recolours a folder icon to the application palette's accent colour, as
+ * Breeze's folders follow it through ColorScheme-Accent, so icon themes whose
+ * folders keep their own colour follow it too. Only the icon's dominant hue
+ * changes; greys, outlines, other hues and transparency are kept, and
+ * lightness differences within that hue are preserved. Selected pixmaps blend
+ * the accent with the selection text colour as KDE does, and disabled pixmaps
+ * are left to the source icon. The colours are read when the icon is drawn,
+ * so accent changes apply on the next repaint.
+ * @returns @p icon unchanged when the FolderIconsFollowAccent setting is off,
+ *          for null icons and for icons that aren't folders
+ */
+QIcon followAccent(const QIcon &icon, const QString &iconName);
 
 /// A round dot of @p color, for places that show a colour without an icon.
 QIcon dot(const QColor &color);
@@ -72,8 +96,9 @@ QIcon dot(const QColor &color);
 QIcon shadeHidden(const QIcon &icon, const QUrl &url);
 
 /**
- * Applies the configured local folder colour and shades dot-prefixed folders.
- * @returns @p icon unchanged for files and folders needing no decoration
+ * Applies the configured local folder colour, or else the accent colour, and
+ * shades dot-prefixed folders.
+ * @returns @p icon unchanged for files
  */
 QIcon decorate(const QIcon &icon, const KFileItem &item);
 
