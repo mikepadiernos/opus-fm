@@ -143,7 +143,7 @@ private Q_SLOTS:
     void init()
     {
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void altDoubleClickShowsPropertiesInsteadOfOpening()

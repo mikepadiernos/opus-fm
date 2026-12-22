@@ -423,12 +423,12 @@ private Q_SLOTS:
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("KdeConnectShare"));
         // Each main window then adds the file-type places the settings show.
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("FileTypePlaces"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("RemoteProfiles"));
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("RemoteMounts"));
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("CloudSync"));
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("CloudSyncPairs"));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         qputenv("XDG_CURRENT_DESKTOP", "KDE");
         Settings::self()->setDefaults();
     }
@@ -632,7 +632,7 @@ private Q_SLOTS:
         const KSharedConfigPtr state = KSharedConfig::openStateConfig();
         KConfigGroup group = state->group(FileChooser::stateGroupName());
         FileChooser::rememberFolder(group, QStringLiteral("org.example.App"), QUrl::fromLocalFile(QDir::homePath()));
-        QVERIFY(state->sync());
+        QVERIFY(state->syncNow());
 
         MainWindow window;
         SettingsDialog dialog(placesOf(window), &window);
@@ -944,7 +944,7 @@ private Q_SLOTS:
             Settings::self()->save();
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Workspaces"));
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Favorites"));
-            KSharedConfig::openConfig()->sync();
+            KSharedConfig::openConfig()->syncNow();
         });
         const KSharedConfig::Ptr config = KSharedConfig::openConfig();
         config->deleteGroup(QStringLiteral("Workspaces"));
@@ -960,7 +960,7 @@ private Q_SLOTS:
             FavoritesModel favorites(config->group(QStringLiteral("Favorites")));
             QVERIFY(favorites.add(home));
         }
-        config->sync();
+        config->syncNow();
 
         MainWindow window;
         SettingsDialog dialog(placesOf(window), &window);
@@ -1171,7 +1171,7 @@ private Q_SLOTS:
         const auto restore = qScopeGuard([&] {
             customization.deleteGroup();
             savedCustomization.copyTo(&customization);
-            config->sync();
+            config->syncNow();
             Settings::self()->setDefaults();
             Settings::self()->save();
         });
@@ -1260,7 +1260,7 @@ private Q_SLOTS:
             Settings::self()->save();
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Workspaces"));
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("KWinVirtualDesktops"));
-            KSharedConfig::openConfig()->sync();
+            KSharedConfig::openConfig()->syncNow();
         });
         const KSharedConfig::Ptr config = KSharedConfig::openConfig();
         config->deleteGroup(QStringLiteral("Workspaces"));
@@ -1274,7 +1274,7 @@ private Q_SLOTS:
         // A desktop that KWin no longer lists keeps its workspace.
         KConfigGroup assigned = config->group(QStringLiteral("KWinVirtualDesktops"));
         KWinScript::writeDesktopWorkspaces(assigned, {{QStringLiteral("gone"), photos}});
-        config->sync();
+        config->syncNow();
 
         auto fake = std::make_shared<FakeKWin>();
         MainWindow window;
@@ -1462,7 +1462,7 @@ private Q_SLOTS:
             Settings::self()->setDefaults();
             Settings::self()->save();
             KSharedConfig::openConfig()->deleteGroup(QStringLiteral("Workspaces"));
-            KSharedConfig::openConfig()->sync();
+            KSharedConfig::openConfig()->syncNow();
         });
         const KSharedConfig::Ptr config = KSharedConfig::openConfig();
         config->deleteGroup(QStringLiteral("Workspaces"));
@@ -1470,7 +1470,7 @@ private Q_SLOTS:
         QString error;
         QVERIFY2(WorkspaceCatalog::create(catalog, QStringLiteral("Photos"), QStringLiteral("PH"), error), qPrintable(error));
         QVERIFY2(WorkspaceCatalog::save(config->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        config->sync();
+        config->syncNow();
         const QString photos = catalog.workspaces.at(0).id;
 
         auto fake = std::make_shared<FakeKWin>();
@@ -1974,7 +1974,7 @@ private Q_SLOTS:
         const auto restore = qScopeGuard([&path, &general] {
             qputenv("PATH", path);
             general.deleteEntry("TerminalApplication");
-            general.sync();
+            general.syncNow();
             Settings::self()->setDefaults();
             Settings::self()->save();
         });
@@ -1992,7 +1992,7 @@ private Q_SLOTS:
         install(QStringLiteral("nvim"));
         install(QStringLiteral("fake-terminal"));
         general.writeEntry("TerminalApplication", bin.filePath(QStringLiteral("fake-terminal")));
-        general.sync();
+        general.syncNow();
         const auto recorded = [&output] {
             QFile file(output);
             if (!file.open(QIODevice::ReadOnly)) {
@@ -2174,12 +2174,12 @@ private Q_SLOTS:
         QVERIFY(WorkspaceCatalog::setVault(catalog, id, locationId, error));
         QVERIFY(WorkspaceCatalog::activate(catalog, id, error));
         QVERIFY2(WorkspaceCatalog::save(workspaces, catalog, error), qPrintable(error));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         const auto restore = qScopeGuard([config] {
             config->reparseConfiguration();
             config->group(QStringLiteral("Favorites")).deleteGroup();
             config->group(QStringLiteral("Workspaces")).deleteGroup();
-            config->sync();
+            config->syncNow();
         });
 
         MainWindow window;
@@ -3169,7 +3169,7 @@ private Q_SLOTS:
         const QString workspace = catalog.workspaces.first().id;
         QVERIFY(WorkspaceCatalog::assignLocation(catalog, WorkspaceCatalog::locationId(location), workspace, error));
         QVERIFY2(WorkspaceCatalog::save(config->group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         const auto restore = qScopeGuard([config, groups] {
             Settings::self()->setDefaults();
             Settings::self()->save();
@@ -3178,7 +3178,7 @@ private Q_SLOTS:
             for (const QString &name : groups) {
                 config->group(name).deleteGroup();
             }
-            config->sync();
+            config->syncNow();
         });
 
         MainWindow window;
@@ -3315,7 +3315,7 @@ private Q_SLOTS:
         for (const QString &name : groups) {
             config->group(name).deleteGroup();
         }
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         QVERIFY(CloudSync::setStartAtLogin(false, {}, {}));
         Settings::self()->load();
         const auto restore = qScopeGuard([config, groups] {
@@ -3326,7 +3326,7 @@ private Q_SLOTS:
             for (const QString &name : groups) {
                 config->group(name).deleteGroup();
             }
-            config->sync();
+            config->syncNow();
         });
 
         MainWindow window;
@@ -3445,7 +3445,7 @@ private Q_SLOTS:
             Settings::self()->save();
             config->reparseConfiguration();
             config->group(QStringLiteral("FolderSyncProfiles")).deleteGroup();
-            config->sync();
+            config->syncNow();
         });
 
         MainWindow window;
@@ -3503,7 +3503,7 @@ private Q_SLOTS:
 
         // A deleted profile stays chosen as unavailable.
         config->group(QStringLiteral("FolderSyncProfiles")).deleteGroup();
-        config->sync();
+        config->syncNow();
         profile->reload();
         QVERIFY(profile->isUnavailable());
         QCOMPARE(profile->profileId(), id);

@@ -2773,6 +2773,11 @@ The M18 theme settings have these limits
   when Plasma announces a change to `kdeglobals`. An accent change written
   without a change notification appears after the next settings change or
   restart.
+- **Custom colours:** The accent and the selection and accent roles reach the
+  widget style and KDE widgets through a copy of the colour scheme with them
+  applied. Other custom colour roles, such as window, view and button
+  backgrounds, change only the Qt palette, so colours that the widget style or
+  KDE widgets read from the colour scheme keep the scheme's colours.
 - **Workspace preview:**
   - Previewing a workspace's appearance doesn't switch the view mode of open
     panes.
@@ -2799,6 +2804,9 @@ The M18 theme settings have these limits
     choose a radius that suits the selected widget style.
   - **Plasma accent:** If the accent changes without updating the window, apply
     settings again or restart Plasma Opus.
+  - **Custom colours:** For window, view or button colours that every widget
+    follows, choose or install a colour scheme with those colours instead of
+    overriding the roles.
   - **Workspace preview:** Preview before applying other settings, then choose
     **Revert** or save. To check view modes, switch to the workspace after
     saving it.

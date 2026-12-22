@@ -242,7 +242,7 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     connect(m_rank, &QCheckBox::toggled, this, [this](bool checked) {
         KConfigGroup group = m_config->group(QStringLiteral("Search"));
         group.writeEntry("RankResults", checked);
-        group.sync();
+        group.syncNow();
     });
     m_rank->setHidden(!m_appliedDefaults.offerRanking);
     form->addRow(QString(), m_rank);
@@ -1059,7 +1059,7 @@ QString SearchWidget::applyDefaultsNow()
         KConfigGroup group = historyGroup();
         if (!SearchHistory::load(group).isEmpty()) {
             SearchHistory::save(group, {});
-            group.sync();
+            group.syncNow();
         }
         m_historyModel->setStringList({});
     }
@@ -1273,7 +1273,7 @@ void SearchWidget::recordHistory(const QString &query)
     KConfigGroup group = historyGroup();
     const QStringList queries = SearchHistory::added(SearchHistory::load(group), query);
     SearchHistory::save(group, queries);
-    group.sync();
+    group.syncNow();
     m_historyModel->setStringList(queries);
 }
 

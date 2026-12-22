@@ -172,7 +172,7 @@ private Q_SLOTS:
         auto defaults = config->group(QStringLiteral("Search"));
         defaults.writeEntry("DefaultSearchScope", QStringLiteral("Indexed"));
         defaults.writeEntry("DefaultSearchField", QStringLiteral("Contents"));
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         SearchWidget indexed(QUrl::fromLocalFile(root.path()), nullptr, config);
         auto *scope = indexed.findChild<QComboBox *>(QStringLiteral("searchScope"));
         auto *field = indexed.findChild<QComboBox *>(QStringLiteral("searchField"));
@@ -183,13 +183,13 @@ private Q_SLOTS:
         QVERIFY(indexed.findChild<QLabel *>(QStringLiteral("searchStatus"))->text().contains(QStringLiteral("Baloo")));
         defaults.writeEntry("DefaultSearchScope", QStringLiteral("SearchFolders"));
         defaults.writeEntry("DefaultSearchField", QStringLiteral("Query"));
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         SearchWidget folders(QUrl::fromLocalFile(root.path()), nullptr, config);
         QCOMPARE(folders.findChild<QComboBox *>(QStringLiteral("searchScope"))->currentIndex(), 2);
         QCOMPARE(folders.findChild<QComboBox *>(QStringLiteral("searchField"))->currentIndex(), 2);
         defaults.deleteEntry("DefaultSearchScope");
         defaults.deleteEntry("DefaultSearchField");
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         SearchWidget live(QUrl::fromLocalFile(root.path()), nullptr, config);
         QCOMPARE(live.findChild<QComboBox *>(QStringLiteral("searchScope"))->currentIndex(), 0);
         QCOMPARE(live.findChild<QComboBox *>(QStringLiteral("searchField"))->currentIndex(), 0);
@@ -244,7 +244,7 @@ private Q_SLOTS:
                                        &error));
         auto defaults = config->group(QStringLiteral("Search"));
         defaults.writeEntry("DefaultSearchPathFilter", QStringLiteral("Reports"));
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         SearchWidget search(QUrl::fromLocalFile(root.path()), nullptr, config);
         auto *path = search.findChild<QLineEdit *>(QStringLiteral("searchPathFilter"));
         auto *parent = search.findChild<QLineEdit *>(QStringLiteral("searchParentFilter"));
@@ -319,7 +319,7 @@ private Q_SLOTS:
         const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("searchrc")), KConfig::SimpleConfig);
         auto defaults = config->group(QStringLiteral("Search"));
         defaults.writeEntry("DefaultSearchResultPresentation", QStringLiteral("NamesAndFolders"));
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         QCOMPARE(SearchDefaults::read(defaults).presentation, SearchDefaults::Presentation::NamesAndFolders);
         SearchWidget search(QUrl::fromLocalFile(root.path()), nullptr, config);
         auto *presentation = search.findChild<QComboBox *>(QStringLiteral("searchPresentation"));
@@ -369,7 +369,7 @@ private Q_SLOTS:
     {
         auto historyGroup = KSharedConfig::openStateConfig()->group(QStringLiteral("SearchHistory"));
         historyGroup.deleteGroup();
-        QVERIFY(historyGroup.sync());
+        QVERIFY(historyGroup.syncNow());
         QTemporaryDir root;
         QVERIFY(root.isValid());
         const auto config = KSharedConfig::openConfig(root.filePath(QStringLiteral("searchrc")), KConfig::SimpleConfig);
@@ -814,7 +814,7 @@ private Q_SLOTS:
             workspaces.deleteGroup();
             savedFavorites.copyTo(&favorites);
             savedWorkspaces.copyTo(&workspaces);
-            config->sync();
+            config->syncNow();
         });
         FavoritesModel model(favorites);
         QVERIFY(model.add(QUrl::fromLocalFile(root.filePath(QStringLiteral("work")))));
@@ -835,7 +835,7 @@ private Q_SLOTS:
                                                  catalog.workspaces.at(1).id,
                                                  error));
         QVERIFY(WorkspaceCatalog::save(workspaces, catalog, error));
-        QVERIFY(config->sync());
+        QVERIFY(config->syncNow());
         for (int workspace = 0; workspace < 4; ++workspace) {
             if (workspace == 3) {
                 catalog.activeId.clear();
@@ -843,7 +843,7 @@ private Q_SLOTS:
                 QVERIFY(WorkspaceCatalog::activate(catalog, catalog.workspaces.at(workspace).id, error));
             }
             QVERIFY(WorkspaceCatalog::save(workspaces, catalog, error));
-            QVERIFY(config->sync());
+            QVERIFY(config->syncNow());
             MainWindow window;
             window.openUrls({QUrl::fromLocalFile(root.path())});
             Pane *activePane = window.activePane();
@@ -1308,7 +1308,7 @@ private Q_SLOTS:
         const auto restoreCustomization = qScopeGuard([&] {
             customization.deleteGroup();
             savedCustomization.copyTo(&customization);
-            config->sync();
+            config->syncNow();
         });
         MainWindow window;
         window.resize(1200, 900);
@@ -1416,7 +1416,7 @@ private Q_SLOTS:
         const auto restoreSaved = qScopeGuard([&] {
             savedGroup.deleteGroup();
             savedBackup.copyTo(&savedGroup);
-            config->sync();
+            config->syncNow();
         });
         SavedSearches::Search saved;
         saved.name = QStringLiteral("Needles");
@@ -1668,7 +1668,7 @@ private Q_SLOTS:
         auto defaults = config->group(QStringLiteral("Search"));
         defaults.writeEntry("DefaultSearchScope", QStringLiteral("Indexed"));
         defaults.writeEntry("DefaultSearchField", QStringLiteral("FileName"));
-        QVERIFY(defaults.sync());
+        QVERIFY(defaults.syncNow());
         config->reparseConfiguration();
         SearchWidget restored(QUrl::fromLocalFile(QStringLiteral("/")), nullptr, config);
         QCOMPARE(restored.findChild<QComboBox *>(QStringLiteral("searchSaved"))->count(), 1);

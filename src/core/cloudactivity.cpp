@@ -62,7 +62,7 @@ void CloudActivity::saveLimits(KConfigGroup group, const Limits &limits)
     group.writeEntry("ParallelTransfers", limits.parallelTransfers);
     group.writeEntry("CacheSizeMiB", limits.cacheMiB);
     group.writeEntry("CacheMaxAgeHours", limits.cacheMaxAgeHours);
-    group.sync();
+    group.syncNow();
 }
 
 QString CloudActivity::rcloneCacheDir()
@@ -214,7 +214,7 @@ bool CloudActivity::exportDefinitions(const QString &path, const Definitions &de
     if (!RemoteProfiles::save(config.group(profilesGroup), profiles, error) || !CloudSync::save(config.group(pairsGroup), definitions.pairs, error)) {
         return false;
     }
-    if (!config.sync()) {
+    if (!config.syncNow()) {
         if (error) {
             *error = i18nc("@info %1 is a file", "Could not write %1.", path);
         }

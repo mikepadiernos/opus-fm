@@ -39,17 +39,19 @@ private Q_SLOTS:
     void offersOnlyWhatIsEnabled()
     {
         const QList<Favorite> favorites{{QUrl::fromLocalFile(m_dir.path()), QStringLiteral("Scratch")}};
-        QCOMPARE(targets(catalog(), favorites, {.workspaces = true, .favorites = true}).size(), 3);
-        const QList<Target> workspacesOnly = targets(catalog(), favorites, {.workspaces = true, .favorites = false});
+        QCOMPARE(targets(catalog(), favorites, {.workspaces = true, .favorites = true, .hiddenWorkspaces = {}, .hiddenFavorites = {}}).size(), 3);
+        const QList<Target> workspacesOnly =
+            targets(catalog(), favorites, {.workspaces = true, .favorites = false, .hiddenWorkspaces = {}, .hiddenFavorites = {}});
         QCOMPARE(workspacesOnly.size(), 2);
         QVERIFY(std::all_of(workspacesOnly.cbegin(), workspacesOnly.cend(), [](const Target &target) {
             return target.kind == Kind::Workspace;
         }));
-        const QList<Target> favoritesOnly = targets(catalog(), favorites, {.workspaces = false, .favorites = true});
+        const QList<Target> favoritesOnly =
+            targets(catalog(), favorites, {.workspaces = false, .favorites = true, .hiddenWorkspaces = {}, .hiddenFavorites = {}});
         QCOMPARE(favoritesOnly.size(), 1);
         QCOMPARE(favoritesOnly.first().kind, Kind::Location);
-        QVERIFY(targets(catalog(), favorites, {.workspaces = false, .favorites = false}).isEmpty());
-        QVERIFY(targets(catalog(), favorites, {.enabled = false}).isEmpty());
+        QVERIFY(targets(catalog(), favorites, {.workspaces = false, .favorites = false, .hiddenWorkspaces = {}, .hiddenFavorites = {}}).isEmpty());
+        QVERIFY(targets(catalog(), favorites, {.enabled = false, .hiddenWorkspaces = {}, .hiddenFavorites = {}}).isEmpty());
     }
 
     void leavesOutHiddenWorkspacesAndFavorites()

@@ -56,6 +56,6 @@ void TabColors::setColor(const QUrl &url, LabelColor color)
         m_group.writeEntry(UrlsKey, urls);
         m_group.writeEntry(ColorsKey, colors);
     }
-    m_group.sync();
+    m_group.syncNow();
     Q_EMIT colorChanged(url);
 }

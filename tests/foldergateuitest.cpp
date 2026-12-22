@@ -37,7 +37,7 @@ private Q_SLOTS:
     {
         QStandardPaths::setTestModeEnabled(true);
         KSharedConfig::openConfig()->deleteGroup(QStringLiteral("FolderGates"));
-        KSharedConfig::openConfig()->sync();
+        KSharedConfig::openConfig()->syncNow();
         QVERIFY(m_dir.isValid());
         m_root = QDir(m_dir.path()).canonicalPath();
         m_secret = m_root + QStringLiteral("/secret");

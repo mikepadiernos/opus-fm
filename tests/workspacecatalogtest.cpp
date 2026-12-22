@@ -469,7 +469,7 @@ private Q_SLOTS:
         QVERIFY(stored.contains("sftp://example.invalid/folder"));
         stored.replace("sftp://example.invalid/folder", "sftp://user:password@example.invalid/folder?token=secret");
         group.writeEntry("Catalog", stored);
-        QVERIFY(group.sync());
+        QVERIFY(group.syncNow());
 
         Catalog loaded;
         QVERIFY2(load(group, loaded, error), qPrintable(error));

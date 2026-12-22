@@ -139,7 +139,7 @@ private Q_SLOTS:
     {
         Settings::self()->setDefaults();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void cleanupTestCase()

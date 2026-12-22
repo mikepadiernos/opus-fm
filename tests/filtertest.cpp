@@ -95,7 +95,7 @@ private Q_SLOTS:
     {
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("DetailsColumnLayouts"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
         QFile::remove(m_root.filePath(QStringLiteral("a/.mfm.json")));
         QFile::remove(m_root.filePath(QStringLiteral("b/.mfm.json")));
     }

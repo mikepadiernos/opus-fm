@@ -106,7 +106,7 @@ bool ColumnPresets::save(KConfigGroup group, const QList<Preset> &presets, QStri
     const QByteArray previous = group.readEntry("Presets", QByteArray());
     const QJsonObject root{{QStringLiteral("version"), 1}, {QStringLiteral("presets"), entries}};
     group.writeEntry("Presets", QJsonDocument(root).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Presets", previous);
         if (error) {
             *error = i18nc("@info", "Could not save column presets to configuration.");

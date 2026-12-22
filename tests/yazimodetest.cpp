@@ -39,7 +39,7 @@ private Q_SLOTS:
             QVERIFY(!YaziMode::readSession(group));
             YaziMode::writeSession(group, true);
             QVERIFY(YaziMode::readSession(group));
-            config.sync();
+            config.syncNow();
         }
         KConfig config(path, KConfig::SimpleConfig);
         KConfigGroup group = config.group(QStringLiteral("Pane"));

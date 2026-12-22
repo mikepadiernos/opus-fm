@@ -38,7 +38,7 @@ void writeElsewhere(const char *key, const QString &value)
 {
     KConfig other(settingsFile(), KConfig::SimpleConfig);
     other.group(u"ToolDefaults"_s).writeEntry(key, value);
-    QVERIFY(other.sync());
+    QVERIFY(other.syncNow());
 }
 
 void edit(SettingsDialog &dialog, const QString &name, const QString &text)

@@ -48,7 +48,7 @@ QString vaultFolder()
     if (legacy.hasKey("Root")) {
         const QString root = cleanRoot(legacy.readEntry("Root", QString()));
         legacy.deleteEntry("Root");
-        legacy.sync();
+        legacy.syncNow();
         if (Settings::editorVaultFolder().isEmpty() && !root.isEmpty()) {
             setVaultFolder(root);
         }

@@ -58,7 +58,7 @@ private Q_SLOTS:
         {
             KConfig config(path, KConfig::SimpleConfig);
             QVERIFY2(save(config.group(QStringLiteral("Workspaces")), catalog, error), qPrintable(error));
-            QVERIFY(config.sync());
+            QVERIFY(config.syncNow());
         }
 
         const auto stored = [&path] {
@@ -109,7 +109,7 @@ private Q_SLOTS:
         QVERIFY(directory.isValid());
         KConfig config(directory.filePath(QStringLiteral("opusrc")), KConfig::SimpleConfig);
         config.group(QStringLiteral("Workspaces")).writeEntry("Catalog", QStringLiteral("{not json"));
-        QVERIFY(config.sync());
+        QVERIFY(config.syncNow());
         QString warning;
         QVERIFY(!WorkspaceStartup::apply(config.group(QStringLiteral("Workspaces")), QString(), &warning));
         QVERIFY(!warning.isEmpty());

@@ -32,7 +32,7 @@ private Q_SLOTS:
         Settings::self()->setDefaults();
         Settings::self()->save();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("EditorVault"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void readsTheGeneralOptions()

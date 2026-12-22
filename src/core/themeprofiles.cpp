@@ -506,7 +506,7 @@ bool ThemeProfiles::save(const KCoreConfigSkeleton *settings, KConfigGroup group
     }
     const QByteArray previous = group.readEntry("Profiles", QByteArray());
     group.writeEntry("Profiles", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Profiles", previous);
         return fail(i18nc("@info", "Could not save theme profiles."));
     }

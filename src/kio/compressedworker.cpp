@@ -150,7 +150,8 @@ private:
     {
         const QFileInfo info(location.archive);
         KIO::UDSEntry entry;
-        entry.reserve(5);
+        entry.reserveStrings(2);
+        entry.reserveNumbers(3);
         entry.fastInsert(KIO::UDSEntry::UDS_NAME, info.fileName());
         entry.fastInsert(KIO::UDSEntry::UDS_FILE_TYPE, S_IFDIR);
         entry.fastInsert(KIO::UDSEntry::UDS_ACCESS, 0555);
@@ -165,7 +166,8 @@ private:
     {
         const QFileInfo info(location.archive);
         KIO::UDSEntry entry;
-        entry.reserve(5);
+        entry.reserveStrings(2);
+        entry.reserveNumbers(3);
         entry.fastInsert(KIO::UDSEntry::UDS_NAME, CompressedFile::innerName(info.fileName()));
         entry.fastInsert(KIO::UDSEntry::UDS_FILE_TYPE, S_IFREG);
         entry.fastInsert(KIO::UDSEntry::UDS_ACCESS, 0444);

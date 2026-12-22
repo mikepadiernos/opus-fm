@@ -79,7 +79,7 @@ bool BatchRenamePresets::save(KConfigGroup group, const QList<Preset> &presets, 
     }
     const QByteArray previous = group.readEntry("Presets", QByteArray());
     group.writeEntry("Presets", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Presets", previous);
         if (error) {
             *error = i18nc("@info", "Could not save batch rename presets to configuration.");

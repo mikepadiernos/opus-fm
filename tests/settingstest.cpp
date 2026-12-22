@@ -218,7 +218,7 @@ private Q_SLOTS:
         Settings::setConfirmClosingMultipleTabs(false);
         Settings::self()->save();
         KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("Session"));
-        KSharedConfig::openStateConfig()->sync();
+        KSharedConfig::openStateConfig()->syncNow();
     }
 
     void cleanup()
@@ -265,7 +265,7 @@ private Q_SLOTS:
             Settings::self()->setDefaults();
             Settings::self()->save();
             KSharedConfig::openStateConfig()->deleteGroup(QStringLiteral("TagPanel"));
-            KSharedConfig::openStateConfig()->sync();
+            KSharedConfig::openStateConfig()->syncNow();
         });
         QCOMPARE(Settings::tagPanelPlacement(), Settings::EnumTagPanelPlacement::Right);
         QVERIFY(Settings::showTagColors());
@@ -318,7 +318,7 @@ private Q_SLOTS:
         const auto rememberPlacement = [](const QString &placement) {
             KConfigGroup state = KSharedConfig::openStateConfig()->group(QStringLiteral("TagPanel"));
             state.writeEntry("Placement", placement);
-            state.sync();
+            state.syncNow();
         };
         const auto remembered = [] {
             return KSharedConfig::openStateConfig()->group(QStringLiteral("TagPanel")).hasKey("Placement");
@@ -2269,7 +2269,7 @@ private Q_SLOTS:
         QVERIFY(QTest::qWaitForWindowExposed(&window));
         KConfigGroup confirmations = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("Confirmations"));
         confirmations.writeEntry("ConfirmDelete", true);
-        confirmations.sync();
+        confirmations.syncNow();
         bool prompted = false;
         QTimer prompt;
         connect(&prompt, &QTimer::timeout, &window, [&prompted] {
@@ -2284,7 +2284,7 @@ private Q_SLOTS:
         QVERIFY(QFile::exists(path));
         prompted = false;
         confirmations.writeEntry("ConfirmDelete", false);
-        confirmations.sync();
+        confirmations.syncNow();
         FileOperations::deletePermanently({QUrl::fromLocalFile(path)}, &window);
         QTRY_VERIFY(!QFile::exists(path));
         QVERIFY(!prompted);
@@ -2995,7 +2995,7 @@ private Q_SLOTS:
     {
         const auto clearProfiles = [] {
             KSharedConfig::openConfig()->deleteGroup(QLatin1String(ThemeProfiles::Group));
-            KSharedConfig::openConfig()->sync();
+            KSharedConfig::openConfig()->syncNow();
         };
         auto restore = qScopeGuard([clearProfiles] {
             Settings::self()->setDefaults();
@@ -3410,7 +3410,7 @@ private Q_SLOTS:
         KConfigGroup entryConfig =
             KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization")).group(QStringLiteral("Entries")).group(entry->objectName());
         entryConfig.writeEntry(QStringLiteral("ButtonStyle"), static_cast<int>(Qt::ToolButtonTextOnly));
-        entryConfig.sync();
+        entryConfig.syncNow();
         window.applySettings();
         QCOMPARE(qobject_cast<QToolButton *>(window.toolBar()->widgetForAction(entry))->toolButtonStyle(), Qt::ToolButtonTextOnly);
 
@@ -3426,7 +3426,7 @@ private Q_SLOTS:
         KConfigGroup paneEntryConfig =
             KSharedConfig::openConfig()->group(QStringLiteral("ToolbarCustomization")).group(QStringLiteral("Entries")).group(paneEntry->objectName());
         paneEntryConfig.writeEntry(QStringLiteral("ButtonStyle"), static_cast<int>(Qt::ToolButtonTextBesideIcon));
-        paneEntryConfig.sync();
+        paneEntryConfig.syncNow();
         window.applySettings();
         QCOMPARE(qobject_cast<QToolButton *>(paneToolbar->widgetForAction(paneEntry))->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
 
@@ -4136,7 +4136,7 @@ private Q_SLOTS:
     {
         KConfigGroup legacy = KSharedConfig::openConfig()->group(QStringLiteral("View"));
         legacy.writeEntry("VisibleColumns", QStringList{QStringLiteral("size"), QStringLiteral("rating")});
-        legacy.sync();
+        legacy.syncNow();
 
         MainWindow window;
         window.openUrls({m_a});

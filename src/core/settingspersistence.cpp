@@ -66,7 +66,7 @@ QStringList sync(const QList<KSharedConfigPtr> &configs)
 {
     QStringList failed;
     for (const KSharedConfigPtr &config : configs) {
-        if (config && !config->sync()) {
+        if (config && !config->syncNow()) {
             failed.append(filePath(*config));
         }
     }

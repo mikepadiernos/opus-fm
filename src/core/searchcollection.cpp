@@ -53,7 +53,7 @@ bool SearchCollection::save(KConfigGroup group, const QList<QUrl> &urls, QString
     }
     const QList<QUrl> previous = group.readEntry("Urls", QList<QUrl>());
     group.writeEntry("Urls", urls);
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Urls", previous);
         if (error) {
             *error = i18nc("@info", "Could not save the search reference collection.");
@@ -128,7 +128,7 @@ bool SearchCollection::saveSaved(KConfigGroup group, const QList<SavedCollection
     }
     const QByteArray previous = group.readEntry("Collections", QByteArray());
     group.writeEntry("Collections", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Collections", previous);
         if (error) {
             *error = i18nc("@info", "Could not save search collections to configuration.");

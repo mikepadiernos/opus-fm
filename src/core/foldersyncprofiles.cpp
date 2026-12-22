@@ -152,7 +152,7 @@ bool FolderSyncProfiles::save(KConfigGroup group, const QList<Profile> &profiles
     }
     const QByteArray previous = group.readEntry("Profiles", QByteArray());
     group.writeEntry("Profiles", QJsonDocument(entries).toJson(QJsonDocument::Compact));
-    if (!group.sync()) {
+    if (!group.syncNow()) {
         group.writeEntry("Profiles", previous);
         if (error) {
             *error = i18nc("@info", "Could not save folder comparison profiles.");

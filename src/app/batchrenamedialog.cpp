@@ -139,7 +139,7 @@ BatchRenameDialog::BatchRenameDialog(const QStringList &paths, QWidget *parent, 
         auto group = m_config->group(QStringLiteral("BatchRenamePresets"));
         const QString previous = group.readEntry("DefaultPreset", QString());
         group.writeEntry("DefaultPreset", name);
-        if (!group.sync()) {
+        if (!group.syncNow()) {
             group.writeEntry("DefaultPreset", previous);
             m_status->setText(i18nc("@info", "Could not save the default rename preset."));
             return;

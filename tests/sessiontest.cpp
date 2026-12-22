@@ -44,7 +44,7 @@ private Q_SLOTS:
             KConfig config(path, KConfig::SimpleConfig);
             KConfigGroup group = config.group(QStringLiteral("Session"));
             Session::save(session, group);
-            config.sync();
+            config.syncNow();
         }
 
         KConfig config(path, KConfig::SimpleConfig);
@@ -65,7 +65,7 @@ private Q_SLOTS:
         session.right.tabs = {QUrl(QStringLiteral("https://example.invalid/other?%41PI%5FKEY=sample-key&mode=details")),
                               QUrl(QStringLiteral("https://example.invalid/ordinary?view=list"))};
         Session::save(session, group);
-        QVERIFY(config.sync());
+        QVERIFY(config.syncNow());
 
         QFile stored(path);
         QVERIFY(stored.open(QIODevice::ReadOnly));
@@ -92,7 +92,7 @@ private Q_SLOTS:
             .writeEntry("Tabs", QStringList{QStringLiteral("sftp://sample-user:sample-password@example.invalid/folder?token=sample-token&view=grid")});
         group.group(QStringLiteral("RightPane"))
             .writeEntry("Tabs", QStringList{QStringLiteral("https://example.invalid/other?%41PI%5FKEY=sample-key&mode=details")});
-        QVERIFY(config.sync());
+        QVERIFY(config.syncNow());
 
         const WindowSession restored = Session::load(group);
         QCOMPARE(restored.left.tabs.first(), QUrl(QStringLiteral("sftp://example.invalid/folder?view=grid")));
@@ -114,7 +114,7 @@ private Q_SLOTS:
         config.group(QStringLiteral("Session"))
             .group(QStringLiteral("LeftPane"))
             .writeEntry("Tabs", QStringList{QStringLiteral("sftp://sample-user:sample-password@example.invalid/folder")});
-        QVERIFY(config.sync());
+        QVERIFY(config.syncNow());
 
         const KConfig &readOnlyConfig = config;
         QTest::ignoreMessage(QtWarningMsg, "Could not remove credentials from saved session URLs.");
@@ -365,7 +365,7 @@ private Q_SLOTS:
             KConfig config(dir.filePath(QStringLiteral("staterc")), KConfig::SimpleConfig);
             KConfigGroup group = config.group(QStringLiteral("Session"));
             Session::save(session, group);
-            config.sync();
+            config.syncNow();
         }
         KConfig config(dir.filePath(QStringLiteral("staterc")), KConfig::SimpleConfig);
         const WindowSession loaded = Session::load(config.group(QStringLiteral("Session")));
