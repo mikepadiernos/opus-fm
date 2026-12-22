@@ -33,7 +33,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 | [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
 | [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![Yes][yes] | ![Merged][merged]           |
-| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Development][development] |
+| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Review][review]           |
 | [#1149][issue-1149] | [`terminalpaneltest` reads the stand-in atuin arguments too early][report-1149]                                        | ![Yes][yes] | ![Merged][merged]           |
 | [#1141][issue-1141] | [Searching an excluded folder looks like no matches][report-1141]                                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![Yes][yes] | ![Merged][merged]           |
@@ -167,9 +167,9 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 ### combinedpaneltest tree sometimes has no current item
 
-- **Issue:** [#1150][issue-1150] ![Development][development]
-- **Severity:** Low (tests only; intermittently fails the required `build`
-  check).
+- **Issue:** [#1150][issue-1150] ![Review][review]
+- **Severity:** Low (folder tree selection after a false deletion report;
+  intermittently fails the required `build` check).
 - **Summary:** `treeFollowsTheActivePane` sometimes finds no current item in the
   folder tree.
 - **Evidence:** CI run 50721173301 for
@@ -177,16 +177,21 @@ In the same order as the [tracking table](#current-tracked-issues).
   `tests/combinedpaneltest.cpp:1072`; other runs passed.
   [#797](#combined-panel-tree-test-timeout) fixed an earlier timeout in the same
   test.
-- **Steps to reproduce:** Run the CI workflow; the failure is intermittent.
+- **Steps to reproduce:** Reveal a folder in the tree, then make KIO report one
+  of its parents deleted while it still exists, as `KDirWatch::setDeleted()`
+  does in the test.
 - **Expected behaviour:** The tree shows the active pane's folder as current.
-- **Actual behaviour:** The tree's current index had no URL. Inferred cause: the
-  check runs before the tree has listed and selected the folder.
-- **Resolution:** Not fixed. It didn't reproduce in about 400 local runs under
-  CPU load, folder churn beside the test's folder and whole-program runs.
-  [#1160](https://github.com/mikepadiernos/opus-fm/pull/1160) makes a failure
-  report the active pane, the tree's current item and which ancestors the tree
-  has listed; investigate with that output from the next CI failure, and rerun
-  the failed job meanwhile.
+- **Actual behaviour:** The tree's lister dropped the folder and its subfolders,
+  so the current item was lost and nothing revealed it again. Under load KIO's
+  updates of `/tmp`, which other tests change, can make such a report, as
+  [#1068](#going-up-sometimes-loses-the-folder-just-left) found for folder
+  views; this probably caused the CI failure. It didn't reproduce in about 500
+  local runs without forcing the report.
+- **Resolution:** When KIO reports the revealed folder or one of its parents
+  deleted while it still exists, the tree lists the parent again and reveals
+  the folder once more. `combinedpaneltest::treeRevealsTheFolderAgainAfterAFalseDeletion`
+  failed before the fix and passes after it; with `treeFollowsTheActivePane` it
+  passed 30 repeats under CPU load and folder churn.
 
 [issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
 [report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
