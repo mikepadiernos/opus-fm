@@ -109,7 +109,8 @@ QVariant FavoritesModel::data(const QModelIndex &index, int role) const
     case Qt::EditRole:
         return favorite.customTitle.isEmpty() ? defaultTitle(favorite.url) : favorite.customTitle;
     case Qt::DecorationRole: {
-        const QIcon icon = SymbolicIcon::fromTheme(KIO::iconNameForUrl(favorite.url));
+        const QString iconName = KIO::iconNameForUrl(favorite.url);
+        const QIcon icon = FolderColors::followAccent(SymbolicIcon::fromTheme(iconName), iconName);
         const QIcon shaded = FolderColors::shadeHidden(icon, favorite.url);
         return shaded.cacheKey() != icon.cacheKey() && favorite.url.isLocalFile() && QFileInfo(favorite.url.toLocalFile()).isFile() ? icon : shaded;
     }

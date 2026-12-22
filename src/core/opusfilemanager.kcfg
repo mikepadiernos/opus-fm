@@ -1645,6 +1645,10 @@
       </choices>
       <default>FollowStyle</default>
     </entry>
+    <entry name="FolderIconsFollowAccent" type="Bool">
+      <label>Folder icons use the accent colour, also with icon themes whose folders keep their own colour</label>
+      <default>true</default>
+    </entry>
     <entry name="FolderColorStyle" type="Enum">
       <label>How folder colours from Folder Appearance are shown on folder icons and names</label>
       <choices>

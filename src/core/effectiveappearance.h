@@ -157,6 +157,11 @@ inline auto folderColorStyle()
     return value(QStringLiteral("FolderColorStyle"), Settings::folderColorStyle());
 }
 
+inline auto folderIconsFollowAccent()
+{
+    return value(QStringLiteral("FolderIconsFollowAccent"), Settings::folderIconsFollowAccent());
+}
+
 inline auto folderColorRules()
 {
     return value(QStringLiteral("FolderColorRules"), Settings::folderColorRules());

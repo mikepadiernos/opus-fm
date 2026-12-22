@@ -2988,10 +2988,12 @@ QWidget *SettingsDialog::createFolderColorsPage()
                            i18nc("@item:inlistbox folder colour style", "Coloured names"),
                            i18nc("@item:inlistbox folder colour style", "Hidden")}));
     layout->addLayout(form);
+    layout->addWidget(checkBox(QStringLiteral("FolderIconsFollowAccent"), i18nc("@option:check", "Folder icons follow the accent colour")));
     auto *note = new QLabel(i18nc("@info",
                                   "Folder colours are set with Folder Appearance and shown in file lists, the folder tree, Places, tabs and the "
                                   "abbreviated location bar. Coloured icons use the icon theme's coloured folders where it has them and tint "
-                                  "other icons. Coloured names are darkened or lightened to stay readable."),
+                                  "other icons. Coloured names are darkened or lightened to stay readable. Folders without a colour of "
+                                  "their own follow the accent colour, also with icon themes whose folders keep their own colour."),
                             page);
     note->setWordWrap(true);
     layout->addWidget(note);

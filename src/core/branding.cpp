@@ -31,6 +31,8 @@ QByteArray Branding::recolor(const QByteArray &svg, const QColor &text, const QC
     };
     replace(QStringLiteral("Text"), text);
     replace(QStringLiteral("Accent"), accent);
+    // The folder mark is drawn in Breeze blue without a colour-scheme class, so it follows the accent separately.
+    source.replace(QStringLiteral("fill=\"#3daee9\""), QStringLiteral("fill=\"%1\"").arg(accent.name(QColor::HexRgb)), Qt::CaseInsensitive);
     return source.toUtf8();
 }
 

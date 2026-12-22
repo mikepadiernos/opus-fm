@@ -156,8 +156,8 @@ Both behaviours can be changed in Preferences.
 - **Themes**
   [![M17–M18](https://img.shields.io/badge/M17%E2%80%93M18-8957e5?style=flat-square)](docs/ROADMAP.md#m17-themes):
   app-local colour schemes, accents and pane tints, blur, opacity and corner
-  radius, dividers and coloured tree lines, folder colour rules, fonts, spacing
-  and motion. Save them as theme profiles with an optional stylesheet, or let
+  radius, dividers and coloured tree lines, folder colour rules and
+  accent-coloured folder icons, fonts, spacing and motion. Save them as theme profiles with an optional stylesheet, or let
   each workspace apply its own appearance. Pane tabs use a dark accent by
   default; other styling and short transitions follow Plasma, with options to
   customize them.
