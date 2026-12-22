@@ -27,13 +27,13 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![No][no]   | ![Review][review]           |
+| [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![Yes][yes] | ![Merged][merged]           |
 | [#1162][issue-1162] | [A folder view can keep showing Loading after its listing finished][report-1162]                                       | ![Yes][yes] | ![Merged][merged]           |
 | [#1151][issue-1151] | [`compressedfiletest` sometimes finds a partial copy left after a failed copy][report-1151]                            | ![Yes][yes] | ![Merged][merged]           |
-| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![No][no]   | ![Review][review]           |
+| [#1150][issue-1150] | [`combinedpaneltest` tree sometimes has no current item][report-1150]                                                  | ![Yes][yes] | ![Merged][merged]           |
 | [#1149][issue-1149] | [`terminalpaneltest` reads the stand-in atuin arguments too early][report-1149]                                        | ![Yes][yes] | ![Merged][merged]           |
 | [#1141][issue-1141] | [Searching an excluded folder looks like no matches][report-1141]                                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1140][issue-1140] | [A successful restore is reported as failed when its pending file remains][report-1140]                                | ![Yes][yes] | ![Merged][merged]           |
@@ -142,9 +142,13 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+## Completed reports
+
+In the same order as the [tracking table](#current-tracked-issues).
+
 ### CI image build fails when invent.kde.org refuses the runner
 
-- **Issue:** [#1206][issue-1206] ![Review][review]
+- **Issue:** [#1206][issue-1206] ![Merged][merged]
 - **Severity:** Medium (CI; blocks every `build` check, merges and promotions).
 - **Summary:** The development image fetched its patched KArchive only from
   `invent.kde.org`, which answered GitHub's runners with HTTP 403.
@@ -161,44 +165,10 @@ In the same order as the [tracking table](#current-tracked-issues).
 - **Resolution:** The image tries `invent.kde.org` first and falls back to KDE's
   GitHub mirror, which has the same commits; fetching and cherry-picking from
   the mirror was checked locally, and the PR's CI builds the image.
+  Published on `main` through #1207, #1205 and #1208.
 
 [issue-1206]: https://github.com/mikepadiernos/opus-fm/issues/1206
 [report-1206]: #ci-image-build-fails-when-invent-kde-org-refuses-the-runner
-
-### combinedpaneltest tree sometimes has no current item
-
-- **Issue:** [#1150][issue-1150] ![Review][review]
-- **Severity:** Low (folder tree selection after a false deletion report;
-  intermittently fails the required `build` check).
-- **Summary:** `treeFollowsTheActivePane` sometimes finds no current item in the
-  folder tree.
-- **Evidence:** CI run 50721173301 for
-  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143) failed at
-  `tests/combinedpaneltest.cpp:1072`; other runs passed.
-  [#797](#combined-panel-tree-test-timeout) fixed an earlier timeout in the same
-  test.
-- **Steps to reproduce:** Reveal a folder in the tree, then make KIO report one
-  of its parents deleted while it still exists, as `KDirWatch::setDeleted()`
-  does in the test.
-- **Expected behaviour:** The tree shows the active pane's folder as current.
-- **Actual behaviour:** The tree's lister dropped the folder and its subfolders,
-  so the current item was lost and nothing revealed it again. Under load KIO's
-  updates of `/tmp`, which other tests change, can make such a report, as
-  [#1068](#going-up-sometimes-loses-the-folder-just-left) found for folder
-  views; this probably caused the CI failure. It didn't reproduce in about 500
-  local runs without forcing the report.
-- **Resolution:** When KIO reports the revealed folder or one of its parents
-  deleted while it still exists, the tree lists the parent again and reveals
-  the folder once more. `combinedpaneltest::treeRevealsTheFolderAgainAfterAFalseDeletion`
-  failed before the fix and passes after it; with `treeFollowsTheActivePane` it
-  passed 30 repeats under CPU load and folder churn.
-
-[issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
-[report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
-
-## Completed reports
-
-In the same order as the [tracking table](#current-tracked-issues).
 
 ### integrationsettingstest reads the fake terminal output too early
 
@@ -344,6 +314,38 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 [issue-1151]: https://github.com/mikepadiernos/opus-fm/issues/1151
 [report-1151]: #compressedfiletest-sometimes-finds-a-partial-copy-left-after-a-failed-copy
+
+### combinedpaneltest tree sometimes has no current item
+
+- **Issue:** [#1150][issue-1150] ![Merged][merged]
+- **Severity:** Low (folder tree selection after a false deletion report;
+  intermittently fails the required `build` check).
+- **Summary:** `treeFollowsTheActivePane` sometimes finds no current item in the
+  folder tree.
+- **Evidence:** CI run 50721173301 for
+  [#1143](https://github.com/mikepadiernos/opus-fm/pull/1143) failed at
+  `tests/combinedpaneltest.cpp:1072`; other runs passed.
+  [#797](#combined-panel-tree-test-timeout) fixed an earlier timeout in the same
+  test.
+- **Steps to reproduce:** Reveal a folder in the tree, then make KIO report one
+  of its parents deleted while it still exists, as `KDirWatch::setDeleted()`
+  does in the test.
+- **Expected behaviour:** The tree shows the active pane's folder as current.
+- **Actual behaviour:** The tree's lister dropped the folder and its subfolders,
+  so the current item was lost and nothing revealed it again. Under load KIO's
+  updates of `/tmp`, which other tests change, can make such a report, as
+  [#1068](#going-up-sometimes-loses-the-folder-just-left) found for folder
+  views; this probably caused the CI failure. It didn't reproduce in about 500
+  local runs without forcing the report.
+- **Resolution:** When KIO reports the revealed folder or one of its parents
+  deleted while it still exists, the tree lists the parent again and reveals
+  the folder once more. `combinedpaneltest::treeRevealsTheFolderAgainAfterAFalseDeletion`
+  failed before the fix and passes after it; with `treeFollowsTheActivePane` it
+  passed 30 repeats under CPU load and folder churn.
+  Published on `main` through #1204, #1205 and #1208.
+
+[issue-1150]: https://github.com/mikepadiernos/opus-fm/issues/1150
+[report-1150]: #combinedpaneltest-tree-sometimes-has-no-current-item
 
 ### terminalpaneltest reads the stand-in atuin arguments too early
 
