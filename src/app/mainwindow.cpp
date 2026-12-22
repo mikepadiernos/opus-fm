@@ -792,10 +792,20 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     watchWorkspaceCatalog();
     profile("workspaces");
 
-    setStandardToolBarMenuEnabled(true);
+    // KXmlGui's own Show Toolbar can keep following a toolbar that a GUI rebuild deleted, when the new
+    // toolbar happens to reuse its address, and then drop out of the Settings menu (#1166). This action
+    // looks the toolbar up each time instead.
+    auto *showToolbar = new KToggleAction(i18nc("@action:inmenu", "Show Toolbar"), this);
+    showToolbar->setChecked(true);
+    actionCollection()->addAction(QStringLiteral("options_show_toolbar"), showToolbar);
+    connect(showToolbar, &QAction::toggled, this, [this](bool shown) {
+        toolBar()->setVisible(shown);
+    });
+    KStandardAction::configureToolbars(this, &KXmlGuiWindow::configureToolbars, actionCollection());
     // Before the window loads its ui.rc file, so KXmlGui doesn't keep shortcuts that are now stored elsewhere.
     WindowShortcuts::migrate(WindowShortcuts::uiRcPath(componentName(), QStringLiteral("opus-file-managerui.rc")));
-    setupGUI(QSize(1100, 700), Default, QStringLiteral("opus-file-managerui.rc"));
+    setupGUI(QSize(1100, 700), Keys | StatusBar | Save | Create, QStringLiteral("opus-file-managerui.rc"));
+    followToolbarVisibility();
     profile("xmlgui");
     // KXmlGui restores a hidden menu bar without unchecking Show Menubar, so its first use would do nothing.
     if (QAction *showMenuBar = actionCollection()->action(KStandardAction::name(KStandardAction::ShowMenubar))) {
@@ -813,6 +823,7 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
         } else {
             WindowShortcuts::apply(this);
             updatePaneShortcutHints();
+            followToolbarVisibility();
         }
     });
     // Made before anything else follows shortcutsSaved, so it all sees the stored shortcuts.
@@ -10640,6 +10651,24 @@ void MainWindow::showSettings()
         }
     });
     dialog->show();
+}
+
+void MainWindow::followToolbarVisibility()
+{
+    QAction *action = actionCollection()->action(QStringLiteral("options_show_toolbar"));
+    KToolBar *bar = toolBar();
+    if (!action || !bar) {
+        return;
+    }
+    const auto update = [action, bar] {
+        // visibilityChanged() also reports the window being shown or hidden, so read the toolbar's own state.
+        const QSignalBlocker blocker(action);
+        action->setChecked(!bar->isHidden());
+    };
+    update();
+    // A GUI rebuild can replace the toolbar; follow the current one only.
+    disconnect(m_toolbarVisibility);
+    m_toolbarVisibility = connect(bar, &QToolBar::visibilityChanged, action, update);
 }
 
 void MainWindow::showToolbarSettings()

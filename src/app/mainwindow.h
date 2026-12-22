@@ -714,6 +714,8 @@ private:
     void syncViewToggles();
     /// Shows the window's shortcuts in the pane toolbar tooltips of the same commands.
     void updatePaneShortcutHints();
+    /// Keeps Settings › Show Toolbar checked while the current main toolbar is shown.
+    void followToolbarVisibility();
     /// Shows the shortcuts of the window actions that panel buttons such as Open gallery mirror in their tooltips; call once.
     void showPanelShortcutHints();
     /// Reveals the active pane's folder in the trees and matches its hidden files setting.
@@ -948,6 +950,7 @@ private:
     bool m_movingPreview = false;
     InformationPanel *m_informationPanel = nullptr;
     ToolbarCustomizer *m_toolbarCustomizer = nullptr;
+    QMetaObject::Connection m_toolbarVisibility;
     Pane *m_hoveredInformationPane = nullptr;
     KFileItem m_hoveredInformationItem;
     QLabel *m_itemsLabel = nullptr;
