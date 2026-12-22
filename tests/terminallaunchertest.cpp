@@ -69,6 +69,15 @@ class TerminalLauncherTest : public QObject
     Q_OBJECT
 
 private:
+    /// Redirects a stub's output through a temporary file, so the output only
+    /// appears once it is complete. PATH holds only the stubs, so mv is found
+    /// through the system's default path.
+    static QByteArray redirectTo(const QString &output)
+    {
+        const QByteArray path = output.toLocal8Bit();
+        return "> '" + path + ".tmp' && command -p mv '" + path + ".tmp' '" + path + "'\n";
+    }
+
     static bool writeExecutable(const QString &path, const QByteArray &script)
     {
         QFile file(path);
@@ -124,7 +133,7 @@ private Q_SLOTS:
         QVERIFY(QDir(folder.path()).mkdir(QStringLiteral("it's here")));
         const QString target = folder.filePath(QStringLiteral("it's here"));
         for (const QString &name : {QStringLiteral("konsole"), QStringLiteral("kwi")}) {
-            QVERIFY(writeExecutable(m_bin.filePath(name), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" \"$PWD\" > '" + output.toLocal8Bit() + "'\n"));
+            QVERIFY(writeExecutable(m_bin.filePath(name), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" \"$PWD\" " + redirectTo(output)));
         }
         QStringList messages;
         const auto report = [&messages](const QString &message) {
@@ -256,7 +265,7 @@ private Q_SLOTS:
         QTemporaryDir folder;
         QVERIFY(folder.isValid());
         const QString output = m_bin.filePath(QStringLiteral("arguments"));
-        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("kwrite")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > '" + output.toLocal8Bit() + "'\n"));
+        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("kwrite")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" " + redirectTo(output)));
         const QString first = folder.filePath(QStringLiteral("--help"));
         const QString second = folder.filePath(QStringLiteral("it's here.txt"));
         for (const QString &name : {first, second}) {
@@ -316,7 +325,7 @@ private Q_SLOTS:
         QTemporaryDir folder;
         QVERIFY(folder.isValid());
         const QString output = m_bin.filePath(QStringLiteral("arguments"));
-        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("libreoffice")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > '" + output.toLocal8Bit() + "'\n"));
+        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("libreoffice")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" " + redirectTo(output)));
         const QString letter = folder.filePath(QStringLiteral("--convert-to letter.odt"));
         const QString sheet = folder.filePath(QStringLiteral("sheet.xlsx"));
         const QString notes = folder.filePath(QStringLiteral("notes.txt"));
@@ -396,7 +405,7 @@ private Q_SLOTS:
         view->selectUrls({QUrl::fromLocalFile(photo)});
         QTRY_COMPARE(edit->toolTip(), QStringLiteral("No image editor is installed. Install KolourPaint, Krita or GIMP."));
 
-        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("kolourpaint")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > '" + output.toLocal8Bit() + "'\n"));
+        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("kolourpaint")), "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" " + redirectTo(output)));
         view->selectUrls({QUrl::fromLocalFile(notes)});
         view->selectUrls({QUrl::fromLocalFile(photo)});
         QTRY_COMPARE(edit->toolTip(), QStringLiteral("Edit the selected file with KolourPaint"));
@@ -453,7 +462,7 @@ private Q_SLOTS:
         QVERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("ssh command was not found")));
 
         const QString output = m_bin.filePath(QStringLiteral("arguments"));
-        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("ssh")), "#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + output.toLocal8Bit() + "'\n"));
+        QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("ssh")), "#!/bin/sh\nprintf '%s\\n' \"$@\" " + redirectTo(output)));
         entries.at(0)->menu()->actions().at(2)->trigger();
         QVERIFY(window.actionCollection()->action(QStringLiteral("show_embedded_terminal"))->isChecked());
         QFile file(output);
@@ -481,8 +490,8 @@ private Q_SLOTS:
         QVERIFY(writeExecutable(m_bin.filePath(QStringLiteral("rclone")),
                                 "#!/bin/sh\n"
                                 "if [ \"$1\" = listremotes ]; then printf 'work docs:   drive\\n'; exit 0; fi\n"
-                                "printf '%s\\n' \"$@\" > '"
-                                    + output.toLocal8Bit() + "'\nexec /bin/sleep 30\n"));
+                                "printf '%s\\n' \"$@\" "
+                                    + redirectTo(output) + "exec /bin/sleep 30\n"));
 
         MainWindow window;
         window.rcloneMounts()->setMountCheck([output](const QString &) {
