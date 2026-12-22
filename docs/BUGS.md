@@ -27,7 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![No][no]   | ![Review][review]           |
+| [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![Yes][yes] | ![Merged][merged]           |
 | [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
@@ -144,9 +144,13 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+## Completed reports
+
+In the same order as the [tracking table](#current-tracked-issues).
+
 ### Folder tree can miss a listed folder's child while revealing it
 
-- **Issue:** [#1217][issue-1217] ![Review][review]
+- **Issue:** [#1217][issue-1217] ![Merged][merged]
 - **Severity:** Low (folder tree selection; intermittently fails the required
   `build` check).
 - **Summary:** `treeFollowsTheActivePane` timed out with the folder's parent
@@ -177,13 +181,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   `combinedpaneltest::revealListsTheParentAgainWhenTheFolderIsMissing` and
   `revealFollowsAFalseDeletionWhileItIsPending` failed before the fix and pass
   after it; the whole test passed 20 repeats under CPU load.
+  Published on `main` through #1221, #1222 and #1223.
 
 [issue-1217]: https://github.com/mikepadiernos/opus-fm/issues/1217
 [report-1217]: #folder-tree-can-miss-a-listed-folders-child-while-revealing-it
-
-## Completed reports
-
-In the same order as the [tracking table](#current-tracked-issues).
 
 ### Folder icons stay blue instead of following the accent colour
 
