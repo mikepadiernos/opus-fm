@@ -40,8 +40,9 @@ PresentationColors presentationColors(LogoVariant variant, const QPalette &palet
 
 /**
  * Replaces the ColorScheme-Text and ColorScheme-Accent colours in a logo or
- * icon's colour-scheme stylesheet.
- * @returns @p svg unchanged when it has no colour-scheme stylesheet
+ * icon's colour-scheme stylesheet, and draws the Breeze blue folder mark in
+ * @p accent.
+ * @returns @p svg unchanged when it has neither
  */
 QByteArray recolor(const QByteArray &svg, const QColor &text, const QColor &accent);
 

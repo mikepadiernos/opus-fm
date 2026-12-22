@@ -60,7 +60,8 @@ Do not reintroduce the earlier artwork or add other variants of the icon.
 The application icon and the logos' mark draw it in Breeze blue
 (`#3daee9`) with no colour-scheme class, so it does not follow the Plasma accent
 or text colour and looks the same in Plasma, other desktops, software centres
-and on the web. The ring is transparent, so the background shows through.
+and on the web. Only the in-app startup presentation recolours the mark to the
+accent colour. The ring is transparent, so the background shows through.
 
 The symbolic icon is the same silhouette in the text colour. The system tray
 uses it, so the tray icon is monochrome (white on a dark panel) while launchers,
@@ -113,7 +114,8 @@ that matches the background. On the web, pick it with `prefers-color-scheme`
 The startup presentation embeds the light-background logo
 (`src/app/branding.qrc`) and replaces its `ColorScheme-Text` and
 `ColorScheme-Accent` colours at runtime to suit the card. Only the wordmark uses
-those classes; the folder mark stays blue.
+those classes; the presentation also draws the folder mark in the accent colour,
+so the whole logo follows the accent inside the application.
 
 > [!IMPORTANT] Keep clear space of at least the folder tab's height around the
 > logo, and do not recolour, stretch or re-typeset the wordmark.
@@ -128,7 +130,7 @@ those classes; the folder mark stays blue.
   clicks pass through the card, it never takes focus, and any key, click, scroll
   or touch dismisses it. It fades out only when animations are enabled. In high
   contrast it uses the colour scheme's own colours with a solid border. The
-  folder is always blue and "Opus" always follows the accent colour.
+  folder and "Opus" always follow the accent colour.
 
   Turn it on with **Show a brief presentation of the logo and version at
   startup** in **Preferences › Branding › Presentation**, and choose the

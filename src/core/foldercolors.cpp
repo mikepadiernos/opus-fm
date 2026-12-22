@@ -17,11 +17,14 @@
 #include <QGuiApplication>
 #include <QHash>
 #include <QIconEngine>
+#include <QImage>
 #include <QPainter>
+#include <QPalette>
 #include <QPixmapCache>
 #include <QUrl>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace
@@ -269,6 +272,225 @@ private:
     bool m_emblems;
 };
 
+// Pixels below this HSL saturation are greys, outlines or highlights and keep their colour.
+constexpr float MinimumSaturation = 0.2f;
+constexpr int HueBins = 36;
+// Hues within this distance of the dominant hue, in turns, are recoloured.
+constexpr float HueTolerance = 30.0f / 360.0f;
+// Differences below this are treated as the dominant colour itself.
+constexpr float ColorEpsilon = 1.0f / 512.0f;
+// KIconColors blends this share of the selection text colour into the accent of selected icons.
+constexpr float SelectedTextShare = 0.15f;
+
+struct DominantColor {
+    float hue = -1.0f;
+    float saturation = 0.0f;
+    float lightness = 0.0f;
+};
+
+bool isChromatic(const QColor &color)
+{
+    return color.alpha() > 0 && color.hslSaturationF() >= MinimumSaturation;
+}
+
+bool isNearHue(const QColor &color, float hue)
+{
+    const float distance = std::abs(color.hslHueF() - hue);
+    return std::min(distance, 1.0f - distance) <= HueTolerance;
+}
+
+DominantColor dominantColor(const QImage &image)
+{
+    std::array<float, HueBins> weights{};
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const QColor color = image.pixelColor(x, y);
+            if (isChromatic(color)) {
+                weights[std::min(int(color.hslHueF() * HueBins), HueBins - 1)] += color.alphaF() * color.hslSaturationF();
+            }
+        }
+    }
+    const auto strongest = std::max_element(weights.cbegin(), weights.cend());
+    if (*strongest <= 0.0f) {
+        return {};
+    }
+    DominantColor dominant;
+    dominant.hue = (float(std::distance(weights.cbegin(), strongest)) + 0.5f) / HueBins;
+    // The most common colour of that hue is the icon's body colour; it maps exactly to the accent.
+    QHash<QRgb, float> coverage;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const QColor color = image.pixelColor(x, y);
+            if (isChromatic(color) && isNearHue(color, dominant.hue)) {
+                coverage[color.rgb()] += color.alphaF();
+            }
+        }
+    }
+    const QColor body(std::max_element(coverage.cbegin(), coverage.cend()).key());
+    dominant.saturation = body.hslSaturationF();
+    dominant.lightness = body.lightnessF();
+    return dominant;
+}
+
+/// Maps 0 to 0, @p reference to @p target and 1 to 1, linearly on each side.
+float remap(float value, float reference, float target)
+{
+    if (value <= reference) {
+        return reference > 0.0f ? target * value / reference : target;
+    }
+    return target + (1.0f - target) * (value - reference) / (1.0f - reference);
+}
+
+QColor replacementFor(const QColor &color, const DominantColor &dominant, const QColor &target)
+{
+    const float saturation = color.hslSaturationF();
+    const float lightness = color.lightnessF();
+    QColor replacement = std::abs(saturation - dominant.saturation) < ColorEpsilon && std::abs(lightness - dominant.lightness) < ColorEpsilon
+        ? target
+        : QColor::fromHslF(target.hslHueF(),
+                           remap(saturation, dominant.saturation, target.hslSaturationF()),
+                           remap(lightness, dominant.lightness, target.lightnessF()));
+    replacement.setAlpha(color.alpha());
+    return replacement;
+}
+
+QImage recolored(const QImage &source, const QColor &target)
+{
+    QImage image = source.convertToFormat(QImage::Format_ARGB32);
+    const DominantColor dominant = dominantColor(image);
+    if (dominant.hue < 0.0f) {
+        return source;
+    }
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const QColor color = image.pixelColor(x, y);
+            if (isChromatic(color) && isNearHue(color, dominant.hue)) {
+                image.setPixelColor(x, y, replacementFor(color, dominant, target));
+            }
+        }
+    }
+    return image;
+}
+
+QColor accentFor(QIcon::Mode mode)
+{
+    const QPalette palette = QGuiApplication::palette();
+    const QColor accent = palette.color(QPalette::Accent);
+    if (mode != QIcon::Selected) {
+        return accent;
+    }
+    const QColor text = palette.color(QPalette::HighlightedText);
+    const auto blend = [](float accentPart, float textPart) {
+        return accentPart * (1.0f - SelectedTextShare) + textPart * SelectedTextShare;
+    };
+    QColor selected;
+    selected.setRgbF(blend(accent.redF(), text.redF()), blend(accent.greenF(), text.greenF()), blend(accent.blueF(), text.blueF()), accent.alphaF());
+    return selected;
+}
+
+/// Draws a folder icon in the accent colour.
+class AccentFolderEngine : public QIconEngine
+{
+public:
+    AccentFolderEngine(const QIcon &icon, const QString &cacheName)
+        : m_icon(icon)
+        , m_cacheName(cacheName)
+    {
+    }
+
+    void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override
+    {
+        const qreal scale = painter->device() ? painter->device()->devicePixelRatioF() : 1.0;
+        painter->drawPixmap(rect, scaledPixmap(rect.size(), mode, state, scale));
+    }
+
+    QSize actualSize(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        return m_icon.actualSize(size, mode, state);
+    }
+
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        return scaledPixmap(size, mode, state, 1.0);
+    }
+
+    QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal scale) override
+    {
+        if (mode == QIcon::Disabled) {
+            return m_icon.pixmap(size, scale, mode, state);
+        }
+        const QColor accent = accentFor(mode);
+        // Wrapped and emblem icons render new pixmaps on each call, so named icons are keyed by name and size.
+        QString key;
+        QPixmap source;
+        if (m_cacheName.isEmpty()) {
+            source = m_icon.pixmap(size, scale, mode, state);
+            key = QStringLiteral("opusfm-accent-folder:%1:%2").arg(source.cacheKey()).arg(accent.rgba());
+        } else {
+            key = QStringLiteral("opusfm-accent-folder:%1:%2:%3:%4:%5x%6@%7:%8:%9")
+                      .arg(m_cacheName, QIcon::themeName(), QString::number(QGuiApplication::palette().cacheKey()))
+                      .arg(accent.rgba())
+                      .arg(size.width())
+                      .arg(size.height())
+                      .arg(scale)
+                      .arg(int(mode))
+                      .arg(int(state));
+        }
+        QPixmap result;
+        if (QPixmapCache::find(key, &result)) {
+            return result;
+        }
+        if (!m_cacheName.isEmpty()) {
+            source = m_icon.pixmap(size, scale, mode, state);
+        }
+        if (source.isNull()) {
+            return source;
+        }
+        result = QPixmap::fromImage(recolored(source.toImage(), accent));
+        result.setDevicePixelRatio(source.devicePixelRatio());
+        QPixmapCache::insert(key, result);
+        return result;
+    }
+
+    QList<QSize> availableSizes(QIcon::Mode mode, QIcon::State state) override
+    {
+        return m_icon.availableSizes(mode, state);
+    }
+
+    QString iconName() override
+    {
+        return m_icon.name();
+    }
+
+    bool isNull() override
+    {
+        return m_icon.isNull();
+    }
+
+    QString key() const override
+    {
+        return QStringLiteral("AccentFolderEngine");
+    }
+
+    QIconEngine *clone() const override
+    {
+        return new AccentFolderEngine(m_icon, m_cacheName);
+    }
+
+private:
+    QIcon m_icon;
+    QString m_cacheName;
+};
+
+/// Wraps a folder icon in AccentFolderEngine when the setting is on.
+QIcon accented(const QIcon &icon, const QString &iconName, const QString &cacheName)
+{
+    if (!EffectiveAppearance::folderIconsFollowAccent() || icon.isNull() || !FolderColors::isFolderIconName(iconName)) {
+        return icon;
+    }
+    return QIcon(new AccentFolderEngine(icon, cacheName));
+}
+
 class HiddenFolderEngine : public QIconEngine
 {
 public:
@@ -399,14 +621,33 @@ QString FolderColors::themedIconName(const QString &iconName, const QColor &colo
 
 QIcon FolderColors::decorate(const QIcon &icon, const QString &iconName, const QStringList &overlays, const QColor &color, Style style)
 {
-    if (!color.isValid() || icon.isNull() || (style != Style::Icon && style != Style::Badge) || !isThemeIcon(icon, iconName, overlays)) {
+    if (icon.isNull() || !isThemeIcon(icon, iconName, overlays)) {
         return icon;
+    }
+    const QString cacheName = iconName.isEmpty() ? QString() : iconName + u'+' + overlays.join(u',');
+    const QIcon accent = accented(icon, iconName, cacheName);
+    if (!color.isValid() || (style != Style::Icon && style != Style::Badge)) {
+        return accent;
+    }
+    if (style == Style::Badge) {
+        return QIcon(new FolderColorEngine(accent, QIcon(), cacheName, color, style, false, !overlays.isEmpty()));
     }
     const QString variantName = overlays.isEmpty() ? themedIconName(iconName, color) : QString();
     const QIcon variant = variantName.isEmpty() ? QIcon() : QIcon::fromTheme(variantName);
     const bool symbolic = !iconName.isEmpty() && QIcon::hasThemeIcon(iconName + QStringLiteral("-symbolic"));
-    const QString cacheName = iconName.isEmpty() ? QString() : iconName + u'+' + overlays.join(u',');
     return QIcon(new FolderColorEngine(icon, variant, cacheName, color, style, symbolic, !overlays.isEmpty()));
+}
+
+bool FolderColors::isFolderIconName(const QString &iconName)
+{
+    return iconName.startsWith(QLatin1String("folder")) || iconName.startsWith(QLatin1String("inode-directory")) || iconName == QLatin1String("user-home")
+        || iconName == QLatin1String("user-desktop");
+}
+
+QIcon FolderColors::followAccent(const QIcon &icon, const QString &iconName)
+{
+    // Unnamed icons may carry emblems, so they are cached by their rendered pixmaps.
+    return accented(icon, iconName, icon.name().isEmpty() ? QString() : icon.name() + u'+');
 }
 
 QIcon FolderColors::dot(const QColor &color)
@@ -432,9 +673,8 @@ QIcon FolderColors::decorate(const QIcon &icon, const KFileItem &item)
         return icon;
     }
     const Style style = configured();
-    const QIcon colored =
-        style == Style::Icon || style == Style::Badge ? decorate(icon, item.iconName(), item.overlays(), color(item.localPath()), style) : icon;
-    return shadeHidden(colored, item.url());
+    const QColor folderColor = style == Style::Icon || style == Style::Badge ? color(item.localPath()) : QColor();
+    return shadeHidden(decorate(icon, item.iconName(), item.overlays(), folderColor, style), item.url());
 }
 
 QColor FolderColors::nameColor(const KFileItem &item, const QColor &background)
