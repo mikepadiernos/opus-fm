@@ -738,7 +738,8 @@ folder size that leaves something out, as in
   automatic folder sizes, that left out folders is shown as a lower bound, such
   as **≥ 1.2 GiB**. Its tooltip says how many folders couldn't be read, lists
   the first three relative to the measured folder, and gives the first error.
-  Complete sizes are shown as before.
+  Complete sizes are shown as before. Sorting by Size puts an incomplete size
+  after a complete one of the same value, since it is at least that large.
 - **Calculate Occupied Space:** The status message marks the total the same way
   and adds how many folders weren't included.
 - **Folder Content Chart:** Each incomplete entry and the total are marked, the
@@ -752,7 +753,8 @@ folder size that leaves something out, as in
 `FolderSizesTest` covers the marker, the tooltip, folders recorded once, a
 complete size, a subfolder too deep to list, a folder without read permission
 when not run as root, and a measured item that can't be listed. `FilterTest`,
-`ContentChartTest` and `MainWindowTest` cover the Size column, the chart and
+`ContentChartTest` and `MainWindowTest` cover the Size column, including the
+order of equal complete and incomplete sizes, the chart and
 **Calculate Occupied Space**. See
 [incomplete folder sizes](../CAVEATS.md#incomplete-folder-sizes) for the limits.
 

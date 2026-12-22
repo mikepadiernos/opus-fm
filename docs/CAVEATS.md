@@ -2460,7 +2460,8 @@ changed.
   noticed, and whether a remote location reports failed subfolders depends on
   its KIO worker.
 - **Partial values used as they are:** Sorting by Size and the chart's shares
-  use the partial total; an incomplete folder isn't sorted separately.
+  use the partial total. Only between equal values does an incomplete folder
+  sort as the larger one.
 - **Links not marked:** Symbolic links aren't followed and hard links are
   counted once, as before. A total that leaves those out isn't marked, since
   nothing failed.
@@ -2486,7 +2487,6 @@ changed.
   - List every folder left out in a dialog opened from the tooltip or the status
     message, with a way to copy the list.
   - Offer to measure again as administrator when local folders were left out.
-  - Sort incomplete sizes after complete ones of the same value.
   - Check the marker with remote locations, such as SFTP and SMB.
 
 ## Operations panel
