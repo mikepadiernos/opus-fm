@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![No][no]   | ![Review][review]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
 | [#1166][issue-1166] | [Show Toolbar can disappear from the Settings menu after a GUI rebuild][report-1166]                                   | ![Yes][yes] | ![Merged][merged]           |
@@ -140,6 +141,29 @@ detail.
 ## Open reports
 
 In the same order as the [tracking table](#current-tracked-issues).
+
+### CI image build fails when invent.kde.org refuses the runner
+
+- **Issue:** [#1206][issue-1206] ![Review][review]
+- **Severity:** Medium (CI; blocks every `build` check, merges and promotions).
+- **Summary:** The development image fetched its patched KArchive only from
+  `invent.kde.org`, which answered GitHub's runners with HTTP 403.
+- **Evidence:** Both `build` jobs of
+  [#1205](https://github.com/mikepadiernos/opus-fm/pull/1205), and their
+  reruns, failed in **Build the development image** with that 403; the same URL
+  answered 200 from a developer machine.
+- **Steps to reproduce:** Build the image where `invent.kde.org` refuses the
+  connection.
+- **Expected behaviour:** The image builds from another source of the same
+  commits.
+- **Actual behaviour:** The single fetch failed, so the image and every build
+  failed.
+- **Resolution:** The image tries `invent.kde.org` first and falls back to KDE's
+  GitHub mirror, which has the same commits; fetching and cherry-picking from
+  the mirror was checked locally, and the PR's CI builds the image.
+
+[issue-1206]: https://github.com/mikepadiernos/opus-fm/issues/1206
+[report-1206]: #ci-image-build-fails-when-invent-kde-org-refuses-the-runner
 
 ### combinedpaneltest tree sometimes has no current item
 
