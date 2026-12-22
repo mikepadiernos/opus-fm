@@ -81,5 +81,7 @@ private:
     QUrl m_pendingReveal;
     int m_pendingTree = -1;
     QTreeView *m_revealedTree = nullptr;
+    /// The folder last revealed in m_revealedTree, revealed again if KIO wrongly reports it deleted.
+    QUrl m_revealedUrl;
     bool m_showHiddenFolders = false;
 };
