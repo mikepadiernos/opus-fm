@@ -32,6 +32,10 @@ public:
         setError(KJob::UserDefinedError);
         emitResult();
     }
+    void succeed()
+    {
+        emitResult();
+    }
 };
 }
 
@@ -167,6 +171,35 @@ private Q_SLOTS:
         QTRY_COMPARE(view.itemCount(), 3);
         QTest::qWait(100);
         QVERIFY(selectedNames(view).isEmpty());
+    }
+
+    void stopsFollowingItemsTheJobLeft()
+    {
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("b.txt"))});
+        FakeJob job;
+        view.followRemoval({url(QStringLiteral("b.txt"))}, &job);
+        // The job ends without removing b.txt, so removing it later is an external change.
+        job.succeed();
+        QVERIFY(QFile::remove(m_root + QStringLiteral("/b.txt")));
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTest::qWait(100);
+        QVERIFY(selectedNames(view).isEmpty());
+    }
+
+    void followsItemsReportedAfterTheJobEnds()
+    {
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("b.txt"))});
+        FakeJob job;
+        view.followRemoval({url(QStringLiteral("b.txt"))}, &job);
+        // Removed before the job ends, but reported by the folder only afterwards.
+        QVERIFY(QFile::remove(m_root + QStringLiteral("/b.txt")));
+        job.succeed();
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
     }
 
     void keepsTheUsersOwnSelection()
