@@ -74,6 +74,8 @@ private:
     QList<QTreeView *> m_trees;
     /// Selects the pending reveal in its tree once that tree has listed it.
     void tryReveal();
+    /// Lists a folder's parent again when its finished listing misses the folder on the way to the pending reveal.
+    void relistMissingFolder();
     /// Returns the tree whose viewport is @p viewport, or nullptr.
     QTreeView *treeForViewport(const QObject *viewport) const;
 
@@ -83,5 +85,8 @@ private:
     QTreeView *m_revealedTree = nullptr;
     /// The folder last revealed in m_revealedTree, revealed again if KIO wrongly reports it deleted.
     QUrl m_revealedUrl;
+    /// The pending reveal that relistMissingFolder() counts m_relists for.
+    QUrl m_relistedReveal;
+    int m_relists = 0;
     bool m_showHiddenFolders = false;
 };
