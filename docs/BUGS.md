@@ -27,7 +27,8 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
-| [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![No][no]   | ![Review][review]           |
+| [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![No][no]   | ![Backlog][backlog]         |
+| [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
 | [#1195][issue-1195] | [`integrationsettingstest` reads the fake terminal output too early][report-1195]                                      | ![Yes][yes] | ![Merged][merged]           |
 | [#1170][issue-1170] | [Nextcloud search isn't reported as cut short when it matches your folder][report-1170]                                | ![Yes][yes] | ![Merged][merged]           |
@@ -143,9 +144,40 @@ detail.
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### Folder tree can miss a listed folder's child while revealing it
+
+- **Issue:** [#1217][issue-1217] ![Backlog][backlog]
+- **Severity:** Low (folder tree selection; intermittently fails the required
+  `build` check).
+- **Summary:** `treeFollowsTheActivePane` timed out with the folder's parent
+  listed and its lister finished, but the folder itself missing from the tree.
+- **Evidence:** CI run 51109282264 for
+  [#1216](https://github.com/mikepadiernos/opus-fm/pull/1216) failed at
+  `tests/combinedpaneltest.cpp:1099` after 67 seconds, with
+  `…/a missing; …/combinedpaneltest-KIRfps listed; /tmp listed; / listed;
+  lister finished`; the rerun and three other runs of the same code passed in 7
+  to 9 seconds. [#1150](#combinedpaneltest-tree-sometimes-has-no-current-item)
+  fixed a different cause in the same test.
+- **Steps to reproduce:** Not reproduced locally; seen once in CI.
+- **Expected behaviour:** The tree reveals and selects the active pane's
+  folder.
+- **Actual behaviour:** The parent's listing finished without the folder, so
+  the reveal never completed and nothing listed the parent again. A listing
+  served from KIO's directory cache, or an update of `/tmp` that removed the
+  item, are possible causes; this is not confirmed.
+- **Resolution:** Not fixed. When a reveal finds the folder missing after its
+  parent's listing finishes, the tree should list the parent again.
+
+[issue-1217]: https://github.com/mikepadiernos/opus-fm/issues/1217
+[report-1217]: #folder-tree-can-miss-a-listed-folders-child-while-revealing-it
+
+## Completed reports
+
+In the same order as the [tracking table](#current-tracked-issues).
+
 ### Folder icons stay blue instead of following the accent colour
 
-- **Issue:** [#1212][issue-1212] ![Review][review]
+- **Issue:** [#1212][issue-1212] ![Merged][merged]
 - **Severity:** Medium (appearance; folders in every view, Places, Favourites
   and tabs).
 - **Summary:** With an icon theme whose folders keep their own colour, folder
@@ -173,13 +205,10 @@ In the same order as the [tracking table](#current-tracked-issues).
   `FolderColorsTest` and `BrandingTest`. The remaining limits are in
   [Accent-coloured folder icons](CAVEATS.md#accent-coloured-folder-icons)
   ([#1213](https://github.com/mikepadiernos/opus-fm/issues/1213)).
+  Published on `main` through #1214, #1215 and #1216.
 
 [issue-1212]: https://github.com/mikepadiernos/opus-fm/issues/1212
 [report-1212]: #folder-icons-stay-blue-instead-of-following-the-accent-colour
-
-## Completed reports
-
-In the same order as the [tracking table](#current-tracked-issues).
 
 ### CI image build fails when invent.kde.org refuses the runner
 
