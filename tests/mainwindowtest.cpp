@@ -3826,7 +3826,7 @@ private Q_SLOTS:
             auto *menu = qobject_cast<QMenu *>(window.guiFactory()->container(QStringLiteral("settings"), &window));
             QVERIFY(menu);
             Q_EMIT menu->aboutToShow();
-            QAction *toggle = window.toolBarMenuAction();
+            QAction *toggle = window.actionCollection()->action(QStringLiteral("options_show_toolbar"));
             QAction *customize = window.actionCollection()->action(QStringLiteral("customize_main_toolbar"));
             QAction *status = window.actionCollection()->action(KStandardAction::name(KStandardAction::ShowStatusbar));
             QAction *configure = window.actionCollection()->action(QStringLiteral("options_configure"));
@@ -3843,6 +3843,11 @@ private Q_SLOTS:
             QVERIFY(window.toolBar()->isHidden());
             toggle->trigger();
             QVERIFY(!window.toolBar()->isHidden());
+            // The toolbar's own menu, or a restored layout, can hide it too.
+            window.toolBar()->hide();
+            QVERIFY(!toggle->isChecked());
+            window.toolBar()->show();
+            QVERIFY(toggle->isChecked());
             window.guiFactory()->removeClient(&window);
             window.setXMLGUIBuildDocument(QDomDocument());
             window.guiFactory()->addClient(&window);
@@ -3888,7 +3893,7 @@ private Q_SLOTS:
         QVERIFY(menu);
         Q_EMIT menu->aboutToShow();
         const auto actions = menu->actions();
-        QAction *toggle = window.toolBarMenuAction();
+        QAction *toggle = window.actionCollection()->action(QStringLiteral("options_show_toolbar"));
         QAction *status = window.actionCollection()->action(KStandardAction::name(KStandardAction::ShowStatusbar));
         QVERIFY(toggle && status);
         QCOMPARE(actions.count(toggle), 1);

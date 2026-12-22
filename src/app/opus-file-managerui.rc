@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE gui SYSTEM "kpartgui.dtd">
-<gui name="opus-file-manager" version="88" translationDomain="opus-file-manager">
+<gui name="opus-file-manager" version="89" translationDomain="opus-file-manager">
   <MenuBar>
     <Menu name="file">
       <text>&amp;File</text>
@@ -274,6 +274,7 @@
       <Action name="settings_favorite_pages"/>
       <Action name="kwin_integration"/>
       <Action name="customize_main_toolbar"/>
+      <Action name="options_show_toolbar"/>
       <Merge name="StandardToolBarMenuHandler"/>
     </Menu>
     <Menu name="help">

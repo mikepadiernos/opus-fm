@@ -392,6 +392,43 @@ private Q_SLOTS:
         QVERIFY2(toolTip.contains(QStringLiteral("• dddd")), qPrintable(toolTip));
     }
 
+    void incompleteSizesSortAfterEqualCompleteOnes()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        // The incomplete folder sorts first by name, so only the size order can put it last.
+        for (const QString &name : {QStringLiteral("a-partial"), QStringLiteral("b-complete")}) {
+            QVERIFY(QDir(root.path()).mkpath(name));
+            QFile file(root.filePath(name + QStringLiteral("/file")));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(QByteArray(40, 'a')), 40);
+        }
+        const TooDeepFolder deep(root.filePath(QStringLiteral("a-partial")));
+        QVERIFY(!deep.path().isEmpty());
+        // KDE breaks size ties by a folder's item count, so both have two.
+        QVERIFY(QDir(root.path()).mkpath(QStringLiteral("b-complete/empty")));
+
+        FolderView view;
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.setShowHiddenFiles(false);
+        QTRY_COMPARE(view.itemCount(), 2);
+        view.setGroupBy(QStringLiteral("none"));
+        view.calculateFolderSizes();
+        QAbstractItemModel *model = view.currentView()->model();
+        const auto names = [model] {
+            return QStringList{model->index(0, 0).data().toString(), model->index(1, 0).data().toString()};
+        };
+        view.setSorting(KDirModel::Name, Qt::AscendingOrder);
+        QTRY_COMPARE(model->index(0, KDirModel::Size).data().toString(), QStringLiteral("≥ %1").arg(KIO::convertSize(40)));
+        QTRY_COMPARE(model->index(1, KDirModel::Size).data().toString(), KIO::convertSize(40));
+
+        // A lower bound is at least the complete size, so it counts as the larger.
+        view.setSorting(KDirModel::Size, Qt::AscendingOrder);
+        QCOMPARE(names(), QStringList({QStringLiteral("b-complete"), QStringLiteral("a-partial")}));
+        view.setSorting(KDirModel::Size, Qt::DescendingOrder);
+        QCOMPARE(names(), QStringList({QStringLiteral("a-partial"), QStringLiteral("b-complete")}));
+    }
+
     void viewFilterStaysSetInAnotherFolder()
     {
         FolderView view;
