@@ -2242,9 +2242,12 @@ changed.
   followed a minute after the operation ends.
 - **Originating pane only:** A pane that lists the same folder, or a folder the
   items are moved into, doesn't change its selection.
-- **Checked headlessly:** Deleting was checked in a headless session with a
-  private session bus. **Move to Trash** and the moves use the same path but
-  weren't run in automated tests or checked in a Plasma session.
+- **Checked headlessly:** `RemovalSelectionUiTest` runs **Move to Trash** into
+  an isolated trash, **Delete Permanently** and a queued move, as **Move to
+  Other Pane** and the **Move To** menu make, with a private session bus. None
+  of them was checked in a Plasma session, with its confirmation prompts and
+  key bindings
+  ([handoff](TODO.md#next-item-after-removal-on-plasma-843)).
 
 - **Recommendation:** To keep working from the keyboard after clearing items,
   use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
@@ -2257,8 +2260,7 @@ changed.
   - Comment:
     [#843.7333696859](https://github.com/mikepadiernos/opus-fm/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
-  - Check **Move to Trash** and the moves in a Plasma session, and cover them in
-    automated tests.
+  - Check **Move to Trash** and the moves in a Plasma session.
 
 ## Hidden items last
 

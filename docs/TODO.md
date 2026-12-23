@@ -33,7 +33,7 @@ are grouped by milestone or cross-cutting work:
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
 | [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor) |
-| [Caveat blockers](#caveat-blockers)                                | 4        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
+| [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
 
 ## Caveat closure queue
 
@@ -61,11 +61,8 @@ implementation work in increasing difficulty.
 
 Current implementation target: issue
 [#843](https://github.com/mikepadiernos/opus-fm/issues/843), **Next item after
-removal**, in **Review**.
-[#944](https://github.com/mikepadiernos/opus-fm/pull/944) made **Cut** and
-**Paste** moves select the next remaining item; removed items are now followed
-until KIO reports them, and drag-and-drop moves within Plasma Opus are followed
-too. Checking **Move to Trash** and the moves in a Plasma session remains.
+removal**, in **Review**. Its behaviour and automated tests are complete; only
+the [Plasma check](#next-item-after-removal-on-plasma-843) remains.
 
 Every handoff, in the order it appears:
 
@@ -137,8 +134,9 @@ Every handoff, in the order it appears:
 | [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
-| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Review |
-| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Review |
+| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Completed |
+| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Completed |
+| [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
 | [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#767], [#769]                                                                                                                 | Development (#767, #769), Backlog                 |
@@ -2431,7 +2429,8 @@ scenario is marked complete; these checks confirm it on a real desktop.
 
 ### Transfer queue on Plasma and remote destinations (#499, #501)
 
-- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Review).
+- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Completed; the
+  scenarios are complete and these checks confirm them on a real desktop).
 - **Blocker:** The container has no Plasma job tracker and no remote server. KIO
   copies local files in-process, so a destination that disappears mid-copy
   can't be reproduced with local folders: the copy finishes before the test can
@@ -2460,7 +2459,8 @@ scenario is marked complete; these checks confirm it on a real desktop.
 
 ### Editor changed on disk on Plasma (#516)
 
-- **Milestone and issues:** Cross-cutting. [#516] (Review).
+- **Milestone and issues:** Cross-cutting. [#516] (Completed; the scenario is
+  complete and this check confirms it on a real desktop).
 - **Blocker:** KTextEditor shows its changed-on-disk message bar, with
   **Reload** and **Ignore**, inside its view. The headless tests drive the
   document's save and reload directly; the bar itself needs a Plasma session to
@@ -2489,6 +2489,32 @@ check the board before resuming.
 
 The blockers come from the caveat sections in [CAVEATS.md](CAVEATS.md). Where a
 section doesn't name its blocker, the entry says so.
+
+### Next item after removal on Plasma (#843)
+
+- **Milestone and issues:** Cross-cutting. [#843] (Review).
+- **Blocker:** The container has no Plasma session, so KIO's confirmation
+  prompts, the window's key bindings and a remote folder's removal reports
+  weren't checked together.
+- **Confirmed state:** `RemovalSelectionUiTest` covers **Move to Trash** into
+  an isolated trash, **Delete Permanently**, a queued move as **Move to Other
+  Pane** and **Move To** make, drag-and-drop moves, failed jobs, late reports
+  and external removals, with a private session bus.
+- **Caveat:** [Next item after removal](CAVEATS.md#next-item-after-removal).
+
+**Steps to resume:**
+
+1. On Plasma 6, in a local folder with items a to d, select b and press
+   <kbd>Delete</kbd>. Check that c is selected. Repeat with d selected and
+   check that c is selected.
+2. Repeat with <kbd>F6</kbd> (**Move to Other Pane**) and with the **Move To**
+   menu.
+3. Repeat with <kbd>Shift</kbd>+<kbd>Delete</kbd> through the real confirmation
+   prompt, which delays the job.
+4. Repeat in an SFTP folder, and check that the selection stops following a
+   minute after the operation if no removal is reported.
+5. Record the result in the caveat and on the issue. If it passes, move [#843]
+   to Completed, then remove this entry.
 
 ### Upstream KDE fixes
 
@@ -2758,6 +2784,7 @@ section doesn't name its blocker, the entry says so.
 [#837]: https://github.com/mikepadiernos/opus-fm/issues/837
 [#838]: https://github.com/mikepadiernos/opus-fm/issues/838
 [#842]: https://github.com/mikepadiernos/opus-fm/issues/842
+[#843]: https://github.com/mikepadiernos/opus-fm/issues/843
 [#853]: https://github.com/mikepadiernos/opus-fm/issues/853
 [#856]: https://github.com/mikepadiernos/opus-fm/issues/856
 [#862]: https://github.com/mikepadiernos/opus-fm/issues/862
