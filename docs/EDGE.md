@@ -82,7 +82,7 @@ The **Manual check** column lists what automated tests cannot reach.
 | [#494][issue-494] | [Invalid saved tab before the active tab](#navigation-and-sessions)    | ![Partial][partial]   | Not recorded                             |
 | [#495][issue-495] | [Unavailable locations](#navigation-and-sessions)                      | ![Partial][partial]   | Offline and authenticating remote tabs   |
 | [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Complete][complete] | None needed                              |
-| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Partial][partial]   | None needed                              |
+| [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Complete][complete] | None needed                              |
 | [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]   | Remote link creation over SFTP           |
 | [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Complete][complete] | [A destination disconnected mid-copy][todo-queue] |
 | [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Complete][complete] | None needed                              |
@@ -165,14 +165,18 @@ The **Manual check** column lists what automated tests cannot reach.
     same folder and history restore once loading has finished. They also switch,
     move and close tabs while a history restore is pending, with a late end of
     loading, and check that each tab keeps its own selection and scroll position
-    and that a pending reveal isn't finished in another tab. Moving a loading
-    tab to a new window, and late results reaching the other pane, are not
-    assessed.
-  - **Note:** A tab moved to a new window leaves its pane with
-    `TabModel::takeTab()`, which refuses the last tab and doesn't add the tab to
-    **Reopen Closed Tab**. [Tab window tests](../tests/tabwindowuitest.cpp)
-    cover the moved state, the last tab and dragging a tab off the bar; moving a
-    tab while its folder is still loading isn't assessed. See
+    and that a pending reveal isn't finished in another tab. They also check
+    that closing a revealing tab doesn't reveal in the tab that takes its place,
+    that closing an earlier tab or moving the revealing tab keeps its reveal,
+    that **Go Up** in one tab doesn't select its folder in another tab of the
+    parent, and that a tab moved to a new window while loading keeps its state
+    there while the tab left behind and the other pane keep theirs.
+  - **Note:** A pending reveal and the folder **Go Up** selects belonged to a
+    tab index, so they leaked into the tab that took a closed tab's place and
+    were dropped when an earlier tab closed; they now belong to the visit and
+    are dropped when the current tab or its folder changes (#497). A tab moved
+    to a new window leaves its pane with `TabModel::takeTab()`, which refuses
+    the last tab and doesn't add the tab to **Reopen Closed Tab**; see
     [tabs in new windows](CAVEATS.md#tabs-in-new-windows).
 
 **Sources:** [session](../src/core/session.cpp),
