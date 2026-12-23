@@ -2109,7 +2109,8 @@ changed.
 - **Not in KHelpCenter:** No KDE handbook is built with KDocTools, so the help
   isn't listed in KHelpCenter and the `help:/` scheme doesn't reach it.
 - **Checked headlessly:** The help was checked in a headless session only, not
-  in a Plasma session or with a screen reader.
+  in a Plasma session or with a screen reader
+  ([handoff](TODO.md#plasma-review-of-headless-checks)).
 
 - **Recommendation:** Press <kbd>F1</kbd>, or choose **Help › Plasma Opus
   Handbook**, for help on the current window: it opens the features overview, or
@@ -2620,7 +2621,8 @@ changed.
   no checksum or length, so a truncated `.Z` file reads as shorter data without
   an error.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
-  in other applications and the system file chooser weren't checked on Plasma.
+  in other applications and the system file chooser weren't checked on Plasma
+  ([handoff](TODO.md#plasma-review-of-headless-checks)).
 
 - **Recommendation:** Use **Extract to Other Pane** to get a decompressed copy
   whose size, type and contents other applications can rely on, and extract it

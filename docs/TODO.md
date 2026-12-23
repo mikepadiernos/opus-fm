@@ -139,8 +139,8 @@ Every handoff, in the order it appears:
 | [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
-| [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#767], [#769]                                                                                                                 | Development (#767, #769), Backlog                 |
-| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879] | Review (#879); others Backlog |
+| [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#830], [#767], [#769]                                                                                                         | Development (#767, #769), Review (#830), Backlog  |
+| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879], [#840], [#855] | Review (#840, #855, #879); others Backlog |
 
 ## How to use these handoffs
 
@@ -2607,17 +2607,19 @@ section doesn't name its blocker, the entry says so.
 
 ### Real remote server checks
 
-- **Milestone and issues:** Cross-cutting. [#265] and [#876] (Backlog). [#767]
-  and [#769] (Development) are Nextcloud caveats, covered by the
-  [M29](#m29-nextcloud-integration) and [M30](#m30-nextcloud-settings) entries.
+- **Milestone and issues:** Cross-cutting. [#265] and [#876] (Backlog), and
+  [#830] (Review). [#767] and [#769] (Development) are Nextcloud caveats,
+  covered by the [M29](#m29-nextcloud-integration) and
+  [M30](#m30-nextcloud-settings) entries.
 - **Blocker:** The container has no live remote server. [#265] needs remote
   archive inputs and destinations; the kind of server is inferred from the
   caveat text. [#876] needs real network and FUSE mounts, such as NFS, CIFS,
-  sshfs or rclone. [#767] and [#769] need the disposable Nextcloud server named
-  in their entries.
+  sshfs or rclone. [#830] needs a slow SFTP or WebDAV server. [#767] and
+  [#769] need the disposable Nextcloud server named in their entries.
 - **Confirmed state:** CAVEATS.md records what was checked and what wasn't.
 - **Caveat:** [Archives](CAVEATS.md#archives),
   [Remote folder classification](CAVEATS.md#remote-folder-classification),
+  [Late results](CAVEATS.md#late-results),
   [Nextcloud integration](CAVEATS.md#nextcloud-integration) and
   [Nextcloud settings](CAVEATS.md#nextcloud-settings).
 
@@ -2630,15 +2632,21 @@ section doesn't name its blocker, the entry says so.
    destinations. Record which combinations fail.
 3. For [#876], mount each type and check the remote-folder preview and size
    behaviour that the caveat section describes.
-4. For [#767] and [#769], follow the Nextcloud steps in the
+4. For [#830], open a large folder on a slow SFTP or WebDAV server, move the
+   pane to a local folder before the listing finishes, and check that no item,
+   error or status message from the remote folder appears in the local one.
+   Repeat with **Calculate Occupied Space** and a search started with the Yazi
+   keys.
+5. For [#767] and [#769], follow the Nextcloud steps in the
    [M29](#m29-nextcloud-integration) and [M30](#m30-nextcloud-settings) entries.
-5. Update the caveats with the results.
+6. Update the caveats with the results.
 
 ### Plasma review of headless checks
 
 - **Milestone and issues:** Cross-cutting. [#829], [#831], [#832], [#833],
   [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870],
-  [#871], [#872], [#873], [#874] and [#875] (Backlog), and [#879] (Review).
+  [#871], [#872], [#873], [#874] and [#875] (Backlog), and [#840], [#855] and
+  [#879] (Review).
 - **Blocker:** Inferred from the caveat sections, which describe checks that ran
   headlessly, in automated tests or from source. These need a Plasma 6 desktop
   with a screen reader, real translations and the window sizes and scales the
@@ -2681,7 +2689,14 @@ section doesn't name its blocker, the entry says so.
 6. For [#879], run `SettingsRepresentativePagesTest` as a normal user with the
    settings file made read-only, and walk one representative row of each kind
    with Orca.
-7. Update each caveat and its issue with the results.
+7. For [#840], install Plasma Opus and open **Help › Plasma Opus Handbook**, the
+   Preferences **Help** button and the dialog **Help** buttons with Orca. Check
+   that the screenshots in the README and the panes and folders guide show, and
+   that following links reads the target section.
+8. For [#855], open the inner file of a `.gz`, `.lzma` and `.Z` file in another
+   application and through the system file chooser, and extract each to another
+   pane.
+9. Update each caveat and its issue with the results.
 
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [#36]: https://github.com/mikepadiernos/opus-fm/issues/36
@@ -2775,6 +2790,7 @@ section doesn't name its blocker, the entry says so.
 [#824]: https://github.com/mikepadiernos/opus-fm/issues/824
 [#825]: https://github.com/mikepadiernos/opus-fm/issues/825
 [#829]: https://github.com/mikepadiernos/opus-fm/issues/829
+[#830]: https://github.com/mikepadiernos/opus-fm/issues/830
 [#831]: https://github.com/mikepadiernos/opus-fm/issues/831
 [#832]: https://github.com/mikepadiernos/opus-fm/issues/832
 [#833]: https://github.com/mikepadiernos/opus-fm/issues/833
@@ -2783,9 +2799,11 @@ section doesn't name its blocker, the entry says so.
 [#836]: https://github.com/mikepadiernos/opus-fm/issues/836
 [#837]: https://github.com/mikepadiernos/opus-fm/issues/837
 [#838]: https://github.com/mikepadiernos/opus-fm/issues/838
+[#840]: https://github.com/mikepadiernos/opus-fm/issues/840
 [#842]: https://github.com/mikepadiernos/opus-fm/issues/842
 [#843]: https://github.com/mikepadiernos/opus-fm/issues/843
 [#853]: https://github.com/mikepadiernos/opus-fm/issues/853
+[#855]: https://github.com/mikepadiernos/opus-fm/issues/855
 [#856]: https://github.com/mikepadiernos/opus-fm/issues/856
 [#862]: https://github.com/mikepadiernos/opus-fm/issues/862
 [#867]: https://github.com/mikepadiernos/opus-fm/issues/867
