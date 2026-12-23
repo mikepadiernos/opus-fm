@@ -174,8 +174,10 @@ changes, which wait for Apply, isn't marked.
 6. Add help, scope and impact entries where they apply.
 7. Mark buttons that act at once with `SettingsEffect::mark()`.
 8. Add a row for one of the page's settings to
-   `SettingsRepresentativePagesTest`: a check box to `pageWorksThroughTheCycle`,
-   or a checked field to `fieldIsCheckedThroughTheCycle`.
+   `SettingsRepresentativePagesTest`: a check box to `checkRows()`, a checked
+   field to `fieldRows()`, or a combo or spin box to `arrowRows()`.
+   `everyTopLevelPageHasARow` fails until a new top-level page has one; list a
+   page without stored settings in `pagesWithoutRows()` with the reason.
 9. Run the settings tests: `ctest -R settings --output-on-failure`.
 
 ---
