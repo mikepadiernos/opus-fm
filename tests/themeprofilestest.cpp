@@ -110,6 +110,86 @@ private Q_SLOTS:
         QCOMPARE(plasmaAccent->values.value(QStringLiteral("AccentColor")).toString(), QLatin1String(ColorSchemes::PlasmaAccent));
     }
 
+    void importsAPlasmaImpresarioExport()
+    {
+        // What Plasma Impresario's profile export for Plasma Opus writes with its defaults, a few options
+        // changed, its font and stripe names mapped to Opus's and its mail-only options left out (#792).
+        const QJsonObject appearance{
+            {QStringLiteral("ColorScheme"), QString()},
+            {QStringLiteral("AccentColor"), QString()},
+            {QStringLiteral("CustomColors"), QJsonArray()},
+            {QStringLiteral("PaneTint"), QStringLiteral("ActivePane")},
+            {QStringLiteral("PaneTintColor"), QStringLiteral("#3daee9")},
+            {QStringLiteral("PaneTintStrength"), 10},
+            {QStringLiteral("BackgroundBlur"), false},
+            {QStringLiteral("WindowOpacity"), 100},
+            {QStringLiteral("PaneOpacity"), 100},
+            {QStringLiteral("PanelOpacity"), 100},
+            {QStringLiteral("CornerRadius"), QStringLiteral("Custom")},
+            {QStringLiteral("CustomCornerRadius"), 8},
+            {QStringLiteral("Dividers"), QStringLiteral("FollowStyle")},
+            {QStringLiteral("RevealDividersOnHover"), true},
+            {QStringLiteral("TreeLines"), QStringLiteral("FollowStyle")},
+            {QStringLiteral("TreeLineColors"), QStringLiteral("Neutral")},
+            {QStringLiteral("TreeLineColor"), QStringLiteral("#3daee9")},
+            {QStringLiteral("TreeLinePalette"),
+             QJsonArray{QStringLiteral("#3daee9"),
+                        QStringLiteral("#27ae60"),
+                        QStringLiteral("#f67400"),
+                        QStringLiteral("#da4453"),
+                        QStringLiteral("#9b59b6"),
+                        QStringLiteral("#fdbc4b")}},
+            {QStringLiteral("StripeDetailsRows"), false},
+            {QStringLiteral("HoverHighlight"), true},
+            {QStringLiteral("SelectionStyle"), QStringLiteral("FollowStyle")},
+            {QStringLiteral("FolderColorStyle"), QStringLiteral("Icon")},
+            {QStringLiteral("FileListFont"), QStringLiteral("Noto Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1")},
+            {QStringLiteral("FolderTreeFont"), QString()},
+            {QStringLiteral("TabFont"), QString()},
+            {QStringLiteral("StatusBarFont"), QString()},
+            {QStringLiteral("SpacingScale"), 100},
+            {QStringLiteral("TabShape"), QStringLiteral("Rounded")},
+            {QStringLiteral("TabIndicator"), QStringLiteral("Line")},
+            {QStringLiteral("TabColorStrength"), QStringLiteral("Text")},
+            {QStringLiteral("StatusBarStyle"), QStringLiteral("FollowStyle")},
+            {QStringLiteral("Animations"), QStringLiteral("FollowPlasma")},
+            {QStringLiteral("UseCustomStyleSheet"), false},
+            {QStringLiteral("CustomStyleSheet"), QString()},
+        };
+        QJsonObject object;
+        object.insert(QStringLiteral("format"), QLatin1String(ThemeProfiles::Format));
+        object.insert(QStringLiteral("version"), 1);
+        object.insert(QStringLiteral("name"), QStringLiteral("From Impresario"));
+        object.insert(QStringLiteral("appearance"), appearance);
+        QString error;
+        QStringList warnings;
+        const auto read = ThemeProfiles::fromJson(Settings::self(), QJsonDocument(object).toJson(), &error, &warnings);
+        QVERIFY2(read, qPrintable(error));
+        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join(u'\n')));
+        QCOMPARE(read->name, QStringLiteral("From Impresario"));
+        QCOMPARE(read->values.value(QStringLiteral("PaneTint")).toInt(), int(Settings::EnumPaneTint::ActivePane));
+        QCOMPARE(read->values.value(QStringLiteral("CornerRadius")).toInt(), int(Settings::EnumCornerRadius::Custom));
+        QCOMPARE(read->values.value(QStringLiteral("CustomCornerRadius")).toInt(), 8);
+        QCOMPARE(read->values.value(QStringLiteral("TabShape")).toInt(), int(Settings::EnumTabShape::Rounded));
+        QCOMPARE(read->values.value(QStringLiteral("StripeDetailsRows")).toBool(), false);
+        QVERIFY(read->values.value(QStringLiteral("FileListFont")).toString().startsWith(QStringLiteral("Noto Sans")));
+        // Options Impresario's profile doesn't have keep Opus's defaults.
+        QCOMPARE(read->values.value(QStringLiteral("FolderIconsFollowAccent")).toBool(), true);
+
+        // Impresario's own options, such as its message list's, are skipped with a warning rather than refusing the profile.
+        QJsonObject withMailOptions = appearance;
+        withMailOptions.insert(QStringLiteral("MessageListStyle"), QStringLiteral("Cards"));
+        withMailOptions.insert(QStringLiteral("PlainTextFont"), QString());
+        object.insert(QStringLiteral("appearance"), withMailOptions);
+        warnings.clear();
+        QVERIFY2(ThemeProfiles::fromJson(Settings::self(), QJsonDocument(object).toJson(), &error, &warnings), qPrintable(error));
+        QCOMPARE(warnings.size(), 2);
+
+        // Impresario's own profile format isn't read; it exports one for Plasma Opus instead.
+        object.insert(QStringLiteral("format"), QStringLiteral("plasma-impresario-theme"));
+        QVERIFY(!ThemeProfiles::fromJson(Settings::self(), QJsonDocument(object).toJson(), &error));
+    }
+
     void rejectsInvalidProfiles_data()
     {
         QTest::addColumn<QByteArray>("json");
