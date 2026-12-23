@@ -125,7 +125,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             | ![Backlog][backlog]         |
 |                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             | ![Backlog][backlog]         |
 |                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             | ![Backlog][backlog]         |
-|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             | ![Development][development] |
+|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             | ![Review][review]           |
 |                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             | ![Backlog][backlog]         |
 |                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             | ![Backlog][backlog]         |
 |                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             | ![Backlog][backlog]         |
@@ -6971,31 +6971,31 @@ Cancel, a failed save and the notes on later or shared effects
 representative, not exhaustive; see
 [settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
 
-- **Few combo and spin rows:** Eleven check boxes, four checked text and folder
-  fields, one combo box (**Tagging › Privacy**) and one spin box (**Tools ›
-  File Tools**) are walked. Other combo boxes, spin boxes, list editors and
-  settings shared with KIO, the Places panel or global shortcuts aren't; the
-  dialog-wide tests and the tests of their own sections cover them.
-- **Manual rows:** A new page isn't walked until a row is added for it.
+- **Representative rows:** Seventeen check boxes, four checked text and folder
+  fields, two combo boxes and two spin boxes are walked, with a row on every
+  top-level page that has stored settings; `everyTopLevelPageHasARow` fails
+  when a page has none. Other combo boxes, spin boxes, list editors and
+  settings shared with KIO, the Places panel or global shortcuts aren't walked;
+  the dialog-wide tests and the tests of their own sections cover them.
 - **Save failures:** The test makes saving fail by replacing the settings file
-  with a folder, for the check boxes and the two arrow-key rows. The tests run
-  as root in the container, so a read-only file isn't exercised.
+  with a folder, for every row. The tests run as root in the container, so a
+  read-only file isn't exercised.
 - **Headless:** The walk runs offscreen without a Plasma session, so Orca and
   Plasma's own key handling aren't checked.
 
 - **Recommendation:** When a page is added, add a row for one of its settings,
   as the
   [settings pages checklist](development/settings-pages.md#checklist-for-a-new-page)
-  says. For another combo box, spin box or list editor, add a row of a matching
-  kind; the arrow-key rows show the pattern. Check a read-only settings file
-  as a normal user, and Orca, on Plasma. No workaround is needed: settings that
-  aren't walked are still covered by the dialog-wide tests for search, defaults,
-  validation, scope and impact.
+  says; the test fails until it has one. For another combo box, spin box or
+  list editor, add a row of a matching kind. Check a read-only settings file as
+  a normal user, and Orca, on Plasma
+  ([handoff](TODO.md#plasma-review-of-headless-checks)). No workaround is
+  needed: settings that aren't walked are still covered by the dialog-wide
+  tests for search, defaults, validation, scope and impact.
   - Comment:
     [#879.7354606497](https://github.com/mikepadiernos/opus-fm/issues/879#issuecomment-7354606497)
 - **Proposed improvements:**
-  - Add rows for the remaining combo boxes, spin boxes and list editors.
-  - Fail a dialog-wide test when a top-level page has no row.
+  - Add rows for list editors.
   - Walk a save failure with a read-only file when the tests don't run as root.
 
 ## Startup profiling coverage
