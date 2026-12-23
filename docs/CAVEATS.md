@@ -2850,18 +2850,20 @@ The M18 theme settings have these limits
   applied. Other custom colour roles, such as window, view and button
   backgrounds, change only the Qt palette, so colours that the widget style or
   KDE widgets read from the colour scheme keep the scheme's colours.
-- **Workspace preview:**
-  - Previewing a workspace's appearance doesn't switch the view mode of open
-    panes.
-  - Applying settings while a preview is shown replaces the preview.
-  - The preview is shown in the window that opened the workspace manager,
-    although the workspace appearance layer is shared by all windows.
+- **Workspace preview:** Previewing a workspace's appearance shows it in every
+  window and keeps it when settings are applied, until it is reverted or the
+  workspace manager's window closes. It doesn't switch the view mode of open
+  panes.
 - **All options:** When a workspace saves all appearance options, options that
   have no row in the workspace appearance editor take the workspace's saved
   values, or the current global values when they are first saved. They can't be
-  edited individually there.
-- **Stylesheet:** A workspace's own options never include the custom stylesheet.
-  Only a theme profile attached to the workspace can supply one.
+  edited individually there
+  ([#1244](https://github.com/mikepadiernos/opus-fm/issues/1244)).
+- **Stylesheet:** A workspace saves a stylesheet of its own only when
+  **Stylesheet** is chosen in its appearance, as a copy of the global one or
+  none; **All appearance options** doesn't include it. The workspace's
+  stylesheet replaces the global one and the attached theme profile's, and is
+  checked like a profile's, so one that loads outside resources is refused.
 - **Blur and translucency:** These are reported per workspace only when the
   workspace saves those options; otherwise the global values apply.
 - **Plasma session:** Automated checks cover style switching on native Wayland
@@ -2879,20 +2881,20 @@ The M18 theme settings have these limits
   - **Custom colours:** For window, view or button colours that every widget
     follows, choose or install a colour scheme with those colours instead of
     overriding the roles.
-  - **Workspace preview:** Preview before applying other settings, then choose
-    **Revert** or save. To check view modes, switch to the workspace after
-    saving it.
+  - **Workspace preview:** Choose **Revert Preview** or save when you're done.
+    To check view modes, switch to the workspace after saving it.
   - **All options:** Set those options in the settings dialog first, then save
     the workspace with **All options**, or use **Selected options** to save only
     the options you edit.
-  - **Stylesheet:** Save a theme profile with the stylesheet and attach it to
-    the workspaces that need it.
+  - **Stylesheet:** Set the stylesheet in Preferences, then choose
+    **Stylesheet** with **Copy of the global stylesheet** in the workspace's
+    appearance. To share one stylesheet between workspaces, save it in a theme
+    profile and attach that instead.
   - Comment:
     [#687.7149624993](https://github.com/mikepadiernos/opus-fm/issues/687#issuecomment-7149624993)
 - **Proposed improvements:**
-  - Preview in every window and keep the preview after applying settings.
-  - Show every saved option in the workspace appearance editor.
-  - Allow a per-workspace stylesheet.
+  - Show every saved option in the workspace appearance editor
+    ([#1244](https://github.com/mikepadiernos/opus-fm/issues/1244)).
 
 ## Branding
 

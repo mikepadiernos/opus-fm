@@ -55,6 +55,8 @@ private:
     };
 
     void reloadProfiles(const QString &selectedId);
+    /// Whether the workspace's own stylesheet is chosen.
+    bool styleSheetChosen() const;
     void showGlobalValues();
     void updateEnabled();
     void updateProblems();
@@ -66,6 +68,8 @@ private:
     QComboBox *m_mode = nullptr;
     QComboBox *m_viewMode = nullptr;
     QComboBox *m_folderRules = nullptr;
+    /// The workspace's stylesheet: saved with it, a copy of the global one or none, as [use, sheet].
+    QComboBox *m_styleSheet = nullptr;
     QCheckBox *m_blur = nullptr;
     QComboBox *m_corners = nullptr;
     QSpinBox *m_customCorners = nullptr;

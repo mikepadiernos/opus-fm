@@ -1581,6 +1581,17 @@ private Q_SLOTS:
         preview->click();
         QCOMPARE(int(EffectiveAppearance::dividers()), int(Settings::EnumDividers::Thin));
         QCOMPARE(window.activePane()->view()->viewMode(), homeMode);
+        // Applying settings keeps the preview, and other windows show it too, also after applying their settings (#687).
+        window.applySettings();
+        QCOMPARE(int(EffectiveAppearance::dividers()), int(Settings::EnumDividers::Thin));
+        {
+            MainWindow other;
+            QCOMPARE(int(EffectiveAppearance::dividers()), int(Settings::EnumDividers::Thin));
+            other.applySettings();
+            QCOMPARE(int(EffectiveAppearance::dividers()), int(Settings::EnumDividers::Thin));
+        }
+        // Closing a window that didn't start the preview keeps it.
+        QCOMPARE(int(EffectiveAppearance::dividers()), int(Settings::EnumDividers::Thin));
         revert->click();
         QVERIFY(EffectiveAppearance::layer().isEmpty());
         preview->click();
