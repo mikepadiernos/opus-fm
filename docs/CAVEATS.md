@@ -2968,9 +2968,10 @@ smaller than them ([#824](https://github.com/mikepadiernos/opus-fm/issues/824),
 [layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
 for the measured sizes.
 
-- **Page list width:** The **Preferences** page list keeps the fixed width KDE
-  Frameworks gives it, about 300 pixels, so with long translations the pages
-  have less room and scroll sideways sooner.
+- **Collapsed page list:** While the page shown doesn't fit beside the
+  **Preferences** page list, the list collapses to its icons; hover over an icon
+  for the page's name, or search for the page. The full list is the fixed width
+  KDE Frameworks gives it, about 300 pixels, so long names are shortened there.
 - **Unverified conditions:** Fractional scaling on real high-DPI displays and
   real translations on a Plasma session have not been verified; the automated
   tests scale the font instead.
@@ -2978,15 +2979,15 @@ for the measured sizes.
 - **Recommendation:** If **Preferences** is taller than the screen, move it with
   Meta+drag to reach its buttons, or lower the font size while changing
   settings; every page scrolls, so its controls stay reachable. With long
-  translations or a narrow screen, scroll the page sideways or search for the
-  setting. Check fractional scaling and your language on your own Plasma
+  translations or a narrow screen, the page list collapses to icons to give the
+  page room; hover over an icon for its name, or search for the setting. Check fractional scaling and your language on your own Plasma
   session, and report clipped controls with a screenshot, the scale factor and
   the language.
   - Comment:
     [#824.7311562654](https://github.com/mikepadiernos/opus-fm/issues/824#issuecomment-7311562654)
 - **Proposed improvements:**
-  - Replace the fixed-width page list with one that narrows or collapses to
-    icons in a small dialog.
+  - Check the collapsed page list with fractional scaling and real translations
+    on Plasma ([handoff](TODO.md#live-plasma-session-checks)).
 
 ## Region placement varies by pane
 
