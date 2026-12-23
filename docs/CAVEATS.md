@@ -2103,14 +2103,16 @@ that matches where help was asked, with these limits
 [interaction](refinements/03-interaction.md#context-sensitive-help) for what
 changed.
 
-- **Selected documents:** Only the README, these caveats, the Yazi mode, tagging
-  and keyboard guides, the KDE Plasma integration notes and the Nextcloud notes
-  are installed as help. Links to other documents, such as the roadmap or the
-  development guide, open online when clicked.
+- **User documents only:** The README, these caveats, the user guides (panes and
+  folders, Yazi mode, tagging and keyboard), the KDE Plasma, Nextcloud and Plasma
+  Impresario integration notes and the screenshots are installed as help. Links
+  to project documents, such as the roadmap or the development guide, open
+  online when clicked.
 - **English only:** The help is the English project documentation; it isn't
-  translated with the interface.
-- **Images as text:** Images, badges and screenshots are shown as their
-  alternative text, and remote resources are never loaded.
+  translated with the interface. No translated documentation exists yet.
+- **Images:** Installed screenshots are shown, narrowed to the reading width; a
+  link to one opens it in the image viewer. Badges and other remote images are
+  shown as their alternative text, and remote resources are never loaded.
 - **Simplified HTML:** HTML blocks in the documentation are turned into plain
   Markdown, so centred blocks, collapsible sections and some tables lose their
   layout.
@@ -2132,12 +2134,11 @@ changed.
   - Comment:
     [#840.7332534988](https://github.com/mikepadiernos/opus-fm/issues/840#issuecomment-7332534988)
 - **Proposed improvements:**
-  - Install the remaining user documentation, or generate a KDocTools handbook
-    from it so it appears in KHelpCenter.
-  - Translate the help with the interface.
-  - Show local screenshots in the viewer.
-  - Map Preferences tabs by a stable name rather than their position.
-  - Check the help with Orca in a Plasma session.
+  - Generate a KDocTools handbook from the user documentation so it appears in
+    KHelpCenter. This needs a Markdown-to-DocBook step in the build.
+  - Translate the help with the interface, once translators provide it.
+  - Check the help with Orca in a Plasma session
+    ([handoff](TODO.md#plasma-review-of-headless-checks)).
 
 ## Toolbar items by keyboard
 
