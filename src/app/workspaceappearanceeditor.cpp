@@ -33,6 +33,8 @@ const QString CustomCornersEntry = QStringLiteral("CustomCornerRadius");
 const QString DividersEntry = QStringLiteral("Dividers");
 const QString RevealEntry = QStringLiteral("RevealDividersOnHover");
 const QStringList OpacityEntries{QStringLiteral("WindowOpacity"), QStringLiteral("PaneOpacity"), QStringLiteral("PanelOpacity")};
+const QString UseStyleSheetEntry = QStringLiteral("UseCustomStyleSheet");
+const QString StyleSheetEntry = QStringLiteral("CustomStyleSheet");
 }
 
 WorkspaceAppearanceEditor::WorkspaceAppearanceEditor(QWidget *parent)
@@ -59,8 +61,8 @@ WorkspaceAppearanceEditor::WorkspaceAppearanceEditor(QWidget *parent)
                       i18nc("@item:inlistbox appearance options saved with a workspace", "Selected options"),
                       i18nc("@item:inlistbox appearance options saved with a workspace", "All appearance options")});
     m_mode->setToolTip(i18nc("@info:tooltip",
-                             "All saves every appearance option except the custom stylesheet. Options not shown here keep their saved "
-                             "values or take the global values in effect when the dialog was opened."));
+                             "All saves every appearance option except the custom stylesheet, which is saved only when it's chosen below. Options "
+                             "not shown here keep their saved values or take the global values in effect when the dialog was opened."));
     auto *modeLabel = new QLabel(i18nc("@label:listbox", "Options to save:"), this);
     modeLabel->setBuddy(m_mode);
     grid->addWidget(modeLabel, 1, 0);
@@ -126,6 +128,12 @@ WorkspaceAppearanceEditor::WorkspaceAppearanceEditor(QWidget *parent)
     m_revealDividers->setObjectName(QStringLiteral("workspaceRevealDividers"));
     connect(m_dividers, &QComboBox::currentIndexChanged, this, &WorkspaceAppearanceEditor::updateEnabled);
     addRow(QStringLiteral("workspaceOverrideDividers"), i18nc("@option:check", "Dividers:"), {DividersEntry, RevealEntry}, {m_dividers, m_revealDividers});
+
+    // A stylesheet of the workspace's own, rather than only through an attached theme profile (#687).
+    m_styleSheet = new QComboBox(this);
+    m_styleSheet->setObjectName(QStringLiteral("workspaceStyleSheet"));
+    m_styleSheet->setToolTip(i18nc("@info:tooltip", "Replaces the stylesheet of the global settings and of the attached theme profile."));
+    addRow(QStringLiteral("workspaceOverrideStyleSheet"), i18nc("@option:check", "Stylesheet:"), {UseStyleSheetEntry, StyleSheetEntry}, {m_styleSheet});
     grid->setColumnStretch(1, 1);
     layout->addLayout(grid);
 
@@ -197,6 +205,14 @@ void WorkspaceAppearanceEditor::setAppearance(const WorkspaceCatalog::Appearance
     const QStringList global = Settings::folderColorRules();
     m_folderRules->addItem(i18ncp("@item:inlistbox", "Copy of the global rules, %1 rule", "Copy of the global rules, %1 rules", global.size()), global);
     m_folderRules->addItem(i18nc("@item:inlistbox", "No folder colour rules"), QStringList());
+    m_styleSheet->clear();
+    if (values.contains(UseStyleSheetEntry) || values.contains(StyleSheetEntry)) {
+        m_styleSheet->addItem(i18nc("@item:inlistbox", "Saved with the workspace"),
+                              QVariantList{values.value(UseStyleSheetEntry, true).toBool(), values.value(StyleSheetEntry).toString()});
+    }
+    m_styleSheet->addItem(i18nc("@item:inlistbox", "Copy of the global stylesheet"),
+                          QVariantList{Settings::useCustomStyleSheet(), Settings::customStyleSheet()});
+    m_styleSheet->addItem(i18nc("@item:inlistbox", "No stylesheet"), QVariantList{false, QString()});
     if (values.contains(ViewModeEntry)) {
         m_viewMode->setCurrentIndex(values.value(ViewModeEntry).toInt());
     }
@@ -237,6 +253,13 @@ void WorkspaceAppearanceEditor::setAppearance(const WorkspaceCatalog::Appearance
         m_mode->setCurrentIndex(int(mode));
     }
     updateEnabled();
+}
+
+bool WorkspaceAppearanceEditor::styleSheetChosen() const
+{
+    return std::any_of(m_rows.cbegin(), m_rows.cend(), [this](const Row &row) {
+        return row.editors.contains(m_styleSheet) && row.override->isChecked();
+    });
 }
 
 WorkspaceAppearanceEditor::OverrideMode WorkspaceAppearanceEditor::overrideMode() const
@@ -286,6 +309,14 @@ WorkspaceCatalog::Appearance WorkspaceAppearanceEditor::appearance() const
         values.insert(DividersEntry, m_dividers->currentIndex());
         values.insert(RevealEntry, m_revealDividers->isChecked());
     }
+    // The stylesheet is saved only when its row is chosen, in Selected or All mode.
+    values.remove(UseStyleSheetEntry);
+    values.remove(StyleSheetEntry);
+    if (mode != OverrideMode::None && styleSheetChosen()) {
+        const QVariantList sheet = m_styleSheet->currentData().toList();
+        values.insert(UseStyleSheetEntry, sheet.value(0).toBool());
+        values.insert(StyleSheetEntry, sheet.value(1).toString());
+    }
     WorkspaceCatalog::Appearance result;
     result.themeProfileId = m_profile->currentData().toString();
     result.overrides = WorkspaceAppearance::encodeOverrides(Settings::self(), values);
@@ -304,9 +335,11 @@ void WorkspaceAppearanceEditor::updateEnabled()
 {
     const OverrideMode mode = overrideMode();
     for (const Row &row : std::as_const(m_rows)) {
-        row.override->setEnabled(mode == OverrideMode::Selected);
+        // The stylesheet has its own choice in All mode too, since All doesn't save it.
+        const bool own = row.editors.contains(m_styleSheet);
+        row.override->setEnabled(mode == OverrideMode::Selected || (own && mode == OverrideMode::All));
         for (QWidget *editor : row.editors) {
-            editor->setEnabled(mode == OverrideMode::All || (mode == OverrideMode::Selected && row.override->isChecked()));
+            editor->setEnabled((mode == OverrideMode::All && !own) || (mode != OverrideMode::None && row.override->isChecked()));
         }
     }
     m_customCorners->setEnabled(m_customCorners->isEnabled() && m_corners->currentIndex() == Settings::EnumCornerRadius::Custom);
