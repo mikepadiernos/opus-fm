@@ -21,20 +21,20 @@ class KCoreConfigSkeleton;
  *  2. the global settings;
  *  3. the workspace's theme profile, which holds every option it covers;
  *  4. the workspace's overrides;
- *  5. the custom stylesheet in effect, from the global settings or the
- *     profile, on top of all of them.
+ *  5. the custom stylesheet in effect, from the global settings, the
+ *     profile or the workspace's overrides, on top of all of them.
  * Options the profile and overrides do not hold keep their global values.
  */
 namespace WorkspaceAppearance
 {
 /**
  * The options a workspace can override: the view mode, such as Card view,
- * folder colour rules and every option a theme profile holds except the
- * custom stylesheet, which stays in the last layer.
+ * folder colour rules and every option a theme profile holds, including the
+ * custom stylesheet, which still applies last.
  */
 QStringList overrideEntries(const KCoreConfigSkeleton *settings);
 
-/// The global values of every overrideEntries() option, to save all of them with a workspace.
+/// The global values of every overrideEntries() option except the stylesheet, to save all of them with a workspace.
 QVariantMap captureOverrides(const KCoreConfigSkeleton *settings);
 
 /// Encodes override values for the catalog, skipping entries outside overrideEntries().
