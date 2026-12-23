@@ -8264,6 +8264,21 @@ private Q_SLOTS:
         QTRY_VERIFY(window.statusBar()->currentMessage().isEmpty());
     }
 
+    void aLateOccupiedSpaceResultNamesItsFolder()
+    {
+        MainWindow window;
+        window.openUrls({m_a});
+        Pane *pane = window.activePane();
+        QTRY_COMPARE(pane->view()->itemCount(), 2);
+        pane->view()->selectUrls({QUrl::fromLocalFile(m_root.filePath(QStringLiteral("a/file.txt")))});
+
+        // The pane leaves the folder before the result arrives, so the result names the folder it was for (#830).
+        window.actionCollection()->action(QStringLiteral("calculate_occupied_space"))->trigger();
+        pane->setUrl(m_b);
+        QTRY_VERIFY(window.statusBar()->currentMessage().contains(QStringLiteral("occupied in")));
+        QVERIFY2(window.statusBar()->currentMessage().startsWith(QStringLiteral("In a: ")), qPrintable(window.statusBar()->currentMessage()));
+    }
+
     void secondaryFolderErrorsKeepThePendingReveal()
     {
         // Unreadable folder metadata is reported, but it is not a listing
