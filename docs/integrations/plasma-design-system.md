@@ -6,7 +6,7 @@
 **[Interface design](../philosophy/designs.md)** ·
 **[Roadmap (themes)](../ROADMAP.md#m17-themes)**
 
-Design-system contract snapshot recorded on 2026-11-28.
+Design-system contract snapshot recorded on 2026-11-28; interop verified from the Plasma Opus side on 2026-12-23.
 
 ## Purpose
 
@@ -19,6 +19,9 @@ across mail and file workflows without changing global Plasma settings.
 This contract is based on current implementation in both repositories.
 
 ### Plasma Impresario
+
+The Plasma Impresario repository is archived and read-only; its last commit,
+`7c69d639`, is the reference for its side of this contract.
 
 - `src/UiUtils/Theme.h` and `src/UiUtils/Theme.cpp`
 - `src/UiUtils/ThemeProfiles.h` and `src/UiUtils/ThemeProfiles.cpp`
@@ -38,11 +41,14 @@ This contract is based on current implementation in both repositories.
 
 - **Defined in Plasma Impresario:** yes
 - **Defined in Plasma Opus:** yes
-- **Export/import profile interop implemented:** partial cross-repo; shared
-  token overlap exists, full cross-format acceptance should be verified in both
-  apps
-- **Shared contract fully implemented in both apps:** pending synchronized
-  adoption and compatibility tests
+- **Export/import profile interop implemented:** verified from the Plasma Opus
+  side on 2026-12-23 ([#792](https://github.com/mikepadiernos/opus-fm/issues/792)):
+  Plasma Opus imports Plasma Impresario's Opus-target export without warnings.
+  Plasma Impresario refuses Plasma Opus's default exports because of
+  `TabShape=Accent`; see [Verification](#verification).
+- **Shared contract fully implemented in both apps:** no; the Plasma Impresario
+  repository is archived, so its copy can't be updated and the gap above can't
+  be fixed there
 
 ## Design principles
 
@@ -355,8 +361,45 @@ from exported/imported profile payloads:
 
 - `FolderColorRules`
 - `SuspendEffectsInHighContrast`
+- `WidgetStyle`, an app-local choice that isn't portable
 
 Keep this distinction explicit in cross-app exchange behavior.
+
+### App-specific tokens
+
+- Plasma Opus: `FolderIconsFollowAccent` (folder icons take the accent colour;
+  default on). Plasma Impresario has no such option and skips it with a
+  warning on import.
+- Plasma Impresario: the mail-only tokens listed above, left out of its
+  Opus-target exports. Plasma Opus skips them with a warning if they appear.
+
+### Verification
+
+Run on 2026-12-23 for [#792](https://github.com/mikepadiernos/opus-fm/issues/792)
+against Plasma Impresario `7c69d639`:
+
+1. **Impresario to Opus:** `ThemeProfilesTest::importsAPlasmaImpresarioExport`
+   imports what Plasma Impresario's export for Plasma Opus writes: every
+   profile option it has, with its defaults and a few changed values, the font
+   and stripe tokens already mapped to `FileListFont` and `StripeDetailsRows`,
+   and its mail-only tokens left out. The profile imports with no warnings;
+   options it doesn't have keep Plasma Opus's defaults. Mail-only tokens added
+   back are skipped with one warning each, and a file in Plasma Impresario's own
+   format is refused.
+2. **Unknown, missing and invalid tokens:**
+   `ThemeProfilesTest::missingEntriesUseDefaultsAndUnknownOnesWarn` and
+   `rejectsInvalidProfiles` cover unknown tokens (skipped with a warning),
+   missing ones (defaults) and invalid values (the profile is refused).
+3. **Opus to Impresario:** comparing the two apps' choice values, only
+   `TabShape` differs: Plasma Opus has `Accent`, its default, and Plasma
+   Impresario refuses the whole profile on a value it doesn't know. A default
+   Plasma Opus export therefore can't be imported into Plasma Impresario.
+   Choose another tab shape before exporting a profile to share. A mail client
+   that adopts this contract should accept `Accent`, or fall back to its default
+   for unknown choice values with a warning instead of refusing the profile.
+
+To repeat the check, export a profile from each app with its defaults and
+import it into the other.
 
 ### Validation and safety constraints
 
@@ -439,7 +482,9 @@ For both Plasma Impresario and Plasma Opus:
 
 ## Recommended next step
 
-Keep this file synchronized with the Plasma Impresario copy at
-`docs/integrations/plasma-design-system.md` and track contract revisions by date
-in both projects. Add and maintain cross-repo tests for profile round-trip,
-alias mapping and fallback behavior.
+The Plasma Impresario copy, at
+`docs/integrations/plasma-opus-design-system.md` in its archived repository,
+can't be updated; it still describes this copy as unmerged. Treat this file as
+the current contract, and record revisions here by date. When a mail client
+adopts the contract, start from the gap in [Verification](#verification) and add
+cross-repo tests for profile round-trip, alias mapping and fallback behavior.
