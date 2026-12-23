@@ -3,18 +3,23 @@
 #include "fileoperations.h"
 #include "folderview.h"
 #include "settings.h"
+#include "transferqueue.h"
 
+#include <KConfigGroup>
 #include <KFileItem>
 #include <KIO/DeleteJob>
 #include <KIO/DropJob>
 #include <KJob>
+#include <KSharedConfig>
 
 #include <QAbstractItemView>
+#include <QApplication>
 #include <QDBusConnection>
 #include <QDir>
 #include <QDropEvent>
 #include <QFile>
 #include <QMimeData>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -102,6 +107,12 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
+        // KIO reads its confirmations in this process; without them, trashing and deleting don't ask.
+        const KSharedConfigPtr kio = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals);
+        KConfigGroup confirmations = kio->group(QStringLiteral("Confirmations"));
+        confirmations.writeEntry("ConfirmTrash", false);
+        confirmations.writeEntry("ConfirmDelete", false);
+        kio->syncNow();
     }
 
     void init()
@@ -187,6 +198,61 @@ private Q_SLOTS:
             QTest::qWait(100);
             QCOMPARE(selectedNames(view), QStringList({QStringLiteral("b.txt")}));
         }
+    }
+
+    void moveToTrashSelectsTheNextItem()
+    {
+        REQUIRE_SESSION_BUS();
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("b.txt"))});
+        KJob *job = FileOperations::trash({url(QStringLiteral("b.txt"))}, nullptr);
+        QVERIFY(job);
+        view.followRemoval({url(QStringLiteral("b.txt"))}, job);
+        QSignalSpy finished(job, &KJob::result);
+        QVERIFY(finished.wait(15000));
+        if (job->error()) {
+            QSKIP(qPrintable(QStringLiteral("The trash is unavailable: %1").arg(job->errorString())));
+        }
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
+    }
+
+    void deletePermanentlySelectsTheNextItem()
+    {
+        REQUIRE_SESSION_BUS();
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("d.txt"))});
+        KJob *job = FileOperations::deletePermanently({url(QStringLiteral("d.txt"))}, nullptr);
+        QVERIFY(job);
+        view.followRemoval({url(QStringLiteral("d.txt"))}, job);
+        QSignalSpy finished(job, &KJob::result);
+        QVERIFY(finished.wait(15000));
+        QCOMPARE(job->error(), 0);
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
+    }
+
+    void queuedMoveSelectsTheNextItem()
+    {
+        REQUIRE_SESSION_BUS();
+        QTemporaryDir target;
+        QVERIFY(target.isValid());
+        FolderView view;
+        openView(view);
+        view.selectUrls({url(QStringLiteral("b.txt"))});
+        // As Move to Other Pane and the Move To menu do.
+        KJob *job = FileOperations::move({url(QStringLiteral("b.txt"))}, QUrl::fromLocalFile(target.path()), nullptr);
+        QVERIFY(job);
+        view.followRemoval({url(QStringLiteral("b.txt"))}, job);
+        QSignalSpy finished(job, &KJob::result);
+        QVERIFY(finished.wait(15000));
+        QCOMPARE(job->error(), 0);
+        QVERIFY(QFile::exists(target.filePath(QStringLiteral("b.txt"))));
+        QTRY_COMPARE(view.itemCount(), 3);
+        QTRY_COMPARE(selectedNames(view), QStringList({QStringLiteral("c.txt")}));
+        FileOperations::transferQueue()->clearFinished();
     }
 
     void ignoresExternalRemovals()
@@ -277,6 +343,21 @@ private Q_SLOTS:
     }
 };
 
-QTEST_MAIN(RemovalSelectionUiTest)
+int main(int argc, char **argv)
+{
+    // The trash worker runs in its own process, so isolate it through the environment rather than test mode alone.
+    QTemporaryDir home;
+    if (!home.isValid()) {
+        return 1;
+    }
+    qputenv("HOME", home.path().toLocal8Bit());
+    qputenv("XDG_CONFIG_HOME", home.filePath(QStringLiteral("config")).toLocal8Bit());
+    qputenv("XDG_DATA_HOME", home.filePath(QStringLiteral("data")).toLocal8Bit());
+    qputenv("XDG_CACHE_HOME", home.filePath(QStringLiteral("cache")).toLocal8Bit());
+    qputenv("XDG_STATE_HOME", home.filePath(QStringLiteral("state")).toLocal8Bit());
+    QApplication app(argc, argv);
+    RemovalSelectionUiTest test;
+    return QTest::qExec(&test, argc, argv);
+}
 
 #include "removalselectionuitest.moc"
