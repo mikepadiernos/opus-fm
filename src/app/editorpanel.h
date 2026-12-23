@@ -167,6 +167,8 @@ private:
     QLabel *m_visualStatus = nullptr;
     DraftStore m_drafts;
     QString m_draftId;
+    /// The draft restored into the document, removed once its contents are saved.
+    std::optional<DraftStore::Draft> m_restoredDraft;
     QTimer *m_draftTimer = nullptr;
     QLabel *m_draftStatus = nullptr;
     QWidget *m_recovery = nullptr;

@@ -605,8 +605,11 @@ these limits, each tracked in its own issue:
 - **Draft retention:** Drafts are retained indefinitely by default. An optional
   age limit removes expired drafts unless they are locked by an active editor.
   Legacy drafts from versions without locking remain until explicitly discarded.
-  Restored drafts remain until discarded or expired, protecting another editor's
-  changes during recovery. ([#307][issue-307])
+  Restored drafts remain until their contents are saved, discarded or expired;
+  a restored draft that another editor holds or has changed since is kept,
+  protecting that editor's changes. Reloading a file that changed on disk
+  discards unsaved edits from the editor but keeps their draft for recovery.
+  ([#307][issue-307], [#516](https://github.com/mikepadiernos/opus-fm/issues/516))
 
   - **Recommendation:** Set an age limit if appropriate and explicitly discard
     unneeded legacy or restored drafts after checking their contents.
