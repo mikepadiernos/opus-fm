@@ -29,9 +29,11 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
+#include <QHash>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSet>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTest>
@@ -113,6 +115,93 @@ int storedNumber(const QString &entry)
     }
     return group.readEntry(item->key(), item->getDefault().toInt());
 }
+
+struct CheckRow {
+    const char *name;
+    QString page;
+    QString tab;
+    QString entry;
+    QString search;
+    // Whether the setting applies later or can be overridden, and says so.
+    bool noted;
+};
+
+const QList<CheckRow> &checkRows()
+{
+    static const QList<CheckRow> rows{
+        {"Interface › Previews", u"window"_s, u"previews"_s, u"ShowPreviews"_s, u"previews in new windows"_s, true},
+        {"Themes › Motion and Accessibility",
+         u"preferences-desktop-theme"_s,
+         u"motion-and-accessibility"_s,
+         u"SuspendEffectsInHighContrast"_s,
+         u"suspend blur, translucency"_s,
+         false},
+        {"Branding › Presentation", u"org.kde.opusfilemanager"_s, u"presentation"_s, u"StartupPresentation"_s, u"brief presentation of the logo"_s, false},
+        {"View › General", u"view-list-icons"_s, u"general"_s, u"ShowHiddenFiles"_s, u"hidden files in new windows"_s, true},
+        {"Keyboard › Hints", u"input-keyboard"_s, u"hints"_s, u"ShortcutHints"_s, u"shortcut hints while a key sequence waits"_s, false},
+        {"Tools › Search", u"utilities-terminal"_s, u"search"_s, u"RetainSearchHistory"_s, u"remember recent search queries"_s, false},
+        {"Tagging › Privacy", u"tag"_s, u"privacy"_s, u"AllowEmbeddedMetadataWrites"_s, u"writing library values into files"_s, false},
+        {"KDE Plasma › KRunner", u"plasma"_s, u"krunner"_s, u"RunnerEnabled"_s, u"saved workspaces and Favorites in KRunner"_s, false},
+        {"Remote and Cloud › Remote Drives", u"folder-cloud"_s, u"remote-drives"_s, u"RemoteDriveMountAtLogin"_s, u"system tray at login to mount"_s, true},
+        {"Remote and Cloud › LAN Sharing", u"folder-cloud"_s, u"lan-sharing"_s, u"LanShareAllowUploads"_s, u"allow uploads"_s, false},
+        {"Security › Encryption", u"security-high"_s, u"encryption"_s, u"AesCryptActions"_s, u"AES Crypt's encrypt and decrypt"_s, false},
+        {"Yazi Mode › Columns", u"view-file-columns"_s, u"columns"_s, u"YaziParentColumnVisible"_s, u"show the parent column"_s, true},
+        {"Context Menu › Actions", u"application-menu"_s, u"actions"_s, u"ShowMoveToOtherPane"_s, u"move to other pane"_s, false},
+        {"Folders › Metadata", u"folder"_s, u"metadata"_s, u"ShowFileRatings"_s, u"ratings in the rating column"_s, false},
+        {"Archives › Defaults", u"package-x-generic"_s, u"defaults"_s, u"ArchivePromptForPassword"_s, u"offer a password for ZIP"_s, false},
+        {"Workspaces › Search", u"view-grid"_s, u"search"_s, u"WorkspaceSearchByDefault"_s, u"limit new searches to the active workspace"_s, true},
+        {"Editor › Editor", u"view-pim-notes"_s, u"editor"_s, u"EditorWordWrap"_s, u"wrap long lines"_s, false},
+    };
+    return rows;
+}
+
+struct FieldRow {
+    const char *name;
+    QString page;
+    QString tab;
+    QString entry;
+    QString invalid;
+    QString valid;
+};
+
+const QList<FieldRow> &fieldRows()
+{
+    static const QList<FieldRow> rows{
+        {"Translation › Dates", u"preferences-desktop-locale"_s, u"dates"_s, u"CustomDateFormat"_s, u"--"_s, u"yyyy-MM-dd"_s},
+        {"Tools › File Tools", u"utilities-terminal"_s, u"file-tools"_s, u"ChecksumFileName"_s, u".."_s, u"sums.sha256"_s},
+        {"Gallery › Image Conversion", u"view-preview"_s, u"image-conversion"_s, u"GalleryBatchDestination"_s, u"relative/folder"_s, QDir::tempPath()},
+        {"Interface › Folders and Tabs", u"window"_s, u"folders-and-tabs"_s, u"HomeUrl"_s, u"relative/folder"_s, QDir::tempPath()},
+    };
+    return rows;
+}
+
+struct ArrowRow {
+    const char *name;
+    QString page;
+    QString tab;
+    QString entry;
+    QString search;
+};
+
+const QList<ArrowRow> &arrowRows()
+{
+    static const QList<ArrowRow> rows{
+        {"Tagging › Privacy: combo box", u"tag"_s, u"privacy"_s, u"NewLibraryStorage"_s, u"store metadata"_s},
+        {"Tools › File Tools: spin box", u"utilities-terminal"_s, u"file-tools"_s, u"SplitPartSizeMiB"_s, u"split part size"_s},
+        {"Preferences › Preferences Window: spin box", u"configure"_s, u"settings-dialog"_s, u"SidebarIconSize"_s, u"sidebar icon size"_s},
+        {"Applications › Media: combo box", u"applications-other"_s, u"media"_s, u"MediaBackend"_s, u"audio and video playback"_s},
+    };
+    return rows;
+}
+
+/// Top-level pages without a row, and where their settings are walked instead.
+const QHash<QString, QString> &pagesWithoutRows()
+{
+    static const QHash<QString, QString> pages{
+        {u"document-save"_s, u"Backup and Restore has actions rather than stored settings; SettingsDialogTest and SettingsRestoreTest cover them"_s},
+    };
+    return pages;
+}
 }
 
 class SettingsRepresentativePagesTest : public QObject
@@ -152,29 +241,44 @@ private Q_SLOTS:
         QDir(settingsFile()).removeRecursively();
     }
 
+    void everyTopLevelPageHasARow()
+    {
+        // A new page is walked once it has a row (#879).
+        QSet<QString> walked;
+        for (const CheckRow &row : checkRows()) {
+            walked.insert(row.page);
+        }
+        for (const FieldRow &row : fieldRows()) {
+            walked.insert(row.page);
+        }
+        for (const ArrowRow &row : arrowRows()) {
+            walked.insert(row.page);
+        }
+        QStringList missing;
+        QSet<QString> pages;
+        for (const PageRef &ref : m_dialog->pageRefs()) {
+            pages.insert(ref.page);
+            if (!walked.contains(ref.page) && !pagesWithoutRows().contains(ref.page) && !missing.contains(ref.page)) {
+                missing.append(ref.page);
+            }
+        }
+        QVERIFY2(missing.isEmpty(), qPrintable(u"Pages without a row: "_s + missing.join(u", "_s)));
+        for (auto it = pagesWithoutRows().cbegin(); it != pagesWithoutRows().cend(); ++it) {
+            QVERIFY2(pages.contains(it.key()), qPrintable(u"No longer a page: "_s + it.key()));
+            QVERIFY2(!walked.contains(it.key()), qPrintable(u"Has a row now: "_s + it.key()));
+        }
+    }
+
     void pageWorksThroughTheCycle_data()
     {
         QTest::addColumn<QString>("page");
         QTest::addColumn<QString>("tab");
         QTest::addColumn<QString>("entry");
         QTest::addColumn<QString>("search");
-        // Whether the setting applies later or can be overridden, and says so.
         QTest::addColumn<bool>("noted");
-        QTest::newRow("Interface › Previews") << u"window"_s << u"previews"_s << u"ShowPreviews"_s << u"previews in new windows"_s << true;
-        QTest::newRow("Themes › Motion and Accessibility")
-            << u"preferences-desktop-theme"_s << u"motion-and-accessibility"_s << u"SuspendEffectsInHighContrast"_s << u"suspend blur, translucency"_s << false;
-        QTest::newRow("Branding › Presentation") << u"org.kde.opusfilemanager"_s << u"presentation"_s << u"StartupPresentation"_s
-                                                 << u"brief presentation of the logo"_s << false;
-        QTest::newRow("View › General") << u"view-list-icons"_s << u"general"_s << u"ShowHiddenFiles"_s << u"hidden files in new windows"_s << true;
-        QTest::newRow("Keyboard › Hints") << u"input-keyboard"_s << u"hints"_s << u"ShortcutHints"_s << u"shortcut hints while a key sequence waits"_s << false;
-        QTest::newRow("Tools › Search") << u"utilities-terminal"_s << u"search"_s << u"RetainSearchHistory"_s << u"remember recent search queries"_s << false;
-        QTest::newRow("Tagging › Privacy") << u"tag"_s << u"privacy"_s << u"AllowEmbeddedMetadataWrites"_s << u"writing library values into files"_s << false;
-        QTest::newRow("KDE Plasma › KRunner") << u"plasma"_s << u"krunner"_s << u"RunnerEnabled"_s << u"saved workspaces and Favorites in KRunner"_s << false;
-        QTest::newRow("Remote and Cloud › Remote Drives")
-            << u"folder-cloud"_s << u"remote-drives"_s << u"RemoteDriveMountAtLogin"_s << u"system tray at login to mount"_s << true;
-        QTest::newRow("Remote and Cloud › LAN Sharing") << u"folder-cloud"_s << u"lan-sharing"_s << u"LanShareAllowUploads"_s << u"allow uploads"_s << false;
-        QTest::newRow("Security › Encryption") << u"security-high"_s << u"encryption"_s << u"AesCryptActions"_s << u"AES Crypt's encrypt and decrypt"_s
-                                               << false;
+        for (const CheckRow &row : checkRows()) {
+            QTest::newRow(row.name) << row.page << row.tab << row.entry << row.search << row.noted;
+        }
     }
 
     void pageWorksThroughTheCycle()
@@ -272,11 +376,9 @@ private Q_SLOTS:
         QTest::addColumn<QString>("entry");
         QTest::addColumn<QString>("invalid");
         QTest::addColumn<QString>("valid");
-        QTest::newRow("Translation › Dates") << u"preferences-desktop-locale"_s << u"dates"_s << u"CustomDateFormat"_s << u"--"_s << u"yyyy-MM-dd"_s;
-        QTest::newRow("Tools › File Tools") << u"utilities-terminal"_s << u"file-tools"_s << u"ChecksumFileName"_s << u".."_s << u"sums.sha256"_s;
-        QTest::newRow("Gallery › Image Conversion") << u"view-preview"_s << u"image-conversion"_s << u"GalleryBatchDestination"_s << u"relative/folder"_s
-                                                    << QDir::tempPath();
-        QTest::newRow("Interface › Folders and Tabs") << u"window"_s << u"folders-and-tabs"_s << u"HomeUrl"_s << u"relative/folder"_s << QDir::tempPath();
+        for (const FieldRow &row : fieldRows()) {
+            QTest::newRow(row.name) << row.page << row.tab << row.entry << row.invalid << row.valid;
+        }
     }
 
     void fieldIsCheckedThroughTheCycle()
@@ -346,6 +448,31 @@ private Q_SLOTS:
         QCOMPARE(currentText(entry), valid);
         QCOMPARE(storedText(entry), valid);
         QCOMPARE(text(edit->text()), valid);
+
+        // A failed save keeps Preferences open with the change, and can be retried (#879).
+        m_dialog->show();
+        QVERIFY(QTest::qWaitForWindowExposed(m_dialog.get()));
+        QVERIFY(m_dialog->showPageRef(ref));
+        QFile::remove(settingsFile());
+        QVERIFY(QDir().mkpath(settingsFile()));
+        edit->setFocus();
+        edit->clear();
+        QTest::keyClicks(edit, initial);
+        QVERIFY(problem->isHidden());
+        QTRY_VERIFY(applyButton()->isEnabled());
+        m_dialog->button(QDialogButtonBox::Ok)->click();
+        auto *message = m_dialog->findChild<KMessageWidget *>(u"settingsSaveMessage"_s);
+        QVERIFY(message);
+        QTRY_VERIFY(!message->isHidden());
+        QCOMPARE(message->messageType(), KMessageWidget::Error);
+        QVERIFY(m_dialog->isVisible());
+        QCOMPARE(currentText(entry), initial);
+        QVERIFY(QDir(settingsFile()).removeRecursively());
+        auto *retry = m_dialog->findChild<QAction *>(u"settingsSaveRetry"_s);
+        QVERIFY(retry);
+        retry->trigger();
+        QCOMPARE(message->messageType(), KMessageWidget::Positive);
+        QCOMPARE(storedText(entry), initial);
     }
 
     void controlIsChangedWithArrowKeys_data()
@@ -354,8 +481,9 @@ private Q_SLOTS:
         QTest::addColumn<QString>("tab");
         QTest::addColumn<QString>("entry");
         QTest::addColumn<QString>("search");
-        QTest::newRow("Tagging › Privacy: combo box") << u"tag"_s << u"privacy"_s << u"NewLibraryStorage"_s << u"store metadata"_s;
-        QTest::newRow("Tools › File Tools: spin box") << u"utilities-terminal"_s << u"file-tools"_s << u"SplitPartSizeMiB"_s << u"split part size"_s;
+        for (const ArrowRow &row : arrowRows()) {
+            QTest::newRow(row.name) << row.page << row.tab << row.entry << row.search;
+        }
     }
 
     void controlIsChangedWithArrowKeys()
