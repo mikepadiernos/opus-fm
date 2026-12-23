@@ -78,6 +78,8 @@ private:
     QLineEdit *m_name = nullptr;
     QComboBox *m_filters = nullptr;
     KMessageWidget *m_message = nullptr;
+    /// The folder shown when m_message was raised.
+    QUrl m_messageFolder;
     QDialogButtonBox *m_buttons = nullptr;
     QList<std::pair<QString, QWidget *>> m_choices;
     OverwriteConfirmation m_confirmOverwrite;
