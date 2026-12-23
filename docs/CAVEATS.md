@@ -125,7 +125,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Remote folder classification](#remote-folder-classification)            | [#876][issue-876], [#748][issue-748]                                                                             | ![Backlog][backlog]         |
 |                             | [Thumbnail cache](#thumbnail-cache)                                      | [#877][issue-877], [#749][issue-749]                                                                             | ![Backlog][backlog]         |
 |                             | [Unavailable-reason coverage](#unavailable-reason-coverage)              | [#878][issue-878], [#400][issue-400]                                                                             | ![Backlog][backlog]         |
-|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             | ![Development][development] |
+|                             | [Representative settings coverage](#representative-settings-coverage)    | [#879][issue-879], [#401][issue-401]                                                                             | ![Review][review]           |
 |                             | [Startup profiling coverage](#startup-profiling-coverage)                | [#880][issue-880], [#477][issue-477]                                                                             | ![Backlog][backlog]         |
 |                             | [Preferences opening time](#preferences-opening-time)                    | [#881][issue-881], [#479][issue-479]                                                                             | ![Backlog][backlog]         |
 |                             | [Test relinking](#test-relinking)                                        | [#882][issue-882], [#677][issue-677]                                                                             | ![Backlog][backlog]         |
@@ -1681,38 +1681,28 @@ and fixed.
 - **Status bar messages after navigation:** A folder error or occupied space
   result is withdrawn when its pane leaves that folder, unless a newer message
   has replaced it. A result that arrives after its pane has left the folder
-  still appears, names what it measured and isn't withdrawn. Other status bar
+  starts with that folder's name and isn't withdrawn. Other status bar
   messages, such as operation errors, aren't tied to a folder and still stay.
-- **Yazi status unlinks for good:** Once a pane leaves the folder of a search
-  started with its Yazi keys, its status row no longer follows that search, even
-  after returning to the folder.
-- **Live search offer:** **Search Current Folder Live** is withdrawn whenever
-  the search panel moves to another folder, even if it later returns to the
-  folder searched.
-- **File chooser:** Unreadable folder metadata and other secondary folder errors
-  are no longer reported in the file chooser, where they were shown as a listing
-  failure.
 - **Local timing only:** The regressions use local folders. Slow remote
   listings, such as SFTP or WebDAV, haven't been checked for late results.
 
-- **Recommendation:** Read a status bar message with the item or folder it
-  names, since it can describe work started before the last navigation. After
-  leaving the folder of a search started with the Yazi keys, follow and cancel
-  it from the search panel. To repeat an indexed search live in another folder,
-  run the search again there. In the file chooser, open the folder in Plasma
-  Opus to see secondary folder errors. A folder error or occupied space result
-  clears when its pane leaves that folder. Report any pane, panel or dialog that
-  shows results for an item or folder no longer shown, with the steps and
-  whether the location was remote.
+- **Recommendation:** Read a status bar message with the folder it names; one
+  that starts with another folder's name describes work started before the last
+  navigation. While a pane is away from the folder of a search started with the
+  Yazi keys, follow and cancel it from the search panel; the status row returns
+  with the folder. To repeat an indexed search live in another folder, run the
+  search again there. A folder error or occupied space result clears when its
+  pane leaves that folder. Report any pane, panel or dialog that shows results
+  for an item or folder no longer shown, with the steps and whether the location
+  was remote.
   - Comment:
     [#830.7322091022](https://github.com/mikepadiernos/opus-fm/issues/830#issuecomment-7322091022)
 - **Proposed improvements:**
-  - Keep a result that arrives after its pane left the folder from looking
-    current, such as by withdrawing it or naming its folder.
-  - Add a shared request token helper in `src/core/` for asynchronous callbacks.
-  - Extend the hung remote benchmark to check late results with slow listings.
-  - Report secondary folder errors in the file chooser without treating them as
-    listing failures.
+  - Add a shared request token helper in `src/core/` for asynchronous callbacks,
+    and move the hand-written generation counters to it.
+  - Extend the hung remote benchmark to check late results with slow listings,
+    and check them against a real SFTP or WebDAV server
+    ([handoff](TODO.md#real-remote-server-checks)).
 
 ## Destructive confirmations
 
@@ -2242,9 +2232,12 @@ changed.
   followed a minute after the operation ends.
 - **Originating pane only:** A pane that lists the same folder, or a folder the
   items are moved into, doesn't change its selection.
-- **Checked headlessly:** Deleting was checked in a headless session with a
-  private session bus. **Move to Trash** and the moves use the same path but
-  weren't run in automated tests or checked in a Plasma session.
+- **Checked headlessly:** `RemovalSelectionUiTest` runs **Move to Trash** into
+  an isolated trash, **Delete Permanently** and a queued move, as **Move to
+  Other Pane** and the **Move To** menu make, with a private session bus. None
+  of them was checked in a Plasma session, with its confirmation prompts and
+  key bindings
+  ([handoff](TODO.md#next-item-after-removal-on-plasma-843)).
 
 - **Recommendation:** To keep working from the keyboard after clearing items,
   use **Move to Trash** (<kbd>F8</kbd> or <kbd>Delete</kbd>), **Delete
@@ -2257,8 +2250,7 @@ changed.
   - Comment:
     [#843.7333696859](https://github.com/mikepadiernos/opus-fm/issues/843#issuecomment-7333696859)
 - **Proposed improvements:**
-  - Check **Move to Trash** and the moves in a Plasma session, and cover them in
-    automated tests.
+  - Check **Move to Trash** and the moves in a Plasma session.
 
 ## Hidden items last
 
@@ -6979,31 +6971,31 @@ Cancel, a failed save and the notes on later or shared effects
 representative, not exhaustive; see
 [settings](refinements/04-settings.md#focused-tests) for the tabs and steps.
 
-- **Few combo and spin rows:** Eleven check boxes, four checked text and folder
-  fields, one combo box (**Tagging › Privacy**) and one spin box (**Tools ›
-  File Tools**) are walked. Other combo boxes, spin boxes, list editors and
-  settings shared with KIO, the Places panel or global shortcuts aren't; the
-  dialog-wide tests and the tests of their own sections cover them.
-- **Manual rows:** A new page isn't walked until a row is added for it.
+- **Representative rows:** Seventeen check boxes, four checked text and folder
+  fields, two combo boxes and two spin boxes are walked, with a row on every
+  top-level page that has stored settings; `everyTopLevelPageHasARow` fails
+  when a page has none. Other combo boxes, spin boxes, list editors and
+  settings shared with KIO, the Places panel or global shortcuts aren't walked;
+  the dialog-wide tests and the tests of their own sections cover them.
 - **Save failures:** The test makes saving fail by replacing the settings file
-  with a folder, for the check boxes and the two arrow-key rows. The tests run
-  as root in the container, so a read-only file isn't exercised.
+  with a folder, for every row. The tests run as root in the container, so a
+  read-only file isn't exercised.
 - **Headless:** The walk runs offscreen without a Plasma session, so Orca and
   Plasma's own key handling aren't checked.
 
 - **Recommendation:** When a page is added, add a row for one of its settings,
   as the
   [settings pages checklist](development/settings-pages.md#checklist-for-a-new-page)
-  says. For another combo box, spin box or list editor, add a row of a matching
-  kind; the arrow-key rows show the pattern. Check a read-only settings file
-  as a normal user, and Orca, on Plasma. No workaround is needed: settings that
-  aren't walked are still covered by the dialog-wide tests for search, defaults,
-  validation, scope and impact.
+  says; the test fails until it has one. For another combo box, spin box or
+  list editor, add a row of a matching kind. Check a read-only settings file as
+  a normal user, and Orca, on Plasma
+  ([handoff](TODO.md#plasma-review-of-headless-checks)). No workaround is
+  needed: settings that aren't walked are still covered by the dialog-wide
+  tests for search, defaults, validation, scope and impact.
   - Comment:
     [#879.7354606497](https://github.com/mikepadiernos/opus-fm/issues/879#issuecomment-7354606497)
 - **Proposed improvements:**
-  - Add rows for the remaining combo boxes, spin boxes and list editors.
-  - Fail a dialog-wide test when a top-level page has no row.
+  - Add rows for list editors.
   - Walk a save failure with a read-only file when the tests don't run as root.
 
 ## Startup profiling coverage

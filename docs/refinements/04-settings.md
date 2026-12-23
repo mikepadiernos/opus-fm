@@ -921,33 +921,40 @@ of different kinds.
 | Defaults   | The tab's defaults restore it and Apply has nothing to do           | The tab's defaults clear the problem                            |
 | Apply      | The change is used and saved for the next start                     | A valid value is used and saved                                 |
 | Cancel     | Escape drops an edit that isn't applied                             | Escape drops an invalid edit and keeps the saved value          |
-| Save fails | Preferences stays open with an error; Retry saves the change        | Not walked; the check-box rows cover it                         |
+| Save fails | Preferences stays open with an error; Retry saves the change        | Preferences stays open with an error; Retry saves the change    |
 | Notes      | Later effects and overrides are noted in the tooltip, and only then | Not walked                                                      |
 
 | Area            | Tabs with a check box                                                              | Tabs with a checked field                          |
 | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Interface       | **Interface › Previews**                                                           | **Interface › Folders and Tabs** (home folder)     |
+| Interface       | **Interface › Previews**, **Context Menu › Actions**, **Folders › Metadata**       | **Interface › Folders and Tabs** (home folder)     |
 | Appearance      | **Themes › Motion and Accessibility**, **Branding › Presentation**                 | **Translation › Dates** (custom date format)       |
-| Views and tools | **View › General**, **Keyboard › Hints**, **Tools › Search**                       | **Tools › File Tools** (checksum file name)        |
+| Views and tools | **View › General**, **Yazi Mode › Columns**, **Keyboard › Hints**, **Tools › Search**, **Archives › Defaults**, **Editor › Editor** | **Tools › File Tools** (checksum file name)        |
+| Workspaces      | **Workspaces › Search**                                                            | None                                               |
 | Tagging         | **Tagging › Privacy**                                                              | None                                               |
 | Gallery         | None                                                                               | **Gallery › Image Conversion** (batch destination) |
 | Integrations    | **KDE Plasma › KRunner**, **Remote and Cloud › Remote Drives** and **LAN Sharing** | None                                               |
 | Security        | **Security › Encryption**                                                          | None                                               |
 
 - **Save failures:** The test replaces the settings file with a folder, so
-  writing it fails, then removes the folder before Retry.
+  writing it fails, then removes the folder before Retry. Check boxes, checked
+  fields and arrow-key controls all walk it.
 - **Arrow-key controls:** **Tagging › Privacy** changes the new-library storage
-  combo box and **Tools › File Tools** raises the split part size spin box.
-  Each is found by search, changed with Down or Up, and walked through Apply,
-  defaults, Cancel and a failed save.
-- **Notes:** Three of the check boxes must carry a note and the rest must not:
+  combo box, **Applications › Media** the playback combo box, **Tools › File
+  Tools** raises the split part size spin box and **Preferences › Preferences
+  Window** the sidebar icon size. Each is found by search, changed with Down or
+  Up, and walked through Apply, defaults, Cancel and a failed save.
+- **Notes:** Five of the check boxes must carry a note and the rest must not:
   **Show previews in new windows** and **Show hidden files in new windows**,
   which apply later and, for hidden files, can be overridden by a folder's saved
-  format, and **Start Plasma Opus in the system tray at login…**, which applies
-  at the next login.
-- **Later pages:** A new page adds a row for one of its settings. The
+  format, **Start Plasma Opus in the system tray at login…**, which applies at
+  the next login, and **Show the parent column** and **Limit new searches to
+  the active workspace's locations**, which a workspace can override.
+- **Every page:** `everyTopLevelPageHasARow` fails when a top-level page has no
+  row. **Backup and Restore** is the one exception: it has actions rather than
+  stored settings, and `SettingsDialogTest` and `SettingsRestoreTest` cover it.
+  A new page adds a row for one of its settings, as the
   [settings pages guide](../development/settings-pages.md#checklist-for-a-new-page)
-  says so.
+  says ([#879](https://github.com/mikepadiernos/opus-fm/issues/879)).
 
 Shared settings that aren't check boxes, such as KIO's, the Places panel's and
 global shortcuts, are covered by `SettingsConsistencyTest` and the tests of

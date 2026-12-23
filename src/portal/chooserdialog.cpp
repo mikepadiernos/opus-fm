@@ -201,7 +201,11 @@ ChooserDialog::ChooserDialog(const Request &request, QWidget *parent)
     connect(m_view, &FolderView::urlChanged, this, [this](const QUrl &url) {
         m_navigator->setLocationUrl(url);
         m_places->setUrl(url);
-        m_message->hide();
+        // The view reports problems with the new folder, such as unreadable metadata, before it says the
+        // folder changed, so only a message about the previous folder is hidden (#830).
+        if (!m_messageFolder.matches(url, QUrl::StripTrailingSlash)) {
+            m_message->hide();
+        }
         updateAcceptButton();
     });
     // Without this, a location that cannot be listed looks like an empty folder.
@@ -353,6 +357,7 @@ void ChooserDialog::updateAcceptButton()
 
 void ChooserDialog::showError(const QString &message)
 {
+    m_messageFolder = m_view->url();
     m_message->setText(message);
     m_message->show();
 }

@@ -1965,7 +1965,7 @@ void MainWindow::connectPane(Pane *pane)
     });
     connect(pane->yaziColumns(), &YaziColumns::searchCancelRequested, this, [this, pane] {
         SearchWidget *search = m_searchPanel->searchWidget();
-        if (m_yaziSearchPane != pane || !search->isRunning()) {
+        if (m_yaziSearchPane != pane || m_yaziSearchDetached || !search->isRunning()) {
             pane->yaziColumns()->clearSearchStatus();
             return;
         }
@@ -1975,10 +1975,18 @@ void MainWindow::connectPane(Pane *pane)
     connect(pane, &Pane::urlChanged, this, [this, pane](const QUrl &url) {
         syncLinkedPane(pane, url);
         recordFolderVisit(pane, url);
-        if (m_yaziSearchPane == pane && !url.matches(m_yaziSearchUrl, QUrl::StripTrailingSlash)) {
-            // The status row describes a search of the folder the pane has left.
-            pane->yaziColumns()->clearSearchStatus();
-            m_yaziSearchPane = nullptr;
+        if (m_yaziSearchPane == pane) {
+            // The status row describes a search of the folder the pane has left, and returns with it (#830).
+            const bool searched = url.matches(m_yaziSearchUrl, QUrl::StripTrailingSlash);
+            if (!searched && !m_yaziSearchDetached) {
+                m_yaziSearchDetached = true;
+                pane->yaziColumns()->clearSearchStatus();
+            } else if (searched && m_yaziSearchDetached) {
+                m_yaziSearchDetached = false;
+                if (!m_yaziSearchStatus.isEmpty() || m_yaziSearchRunning) {
+                    pane->yaziColumns()->setSearchStatus(m_yaziSearchStatus, m_yaziSearchRunning);
+                }
+            }
         }
         pane->view()->setFlat(m_flatLocations.contains(flatKey(url)));
         const bool clearedHoveredInformation = m_hoveredInformationPane == pane;
@@ -5645,14 +5653,20 @@ void MainWindow::showStatusMessage(const QString &message)
 
 void MainWindow::showFolderStatusMessage(Pane *pane, const QUrl &folder, const QString &message)
 {
-    // A result that arrives after its pane left the folder still names what it
-    // measured, but there is no shown folder left to withdraw it from.
+    // A result that arrives after its pane left the folder names the folder, so it doesn't look like the
+    // current folder's; there is no shown folder left to withdraw it from (#830).
     if (pane && pane->url() == folder) {
         m_folderStatusPane = pane;
         m_folderStatusFolder = folder;
         m_folderStatusText = message;
+        showStatusMessage(message);
+        return;
     }
-    showStatusMessage(message);
+    const QString name = folder.adjusted(QUrl::StripTrailingSlash).fileName();
+    showStatusMessage(i18nc("@info:status %1 is the folder a result is for, %2 the result",
+                            "In %1: %2",
+                            name.isEmpty() ? folder.toDisplayString(QUrl::PreferLocalFile) : name,
+                            message));
 }
 
 void MainWindow::withdrawFolderStatusMessage(Pane *pane, const QUrl &url)
@@ -7032,6 +7046,9 @@ void MainWindow::showYaziSearch(Pane *pane, bool contents)
     }
     m_yaziSearchPane = pane;
     m_yaziSearchUrl = pane->url();
+    m_yaziSearchDetached = false;
+    m_yaziSearchStatus.clear();
+    m_yaziSearchRunning = false;
     search->prepareFolderSearch(contents ? LiveSearch::Field::Contents : LiveSearch::Field::FileName);
     if (const QString limitation = search->locationLimitation(); !limitation.isEmpty()) {
         pane->yaziColumns()->setSearchStatus(limitation, false);
@@ -7040,7 +7057,9 @@ void MainWindow::showYaziSearch(Pane *pane, bool contents)
 
 void MainWindow::reportYaziSearch(const QString &status, bool running)
 {
-    if (m_yaziSearchPane) {
+    m_yaziSearchStatus = status;
+    m_yaziSearchRunning = running;
+    if (m_yaziSearchPane && !m_yaziSearchDetached) {
         m_yaziSearchPane->yaziColumns()->setSearchStatus(status, running);
     }
 }

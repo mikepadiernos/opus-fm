@@ -113,6 +113,8 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
+    /// Hides the live fallback until another search offers it.
+    void withdrawLiveFallback();
     bool start();
     bool startSearch();
     QString applyDefaultsNow();
@@ -164,6 +166,8 @@ private:
     QCheckBox *m_rank = nullptr;
     /// Repeats the last indexed search live in the current folder or workspace locations.
     QPushButton *m_liveFallback = nullptr;
+    /// The folder the live fallback was offered for; it shows again when the search returns to it.
+    QUrl m_liveFallbackFolder;
     QString m_lastText;
     LiveSearch::Field m_lastField = LiveSearch::Field::FileName;
     bool m_lastIndexed = false;
