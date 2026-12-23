@@ -223,7 +223,14 @@ OperationHistory *FileOperations::operationHistory()
 
 TransferQueue *FileOperations::transferQueue()
 {
-    static auto *queue = new TransferQueue(qApp);
+    static auto *queue = [] {
+        auto *created = new TransferQueue(qApp);
+        // Settings saved while transfers run apply to them at once (#501).
+        QObject::connect(Settings::self(), &Settings::configChanged, created, [created] {
+            created->setConcurrency(Settings::transferQueueEnabled() ? Settings::transferQueueConcurrency() : 0);
+        });
+        return created;
+    }();
     queue->setConcurrency(Settings::transferQueueEnabled() ? Settings::transferQueueConcurrency() : 0);
     return queue;
 }
@@ -251,7 +258,12 @@ KJob *enqueueTransfer(OperationRecord::Kind kind,
     const int conflict = retry ? int(Settings::EnumTransferConflictPolicy::Ask) : Settings::transferConflictPolicy();
     auto *transfer = FileOperations::transferQueue()->enqueue(
         OperationHistory::describe(kind, sources, destination),
-        [sources, destination, safeWindow, conflict, moving, retry, transferred] {
+        [sources, destination, safeWindow, conflict, moving, retry, transferred]() -> KJob * {
+            // KIO would take a missing destination folder as the new name of a single item (#500).
+            if (destination.isLocalFile() && !QFileInfo(destination.toLocalFile()).isDir()) {
+                return QueuedTransfer::failedJob(
+                    i18nc("@info %1 is a folder", "The destination folder %1 no longer exists.", destination.toDisplayString(QUrl::PreferLocalFile)));
+            }
             const KIO::JobFlags flags = conflict == Settings::EnumTransferConflictPolicy::Overwrite ? KIO::Overwrite : KIO::DefaultFlags;
             KIO::CopyJob *job = moving ? KIO::move(sources, destination, flags) : KIO::copy(sources, destination, flags);
             job->setAutoSkip(conflict == Settings::EnumTransferConflictPolicy::Skip);

@@ -340,6 +340,61 @@ private Q_SLOTS:
         second->finish();
     }
 
+    void resumingTheQueueKeepsIndividuallyPausedTransfers()
+    {
+        TransferQueue queue;
+        queue.setConcurrency(0);
+        FakeTransfer *first = nullptr;
+        FakeTransfer *second = nullptr;
+        auto *one = queue.enqueue(QStringLiteral("one"), [&] {
+            first = new FakeTransfer;
+            return first;
+        });
+        auto *two = queue.enqueue(QStringLiteral("two"), [&] {
+            second = new FakeTransfer;
+            return second;
+        });
+        QTRY_VERIFY(first && second);
+
+        // The user pauses one transfer, then pauses and resumes the whole queue (#501).
+        QVERIFY(one->suspend());
+        queue.setPaused(true);
+        QCOMPARE(two->state(), QueuedTransfer::State::Paused);
+        queue.setPaused(false);
+        QCOMPARE(two->state(), QueuedTransfer::State::Running);
+        QCOMPARE(one->state(), QueuedTransfer::State::Paused);
+
+        QVERIFY(one->resume());
+        QCOMPARE(one->state(), QueuedTransfer::State::Running);
+        first->finish();
+        second->finish();
+    }
+
+    void externallyCanceledJobIsShownAsFailed()
+    {
+        TransferQueue queue;
+        queue.setConcurrency(1);
+        FakeTransfer *first = nullptr;
+        FakeTransfer *second = nullptr;
+        auto *one = queue.enqueue(QStringLiteral("one"), [&] {
+            first = new FakeTransfer;
+            return first;
+        });
+        auto *two = queue.enqueue(QStringLiteral("two"), [&] {
+            second = new FakeTransfer;
+            return second;
+        });
+        QTRY_VERIFY(first);
+
+        // Another job tracker, such as Plasma's, can cancel the job directly (#501).
+        QVERIFY(first->kill(KJob::EmitResult));
+        QCOMPARE(one->state(), QueuedTransfer::State::Failed);
+        QVERIFY(one->error() != 0);
+        QTRY_VERIFY(second);
+        QCOMPARE(two->state(), QueuedTransfer::State::Running);
+        second->finish();
+    }
+
     void resumesSuspendedTransfers()
     {
         TransferQueue queue;

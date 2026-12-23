@@ -15,8 +15,10 @@
 #include <QAbstractItemView>
 #include <QDir>
 #include <QFile>
+#include <QPointer>
 #include <QScopeGuard>
 #include <QScrollBar>
+#include <QSet>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStyle>
@@ -487,6 +489,192 @@ private Q_SLOTS:
         QTRY_COMPARE(view->selectedItems().size(), 1);
         QTest::qWait(100);
         QCOMPARE(view->selectedItems().first().url(), otherUrl);
+    }
+
+    /// Folders a, with 80 files and a subfolder sub, and b, with one file, for the loading tests (#497).
+    static bool makeLoadingFolders(const QTemporaryDir &root)
+    {
+        if (!QDir(root.path()).mkpath(QStringLiteral("a/sub")) || !QDir(root.path()).mkdir(QStringLiteral("b"))) {
+            return false;
+        }
+        for (int i = 0; i < 80; ++i) {
+            QFile file(root.filePath(QStringLiteral("a/%1.txt").arg(i, 3, 10, QLatin1Char('0'))));
+            if (!file.open(QIODevice::WriteOnly)) {
+                return false;
+            }
+        }
+        QFile other(root.filePath(QStringLiteral("b/other.txt")));
+        return other.open(QIODevice::WriteOnly);
+    }
+
+    static QList<QUrl> selectedUrls(FolderView *view)
+    {
+        QList<QUrl> urls;
+        for (const KFileItem &item : view->selectedItems()) {
+            urls.append(item.url());
+        }
+        return urls;
+    }
+
+    void closingARevealingTabDoesNotRevealInTheNextTab()
+    {
+        QTemporaryDir root;
+        QVERIFY(makeLoadingFolders(root));
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a")));
+        const QUrl b = QUrl::fromLocalFile(root.filePath(QStringLiteral("b")));
+        const QUrl revealed = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/070.txt")));
+        MainWindow window;
+        Pane *pane = paneWith(window, {b});
+        window.resize(600, 300);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = pane->view();
+        QTRY_VERIFY(!view->isLoading());
+
+        // A tab for a that was never shown takes the revealing tab's place when it closes.
+        pane->openInNewTab(a, false);
+        pane->revealUrl(revealed);
+        QCOMPARE(pane->url(), a);
+        QVERIFY(pane->tabs()->closeTab(0));
+        QCOMPARE(pane->tabs()->currentIndex(), 0);
+        QCOMPARE(pane->url(), a);
+        QTRY_COMPARE(view->itemCount(), 81);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QVERIFY2(view->selectedItems().isEmpty(), "the closed tab's reveal isn't finished in the tab shown next");
+        QCOMPARE(view->currentView()->verticalScrollBar()->value(), 0);
+    }
+
+    void closingAnEarlierTabKeepsTheCurrentTabsReveal()
+    {
+        QTemporaryDir root;
+        QVERIFY(makeLoadingFolders(root));
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a")));
+        const QUrl b = QUrl::fromLocalFile(root.filePath(QStringLiteral("b")));
+        const QUrl revealed = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/070.txt")));
+        MainWindow window;
+        Pane *pane = paneWith(window, {b});
+        window.resize(600, 300);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = pane->view();
+        pane->openInNewTab(b, true);
+        QTRY_VERIFY(!view->isLoading());
+
+        // Closing an earlier tab shifts the revealing tab's index, but it is still the same tab.
+        pane->revealUrl(revealed);
+        QVERIFY(pane->tabs()->closeTab(0));
+        QCOMPARE(pane->url(), a);
+        QTRY_COMPARE(selectedUrls(view), QList<QUrl>{revealed});
+
+        // Moving the revealing tab keeps its reveal too.
+        pane->openInNewTab(b, false);
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        pane->revealUrl(revealed);
+        QVERIFY(pane->tabs()->moveTab(0, 1));
+        QCOMPARE(pane->tabs()->currentIndex(), 1);
+        QTRY_COMPARE(selectedUrls(view), QList<QUrl>{revealed});
+    }
+
+    void goingUpThenSwitchingToASameFolderTabKeepsItsSelection()
+    {
+        QTemporaryDir root;
+        QVERIFY(makeLoadingFolders(root));
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a")));
+        const QUrl sub = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/sub")));
+        MainWindow window;
+        Pane *pane = paneWith(window, {sub});
+        window.resize(600, 300);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = pane->view();
+        QTRY_VERIFY(!view->isLoading());
+
+        // Go Up selects the folder left in its own tab, not in another tab showing the parent.
+        pane->openInNewTab(a, false);
+        pane->goUp();
+        QCOMPARE(pane->url(), a);
+        pane->tabs()->setCurrentIndex(1);
+        QCOMPARE(pane->url(), a);
+        QTRY_COMPARE(view->itemCount(), 81);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QVERIFY2(!selectedUrls(view).contains(sub), "the other tab's Go Up doesn't select its folder here");
+
+        // In its own tab, Go Up still selects the folder left.
+        pane->tabs()->setCurrentIndex(0);
+        pane->setUrl(sub);
+        QTRY_VERIFY(!view->isLoading());
+        pane->goUp();
+        QTRY_COMPARE(selectedUrls(view), QList<QUrl>{sub});
+    }
+
+    void movingALoadingTabToANewWindowKeepsItsState()
+    {
+        QTemporaryDir root;
+        QVERIFY(makeLoadingFolders(root));
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a")));
+        const QUrl b = QUrl::fromLocalFile(root.filePath(QStringLiteral("b")));
+        const QUrl selected = QUrl::fromLocalFile(root.filePath(QStringLiteral("a/005.txt")));
+        const QUrl otherUrl = QUrl::fromLocalFile(root.filePath(QStringLiteral("b/other.txt")));
+        MainWindow window;
+        Pane *pane = paneWith(window, {a});
+        window.resize(600, 300);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        FolderView *view = pane->view();
+        QTRY_COMPARE(view->itemCount(), 81);
+        view->selectUrls({selected});
+        pane->setUrl(b);
+        QTRY_VERIFY(!view->isLoading());
+        pane->openInNewTab(b, true);
+        QTRY_VERIFY(!view->isLoading());
+        view->selectUrls({otherUrl});
+
+        // The first tab goes back to a, and moves to a new window before its listing finishes.
+        pane->tabs()->setCurrentIndex(0);
+        QTRY_VERIFY(!view->isLoading());
+        pane->goBack();
+        QCOMPARE(pane->url(), a);
+        QPointer<MainWindow> moved = window.moveTabToNewWindow(pane, 0);
+        QVERIFY(moved);
+        const auto closeMoved = qScopeGuard([&moved] {
+            delete moved.data();
+        });
+        Q_EMIT view->loadingChanged(false);
+
+        // The tab left behind keeps its own selection.
+        QCOMPARE(pane->url(), b);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QCOMPARE(selectedUrls(view), QList<QUrl>{otherUrl});
+
+        // The moved tab gets its state back in the new window. The new window lists the folder while the old
+        // pane may still be listing it, and KIO can then report some items to the new lister twice; see
+        // "Folders listed twice at once" in docs/CAVEATS.md. This test is about the tab's state, so it counts
+        // each item once.
+        FolderView *movedView = moved->activePane()->view();
+        QCOMPARE(moved->activePane()->url(), a);
+        QTRY_VERIFY(movedView->itemCount() >= 81 && !movedView->isLoading());
+        const auto selectedOnce = [movedView] {
+            const QList<QUrl> urls = selectedUrls(movedView);
+            return QSet<QUrl>(urls.cbegin(), urls.cend());
+        };
+        QTRY_COMPARE(selectedOnce(), QSet<QUrl>{selected});
+
+        // A late end of loading in one pane leaves the other pane's selection alone.
+        Pane *other = window.inactivePane();
+        QVERIFY(other && other != pane);
+        other->setUrl(b);
+        QTRY_VERIFY(!other->view()->isLoading());
+        other->view()->selectUrls({otherUrl});
+        pane->setUrl(a);
+        Q_EMIT view->loadingChanged(false);
+        QTRY_VERIFY(!view->isLoading());
+        QTest::qWait(100);
+        QCOMPARE(other->url(), b);
+        QCOMPARE(selectedUrls(other->view()), QList<QUrl>{otherUrl});
     }
 
     void historyRestoresSelectionInsideExpandedFolders()

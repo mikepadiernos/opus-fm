@@ -423,9 +423,13 @@ install(FILES icons/symbolic/org.kde.opusfilemanager-symbolic.svg DESTINATION ${
 # viewer opens it at the topic for where help was asked. Keep the list in step
 # with HelpTopics::installedDocuments().
 set(opusfm_help_dir ${KDE_INSTALL_DATADIR}/opus-file-manager/help)
-install(FILES ${PROJECT_SOURCE_DIR}/README.md DESTINATION ${opusfm_help_dir})
+install(FILES ${PROJECT_SOURCE_DIR}/README.md ${PROJECT_SOURCE_DIR}/preview.png DESTINATION ${opusfm_help_dir})
 install(FILES ${PROJECT_SOURCE_DIR}/docs/CAVEATS.md DESTINATION ${opusfm_help_dir}/docs)
 install(FILES ${PROJECT_SOURCE_DIR}/docs/guides/keyboard.md ${PROJECT_SOURCE_DIR}/docs/guides/tagging.md ${PROJECT_SOURCE_DIR}/docs/guides/yazi-mode.md
+              ${PROJECT_SOURCE_DIR}/docs/guides/panes-and-folders.md
         DESTINATION ${opusfm_help_dir}/docs/guides)
 install(FILES ${PROJECT_SOURCE_DIR}/docs/integrations/kde-plasma.md ${PROJECT_SOURCE_DIR}/docs/integrations/nextcloud.md
+              ${PROJECT_SOURCE_DIR}/docs/integrations/plasma-impresario.md
         DESTINATION ${opusfm_help_dir}/docs/integrations)
+# The screenshots the documents show; the help viewer loads images only from here.
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/docs/screenshots/ DESTINATION ${opusfm_help_dir}/docs/screenshots FILES_MATCHING PATTERN "*.png")

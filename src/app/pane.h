@@ -448,6 +448,8 @@ private:
     void saveHistoryViewState();
     void restoreHistoryViewState();
     void startReveal(const QUrl &folder, const QList<QUrl> &items);
+    /// Forgets the items a reveal or Go Up was waiting to select.
+    void clearPendingSelection();
     void finishReveal();
     /// Opens @p folder and selects @p item once it is listed.
     void showFolderItem(const QUrl &folder, const QUrl &item);
@@ -562,7 +564,6 @@ private:
     NavigationHistory::ViewState m_pendingViewState;
     QUrl m_revealFolder;
     QList<QUrl> m_revealItems;
-    int m_revealTab = -1;
     QUrl m_shownItemFolder;
     QUrl m_shownItem;
     quint64 m_viewStateGeneration = 0;

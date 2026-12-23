@@ -32,7 +32,8 @@ are grouped by milestone or cross-cutting work:
 | [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
-| [Caveat blockers](#caveat-blockers)                                | 4        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
+| [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor) |
+| [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
 
 ## Caveat closure queue
 
@@ -60,11 +61,8 @@ implementation work in increasing difficulty.
 
 Current implementation target: issue
 [#843](https://github.com/mikepadiernos/opus-fm/issues/843), **Next item after
-removal**, in **Review**.
-[#944](https://github.com/mikepadiernos/opus-fm/pull/944) made **Cut** and
-**Paste** moves select the next remaining item; removed items are now followed
-until KIO reports them, and drag-and-drop moves within Plasma Opus are followed
-too. Checking **Move to Trash** and the moves in a Plasma session remains.
+removal**, in **Review**. Its behaviour and automated tests are complete; only
+the [Plasma check](#next-item-after-removal-on-plasma-843) remains.
 
 Every handoff, in the order it appears:
 
@@ -136,10 +134,13 @@ Every handoff, in the order it appears:
 | [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
-| [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
+| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Completed |
+| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Completed |
+| [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
+| [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869], [#1236]                                                                         | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
-| [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#767], [#769]                                                                                                                 | Development (#767, #769), Backlog                 |
-| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875] | Backlog                                           |
+| [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#830], [#767], [#769]                                                                                                         | Development (#767, #769), Review (#830), Backlog  |
+| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879], [#840], [#855] | Review (#840, #855, #879); others Backlog |
 
 ## How to use these handoffs
 
@@ -2420,6 +2421,65 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 3. Repeat the listing workloads on a slow USB disk and a network share, and an
    indexed search with Baloo enabled.
 
+## Edge-case checks
+
+These are the parts of [edge-case scenarios](EDGE.md) that the development
+container and CI can't test. Each scenario's automated part is covered, so the
+scenario is marked complete; these checks confirm it on a real desktop.
+
+### Transfer queue on Plasma and remote destinations (#499, #501)
+
+- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Completed; the
+  scenarios are complete and these checks confirm them on a real desktop).
+- **Blocker:** The container has no Plasma job tracker and no remote server. KIO
+  copies local files in-process, so a destination that disappears mid-copy
+  can't be reproduced with local folders: the copy finishes before the test can
+  remove it.
+- **Confirmed state:** `TransferQueueTest` and `TransferQueueDialogTest` cover
+  cancelling a paused real copy part-way, which keeps complete copies of the
+  files already copied and starts the next transfer, and a job cancelled by
+  another job tracker ending as failed. They also cover the concurrency saved in
+  **Preferences** applying to running transfers, and resuming the queue leaving
+  transfers paused on their own.
+- **Caveat:** [Transfer queue](CAVEATS.md#transfer-queue) and
+  [Operations panel](CAVEATS.md#operations-panel).
+
+**Steps to resume:**
+
+1. On Plasma 6, queue a large copy to a disposable SFTP or SMB destination, then
+   stop the server or disconnect the network part-way. Check that the transfer
+   ends as **Failed** with an error, that the next queued transfer starts, and
+   that **Retry Failed** in **Tools › Operations…** retries the files that
+   weren't transferred.
+2. Close **Transfer Queue…** while a transfer runs. Pause, resume and cancel the
+   job from Plasma's job tracker, and check that the queue shows the paused job
+   as running until it's resumed, and the cancelled job as **Failed**, as the
+   caveat describes.
+3. Record the results in the caveats and on the issues, then remove this entry.
+
+### Editor changed on disk on Plasma (#516)
+
+- **Milestone and issues:** Cross-cutting. [#516] (Completed; the scenario is
+  complete and this check confirms it on a real desktop).
+- **Blocker:** KTextEditor shows its changed-on-disk message bar, with
+  **Reload** and **Ignore**, inside its view. The headless tests drive the
+  document's save and reload directly; the bar itself needs a Plasma session to
+  check.
+- **Confirmed state:** `EditorPanelTest` covers saving over a file another
+  program changed (it asks first, and declining keeps both versions), reloading
+  it with unsaved edits (they stay recoverable as a draft), and switching
+  documents after synchronized visual Markdown edits.
+- **Caveat:** [Editor](CAVEATS.md#editor).
+
+**Steps to resume:**
+
+1. On Plasma 6, open a text file in the editor panel and type without saving.
+2. Change the file in another editor and save it there. Check that the message
+   bar appears, that **Reload** asks before discarding the edits and then offers
+   them under **Recover draft**, and that **Ignore** keeps them and asks again
+   before saving over the other change.
+3. Record the result in the caveat and on the issue, then remove this entry.
+
 ## Caveat blockers
 
 These caveats can't be fixed or verified in the development container. Each
@@ -2430,10 +2490,36 @@ check the board before resuming.
 The blockers come from the caveat sections in [CAVEATS.md](CAVEATS.md). Where a
 section doesn't name its blocker, the entry says so.
 
+### Next item after removal on Plasma (#843)
+
+- **Milestone and issues:** Cross-cutting. [#843] (Review).
+- **Blocker:** The container has no Plasma session, so KIO's confirmation
+  prompts, the window's key bindings and a remote folder's removal reports
+  weren't checked together.
+- **Confirmed state:** `RemovalSelectionUiTest` covers **Move to Trash** into
+  an isolated trash, **Delete Permanently**, a queued move as **Move to Other
+  Pane** and **Move To** make, drag-and-drop moves, failed jobs, late reports
+  and external removals, with a private session bus.
+- **Caveat:** [Next item after removal](CAVEATS.md#next-item-after-removal).
+
+**Steps to resume:**
+
+1. On Plasma 6, in a local folder with items a to d, select b and press
+   <kbd>Delete</kbd>. Check that c is selected. Repeat with d selected and
+   check that c is selected.
+2. Repeat with <kbd>F6</kbd> (**Move to Other Pane**) and with the **Move To**
+   menu.
+3. Repeat with <kbd>Shift</kbd>+<kbd>Delete</kbd> through the real confirmation
+   prompt, which delays the job.
+4. Repeat in an SFTP folder, and check that the selection stops following a
+   minute after the operation if no removal is reported.
+5. Record the result in the caveat and on the issue. If it passes, move [#843]
+   to Completed, then remove this entry.
+
 ### Upstream KDE fixes
 
 - **Milestone and issues:** Cross-cutting. [#894] (Defined), [#36], [#374],
-  [#436], [#440], [#853], [#856] and [#869] (Backlog).
+  [#436], [#440], [#853], [#856], [#869] and [#1236] (Backlog).
 - **Blocker:** Each limit comes from a KDE component that Plasma Opus doesn't
   control:
   - [#894]: KArchive 6.33.0 in Fedora 44 rejects a valid 7z archive whose
@@ -2450,6 +2536,8 @@ section doesn't name its blocker, the entry says so.
     checks the affected items first. Choosing between them is a design decision.
   - [#869]: KDE Frameworks has no public API for the search field above the
     Preferences sidebar, so Plasma Opus finds it by an internal object name.
+  - [#1236]: KIO's directory lister can send items twice to a view that joins
+    a folder another view is still listing.
 - **Confirmed state:** CAVEATS.md records each limit with its current behaviour
   and a workaround. The fixes need upstream releases.
 - **Caveat:** [Archives](CAVEATS.md#archives), including
@@ -2521,17 +2609,19 @@ section doesn't name its blocker, the entry says so.
 
 ### Real remote server checks
 
-- **Milestone and issues:** Cross-cutting. [#265] and [#876] (Backlog). [#767]
-  and [#769] (Development) are Nextcloud caveats, covered by the
-  [M29](#m29-nextcloud-integration) and [M30](#m30-nextcloud-settings) entries.
+- **Milestone and issues:** Cross-cutting. [#265] and [#876] (Backlog), and
+  [#830] (Review). [#767] and [#769] (Development) are Nextcloud caveats,
+  covered by the [M29](#m29-nextcloud-integration) and
+  [M30](#m30-nextcloud-settings) entries.
 - **Blocker:** The container has no live remote server. [#265] needs remote
   archive inputs and destinations; the kind of server is inferred from the
   caveat text. [#876] needs real network and FUSE mounts, such as NFS, CIFS,
-  sshfs or rclone. [#767] and [#769] need the disposable Nextcloud server named
-  in their entries.
+  sshfs or rclone. [#830] needs a slow SFTP or WebDAV server. [#767] and
+  [#769] need the disposable Nextcloud server named in their entries.
 - **Confirmed state:** CAVEATS.md records what was checked and what wasn't.
 - **Caveat:** [Archives](CAVEATS.md#archives),
   [Remote folder classification](CAVEATS.md#remote-folder-classification),
+  [Late results](CAVEATS.md#late-results),
   [Nextcloud integration](CAVEATS.md#nextcloud-integration) and
   [Nextcloud settings](CAVEATS.md#nextcloud-settings).
 
@@ -2544,15 +2634,21 @@ section doesn't name its blocker, the entry says so.
    destinations. Record which combinations fail.
 3. For [#876], mount each type and check the remote-folder preview and size
    behaviour that the caveat section describes.
-4. For [#767] and [#769], follow the Nextcloud steps in the
+4. For [#830], open a large folder on a slow SFTP or WebDAV server, move the
+   pane to a local folder before the listing finishes, and check that no item,
+   error or status message from the remote folder appears in the local one.
+   Repeat with **Calculate Occupied Space** and a search started with the Yazi
+   keys.
+5. For [#767] and [#769], follow the Nextcloud steps in the
    [M29](#m29-nextcloud-integration) and [M30](#m30-nextcloud-settings) entries.
-5. Update the caveats with the results.
+6. Update the caveats with the results.
 
 ### Plasma review of headless checks
 
 - **Milestone and issues:** Cross-cutting. [#829], [#831], [#832], [#833],
   [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870],
-  [#871], [#872], [#873], [#874] and [#875] (Backlog).
+  [#871], [#872], [#873], [#874] and [#875] (Backlog), and [#840], [#855] and
+  [#879] (Review).
 - **Blocker:** Inferred from the caveat sections, which describe checks that ran
   headlessly, in automated tests or from source. These need a Plasma 6 desktop
   with a screen reader, real translations and the window sizes and scales the
@@ -2592,7 +2688,17 @@ section doesn't name its blocker, the entry says so.
 4. Check [#868] with real translations, long unbroken words and other scripts,
    at the smallest window size and at a high-DPI scale.
 5. Open the **Defaults** message box with long translations for [#862].
-6. Update each caveat and its issue with the results.
+6. For [#879], run `SettingsRepresentativePagesTest` as a normal user with the
+   settings file made read-only, and walk one representative row of each kind
+   with Orca.
+7. For [#840], install Plasma Opus and open **Help › Plasma Opus Handbook**, the
+   Preferences **Help** button and the dialog **Help** buttons with Orca. Check
+   that the screenshots in the README and the panes and folders guide show, and
+   that following links reads the target section.
+8. For [#855], open the inner file of a `.gz`, `.lzma` and `.Z` file in another
+   application and through the system file chooser, and extract each to another
+   pane.
+9. Update each caveat and its issue with the results.
 
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [#36]: https://github.com/mikepadiernos/opus-fm/issues/36
@@ -2635,6 +2741,9 @@ section doesn't name its blocker, the entry says so.
 [#472]: https://github.com/mikepadiernos/opus-fm/issues/472
 [#475]: https://github.com/mikepadiernos/opus-fm/issues/475
 [#491]: https://github.com/mikepadiernos/opus-fm/issues/491
+[#499]: https://github.com/mikepadiernos/opus-fm/issues/499
+[#501]: https://github.com/mikepadiernos/opus-fm/issues/501
+[#516]: https://github.com/mikepadiernos/opus-fm/issues/516
 [#563]: https://github.com/mikepadiernos/opus-fm/issues/563
 [#564]: https://github.com/mikepadiernos/opus-fm/issues/564
 [#565]: https://github.com/mikepadiernos/opus-fm/issues/565
@@ -2683,6 +2792,7 @@ section doesn't name its blocker, the entry says so.
 [#824]: https://github.com/mikepadiernos/opus-fm/issues/824
 [#825]: https://github.com/mikepadiernos/opus-fm/issues/825
 [#829]: https://github.com/mikepadiernos/opus-fm/issues/829
+[#830]: https://github.com/mikepadiernos/opus-fm/issues/830
 [#831]: https://github.com/mikepadiernos/opus-fm/issues/831
 [#832]: https://github.com/mikepadiernos/opus-fm/issues/832
 [#833]: https://github.com/mikepadiernos/opus-fm/issues/833
@@ -2691,8 +2801,11 @@ section doesn't name its blocker, the entry says so.
 [#836]: https://github.com/mikepadiernos/opus-fm/issues/836
 [#837]: https://github.com/mikepadiernos/opus-fm/issues/837
 [#838]: https://github.com/mikepadiernos/opus-fm/issues/838
+[#840]: https://github.com/mikepadiernos/opus-fm/issues/840
 [#842]: https://github.com/mikepadiernos/opus-fm/issues/842
+[#843]: https://github.com/mikepadiernos/opus-fm/issues/843
 [#853]: https://github.com/mikepadiernos/opus-fm/issues/853
+[#855]: https://github.com/mikepadiernos/opus-fm/issues/855
 [#856]: https://github.com/mikepadiernos/opus-fm/issues/856
 [#862]: https://github.com/mikepadiernos/opus-fm/issues/862
 [#867]: https://github.com/mikepadiernos/opus-fm/issues/867
@@ -2706,9 +2819,11 @@ section doesn't name its blocker, the entry says so.
 [#875]: https://github.com/mikepadiernos/opus-fm/issues/875
 [#876]: https://github.com/mikepadiernos/opus-fm/issues/876
 [#877]: https://github.com/mikepadiernos/opus-fm/issues/877
+[#879]: https://github.com/mikepadiernos/opus-fm/issues/879
 [#880]: https://github.com/mikepadiernos/opus-fm/issues/880
 [#881]: https://github.com/mikepadiernos/opus-fm/issues/881
 [#884]: https://github.com/mikepadiernos/opus-fm/issues/884
 [#894]: https://github.com/mikepadiernos/opus-fm/issues/894
 [#897]: https://github.com/mikepadiernos/opus-fm/issues/897
 [#1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
+[#1236]: https://github.com/mikepadiernos/opus-fm/issues/1236

@@ -8,6 +8,27 @@
 
 #include <utility>
 
+namespace
+{
+/// Fails with its error once the queue has connected to it.
+class FailedJob : public KJob
+{
+public:
+    explicit FailedJob(const QString &errorText)
+    {
+        setError(KJob::UserDefinedError);
+        setErrorText(errorText);
+        QTimer::singleShot(0, this, [this] {
+            emitResult();
+        });
+    }
+
+    void start() override
+    {
+    }
+};
+}
+
 QueuedTransfer::QueuedTransfer(QString description, Factory factory, TransferQueue *queue)
     : KJob(queue)
     , m_queue(queue)
@@ -54,6 +75,11 @@ TransferQueue *QueuedTransfer::queue() const
 void QueuedTransfer::start()
 {
     m_queue->schedule();
+}
+
+KJob *QueuedTransfer::failedJob(const QString &errorText)
+{
+    return new FailedJob(errorText);
 }
 
 void QueuedTransfer::begin()
@@ -225,12 +251,19 @@ void TransferQueue::setPaused(bool paused)
         return;
     }
     m_paused = paused;
-    const auto entries = m_entries;
-    for (QueuedTransfer *entry : entries) {
-        if (paused && entry->state() == QueuedTransfer::State::Running) {
-            entry->suspend();
-        } else if (!paused && entry->state() == QueuedTransfer::State::Paused) {
-            entry->resume();
+    if (paused) {
+        const auto entries = m_entries;
+        for (QueuedTransfer *entry : entries) {
+            if (entry->state() == QueuedTransfer::State::Running && entry->suspend()) {
+                m_pausedByQueue.append(entry);
+            }
+        }
+    } else {
+        const auto suspended = std::exchange(m_pausedByQueue, {});
+        for (const QPointer<QueuedTransfer> &entry : suspended) {
+            if (entry && m_entries.contains(entry) && entry->state() == QueuedTransfer::State::Paused) {
+                entry->resume();
+            }
         }
     }
     Q_EMIT changed();

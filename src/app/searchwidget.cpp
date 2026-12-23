@@ -775,7 +775,7 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
     connect(m_scope, &QComboBox::currentIndexChanged, this, [this](int index) {
         m_field->setItemText(1, index == Indexed ? i18nc("@item:inlistbox", "Indexed file contents") : i18nc("@item:inlistbox", "File contents (UTF-8 text)"));
         m_status->setText(scopeStatus(index, m_workspaceScope && m_workspaceScope().active && m_workspaceOnly->isChecked()));
-        m_liveFallback->hide();
+        withdrawLiveFallback();
         refreshIndexNotice(true);
     });
     connect(m_workspaceOnly, &QCheckBox::toggled, this, [this] {
@@ -860,6 +860,7 @@ SearchWidget::SearchWidget(const QUrl &folder, QWidget *parent, KSharedConfig::P
         if (m_appliedDefaults.offerLiveFallback && m_lastIndexed && !result.canceled && (m_lastWorkspaceOnly || m_folder.isLocalFile())) {
             m_liveFallback->setText(m_lastWorkspaceOnly ? i18nc("@action:button", "Search Workspace Locations Live")
                                                         : i18nc("@action:button", "Search Current Folder Live"));
+            m_liveFallbackFolder = m_folder;
             m_liveFallback->show();
         }
         m_status->setText(status);
@@ -882,14 +883,20 @@ SearchWidget::~SearchWidget()
     cancel();
 }
 
+void SearchWidget::withdrawLiveFallback()
+{
+    m_liveFallback->hide();
+    m_liveFallbackFolder.clear();
+}
+
 bool SearchWidget::setFolder(const QUrl &folder)
 {
     if (m_watcher.isRunning()) {
         return false;
     }
-    if (folder != m_folder && !m_lastWorkspaceOnly) {
-        // The live fallback offers to repeat the last search in the folder it ran for.
-        m_liveFallback->hide();
+    if (!m_lastWorkspaceOnly && !m_liveFallbackFolder.isEmpty()) {
+        // The live fallback offers to repeat the last search in the folder it ran for, and returns with it (#830).
+        m_liveFallback->setVisible(folder == m_liveFallbackFolder);
     }
     m_folder = folder;
     m_folderLabel->setText(folder.toDisplayString());
@@ -1070,7 +1077,7 @@ QString SearchWidget::applyDefaultsNow()
         m_rank->setHidden(!defaults.offerRanking);
     }
     if (m_liveFallback && !defaults.offerLiveFallback) {
-        m_liveFallback->hide();
+        withdrawLiveFallback();
     }
     return notice;
 }
@@ -1368,7 +1375,7 @@ bool SearchWidget::startSearch()
     m_results->clear();
     m_errors->clear();
     m_errors->hide();
-    m_liveFallback->hide();
+    withdrawLiveFallback();
     m_lastText = m_query->text();
     m_lastField = fieldAt(m_field->currentIndex());
     m_lastIndexed = m_scope->currentIndex() == Indexed;
