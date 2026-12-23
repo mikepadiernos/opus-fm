@@ -23,7 +23,9 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
+#include <QImage>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QScrollBar>
 #include <QStandardPaths>
 #include <QTabWidget>
@@ -31,6 +33,7 @@
 #include <QTest>
 #include <QTextBlock>
 #include <QTextBrowser>
+#include <QTextDocument>
 
 using namespace Qt::StringLiterals;
 
@@ -161,13 +164,54 @@ private Q_SLOTS:
         QVERIFY(opened.isEmpty());
         viewer.followLink(QUrl(u"docs/ROADMAP.md#m32"_s));
         viewer.followLink(QUrl(u"https://kde.org/"_s));
-        QCOMPARE(opened, (QList<QUrl>{QUrl(u"https://github.com/mikepadiernos/plasma-opus/blob/main/docs/ROADMAP.md#m32"_s), QUrl(u"https://kde.org/"_s)}));
+        QCOMPARE(opened, (QList<QUrl>{QUrl(u"https://github.com/mikepadiernos/opus-fm/blob/main/docs/ROADMAP.md#m32"_s), QUrl(u"https://kde.org/"_s)}));
         QCOMPARE(viewer.topic().document, u"README.md"_s);
 
         // Links that leave the documentation are ignored.
         viewer.followLink(QUrl(u"../../etc/passwd"_s));
         QCOMPARE(opened.size(), 2);
         QCOMPARE(viewer.topic().document, u"README.md"_s);
+    }
+
+    void showsInstalledScreenshotsButNotRemoteImages()
+    {
+        QImage wide(1200, 300, QImage::Format_RGB32);
+        wide.fill(Qt::red);
+        QVERIFY(QDir().mkpath(helpRoot() + u"docs/screenshots"_s));
+        QVERIFY(wide.save(helpRoot() + u"docs/screenshots/wide.png"_s));
+        QVERIFY(writeDocument(u"docs/guides/tagging.md"_s,
+                              "# Tagging\n\n![Wide](../screenshots/wide.png)\n\n![Badge](https://img.shields.io/badge.png)\n\n"
+                              "[Full size](../screenshots/wide.png)\n"));
+        const auto cleanup = qScopeGuard([] {
+            QFile::remove(helpRoot() + u"docs/guides/tagging.md"_s);
+            QDir(helpRoot() + u"docs/screenshots"_s).removeRecursively();
+        });
+        HelpViewer viewer;
+        QList<QUrl> opened;
+        viewer.setUrlOpener([&opened](const QUrl &url) {
+            opened.append(url);
+        });
+        viewer.showTopic({u"docs/guides/tagging.md"_s, QString()});
+        QTextDocument *document = viewer.browser()->document();
+
+        // The installed screenshot is shown, narrowed to the reading width (#840).
+        const QUrl local = QUrl::fromLocalFile(HelpTopics::localPath(u"docs/screenshots/wide.png"_s));
+        const QImage shown = document->resource(QTextDocument::ImageResource, local).value<QImage>();
+        QCOMPARE(shown.width(), 640);
+        QCOMPARE(shown.pixelColor(10, 10), QColor(Qt::red));
+        QVERIFY(document->toPlainText().contains(u"Badge"_s));
+        QVERIFY(document->toPlainText().contains(u"Full size"_s));
+        QVERIFY2(document->toHtml().contains(u"<img src=\""_s + QString::fromUtf8(local.toEncoded())), qPrintable(document->toHtml()));
+
+        // Remote images and files outside the help aren't loaded.
+        QCOMPARE(viewer.browser()->loadResource(QTextDocument::ImageResource, QUrl(u"https://img.shields.io/badge.png"_s)).value<QImage>().size(), QSize(1, 1));
+        QCOMPARE(viewer.browser()->loadResource(QTextDocument::ImageResource, QUrl::fromLocalFile(m_root.filePath(u"a"_s))).value<QImage>().size(),
+                 QSize(1, 1));
+
+        // A link to the screenshot opens it in the image viewer rather than as a document.
+        viewer.followLink(QUrl(u"../screenshots/wide.png"_s));
+        QCOMPARE(opened, QList<QUrl>{local});
+        QCOMPARE(viewer.topic().document, u"docs/guides/tagging.md"_s);
     }
 
     void explainsMissingHelp()

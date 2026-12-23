@@ -9,6 +9,7 @@
 #include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QPushButton>
 #include <QScrollBar>
@@ -18,20 +19,29 @@
 
 namespace
 {
-/// Shows the help without loading anything it refers to, from disk or the network.
+/// The widest an image is shown, in logical pixels, so screenshots fit the reading width.
+constexpr int MaxImageWidth = 640;
+
+/// Shows the help, loading only the images installed with it and nothing from the network.
 class HelpBrowser : public QTextBrowser
 {
 public:
     using QTextBrowser::QTextBrowser;
 
-    QVariant loadResource(int type, const QUrl &) override
+    QVariant loadResource(int type, const QUrl &url) override
     {
-        if (type == QTextDocument::ImageResource) {
-            QImage blank(1, 1, QImage::Format_ARGB32);
-            blank.fill(Qt::transparent);
-            return blank;
+        if (type != QTextDocument::ImageResource) {
+            return {};
         }
-        return {};
+        const QString root = HelpTopics::installedRoot();
+        const QString path = url.isLocalFile() ? QFileInfo(url.toLocalFile()).canonicalFilePath() : QString();
+        QImage image;
+        if (!root.isEmpty() && !path.isEmpty() && path.startsWith(QFileInfo(root).canonicalFilePath() + QLatin1Char('/')) && image.load(path)) {
+            return image.width() > MaxImageWidth ? image.scaledToWidth(MaxImageWidth, Qt::SmoothTransformation) : image;
+        }
+        QImage blank(1, 1, QImage::Format_ARGB32);
+        blank.fill(Qt::transparent);
+        return blank;
     }
 };
 
@@ -158,9 +168,15 @@ void HelpViewer::followLink(const QUrl &link)
         scrollToSection(target.section);
         return;
     }
-    if (HelpTopics::localPath(target.document).isEmpty()) {
+    const QString path = HelpTopics::localPath(target.document);
+    if (path.isEmpty()) {
         // Only part of the documentation is installed; the rest is online.
         m_openUrl(HelpTopics::onlineUrl(target));
+        return;
+    }
+    if (!target.document.endsWith(QLatin1String(".md"), Qt::CaseInsensitive)) {
+        // An installed screenshot opens in the image viewer.
+        m_openUrl(QUrl::fromLocalFile(path));
         return;
     }
     showTopic(target);
@@ -176,7 +192,7 @@ void HelpViewer::load(const HelpTopics::Topic &topic)
         return;
     }
     m_missing = false;
-    m_browser->document()->setMarkdown(HelpTopics::prepareMarkdown(QString::fromUtf8(file.readAll())));
+    m_browser->document()->setMarkdown(HelpTopics::prepareMarkdown(QString::fromUtf8(file.readAll()), topic.document));
     scrollToSection(topic.section);
 }
 
