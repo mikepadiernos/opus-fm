@@ -81,10 +81,17 @@ QUrl onlineUrl(const Topic &topic);
 Topic resolveLink(const QString &fromDocument, const QString &link);
 
 /**
- * @p markdown made readable without images, which the help doesn't load,
- * and without the HTML blocks Qt renders badly: images become their
- * alternative text, picture sources are dropped, HTML links, bold text and
- * paragraphs become Markdown, and GitHub alert markers become a bold label.
+ * @p markdown made readable in the help, without the images it doesn't
+ * load and the HTML blocks Qt renders badly. Images that @p document refers
+ * to and that are installed with the help, PNG and JPEG screenshots, stay as
+ * images of their local file; other images become their alternative text.
+ * Picture sources are dropped, HTML links, bold text and paragraphs become
+ * Markdown, and GitHub alert markers become a bold label.
+ * @param document the installed document @p markdown comes from, used to find
+ *        its images; without it, every image becomes its text
  */
-QString prepareMarkdown(const QString &markdown);
+QString prepareMarkdown(const QString &markdown, const QString &document = QString());
+
+/// The folder the help is installed in, or an empty string when it isn't installed.
+QString installedRoot();
 }

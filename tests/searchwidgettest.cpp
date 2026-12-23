@@ -996,12 +996,20 @@ private Q_SLOTS:
         start->click();
         QTRY_VERIFY_WITH_TIMEOUT(start->isEnabled(), 10000);
         QVERIFY(fallback->isVisible());
-        // The offer belongs to the folder searched; moving elsewhere withdraws it.
+        // The offer belongs to the folder searched; it hides elsewhere and returns with the folder (#830).
         QVERIFY(widget.setFolder(widget.folder()));
         QVERIFY(fallback->isVisible());
         QVERIFY(widget.setFolder(QUrl::fromLocalFile(QDir::tempPath())));
         QVERIFY(!fallback->isVisible());
         QVERIFY(widget.setFolder(QUrl::fromLocalFile(root.path())));
+        QVERIFY(fallback->isVisible());
+        // A change of scope withdraws it for good.
+        scope->setCurrentIndex(2);
+        QVERIFY(!fallback->isVisible());
+        scope->setCurrentIndex(1);
+        QVERIFY(widget.setFolder(QUrl::fromLocalFile(QDir::tempPath())));
+        QVERIFY(widget.setFolder(QUrl::fromLocalFile(root.path())));
+        QVERIFY(!fallback->isVisible());
         start->click();
         QTRY_VERIFY_WITH_TIMEOUT(start->isEnabled(), 10000);
         QVERIFY(fallback->isVisible());

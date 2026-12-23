@@ -661,6 +661,33 @@ private Q_SLOTS:
         QTRY_VERIFY(dialog.errorText().isEmpty());
     }
 
+    void reportsSecondaryFolderErrorsWithoutAListingFailure()
+    {
+        // Unreadable folder metadata is reported, but the folder is still listed (#830).
+        ChooserDialog dialog(request(Mode::Open));
+        waitForItems(dialog, 4);
+        QVERIFY(QDir(m_root.path()).mkpath(QStringLiteral("unreadable")));
+        QFile metadata(m_root.filePath(QStringLiteral("unreadable/.mfm.json")));
+        QVERIFY(metadata.open(QIODevice::WriteOnly));
+        QCOMPARE(metadata.write("{invalid"), 8);
+        metadata.close();
+        QFile item(m_root.filePath(QStringLiteral("unreadable/item.txt")));
+        QVERIFY(item.open(QIODevice::WriteOnly));
+        item.close();
+        const auto cleanup = qScopeGuard([this] {
+            QDir(m_root.filePath(QStringLiteral("unreadable"))).removeRecursively();
+        });
+        dialog.setFolder(url(QStringLiteral("unreadable")));
+        QTRY_VERIFY(!dialog.errorText().isEmpty());
+        QVERIFY2(!dialog.errorText().contains(QStringLiteral("could not be listed")), qPrintable(dialog.errorText()));
+        waitForItems(dialog, 1);
+        QTest::qWait(100);
+        QVERIFY2(!dialog.errorText().isEmpty(), "the report stays once the folder is listed");
+        // Leaving the folder clears the report.
+        dialog.setFolder(url(QStringLiteral("sub")));
+        QTRY_VERIFY(dialog.errorText().isEmpty());
+    }
+
     void startsInTheLastFolderWhenNoneIsSuggested()
     {
         Request open;

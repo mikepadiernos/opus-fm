@@ -509,13 +509,6 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(m_tabs, &TabModel::tabMoved, this, &Pane::workspaceLayoutChanged);
     connect(m_tabs, &TabModel::currentIndexChanged, this, &Pane::workspaceLayoutChanged);
     connect(m_tabs, &TabModel::tabStateChanged, this, &Pane::workspaceLayoutChanged);
-    connect(m_tabs, &TabModel::currentIndexChanged, this, [this](int index) {
-        if (m_revealTab >= 0 && index != m_revealTab) {
-            m_revealFolder.clear();
-            m_revealItems.clear();
-            m_revealTab = -1;
-        }
-    });
     connect(m_tabs, &TabModel::tabUrlChanged, this, [this](int index, const QUrl &) {
         updateTabText(index);
     });
@@ -529,11 +522,13 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
         }
     });
     connect(m_tabs, &TabModel::currentAboutToChange, this, &Pane::saveHistoryViewState);
+    // Leaving the current tab or its folder drops what it was about to select. Indexes shift when tabs
+    // close or move, so the selection is kept with the visit rather than an index (#497).
+    connect(m_tabs, &TabModel::currentAboutToChange, this, &Pane::clearPendingSelection);
     connect(m_tabs, &TabModel::currentUrlChanged, this, [this](const QUrl &url) {
         if (!m_revealFolder.isEmpty() && url != m_revealFolder) {
             m_revealFolder.clear();
             m_revealItems.clear();
-            m_revealTab = -1;
         }
         if (m_view->url().isValid() && m_view->url() != url && !Settings::retainFilterOnNavigation()) {
             m_filterBar->setFilter(NameFilter(QString(), m_filterBar->filter().scope()));
@@ -673,13 +668,7 @@ Pane::Pane(KFilePlacesModel *places, TabColors *colors, QWidget *parent, const Q
     connect(m_view, &FolderView::listingFailed, this, &Pane::folderStatusMessage);
     connect(m_view, &FolderView::operationFailed, this, &Pane::statusMessage);
     connect(m_view, &FolderView::dropRefused, this, &Pane::statusMessage);
-    connect(m_view, &FolderView::listingFailed, this, [this] {
-        m_shownItem.clear();
-        m_shownItemFolder.clear();
-        m_revealFolder.clear();
-        m_revealItems.clear();
-        m_revealTab = -1;
-    });
+    connect(m_view, &FolderView::listingFailed, this, &Pane::clearPendingSelection);
     connect(m_view, &FolderView::listingReady, this, &Pane::restoreHistoryViewState);
     connect(m_view, &FolderView::listingReady, this, &Pane::finishReveal);
     connect(m_view, &FolderView::listingReady, this, &Pane::selectShownItem);
@@ -1359,11 +1348,18 @@ void Pane::setUrl(const QUrl &url)
     m_tabs->setCurrentUrl(m_followSymlinks ? Symlinks::resolve(url) : url);
 }
 
+void Pane::clearPendingSelection()
+{
+    m_shownItem.clear();
+    m_shownItemFolder.clear();
+    m_revealFolder.clear();
+    m_revealItems.clear();
+}
+
 void Pane::revealUrl(const QUrl &url)
 {
     m_revealFolder.clear();
     m_revealItems.clear();
-    m_revealTab = -1;
     const QFileInfo item(url.toLocalFile());
     if (!url.isLocalFile() || !item.exists() || item.fileName().isEmpty()) {
         Q_EMIT statusMessage(i18nc("@info:status", "The search result is no longer available: %1", url.toDisplayString()));
@@ -1380,7 +1376,6 @@ void Pane::revealUrls(const QUrl &folder, const QList<QUrl> &items)
 {
     m_revealFolder.clear();
     m_revealItems.clear();
-    m_revealTab = -1;
     QList<QUrl> present;
     QStringList missing;
     for (const QUrl &item : items) {
@@ -1425,7 +1420,6 @@ void Pane::startReveal(const QUrl &requestedFolder, const QList<QUrl> &items)
     }
     m_revealFolder = folder;
     m_revealItems = revealItems;
-    m_revealTab = m_tabs->currentIndex();
     ++m_viewStateGeneration;
     m_pendingViewState = {};
     m_historyExpansionPending = false;
@@ -1443,7 +1437,6 @@ void Pane::finishReveal()
     const QList<QUrl> items = m_revealItems;
     m_revealFolder.clear();
     m_revealItems.clear();
-    m_revealTab = -1;
     m_view->selectUrls(items);
     if (m_view->selectedItems().isEmpty()) {
         if (items.size() == 1) {
