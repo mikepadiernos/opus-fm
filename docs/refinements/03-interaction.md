@@ -837,9 +837,11 @@ archive workers only list archives, and kio-extras' `filter` worker can read
 such a file but not list it, so opening one used to hand it to another
 application.
 
-- **Formats:** gzip, bzip2, xz, zstd and lzip files, recognized by MIME type and
-  its aliases. Compressed tar archives keep their tar handling, and subclasses
-  such as compressed SVG images keep theirs.
+- **Formats:** gzip, bzip2, xz, zstd and lzip files, and since
+  [#855](https://github.com/mikepadiernos/opus-fm/issues/855) `.lzma` and Unix
+  `compress` (`.Z`) files, recognized by MIME type and its aliases. Compressed
+  tar archives keep their tar handling, and subclasses such as compressed SVG
+  images keep theirs.
 - **Browsing:** Opening the file shows it as a folder holding one file named
   without the compression suffix, so `dump.sql.gz` holds `dump.sql`. That file
   can be opened, previewed or copied like any other. **Up** returns to the
