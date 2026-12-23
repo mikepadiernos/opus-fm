@@ -108,10 +108,11 @@ private Q_SLOTS:
     {
         QStandardPaths::setTestModeEnabled(true);
         // KIO reads its confirmations in this process; without them, trashing and deleting don't ask.
-        KConfigGroup confirmations = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals)->group(QStringLiteral("Confirmations"));
+        const KSharedConfigPtr kio = KSharedConfig::openConfig(QStringLiteral("kiorc"), KConfig::NoGlobals);
+        KConfigGroup confirmations = kio->group(QStringLiteral("Confirmations"));
         confirmations.writeEntry("ConfirmTrash", false);
         confirmations.writeEntry("ConfirmDelete", false);
-        confirmations.sync();
+        kio->syncNow();
     }
 
     void init()
