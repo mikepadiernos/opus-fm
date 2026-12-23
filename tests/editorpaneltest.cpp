@@ -35,6 +35,8 @@
 #include <QToolButton>
 #include <QTreeWidget>
 
+#include <algorithm>
+
 namespace
 {
 const QStringList HeaderButtonNames = {QStringLiteral("editorOpen"),
@@ -47,6 +49,79 @@ const QStringList HeaderButtonNames = {QStringLiteral("editorOpen"),
                                        QStringLiteral("editorVault"),
                                        QStringLiteral("editorPlacement"),
                                        QStringLiteral("editorHide")};
+
+/// Answers the modal prompts shown while it runs with @p choice, or else a Yes or Accept button, and records their text.
+/// QDialogButtonBox::NoButton declines them.
+class PromptAnswerer
+{
+public:
+    PromptAnswerer(QObject *context, QDialogButtonBox::StandardButton choice)
+    {
+        m_timer.setInterval(10);
+        QObject::connect(&m_timer, &QTimer::timeout, context, [this, choice] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            auto *box = dialog ? dialog->findChild<QDialogButtonBox *>() : nullptr;
+            if (!box) {
+                return;
+            }
+            QStringList labels;
+            for (const QLabel *label : dialog->findChildren<QLabel *>()) {
+                labels.append(label->text());
+            }
+            prompts.append(labels.join(u' '));
+            if (choice == QDialogButtonBox::NoButton) {
+                dialog->reject();
+                return;
+            }
+            QAbstractButton *button = box->button(choice);
+            for (int i = 0; !button && i < box->buttons().size(); ++i) {
+                const auto role = box->buttonRole(box->buttons().at(i));
+                if (role == QDialogButtonBox::YesRole || role == QDialogButtonBox::AcceptRole) {
+                    button = box->buttons().at(i);
+                }
+            }
+            if (button) {
+                button->click();
+            } else {
+                dialog->reject();
+            }
+        });
+        m_timer.start();
+    }
+
+    QStringList prompts;
+
+private:
+    QTimer m_timer;
+};
+
+bool writeSource(const QString &path, const QByteArray &data)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(data) == data.size();
+}
+
+QByteArray readSource(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+/// Rewrites @p path as another program would, and waits until @p document notices.
+bool changeOnDisk(KTextEditor::Document *document, const QString &path, const QByteArray &data)
+{
+    QSignalSpy noticed(document, &KTextEditor::Document::modifiedOnDisk);
+    // A later modification time, so the change is noticed even on coarse file systems.
+    QTest::qWait(1100);
+    if (!writeSource(path, data)) {
+        return false;
+    }
+    if (!noticed.wait(10000)) {
+        // Without a working KDirWatch, report the change as KTextEditor would.
+        document->setModifiedOnDisk(KTextEditor::Document::OnDiskModified);
+    }
+    return true;
+}
 }
 
 class EditorPanelTest : public QObject
@@ -595,6 +670,157 @@ private Q_SLOTS:
         QVERIFY(saved.open(QIODevice::ReadOnly));
         QCOMPARE(saved.readAll().trimmed(), QByteArray("unsaved work"));
         QTRY_VERIFY(store.drafts(url, &error).isEmpty());
+    }
+
+    void externalChangeAsksBeforeSavingOverIt()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString path = directory.filePath(QStringLiteral("source.txt"));
+        QVERIFY(writeSource(path, "original"));
+        const QUrl url = QUrl::fromLocalFile(path);
+        const QString drafts = directory.filePath(QStringLiteral("drafts"));
+        EditorPanel editor(nullptr, drafts);
+        editor.show();
+        QVERIFY(editor.openUrl(url));
+        QTRY_COMPARE(editor.document()->text(), QStringLiteral("original"));
+        QVERIFY(editor.document()->setText(QStringLiteral("unsaved edits")));
+        DraftStore store(drafts);
+        QString error;
+        QTRY_COMPARE_WITH_TIMEOUT(store.drafts(url, &error).size(), 1, 5000);
+
+        // Another program changes the file while it has unsaved edits (#516).
+        QVERIFY(changeOnDisk(editor.document(), path, "changed elsewhere"));
+        QCOMPARE(editor.document()->text(), QStringLiteral("unsaved edits"));
+        QVERIFY(editor.document()->isModified());
+
+        // Saving asks first; declining keeps both the other program's change and the edits with their draft.
+        {
+            PromptAnswerer decline(&editor, QDialogButtonBox::NoButton);
+            QVERIFY(!editor.document()->documentSave());
+            QVERIFY(!decline.prompts.isEmpty());
+        }
+        QCOMPARE(readSource(path), QByteArray("changed elsewhere"));
+        QVERIFY(editor.document()->isModified());
+        QCOMPARE(store.drafts(url, &error).size(), 1);
+        QCOMPARE(store.drafts(url, &error).first().text, QStringLiteral("unsaved edits"));
+
+        // Confirming writes the edits over the change and removes the draft.
+        {
+            PromptAnswerer confirm(&editor, QDialogButtonBox::Yes);
+            QVERIFY(editor.document()->documentSave());
+        }
+        QCOMPARE(readSource(path).trimmed(), QByteArray("unsaved edits"));
+        QTRY_VERIFY(store.drafts(url, &error).isEmpty());
+    }
+
+    void reloadAfterExternalChangeKeepsDiscardedEditsRecoverable()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString path = directory.filePath(QStringLiteral("source.txt"));
+        QVERIFY(writeSource(path, "original"));
+        const QUrl url = QUrl::fromLocalFile(path);
+        const QString drafts = directory.filePath(QStringLiteral("drafts"));
+        EditorPanel editor(nullptr, drafts);
+        editor.show();
+        QVERIFY(editor.openUrl(url));
+        QTRY_COMPARE(editor.document()->text(), QStringLiteral("original"));
+        QVERIFY(editor.document()->setText(QStringLiteral("discarded edits")));
+        DraftStore store(drafts);
+        QString error;
+        QTRY_COMPARE_WITH_TIMEOUT(store.drafts(url, &error).size(), 1, 5000);
+        QVERIFY(changeOnDisk(editor.document(), path, "changed elsewhere"));
+
+        // Reloading the changed file discards the edits in the editor (#516).
+        {
+            PromptAnswerer discard(&editor, QDialogButtonBox::No);
+            QVERIFY(editor.document()->documentReload());
+            QVERIFY(!discard.prompts.isEmpty());
+        }
+        QCOMPARE(editor.document()->text().trimmed(), QStringLiteral("changed elsewhere"));
+        QVERIFY(!editor.document()->isModified());
+
+        // The discarded edits stay recoverable, also after editing again.
+        auto *banner = editor.findChild<QWidget *>(QStringLiteral("editorDraftRecovery"));
+        QVERIFY(banner);
+        QTRY_VERIFY(!banner->isHidden());
+        QVERIFY(editor.document()->setText(QStringLiteral("new edits")));
+        QTRY_COMPARE_WITH_TIMEOUT(store.drafts(url, &error).size(), 2, 5000);
+        QStringList texts;
+        for (const auto &draft : store.drafts(url, &error)) {
+            texts.append(draft.text);
+        }
+        QVERIFY2(texts.contains(QStringLiteral("discarded edits")), qPrintable(texts.join(u'|')));
+        QVERIFY(texts.contains(QStringLiteral("new edits")));
+    }
+
+    void switchingAfterSynchronizedVisualEditsKeepsADraft()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString path = directory.filePath(QStringLiteral("source.md"));
+        const QString other = directory.filePath(QStringLiteral("other.md"));
+        QVERIFY(writeSource(path, "original"));
+        QVERIFY(writeSource(other, "other"));
+        const QUrl url = QUrl::fromLocalFile(path);
+        const QString drafts = directory.filePath(QStringLiteral("drafts"));
+        Settings::setEditorMarkdownMode(Settings::EnumEditorMarkdownMode::Visual);
+        EditorPanel editor(nullptr, drafts);
+        editor.show();
+        QVERIFY(editor.openUrl(url));
+        auto *visual = editor.findChild<QTextEdit *>(QStringLiteral("editorVisualText"));
+        auto *enable = editor.findChild<QPushButton *>(QStringLiteral("editorEnableVisualEditing"));
+        QVERIFY(visual && enable);
+        QTRY_VERIFY(visual->isVisible());
+        {
+            PromptAnswerer consent(&editor, QDialogButtonBox::Yes);
+            enable->click();
+        }
+        QVERIFY(!visual->isReadOnly());
+        visual->moveCursor(QTextCursor::End);
+        visual->insertPlainText(QStringLiteral(" added"));
+        QVERIFY(editor.document()->text().contains(QStringLiteral("added")));
+
+        // Switching documents and discarding the synchronized visual edits keeps them as a draft (#516).
+        {
+            PromptAnswerer discard(&editor, QDialogButtonBox::No);
+            QVERIFY(editor.openUrl(QUrl::fromLocalFile(other)));
+        }
+        QCOMPARE(editor.document()->url(), QUrl::fromLocalFile(other));
+        QCOMPARE(readSource(path), QByteArray("original"));
+        DraftStore store(drafts);
+        QString error;
+        QStringList texts;
+        for (const auto &draft : store.drafts(url, &error)) {
+            texts.append(draft.text);
+        }
+        QVERIFY2(std::any_of(texts.cbegin(),
+                             texts.cend(),
+                             [](const QString &text) {
+                                 return text.contains(QStringLiteral("added"));
+                             }),
+                 qPrintable(texts.join(u'|')));
+
+        // Reopening offers the draft, and restoring it brings the edits back with visual editing off again.
+        QVERIFY(editor.openUrl(url));
+        auto *banner = editor.findChild<QWidget *>(QStringLiteral("editorDraftRecovery"));
+        QTRY_VERIFY(banner && !banner->isHidden());
+        auto *restore = editor.findChild<QPushButton *>(QStringLiteral("editorRestoreDraft"));
+        QVERIFY(restore);
+        restore->click();
+        QVERIFY(editor.document()->text().contains(QStringLiteral("added")));
+        QVERIFY(editor.document()->isModified());
+        QVERIFY(visual->isReadOnly());
+
+        // Saving writes the edits and removes their drafts; only the snapshot taken before visual editing stays.
+        QVERIFY(editor.document()->documentSave());
+        QVERIFY(readSource(path).contains("added"));
+        const auto onlySnapshot = [&store, &url, &error] {
+            const auto left = store.drafts(url, &error);
+            return left.size() == 1 && left.first().text == QStringLiteral("original");
+        };
+        QTRY_VERIFY2(onlySnapshot(), qPrintable(QString::number(store.drafts(url, &error).size())));
     }
 
     void vaultLinksOpenNotesAndListBacklinks()

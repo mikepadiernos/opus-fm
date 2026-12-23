@@ -469,12 +469,21 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
     connect(m_document, &KTextEditor::Document::documentSavedOrUploaded, this, [this] {
         const QString savedId = m_draftId;
         const quint64 savedRevision = m_editRevision;
-        QTimer::singleShot(0, this, [this, savedId, savedRevision] {
+        const std::optional<DraftStore::Draft> restored = m_restoredDraft;
+        QTimer::singleShot(0, this, [this, savedId, savedRevision, restored] {
             if (savedRevision == m_editRevision && (savedId != m_draftId || !m_document->isModified())) {
                 if (savedId == m_draftId) {
                     m_draftTimer->stop();
                 }
                 setDraftError(m_drafts.remove(savedId));
+                // The restored draft's contents are saved too, so it isn't offered again (#516). A draft
+                // another editor holds or has changed since is kept, so a failure here isn't an error.
+                if (restored) {
+                    m_drafts.remove(restored->id, &*restored);
+                    if (m_restoredDraft && m_restoredDraft->id == restored->id) {
+                        m_restoredDraft.reset();
+                    }
+                }
             }
         });
         if (!m_vaultRoot.isEmpty()) {
@@ -502,6 +511,14 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
                 showDrafts();
             }
         });
+    });
+    // Reloading discards unsaved edits; their draft is kept for recovery and later edits start a new one (#516).
+    connect(m_document, &KTextEditor::Document::reloaded, this, [this] {
+        m_draftTimer->stop();
+        m_drafts.release(m_draftId);
+        m_draftId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        m_restoredDraft.reset();
+        showDrafts();
     });
     connect(m_document, &KParts::ReadOnlyPart::canceled, this, [this](const QString &error) {
         if (!error.isEmpty()) {
@@ -547,6 +564,7 @@ EditorPanel::EditorPanel(QWidget *parent, const QString &draftDirectory)
             return;
         }
         if (m_document->setText(m_availableDrafts.at(index).text)) {
+            m_restoredDraft = m_availableDrafts.at(index);
             m_recovery->hide();
         } else {
             KMessageBox::error(this, i18nc("@info", "Could not restore the draft into the editor."));
@@ -618,6 +636,7 @@ bool EditorPanel::openUrl(const QUrl &url)
         m_draftTimer->stop();
         m_drafts.release(m_draftId);
         m_draftId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        m_restoredDraft.reset();
         m_recovery->hide();
         setVisualMode(false);
     } else {
@@ -667,6 +686,7 @@ void EditorPanel::discardDocument()
     m_document->closeUrl();
     m_drafts.release(m_draftId);
     m_draftId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    m_restoredDraft.reset();
     m_recovery->hide();
     setVisualMode(false);
     updateTitle();
