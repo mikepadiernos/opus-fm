@@ -3384,10 +3384,11 @@ private Q_SLOTS:
         QTRY_COMPARE(finished.count(), 3);
         QVERIFY(columns->searchIndicator()->isHidden());
 
-        // Once the pane leaves the folder, the row stops following the search.
+        // While the pane is away from the folder, the row doesn't follow the search; it returns with the folder (#830).
         QVERIFY(focusItems());
         pressOnFocus(Qt::Key_S);
         QTRY_COMPARE(requested.count(), 3);
+        const QUrl searched = pane->url();
         QVERIFY(search->search(QStringLiteral("file")));
         QTRY_COMPARE(finished.count(), 4);
         QVERIFY(columns->searchIndicator()->isVisible());
@@ -3396,6 +3397,10 @@ private Q_SLOTS:
         QVERIFY(search->search(QStringLiteral("file")));
         QTRY_COMPARE(finished.count(), 5);
         QVERIFY(columns->searchIndicator()->isHidden());
+        pane->setUrl(searched);
+        QTRY_VERIFY(columns->searchIndicator()->isVisible());
+        QCOMPARE(columns->searchIndicator()->text(), search->status());
+        QVERIFY(!columns->isSearchRunning());
     }
 
     void largeFoldersStayResponsive()

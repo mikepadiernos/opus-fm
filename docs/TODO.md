@@ -140,7 +140,7 @@ Every handoff, in the order it appears:
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
 | [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#767], [#769]                                                                                                                 | Development (#767, #769), Backlog                 |
-| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875] | Backlog                                           |
+| [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879] | Review (#879); others Backlog |
 
 ## How to use these handoffs
 
@@ -2638,7 +2638,7 @@ section doesn't name its blocker, the entry says so.
 
 - **Milestone and issues:** Cross-cutting. [#829], [#831], [#832], [#833],
   [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870],
-  [#871], [#872], [#873], [#874] and [#875] (Backlog).
+  [#871], [#872], [#873], [#874] and [#875] (Backlog), and [#879] (Review).
 - **Blocker:** Inferred from the caveat sections, which describe checks that ran
   headlessly, in automated tests or from source. These need a Plasma 6 desktop
   with a screen reader, real translations and the window sizes and scales the
@@ -2678,7 +2678,10 @@ section doesn't name its blocker, the entry says so.
 4. Check [#868] with real translations, long unbroken words and other scripts,
    at the smallest window size and at a high-DPI scale.
 5. Open the **Defaults** message box with long translations for [#862].
-6. Update each caveat and its issue with the results.
+6. For [#879], run `SettingsRepresentativePagesTest` as a normal user with the
+   settings file made read-only, and walk one representative row of each kind
+   with Orca.
+7. Update each caveat and its issue with the results.
 
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
 [#36]: https://github.com/mikepadiernos/opus-fm/issues/36
@@ -2796,6 +2799,7 @@ section doesn't name its blocker, the entry says so.
 [#875]: https://github.com/mikepadiernos/opus-fm/issues/875
 [#876]: https://github.com/mikepadiernos/opus-fm/issues/876
 [#877]: https://github.com/mikepadiernos/opus-fm/issues/877
+[#879]: https://github.com/mikepadiernos/opus-fm/issues/879
 [#880]: https://github.com/mikepadiernos/opus-fm/issues/880
 [#881]: https://github.com/mikepadiernos/opus-fm/issues/881
 [#884]: https://github.com/mikepadiernos/opus-fm/issues/884

@@ -146,12 +146,21 @@ request that is no longer shown. These paths did not:
   bar; a folder that can't be listed is still treated as before.
 - **Live search offer:** after an indexed search, **Search Current Folder Live**
   ran in whichever folder the search panel followed by then. Moving the panel to
-  another folder now withdraws the offer. The workspace offer is unaffected,
-  because it doesn't depend on the folder.
+  another folder now hides the offer, and returning to the folder searched shows
+  it again ([#830](https://github.com/mikepadiernos/opus-fm/issues/830)). A new
+  search or a change of scope withdraws it for good. The workspace offer is
+  unaffected, because it doesn't depend on the folder.
 - **Yazi search status:** the Yazi status row kept reporting a search started
   with its keys after the pane moved to another folder. Leaving the folder now
-  clears the row and stops it following that search; the search panel still
-  shows the outcome.
+  clears the row; returning to it shows the search's latest status again (#830).
+  The search panel shows the outcome throughout.
+- **Late folder results:** a folder error or occupied space result that arrives
+  after its pane left the folder starts with the folder's name, such as
+  "In Documents: …", so it doesn't look like the current folder's (#830).
+- **File chooser:** the chooser showed a secondary folder error, such as
+  unreadable metadata, and then hid it at once when the view reported the new
+  folder. It now keeps a message about the folder shown, and hides only one
+  about a previous folder (#830).
 - **Occupied space:** **Calculate Occupied Space** now names the item, or counts
   the items, it measured, since the result can arrive after the selection or
   folder changes. Errors name them too.
@@ -837,9 +846,11 @@ archive workers only list archives, and kio-extras' `filter` worker can read
 such a file but not list it, so opening one used to hand it to another
 application.
 
-- **Formats:** gzip, bzip2, xz, zstd and lzip files, recognized by MIME type and
-  its aliases. Compressed tar archives keep their tar handling, and subclasses
-  such as compressed SVG images keep theirs.
+- **Formats:** gzip, bzip2, xz, zstd and lzip files, and since
+  [#855](https://github.com/mikepadiernos/opus-fm/issues/855) `.lzma` and Unix
+  `compress` (`.Z`) files, recognized by MIME type and its aliases. Compressed
+  tar archives keep their tar handling, and subclasses such as compressed SVG
+  images keep theirs.
 - **Browsing:** Opening the file shows it as a folder holding one file named
   without the compression suffix, so `dump.sql.gz` holds `dump.sql`. That file
   can be opened, previewed or copied like any other. **Up** returns to the
