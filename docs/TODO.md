@@ -134,8 +134,8 @@ Every handoff, in the order it appears:
 | [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
-| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Completed |
-| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Completed |
+| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | ![Merged][merged] |
+| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | ![Merged][merged] |
 | [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869], [#1236]                                                                         | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
@@ -2429,7 +2429,7 @@ scenario is marked complete; these checks confirm it on a real desktop.
 
 ### Transfer queue on Plasma and remote destinations (#499, #501)
 
-- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Completed; the
+- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Merged; the
   scenarios are complete and these checks confirm them on a real desktop).
 - **Blocker:** The container has no Plasma job tracker and no remote server. KIO
   copies local files in-process, so a destination that disappears mid-copy
@@ -2459,7 +2459,7 @@ scenario is marked complete; these checks confirm it on a real desktop.
 
 ### Editor changed on disk on Plasma (#516)
 
-- **Milestone and issues:** Cross-cutting. [#516] (Completed; the scenario is
+- **Milestone and issues:** Cross-cutting. [#516] (Merged; the scenario is
   complete and this check confirms it on a real desktop).
 - **Blocker:** KTextEditor shows its changed-on-disk message bar, with
   **Reload** and **Ignore**, inside its view. The headless tests drive the
