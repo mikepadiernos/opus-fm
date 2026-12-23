@@ -32,7 +32,7 @@ are grouped by milestone or cross-cutting work:
 | [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
-| [Edge-case checks](#edge-case-checks)                              | 1        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue)               |
+| [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor) |
 | [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
 
 ## Caveat closure queue
@@ -134,7 +134,8 @@ Every handoff, in the order it appears:
 | [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
-| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Review |
+| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Completed |
+| [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Completed |
 | [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
@@ -2428,7 +2429,8 @@ scenario is marked complete; these checks confirm it on a real desktop.
 
 ### Transfer queue on Plasma and remote destinations (#499, #501)
 
-- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Review).
+- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Completed; the
+  scenarios are complete and these checks confirm them on a real desktop).
 - **Blocker:** The container has no Plasma job tracker and no remote server. KIO
   copies local files in-process, so a destination that disappears mid-copy
   can't be reproduced with local folders: the copy finishes before the test can
@@ -2454,6 +2456,29 @@ scenario is marked complete; these checks confirm it on a real desktop.
    as running until it's resumed, and the cancelled job as **Failed**, as the
    caveat describes.
 3. Record the results in the caveats and on the issues, then remove this entry.
+
+### Editor changed on disk on Plasma (#516)
+
+- **Milestone and issues:** Cross-cutting. [#516] (Completed; the scenario is
+  complete and this check confirms it on a real desktop).
+- **Blocker:** KTextEditor shows its changed-on-disk message bar, with
+  **Reload** and **Ignore**, inside its view. The headless tests drive the
+  document's save and reload directly; the bar itself needs a Plasma session to
+  check.
+- **Confirmed state:** `EditorPanelTest` covers saving over a file another
+  program changed (it asks first, and declining keeps both versions), reloading
+  it with unsaved edits (they stay recoverable as a draft), and switching
+  documents after synchronized visual Markdown edits.
+- **Caveat:** [Editor](CAVEATS.md#editor).
+
+**Steps to resume:**
+
+1. On Plasma 6, open a text file in the editor panel and type without saving.
+2. Change the file in another editor and save it there. Check that the message
+   bar appears, that **Reload** asks before discarding the edits and then offers
+   them under **Recover draft**, and that **Ignore** keeps them and asks again
+   before saving over the other change.
+3. Record the result in the caveat and on the issue, then remove this entry.
 
 ## Caveat blockers
 
@@ -2698,6 +2723,7 @@ section doesn't name its blocker, the entry says so.
 [#491]: https://github.com/mikepadiernos/opus-fm/issues/491
 [#499]: https://github.com/mikepadiernos/opus-fm/issues/499
 [#501]: https://github.com/mikepadiernos/opus-fm/issues/501
+[#516]: https://github.com/mikepadiernos/opus-fm/issues/516
 [#563]: https://github.com/mikepadiernos/opus-fm/issues/563
 [#564]: https://github.com/mikepadiernos/opus-fm/issues/564
 [#565]: https://github.com/mikepadiernos/opus-fm/issues/565

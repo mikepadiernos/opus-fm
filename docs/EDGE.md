@@ -101,7 +101,7 @@ The **Manual check** column lists what automated tests cannot reach.
 | [#513][issue-513] | [Index availability and staleness](#search-and-filters)                | ![Partial][partial]   | A real index while indexing or stale     |
 | [#514][issue-514] | [Changing search state](#search-and-filters)                           | ![Partial][partial]   | Not recorded                             |
 | [#515][issue-515] | [Preview boundaries](#preview-editing-and-metadata)                    | ![Partial][partial]   | Not recorded                             |
-| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Partial][partial]   | KTextEditor's changed-on-disk prompt     |
+| [#516][issue-516] | [Changing or interrupted edits](#preview-editing-and-metadata)         | ![Complete][complete] | [KTextEditor's changed-on-disk prompt][todo-editor] |
 | [#517][issue-517] | [Metadata limits and concurrent edits](#preview-editing-and-metadata)  | ![Partial][partial]   | Changes from another process             |
 | [#518][issue-518] | [Media and optional tools](#preview-editing-and-metadata)              | ![Partial][partial]   | A real FAT or FUSE destination           |
 | [#519][issue-519] | [Interrupted restore](#settings-backups-and-commands)                  | ![Partial][partial]   | Not recorded                             |
@@ -636,9 +636,17 @@ The **Manual check** column lists what automated tests cannot reach.
     close is cancelled. [Draft store tests](../tests/draftstoretest.cpp) cover
     drafts changed by another writer and malformed drafts. They also cover a
     save that fails because the document's folder was removed: the edits stay in
-    the document and its draft until a later save succeeds. A file changed
-    outside Plasma Opus while it is open, and switching after visual edits that
-    were synchronized, are not assessed.
+    the document and its draft until a later save succeeds. A file changed by
+    another program while it has unsaved edits is covered: saving asks first,
+    declining keeps both the change on disk and the edits with their draft, and
+    reloading it discards the edits from the editor but keeps them recoverable.
+    Switching documents after synchronized visual edits keeps them as a draft
+    that restores into source mode, and saving the restored contents removes
+    their draft. KTextEditor's changed-on-disk message bar is a
+    [manual check](TODO.md#editor-changed-on-disk-on-plasma-516).
+  - **Note:** Edits discarded by a reload were overwritten by the next draft
+    save, and a restored draft stayed after its contents were saved; both are
+    fixed (#516).
 - **Metadata limits and concurrent edits** · [#517][issue-517]
   - **Exercise:** Use malformed or oversized `.mfm.json`, unknown fields and
     simultaneous changes from another process.
@@ -1351,6 +1359,7 @@ The **Manual check** column lists what automated tests cannot reach.
 
 [complete]: https://img.shields.io/badge/Complete-1a7f37?style=flat-square
 [todo-queue]: TODO.md#transfer-queue-on-plasma-and-remote-destinations-499-501
+[todo-editor]: TODO.md#editor-changed-on-disk-on-plasma-516
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-covered]:
   https://img.shields.io/badge/Not%20covered-6e7781?style=flat-square
