@@ -961,7 +961,7 @@ ecm_add_test(archivebrowsingtest.cpp
 add_dependencies(archivebrowsingtest kio_opus_compressed)
 
 ecm_add_test(compressedfiletest.cpp
-    LINK_LIBRARIES opusfm_core Qt6::Test KF6::Archive KF6::KIOCore
+    LINK_LIBRARIES opusfm_core Qt6::Test KF6::Archive KF6::KIOCore LibArchive::LibArchive
     NAME_PREFIX "opusfm-"
 )
 add_dependencies(compressedfiletest kio_opus_compressed)

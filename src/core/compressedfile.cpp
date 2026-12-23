@@ -37,6 +37,13 @@ int filterCode(const QString &mimeType)
     if (name == QLatin1String("application/x-lzip")) {
         return ARCHIVE_FILTER_LZIP;
     }
+    if (name == QLatin1String("application/x-lzma")) {
+        return ARCHIVE_FILTER_LZMA;
+    }
+    // Unix compress (.Z), as old archives and system dumps still use (#855).
+    if (name == QLatin1String("application/x-compress")) {
+        return ARCHIVE_FILTER_COMPRESS;
+    }
     return ARCHIVE_FILTER_NONE;
 }
 }
@@ -173,9 +180,13 @@ QString CompressedFile::innerName(const QString &fileName)
         QStringLiteral(".zst"),
         QStringLiteral(".zstd"),
         QStringLiteral(".lz"),
+        QStringLiteral(".lzma"),
+        QStringLiteral(".Z"),
     };
     for (const QString &suffix : suffixes) {
-        if (fileName.size() > suffix.size() && fileName.endsWith(suffix, Qt::CaseInsensitive)) {
+        // Compress's .Z is told apart from pack's .z by its case.
+        const Qt::CaseSensitivity sensitivity = suffix == QLatin1String(".Z") ? Qt::CaseSensitive : Qt::CaseInsensitive;
+        if (fileName.size() > suffix.size() && fileName.endsWith(suffix, sensitivity)) {
             return fileName.chopped(suffix.size());
         }
     }

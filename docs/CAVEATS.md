@@ -2605,9 +2605,9 @@ changed.
 - **Name:** The inner name is the file name without its compression suffix. The
   original name a gzip file can store is ignored, and a file without a known
   suffix keeps its name.
-- **Formats:** gzip, bzip2, xz, zstd and lzip, as far as the system's libarchive
-  supports them. Unix `compress` (`.Z`), `.lzma` and Brotli (`.br`) files aren't
-  supported.
+- **Formats:** gzip, bzip2, xz, zstd, lzip, `.lzma` and Unix `compress` (`.Z`),
+  as far as the system's libarchive supports them. Brotli (`.br`) files aren't
+  supported, because libarchive can't read them.
 - **Local files only:** Compressed files on remote locations aren't browsed this
   way.
 - **Integrity checks:** Damaged or truncated data stops the extraction with an
@@ -2616,7 +2616,9 @@ changed.
   seconds after the failure, and a partial file that was already there before
   is kept. When the destination is remote, a partial file may remain
   there. Gzip files are checked against their stored checksum and length; data
-  after the last gzip member is ignored, as `gzip` does.
+  after the last gzip member is ignored, as `gzip` does. Unix `compress` stores
+  no checksum or length, so a truncated `.Z` file reads as shorter data without
+  an error.
 - **Checked headlessly:** Checked in a headless session. Opening the inner file
   in other applications and the system file chooser weren't checked on Plasma.
 
@@ -2628,7 +2630,9 @@ changed.
   partial copy, so only a fresh copy of the compressed file is needed. When
   opening such a file hands it to another application, check that Plasma Opus is
   fully installed, including its KIO plugin, rather than run from a copied
-  executable. For formats it doesn't support, use Ark or the command line.
+  executable. For Brotli, use the `brotli` command or Ark. Check a `.Z` file's
+  extracted size against its source where it matters, since truncation isn't
+  detected.
   - Comment:
     [#855.7338238067](https://github.com/mikepadiernos/opus-fm/issues/855#issuecomment-7338238067)
 - **Proposed improvements:**
@@ -2636,7 +2640,8 @@ changed.
     show a size before extracting.
   - Use the original name a gzip file stores, when it's safe and differs from
     the suffix-less name.
-  - Support `.Z`, `.lzma` and `.br` files where libarchive can read them.
+  - Support Brotli (`.br`) files, which needs a Brotli decoder besides
+    libarchive.
 
 ## Redo for file operations
 

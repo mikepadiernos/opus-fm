@@ -17,6 +17,9 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <archive.h>
+#include <archive_entry.h>
+
 #include <optional>
 
 using namespace Qt::StringLiterals;
@@ -37,6 +40,26 @@ private:
         }
         device.close();
         return path;
+    }
+
+    /// Compresses @p content into @p name with a libarchive filter, for compressions KCompressionDevice can't write.
+    QString writeRaw(const QString &name, int filter, const QByteArray &content)
+    {
+        const QString path = m_root.filePath(name);
+        archive *writer = archive_write_new();
+        archive_write_set_format_raw(writer);
+        const int added = filter == ARCHIVE_FILTER_COMPRESS ? archive_write_add_filter_compress(writer) : archive_write_add_filter_lzma(writer);
+        bool ok = added == ARCHIVE_OK && archive_write_open_filename(writer, QFile::encodeName(path).constData()) == ARCHIVE_OK;
+        archive_entry *entry = archive_entry_new();
+        archive_entry_set_pathname(entry, "data");
+        archive_entry_set_filetype(entry, AE_IFREG);
+        archive_entry_set_size(entry, content.size());
+        ok = ok && archive_write_header(writer, entry) == ARCHIVE_OK;
+        ok = ok && (content.isEmpty() || archive_write_data(writer, content.constData(), size_t(content.size())) == la_ssize_t(content.size()));
+        archive_entry_free(entry);
+        ok = archive_write_close(writer) == ARCHIVE_OK && ok;
+        archive_write_free(writer);
+        return ok ? path : QString();
     }
 
     static QString mimeOf(const QString &path)
@@ -66,6 +89,8 @@ private Q_SLOTS:
         QVERIFY(CompressedFile::isSingleCompressed(u"application/x-xz"_s));
         QVERIFY(CompressedFile::isSingleCompressed(u"application/zstd"_s));
         QVERIFY(CompressedFile::isSingleCompressed(u"application/x-lzip"_s));
+        QVERIFY(CompressedFile::isSingleCompressed(u"application/x-lzma"_s));
+        QVERIFY(CompressedFile::isSingleCompressed(u"application/x-compress"_s));
         // Subclasses of gzip keep their own handling.
         QVERIFY(!CompressedFile::isSingleCompressed(u"image/svg+xml-compressed"_s));
         QVERIFY(!CompressedFile::isSingleCompressed(u"application/x-compressed-tar"_s));
@@ -80,6 +105,10 @@ private Q_SLOTS:
         QCOMPARE(CompressedFile::innerName(u"log.bz2"_s), u"log"_s);
         QCOMPARE(CompressedFile::innerName(u"data.zst"_s), u"data"_s);
         QCOMPARE(CompressedFile::innerName(u"data.lz"_s), u"data"_s);
+        QCOMPARE(CompressedFile::innerName(u"data.lzma"_s), u"data"_s);
+        QCOMPARE(CompressedFile::innerName(u"core.Z"_s), u"core"_s);
+        // Pack's .z isn't compress's .Z.
+        QCOMPARE(CompressedFile::innerName(u"core.z"_s), u"core.z"_s);
         QCOMPARE(CompressedFile::innerName(u"blob"_s), u"blob"_s);
         QCOMPARE(CompressedFile::innerName(u".gz"_s), u".gz"_s);
     }
@@ -136,6 +165,51 @@ private Q_SLOTS:
         }
         QCOMPARE(read, 0);
         QCOMPARE(decompressed, content);
+    }
+
+    void readsCompressAndLzma_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<int>("filter");
+        QTest::addColumn<QString>("mime");
+        QTest::newRow("compress") << u"dump.Z"_s << int(ARCHIVE_FILTER_COMPRESS) << u"application/x-compress"_s;
+        QTest::newRow("lzma") << u"dump.lzma"_s << int(ARCHIVE_FILTER_LZMA) << u"application/x-lzma"_s;
+    }
+
+    void readsCompressAndLzma()
+    {
+        QFETCH(QString, name);
+        QFETCH(int, filter);
+        QFETCH(QString, mime);
+        QByteArray content;
+        for (int i = 0; i < 20000; ++i) {
+            content += QByteArray::number(i) + '\n';
+        }
+        const QString path = writeRaw(name, filter, content);
+        QVERIFY(!path.isEmpty());
+        QCOMPARE(mimeOf(path), mime);
+        QVERIFY(CompressedFile::isSingleCompressed(mimeOf(path)));
+        QCOMPARE(CompressedFile::verify(path, mimeOf(path)), QString());
+        QCOMPARE(CompressedFile::innerUrl(path).fileName(), u"dump"_s);
+
+        CompressedFile::Reader reader(path, mimeOf(path));
+        QVERIFY2(reader.open(), qPrintable(reader.errorString()));
+        QByteArray decompressed;
+        QByteArray buffer(4096, Qt::Uninitialized);
+        qint64 read;
+        while ((read = reader.read(buffer.data(), buffer.size())) > 0) {
+            decompressed += buffer.left(read);
+        }
+        QCOMPARE(read, 0);
+        QCOMPARE(decompressed, content);
+
+        // Truncated data is reported for lzma. Compress stores no checksum or length, so a truncated .Z file
+        // reads as shorter data; the caveat says so.
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.resize(file.size() / 2));
+        file.close();
+        QCOMPARE(CompressedFile::verify(path, mimeOf(path)).isEmpty(), filter == ARCHIVE_FILTER_COMPRESS);
     }
 
     void readsEmptyFiles()
