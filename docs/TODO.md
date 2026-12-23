@@ -137,7 +137,7 @@ Every handoff, in the order it appears:
 | [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Completed |
 | [Editor changed on disk on Plasma](#editor-changed-on-disk-on-plasma-516) | Cross-cutting | [#516] | Completed |
 | [Next item after removal on Plasma](#next-item-after-removal-on-plasma-843) | Cross-cutting | [#843] | Review |
-| [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
+| [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869], [#1236]                                                                         | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
 | [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#830], [#767], [#769]                                                                                                         | Development (#767, #769), Review (#830), Backlog  |
 | [Plasma review of headless checks](#plasma-review-of-headless-checks)                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879], [#840], [#855] | Review (#840, #855, #879); others Backlog |
@@ -2519,7 +2519,7 @@ section doesn't name its blocker, the entry says so.
 ### Upstream KDE fixes
 
 - **Milestone and issues:** Cross-cutting. [#894] (Defined), [#36], [#374],
-  [#436], [#440], [#853], [#856] and [#869] (Backlog).
+  [#436], [#440], [#853], [#856], [#869] and [#1236] (Backlog).
 - **Blocker:** Each limit comes from a KDE component that Plasma Opus doesn't
   control:
   - [#894]: KArchive 6.33.0 in Fedora 44 rejects a valid 7z archive whose
@@ -2536,6 +2536,8 @@ section doesn't name its blocker, the entry says so.
     checks the affected items first. Choosing between them is a design decision.
   - [#869]: KDE Frameworks has no public API for the search field above the
     Preferences sidebar, so Plasma Opus finds it by an internal object name.
+  - [#1236]: KIO's directory lister can send items twice to a view that joins
+    a folder another view is still listing.
 - **Confirmed state:** CAVEATS.md records each limit with its current behaviour
   and a workaround. The fixes need upstream releases.
 - **Caveat:** [Archives](CAVEATS.md#archives), including
@@ -2824,3 +2826,4 @@ section doesn't name its blocker, the entry says so.
 [#894]: https://github.com/mikepadiernos/opus-fm/issues/894
 [#897]: https://github.com/mikepadiernos/opus-fm/issues/897
 [#1170]: https://github.com/mikepadiernos/opus-fm/issues/1170
+[#1236]: https://github.com/mikepadiernos/opus-fm/issues/1236

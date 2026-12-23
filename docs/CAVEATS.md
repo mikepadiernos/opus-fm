@@ -37,6 +37,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 | **Browsing and viewing**    | [Archives](#archives)                                                    | [#265][issue-265], [#255][issue-255], [#256][issue-256], [#732][issue-732], [#36][issue-36]                      | ![Backlog][backlog]         |
 |                             | [Ark integration](#ark-integration)                                      | [#313][issue-313], [#280][issue-280], [#647][issue-647]                                                          | ![Backlog][backlog]         |
 |                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          | ![Backlog][backlog]         |
+|                             | [Folders listed twice at once](#folders-listed-twice-at-once)            | [#1236](https://github.com/mikepadiernos/opus-fm/issues/1236)                                                    | ![Backlog][backlog]         |
 |                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                | ![Backlog][backlog]         |
 |                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] | ![Backlog][backlog]         |
 |                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             | ![Backlog][backlog]         |
@@ -335,6 +336,33 @@ its own issue:
   - **Alternative:** Take an on-demand size snapshot with GNU `du`.
     - Comment:
       [#262.7029668154](https://github.com/mikepadiernos/opus-fm/issues/262#issuecomment-7029668154)
+
+## Folders listed twice at once
+
+When two views list the same folder at the same time, the one that joins the
+listing can show some items twice
+([#1236](https://github.com/mikepadiernos/opus-fm/issues/1236)):
+
+- **Upstream race:** KIO's directory lister adds a view that joins a folder
+  another view is still listing to the views that receive new items straight
+  away, and also queues every item listed so far for it. Items that arrive in
+  between reach the joining view twice. This is in KIO `master` as of
+  2026-12-23; Plasma Opus lists folders through KIO.
+- **When:** A tab moved to a new window while its folder is still loading, or
+  two tabs, panes or windows opening one large or remote folder together. It
+  depends on when KIO's items arrive, so it is rare and seen in CI only.
+
+- **Recommendation:** If a folder shows the same items twice, press <kbd>F5</kbd>
+  (**Reload**) to list it again. Waiting for a large or remote folder to finish
+  loading before opening it elsewhere avoids it.
+  - Comment:
+    [#1236.8007891098](https://github.com/mikepadiernos/opus-fm/issues/1236#issuecomment-8007891098)
+- **Proposed improvements:**
+  - Report the race to KIO with a minimal reproduction, and remove this caveat
+    once a KDE Frameworks release fixes it
+    ([handoff](TODO.md#upstream-kde-fixes)).
+  - Until then, consider having a view that joins a folder already being listed
+    reload it once its listing completes.
 
 ## Password-gated folders
 
@@ -2093,14 +2121,16 @@ that matches where help was asked, with these limits
 [interaction](refinements/03-interaction.md#context-sensitive-help) for what
 changed.
 
-- **Selected documents:** Only the README, these caveats, the Yazi mode, tagging
-  and keyboard guides, the KDE Plasma integration notes and the Nextcloud notes
-  are installed as help. Links to other documents, such as the roadmap or the
-  development guide, open online when clicked.
+- **User documents only:** The README, these caveats, the user guides (panes and
+  folders, Yazi mode, tagging and keyboard), the KDE Plasma, Nextcloud and Plasma
+  Impresario integration notes and the screenshots are installed as help. Links
+  to project documents, such as the roadmap or the development guide, open
+  online when clicked.
 - **English only:** The help is the English project documentation; it isn't
-  translated with the interface.
-- **Images as text:** Images, badges and screenshots are shown as their
-  alternative text, and remote resources are never loaded.
+  translated with the interface. No translated documentation exists yet.
+- **Images:** Installed screenshots are shown, narrowed to the reading width; a
+  link to one opens it in the image viewer. Badges and other remote images are
+  shown as their alternative text, and remote resources are never loaded.
 - **Simplified HTML:** HTML blocks in the documentation are turned into plain
   Markdown, so centred blocks, collapsible sections and some tables lose their
   layout.
@@ -2123,12 +2153,11 @@ changed.
   - Comment:
     [#840.7332534988](https://github.com/mikepadiernos/opus-fm/issues/840#issuecomment-7332534988)
 - **Proposed improvements:**
-  - Install the remaining user documentation, or generate a KDocTools handbook
-    from it so it appears in KHelpCenter.
-  - Translate the help with the interface.
-  - Show local screenshots in the viewer.
-  - Map Preferences tabs by a stable name rather than their position.
-  - Check the help with Orca in a Plasma session.
+  - Generate a KDocTools handbook from the user documentation so it appears in
+    KHelpCenter. This needs a Markdown-to-DocBook step in the build.
+  - Translate the help with the interface, once translators provide it.
+  - Check the help with Orca in a Plasma session
+    ([handoff](TODO.md#plasma-review-of-headless-checks)).
 
 ## Toolbar items by keyboard
 

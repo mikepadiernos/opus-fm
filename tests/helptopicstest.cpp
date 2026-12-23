@@ -9,8 +9,10 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTest>
+#include <QUrl>
 
 using namespace Qt::StringLiterals;
 
@@ -136,8 +138,8 @@ private Q_SLOTS:
     void onlineAddressesPointAtTheRepository()
     {
         QCOMPARE(HelpTopics::onlineUrl({u"docs/guides/keyboard.md"_s, u"keyboard-map"_s}),
-                 QUrl(u"https://github.com/mikepadiernos/plasma-opus/blob/main/docs/guides/keyboard.md#keyboard-map"_s));
-        QCOMPARE(HelpTopics::onlineUrl({u"README.md"_s, QString()}), QUrl(u"https://github.com/mikepadiernos/plasma-opus/blob/main/README.md"_s));
+                 QUrl(u"https://github.com/mikepadiernos/opus-fm/blob/main/docs/guides/keyboard.md#keyboard-map"_s));
+        QCOMPARE(HelpTopics::onlineUrl({u"README.md"_s, QString()}), QUrl(u"https://github.com/mikepadiernos/opus-fm/blob/main/README.md"_s));
     }
 
     void markdownLosesImagesButKeepsTheirText()
@@ -162,6 +164,40 @@ private Q_SLOTS:
         QVERIFY(prepared.contains(u"> **Note**\n> Text"_s));
         QVERIFY(prepared.contains(u"  > **Warning**"_s));
         QVERIFY(!prepared.contains(u"[!"_s));
+    }
+
+    void installedImagesAreKept()
+    {
+        const QString root = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/opus-file-manager/help/"_s;
+        QVERIFY(QDir().mkpath(root + u"docs/screenshots"_s));
+        QFile readme(root + u"README.md"_s);
+        QVERIFY(readme.open(QIODevice::WriteOnly));
+        readme.close();
+        QFile shot(root + u"docs/screenshots/shot.png"_s);
+        QVERIFY(shot.open(QIODevice::WriteOnly));
+        shot.close();
+        const auto cleanup = qScopeGuard([&root] {
+            QDir(root).removeRecursively();
+        });
+        const QString markdown =
+            u"[![Shot][s1]][s1]\n![Inline](docs/screenshots/shot.png \"title\")\n![Missing](docs/screenshots/missing.png)\n"
+            "![Badge](https://img.shields.io/badge.png)\n![Text](docs/guides/keyboard.md)\n\n[s1]: docs/screenshots/shot.png\n"_s;
+        const QString file = QString::fromUtf8(QUrl::fromLocalFile(HelpTopics::localPath(u"docs/screenshots/shot.png"_s)).toEncoded());
+
+        // Images installed with the help stay, pointing at their file; the others become their text (#840).
+        const QString prepared = HelpTopics::prepareMarkdown(markdown, u"README.md"_s);
+        QVERIFY2(prepared.contains(u"[![Shot]("_s + file + u")][s1]"_s), qPrintable(prepared));
+        QVERIFY2(prepared.contains(u"![Inline]("_s + file + u")"_s), qPrintable(prepared));
+        QVERIFY(prepared.contains(u"Missing\n"_s));
+        QVERIFY(prepared.contains(u"Badge\n"_s));
+        QVERIFY(prepared.contains(u"Text\n"_s));
+        QCOMPARE(prepared.count(u"![("_s), 0);
+        QCOMPARE(prepared.count(u"](file:"_s), 2);
+
+        // A document elsewhere resolves the path from its own folder, and without a document every image is text.
+        QCOMPARE(HelpTopics::prepareMarkdown(u"![Shot](../screenshots/shot.png)"_s, u"docs/guides/keyboard.md"_s).count(u"](file:"_s), 1);
+        QCOMPARE(HelpTopics::prepareMarkdown(markdown).count(u"](file:"_s), 0);
+        QCOMPARE(QFileInfo(HelpTopics::installedRoot()).canonicalFilePath(), QFileInfo(root).canonicalFilePath());
     }
 
     void htmlBlocksBecomeMarkdown()
