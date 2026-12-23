@@ -1123,8 +1123,35 @@ void MainWindow::childEvent(QChildEvent *event)
     }
 }
 
+namespace
+{
+/// The workspace appearance previewed from the workspace manager, shown in every window until it is reverted (#687).
+struct AppearancePreview {
+    std::optional<WorkspaceCatalog::Appearance> appearance;
+    /// The window whose workspace manager shows the preview; the preview ends with it.
+    QPointer<MainWindow> owner;
+};
+
+AppearancePreview &appearancePreview()
+{
+    static AppearancePreview preview;
+    return preview;
+}
+}
+
 MainWindow::~MainWindow()
 {
+    // A preview this window's workspace manager shows ends with it in the other windows too.
+    if (appearancePreview().owner == this) {
+        appearancePreview() = {};
+        const QList<KMainWindow *> windows = KMainWindow::memberList();
+        for (KMainWindow *member : windows) {
+            if (auto *window = qobject_cast<MainWindow *>(member); window && window != this) {
+                window->updateWorkspaceAppearanceLayer();
+                window->applyAppearanceLayer();
+            }
+        }
+    }
     // Windows opened for moved tabs use this window's services.
     const QList<QPointer<MainWindow>> secondaries = std::exchange(m_secondaryWindows, {});
     for (const QPointer<MainWindow> &window : secondaries) {
@@ -1408,7 +1435,12 @@ void MainWindow::updateWorkspaceAppearanceLayer()
     const QList<ThemeProfiles::Profile> profiles =
         ThemeProfiles::load(Settings::self(), KSharedConfig::openConfig()->group(QLatin1String(ThemeProfiles::Group)));
     const WorkspaceAppearance::Resolved resolved = WorkspaceAppearance::resolve(Settings::self(), effective ? &*effective : nullptr, profiles);
-    EffectiveAppearance::setLayer(resolved.values);
+    AppearancePreview &preview = appearancePreview();
+    if (preview.appearance && !preview.owner) {
+        preview.appearance.reset();
+    }
+    // A preview stays in every window, also when settings are applied, until it is reverted.
+    EffectiveAppearance::setLayer(preview.appearance ? WorkspaceAppearance::resolve(Settings::self(), *preview.appearance, profiles).values : resolved.values);
     if (resolved.problems != m_workspaceAppearanceProblems) {
         m_workspaceAppearanceProblems = resolved.problems;
         if (current && !resolved.problems.isEmpty()) {
@@ -1461,14 +1493,26 @@ void MainWindow::applyAppearanceLayer()
 
 void MainWindow::previewWorkspaceAppearance(const WorkspaceCatalog::Appearance *appearance)
 {
+    AppearancePreview &preview = appearancePreview();
     if (appearance) {
-        const QList<ThemeProfiles::Profile> profiles =
-            ThemeProfiles::load(Settings::self(), KSharedConfig::openConfig()->group(QLatin1String(ThemeProfiles::Group)));
-        EffectiveAppearance::setLayer(WorkspaceAppearance::resolve(Settings::self(), *appearance, profiles).values);
-    } else {
-        updateWorkspaceAppearanceLayer();
+        preview.appearance = *appearance;
+        preview.owner = this;
+    } else if (preview.owner == this || !preview.owner) {
+        preview.appearance.reset();
+        preview.owner.clear();
     }
-    applyAppearanceLayer();
+    // The appearance layer is shared, so every window shows the preview (#687).
+    const QList<KMainWindow *> windows = KMainWindow::memberList();
+    for (KMainWindow *member : windows) {
+        if (auto *window = qobject_cast<MainWindow *>(member)) {
+            window->updateWorkspaceAppearanceLayer();
+            window->applyAppearanceLayer();
+        }
+    }
+    if (!windows.contains(this)) {
+        updateWorkspaceAppearanceLayer();
+        applyAppearanceLayer();
+    }
 }
 
 void MainWindow::refreshWorkspaceLocations()
