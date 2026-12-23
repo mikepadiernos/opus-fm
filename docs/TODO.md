@@ -32,6 +32,7 @@ are grouped by milestone or cross-cutting work:
 | [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)       |
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)       |
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                         |
+| [Edge-case checks](#edge-case-checks)                              | 1        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue)               |
 | [Caveat blockers](#caveat-blockers)                                | 4        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                 |
 
 ## Caveat closure queue
@@ -136,6 +137,7 @@ Every handoff, in the order it appears:
 | [M32.07 residual verification](#m3207-residual-verification)                                  | [M32](ROADMAP.md#m32-refinements)                                              | [#475], [#678], [#472], [#491]                                                                                                                 | ![Merged][merged] (all four)                      |
 | [Combined integrations on Plasma](#combined-integrations-on-plasma-808)                       | [M32](ROADMAP.md#m32-refinements)                                              | [#808]                                                                                                                                         | ![Merged][merged]                                 |
 | [Workloads on real hardware](#workloads-on-real-hardware-807)                                 | [M32](ROADMAP.md#m32-refinements)                                              | [#807]                                                                                                                                         | ![Merged][merged]                                 |
+| [Transfer queue on Plasma and remote destinations](#transfer-queue-on-plasma-and-remote-destinations-499-501) | Cross-cutting | [#499], [#501] | Review |
 | [Upstream KDE fixes](#upstream-kde-fixes)                                                     | Cross-cutting                                                                  | [#894], [#36], [#374], [#436], [#440], [#853], [#856], [#869]                                                                                  | Defined (#894); others Backlog                    |
 | [Live Plasma session checks](#live-plasma-session-checks)                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                 | Development (#687, #824), Defined (#897), Backlog |
 | [Real remote server checks](#real-remote-server-checks)                                       | Cross-cutting                                                                  | [#265], [#876], [#767], [#769]                                                                                                                 | Development (#767, #769), Backlog                 |
@@ -2420,6 +2422,41 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 3. Repeat the listing workloads on a slow USB disk and a network share, and an
    indexed search with Baloo enabled.
 
+## Edge-case checks
+
+These are the parts of [edge-case scenarios](EDGE.md) that the development
+container and CI can't test. Each scenario's automated part is covered, so the
+scenario is marked complete; these checks confirm it on a real desktop.
+
+### Transfer queue on Plasma and remote destinations (#499, #501)
+
+- **Milestone and issues:** Cross-cutting. [#499] and [#501] (Review).
+- **Blocker:** The container has no Plasma job tracker and no remote server. KIO
+  copies local files in-process, so a destination that disappears mid-copy
+  can't be reproduced with local folders: the copy finishes before the test can
+  remove it.
+- **Confirmed state:** `TransferQueueTest` and `TransferQueueDialogTest` cover
+  cancelling a paused real copy part-way, which keeps complete copies of the
+  files already copied and starts the next transfer, and a job cancelled by
+  another job tracker ending as failed. They also cover the concurrency saved in
+  **Preferences** applying to running transfers, and resuming the queue leaving
+  transfers paused on their own.
+- **Caveat:** [Transfer queue](CAVEATS.md#transfer-queue) and
+  [Operations panel](CAVEATS.md#operations-panel).
+
+**Steps to resume:**
+
+1. On Plasma 6, queue a large copy to a disposable SFTP or SMB destination, then
+   stop the server or disconnect the network part-way. Check that the transfer
+   ends as **Failed** with an error, that the next queued transfer starts, and
+   that **Retry Failed** in **Tools › Operations…** retries the files that
+   weren't transferred.
+2. Close **Transfer Queue…** while a transfer runs. Pause, resume and cancel the
+   job from Plasma's job tracker, and check that the queue shows the paused job
+   as running until it's resumed, and the cancelled job as **Failed**, as the
+   caveat describes.
+3. Record the results in the caveats and on the issues, then remove this entry.
+
 ## Caveat blockers
 
 These caveats can't be fixed or verified in the development container. Each
@@ -2635,6 +2672,8 @@ section doesn't name its blocker, the entry says so.
 [#472]: https://github.com/mikepadiernos/opus-fm/issues/472
 [#475]: https://github.com/mikepadiernos/opus-fm/issues/475
 [#491]: https://github.com/mikepadiernos/opus-fm/issues/491
+[#499]: https://github.com/mikepadiernos/opus-fm/issues/499
+[#501]: https://github.com/mikepadiernos/opus-fm/issues/501
 [#563]: https://github.com/mikepadiernos/opus-fm/issues/563
 [#564]: https://github.com/mikepadiernos/opus-fm/issues/564
 [#565]: https://github.com/mikepadiernos/opus-fm/issues/565

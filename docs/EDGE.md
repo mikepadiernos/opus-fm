@@ -84,9 +84,9 @@ The **Manual check** column lists what automated tests cannot reach.
 | [#496][issue-496] | [Linked folder boundaries](#navigation-and-sessions)                   | ![Complete][complete] | None needed                              |
 | [#497][issue-497] | [Changing tabs during loading](#navigation-and-sessions)               | ![Complete][complete] | None needed                              |
 | [#498][issue-498] | [Conflicts and aliases](#file-operations-and-transfers)                | ![Partial][partial]   | Remote link creation over SFTP           |
-| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Partial][partial]   | A destination disconnected mid-copy      |
-| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Partial][partial]   | None needed                              |
-| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Partial][partial]   | The job tracker after closing the dialog |
+| [#499][issue-499] | [Partial queued work](#file-operations-and-transfers)                  | ![Complete][complete] | [A destination disconnected mid-copy][todo-queue] |
+| [#500][issue-500] | [Concurrent destination changes](#file-operations-and-transfers)       | ![Complete][complete] | None needed                              |
+| [#501][issue-501] | [Queue lifecycle](#file-operations-and-transfers)                      | ![Complete][complete] | [The job tracker after closing the dialog][todo-queue] |
 | [#502][issue-502] | [Rename preview becomes stale](#rename-duplicates-and-synchronization) | ![Partial][partial]   | Not recorded                             |
 | [#503][issue-503] | [Name boundaries](#rename-duplicates-and-synchronization)              | ![Partial][partial]   | Not recorded                             |
 | [#504][issue-504] | [Duplicate selection changes](#rename-duplicates-and-synchronization)  | ![Partial][partial]   | Not recorded                             |
@@ -229,8 +229,11 @@ The **Manual check** column lists what automated tests cannot reach.
     destroyed job ending as failed;
     [queue dialog tests](../tests/transferqueuedialogtest.cpp) cover the cancel
     prompt. They also cover cancelling a paused transfer and the next transfer
-    starting after a cancel or a failure. The partial output a cancelled real
-    copy leaves is not assessed.
+    starting after a cancel or a failure, and cancelling a paused real copy
+    part-way, which keeps complete copies of the files already copied, leaves
+    the sources and starts the next transfer. KIO copies local files
+    in-process, so a destination disconnected mid-copy needs a remote server;
+    it is a [manual check](TODO.md#transfer-queue-on-plasma-and-remote-destinations-499-501).
   - **Note:** Do not assume cancellation rolls back KIO work.
   - **Note:** **Tools › Operations…** lists each queued transfer, paste, drop,
     trash and delete of the session with its final state. Cancelling there asks
@@ -251,7 +254,15 @@ The **Manual check** column lists what automated tests cannot reach.
     hold the queue with a running job, queue copies with the Skip, Rename and
     Overwrite policies, then create their destinations and change the policy.
     Each copy applies the policy it was queued with to the destination that now
-    exists. The Ask policy's prompt for a queued transfer is not assessed.
+    exists. With the Ask policy, the question names the destination that now
+    exists and its size, and the answer applies. A destination folder removed or
+    replaced by a file while the transfer waits makes it fail with that reason,
+    and a destination file replaced by a folder keeps the folder: overwriting
+    fails and skipping skips.
+  - **Note:** KIO takes a missing destination folder as the new name of a
+    single item, so a queued copy or move into a folder removed while it waited
+    wrote the item under the folder's name and reported success. A queued
+    transfer now fails when its local destination folder is gone (#500).
 - **Queue lifecycle** · [#501][issue-501]
   - **Exercise:** Change concurrency while jobs are paused or finishing, close
     the queue dialog, and clear finished jobs.
@@ -268,8 +279,14 @@ The **Manual check** column lists what automated tests cannot reach.
     paused, which keeps them and their control; queue dialog tests cover a
     reopened dialog that still pauses and resumes a running transfer, shows a
     failed one as **Failed** with its error, and clears only the finished one.
-    Changing the concurrency setting in **Preferences** during transfers is not
-    assessed.
+    They also cover a job cancelled by another job tracker ending as failed, the
+    concurrency saved in **Preferences** applying to running transfers, and
+    resuming the queue leaving transfers paused on their own. Plasma's job
+    tracker after closing the dialog is a
+    [manual check](TODO.md#transfer-queue-on-plasma-and-remote-destinations-499-501).
+  - **Note:** The concurrency was read only when a transfer was queued, so a
+    limit saved in **Preferences** waited for the next transfer, and resuming
+    the queue resumed transfers paused on their own; both are fixed (#501).
 
 - **Redo evaluation** · [#747][issue-747]
   - **Exercise:** Undo a copy, move, rename, batch rename, new folder or trash,
@@ -1333,6 +1350,7 @@ The **Manual check** column lists what automated tests cannot reach.
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
 [complete]: https://img.shields.io/badge/Complete-1a7f37?style=flat-square
+[todo-queue]: TODO.md#transfer-queue-on-plasma-and-remote-destinations-499-501
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-covered]:
   https://img.shields.io/badge/Not%20covered-6e7781?style=flat-square

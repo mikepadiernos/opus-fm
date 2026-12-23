@@ -34,6 +34,8 @@ public:
     QString failure() const;
     TransferQueue *queue() const;
     void start() override;
+    /// A job for a factory to return when the transfer can't start, which fails with @p errorText.
+    static KJob *failedJob(const QString &errorText);
 
 Q_SIGNALS:
     /// Emitted when the transfer starts the job its factory created.
@@ -70,7 +72,11 @@ public:
     /// Zero starts all waiting transfers without a concurrency limit.
     void setConcurrency(int concurrency);
     int concurrency() const;
-    /// Suspends running transfers and holds waiting ones until resumed.
+    /**
+     * Suspends running transfers and holds waiting ones until resumed.
+     * Resuming the queue resumes only the transfers it suspended, so
+     * transfers paused on their own stay paused.
+     */
     void setPaused(bool paused);
     bool isPaused() const;
     void clearFinished();
@@ -84,6 +90,8 @@ private:
     void startNext();
 
     QList<QueuedTransfer *> m_entries;
+    /// The transfers the queue suspended when it was paused.
+    QList<QPointer<QueuedTransfer>> m_pausedByQueue;
     int m_concurrency = 1;
     bool m_scheduled = false;
     bool m_paused = false;
