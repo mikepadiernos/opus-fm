@@ -224,6 +224,8 @@ add_library(opusfm_app STATIC
     settingsrestoredialog.h
     settingssearchfield.cpp
     settingssearchfield.h
+    settingssidebar.cpp
+    settingssidebar.h
     settingsscopenotes.cpp
     settingsscopenotes.h
     settingswidgets.cpp

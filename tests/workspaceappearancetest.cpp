@@ -143,16 +143,16 @@ private Q_SLOTS:
         QCOMPARE(decoded, (QVariantMap{{QStringLiteral("BackgroundBlur"), true}}));
         QCOMPARE(problems.size(), 2);
 
-        // Encoding leaves out entries a workspace cannot override.
+        // Encoding leaves out entries a workspace cannot override; its own stylesheet is one it can (#687).
         const QJsonObject encoded = WorkspaceAppearance::encodeOverrides(Settings::self(),
                                                                          {{QStringLiteral("UseCustomStyleSheet"), true},
                                                                           {QStringLiteral("SuspendEffectsInHighContrast"), false},
                                                                           {QStringLiteral("ShowHiddenFiles"), true},
                                                                           {QStringLiteral("Dividers"), int(Settings::EnumDividers::Hidden)}});
-        QCOMPARE(encoded, (QJsonObject{{QStringLiteral("Dividers"), QStringLiteral("Hidden")}}));
+        QCOMPARE(encoded, (QJsonObject{{QStringLiteral("Dividers"), QStringLiteral("Hidden")}, {QStringLiteral("UseCustomStyleSheet"), true}}));
     }
 
-    void overridesCoverEveryAppearanceOptionButTheStyleSheet()
+    void overridesCoverEveryAppearanceOption()
     {
         const QStringList entries = WorkspaceAppearance::overrideEntries(Settings::self());
         for (const QString &entry : {QStringLiteral("DefaultViewMode"),
@@ -160,24 +160,26 @@ private Q_SLOTS:
                                      QStringLiteral("ColorScheme"),
                                      QStringLiteral("WindowOpacity"),
                                      QStringLiteral("FileListFont"),
-                                     QStringLiteral("Animations")}) {
+                                     QStringLiteral("Animations"),
+                                     QStringLiteral("UseCustomStyleSheet"),
+                                     QStringLiteral("CustomStyleSheet")}) {
             QVERIFY2(entries.contains(entry), qPrintable(entry));
         }
-        for (const QString &entry :
-             {QStringLiteral("UseCustomStyleSheet"), QStringLiteral("CustomStyleSheet"), QStringLiteral("SuspendEffectsInHighContrast")}) {
-            QVERIFY2(!entries.contains(entry), qPrintable(entry));
-        }
+        QVERIFY(!entries.contains(QStringLiteral("SuspendEffectsInHighContrast")));
 
-        // Every option round-trips through the catalog.
+        // Every option but the stylesheet is captured to save all of them, and round-trips through the catalog (#687).
         Settings::setWindowOpacity(80);
         const QVariantMap captured = WorkspaceAppearance::captureOverrides(Settings::self());
-        QCOMPARE(QStringList(captured.keys()).size(), entries.size());
+        QCOMPARE(QStringList(captured.keys()).size(), entries.size() - ThemeProfiles::styleSheetEntries().size());
+        for (const QString &entry : ThemeProfiles::styleSheetEntries()) {
+            QVERIFY2(!captured.contains(entry), qPrintable(entry));
+        }
         QCOMPARE(captured.value(QStringLiteral("WindowOpacity")).toInt(), 80);
         Catalog catalog;
         QString error;
         QVERIFY(create(catalog, QStringLiteral("Work"), QStringLiteral("W"), error));
         const QJsonObject all = WorkspaceAppearance::encodeOverrides(Settings::self(), captured);
-        QCOMPARE(all.size(), entries.size());
+        QCOMPARE(all.size(), captured.size());
         QVERIFY2(setAppearance(catalog, catalog.workspaces.first().id, {QString(), all}, error), qPrintable(error));
         QStringList problems;
         QCOMPARE(WorkspaceAppearance::decodeOverrides(Settings::self(), all, &problems), captured);
@@ -199,6 +201,36 @@ private Q_SLOTS:
         QCOMPARE(resolved.values.value(QStringLiteral("Dividers")).toInt(), int(Settings::EnumDividers::Hidden));
         QVERIFY(resolved.values.contains(QStringLiteral("FolderColorRules")));
         QVERIFY(!resolved.values.contains(QStringLiteral("DefaultViewMode")));
+    }
+
+    void workspaceStyleSheetReplacesTheProfiles()
+    {
+        // A workspace's own stylesheet replaces the attached profile's (#687).
+        ThemeProfiles::Profile night = profile();
+        night.values.insert(QStringLiteral("UseCustomStyleSheet"), true);
+        night.values.insert(QStringLiteral("CustomStyleSheet"), QStringLiteral("QLabel { color: red; }"));
+        Workspace workspace;
+        workspace.appearance.themeProfileId = night.id;
+        workspace.appearance.overrides = WorkspaceAppearance::encodeOverrides(
+            Settings::self(),
+            {{QStringLiteral("UseCustomStyleSheet"), true}, {QStringLiteral("CustomStyleSheet"), QStringLiteral("QLabel { color: blue; }")}});
+        WorkspaceAppearance::Resolved resolved = WorkspaceAppearance::resolve(Settings::self(), &workspace, {night});
+        QVERIFY2(resolved.problems.isEmpty(), qPrintable(resolved.problems.join(QLatin1String(", "))));
+        QCOMPARE(resolved.values.value(QStringLiteral("CustomStyleSheet")).toString(), QStringLiteral("QLabel { color: blue; }"));
+
+        // Without its own, the profile's applies.
+        workspace.appearance.overrides = {};
+        resolved = WorkspaceAppearance::resolve(Settings::self(), &workspace, {night});
+        QCOMPARE(resolved.values.value(QStringLiteral("CustomStyleSheet")).toString(), QStringLiteral("QLabel { color: red; }"));
+
+        // A stylesheet that loads outside resources is refused, as in a profile.
+        QStringList problems;
+        const QVariantMap decoded =
+            WorkspaceAppearance::decodeOverrides(Settings::self(),
+                                                 QJsonObject{{QStringLiteral("CustomStyleSheet"), QStringLiteral("QLabel { image: url(/etc/a.png); }")}},
+                                                 &problems);
+        QVERIFY(!decoded.contains(QStringLiteral("CustomStyleSheet")));
+        QCOMPARE(problems.size(), 1);
     }
 
     void reportsMissingProfileAndKeepsOverrides()

@@ -2850,18 +2850,20 @@ The M18 theme settings have these limits
   applied. Other custom colour roles, such as window, view and button
   backgrounds, change only the Qt palette, so colours that the widget style or
   KDE widgets read from the colour scheme keep the scheme's colours.
-- **Workspace preview:**
-  - Previewing a workspace's appearance doesn't switch the view mode of open
-    panes.
-  - Applying settings while a preview is shown replaces the preview.
-  - The preview is shown in the window that opened the workspace manager,
-    although the workspace appearance layer is shared by all windows.
+- **Workspace preview:** Previewing a workspace's appearance shows it in every
+  window and keeps it when settings are applied, until it is reverted or the
+  workspace manager's window closes. It doesn't switch the view mode of open
+  panes.
 - **All options:** When a workspace saves all appearance options, options that
   have no row in the workspace appearance editor take the workspace's saved
   values, or the current global values when they are first saved. They can't be
-  edited individually there.
-- **Stylesheet:** A workspace's own options never include the custom stylesheet.
-  Only a theme profile attached to the workspace can supply one.
+  edited individually there
+  ([#1244](https://github.com/mikepadiernos/opus-fm/issues/1244)).
+- **Stylesheet:** A workspace saves a stylesheet of its own only when
+  **Stylesheet** is chosen in its appearance, as a copy of the global one or
+  none; **All appearance options** doesn't include it. The workspace's
+  stylesheet replaces the global one and the attached theme profile's, and is
+  checked like a profile's, so one that loads outside resources is refused.
 - **Blur and translucency:** These are reported per workspace only when the
   workspace saves those options; otherwise the global values apply.
 - **Plasma session:** Automated checks cover style switching on native Wayland
@@ -2879,20 +2881,20 @@ The M18 theme settings have these limits
   - **Custom colours:** For window, view or button colours that every widget
     follows, choose or install a colour scheme with those colours instead of
     overriding the roles.
-  - **Workspace preview:** Preview before applying other settings, then choose
-    **Revert** or save. To check view modes, switch to the workspace after
-    saving it.
+  - **Workspace preview:** Choose **Revert Preview** or save when you're done.
+    To check view modes, switch to the workspace after saving it.
   - **All options:** Set those options in the settings dialog first, then save
     the workspace with **All options**, or use **Selected options** to save only
     the options you edit.
-  - **Stylesheet:** Save a theme profile with the stylesheet and attach it to
-    the workspaces that need it.
+  - **Stylesheet:** Set the stylesheet in Preferences, then choose
+    **Stylesheet** with **Copy of the global stylesheet** in the workspace's
+    appearance. To share one stylesheet between workspaces, save it in a theme
+    profile and attach that instead.
   - Comment:
     [#687.7149624993](https://github.com/mikepadiernos/opus-fm/issues/687#issuecomment-7149624993)
 - **Proposed improvements:**
-  - Preview in every window and keep the preview after applying settings.
-  - Show every saved option in the workspace appearance editor.
-  - Allow a per-workspace stylesheet.
+  - Show every saved option in the workspace appearance editor
+    ([#1244](https://github.com/mikepadiernos/opus-fm/issues/1244)).
 
 ## Branding
 
@@ -2968,9 +2970,10 @@ smaller than them ([#824](https://github.com/mikepadiernos/opus-fm/issues/824),
 [layouts](refinements/02-layouts.md#small-windows-large-text-and-right-to-left)
 for the measured sizes.
 
-- **Page list width:** The **Preferences** page list keeps the fixed width KDE
-  Frameworks gives it, about 300 pixels, so with long translations the pages
-  have less room and scroll sideways sooner.
+- **Collapsed page list:** While the page shown doesn't fit beside the
+  **Preferences** page list, the list collapses to its icons; hover over an icon
+  for the page's name, or search for the page. The full list is the fixed width
+  KDE Frameworks gives it, about 300 pixels, so long names are shortened there.
 - **Unverified conditions:** Fractional scaling on real high-DPI displays and
   real translations on a Plasma session have not been verified; the automated
   tests scale the font instead.
@@ -2978,15 +2981,15 @@ for the measured sizes.
 - **Recommendation:** If **Preferences** is taller than the screen, move it with
   Meta+drag to reach its buttons, or lower the font size while changing
   settings; every page scrolls, so its controls stay reachable. With long
-  translations or a narrow screen, scroll the page sideways or search for the
-  setting. Check fractional scaling and your language on your own Plasma
+  translations or a narrow screen, the page list collapses to icons to give the
+  page room; hover over an icon for its name, or search for the setting. Check fractional scaling and your language on your own Plasma
   session, and report clipped controls with a screenshot, the scale factor and
   the language.
   - Comment:
     [#824.7311562654](https://github.com/mikepadiernos/opus-fm/issues/824#issuecomment-7311562654)
 - **Proposed improvements:**
-  - Replace the fixed-width page list with one that narrows or collapses to
-    icons in a small dialog.
+  - Check the collapsed page list with fractional scaling and real translations
+    on Plasma ([handoff](TODO.md#live-plasma-session-checks)).
 
 ## Region placement varies by pane
 
@@ -4277,9 +4280,10 @@ each topic; all of them link to the same issue comment.
 
 The M28 integration settings have the limits below, grouped by Preferences area
 ([#759](https://github.com/mikepadiernos/opus-fm/issues/759)). Each group lists
-its limitations, then a **Recommendation** and **Proposed improvements** for
-each topic; all of them link to the same issue comment. The behaviour these
-settings control is described under [Desktop integration](#desktop-integration).
+its limitations and a **Recommendation** for each topic, which link to the same
+issue comment, then the `[enhancement]` issues that track its **Proposed
+improvements**. The behaviour these settings control is described under
+[Desktop integration](#desktop-integration).
 
 | Group                                                                                     | Topics                                                                                                                                                                                                                                 | Issues                                                                                                                                                                                       |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -4510,39 +4514,11 @@ settings control is described under [Desktop integration](#desktop-integration).
     **Manage Online Accounts…** to add accounts or sign in again, and remove an
     account there, not in Plasma Opus, to remove it from every application.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Default file manager:** Remember the file manager that Plasma Opus
-    replaced and offer to restore it, offer to remove a conflicting
-    `kde-mimeapps.list` entry, and release the service when another default is
-    chosen while Plasma Opus runs.
-  - **System file chooser:** Check the xdg-desktop-portal version before setup,
-    confirm that the restarted portal answers with Plasma Opus, and restart it
-    without blocking the dialog.
-  - **System file chooser start folder:** Remember remote folders through KIO,
-    keep separate folders for opening and saving, and keep remembering while
-    **Home folder** is selected so that switching options keeps the last
-    folders.
-  - **Operation notifications:** Report automatic library refreshes to Plasma
-    with their own setting, and show Plasma's notification options for Plasma
-    Opus in the tab.
-  - **Start hidden in the tray:** Wait briefly for Plasma's tray to appear
-    before showing the window at login, and offer to start Plasma Opus at login
-    from the **System Tray** tab.
-  - **Global shortcut:** Name the application that already uses a key when KDE
-    leaves the shortcut unassigned, and check the chosen key against Plasma
-    Opus's own window shortcuts.
-  - **Activity associations:** Clear all Activity associations at once, show the
-    behaviours an association inherits from its workspace, and copy an
-    association to another Activity.
-  - **KDE Connect sharing:** Show KDE Connect's paired devices and the
-    remembered one in the **KDE Connect** tab, with an action to forget it, and
-    offer **Send to Device…** in the file context menu as an option.
-  - **KRunner discovery:** Offer locations assigned to a workspace in the
-    **KRunner** tab, show whether a workspace or Favorite is offered where it is
-    managed, and forget the cleared ids of removed workspaces and Favorites.
-  - **Online Accounts access:** Follow account changes while the **Online
-    Accounts** tab is open, forget the cleared ids of removed accounts, and
-    choose individual services of an account, such as only its Drive.
+- **Proposed improvements:** Tracked in [#1247][issue-1247] (default file
+  manager, system file chooser and its start folder), [#1248][issue-1248]
+  (operation notifications, starting hidden in the tray and the global shortcut)
+  and [#1249][issue-1249] (Activity associations, KDE Connect sharing, KRunner
+  discovery and Online Accounts access).
 
 ### Device, KWin and Baloo settings
 
@@ -4673,25 +4649,9 @@ settings control is described under [Desktop integration](#desktop-integration).
     only the biggest files, such as disk images and videos, when freeing space,
     and search with `size>` in the search panel for a one-off size.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Mount manager display:** Remember the Mount Manager's removable-only
-    choice as an option, recognize system file systems that Plasma Opus does not
-    know yet from their mount flags, and list network mounts with removable
-    devices as an option.
-  - **KWin script management:** Follow changes made in KWin's script settings
-    without **Refresh**, list virtual desktops before the script has run, and
-    forget the assignments of desktops that were removed.
-  - **Drop-down window settings:** Choose the drop-down window's screen by its
-    position as well as its output name, preview its size on the screen, and
-    name the application that already uses a shortcut key when KDE leaves it
-    unassigned.
-  - **Baloo search settings:** Follow the indexer's state while the **Baloo**
-    tab is open, show which folders KDE File Search indexes there, and offer
-    ranking by path or modification time as well as by name.
-  - **File-type category settings:** Restore a category at its earlier position
-    in Places, treat Places' **Hide** action like clearing the category, and
-    offer criteria for the other categories, such as extra file extensions or a
-    modification date.
+- **Proposed improvements:** Tracked in [#1250][issue-1250] (Mount Manager
+  display, KWin script management and the drop-down window) and
+  [#1251][issue-1251] (Baloo search and file-type categories).
 
 ### Terminal and editor settings
 
@@ -4836,26 +4796,9 @@ settings control is described under [Desktop integration](#desktop-integration).
     off if you only read files in the preview; **Edit** still opens the editor
     chosen above.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Terminal provider settings:** Fall back to KDE's default terminal when the
-    chosen one is removed, use the separate terminal for executables run in a
-    terminal as well, and follow terminals installed or removed while the
-    **Terminal** tab is open.
-  - **Atuin history settings:** Close a session opened only for the search once
-    it ends, place the chosen command at the prompt rather than printing it, and
-    offer the search in a separate terminal as well as the embedded one.
-  - **Text editor settings:** Fall back to the built-in editor when the chosen
-    editor is removed, choose an editor for each kind of text, such as Markdown,
-    and close a separate terminal when its editor exits.
-  - **Markdown settings:** Follow a vault folder chosen in the editor while
-    Preferences is open, keep a dialect chosen in the editor as the setting, and
-    list recent vaults to switch between.
-  - **Workspace vault settings:** Assign a location to a workspace from the
-    **Workspace Vault** group, follow changes to the vault's notes while the
-    group is open, and show a graph of how notes link.
-  - **Preview editing settings:** Start editing at the double-clicked line,
-    offer editing in the Yazi-mode preview, and open the editor chosen for
-    **Edit** from the preview.
+- **Proposed improvements:** Tracked in [#1252][issue-1252] (terminal provider,
+  Atuin history and text editor) and [#1253][issue-1253] (Markdown, workspace
+  vault and preview editing).
 
 ### Office, media, package and archive settings
 
@@ -4971,23 +4914,12 @@ settings control is described under [Desktop integration](#desktop-integration).
     encrypt archives, and use **More Options in Ark…** for encrypted 7z archives
     when the group says Ark can write them.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Office settings:** Choose the office application for each kind of
-    document, find Flatpak office applications, and choose the preview's viewer
-    component in the **Office** tab rather than in File Associations.
-  - **Ebook and font settings:** Choose the viewer component for each kind of
-    document in the **Ebooks and Fonts** tab, turn DjVu previews on or off apart
-    from ebooks, and offer sample texts for other writing systems.
-  - **Media settings:** Keep the playback position when the backend changes,
-    test drawing video with mpv from the **Media** tab, and add mpv's options
-    there once the embedded player has volume, track and subtitle controls.
-  - **Package settings:** Choose where AppImage menu entries and icons are
-    written, list and remove the added entries from the **Packages** tab, and
-    turn off the Flatpak and Snap entries of the **Application Packages**
-    category in Places with their actions.
-  - **Archive settings:** Offer encrypted 7z archives in **Compress** itself,
-    remember the last format, volume size and location as an option, and offer
-    common volume sizes, such as the largest file a FAT32 drive holds.
+- **Proposed improvements:** Tracked in [#1254][issue-1254] (office, ebook and
+  font, media, package and archive settings).
+  - Outside Plasma Opus's control:
+    - **Archive settings:** **Compress** can't offer encrypted 7z archives
+      itself, because neither KArchive nor libarchive writes them; keep **More
+      Options in Ark…** for them.
 
 ### Mail settings
 
@@ -5046,16 +4978,8 @@ settings control is described under [Desktop integration](#desktop-integration).
     **Maximum text in preview panel** under **Preferences › Interface ›
     Previews** to read long messages.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Mail client settings:** Follow a mail client chosen in System Settings
-    while the **Mail** tab is open, and list there which installed mail clients
-    accept attachments.
-  - **Remote mail file settings:** Show the size of remote files before
-    downloading copies, set a size limit for them, and remember the consent for
-    trusted locations.
-  - **Mail preview settings:** Show a message's raw source beside its parsed
-    view without changing the setting, and a separate size limit for mail
-    previews.
+- **Proposed improvements:** Tracked in [#1255][issue-1255] (mail client, remote
+  mail file and mail preview settings).
 
 ### Remote and cloud settings
 
@@ -5289,42 +5213,13 @@ settings control is described under [Desktop integration](#desktop-integration).
     files, into a dedicated folder rather than Downloads. Choose **Browsers
     only** when no one connects with a file manager.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **Remote connection settings:** Follow changes made in the **Manage Remote
-    Connections** window while the **Connections** tab is open, set a default
-    port and private key for new SSH connections, and forget a removed
-    connection's saved password with consent.
-  - **Network discovery settings:** Hide the Network place in Plasma Opus's
-    Places panel without hiding it in Dolphin, and offer the hosts discovered on
-    the local network when adding a connection.
-  - **rclone settings:** Stop open remotes when the integration is turned off,
-    follow remotes added with `rclone config` while the **rclone** tab is open,
-    choose how each remote opens, and offer **Stop Serving** in the Cloud
-    Activity window.
-  - **Remote drive settings:** Keep mounts after quitting for each connection,
-    move mounts in place when the mount folder changes, let sshfs mounts started
-    before keeping mounts was chosen stay, leave the login entry alone once it
-    is removed in Plasma's Autostart settings, and notify when a workspace's
-    connection fails to mount.
-  - **Cloud sync settings:** Watch local folders and ask remotes that offer
-    change notifications, such as Nextcloud and rclone's polling backends,
-    instead of checking on an interval; keep a trash copy of the version a
-    conflict choice replaces; check the rclone version before offering a
-    conflict choice for rclone pairs; and leave the cloud sync login entry alone
-    once it is removed in Plasma's Autostart settings.
-  - **rsync settings:** Load the chosen profile whenever the dialog switches to
-    rsync, follow changes made in Preferences while the dialog is open, move
-    rsync's deletions to the trash through a backup folder, and give rsync its
-    own speed limit.
-  - **Transfer and cache settings:** Apply new limits to running mounts through
-    rclone's remote control instead of waiting for the next mount, follow
-    changes made in **Tools › Cloud Activity…** while Preferences is open, show
-    how much of the cache each remote uses, and limit the bandwidth of KIO FUSE
-    mounts and KIO pairs.
-  - **LAN sharing settings:** Choose interfaces by the network they connect to
-    rather than their name, try the next port when the fixed port is in use,
-    report in Preferences when the port is already taken, and offer sharing
-    until the window closes without a time limit.
+- **Proposed improvements:** Tracked in [#1256][issue-1256] (remote connections,
+  network discovery and LAN sharing), [#1257][issue-1257] (rclone, remote drives
+  and transfer and cache limits) and [#1258][issue-1258] (cloud sync and rsync).
+  - Outside Plasma Opus's control:
+    - **Transfer and cache settings:** KIO FUSE mounts and KIO pairs can't be
+      given a bandwidth limit, because KIO FUSE and KIO jobs have no bandwidth
+      option.
 
 ### Security settings
 
@@ -5406,19 +5301,13 @@ settings control is described under [Desktop integration](#desktop-integration).
     find and delete, and choose `.pgp` only when the people you send files to
     expect it.
   - Comment: [#759.7210936724][comment-759]
-- **Proposed improvements:**
-  - **MCP settings:** Announce tool changes to running MCP clients when the
-    access changes, choose the access and folders for each client, and rotate or
-    limit the audit log and view it in Preferences.
-  - **Password-gated folder settings:** Hide locked folders from the folder
-    choosers in Preferences, offer to remove the protection of a missing folder,
-    and set an idle auto-lock there.
-  - **Plasma Vault settings:** Close or open a vault from Preferences, forget
-    cleared vaults that Plasma Vault no longer has, and leave out vaults of
-    other Activities.
-  - **File encryption settings:** Choose the default keys to encrypt for and
-    sign with, decrypt into a chosen folder, and follow Kleopatra's own file
-    name settings.
+- **Proposed improvements:** Tracked in [#1259][issue-1259] (MCP access and the
+  audit log) and [#1260][issue-1260] (password-gated folders, Plasma Vault and
+  file encryption).
+  - Outside Plasma Opus's control:
+    - **File encryption settings:** Plasma Opus can't follow Kleopatra's own
+      file name settings, because Kleopatra doesn't offer them to other
+      applications.
 
 ## Delayed KDE Wallet unlock
 
@@ -5639,34 +5528,16 @@ The M29 Nextcloud integration has these limits
     client's folders.
   - Comment:
     [#767.7225982354](https://github.com/mikepadiernos/opus-fm/issues/767#issuecomment-7225982354)
-- **Proposed improvements:**
-  - **Nextcloud accounts:** Hand the app password to KIO under the realm the
-    server announces, sign in to accounts from KDE Online Accounts through their
-    own credentials, offer to trust a self-signed certificate after showing it,
-    confirm file search with a `SEARCH` request, and add accounts to Places.
-  - **Nextcloud browsing:** Check drag and drop against the same permissions,
-    read them for flat views and expanded subfolders, and show Nextcloud's own
-    reason for a refusal from the server's error response.
-  - **Nextcloud previews:** Use server previews for the panes' thumbnails and
-    the gallery, read the file ID from the folder listing to save a request, say
-    why a server preview was unavailable, and refresh the metadata when the
-    server's ETag changes.
-  - **Nextcloud search and tags:** Search photo metadata and tags on the server,
-    page through results beyond the limit, sort them by any column, confirm
-    search support with a trial request, mark favourites and server tags in the
-    panes, and offer to delete a tag created in a cancelled dialog.
-  - **Nextcloud Photos:** Browse albums in a pane as virtual folders, rename and
-    delete albums with confirmation, page through large albums, fall back to
-    file dates for photos without a capture date, and send album photos through
-    **Send by Email** with a location warning.
-  - **Nextcloud shares:** Suggest users and groups from the server's sharee
-    search, manage labels, notes, hidden downloads and email shares, enforce the
-    server's expiry rules for user and group shares, read the server's response
-    to a change directly, and accept or leave shares with you.
-  - **Nextcloud desktop client:** Find the Flatpak and Snap builds of the
-    desktop client, update folder status while the menu is open, show files'
-    status in the panes, report the client's sign-in state and errors, and tell
-    downloaded virtual files from those still on the server.
+- **Proposed improvements:** Tracked in [#1261][issue-1261] (accounts and
+  browsing), [#1262][issue-1262] (previews), [#1263][issue-1263] (search and
+  tags), [#1264][issue-1264] (Photos albums), [#1265][issue-1265] (shares) and
+  [#1266][issue-1266] (the desktop client).
+  - Outside Plasma Opus's control:
+    - **Nextcloud browsing:** Nextcloud's own reason for a refusal can't be
+      shown, because KIO drops the body of the server's error response.
+    - **Nextcloud shares:** The server's response to a share change can't be
+      read directly for the same reason, so the share list is read again
+      afterwards.
 
 ## Nextcloud settings
 
@@ -5728,15 +5599,9 @@ The M30 Nextcloud settings have these limits
     after changing these settings.
   - Comment:
     [#769.7229818538](https://github.com/mikepadiernos/opus-fm/issues/769#issuecomment-7229818538)
-- **Proposed improvements:**
-  - **Nextcloud settings:** List and edit accounts on the tab itself and count
-    those from KDE Online Accounts, apply a new limit and expiry to open
-    windows, offer a setting for the favourites and tags of **Search and
-    Organize…**, apply a default expiry to user and group shares, and find the
-    desktop client's configuration in its Flatpak and Snap builds.
-  - **Nextcloud Photos settings:** Apply the Photos settings to open windows,
-    offer **New Album…** while your albums are hidden, and read each album's
-    sharing from the server to confirm changes to every shared album.
+- **Proposed improvements:** Tracked in [#1267][issue-1267] (accounts on the tab
+  and applying changes to open windows) and [#1268][issue-1268] (Photos
+  settings).
 
 ## Keyboard shortcuts
 
@@ -6062,55 +5927,27 @@ The M31 keyboard shortcut settings have these limits
     label, then extend the selection with <kbd>Shift</kbd> and the arrow keys.
   - Comment:
     [#771.7231940238](https://github.com/mikepadiernos/opus-fm/issues/771#issuecomment-7231940238)
-- **Proposed improvements:**
-  - **Shortcut settings:** Show the Yazi mode preset keys and the gallery's keys
-    on the tab as well as in the keyboard map, review shortcuts before they are
-    saved, and reset global shortcuts from the tab.
-  - **Shortcut contexts:** Let an action be limited to the file views, the
-    folder tree or the gallery, read the keys text fields keep from the active
-    key scheme, and let the gallery's keys be changed.
-  - **Shortcut storage:** Store the shortcuts of every KDE shortcut scheme, ask
-    KDE's global shortcut service whether a key is free before **Apply**.
-  - **Alternates and commands:** Show every alternate in the editor, keep a
-    command's shortcut when it is renamed, and give submenu entries such as each
-    terminal or editor their own actions.
-  - **Keyboard map:** List the search panel's keys and the keys text fields and
-    lists keep in the keyboard map, mark the Yazi mode keys while no pane uses
-    Yazi mode, print through KDE's print dialog, and let **Find by key** take
-    keys as soon as the map opens.
-  - **Navigation shortcuts:** Check KDE's global shortcut service and KWin for
-    clashes before adding an extra navigation key, offer keys the embedded
-    terminal passes on, and let each extra key be turned on or chosen per
-    action.
-  - **Keymap files:** Read and write KDE's shortcut scheme files, include global
-    shortcuts, undo an import, show the extra navigation keys a changed setting
-    adds in the preview, and agree a shared keymap profile with Plasma
-    Impresario.
-  - **Command palette:** List the pane toolbars' buttons, context and service
-    menu entries and shortcut-only actions in the command palette, show every
-    shortcut of an action, keep the recently used actions by action name rather
-    than text, and keep them first among matches while typing.
-  - **Vim-style navigation:** Let the Vim-style keys be changed and extended,
-    use them in the folder tree and other lists, list them on the **Shortcuts**
-    tab and in the command palette, and add visual selection and operators such
-    as `yy` and `p`.
-  - **Vim-style modes:** Add visual and command modes, show the filter's text
-    and the mode in the window's status bar, let the indicator be hidden, and
-    let <kbd>Escape</kbd> in the filter bar be set to clear the filter.
-  - **Shortcut hints:** Ask Qt to report pending window shortcut sequences
-    rather than inferring them, let keys turn the popup's pages while one waits,
-    list the keys text fields, lists, the gallery and the search panel keep, and
-    offer the hints as a sliding side pane as well.
-  - **Hint settings and reference:** Set the delay and timeout per kind of key
-    sequence, let the shortcut reference follow the focus and be searched, turn
-    its pages with keys in text fields and the terminal, and offer a free
-    default key for it if one is found.
-  - **Keyboard hints:** Label the other pane, the folder tree, the preview
-    panel, toolbars and floating **Places** panels, and the Yazi mode parent
-    column; let a label add an item to the selection; follow the keyboard
-    layout's own letters, including non-Latin layouts, rather than a fixed list;
-    keep the labels through incremental loading by relabelling; and ask KDE for
-    a public way to activate a location bar segment.
+- **Proposed improvements:** Tracked in [#1269][issue-1269] (shortcut settings,
+  storage, commands and keymap files), [#1270][issue-1270] (shortcut contexts
+  and navigation keys), [#1271][issue-1271] (the keyboard map and command
+  palette), [#1272][issue-1272] (Vim-style navigation and modes) and
+  [#1273][issue-1273] (shortcut hints, the shortcut reference and keyboard
+  hints).
+  - Outside Plasma Opus's control:
+    - **Alternates:** `KShortcutsDialog` shows and changes only an action's
+      first two shortcuts, so further alternates stay in the `Shortcuts` group
+      of `opus-file-managerrc` and are listed only under **Preferences ›
+      Keyboard › Shortcuts**.
+    - **Keymap files:** A keymap profile shared with Plasma Impresario can't be
+      agreed while the companion project is archived.
+    - **Command palette:** `KCommandBar` shows only an action's first shortcut,
+      keeps the recently used actions by their displayed names, and puts them
+      first only until you type.
+    - **Shortcut hints:** Qt matches window shortcut sequences without saying
+      that one is pending, so Plasma Opus infers it, and Qt takes every key
+      while a sequence waits, so only scrolling turns the popup's pages.
+    - **Keyboard hints:** `KUrlNavigator` has no public way to activate a
+      location segment, so a label opens it by sending it <kbd>Enter</kbd>.
 
 ## Embedded terminal
 
@@ -7509,6 +7346,33 @@ dependency and varies with the chosen output method.
 [issue-395]: https://github.com/mikepadiernos/opus-fm/issues/395
 [issue-1212]: https://github.com/mikepadiernos/opus-fm/issues/1212
 [issue-1213]: https://github.com/mikepadiernos/opus-fm/issues/1213
+[issue-1247]: https://github.com/mikepadiernos/opus-fm/issues/1247
+[issue-1248]: https://github.com/mikepadiernos/opus-fm/issues/1248
+[issue-1249]: https://github.com/mikepadiernos/opus-fm/issues/1249
+[issue-1250]: https://github.com/mikepadiernos/opus-fm/issues/1250
+[issue-1251]: https://github.com/mikepadiernos/opus-fm/issues/1251
+[issue-1252]: https://github.com/mikepadiernos/opus-fm/issues/1252
+[issue-1253]: https://github.com/mikepadiernos/opus-fm/issues/1253
+[issue-1254]: https://github.com/mikepadiernos/opus-fm/issues/1254
+[issue-1255]: https://github.com/mikepadiernos/opus-fm/issues/1255
+[issue-1256]: https://github.com/mikepadiernos/opus-fm/issues/1256
+[issue-1257]: https://github.com/mikepadiernos/opus-fm/issues/1257
+[issue-1258]: https://github.com/mikepadiernos/opus-fm/issues/1258
+[issue-1259]: https://github.com/mikepadiernos/opus-fm/issues/1259
+[issue-1260]: https://github.com/mikepadiernos/opus-fm/issues/1260
+[issue-1261]: https://github.com/mikepadiernos/opus-fm/issues/1261
+[issue-1262]: https://github.com/mikepadiernos/opus-fm/issues/1262
+[issue-1263]: https://github.com/mikepadiernos/opus-fm/issues/1263
+[issue-1264]: https://github.com/mikepadiernos/opus-fm/issues/1264
+[issue-1265]: https://github.com/mikepadiernos/opus-fm/issues/1265
+[issue-1266]: https://github.com/mikepadiernos/opus-fm/issues/1266
+[issue-1267]: https://github.com/mikepadiernos/opus-fm/issues/1267
+[issue-1268]: https://github.com/mikepadiernos/opus-fm/issues/1268
+[issue-1269]: https://github.com/mikepadiernos/opus-fm/issues/1269
+[issue-1270]: https://github.com/mikepadiernos/opus-fm/issues/1270
+[issue-1271]: https://github.com/mikepadiernos/opus-fm/issues/1271
+[issue-1272]: https://github.com/mikepadiernos/opus-fm/issues/1272
+[issue-1273]: https://github.com/mikepadiernos/opus-fm/issues/1273
 [comment-36]:
   https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7021740511
 [comment-255]:
