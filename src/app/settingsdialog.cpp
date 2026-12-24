@@ -41,6 +41,7 @@
 #include "settingsrestoredialog.h"
 #include "settingsscopenotes.h"
 #include "settingssearchfield.h"
+#include "settingssidebar.h"
 #include "settingswidgets.h"
 #include "shortcuttooltip.h"
 #include "startuppresentation.h"
@@ -702,6 +703,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
     StartupProfile::mark(QStringLiteral("settings/accessibility"));
     m_search = new SettingsSearchField(pageWidget(), searchPages, this);
     StartupProfile::mark(QStringLiteral("settings/search"));
+    // In a small dialog, the page list collapses to its icons rather than squeeze the page (#824).
+    m_sidebar = new SettingsSidebar(pageWidget(), this);
     const QList<QKeySequence> findKeys = KStandardShortcut::find();
     for (const QKeySequence &key : findKeys) {
         connect(new QShortcut(key, this), &QShortcut::activated, m_search, &SettingsSearchField::focusField);
@@ -1084,6 +1087,9 @@ void SettingsDialog::applySidebarStyle(int size, bool below)
     }
     if (m_search) {
         m_search->refresh();
+    }
+    if (m_sidebar) {
+        m_sidebar->update();
     }
 }
 

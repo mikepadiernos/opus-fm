@@ -311,6 +311,54 @@ private Q_SLOTS:
         problems.removeDuplicates();
         QVERIFY2(problems.isEmpty(), qPrintable(u"%1 problems:\n"_s.arg(problems.size()) + problems.join(u'\n')));
     }
+
+    void pageListCollapsesToIconsWhenThePageNeedsTheRoom()
+    {
+        VariantScope scope(1.5, Qt::LeftToRight);
+        KFilePlacesModel places;
+        SettingsDialog dialog(&places, nullptr);
+        lengthenTexts(dialog);
+        dialog.resize(1600, 900);
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        auto *pages = dialog.findChild<KPageWidget *>();
+        QVERIFY(pages);
+        const auto visibleView = [pages]() -> QAbstractItemView * {
+            const auto views = pages->findChildren<QAbstractItemView *>(Qt::FindDirectChildrenOnly);
+            for (QAbstractItemView *view : views) {
+                if (view->isVisible()) {
+                    return view;
+                }
+            }
+            return nullptr;
+        };
+        QAbstractItemView *view = visibleView();
+        QVERIFY(view);
+        settle();
+        QVERIFY(!view->property("opusfmCompact").toBool());
+        const int fullWidth = view->width();
+
+        // In a small dialog, the page list gives its room to the page and shows only icons (#824).
+        dialog.resize(dialog.minimumSizeHint().expandedTo(dialog.minimumSize()));
+        settle();
+        QTRY_VERIFY(view->property("opusfmCompact").toBool());
+        QTRY_VERIFY2(view->width() < fullWidth / 2, qPrintable(QString::number(view->width())));
+        // The names stay in the model, for search and screen readers, and show as tooltips.
+        QVERIFY(!view->model()->index(0, 0).data(Qt::DisplayRole).toString().isEmpty());
+        QVERIFY(view->itemDelegate());
+
+        // The page list keeps its icons when KDE Frameworks sets its width again.
+        Q_EMIT pages->model()->layoutAboutToBeChanged();
+        Q_EMIT pages->model()->layoutChanged();
+        settle();
+        QTRY_VERIFY(view->width() < fullWidth / 2);
+
+        // With room again, the names come back.
+        dialog.resize(1600, 900);
+        settle();
+        QTRY_VERIFY(!view->property("opusfmCompact").toBool());
+        QTRY_COMPARE(view->width(), fullWidth);
+    }
 };
 
 QTEST_MAIN(SettingsLayoutTest)

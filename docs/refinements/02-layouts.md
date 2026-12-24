@@ -182,8 +182,11 @@ default font and 1024 × 600 with text 1.5 times larger.
 - **Preferences:** each page now scrolls in both directions when the dialog is
   smaller than the page, instead of holding the dialog at the size of its widest
   and tallest pages. The dialog still opens large enough to show the pages
-  without scrolling when the screen allows. The page list keeps the fixed width
-  KDE Frameworks gives it. The sizes for **Preferences** are those after
+  without scrolling when the screen allows. While the page shown doesn't fit
+  beside the page list, the list collapses to its icons, with the page names as
+  tooltips, and expands again once the page fits beside the full list
+  ([#824](https://github.com/mikepadiernos/opus-fm/issues/824)). The sizes for
+  **Preferences** are those after
   [#226](https://github.com/mikepadiernos/opus-fm/issues/226), which stopped
   pages shrinking below 40 characters by 10 lines; see
   [small windows and long translations](04-settings.md#small-windows-and-long-translations).
