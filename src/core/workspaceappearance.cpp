@@ -12,19 +12,20 @@
 QStringList WorkspaceAppearance::overrideEntries(const KCoreConfigSkeleton *settings)
 {
     QStringList entries{QStringLiteral("DefaultViewMode"), QStringLiteral("FolderColorRules")};
-    const QStringList styleSheet = ThemeProfiles::styleSheetEntries();
-    for (const QString &entry : ThemeProfiles::entries(settings)) {
-        if (!styleSheet.contains(entry)) {
-            entries.append(entry);
-        }
-    }
+    entries.append(ThemeProfiles::entries(settings));
     return entries;
 }
 
 QVariantMap WorkspaceAppearance::captureOverrides(const KCoreConfigSkeleton *settings)
 {
     QVariantMap values;
+    // A workspace saves the stylesheet only when it's chosen on its own, so saving all options doesn't
+    // replace a theme profile's stylesheet (#687).
+    const QStringList styleSheet = ThemeProfiles::styleSheetEntries();
     for (const QString &entry : overrideEntries(settings)) {
+        if (styleSheet.contains(entry)) {
+            continue;
+        }
         if (const KConfigSkeletonItem *item = settings->findItem(entry)) {
             values.insert(entry, item->property());
         }

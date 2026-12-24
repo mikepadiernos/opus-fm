@@ -248,15 +248,36 @@ private Q_SLOTS:
         QCOMPARE(catalog.workspaces.first().appearance.overrides, (QJsonObject{{QStringLiteral("DefaultViewMode"), QStringLiteral("Cards")}}));
         QCOMPARE(mode->currentIndex(), int(Mode::Selected));
 
-        // All saves every appearance option, keeping the edited ones.
+        // A stylesheet of the workspace's own is saved only when chosen (#687).
+        auto *overrideStyleSheet = dialog.findChild<QCheckBox *>(QStringLiteral("workspaceOverrideStyleSheet"));
+        auto *styleSheet = dialog.findChild<QComboBox *>(QStringLiteral("workspaceStyleSheet"));
+        QVERIFY(overrideStyleSheet && styleSheet);
+        QVERIFY(!overrideStyleSheet->isChecked());
+        QVERIFY(!styleSheet->isEnabled());
+        overrideStyleSheet->setChecked(true);
+        QVERIFY(styleSheet->isEnabled());
+        styleSheet->setCurrentIndex(styleSheet->count() - 1);
+        save->click();
+        QVERIFY2(WorkspaceCatalog::load(group, catalog, error), qPrintable(error));
+        QCOMPARE(catalog.workspaces.first().appearance.overrides.value(QStringLiteral("UseCustomStyleSheet")).toBool(), false);
+        QVERIFY(catalog.workspaces.first().appearance.overrides.contains(QStringLiteral("CustomStyleSheet")));
+        QCOMPARE(mode->currentIndex(), int(Mode::Selected));
+        QVERIFY(overrideStyleSheet->isChecked());
+        QCOMPARE(styleSheet->currentText(), QStringLiteral("Saved with the workspace"));
+        overrideStyleSheet->setChecked(false);
+
+        // All saves every appearance option, keeping the edited ones, but not the stylesheet unless it's chosen.
         mode->setCurrentIndex(int(Mode::All));
         QVERIFY(!overrideDividers->isEnabled());
         QVERIFY(dividers->isEnabled());
         QVERIFY(viewMode->isEnabled());
+        QVERIFY(overrideStyleSheet->isEnabled());
+        QVERIFY(!styleSheet->isEnabled());
         save->click();
         QVERIFY2(WorkspaceCatalog::load(group, catalog, error), qPrintable(error));
         const QJsonObject all = catalog.workspaces.first().appearance.overrides;
-        QCOMPARE(all.size(), WorkspaceAppearance::overrideEntries(Settings::self()).size());
+        QCOMPARE(all.size(), WorkspaceAppearance::overrideEntries(Settings::self()).size() - ThemeProfiles::styleSheetEntries().size());
+        QVERIFY(!all.contains(QStringLiteral("CustomStyleSheet")));
         QCOMPARE(all.value(QStringLiteral("DefaultViewMode")).toString(), QStringLiteral("Cards"));
         QCOMPARE(all.value(QStringLiteral("WindowOpacity")).toInt(), Settings::windowOpacity());
         QCOMPARE(mode->currentIndex(), int(Mode::All));

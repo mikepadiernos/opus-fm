@@ -430,9 +430,11 @@ private:
     /// Applies the active workspace's appearance live when it or the workspace changes.
     void applyWorkspaceAppearance();
     /**
-     * Previews @p appearance over the global settings without saving it, or
-     * restores the active workspace's appearance when @p appearance is null.
-     * Open panes keep their view mode.
+     * Previews @p appearance over the global settings in every window without
+     * saving it, or restores the active workspace's appearance when
+     * @p appearance is null. The preview stays when settings are applied, and
+     * ends when it is reverted or this window closes. Open panes keep their
+     * view mode.
      */
     void previewWorkspaceAppearance(const WorkspaceCatalog::Appearance *appearance);
     /// Places the workspace selector in the View menu, the status bar or both.
