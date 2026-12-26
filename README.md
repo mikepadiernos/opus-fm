@@ -102,6 +102,14 @@ Both behaviours can be changed in Preferences.
 - **Automate:** save scripts and commands, and preview them before running them.
 - **Terminal:** embed Konsole below or beside the panes, with optional
   active-folder following. Hiding the panel retains its sessions.
+- **Downloads:** **Tools › Add Download…** downloads into the active folder,
+  local or remote, and **Tools › Downloads…** lists downloads with pause,
+  resume and **Change Address…** for expired links. It reads plain links,
+  Thunder, FlashGet and QQDL links, JSON, and curl, wget, aria2c and axel
+  commands with their headers and cookies, and finds the files a web page links
+  to. Magnet links open in your BitTorrent client, and HLS and DASH streams
+  download with yt-dlp. `opus-fm --downloads` opens the list on its own. See
+  the [FileCentipede downloads reference](docs/integrations/filecentipede.md).
 
 ### Find and organize
 
@@ -253,8 +261,10 @@ window.
 | `--background-sync`         | Starts in the system tray without a window and synchronizes cloud sync pairs. Used by **Start Plasma Opus in the system tray at login** in **Preferences › Remote and Cloud › Sync**          |
 | `--background-mount`        | Starts in the system tray without a window and mounts the connections chosen to mount at startup. Used by the matching option in **Preferences › Remote and Cloud › Remote Drives**           |
 | `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                           |
+| `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                               |
 
-`--workspace` and `--reset-appearance` also work while Plasma Opus is running.
+`--workspace`, `--reset-appearance` and `--downloads` also work while Plasma
+Opus is running.
 `opus-fm --help` lists every option, including the standard Qt and KDE ones.
 
 ### Install
@@ -322,7 +332,8 @@ identifiers and existing folder/file-chooser associations are preserved.
 
 Baloo provides indexed search, Konsole provides the embedded terminal, ExifTool
 supports media metadata editing, and libmpv offers embedded mpv playback in
-previews and the gallery. libmpv is loaded the first time media plays rather
+previews and the gallery. A BitTorrent client such as KTorrent opens magnet
+links from Downloads, and yt-dlp with ffmpeg downloads streams. libmpv is loaded the first time media plays rather
 than at startup, so packages built with it must depend on the libmpv runtime
 explicitly. See the [caveats](docs/CAVEATS.md) for requirements and restrictions
 and the [translation guide](po/README.md) for language setup.

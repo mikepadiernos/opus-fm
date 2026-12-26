@@ -125,6 +125,7 @@ Plasma Impresario workflows are still planned.
 | [Plasma Impresario](integrations/plasma-impresario.md)       | Mail, calendar, notes and shared file workflows                  |
 | [Plasma design system](integrations/plasma-design-system.md) | Cross-app appearance tokens, profile safety and interop contract |
 | [Nextcloud](integrations/nextcloud.md)                       | Nextcloud app workflows and considered features                  |
+| [FileCentipede downloads](integrations/filecentipede.md)     | Download manager features, entry points and design decisions     |
 
 ## Behaviour references
 
