@@ -177,6 +177,14 @@ add_library(opusfm_core STATIC
     documentformats.h
     documentviewers.cpp
     documentviewers.h
+    downloadcategories.cpp
+    downloadcategories.h
+    downloadlinks.cpp
+    downloadlinks.h
+    downloadmanager.cpp
+    downloadmanager.h
+    downloadsettings.cpp
+    downloadsettings.h
     duplicatefinder.cpp
     duplicatefinder.h
     editorproviders.cpp
@@ -308,6 +316,8 @@ add_library(opusfm_core STATIC
     startupprofile.h
     statusreader.cpp
     statusreader.h
+    streamdownloadjob.cpp
+    streamdownloadjob.h
     stylesheets.cpp
     stylesheets.h
     symlinks.cpp

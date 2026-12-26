@@ -122,6 +122,8 @@ ecm_add_tests(
     contextmenulayouttest.cpp
     customcommandstest.cpp
     diskimagestest.cpp
+    downloadlinkstest.cpp
+    downloadmanagertest.cpp
     favoritesmodeltest.cpp
     filesplittertest.cpp
     filenamedisplaytest.cpp
