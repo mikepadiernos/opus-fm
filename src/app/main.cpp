@@ -4,6 +4,7 @@
 #include "appidentity.h"
 #include "defaultfilemanager.h"
 #include "desktoptray.h"
+#include "downloadswindow.h"
 #include "filemanagerservice.h"
 #include "interfacelanguage.h"
 #include "localizednumbers.h"
@@ -41,6 +42,7 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QUrl>
+#include <QWindow>
 
 #include <memory>
 
@@ -187,6 +189,8 @@ int main(int argc, char **argv)
     const QCommandLineOption backgroundMountOption(
         QStringLiteral("background-mount"),
         i18n("Start in the system tray without a window and mount the remote connections chosen to mount at startup"));
+    const QCommandLineOption downloadsOption(QStringLiteral("downloads"),
+                                             i18n("Open only the Downloads window, and offer the addresses given instead of folders for download"));
     parser.addOptions({resetAppearanceOption,
                        noWorkspaceAppearanceOption,
                        fileManagerServiceOption,
@@ -194,7 +198,8 @@ int main(int argc, char **argv)
                        installPortalOption,
                        uninstallPortalOption,
                        backgroundSyncOption,
-                       backgroundMountOption});
+                       backgroundMountOption,
+                       downloadsOption});
     parser.process(app);
     aboutData.processCommandLine(&parser);
     StartupProfile::mark(QStringLiteral("command-line"));
@@ -304,6 +309,11 @@ int main(int argc, char **argv)
         // Started at login for cloud sync or remote drives: the window stays
         // hidden until the tray icon or another launch shows it.
         window->desktopTray()->startInBackground();
+    } else if (parser.isSet(downloadsOption)) {
+        // Downloads opens on its own; the file manager window stays hidden
+        // until Open Containing Folder or another launch shows it.
+        window->showDownloads(parser.positionalArguments().join(QLatin1Char('\n')));
+        showStartupMessage();
     } else {
         if (StartupProfile::enabled()) {
             new StartupProfiler(
@@ -341,13 +351,27 @@ int main(int argc, char **argv)
         const QCommandLineOption workspace(QStringLiteral("workspace"), QString(), QStringLiteral("id"));
         const QCommandLineOption backgroundSync(QStringLiteral("background-sync"));
         const QCommandLineOption backgroundMount(QStringLiteral("background-mount"));
-        instanceParser.addOptions(
-            {resetAppearance, QCommandLineOption(QStringLiteral("no-workspace-appearance")), fileManagerService, workspace, backgroundSync, backgroundMount});
+        const QCommandLineOption downloads(QStringLiteral("downloads"));
+        instanceParser.addOptions({resetAppearance,
+                                   QCommandLineOption(QStringLiteral("no-workspace-appearance")),
+                                   fileManagerService,
+                                   workspace,
+                                   backgroundSync,
+                                   backgroundMount,
+                                   downloads});
         instanceParser.parse(arguments);
         if (instanceParser.isSet(fileManagerService) || instanceParser.isSet(backgroundSync) || instanceParser.isSet(backgroundMount)) {
             // Another process was activated for a request this instance
             // does not serve, or to start background synchronization or
             // mounting, which this instance already runs.
+            return;
+        }
+        if (instanceParser.isSet(downloads)) {
+            window->showDownloads(instanceParser.positionalArguments().join(QLatin1Char('\n')));
+            if (QWindow *handle = DownloadsWindow::shared()->windowHandle()) {
+                KWindowSystem::updateStartupId(handle);
+                KWindowSystem::activateWindow(handle);
+            }
             return;
         }
         if (instanceParser.isSet(resetAppearance)) {

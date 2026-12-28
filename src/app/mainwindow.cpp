@@ -37,6 +37,7 @@
 #include "diskimages.h"
 #include "dockextentkeeper.h"
 #include "doubleshift.h"
+#include "downloadswindow.h"
 #include "dropdownwindow.h"
 #include "duplicatefinderdialog.h"
 #include "editorpanel.h"
@@ -3634,6 +3635,16 @@ void MainWindow::setupActions()
     QAction *transferQueue = actions->addAction(QStringLiteral("transfer_queue"), this, &MainWindow::showTransferQueue);
     transferQueue->setText(i18nc("@action", "Transfer Queue…"));
     transferQueue->setIcon(QIcon::fromTheme(QStringLiteral("view-list-details")));
+    QAction *downloads = actions->addAction(QStringLiteral("downloads"), this, [this] {
+        showDownloads();
+    });
+    downloads->setText(i18nc("@action", "Downloads…"));
+    downloads->setIcon(QIcon::fromTheme(QStringLiteral("folder-download")));
+    downloads->setToolTip(i18nc("@info:tooltip", "Show the download list, which also opens on its own with opus-fm --downloads"));
+    QAction *addDownload = actions->addAction(QStringLiteral("add_download"), this, &MainWindow::addDownload);
+    addDownload->setText(i18nc("@action", "Add Download…"));
+    addDownload->setIcon(QIcon::fromTheme(QStringLiteral("download")));
+    addDownload->setToolTip(i18nc("@info:tooltip", "Download addresses, magnet links, streams or the files linked from a web page into the active folder"));
     QAction *operations = actions->addAction(QStringLiteral("operations"), this, &MainWindow::showOperations);
     operations->setText(i18nc("@action", "Operations…"));
     operations->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
@@ -9309,6 +9320,42 @@ void MainWindow::showTransferQueue()
     auto *dialog = new TransferQueueDialog(FileOperations::transferQueue(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
+}
+
+DownloadsWindow *MainWindow::prepareDownloadsWindow()
+{
+    DownloadsWindow *downloads = DownloadsWindow::shared();
+    // The window that opened Downloads last shows the folders it reveals.
+    downloads->setRevealHandler([window = QPointer<MainWindow>(this)](const QUrl &folder, const QList<QUrl> &items) {
+        if (!window) {
+            return;
+        }
+        window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
+        window->show();
+        window->raise();
+        window->activateWindow();
+        if (items.isEmpty() || !folder.isLocalFile()) {
+            window->activePane()->setUrl(folder);
+        } else {
+            window->activePane()->revealUrls(folder, items);
+        }
+    });
+    return downloads;
+}
+
+void MainWindow::showDownloads(const QString &addresses)
+{
+    DownloadsWindow *downloads = prepareDownloadsWindow();
+    if (addresses.trimmed().isEmpty()) {
+        downloads->present();
+    } else {
+        downloads->showAndAdd(addresses);
+    }
+}
+
+void MainWindow::addDownload()
+{
+    prepareDownloadsWindow()->showAndAdd(DownloadsWindow::clipboardLinks(), activePane()->url());
 }
 
 void MainWindow::showOperations()

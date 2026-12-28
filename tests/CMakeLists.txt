@@ -122,6 +122,8 @@ ecm_add_tests(
     contextmenulayouttest.cpp
     customcommandstest.cpp
     diskimagestest.cpp
+    downloadlinkstest.cpp
+    downloadmanagertest.cpp
     favoritesmodeltest.cpp
     filesplittertest.cpp
     filenamedisplaytest.cpp
@@ -281,6 +283,12 @@ ecm_add_test(vimnavigationuitest.cpp
 )
 
 ecm_add_test(actionconsistencytest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(downloadswindowtest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI

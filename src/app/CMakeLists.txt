@@ -9,6 +9,8 @@ add_library(opusfm_app STATIC
     activityreporting.h
     adaptivescrollarea.cpp
     adaptivescrollarea.h
+    adddownloaddialog.cpp
+    adddownloaddialog.h
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp
@@ -93,6 +95,10 @@ add_library(opusfm_app STATIC
     listfilterfield.h
     dockextentkeeper.cpp
     dockextentkeeper.h
+    downloadsmodel.cpp
+    downloadsmodel.h
+    downloadswindow.cpp
+    downloadswindow.h
     dropdownwindow.cpp
     dropdownwindow.h
     diskimagebackend.cpp

@@ -15,8 +15,8 @@
 
 namespace
 {
-/// The [Desktop Entry] keys of a desktop file, including localized keys such as Name[fa].
-QHash<QString, QString> desktopEntry(const QString &path)
+/// The keys of a desktop file group, including localized keys such as Name[fa].
+QHash<QString, QString> desktopEntry(const QString &path, const QString &group = QStringLiteral("Desktop Entry"))
 {
     QHash<QString, QString> entries;
     QFile file(path);
@@ -27,7 +27,7 @@ QHash<QString, QString> desktopEntry(const QString &path)
     while (!file.atEnd()) {
         const QString line = QString::fromUtf8(file.readLine()).trimmed();
         if (line.startsWith(QLatin1Char('['))) {
-            inEntry = line == QLatin1String("[Desktop Entry]");
+            inEntry = line == QLatin1Char('[') + group + QLatin1Char(']');
         } else if (inEntry && line.contains(QLatin1Char('=')) && !line.startsWith(QLatin1Char('#'))) {
             const qsizetype separator = line.indexOf(QLatin1Char('='));
             entries.insert(line.left(separator).trimmed(), line.mid(separator + 1).trimmed());
@@ -128,6 +128,11 @@ private Q_SLOTS:
         QCOMPARE(entry.value(QStringLiteral("X-DBUS-ServiceName")), AppIdentity::dbusServiceName());
         QVERIFY(entry.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm %U")));
         QVERIFY(entry.value(QStringLiteral("TryExec")).endsWith(QStringLiteral("/opus-fm")));
+        // Downloads (M33) also starts on its own from the launcher.
+        QCOMPARE(entry.value(QStringLiteral("Actions")), QStringLiteral("downloads;"));
+        const QHash<QString, QString> downloads = desktopEntry(QStringLiteral(OPUSFM_DESKTOP_FILE), QStringLiteral("Desktop Action downloads"));
+        QCOMPARE(downloads.value(QStringLiteral("Name")), QStringLiteral("Downloads"));
+        QVERIFY(downloads.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm --downloads")));
     }
 
     void desktopEntryIsTranslated()

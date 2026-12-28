@@ -15,6 +15,7 @@
 #include "density.h"
 #include "desktoptray.h"
 #include "doubleshift.h"
+#include "downloadsettings.h"
 #include "effectiveappearance.h"
 #include "embeddedmetadatasettings.h"
 #include "folderpreview.h"
@@ -480,7 +481,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                                  {createAssociationsPage(), i18nc("@title:tab", "Applications"), QStringLiteral("applications")},
                                  {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue"), QStringLiteral("transfer-queue")},
                                  {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools"), QStringLiteral("file-tools")},
-                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")}},
+                                 {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")},
+                                 {createDownloadsPage(), i18nc("@title:tab", "Downloads"), QStringLiteral("downloads")}},
                                 i18nc("@title:group", "Tools"),
                                 QStringLiteral("utilities-terminal"),
                                 &m_toolsTabs);
@@ -2406,6 +2408,32 @@ QWidget *SettingsDialog::createTransferQueuePage()
                                     "These defaults apply to new copy and move transfers; paste and drag-and-drop are not queued. "
                                     "Concurrency changes take effect when the queue is next opened or a transfer is added."),
                               page);
+    notice->setWordWrap(true);
+    form->addRow(notice);
+    return page;
+}
+
+QWidget *SettingsDialog::createDownloadsPage()
+{
+    auto *page = new QWidget;
+    page->setObjectName(QStringLiteral("downloadsSettingsPage"));
+    auto *form = new QFormLayout(page);
+    auto *concurrency = new QSpinBox(page);
+    concurrency->setObjectName(QStringLiteral("kcfg_DownloadConcurrency"));
+    concurrency->setRange(1, DownloadSettings::maximumConcurrency);
+    form->addRow(i18nc("@label:spinbox", "Simultaneous downloads:"), concurrency);
+    KUrlRequester *folder = folderRequester(QStringLiteral("DownloadFolder"));
+    // Downloads can be saved in remote folders, which aren't checked until a download starts.
+    folder->setMode(KFile::Directory);
+    folder->setPlaceholderText(DownloadSettings::defaultFolder().toDisplayString(QUrl::PreferLocalFile));
+    form->addRow(i18nc("@label:chooser", "Save downloads in:"), folder);
+    form->addRow(QString(), checkBox(QStringLiteral("DownloadCategoryFolders"), i18nc("@option:check", "Sort downloads into category folders")));
+    auto *notice = new QLabel(i18nc("@info",
+                                    "Leave the folder empty to use your Downloads folder. Tools › Add Download… saves in the active folder instead; "
+                                    "this folder applies to the Downloads window, links dropped on it and opus-fm --downloads. Category folders "
+                                    "apply to local folders. The number of simultaneous downloads applies to the download list at once."),
+                              page);
+    notice->setObjectName(QStringLiteral("downloadsSettingsNotice"));
     notice->setWordWrap(true);
     form->addRow(notice);
     return page;
@@ -4521,6 +4549,7 @@ void SettingsDialog::addSettingsChecks()
     folder(QStringLiteral("LeftStartUrl"), {});
     folder(QStringLiteral("RightStartUrl"), {});
     folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+    folder(QStringLiteral("DownloadFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
 }
 
 void SettingsDialog::validateFields()

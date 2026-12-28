@@ -16,7 +16,7 @@ Manager behaviour that informs its parity goals.
 
 > [!NOTE] The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v0.2.0), the
-> MVP published after M14. M15–M32 have since been merged into `main`. M32
+> MVP published after M14. M15–M34 have since been merged into `main`. M32
 > closeout is recorded in its merged roadmap items and the
 > [testing records](testing/README.md). Remaining platform-specific checks and
 > limitations are documented in [pending tasks](TODO.md) and
@@ -28,22 +28,23 @@ Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
 `main`; ![Planned][planned] means the group has not started. Some merged
-features in M27–M31 still await checks on a Plasma session or a real Nextcloud
-server, recorded in [pending tasks](TODO.md).
+features in M27–M31 and M33–M34 still await checks on a Plasma session or a real
+Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status            | Jump to                         |
-| ---------- | -------------------------------------------- | ----------------- | ------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged] | [M01](#m01-core-dual-pane)      |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged] | [M05](#m05-preview-and-gallery) |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged] | [M09](#m09-tools)               |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged] | [M15](#m15-workspaces)          |
-| M17–M18    | Themes and their settings                    | ![Merged][merged] | [M17](#m17-themes)              |
-| M19–M20    | Branding and its settings                    | ![Merged][merged] | [M19](#m19-branding)            |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged] | [M21](#m21-advanced-search)     |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged] | [M23](#m23-native-tagging)      |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged] | [M25](#m25-yazi-mode)           |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged] | [M27](#m27-integrations)        |
-| M32        | Refinements                                  | ![Merged][merged] | [M32](#m32-refinements)         |
+| Milestones | Focus                                        | Status                      | Jump to                         |
+| ---------- | -------------------------------------------- | --------------------------- | ------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)      |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery) |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)               |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)          |
+| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)              |
+| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)            |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)     |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)      |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)           |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
+| M32        | Refinements                                  | ![Merged][merged]           | [M32](#m32-refinements)         |
+| M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)           |
 
 ## Contents
 
@@ -72,6 +73,7 @@ server, recorded in [pending tasks](TODO.md).
     [M28](#m28-integration-settings) · [M29](#m29-nextcloud-integration) ·
     [M30](#m30-nextcloud-settings) · [M31](#m31-keyboard-shortcut-settings)
   - Refinements: [M32](#m32-refinements)
+  - Downloads: [M33](#m33-downloads) · [M34](#m34-download-settings)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2637,6 +2639,78 @@ in [#881]; [Test relinking](CAVEATS.md#test-relinking), tracked in [#882];
 tracked in [#883]; and
 [Terminal folder names](CAVEATS.md#terminal-folder-names), tracked in [#884].
 
+### M33: Downloads
+
+**Project:** [M33 milestone](https://github.com/mikepadiernos/opus-fm/issues/1280)
+
+Add a download manager adapted from
+[File Centipede](https://github.com/filecxx/FileCentipede), usable from the
+file manager window and on its own. Downloads run through KIO and the user's
+BitTorrent client and yt-dlp rather than bundled protocol engines. See the
+[FileCentipede downloads reference](integrations/filecentipede.md) for the
+feature map, entry points and what is handed off or out of scope.
+
+- **M33.01: Download list**
+
+  - [x] A download list that queues, pauses, resumes, retries and removes
+        downloads, with progress, size, speed and status. Downloads run through
+        KIO, so HTTP, HTTPS, FTP, FTPS, SFTP, WebDAV and SMB work and the system
+        proxy applies; KIO continues from its partial file with a Range request
+        and starts over when the server ignores it. Keep the list in the state
+        configuration without passwords, request headers or cookies, and restore
+        unfinished downloads paused. [#1282]
+  - [x] Categories by file type, with a category and text filter and optional
+        category subfolders in local folders. [#1283]
+  - [x] **Change Address…** replaces an expired address and continues from the
+        partial file. [#1284]
+
+- **M33.02: Adding downloads**
+
+  - [x] Read addresses from pasted text, drops and the clipboard: plain links,
+        Thunder, FlashGet and QQDL aliases, magnet links and info hashes, JSON
+        download lists, and curl, wget, aria2c and axel commands with their
+        headers, cookies, user agent, referrer and output name. Preview the
+        links with checkboxes before adding them. [#1285]
+  - [x] **Find Links on Page** reads a web page and lists the files and media it
+        links to, with files preselected. [#1286]
+  - [x] Open magnet links in the BitTorrent client chosen in Plasma, reporting
+        when there is none. [#1287]
+  - [x] Download HLS and DASH streams with yt-dlp into local folders, with
+        progress, reporting when yt-dlp isn't installed. [#1288]
+
+- **M33.03: Entry points**
+
+  - [x] **Tools › Add Download…** downloads into the active pane's folder, and
+        **Tools › Downloads…** shows the list; **Open Containing Folder** shows
+        a finished download in the file manager window. [#1289]
+  - [x] Open Downloads on its own with `opus-fm --downloads [address…]` and the
+        launcher's **Downloads** action, also in a running instance, without
+        showing the file manager window. Ask before closing the last window
+        while downloads run, and pause them so they continue later. [#1290]
+
+Known caveats: [Downloads](CAVEATS.md#downloads), tracked in [#1294].
+Plasma-session checks are a
+[pending handoff](TODO.md#downloads-on-plasma-1282-1290).
+
+### M34: Download settings
+
+**Project:** [M34 milestone](https://github.com/mikepadiernos/opus-fm/issues/1281)
+
+Configure downloads in KConfig, in the `[Downloads]` group of
+`opus-file-managerrc`, with validated values and documented defaults.
+
+- [x] **Behaviour:** the number of simultaneous downloads, 1 to 20 and 3 by
+      default, also set in the Downloads window and applied at once. [#1291]
+- [x] **Locations:** the default download folder, the user's Downloads folder
+      by default, and sorting into category subfolders, off by default and
+      remembered from **Add Downloads**. [#1292]
+- [x] **Preferences:** a **Downloads** tab in **Preferences › Tools** for these
+      options, with search, help and restore defaults like the other tabs.
+      [#1293]
+
+Plasma-session checks are part of the
+[Downloads handoff](TODO.md#downloads-on-plasma-1282-1290).
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -2692,6 +2766,12 @@ interfaces. The additions above draw on these sources:
   page-aware command line inform M31 keyboard work and M32 comparison and viewer
   handoff. Plasma Opus launches it only as a separate application, because it is
   AGPL-licensed.
+- [File Centipede](https://github.com/filecxx/FileCentipede), a download
+  manager whose link formats, command-line integration, stream downloads, page
+  link discovery, categories and address refresh inform M33 downloads. Plasma
+  Opus reimplements them on KIO, because its published source has no
+  open-source licence; see the
+  [FileCentipede downloads reference](integrations/filecentipede.md).
 - [Plasma Impresario](https://github.com/mikepadiernos/plasma-impresario), the
   companion KDE mail client, and its
   [Plasma Opus integration notes](https://github.com/mikepadiernos/plasma-impresario/blob/main/docs/integrations/plasma-opus.md).
@@ -3350,3 +3430,16 @@ the end of this file.
 [#882]: https://github.com/mikepadiernos/opus-fm/issues/882
 [#883]: https://github.com/mikepadiernos/opus-fm/issues/883
 [#884]: https://github.com/mikepadiernos/opus-fm/issues/884
+[#1282]: https://github.com/mikepadiernos/opus-fm/issues/1282
+[#1283]: https://github.com/mikepadiernos/opus-fm/issues/1283
+[#1284]: https://github.com/mikepadiernos/opus-fm/issues/1284
+[#1285]: https://github.com/mikepadiernos/opus-fm/issues/1285
+[#1286]: https://github.com/mikepadiernos/opus-fm/issues/1286
+[#1287]: https://github.com/mikepadiernos/opus-fm/issues/1287
+[#1288]: https://github.com/mikepadiernos/opus-fm/issues/1288
+[#1289]: https://github.com/mikepadiernos/opus-fm/issues/1289
+[#1290]: https://github.com/mikepadiernos/opus-fm/issues/1290
+[#1291]: https://github.com/mikepadiernos/opus-fm/issues/1291
+[#1292]: https://github.com/mikepadiernos/opus-fm/issues/1292
+[#1293]: https://github.com/mikepadiernos/opus-fm/issues/1293
+[#1294]: https://github.com/mikepadiernos/opus-fm/issues/1294

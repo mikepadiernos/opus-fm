@@ -58,6 +58,7 @@ class MountBackend;
 class RcloneMounts;
 class RemoteMountManager;
 class DropDownWindow;
+class DownloadsWindow;
 class KWinBackend;
 class DiskImageBackend;
 class PackageTools;
@@ -159,6 +160,12 @@ public:
      * exists. KRunner and `--workspace` open workspaces this way.
      */
     void openWorkspace(const QString &id);
+    /**
+     * Opens the Downloads window (M33), whose Open Containing Folder shows
+     * items in this window, and asks which of @p addresses to download.
+     * @param addresses download addresses; empty to only show the window
+     */
+    void showDownloads(const QString &addresses = QString());
 
     /**
      * Splits the panes top/bottom instead of side by side. When stacked,
@@ -674,6 +681,8 @@ private:
     void showCustomCommandPreset(const QString &name);
     void refreshCustomCommandActions();
     void showTransferQueue();
+    void addDownload();
+    DownloadsWindow *prepareDownloadsWindow();
     void showOperations();
     void trash();
     void deletePermanently();
