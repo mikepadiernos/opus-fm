@@ -11,7 +11,7 @@ the Plasma Opus Application Suite: independent applications that should feel
 like one.
 
 **Integration plans:** [KDE Plasma](kde-plasma.md) · [Nextcloud](nextcloud.md) ·
-**Plasma Opus Mail Client** · [Plasma Opus Candies](plasma-opus-candies.md) ·
+**Plasma Opus Mail Client** · [Plasma Opus Kandies](plasma-opus-kandies.md) ·
 [Plasma Impresario](plasma-impresario.md)
 
 > [!NOTE]

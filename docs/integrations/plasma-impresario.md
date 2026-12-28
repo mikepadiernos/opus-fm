@@ -14,7 +14,7 @@ IMAP mail client formerly named Plasma Mail, and other mail clients.
 
 **Integration plans:** [KDE Plasma](kde-plasma.md) · [Nextcloud](nextcloud.md) ·
 **Plasma Impresario** · [Plasma Opus Mail Client](opus-mc.md) ·
-[Plasma Opus Candies](plasma-opus-candies.md)
+[Plasma Opus Kandies](plasma-opus-kandies.md)
 
 > [!NOTE] **Implemented:** **File › Send and Share › Send by Email…**
 > ([#656](https://github.com/mikepadiernos/opus-fm/issues/656)), under

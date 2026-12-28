@@ -13,7 +13,7 @@ status, issues, behaviour, settings and related caveats.
 
 **Integration plans:** **KDE Plasma** · [Nextcloud](nextcloud.md) ·
 [Plasma Opus Mail Client](opus-mc.md) ·
-[Plasma Opus Candies](plasma-opus-candies.md) ·
+[Plasma Opus Kandies](plasma-opus-kandies.md) ·
 [Plasma Impresario](plasma-impresario.md)
 
 > [!NOTE] **Merged:** everything under
