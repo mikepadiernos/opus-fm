@@ -12,6 +12,8 @@ earlier milestones, the desktop integrations added in [M27][m27], and the
 status, issues, behaviour, settings and related caveats.
 
 **Integration plans:** **KDE Plasma** · [Nextcloud](nextcloud.md) ·
+[Plasma Opus Mail Client](opus-mc.md) ·
+[Plasma Opus Candies](plasma-opus-candies.md) ·
 [Plasma Impresario](plasma-impresario.md)
 
 > [!NOTE] **Merged:** everything under

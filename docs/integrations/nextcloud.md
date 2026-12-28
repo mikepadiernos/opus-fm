@@ -12,7 +12,9 @@ use, and ideas considered beyond the roadmap. Each feature lists its status,
 issue, behaviour, server interfaces and related caveats.
 
 **Integration plans:** [KDE Plasma](kde-plasma.md) · **Nextcloud** ·
-[Plasma Impresario](plasma-impresario.md)
+[Plasma Impresario](plasma-impresario.md) ·
+[Plasma Opus Mail Client](opus-mc.md) ·
+[Plasma Opus Candies](plasma-opus-candies.md)
 
 > [!NOTE] **Merged:** everything under
 > [Implemented features](#implemented-features): Nextcloud accounts, browsing,
