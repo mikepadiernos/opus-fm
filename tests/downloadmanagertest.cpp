@@ -2,9 +2,11 @@
 
 #include "downloadmanager.h"
 #include "downloadsettings.h"
+#include "settings.h"
 #include "streamdownloadjob.h"
 
 #include <KConfigGroup>
+#include <KCoreConfigSkeleton>
 
 #include <QDebug>
 #include <QFile>
@@ -424,18 +426,34 @@ private Q_SLOTS:
 
     void readsAndValidatesSettings()
     {
-        KConfigGroup group(m_config, u"Settings"_s);
-        QCOMPARE(DownloadSettings::read(group), DownloadSettings::Values());
+        Settings::self()->setDefaults();
+        Settings::self()->save();
+        QCOMPARE(DownloadSettings::current(), DownloadSettings::Values());
         QCOMPARE(DownloadSettings::folder({}), DownloadSettings::defaultFolder());
-        const DownloadSettings::Values custom{QUrl(u"sftp://host/srv/in"_s), 5, true};
-        DownloadSettings::write(group, custom);
-        QCOMPARE(DownloadSettings::read(group), custom);
-        QCOMPARE(DownloadSettings::folder(custom), QUrl(u"sftp://host/srv/in"_s));
-        DownloadSettings::write(group, {});
-        QVERIFY(group.keyList().isEmpty());
+        // The schema's range is the one the window's spin box and DownloadSettings use.
+        auto *concurrency = static_cast<KCoreConfigSkeleton::ItemInt *>(Settings::self()->findItem(u"DownloadConcurrency"_s));
+        QVERIFY(concurrency);
+        QCOMPARE(concurrency->minValue().toInt(), 1);
+        QCOMPARE(concurrency->maxValue().toInt(), DownloadSettings::maximumConcurrency);
+
+        const DownloadSettings::Values custom{QUrl(u"sftp://host/srv/My Downloads"_s), 5, true};
+        DownloadSettings::apply(custom);
+        // Saved under the keys the Downloads window has used since M33, so earlier values carry over.
+        KConfigGroup group = KSharedConfig::openConfig()->group(u"Downloads"_s);
+        QCOMPARE(group.readEntry("Concurrency", 0), 5);
+        QVERIFY(group.readEntry("CategoryFolders", false));
+        Settings::self()->load();
+        QCOMPARE(DownloadSettings::current(), custom);
+        QCOMPARE(DownloadSettings::folder(custom), QUrl(u"sftp://host/srv/My Downloads"_s));
+
         group.writeEntry("Concurrency", 500);
         group.writeEntry("Folder", u"not a url"_s);
-        QCOMPARE(DownloadSettings::read(group), DownloadSettings::Values());
+        group.syncNow();
+        Settings::self()->load();
+        QCOMPARE(DownloadSettings::current().concurrency, DownloadSettings::maximumConcurrency);
+        QVERIFY(DownloadSettings::current().folder.isEmpty());
+        Settings::self()->setDefaults();
+        Settings::self()->save();
     }
 
 private:

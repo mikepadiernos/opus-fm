@@ -108,7 +108,9 @@ Both behaviours can be changed in Preferences.
   Thunder, FlashGet and QQDL links, JSON, and curl, wget, aria2c and axel
   commands with their headers and cookies, and finds the files a web page links
   to. Magnet links open in your BitTorrent client, and HLS and DASH streams
-  download with yt-dlp. `opus-fm --downloads` opens the list on its own. See
+  download with yt-dlp. `opus-fm --downloads` opens the list on its own, and
+  **Preferences › Tools › Downloads** sets the folder, the number of
+  simultaneous downloads and category folders. See
   the [FileCentipede downloads reference](docs/integrations/filecentipede.md).
 
 ### Find and organize

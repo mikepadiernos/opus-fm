@@ -745,6 +745,19 @@
       <default>Ask</default>
     </entry>
   </group>
+  <group name="Downloads">
+    <entry name="DownloadConcurrency" key="Concurrency" type="Int">
+      <label>The number of downloads that run at the same time</label>
+      <default>3</default><min>1</min><max>20</max>
+    </entry>
+    <entry name="DownloadFolder" key="Folder" type="Url">
+      <label>The folder new downloads are saved in when none is given; empty for the Downloads folder</label>
+    </entry>
+    <entry name="DownloadCategoryFolders" key="CategoryFolders" type="Bool">
+      <label>Save downloads to local folders in subfolders named after their category</label>
+      <default>false</default>
+    </entry>
+  </group>
   <group name="Tray">
     <entry name="ShowTrayIcon" type="Bool">
       <label>Show a system tray icon while Plasma Opus runs</label>

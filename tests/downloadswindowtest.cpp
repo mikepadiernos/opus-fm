@@ -2,11 +2,16 @@
 
 #include "downloadswindow.h"
 #include "adddownloaddialog.h"
+#include "downloadsettings.h"
+#include "downloadswindow.h"
 #include "mainwindow.h"
 #include "pane.h"
 #include "settings.h"
+#include "settingsdialog.h"
 
 #include <KActionCollection>
+#include <KFilePlacesModel>
+#include <KFilePlacesView>
 #include <KSharedConfig>
 #include <KUrlRequester>
 
@@ -17,7 +22,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStandardPaths>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTreeView>
@@ -159,6 +166,60 @@ private Q_SLOTS:
         QCOMPARE(dialog->folder().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(m_dir.path()));
         dialog->reject();
         downloads->hide();
+    }
+
+    void preferencesConfigureDownloads()
+    {
+        MainWindow window;
+        SettingsDialog dialog(qobject_cast<KFilePlacesModel *>(window.findChild<KFilePlacesView *>()->model()), &window);
+        auto *concurrency = dialog.findChild<QSpinBox *>(u"kcfg_DownloadConcurrency"_s);
+        auto *folder = dialog.findChild<KUrlRequester *>(u"kcfg_DownloadFolder"_s);
+        auto *categories = dialog.findChild<QCheckBox *>(u"kcfg_DownloadCategoryFolders"_s);
+        QVERIFY(concurrency && folder && categories);
+        QCOMPARE(concurrency->value(), DownloadSettings::defaultConcurrency);
+        QCOMPARE(concurrency->maximum(), DownloadSettings::maximumConcurrency);
+        QVERIFY(!folder->placeholderText().isEmpty());
+        // The options are the last tab of Tools.
+        QString tabTitle;
+        for (const QWidget *ancestor = concurrency->parentWidget(); ancestor && tabTitle.isEmpty(); ancestor = ancestor->parentWidget()) {
+            if (const auto *tabs = qobject_cast<const QTabWidget *>(ancestor)) {
+                for (int i = 0; i < tabs->count(); ++i) {
+                    if (tabs->widget(i)->isAncestorOf(concurrency)) {
+                        tabTitle = tabs->tabText(i);
+                    }
+                }
+            }
+        }
+        QCOMPARE(tabTitle, u"Downloads"_s);
+
+        concurrency->setValue(7);
+        folder->setUrl(QUrl::fromLocalFile(m_dir.path()));
+        categories->setChecked(true);
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QCOMPARE(Settings::downloadConcurrency(), 7);
+        QCOMPARE(Settings::downloadFolder().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(m_dir.path()));
+        QVERIFY(Settings::downloadCategoryFolders());
+
+        // The list and the Downloads window follow at once.
+        DownloadsWindow *downloads = DownloadsWindow::shared();
+        QCOMPARE(DownloadsWindow::sharedManager()->concurrency(), 7);
+        auto *windowConcurrency = downloads->findChild<QSpinBox *>(u"downloadsConcurrency"_s);
+        QCOMPARE(windowConcurrency->value(), 7);
+        AddDownloadDialog *add = downloads->showAndAdd(u"https://example.com/x.zip"_s);
+        QCOMPARE(add->folder().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(m_dir.path()));
+        QVERIFY(add->findChild<QCheckBox *>(u"addDownloadCategoryFolders"_s)->isChecked());
+        add->reject();
+        downloads->hide();
+
+        // The window's spin box changes the same setting, and Preferences shows it.
+        windowConcurrency->setValue(2);
+        QCOMPARE(Settings::downloadConcurrency(), 2);
+        QCOMPARE(DownloadsWindow::sharedManager()->concurrency(), 2);
+        SettingsDialog reopened(qobject_cast<KFilePlacesModel *>(window.findChild<KFilePlacesView *>()->model()), &window);
+        QCOMPARE(reopened.findChild<QSpinBox *>(u"kcfg_DownloadConcurrency"_s)->value(), 2);
+
+        Settings::self()->setDefaults();
+        Settings::self()->save();
     }
 
 private:

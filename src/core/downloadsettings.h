@@ -4,11 +4,10 @@
 
 #include <QUrl>
 
-class KConfigGroup;
-
-/// The download options kept in the [Downloads] group of the configuration (M33).
+/// The download options of M34, kept in the [Downloads] group through Settings.
 namespace DownloadSettings
 {
+/// The default, and the range Settings accepts, for the number of simultaneous downloads.
 constexpr int defaultConcurrency = 3;
 constexpr int maximumConcurrency = 20;
 
@@ -20,9 +19,10 @@ struct Values {
     bool operator==(const Values &other) const = default;
 };
 
-/// Reads the options, replacing invalid values with their defaults.
-Values read(const KConfigGroup &group);
-void write(KConfigGroup &group, const Values &values);
+/// The current options, with a folder that isn't a valid address replaced by the default.
+Values current();
+/// Saves the options; Settings::configChanged() tells open windows and the download list.
+void apply(const Values &values);
 /// The user's Downloads folder, or the home folder when there is none.
 QUrl defaultFolder();
 /// The folder new downloads are saved in.

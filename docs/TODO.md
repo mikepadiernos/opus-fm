@@ -2427,7 +2427,8 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 ### Downloads on Plasma (#1282-#1290)
 
 - **Milestone and issues:** [M33](ROADMAP.md#m33-downloads), parent [#1280]
-  (Development). Features [#1282] to [#1290] are **Completed**, and the edge
+  (Development), and [M34](ROADMAP.md#m34-download-settings), parent [#1281]
+  (Development). Features [#1282] to [#1293] are **Completed**, and the edge
   scenarios [#1295], [#1296] and [#1297] are **Completed**; these checks confirm
   them on a real desktop. Confirmed on 2026-12-26.
 - **Blocker:** The container has no Plasma session, launcher, BitTorrent client
@@ -2446,12 +2447,16 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
   magnet link with KTorrent or qBittorrent installed and with none. Download an
   HLS stream with yt-dlp and ffmpeg installed. Use **Find Links on Page** on a
   download index page, **Open Containing Folder** with the file manager window
-  hidden, and drag links from a browser onto the window. Check the window with
+  hidden, and drag links from a browser onto the window. In **Preferences ›
+  Tools › Downloads**, change each option, apply, and check that the open
+  Downloads window and new downloads follow. Check the window with
   light and dark themes, at narrow widths and with Orca. Record differences in
   the caveat or as bugs, then remove this entry.
 
 [#1280]: https://github.com/mikepadiernos/opus-fm/issues/1280
+[#1281]: https://github.com/mikepadiernos/opus-fm/issues/1281
 [#1282]: https://github.com/mikepadiernos/opus-fm/issues/1282
+[#1293]: https://github.com/mikepadiernos/opus-fm/issues/1293
 [#1290]: https://github.com/mikepadiernos/opus-fm/issues/1290
 [#1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
 [#1295]: https://github.com/mikepadiernos/opus-fm/issues/1295

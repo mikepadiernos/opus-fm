@@ -33,8 +33,19 @@ Downloads is part of Plasma Opus, and it also runs on its own:
   is already running, the window opens in the running instance.
 
 Both share one download list per session, kept in the state configuration. The
-options are in the `[Downloads]` group of `opus-file-managerrc`; see
+options are set in **Preferences › Tools › Downloads** and kept in the
+`[Downloads]` group of `opus-file-managerrc`; see
 [M34](../ROADMAP.md#m34-download-settings).
+
+| Option                       | Key               | Default                 |
+| ---------------------------- | ----------------- | ----------------------- |
+| Simultaneous downloads, 1–20 | `Concurrency`     | 3                       |
+| Save downloads in            | `Folder`          | The user's Downloads folder |
+| Sort into category folders   | `CategoryFolders` | Off                     |
+
+The Downloads window's **Simultaneous downloads** box and the **Add Downloads**
+category checkbox change the same options, and changes apply to the running
+list at once.
 
 ## Feature map
 
@@ -101,7 +112,7 @@ milestone that added it; **M33** and **M34** are new download features;
 | `src/core/downloadlinks.*`                 | Address, alias, command, JSON and web page parsing             |
 | `src/core/downloadcategories.*`            | Categories by MIME type                                        |
 | `src/core/downloadmanager.*`               | The list, queue, persistence and BitTorrent hand-off           |
-| `src/core/downloadsettings.*`              | The `[Downloads]` options and their validation                 |
+| `src/core/downloadsettings.*`              | The `[Downloads]` options, read and saved through `Settings`   |
 | `src/core/streamdownloadjob.*`             | yt-dlp streams as a `KJob`                                     |
 | `src/app/downloadswindow.*`                | The Downloads window, shared by both entry points              |
 | `src/app/adddownloaddialog.*`              | Address entry, link preview and **Find Links on Page**         |
