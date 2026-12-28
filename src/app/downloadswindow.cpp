@@ -6,6 +6,7 @@
 #include "confirmprompt.h"
 #include "downloadsettings.h"
 #include "downloadsmodel.h"
+#include "settings.h"
 #include "symbolicicon.h"
 
 #include <KConfigGroup>
@@ -31,6 +32,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPainter>
+#include <QSignalBlocker>
 #include <QSortFilterProxyModel>
 #include <QSpinBox>
 #include <QStatusBar>
@@ -45,11 +47,6 @@ using State = DownloadManager::State;
 namespace
 {
 constexpr QLatin1StringView windowStateGroup = "DownloadsWindow"_L1;
-
-KConfigGroup settingsGroup()
-{
-    return KSharedConfig::openConfig()->group(u"Downloads"_s);
-}
 
 /// Draws the progress column as a progress bar.
 class ProgressDelegate : public QStyledItemDelegate
@@ -280,11 +277,16 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
     });
     connect(m_concurrency, &QSpinBox::valueChanged, this, [this](int value) {
         m_manager->setConcurrency(value);
-        KConfigGroup group = settingsGroup();
-        DownloadSettings::Values values = DownloadSettings::read(group);
+        DownloadSettings::Values values = DownloadSettings::current();
         values.concurrency = value;
-        DownloadSettings::write(group, values);
-        group.syncNow();
+        DownloadSettings::apply(values);
+    });
+    // Preferences › Tools › Downloads changes the same setting.
+    connect(Settings::self(), &Settings::configChanged, this, [this] {
+        const int concurrency = DownloadSettings::current().concurrency;
+        const QSignalBlocker blocker(m_concurrency);
+        m_concurrency->setValue(concurrency);
+        m_manager->setConcurrency(concurrency);
     });
     connect(m_view->selectionModel(), &QItemSelectionModel::selectionChanged, this, &DownloadsWindow::updateActions);
     connect(m_view, &QTreeView::activated, this, [this](const QModelIndex &index) {
@@ -343,7 +345,10 @@ DownloadManager *DownloadsWindow::sharedManager()
     static QPointer<DownloadManager> manager;
     if (!manager) {
         manager = new DownloadManager(KSharedConfig::openStateConfig(), qApp);
-        manager->setConcurrency(DownloadSettings::read(settingsGroup()).concurrency);
+        manager->setConcurrency(DownloadSettings::current().concurrency);
+        QObject::connect(Settings::self(), &Settings::configChanged, manager, [manager = manager.data()] {
+            manager->setConcurrency(DownloadSettings::current().concurrency);
+        });
         QObject::connect(qApp, &QCoreApplication::aboutToQuit, manager, &DownloadManager::save);
     }
     return manager;
@@ -385,7 +390,7 @@ void DownloadsWindow::present()
 AddDownloadDialog *DownloadsWindow::showAndAdd(const QString &text, const QUrl &folder)
 {
     present();
-    const DownloadSettings::Values settings = DownloadSettings::read(settingsGroup());
+    const DownloadSettings::Values settings = DownloadSettings::current();
     auto *dialog =
         new AddDownloadDialog(text, folder.isValid() && !folder.isEmpty() ? folder : DownloadSettings::folder(settings), settings.categoryFolders, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -398,11 +403,9 @@ AddDownloadDialog *DownloadsWindow::showAndAdd(const QString &text, const QUrl &
         }
         statusBar()->showMessage(i18ncp("@info:status", "Added %1 download.", "Added %1 downloads.", added), 5000);
         if (dialog->folder().isLocalFile()) {
-            KConfigGroup group = settingsGroup();
-            DownloadSettings::Values values = DownloadSettings::read(group);
+            DownloadSettings::Values values = DownloadSettings::current();
             values.categoryFolders = options.categoryFolders;
-            DownloadSettings::write(group, values);
-            group.syncNow();
+            DownloadSettings::apply(values);
         }
     });
     dialog->open();

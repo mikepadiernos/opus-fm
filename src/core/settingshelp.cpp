@@ -103,6 +103,15 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
     add("TransferQueueEnabled",
         i18nc("@info:tooltip",
               "Copies and moves beyond the limit wait in the transfer queue and start in order. A paused transfer still counts towards the limit."));
+    // DownloadsWindow::sharedManager(), DownloadManager's queue
+    add("DownloadConcurrency",
+        i18nc("@info:tooltip",
+              "Downloads beyond this number wait in the list and start in order. Magnet links open in the BitTorrent client and don't count."));
+    // DownloadManager::add()
+    add("DownloadCategoryFolders",
+        i18nc("@info:tooltip",
+              "Videos, music, pictures, documents, archives, programs and torrents go to subfolders named after their category. Remote folders are "
+              "used as they are."));
 
     // Only entries the settings have, so the table can't describe a setting that doesn't exist.
     for (auto it = table.begin(); it != table.end();) {

@@ -2,48 +2,33 @@
 
 #include "downloadsettings.h"
 
-#include <KConfigGroup>
+#include "settings.h"
 
 #include <QDir>
 #include <QStandardPaths>
 
 #include <algorithm>
 
-using namespace Qt::StringLiterals;
-
 namespace DownloadSettings
 {
-Values read(const KConfigGroup &group)
+Values current()
 {
     Values values;
-    const QUrl folder(group.readEntry("Folder", QString()), QUrl::StrictMode);
+    const QUrl folder = Settings::downloadFolder();
     if (folder.isValid() && !folder.scheme().isEmpty() && !folder.path().isEmpty()) {
         values.folder = folder;
     }
-    const int concurrency = group.readEntry("Concurrency", defaultConcurrency);
-    values.concurrency = concurrency >= 1 && concurrency <= maximumConcurrency ? concurrency : defaultConcurrency;
-    values.categoryFolders = group.readEntry("CategoryFolders", false);
+    values.concurrency = std::clamp(Settings::downloadConcurrency(), 1, maximumConcurrency);
+    values.categoryFolders = Settings::downloadCategoryFolders();
     return values;
 }
 
-void write(KConfigGroup &group, const Values &values)
+void apply(const Values &values)
 {
-    const Values defaults;
-    if (values.folder.isEmpty()) {
-        group.deleteEntry("Folder");
-    } else {
-        group.writeEntry("Folder", values.folder.toString(QUrl::FullyEncoded));
-    }
-    if (values.concurrency == defaults.concurrency) {
-        group.deleteEntry("Concurrency");
-    } else {
-        group.writeEntry("Concurrency", std::clamp(values.concurrency, 1, maximumConcurrency));
-    }
-    if (values.categoryFolders == defaults.categoryFolders) {
-        group.deleteEntry("CategoryFolders");
-    } else {
-        group.writeEntry("CategoryFolders", values.categoryFolders);
-    }
+    Settings::setDownloadFolder(values.folder);
+    Settings::setDownloadConcurrency(std::clamp(values.concurrency, 1, maximumConcurrency));
+    Settings::setDownloadCategoryFolders(values.categoryFolders);
+    Settings::self()->save();
 }
 
 QUrl defaultFolder()
