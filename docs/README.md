@@ -127,6 +127,7 @@ Plasma Impresario workflows are still planned.
 | [Nextcloud](integrations/nextcloud.md)                       | Nextcloud app workflows and considered features                  |
 | [Plasma Opus Mail Client](integrations/opus-mc.md)           | File and mail handoffs, shared notes and suite proposals         |
 | [Plasma Opus Kandies](integrations/plasma-opus-kandies.md)   | Themes, Starkly, launcher and panel widgets with Plasma Opus     |
+| [FileCentipede downloads](integrations/filecentipede.md)     | Download manager features, entry points and design decisions     |
 
 ## Behaviour references
 

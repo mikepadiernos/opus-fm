@@ -49,6 +49,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Batch rename](#batch-rename)                                            | [#372][issue-372]                                                                                                | ![Backlog][backlog]         |
 |                             | [Metadata editing](#metadata-editing)                                    | [#374][issue-374]                                                                                                | ![Backlog][backlog]         |
 |                             | [Transfer queue](#transfer-queue)                                        | [#375][issue-375]                                                                                                | ![Backlog][backlog]         |
+|                             | [Downloads](#downloads)                                                  | [#1294][issue-1294], [#1280][issue-1280]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1164,6 +1165,56 @@ The transfer queue has these limits
   transfers through the queue where available and adds Plasma Opus-owned job
   notifications; neither routes paste or drag-and-drop through the queue.
   - Comment: [#375.7025250130][comment-375]
+
+## Downloads
+
+The Downloads window of [M33](ROADMAP.md#m33-downloads) has these limits
+([#1294](https://github.com/mikepadiernos/opus-fm/issues/1294)). Plasma-session
+checks are a [pending handoff](TODO.md#downloads-on-plasma-1282-1290).
+
+- **One connection per download:** each file downloads over a single KIO
+  connection. Several downloads run at once, but a single file isn't split into
+  parts, and there are no download or upload speed limits.
+- **Resuming depends on the server:** KIO continues from its `.part` file with a
+  Range request. When the server ignores ranges, the download starts over; a
+  server that changes the file between attempts can't be detected, because
+  validators such as `ETag` aren't compared.
+- **Request headers aren't saved:** headers, cookies, the user agent and the
+  referrer from pasted commands or JSON are kept only while Plasma Opus runs.
+  After a restart, a download that needs them can fail with an authorization
+  error. Passwords in addresses are removed from the saved list, while query
+  parameters such as signed tokens are kept, so the list can hold addresses
+  that grant access until they expire.
+- **Magnet links and torrents are handed off:** they open in the BitTorrent
+  client chosen in Plasma, which then owns the download. Plasma Opus shows the
+  link as opened and doesn't track its progress.
+- **Streams need yt-dlp:** HLS and DASH streams download with yt-dlp, and its
+  parts are merged with ffmpeg when installed. They save only in local folders,
+  their extension is chosen by yt-dlp, and removing an unfinished stream
+  doesn't delete yt-dlp's partial files.
+- **Category folders are local:** sorting into category subfolders applies to
+  local folders only. In a remote folder, a name that already exists is
+  reported as an error rather than renamed, because remote names aren't checked
+  in advance.
+- **Find Links on Page reads the page source:** links that a page adds with
+  scripts aren't found, and pages larger than 8 MiB aren't read.
+- **Closing the last window stops downloads:** Plasma Opus asks first and pauses
+  them, and they continue from their partial files when resumed. They don't
+  resume on their own at the next start.
+
+- **Recommendation:** Download large files from servers that support ranges,
+  and use **Change Address…** when a link expires; it continues from the
+  partial file. Keep Plasma Opus open while downloads that need cookies or
+  headers run, or paste the command again after a restart. Install a BitTorrent
+  client such as KTorrent for magnet links, and yt-dlp and ffmpeg for streams.
+  Use **Clear Completed** or **Remove** to drop addresses you no longer want
+  kept in the list.
+  - Comment:
+    [#1294.8103528564](https://github.com/mikepadiernos/opus-fm/issues/1294#issuecomment-8103528564)
+- **Proposed improvements:** Compare `ETag` or `Last-Modified` before resuming;
+  offer a session-only list for sensitive addresses; resume unfinished
+  downloads at startup as an option; add segmented downloads and speed limits
+  if KIO or a small KIO-based helper can provide them.
 
 ## Custom commands
 
@@ -5327,8 +5378,7 @@ save work and start a fresh Plasma session before checking again. Do not copy
 passwords into account settings or disable wallet encryption. See the
 [recommendation comment][comment-897-wallet].
 
-[comment-897-wallet]:
-  https://github.com/mikepadiernos/opus-fm/issues/897#issuecomment-7743384558
+[comment-897-wallet]: https://github.com/mikepadiernos/opus-fm/issues/897#issuecomment-7743384558
 
 ## Nextcloud integration
 
@@ -7149,6 +7199,8 @@ dependency and varies with the chosen output method.
 [issue-373]: https://github.com/mikepadiernos/opus-fm/issues/373
 [issue-374]: https://github.com/mikepadiernos/opus-fm/issues/374
 [issue-375]: https://github.com/mikepadiernos/opus-fm/issues/375
+[issue-1280]: https://github.com/mikepadiernos/opus-fm/issues/1280
+[issue-1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387
@@ -7373,80 +7425,43 @@ dependency and varies with the chosen output method.
 [issue-1271]: https://github.com/mikepadiernos/opus-fm/issues/1271
 [issue-1272]: https://github.com/mikepadiernos/opus-fm/issues/1272
 [issue-1273]: https://github.com/mikepadiernos/opus-fm/issues/1273
-[comment-36]:
-  https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7021740511
-[comment-255]:
-  https://github.com/mikepadiernos/opus-fm/issues/255#issuecomment-7021741358
-[comment-256]:
-  https://github.com/mikepadiernos/opus-fm/issues/256#issuecomment-7021742119
-[comment-259]:
-  https://github.com/mikepadiernos/opus-fm/issues/259#issuecomment-7021744368
-[comment-260]:
-  https://github.com/mikepadiernos/opus-fm/issues/260#issuecomment-7021745029
-[comment-261]:
-  https://github.com/mikepadiernos/opus-fm/issues/261#issuecomment-7021745774
-[comment-262]:
-  https://github.com/mikepadiernos/opus-fm/issues/262#issuecomment-7021746538
-[comment-263]:
-  https://github.com/mikepadiernos/opus-fm/issues/263#issuecomment-7021748197
-[comment-264]:
-  https://github.com/mikepadiernos/opus-fm/issues/264#issuecomment-7021749088
-[comment-265]:
-  https://github.com/mikepadiernos/opus-fm/issues/265#issuecomment-7021749894
-[comment-266]:
-  https://github.com/mikepadiernos/opus-fm/issues/266#issuecomment-7021750778
-[comment-267]:
-  https://github.com/mikepadiernos/opus-fm/issues/267#issuecomment-7021751490
-[comment-303]:
-  https://github.com/mikepadiernos/opus-fm/issues/303#issuecomment-7021753023
-[comment-307]:
-  https://github.com/mikepadiernos/opus-fm/issues/307#issuecomment-7021754467
-[comment-309]:
-  https://github.com/mikepadiernos/opus-fm/issues/309#issuecomment-7021755164
-[comment-311]:
-  https://github.com/mikepadiernos/opus-fm/issues/311#issuecomment-7021755780
-[comment-313]:
-  https://github.com/mikepadiernos/opus-fm/issues/313#issuecomment-7021757012
-[comment-314]:
-  https://github.com/mikepadiernos/opus-fm/issues/314#issuecomment-7021757620
-[comment-315]:
-  https://github.com/mikepadiernos/opus-fm/issues/315#issuecomment-7021758275
-[comment-316]:
-  https://github.com/mikepadiernos/opus-fm/issues/316#issuecomment-7021845379
-[comment-317]:
-  https://github.com/mikepadiernos/opus-fm/issues/317#issuecomment-7021904155
-[comment-318]:
-  https://github.com/mikepadiernos/opus-fm/issues/318#issuecomment-7022199214
-[comment-321]:
-  https://github.com/mikepadiernos/opus-fm/issues/321#issuecomment-7022392302
-[comment-322]:
-  https://github.com/mikepadiernos/opus-fm/issues/322#issuecomment-7022490696
-[comment-335]:
-  https://github.com/mikepadiernos/opus-fm/issues/335#issuecomment-7022647720
-[comment-336]:
-  https://github.com/mikepadiernos/opus-fm/issues/336#issuecomment-7022793474
-[comment-362]:
-  https://github.com/mikepadiernos/opus-fm/issues/362#issuecomment-7023269364
-[comment-372]:
-  https://github.com/mikepadiernos/opus-fm/issues/372#issuecomment-7024683530
-[comment-373]:
-  https://github.com/mikepadiernos/opus-fm/issues/373#issuecomment-7024944292
-[comment-374]:
-  https://github.com/mikepadiernos/opus-fm/issues/374#issuecomment-7025134952
-[comment-375]:
-  https://github.com/mikepadiernos/opus-fm/issues/375#issuecomment-7025250130
-[comment-376]:
-  https://github.com/mikepadiernos/opus-fm/issues/376#issuecomment-7026216329
-[comment-377]:
-  https://github.com/mikepadiernos/opus-fm/issues/377#issuecomment-7026633904
-[comment-728]:
-  https://github.com/mikepadiernos/opus-fm/issues/728#issuecomment-7196797397
-[comment-732]:
-  https://github.com/mikepadiernos/opus-fm/issues/732#issuecomment-7200937321
-[comment-755]:
-  https://github.com/mikepadiernos/opus-fm/issues/755#issuecomment-7207460156
-[comment-759]:
-  https://github.com/mikepadiernos/opus-fm/issues/759#issuecomment-7210936724
+[comment-36]: https://github.com/mikepadiernos/opus-fm/issues/36#issuecomment-7021740511
+[comment-255]: https://github.com/mikepadiernos/opus-fm/issues/255#issuecomment-7021741358
+[comment-256]: https://github.com/mikepadiernos/opus-fm/issues/256#issuecomment-7021742119
+[comment-259]: https://github.com/mikepadiernos/opus-fm/issues/259#issuecomment-7021744368
+[comment-260]: https://github.com/mikepadiernos/opus-fm/issues/260#issuecomment-7021745029
+[comment-261]: https://github.com/mikepadiernos/opus-fm/issues/261#issuecomment-7021745774
+[comment-262]: https://github.com/mikepadiernos/opus-fm/issues/262#issuecomment-7021746538
+[comment-263]: https://github.com/mikepadiernos/opus-fm/issues/263#issuecomment-7021748197
+[comment-264]: https://github.com/mikepadiernos/opus-fm/issues/264#issuecomment-7021749088
+[comment-265]: https://github.com/mikepadiernos/opus-fm/issues/265#issuecomment-7021749894
+[comment-266]: https://github.com/mikepadiernos/opus-fm/issues/266#issuecomment-7021750778
+[comment-267]: https://github.com/mikepadiernos/opus-fm/issues/267#issuecomment-7021751490
+[comment-303]: https://github.com/mikepadiernos/opus-fm/issues/303#issuecomment-7021753023
+[comment-307]: https://github.com/mikepadiernos/opus-fm/issues/307#issuecomment-7021754467
+[comment-309]: https://github.com/mikepadiernos/opus-fm/issues/309#issuecomment-7021755164
+[comment-311]: https://github.com/mikepadiernos/opus-fm/issues/311#issuecomment-7021755780
+[comment-313]: https://github.com/mikepadiernos/opus-fm/issues/313#issuecomment-7021757012
+[comment-314]: https://github.com/mikepadiernos/opus-fm/issues/314#issuecomment-7021757620
+[comment-315]: https://github.com/mikepadiernos/opus-fm/issues/315#issuecomment-7021758275
+[comment-316]: https://github.com/mikepadiernos/opus-fm/issues/316#issuecomment-7021845379
+[comment-317]: https://github.com/mikepadiernos/opus-fm/issues/317#issuecomment-7021904155
+[comment-318]: https://github.com/mikepadiernos/opus-fm/issues/318#issuecomment-7022199214
+[comment-321]: https://github.com/mikepadiernos/opus-fm/issues/321#issuecomment-7022392302
+[comment-322]: https://github.com/mikepadiernos/opus-fm/issues/322#issuecomment-7022490696
+[comment-335]: https://github.com/mikepadiernos/opus-fm/issues/335#issuecomment-7022647720
+[comment-336]: https://github.com/mikepadiernos/opus-fm/issues/336#issuecomment-7022793474
+[comment-362]: https://github.com/mikepadiernos/opus-fm/issues/362#issuecomment-7023269364
+[comment-372]: https://github.com/mikepadiernos/opus-fm/issues/372#issuecomment-7024683530
+[comment-373]: https://github.com/mikepadiernos/opus-fm/issues/373#issuecomment-7024944292
+[comment-374]: https://github.com/mikepadiernos/opus-fm/issues/374#issuecomment-7025134952
+[comment-375]: https://github.com/mikepadiernos/opus-fm/issues/375#issuecomment-7025250130
+[comment-376]: https://github.com/mikepadiernos/opus-fm/issues/376#issuecomment-7026216329
+[comment-377]: https://github.com/mikepadiernos/opus-fm/issues/377#issuecomment-7026633904
+[comment-728]: https://github.com/mikepadiernos/opus-fm/issues/728#issuecomment-7196797397
+[comment-732]: https://github.com/mikepadiernos/opus-fm/issues/732#issuecomment-7200937321
+[comment-755]: https://github.com/mikepadiernos/opus-fm/issues/755#issuecomment-7207460156
+[comment-759]: https://github.com/mikepadiernos/opus-fm/issues/759#issuecomment-7210936724
 [backlog]: https://img.shields.io/badge/Backlog-6e7781?style=flat-square
 [defined]: https://img.shields.io/badge/Defined-bc4c00?style=flat-square
 [development]: https://img.shields.io/badge/Development-9a6700?style=flat-square

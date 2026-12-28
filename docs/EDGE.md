@@ -41,6 +41,7 @@ status.
   - [Preview, editing and metadata](#preview-editing-and-metadata)
   - [Settings, backups and commands](#settings-backups-and-commands)
   - [Interface and environment](#interface-and-environment)
+  - [Downloads](#downloads)
 
 ## Find an edge case
 
@@ -54,6 +55,7 @@ status.
 | [Preview, editing and metadata](#preview-editing-and-metadata)                   | [#515][issue-515], [#516][issue-516], [#517][issue-517], [#518][issue-518]                    | [Previews and gallery](CAVEATS.md#previews-and-gallery), [Editor](CAVEATS.md#editor), [Folder metadata](CAVEATS.md#folder-metadata-and-listings), [Metadata editing](CAVEATS.md#metadata-editing) |
 | [Settings, backups and commands](#settings-backups-and-commands)                 | [#519][issue-519], [#520][issue-520], [#521][issue-521], [#522][issue-522]                    | [Settings backups](CAVEATS.md#settings-backups), [Custom commands](CAVEATS.md#custom-commands)                                                                                                    |
 | [Interface and environment](#interface-and-environment)                          | [#523][issue-523], [#524][issue-524], [#525][issue-525], [#526][issue-526]                    | [Embedded terminal](CAVEATS.md#embedded-terminal), [Themes](CAVEATS.md#themes), [Jalali dates](CAVEATS.md#jalali-dates), [Translation](CAVEATS.md#translation-format-overrides)                   |
+| [Downloads](#downloads) | [#1295][issue-1295], [#1296][issue-1296], [#1297][issue-1297] | [Downloads](CAVEATS.md#downloads) |
 
 Every scenario uses the same fields in the same order:
 
@@ -112,6 +114,9 @@ The **Manual check** column lists what automated tests cannot reach.
 | [#524][issue-524] | [Terminal availability and lifecycle](#interface-and-environment)      | ![Partial][partial]   | Konsole profiles under KWin              |
 | [#525][issue-525] | [Theme and motion](#interface-and-environment)                         | ![Partial][partial]   | Plasma session; KWin effects             |
 | [#526][issue-526] | [Locale boundaries](#interface-and-environment)                        | ![Partial][partial]   | KDE-controlled displays                  |
+| [#1295][issue-1295] | [Interrupted and restarted downloads](#downloads) | ![Complete][complete] | [A real server across a restart][todo-downloads] |
+| [#1296][issue-1296] | [Expired download addresses](#downloads) | ![Complete][complete] | None needed |
+| [#1297][issue-1297] | [Saved download secrets](#downloads) | ![Complete][complete] | None needed |
 
 ## Navigation and sessions
 
@@ -1357,9 +1362,52 @@ The **Manual check** column lists what automated tests cannot reach.
 [Alt opens Properties](CAVEATS.md#alt-opens-properties) and
 [translation caveats](CAVEATS.md#translation-format-overrides).
 
+## Downloads
+
+- **Interrupted and restarted downloads** · [#1295][issue-1295]
+  - **Exercise:** Pause a queued or running download, quit while downloads run,
+    resume from a partial file, and resume against a server that ignores Range
+    requests.
+  - **Verify:** The download continues from its partial file, starts over
+    cleanly when ranges are ignored, and is restored paused after a restart.
+  - **Coverage:** [Download manager tests](../tests/downloadmanagertest.cpp)
+    resume a partial file through KIO's HTTP worker against a local server,
+    check the Range request, restart without appending when the server ignores
+    it, pause a queued download, delete partial files on removal and restore a
+    running download paused. A real server across a restart is a
+    [manual check][todo-downloads].
+  - **Note:** KIO is asked to resume without `KIO::Resume`, which would append
+    to the partial file without asking the server for the rest.
+- **Expired download addresses** · [#1296][issue-1296]
+  - **Exercise:** A download fails with an HTTP error, then its address is
+    changed; also change it to an address of another kind, and change a
+    completed download.
+  - **Verify:** The failure is reported, no empty file blocks the retry, the new
+    address continues the download, and incompatible or completed changes are
+    refused.
+  - **Coverage:** [Download manager tests](../tests/downloadmanagertest.cpp)
+    cover the failure, the retry with a new address and both refusals.
+- **Saved download secrets** · [#1297][issue-1297]
+  - **Exercise:** Add downloads with a password in the address and with cookies
+    and headers from a pasted command, then restart.
+  - **Verify:** The saved list has no password, cookie or header value, and the
+    add dialog shows header names only.
+  - **Coverage:** [Download manager tests](../tests/downloadmanagertest.cpp)
+    check the saved list and the restored download;
+    [download window tests](../tests/downloadswindowtest.cpp) cover the dialog.
+
+**Sources:** [download links](../src/core/downloadlinks.cpp),
+[download manager](../src/core/downloadmanager.cpp) and
+[Downloads window](../src/app/downloadswindow.cpp). **Tests:**
+[link tests](../tests/downloadlinkstest.cpp),
+[download manager tests](../tests/downloadmanagertest.cpp) and
+[download window tests](../tests/downloadswindowtest.cpp). **Caveats:**
+[downloads](CAVEATS.md#downloads).
+
 [complete]: https://img.shields.io/badge/Complete-1a7f37?style=flat-square
 [todo-queue]: TODO.md#transfer-queue-on-plasma-and-remote-destinations-499-501
 [todo-editor]: TODO.md#editor-changed-on-disk-on-plasma-516
+[todo-downloads]: TODO.md#downloads-on-plasma-1282-1290
 [partial]: https://img.shields.io/badge/Partial-bf8700?style=flat-square
 [not-covered]:
   https://img.shields.io/badge/Not%20covered-6e7781?style=flat-square
@@ -1439,3 +1487,6 @@ The **Manual check** column lists what automated tests cannot reach.
 [issue-1139]: https://github.com/mikepadiernos/opus-fm/issues/1139
 [issue-1140]: https://github.com/mikepadiernos/opus-fm/issues/1140
 [issue-1141]: https://github.com/mikepadiernos/opus-fm/issues/1141
+[issue-1295]: https://github.com/mikepadiernos/opus-fm/issues/1295
+[issue-1296]: https://github.com/mikepadiernos/opus-fm/issues/1296
+[issue-1297]: https://github.com/mikepadiernos/opus-fm/issues/1297
