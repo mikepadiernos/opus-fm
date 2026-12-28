@@ -17,8 +17,8 @@ previous releases.
    and a `details` URL to the release page, like the existing entries. The
    `opusfm-appidentitytest` suite checks that the versions match.
 2. Title the release `v<version> — <short name>`, for example
-   `v0.3.0 — Branding`. Previous releases are `v0.1.0 — First MVP` and
-   `v0.2.0 — M14 MVP`.
+   `v1.1.0 — Downloads`. Previous releases are `v0.1.0 — First MVP`,
+   `v0.2.0 — M14 MVP` and `v1.0.0 — M34 Release`.
 3. Copy everything below the line into the GitHub release body, replace the
    bracketed text, including `[version]` in the URLs, and remove sections that
    do not apply.
