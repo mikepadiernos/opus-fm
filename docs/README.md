@@ -126,7 +126,7 @@ Plasma Impresario workflows are still planned.
 | [Plasma design system](integrations/plasma-design-system.md) | Cross-app appearance tokens, profile safety and interop contract |
 | [Nextcloud](integrations/nextcloud.md)                       | Nextcloud app workflows and considered features                  |
 | [Plasma Opus Mail Client](integrations/opus-mc.md)           | File and mail handoffs, shared notes and suite proposals         |
-| [Plasma Opus Candies](integrations/plasma-opus-candies.md)   | Themes, Starkly, launcher and panel widgets with Plasma Opus     |
+| [Plasma Opus Kandies](integrations/plasma-opus-kandies.md)   | Themes, Starkly, launcher and panel widgets with Plasma Opus     |
 
 ## Behaviour references
 
