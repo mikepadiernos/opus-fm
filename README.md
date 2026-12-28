@@ -469,6 +469,7 @@ for possible scenarios that are not confirmed bugs.
 | Integrate | [Plasma Impresario](docs/integrations/plasma-impresario.md)        | Shared conventions and handoffs with the companion app        |
 | Integrate | [Plasma Opus Mail Client](docs/integrations/opus-mc.md)            | File and mail handoffs, shared notes and suite proposals      |
 | Integrate | [Plasma Opus Kandies](docs/integrations/plasma-opus-kandies.md)    | Themes, Starkly, launcher and panel widgets                   |
+| Integrate | [FileCentipede downloads](docs/integrations/filecentipede.md)      | Downloads, their entry points and File Centipede feature map  |
 | Planning  | [Roadmap](docs/ROADMAP.md)                                         | Architecture, milestone status and planned features           |
 | Planning  | [Project board](https://github.com/users/mikepadiernos/projects/3) | Issue status from Backlog to Merged                           |
 | Planning  | [Status legend](legend.md)                                         | Board badge meanings and colors                               |
