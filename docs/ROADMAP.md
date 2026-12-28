@@ -15,8 +15,8 @@ marks the completed ones. The
 Manager behaviour that informs its parity goals.
 
 > [!NOTE] The latest release is
-> [v0.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v0.2.0), the
-> MVP published after M14. M15–M34 have since been merged into `main`. M32
+> [v1.0.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.0.0), which
+> includes M01–M34; the earlier MVP was v0.2.0, published after M14. M32
 > closeout is recorded in its merged roadmap items and the
 > [testing records](testing/README.md). Remaining platform-specific checks and
 > limitations are documented in [pending tasks](TODO.md) and
