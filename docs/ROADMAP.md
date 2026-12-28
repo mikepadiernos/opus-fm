@@ -2702,12 +2702,15 @@ Configure downloads in KConfig, in the `[Downloads]` group of
 
 - [x] **Behaviour:** the number of simultaneous downloads, 1 to 20 and 3 by
       default, also set in the Downloads window and applied at once. [#1291]
-- [ ] **Locations:** the default download folder, the user's Downloads folder
+- [x] **Locations:** the default download folder, the user's Downloads folder
       by default, and sorting into category subfolders, off by default and
       remembered from **Add Downloads**. [#1292]
-- [ ] **Preferences:** a **Downloads** page in **Preferences** for these
-      options, with search, help and restore defaults like the other pages.
+- [x] **Preferences:** a **Downloads** tab in **Preferences › Tools** for these
+      options, with search, help and restore defaults like the other tabs.
       [#1293]
+
+Plasma-session checks are part of the
+[Downloads handoff](TODO.md#downloads-on-plasma-1282-1290).
 
 ## Feature references
 
