@@ -1,7 +1,7 @@
 # Plasma Opus File Manager documentation
 
 [![Project README](https://img.shields.io/badge/project-README-3daee9?style=flat-square)](../README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M34-8957e5?style=flat-square)](ROADMAP.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 
@@ -125,6 +125,9 @@ Plasma Impresario workflows are still planned.
 | [Plasma Impresario](integrations/plasma-impresario.md)       | Mail, calendar, notes and shared file workflows                  |
 | [Plasma design system](integrations/plasma-design-system.md) | Cross-app appearance tokens, profile safety and interop contract |
 | [Nextcloud](integrations/nextcloud.md)                       | Nextcloud app workflows and considered features                  |
+| [Plasma Opus Mail Client](integrations/opus-mc.md)           | File and mail handoffs, shared notes and suite proposals         |
+| [Plasma Opus Kandies](integrations/plasma-opus-kandies.md)   | Themes, Starkly, launcher and panel widgets with Plasma Opus     |
+| [FileCentipede downloads](integrations/filecentipede.md)     | Download manager features, entry points and design decisions     |
 
 ## Behaviour references
 
