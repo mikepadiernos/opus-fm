@@ -10,8 +10,8 @@ the philosophy series builds on this scope.
 **Philosophy series:** **1. Scope** → [2. Inspirations](inspirations.md) →
 [3. Interface design](designs.md)
 
-> [!NOTE] Milestones M01–M32 are merged into `main`. The latest published
-> release is still v0.2.0; see the [roadmap](../ROADMAP.md) for merged project
+> [!NOTE] Milestones M01–M34 are merged into `main` and published in v1.0.0, the
+> latest release; see the [roadmap](../ROADMAP.md) for merged project
 > scope and the
 > [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions. The [roadmap](../ROADMAP.md) is the source of truth for
