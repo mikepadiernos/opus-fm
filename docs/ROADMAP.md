@@ -16,7 +16,7 @@ Manager behaviour that informs its parity goals.
 
 > [!NOTE] The latest release is
 > [v0.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v0.2.0), the
-> MVP published after M14. M15–M32 have since been merged into `main`. M32
+> MVP published after M14. M15–M34 have since been merged into `main`. M32
 > closeout is recorded in its merged roadmap items and the
 > [testing records](testing/README.md). Remaining platform-specific checks and
 > limitations are documented in [pending tasks](TODO.md) and
@@ -27,10 +27,9 @@ Manager behaviour that informs its parity goals.
 Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
-`main`; ![Development][development] means work on the group has started on its
-feature branch; ![Planned][planned] means the group has not started. Some merged
-features in M27–M31 still await checks on a Plasma session or a real Nextcloud
-server, recorded in [pending tasks](TODO.md).
+`main`; ![Planned][planned] means the group has not started. Some merged
+features in M27–M31 and M33–M34 still await checks on a Plasma session or a real
+Nextcloud server, recorded in [pending tasks](TODO.md).
 
 | Milestones | Focus                                        | Status                      | Jump to                         |
 | ---------- | -------------------------------------------- | --------------------------- | ------------------------------- |
@@ -45,7 +44,7 @@ server, recorded in [pending tasks](TODO.md).
 | M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)           |
 | M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
 | M32        | Refinements                                  | ![Merged][merged]           | [M32](#m32-refinements)         |
-| M33–M34    | Downloads and their settings                 | ![Development][development] | [M33](#m33-downloads)           |
+| M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)           |
 
 ## Contents
 
@@ -3367,7 +3366,6 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/opus-fm/issues/769
 [#771]: https://github.com/mikepadiernos/opus-fm/issues/771
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
-[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/opus-fm/issues/805
 [#806]: https://github.com/mikepadiernos/opus-fm/issues/806

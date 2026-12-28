@@ -1,7 +1,7 @@
 # Plasma Opus File Manager documentation
 
 [![Project README](https://img.shields.io/badge/project-README-3daee9?style=flat-square)](../README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M34-8957e5?style=flat-square)](ROADMAP.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 

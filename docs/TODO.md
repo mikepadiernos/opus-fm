@@ -1,12 +1,12 @@
 # Pending tasks
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M32-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M34-8957e5?style=flat-square)](ROADMAP.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified, and how to
-resume it. M27–M32 are merged into `main`. Remaining handoffs include specific
+resume it. M27–M34 are merged into `main`. Remaining handoffs include specific
 platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
@@ -2426,11 +2426,11 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 
 ### Downloads on Plasma (#1282-#1290)
 
-- **Milestone and issues:** [M33](ROADMAP.md#m33-downloads), parent [#1280]
-  (Development), and [M34](ROADMAP.md#m34-download-settings), parent [#1281]
-  (Development). Features [#1282] to [#1293] are **Completed**, and the edge
-  scenarios [#1295], [#1296] and [#1297] are **Completed**; these checks confirm
-  them on a real desktop. Confirmed on 2026-12-26.
+- **Milestone and issues:** [M33](ROADMAP.md#m33-downloads), parent [#1280],
+  and [M34](ROADMAP.md#m34-download-settings), parent [#1281], with features
+  [#1282] to [#1293] and the edge scenarios [#1295], [#1296] and [#1297], are
+  **Merged** (published on `main` through #1298 and #1303); these checks
+  confirm them on a real desktop. Confirmed on 2026-12-28.
 - **Blocker:** The container has no Plasma session, launcher, BitTorrent client
   or yt-dlp, and no Internet servers. Downloads were tested against a local HTTP
   server and a fake yt-dlp script.
