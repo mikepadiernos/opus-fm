@@ -14,7 +14,7 @@ issue, behaviour, server interfaces and related caveats.
 **Integration plans:** [KDE Plasma](kde-plasma.md) · **Nextcloud** ·
 [Plasma Impresario](plasma-impresario.md) ·
 [Plasma Opus Mail Client](opus-mc.md) ·
-[Plasma Opus Candies](plasma-opus-candies.md)
+[Plasma Opus Kandies](plasma-opus-kandies.md)
 
 > [!NOTE] **Merged:** everything under
 > [Implemented features](#implemented-features): Nextcloud accounts, browsing,

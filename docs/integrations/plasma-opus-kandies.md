@@ -1,15 +1,15 @@
-# Plasma Opus Candies integration
+# Plasma Opus Kandies integration
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](../README.md)
 [![Roadmap: M27 integrations](https://img.shields.io/badge/roadmap-M27%20integrations-8957e5?style=flat-square)](../ROADMAP.md#m27-integrations)
 [![Roadmap: M17 themes](https://img.shields.io/badge/roadmap-M17%20themes-8957e5?style=flat-square)](../ROADMAP.md#m17-themes)
 
-How Plasma Opus (`opus-fm`) works with Plasma Opus Candies (`opus-candies`), the
+How Plasma Opus (`opus-fm`) works with Plasma Opus Kandies (`opus-kandies`), the
 KDE Plasma part of the Plasma Opus Application Suite: the A Mole Name Ed themes
 and icons, the Starkly application style, Stark Launcher and panel widgets.
 
 **Integration plans:** [KDE Plasma](kde-plasma.md) · [Nextcloud](nextcloud.md) ·
-[Plasma Opus Mail Client](opus-mc.md) · **Plasma Opus Candies** ·
+[Plasma Opus Mail Client](opus-mc.md) · **Plasma Opus Kandies** ·
 [Plasma Impresario](plasma-impresario.md)
 
 > [!NOTE]
@@ -32,7 +32,7 @@ and icons, the Starkly application style, Stark Launcher and panel widgets.
 ## Setup
 
 1. Install Plasma Opus and make it the default file manager.
-2. Install Candies with its `setup.sh`, adding `--with-launcher` for Stark
+2. Install Kandies with its `setup.sh`, adding `--with-launcher` for Stark
    Launcher.
 3. In System Settings, select the **A Mole Name Ed** global theme, which also
    selects the Starkly application style.
@@ -41,7 +41,7 @@ and icons, the Starkly application style, Stark Launcher and panel widgets.
 
 ## What works through the desktop
 
-| Candies part         | With Plasma Opus                                                                                    |
+| Kandies part         | With Plasma Opus                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------- |
 | Colors and accent    | Followed by default                                                                                 |
 | Icon theme           | Used for folders, files and actions; it includes its own Plasma Opus application icon               |
@@ -83,14 +83,14 @@ In suggested order:
 | --------------------------------------- | --------- | --------------------------------------------------- |
 | `org.kde.opusfilemanager.krunner`       | `opus-fm` | Workspaces and Favorites in KRunner-based launchers |
 | `org.freedesktop.FileManager1`          | `opus-fm` | Show a launcher or widget result in its folder      |
-| `io.github.mikepadiernos.StarkLauncher` | Candies   | Open the launcher, or open it with a query          |
+| `io.github.mikepadiernos.StarkLauncher` | Kandies   | Open the launcher, or open it with a query          |
 | `~/.config/starklyrc`                   | Starkly   | Style settings, read by the style itself            |
 
 ## Boundaries
 
 - Plasma Opus works with any Plasma theme, style and launcher. Do not require
-  Candies or special-case its names in core code.
-- Change the desktop's theme only from System Settings or Candies' setup, never
+  Kandies or special-case its names in core code.
+- Change the desktop's theme only from System Settings or Kandies' setup, never
   from Plasma Opus.
 - Never write `starklyrc` or a widget's settings.
 - Keep locations and credentials out of launcher results, as the KRunner plugin
@@ -98,7 +98,7 @@ In suggested order:
 
 ## Acceptance
 
-Test on a Plasma session with Candies installed, partly installed and missing,
+Test on a Plasma session with Kandies installed, partly installed and missing,
 and with Breeze as a comparison. Check light and dark schemes, square and round
 corners, keyboard focus, contrast, and icons at common sizes. Record the results
 here and in [pending tasks](../TODO.md).
