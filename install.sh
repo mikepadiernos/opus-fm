@@ -105,44 +105,44 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-    --user) scope=user ;;
-    --system) scope=system ;;
-    --prefix)
-        shift
-        prefix="${1:-}"
-        [ -n "$prefix" ] || die "--prefix needs a directory"
-        scope=custom
-        ;;
-    --prefix=*)
-        prefix="${1#*=}"
-        [ -n "$prefix" ] || die "--prefix needs a directory"
-        scope=custom
-        ;;
-    --default) make_default=1 ;;
-    --file-chooser) file_chooser=1 ;;
-    --debug) build_type=Debug ;;
-    --jobs | -j)
-        shift
-        jobs="${1:-}"
-        ;;
-    --jobs=*) jobs="${1#*=}" ;;
-    --clean) clean=1 ;;
-    -D?*) cmake_args+=("$1") ;;
-    --check) mode=check ;;
-    --deps) mode=deps ;;
-    --uninstall) mode=uninstall ;;
-    -h | --help)
-        usage
-        exit 0
-        ;;
-    *) die "unknown option: $1 (see --help)" ;;
+        --user) scope=user ;;
+        --system) scope=system ;;
+        --prefix)
+            shift
+            prefix="${1:-}"
+            [ -n "$prefix" ] || die "--prefix needs a directory"
+            scope=custom
+            ;;
+        --prefix=*)
+            prefix="${1#*=}"
+            [ -n "$prefix" ] || die "--prefix needs a directory"
+            scope=custom
+            ;;
+        --default) make_default=1 ;;
+        --file-chooser) file_chooser=1 ;;
+        --debug) build_type=Debug ;;
+        --jobs | -j)
+            shift
+            jobs="${1:-}"
+            ;;
+        --jobs=*) jobs="${1#*=}" ;;
+        --clean) clean=1 ;;
+        -D?*) cmake_args+=("$1") ;;
+        --check) mode=check ;;
+        --deps) mode=deps ;;
+        --uninstall) mode=uninstall ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *) die "unknown option: $1 (see --help)" ;;
     esac
     shift
 done
 
 if [ -n "$jobs" ]; then
     case "$jobs" in
-    *[!0-9]* | 0) die "--jobs needs a positive number" ;;
+        *[!0-9]* | 0) die "--jobs needs a positive number" ;;
     esac
 fi
 
@@ -190,16 +190,16 @@ KF_MIN_VERSION="$(project_setting KF_MIN_VERSION)"
 # ---------------------------------------------------------------------------
 
 case "$scope" in
-user) prefix="$HOME/.local" ;;
-system) prefix=/usr/local ;;
-custom) case "$prefix" in /*) ;; *) prefix="$PWD/$prefix" ;; esac ;;
-"")
-    # Uninstalling removes the install from wherever this tree put it.
-    prefix="$HOME/.local"
-    if [ "$mode" = uninstall ] && [ -n "$(cache_value CMAKE_INSTALL_PREFIX)" ]; then
-        prefix="$(cache_value CMAKE_INSTALL_PREFIX)"
-    fi
-    ;;
+    user) prefix="$HOME/.local" ;;
+    system) prefix=/usr/local ;;
+    custom) case "$prefix" in /*) ;; *) prefix="$PWD/$prefix" ;; esac ;;
+    "")
+        # Uninstalling removes the install from wherever this tree put it.
+        prefix="$HOME/.local"
+        if [ "$mode" = uninstall ] && [ -n "$(cache_value CMAKE_INSTALL_PREFIX)" ]; then
+            prefix="$(cache_value CMAKE_INSTALL_PREFIX)"
+        fi
+        ;;
 esac
 
 prefix_writable() {
@@ -236,20 +236,20 @@ distro_family() {
         ids="$(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}")"
     fi
     case " $ids " in
-    *" arch "* | *" manjaro "* | *" endeavouros "* | *" cachyos "*) echo arch ;;
-    *" fedora "* | *" rhel "* | *" centos "* | *" nobara "*) echo fedora ;;
-    *" debian "* | *" ubuntu "* | *" neon "* | *" linuxmint "* | *" pop "*) echo debian ;;
-    *" opensuse"* | *" suse "* | *" sles "*) echo suse ;;
-    *) echo unknown ;;
+        *" arch "* | *" manjaro "* | *" endeavouros "* | *" cachyos "*) echo arch ;;
+        *" fedora "* | *" rhel "* | *" centos "* | *" nobara "*) echo fedora ;;
+        *" debian "* | *" ubuntu "* | *" neon "* | *" linuxmint "* | *" pop "*) echo debian ;;
+        *" opensuse"* | *" suse "* | *" sles "*) echo suse ;;
+        *) echo unknown ;;
     esac
 }
 
 install_command() {
     case "$1" in
-    arch) echo "sudo pacman -S --needed" ;;
-    fedora) echo "sudo dnf install" ;;
-    debian) echo "sudo apt install" ;;
-    suse) echo "sudo zypper install" ;;
+        arch) echo "sudo pacman -S --needed" ;;
+        fedora) echo "sudo dnf install" ;;
+        debian) echo "sudo apt install" ;;
+        suse) echo "sudo zypper install" ;;
     esac
 }
 
@@ -257,91 +257,91 @@ install_command() {
 package_for() {
     local family="$1" token="$2" module="${2#kf-}"
     case "$family:$token" in
-    arch:toolchain) echo base-devel ;;
-    arch:ninja) echo ninja ;;
-    arch:ecm) echo extra-cmake-modules ;;
-    arch:pkgconfig) echo pkgconf ;;
-    arch:archive) echo libarchive ;;
-    arch:qt-base | arch:qt-private | arch:qt-opengl) echo qt6-base ;;
-    arch:qt-qml) echo qt6-declarative ;;
-    arch:qt-multimedia) echo qt6-multimedia ;;
-    arch:activities) echo plasma-activities ;;
-    arch:kf-kio | arch:kf-solid | arch:kf-baloo | arch:kf-prison) echo "$module" ;;
-    arch:kf-syntaxhighlighting) echo syntax-highlighting ;;
-    arch:kf-*) echo "k$module" ;;
-    arch:accounts) echo libaccounts-qt ;;
-    arch:mpv) echo mpv ;;
+        arch:toolchain) echo base-devel ;;
+        arch:ninja) echo ninja ;;
+        arch:ecm) echo extra-cmake-modules ;;
+        arch:pkgconfig) echo pkgconf ;;
+        arch:archive) echo libarchive ;;
+        arch:qt-base | arch:qt-private | arch:qt-opengl) echo qt6-base ;;
+        arch:qt-qml) echo qt6-declarative ;;
+        arch:qt-multimedia) echo qt6-multimedia ;;
+        arch:activities) echo plasma-activities ;;
+        arch:kf-kio | arch:kf-solid | arch:kf-baloo | arch:kf-prison) echo "$module" ;;
+        arch:kf-syntaxhighlighting) echo syntax-highlighting ;;
+        arch:kf-*) echo "k$module" ;;
+        arch:accounts) echo libaccounts-qt ;;
+        arch:mpv) echo mpv ;;
 
-    fedora:toolchain) echo gcc-c++ ;;
-    fedora:ninja) echo ninja-build ;;
-    fedora:ecm) echo extra-cmake-modules ;;
-    fedora:pkgconfig) echo pkgconf-pkg-config ;;
-    fedora:archive) echo libarchive-devel ;;
-    fedora:qt-base | fedora:qt-opengl) echo qt6-qtbase-devel ;;
-    fedora:qt-private) echo qt6-qtbase-private-devel ;;
-    fedora:qt-qml) echo qt6-qtdeclarative-devel ;;
-    fedora:qt-multimedia) echo qt6-qtmultimedia-devel ;;
-    fedora:activities) echo plasma-activities-devel ;;
-    fedora:kf-kio | fedora:kf-solid | fedora:kf-baloo | fedora:kf-prison) echo "kf6-$module-devel" ;;
-    fedora:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
-    fedora:kf-*) echo "kf6-k$module-devel" ;;
-    fedora:accounts) echo libaccounts-qt6-devel ;;
-    fedora:mpv) echo mpv-devel ;;
+        fedora:toolchain) echo gcc-c++ ;;
+        fedora:ninja) echo ninja-build ;;
+        fedora:ecm) echo extra-cmake-modules ;;
+        fedora:pkgconfig) echo pkgconf-pkg-config ;;
+        fedora:archive) echo libarchive-devel ;;
+        fedora:qt-base | fedora:qt-opengl) echo qt6-qtbase-devel ;;
+        fedora:qt-private) echo qt6-qtbase-private-devel ;;
+        fedora:qt-qml) echo qt6-qtdeclarative-devel ;;
+        fedora:qt-multimedia) echo qt6-qtmultimedia-devel ;;
+        fedora:activities) echo plasma-activities-devel ;;
+        fedora:kf-kio | fedora:kf-solid | fedora:kf-baloo | fedora:kf-prison) echo "kf6-$module-devel" ;;
+        fedora:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
+        fedora:kf-*) echo "kf6-k$module-devel" ;;
+        fedora:accounts) echo libaccounts-qt6-devel ;;
+        fedora:mpv) echo mpv-devel ;;
 
-    debian:toolchain) echo build-essential ;;
-    debian:ninja) echo ninja-build ;;
-    debian:ecm) echo extra-cmake-modules ;;
-    debian:pkgconfig) echo pkg-config ;;
-    debian:archive) echo libarchive-dev ;;
-    debian:qt-base) echo qt6-base-dev ;;
-    debian:qt-private) echo qt6-base-private-dev ;;
-    debian:qt-opengl) echo libqt6opengl6-dev ;;
-    debian:qt-qml) echo qt6-declarative-dev ;;
-    debian:qt-multimedia) echo qt6-multimedia-dev ;;
-    debian:activities) echo libplasmaactivities-dev ;;
-    debian:kf-*) echo "libkf6$module-dev" ;;
-    debian:accounts) echo libaccounts-qt6-dev ;;
-    debian:mpv) echo libmpv-dev ;;
+        debian:toolchain) echo build-essential ;;
+        debian:ninja) echo ninja-build ;;
+        debian:ecm) echo extra-cmake-modules ;;
+        debian:pkgconfig) echo pkg-config ;;
+        debian:archive) echo libarchive-dev ;;
+        debian:qt-base) echo qt6-base-dev ;;
+        debian:qt-private) echo qt6-base-private-dev ;;
+        debian:qt-opengl) echo libqt6opengl6-dev ;;
+        debian:qt-qml) echo qt6-declarative-dev ;;
+        debian:qt-multimedia) echo qt6-multimedia-dev ;;
+        debian:activities) echo libplasmaactivities-dev ;;
+        debian:kf-*) echo "libkf6$module-dev" ;;
+        debian:accounts) echo libaccounts-qt6-dev ;;
+        debian:mpv) echo libmpv-dev ;;
 
-    suse:toolchain) echo gcc-c++ ;;
-    suse:ninja) echo ninja ;;
-    suse:ecm) echo kf6-extra-cmake-modules ;;
-    suse:gettext) echo gettext-tools ;;
-    suse:pkgconfig) echo pkgconf ;;
-    suse:archive) echo libarchive-devel ;;
-    suse:qt-base) echo qt6-base-devel ;;
-    suse:qt-private) echo qt6-base-private-devel ;;
-    suse:qt-opengl) echo qt6-openglwidgets-devel ;;
-    suse:qt-qml) echo qt6-declarative-devel ;;
-    suse:qt-multimedia) echo qt6-multimedia-devel ;;
-    suse:activities) echo plasma6-activities-devel ;;
-    suse:kf-kio | suse:kf-solid | suse:kf-baloo | suse:kf-prison) echo "kf6-$module-devel" ;;
-    suse:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
-    suse:kf-*) echo "kf6-k$module-devel" ;;
-    suse:mpv) echo mpv-devel ;;
+        suse:toolchain) echo gcc-c++ ;;
+        suse:ninja) echo ninja ;;
+        suse:ecm) echo kf6-extra-cmake-modules ;;
+        suse:gettext) echo gettext-tools ;;
+        suse:pkgconfig) echo pkgconf ;;
+        suse:archive) echo libarchive-devel ;;
+        suse:qt-base) echo qt6-base-devel ;;
+        suse:qt-private) echo qt6-base-private-devel ;;
+        suse:qt-opengl) echo qt6-openglwidgets-devel ;;
+        suse:qt-qml) echo qt6-declarative-devel ;;
+        suse:qt-multimedia) echo qt6-multimedia-devel ;;
+        suse:activities) echo plasma6-activities-devel ;;
+        suse:kf-kio | suse:kf-solid | suse:kf-baloo | suse:kf-prison) echo "kf6-$module-devel" ;;
+        suse:kf-syntaxhighlighting) echo kf6-syntax-highlighting-devel ;;
+        suse:kf-*) echo "kf6-k$module-devel" ;;
+        suse:mpv) echo mpv-devel ;;
 
-    arch:* | fedora:* | debian:* | suse:*)
-        case "$token" in cmake | gettext) echo "$token" ;; esac
-        ;;
+        arch:* | fedora:* | debian:* | suse:*)
+            case "$token" in cmake | gettext) echo "$token" ;; esac
+            ;;
     esac
 }
 
 # The dependency token for a CMake package name reported as missing.
 token_for_cmake_package() {
     case "$1" in
-    ECM) echo ecm ;;
-    LibArchive) echo archive ;;
-    PlasmaActivities) echo activities ;;
-    Gettext) echo gettext ;;
-    PkgConfig) echo pkgconfig ;;
-    AccountsQt6) echo accounts ;;
-    Qt6Qml | Qt6Quick*) echo qt-qml ;;
-    Qt6Multimedia*) echo qt-multimedia ;;
-    Qt6OpenGL*) echo qt-opengl ;;
-    Qt6*Private) echo qt-private ;;
-    Qt6*) echo qt-base ;;
-    KF6) ;;
-    KF6*) printf 'kf-%s\n' "$(printf '%s' "${1#KF6}" | tr '[:upper:]' '[:lower:]')" ;;
+        ECM) echo ecm ;;
+        LibArchive) echo archive ;;
+        PlasmaActivities) echo activities ;;
+        Gettext) echo gettext ;;
+        PkgConfig) echo pkgconfig ;;
+        AccountsQt6) echo accounts ;;
+        Qt6Qml | Qt6Quick*) echo qt-qml ;;
+        Qt6Multimedia*) echo qt-multimedia ;;
+        Qt6OpenGL*) echo qt-opengl ;;
+        Qt6*Private) echo qt-private ;;
+        Qt6*) echo qt-base ;;
+        KF6) ;;
+        KF6*) printf 'kf-%s\n' "$(printf '%s' "${1#KF6}" | tr '[:upper:]' '[:lower:]')" ;;
     esac
 }
 
@@ -373,10 +373,10 @@ runtime_package() {
     local family="$1" entry="$2" arch fedora debian suse
     IFS='|' read -r _ _ arch fedora debian suse <<<"$entry"
     case "$family" in
-    arch) echo "$arch" ;;
-    fedora) echo "$fedora" ;;
-    debian) echo "$debian" ;;
-    suse) echo "$suse" ;;
+        arch) echo "$arch" ;;
+        fedora) echo "$fedora" ;;
+        debian) echo "$debian" ;;
+        suse) echo "$suse" ;;
     esac
 }
 
@@ -478,8 +478,8 @@ show_progress() {
     width="$(tput cols 2>/dev/null || echo 80)"
     while IFS= read -r line; do
         case "$line" in
-        \[[0-9]*/[0-9]*\]\ *) printf '\r\033[K%s%s%s' "$DIM" "${line:0:$((width - 1))}" "$RESET" ;;
-        *) printf '\r\033[K%s\n' "$line" ;;
+            \[[0-9]*/[0-9]*\]\ *) printf '\r\033[K%s%s%s' "$DIM" "${line:0:$((width - 1))}" "$RESET" ;;
+            *) printf '\r\033[K%s\n' "$line" ;;
         esac
     done
     printf '\r\033[K'
@@ -573,12 +573,12 @@ prefer_native_mpv_toolchain() {
     [ -z "${CMAKE_PREFIX_PATH:-}${CMAKE_TOOLCHAIN_FILE:-}${Qt6_DIR:-}${Qt6_ROOT:-}${KF6CoreAddons_DIR:-}${ECM_DIR:-}${PKG_CONFIG:-}${PKG_CONFIG_PATH:-}${PKG_CONFIG_LIBDIR:-}${PKG_CONFIG_SYSROOT_DIR:-}" ] || return 0
     for arg in "${cmake_args[@]}"; do
         case "$arg" in
-        -DQt6*_DIR=* | -DQt6*_DIR:* | -DQt6*_ROOT=* | -DQt6*_ROOT:* | -DKF6*_DIR=* | -DKF6*_DIR:* | \
-            -DECM_DIR=* | -DECM_DIR:* | -DPKG_CONFIG_EXECUTABLE=* | -DPKG_CONFIG_EXECUTABLE:* | \
-            -DCMAKE_PREFIX_PATH=* | -DCMAKE_PREFIX_PATH:* | -DCMAKE_TOOLCHAIN_FILE=* | -DCMAKE_TOOLCHAIN_FILE:* | \
-            -DCMAKE_FIND_ROOT_PATH=* | -DCMAKE_FIND_ROOT_PATH:* | -DCMAKE_SYSROOT=* | -DCMAKE_SYSROOT:*)
-            return 0
-            ;;
+            -DQt6*_DIR=* | -DQt6*_DIR:* | -DQt6*_ROOT=* | -DQt6*_ROOT:* | -DKF6*_DIR=* | -DKF6*_DIR:* | \
+                -DECM_DIR=* | -DECM_DIR:* | -DPKG_CONFIG_EXECUTABLE=* | -DPKG_CONFIG_EXECUTABLE:* | \
+                -DCMAKE_PREFIX_PATH=* | -DCMAKE_PREFIX_PATH:* | -DCMAKE_TOOLCHAIN_FILE=* | -DCMAKE_TOOLCHAIN_FILE:* | \
+                -DCMAKE_FIND_ROOT_PATH=* | -DCMAKE_FIND_ROOT_PATH:* | -DCMAKE_SYSROOT=* | -DCMAKE_SYSROOT:*)
+                return 0
+                ;;
         esac
     done
     command -v pkg-config >/dev/null || return 0
@@ -926,15 +926,15 @@ install_plasma_opus() {
     fi
     running_note
     case ":$PATH:" in
-    *":$prefix/bin:"*) ;;
-    *) note "$prefix/bin is not on PATH; the launcher entry works regardless." ;;
+        *":$prefix/bin:"*) ;;
+        *) note "$prefix/bin is not on PATH; the launcher entry works regardless." ;;
     esac
     [ "$make_default" = 1 ] || note "Run './install.sh --default' to open folders in $APP_NAME by default."
     [ "$file_chooser" = 1 ] || note "Run './install.sh --file-chooser' to use it for Open and Save dialogs."
 }
 
 case "$mode" in
-deps) print_deps ;;
-uninstall) uninstall ;;
-install | check) install_plasma_opus ;;
+    deps) print_deps ;;
+    uninstall) uninstall ;;
+    install | check) install_plasma_opus ;;
 esac
