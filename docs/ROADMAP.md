@@ -27,7 +27,8 @@ Manager behaviour that informs its parity goals.
 Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
-`main`; ![Planned][planned] means the group has not started. Some merged
+`main`; ![Development][development] means work on the group has started on its
+feature branch; ![Planned][planned] means the group has not started. Some merged
 features in M27–M31 and M33–M34 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
@@ -45,6 +46,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
 | M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)        |
 | M32        | Refinements                                  | ![Merged][merged]           | [M32](#m32-refinements)         |
 | M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)           |
+| M35–M36    | Applications, AppImages and their settings   | ![Development][development] | [M35](#m35-applications-and-appimages) |
 
 ## Contents
 
@@ -74,6 +76,8 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
     [M30](#m30-nextcloud-settings) · [M31](#m31-keyboard-shortcut-settings)
   - Refinements: [M32](#m32-refinements)
   - Downloads: [M33](#m33-downloads) · [M34](#m34-download-settings)
+  - Applications: [M35](#m35-applications-and-appimages) ·
+    [M36](#m36-application-settings)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2711,6 +2715,61 @@ Configure downloads in KConfig, in the `[Downloads]` group of
 Plasma-session checks are part of the
 [Downloads handoff](TODO.md#downloads-on-plasma-1282-1290).
 
+### M35: Applications and AppImages
+
+**Project:** [M35 milestone](https://github.com/mikepadiernos/opus-fm/issues/1314)
+
+Open, manage and update AppImages as
+[AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) does, and
+list every installed application in an Applications place, like the
+Applications folder on macOS. Builds on the M27 AppImage, Flatpak and Snap
+integration, and on M33 downloads.
+
+- **M35.01: AppImages**
+
+  - [x] Opening an AppImage that isn't in the application menu asks whether to
+        integrate and run it or run it once. Integrating makes it executable,
+        moves it to the AppImages folder, `~/Applications` by default, and adds
+        its menu entry with its own name, icon and categories; an integrated
+        AppImage runs at once. `opus-fm --appimage <file>` and a desktop entry
+        let Plasma Opus open AppImages for other applications, and Downloads
+        opens downloaded AppImages the same way. [#1316]
+  - [x] List the integrated AppImages in the Applications place, and update one,
+        remove it from the application menu, or remove it entirely, moving the
+        file to the trash with its menu entry and icon. [#1317]
+  - [x] Read the update information embedded in an AppImage, for zsync and
+        GitHub releases, and compare the file's SHA-1 with the published zsync
+        control file. Download a newer version through KIO, verify its size and
+        SHA-1, replace the old file, keep it executable and move its menu entry
+        to the new file. Report AppImages without update information. [#1318]
+
+- **M35.02: Applications place**
+
+  - [x] An Applications place lists every application in the application menu,
+        with folders by source: distribution packages, foreign packages such as
+        those installed from the AUR with paru, Flatpak, Snap, AppImages,
+        Homebrew, Nix and the user's own entries. Opening an entry starts the
+        application. [#1319]
+
+Known caveats: [AppImages](CAVEATS.md#appimages) and
+[Applications place](CAVEATS.md#applications-place), tracked in [#1322].
+Plasma-session checks are a
+[pending handoff](TODO.md#applications-and-appimages-on-plasma-1316-1321).
+
+### M36: Application settings
+
+**Project:** [M36 milestone](https://github.com/mikepadiernos/opus-fm/issues/1315)
+
+Configure AppImage handling and the Applications place in KConfig, under
+**Preferences › Applications › Packages**, with validated values and documented
+defaults.
+
+- [x] **AppImages:** what opening an AppImage does (ask, integrate and run, or
+      run once), the AppImages folder, whether integrating moves AppImages into
+      it, and making Plasma Opus the default application for AppImages. [#1320]
+- [x] **Applications place:** show the Applications place in Places, and show
+      folders by source. [#1321]
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -2766,6 +2825,9 @@ interfaces. The additions above draw on these sources:
   page-aware command line inform M31 keyboard work and M32 comparison and viewer
   handoff. Plasma Opus launches it only as a separate application, because it is
   AGPL-licensed.
+- [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher), whose
+  integrate-or-run question, `~/Applications` folder, menu entries and built-in
+  updates inform M35 AppImage handling, reimplemented without its daemon.
 - [File Centipede](https://github.com/filecxx/FileCentipede), a download
   manager whose link formats, command-line integration, stream downloads, page
   link discovery, categories and address refresh inform M33 downloads. Plasma
@@ -3366,6 +3428,7 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/opus-fm/issues/769
 [#771]: https://github.com/mikepadiernos/opus-fm/issues/771
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/opus-fm/issues/805
 [#806]: https://github.com/mikepadiernos/opus-fm/issues/806
@@ -3443,3 +3506,10 @@ the end of this file.
 [#1292]: https://github.com/mikepadiernos/opus-fm/issues/1292
 [#1293]: https://github.com/mikepadiernos/opus-fm/issues/1293
 [#1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
+[#1316]: https://github.com/mikepadiernos/opus-fm/issues/1316
+[#1317]: https://github.com/mikepadiernos/opus-fm/issues/1317
+[#1318]: https://github.com/mikepadiernos/opus-fm/issues/1318
+[#1319]: https://github.com/mikepadiernos/opus-fm/issues/1319
+[#1320]: https://github.com/mikepadiernos/opus-fm/issues/1320
+[#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
+[#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
