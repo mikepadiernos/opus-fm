@@ -1202,6 +1202,16 @@
       <default>false</default>
     </entry>
   </group>
+  <group name="Administrator">
+    <entry name="OfferAdministratorRetry" key="OfferRetry" type="Bool">
+      <label>Whether an operation that failed because access was denied offers to run again as an administrator</label>
+      <default>true</default>
+    </entry>
+    <entry name="AdministratorFingerprintHint" key="FingerprintHint" type="Bool">
+      <label>Whether administrator actions say if Plasma accepts a fingerprint</label>
+      <default>true</default>
+    </entry>
+  </group>
   <group name="Mail">
     <entry name="SendByEmail" type="Bool">
       <label>Whether Send by Email is offered for selected files</label>

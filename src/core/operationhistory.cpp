@@ -97,6 +97,11 @@ QString OperationRecord::errorText() const
     return m_error;
 }
 
+int OperationRecord::errorCode() const
+{
+    return m_errorCode;
+}
+
 int OperationRecord::transferredFiles() const
 {
     return m_transferredFiles;
@@ -338,6 +343,7 @@ void OperationRecord::syncTransfer()
     setState(state);
     m_percent = percent;
     m_error = error;
+    m_errorCode = state == State::Failed ? m_transfer->error() : 0;
     if (isFinished()) {
         disconnect(m_transfer->queue(), nullptr, this, nullptr);
     }
@@ -377,6 +383,7 @@ void OperationRecord::finishFrom(KJob *job)
         setState(State::Canceled);
     } else if (job->error()) {
         m_error = job->errorString();
+        m_errorCode = job->error();
         setState(State::Failed);
     } else {
         m_percent = 100;

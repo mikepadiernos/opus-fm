@@ -11,6 +11,9 @@ add_library(opusfm_app STATIC
     adaptivescrollarea.h
     adddownloaddialog.cpp
     adddownloaddialog.h
+    administratorretry.cpp
+    administratorretry.h
+    administratorsettingspage.cpp
     appimageintegrator.cpp
     appimageintegrator.h
     appimagelauncher.cpp

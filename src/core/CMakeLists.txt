@@ -5,6 +5,8 @@ add_library(opusfm_core STATIC
     activityassociations.h
     activityusage.cpp
     activityusage.h
+    adminauthentication.cpp
+    adminauthentication.h
     adminmode.cpp
     adminmode.h
     appearancedefaults.cpp

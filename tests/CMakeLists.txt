@@ -106,6 +106,7 @@ ecm_add_tests(
     actionhelptest.cpp
     activityassociationstest.cpp
     activityusagetest.cpp
+    adminauthenticationtest.cpp
     adminmodetest.cpp
     appearancedefaultstest.cpp
     appfontstest.cpp
@@ -626,6 +627,12 @@ ecm_add_test(editorpaneltest.cpp
 )
 
 ecm_add_test(adminmodeuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
+ecm_add_test(administratorretrytest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
     GUI

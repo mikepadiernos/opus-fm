@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "administratorretry.h"
 #include "appearancedefaults.h"
 #include "appidentity.h"
 #include "appimagelauncher.h"
@@ -306,6 +307,8 @@ int main(int argc, char **argv)
     };
     (new DownloadsService(askToDownload, window))->registerOnBus();
     new ClipboardCapture(askToDownload, window);
+    // Failed operations that needed administrator rights offer to run again through Polkit (M41).
+    AdministratorRetry::shared();
     const auto showStartupMessage = [window, workspaceWarning, appearanceMessage] {
         if (!workspaceWarning.isEmpty()) {
             window->statusBar()->showMessage(workspaceWarning);

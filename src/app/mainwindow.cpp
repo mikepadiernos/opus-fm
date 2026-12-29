@@ -75,6 +75,7 @@
 #include "kwinintegration.h"
 #include "motioneffects.h"
 
+#include "administratorretry.h"
 #include "labelcolor.h"
 #include "lansharedialog.h"
 #include "layoutregions.h"
@@ -7402,7 +7403,8 @@ void MainWindow::setActingAsAdministrator(bool enabled)
         i18nc("@info",
               "While acting as an administrator, you can change, replace or delete any file or folder on this system, including the items "
               "it needs to start and other users' data. A single mistake can make the system unusable, often without a warning or error.\n\n"
-              "KDE's authorization prompt asks for an administrator password before the folder opens, and deleted items skip the trash. "
+              "Plasma's authorization prompt asks you to authenticate before the folder opens, with your password or, when the system allows it, "
+              "an enrolled fingerprint, and deleted items skip the trash. "
               "The pane stops acting as an administrator when you turn this off or open a location outside the admin view, and it never "
               "reopens with administrator rights from a saved session or workspace."),
         i18nc("@title:window", "Risks of Acting as an Administrator"),
@@ -7412,6 +7414,10 @@ void MainWindow::setActingAsAdministrator(bool enabled)
         KMessageBox::Notify | KMessageBox::Dangerous);
     if (answer != KMessageBox::Continue || activePane() != pane || pane->url() != url) {
         return;
+    }
+    // Polkit's agent asks next; say whether it accepts a fingerprint (M41).
+    if (const QString hint = AdministratorRetry::shared()->hint(); !hint.isEmpty()) {
+        statusBar()->showMessage(hint, 15000);
     }
     pane->setUrl(AdminMode::toAdmin(url));
 }
