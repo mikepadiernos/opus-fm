@@ -482,7 +482,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                                  {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue"), QStringLiteral("transfer-queue")},
                                  {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools"), QStringLiteral("file-tools")},
                                  {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")},
-                                 {createDownloadsPage(), i18nc("@title:tab", "Downloads"), QStringLiteral("downloads")}},
+                                 {createDownloadsPage(), i18nc("@title:tab", "Downloads"), QStringLiteral("downloads")},
+                                 {createPasswordsPage(), i18nc("@title:tab", "Passwords"), QStringLiteral("passwords")}},
                                 i18nc("@title:group", "Tools"),
                                 QStringLiteral("utilities-terminal"),
                                 &m_toolsTabs);
@@ -4551,6 +4552,7 @@ void SettingsDialog::addSettingsChecks()
     folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
     folder(QStringLiteral("DownloadFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
     folder(QStringLiteral("AppImageFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+    folder(QStringLiteral("PasswordStoreFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
 }
 
 void SettingsDialog::validateFields()

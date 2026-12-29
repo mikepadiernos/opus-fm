@@ -34,6 +34,7 @@ are grouped by milestone or cross-cutting work:
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                                      |
 | [M33: Downloads](#m33-downloads)                                   | 1        | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers                                               | [Downloads](CAVEATS.md#downloads)                                                      |
 | [M35: Applications and AppImages](#m35-applications-and-appimages) | 1        | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap     | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
+| [M37: Password store](#m37-password-store)                         | 1        | A Plasma 6 session with pass, GnuPG with pinentry-qt, Klipper and a pass store kept in Git with an SSH remote                       | [Password store](CAVEATS.md#password-store)                                            |
 | [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor)               |
 | [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                              |
 
@@ -2500,6 +2501,36 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1316]: https://github.com/mikepadiernos/opus-fm/issues/1316
 [#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
 [#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
+
+## M37: Password store
+
+### Passwords on Plasma (#1333-#1341)
+
+- **Milestone and issues:** [M37](ROADMAP.md#m37-password-store), parent
+  [#1332], and [M38](ROADMAP.md#m38-password-store-settings), parent [#1338],
+  with features [#1333] to [#1341].
+- **Blocker:** The container has no Plasma session, Klipper, graphical pinentry
+  or Git remote. The Passwords window was tested with a stand-in for pass, and
+  `PassClient` with the real pass and GnuPG and a key without a passphrase.
+- **Confirmed state:** `PasswordStoreTest` and `PasswordsWindowTest` pass in the
+  container, with the settings, context menu and application identity suites.
+- **Caveat:** [Password store](CAVEATS.md#password-store), tracked in [#1356].
+- **Steps to resume:** On Plasma 6 with an existing pass store and pinentry-qt,
+  open **Tools › Passwords…** and `opus-fm --passwords`, select entries and
+  check that pinentry asks once and the password, fields, notes and one-time
+  password show. Copy a password, check that Klipper's history doesn't keep it
+  and that it is cleared after the delay, also while another window has focus,
+  on Wayland and X11. Add, generate, edit, rename, duplicate and remove entries
+  and check them with `pass show` and `git log`. Pull and push with an SSH
+  remote. Open a `.gpg` file of the store from a pane and use **Open in
+  Passwords** on a store folder. Record differences in the caveats or as bugs,
+  then remove this entry.
+
+[#1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
+[#1333]: https://github.com/mikepadiernos/opus-fm/issues/1333
+[#1338]: https://github.com/mikepadiernos/opus-fm/issues/1338
+[#1341]: https://github.com/mikepadiernos/opus-fm/issues/1341
+[#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
 
 ## Edge-case checks
 

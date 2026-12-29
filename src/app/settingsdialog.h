@@ -354,6 +354,7 @@ private:
     QWidget *createAssociationsPage();
     QWidget *createTransferQueuePage();
     QWidget *createDownloadsPage();
+    QWidget *createPasswordsPage();
     QWidget *createEditorPage();
     QWidget *createTextEditorPage();
     QWidget *createConfirmationsPage();

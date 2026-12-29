@@ -1150,6 +1150,27 @@
       <default>true</default>
     </entry>
   </group>
+  <group name="PasswordStore">
+    <entry name="PasswordStoreFolder" key="Folder" type="Url">
+      <label>The pass password store folder; empty for PASSWORD_STORE_DIR or .password-store in the home folder</label>
+    </entry>
+    <entry name="PasswordClipboardSeconds" key="ClipboardSeconds" type="Int">
+      <label>The seconds before a copied password or field is cleared from the clipboard</label>
+      <default>45</default><min>5</min><max>600</max>
+    </entry>
+    <entry name="PasswordLength" key="GeneratedLength" type="Int">
+      <label>The length of generated passwords</label>
+      <default>25</default><min>8</min><max>128</max>
+    </entry>
+    <entry name="PasswordSymbols" key="GeneratedSymbols" type="Bool">
+      <label>Whether generated passwords include symbols</label>
+      <default>true</default>
+    </entry>
+    <entry name="PasswordsRevealed" key="Revealed" type="Bool">
+      <label>Whether Passwords shows passwords instead of hiding them until revealed</label>
+      <default>false</default>
+    </entry>
+  </group>
   <group name="Mail">
     <entry name="SendByEmail" type="Bool">
       <label>Whether Send by Email is offered for selected files</label>
