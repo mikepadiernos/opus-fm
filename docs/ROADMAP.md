@@ -48,6 +48,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
 | M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)                  |
 | M35–M36    | Applications, AppImages and their settings   | ![Merged][merged]           | [M35](#m35-applications-and-appimages) |
 | M37–M38    | Password store and its settings              | ![Development][development] | [M37](#m37-password-store)             |
+| M39–M40    | Download capture and its settings            | ![Development][development] | [M39](#m39-download-capture)           |
 
 ## Contents
 
@@ -81,6 +82,8 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
     [M36](#m36-application-settings)
   - Password store: [M37](#m37-password-store) ·
     [M38](#m38-password-store-settings)
+  - Download capture: [M39](#m39-download-capture) ·
+    [M40](#m40-download-capture-settings)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2832,6 +2835,61 @@ Configure the password store in KConfig, in the `[PasswordStore]` group of
       options, with search, help and restore defaults like the other tabs.
       [#1341]
 
+### M39: Download capture
+
+**Project:** [M39 milestone](https://github.com/mikepadiernos/opus-fm/issues/1342)
+
+Hand downloads from web browsers and the clipboard to Downloads, as File
+Centipede's browser extension and clipboard monitor do. Builds on M33
+downloads; see the
+[FileCentipede downloads reference](integrations/filecentipede.md#browsers-and-the-clipboard).
+
+- **M39.01: Browsers**
+
+  - [x] A browser extension for Firefox and Chromium-based browsers adds
+        **Download with Plasma Opus** to the context menu of links, images,
+        audio, video and pages, and can take over the browser's own downloads,
+        passing the address, file name, referrer, cookies and user agent.
+        [#1343]
+  - [x] A native messaging host, `opus-fm-browser-host`, receives the
+        extension's requests and passes them to Plasma Opus over D-Bus, starting
+        Downloads when it isn't running, so cookies never appear on a command
+        line. **Install Browser Integration** writes its manifests for Firefox,
+        Chrome, Chromium, Brave, Vivaldi and Edge, and removes them again.
+        [#1344]
+
+- **M39.02: Clipboard**
+
+  - [x] While Plasma Opus runs, watch the clipboard, also while it isn't
+        focused, through KDE's system clipboard, and offer download addresses,
+        magnet links and download commands copied elsewhere in a notification
+        that opens **Add Downloads**. Skip secrets, Plasma Opus's own copies and
+        addresses already offered. [#1345]
+
+Known caveats: [Download capture](CAVEATS.md#download-capture), tracked in
+[#1358]. Plasma-session checks are a
+[pending handoff](TODO.md#browsers-and-clipboard-on-plasma-1343-1349).
+
+### M40: Download capture settings
+
+**Project:** [M40 milestone](https://github.com/mikepadiernos/opus-fm/issues/1346)
+
+Configure browser and clipboard capture in the `[Downloads]` group of
+`opus-file-managerrc`, with validated values and documented defaults.
+
+- [x] **Browsers:** whether the extension takes over the browser's downloads,
+      off by default; the categories it takes over, all by default; the smallest
+      file it takes over, 0 MB by default; and sites it leaves to the browser.
+      The extension asks Plasma Opus for these through the host, so changes
+      apply at once. [#1347]
+- [x] **Clipboard:** watch the clipboard, off by default, and which kinds of
+      links to offer: files, magnet links and streams, all on by default.
+      [#1348]
+- [x] **Preferences:** a **Browsers** and a **Clipboard** group in
+      **Preferences › Tools › Downloads** with these options, **Install Browser
+      Integration** and its status, with search, help and restore defaults.
+      [#1349]
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -3587,4 +3645,11 @@ the end of this file.
 [#1339]: https://github.com/mikepadiernos/opus-fm/issues/1339
 [#1340]: https://github.com/mikepadiernos/opus-fm/issues/1340
 [#1341]: https://github.com/mikepadiernos/opus-fm/issues/1341
+[#1343]: https://github.com/mikepadiernos/opus-fm/issues/1343
+[#1344]: https://github.com/mikepadiernos/opus-fm/issues/1344
+[#1345]: https://github.com/mikepadiernos/opus-fm/issues/1345
+[#1347]: https://github.com/mikepadiernos/opus-fm/issues/1347
+[#1348]: https://github.com/mikepadiernos/opus-fm/issues/1348
+[#1349]: https://github.com/mikepadiernos/opus-fm/issues/1349
 [#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
+[#1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
