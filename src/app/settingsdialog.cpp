@@ -2418,7 +2418,9 @@ QWidget *SettingsDialog::createDownloadsPage()
 {
     auto *page = new QWidget;
     page->setObjectName(QStringLiteral("downloadsSettingsPage"));
-    auto *form = new QFormLayout(page);
+    auto *column = new QVBoxLayout(page);
+    auto *form = new QFormLayout;
+    column->addLayout(form);
     auto *concurrency = new QSpinBox(page);
     concurrency->setObjectName(QStringLiteral("kcfg_DownloadConcurrency"));
     concurrency->setRange(1, DownloadSettings::maximumConcurrency);
@@ -2437,6 +2439,9 @@ QWidget *SettingsDialog::createDownloadsPage()
     notice->setObjectName(QStringLiteral("downloadsSettingsNotice"));
     notice->setWordWrap(true);
     form->addRow(notice);
+    column->addWidget(createBrowserCaptureGroup());
+    column->addWidget(createClipboardCaptureGroup());
+    column->addStretch();
     return page;
 }
 

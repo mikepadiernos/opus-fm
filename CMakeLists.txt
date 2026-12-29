@@ -61,6 +61,7 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     JobWidgets
     KIO
     NewStuff
+    Notifications
     Package
     Parts
     Solid

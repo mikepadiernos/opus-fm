@@ -53,6 +53,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [AppImages](#appimages)                                                  | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Applications place](#applications-place)                                | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Password store](#password-store)                                        | [#1356][issue-1356], [#1332][issue-1332]                                                                         | ![Backlog][backlog]         |
+|                             | [Download capture](#download-capture)                                    | [#1358][issue-1358], [#1342][issue-1342]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1317,6 +1318,45 @@ checks are a [pending handoff](TODO.md#passwords-on-plasma-1333-1341).
 - **Proposed improvements:** Show counter-based one-time passwords through
   `pass otp` when pass-otp is installed; watch the store for changes made by
   other pass clients while the window is open; offer entries in KRunner.
+
+## Download capture
+
+Taking downloads over from browsers and the clipboard in
+[M39](ROADMAP.md#m39-download-capture) has these limits
+([#1358](https://github.com/mikepadiernos/opus-fm/issues/1358)). Plasma-session
+checks are a
+[pending handoff](TODO.md#browsers-and-clipboard-on-plasma-1343-1349).
+
+- **Unpublished extension:** the extension isn't in browser stores.
+  Chromium-based browsers load it unpacked in developer mode; release Firefox
+  removes a temporary add-on when it quits and keeps only signed add-ons
+  installed.
+- **Sandboxed browsers:** browsers installed as Flatpak or Snap packages can't
+  start `opus-fm-browser-host` from their sandbox, and their manifest folders
+  differ, so the integration works with browsers from distribution packages.
+- **Downloaded again:** taking a download over downloads it again with its
+  address, referrer, cookies and user agent. Downloads that need a POST request,
+  an `Authorization` header or a single-use token fail in Plasma Opus, and the
+  browser may already have saved a small file before its download is canceled.
+- **Private windows:** their downloads aren't taken over, and **Download with
+  Plasma Opus** there sends no cookies.
+- **Clipboard:** copies are watched only while Plasma Opus runs. On Wayland,
+  copies made while it isn't focused are seen only when the compositor offers
+  the data control protocol, as KWin does. The offer is a notification, so it
+  needs a notification service.
+
+- **Recommendation:** Use a browser from your distribution's packages, start it
+  once, then choose **Install Browser Integration** in **Preferences › Tools ›
+  Downloads** and load the extension from **Open Extension Folder**. Add sites
+  that need logins with tokens or download through forms to **Leave to the
+  browser**, and turn on clipboard capture while you collect links, with Plasma
+  Opus in the system tray.
+  - Comment:
+    [#1358.8202657752](https://github.com/mikepadiernos/opus-fm/issues/1358#issuecomment-8202657752)
+- **Proposed improvements:** Publish the extension in addons.mozilla.org and the
+  Chrome Web Store; write manifests for Flatpak browsers and use the
+  WebExtensions portal; hand over request methods and headers captured with the
+  webRequest API.
 
 ## Custom commands
 
@@ -7306,7 +7346,9 @@ dependency and varies with the chosen output method.
 [issue-1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
 [issue-1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
 [issue-1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
+[issue-1342]: https://github.com/mikepadiernos/opus-fm/issues/1342
 [issue-1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
+[issue-1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387
