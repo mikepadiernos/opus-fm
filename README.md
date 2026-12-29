@@ -38,14 +38,14 @@ available for existing launchers and scripts.
 ![Plasma Opus File Manager with stacked Details and Icons panes and an image preview](preview.png)
 
 > [!NOTE] The latest release is
-> [v1.0.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.0.0), which
-> includes every milestone through M34. Since the v0.2.0 MVP, it adds workspaces
+> [v1.1.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.1.0), which
+> includes every milestone through M36. Since the v0.2.0 MVP, it adds workspaces
 > (M15–M16), themes (M17–M18), branding (M19–M20), advanced search (M21–M22),
 > native tagging (M23–M24), Yazi mode (M25–M26), desktop integrations (M27–M28)
 > and Nextcloud integration (M29–M30), each followed by a settings milestone,
-> keyboard shortcut settings (M31), refinements (M32) and downloads (M33–M34).
-> See the [roadmap](docs/ROADMAP.md#at-a-glance) for project
-> status and the
+> keyboard shortcut settings (M31), refinements (M32), downloads (M33–M34) and
+> applications and AppImages (M35–M36). See the
+> [roadmap](docs/ROADMAP.md#at-a-glance) for project status and the
 > [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions.
 
@@ -259,18 +259,18 @@ Without arguments, the configured startup or restored session is used. When
 Plasma Opus File Manager is already running, the arguments open in the existing
 window.
 
-| Option                      | What it does                                                                                                                                                                                  |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--workspace <id>`          | Switches to the saved workspace with this id, asking first as any workspace switch does. KRunner opens workspaces this way; ids are stored in the `Workspaces` group of `opus-file-managerrc` |
-| `--reset-appearance`        | Resets the global appearance options to their defaults before the window opens, keeping folder colour rules. Use it when a theme makes the window hard to use                                 |
-| `--no-workspace-appearance` | Ignores the appearance options attached to workspaces for this session                                                                                                                        |
-| `--install-portal`          | Makes Plasma Opus the file chooser for portal-enabled applications, then exits                                                                                                                |
-| `--uninstall-portal`        | Restores the previous file chooser, then exits                                                                                                                                                |
-| `--background-sync`         | Starts in the system tray without a window and synchronizes cloud sync pairs. Used by **Start Plasma Opus in the system tray at login** in **Preferences › Remote and Cloud › Sync**          |
-| `--background-mount`        | Starts in the system tray without a window and mounts the connections chosen to mount at startup. Used by the matching option in **Preferences › Remote and Cloud › Remote Drives**           |
-| `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                           |
+| Option                      | What it does                                                                                                                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--workspace <id>`          | Switches to the saved workspace with this id, asking first as any workspace switch does. KRunner opens workspaces this way; ids are stored in the `Workspaces` group of `opus-file-managerrc`                   |
+| `--reset-appearance`        | Resets the global appearance options to their defaults before the window opens, keeping folder colour rules. Use it when a theme makes the window hard to use                                                   |
+| `--no-workspace-appearance` | Ignores the appearance options attached to workspaces for this session                                                                                                                                          |
+| `--install-portal`          | Makes Plasma Opus the file chooser for portal-enabled applications, then exits                                                                                                                                  |
+| `--uninstall-portal`        | Restores the previous file chooser, then exits                                                                                                                                                                  |
+| `--background-sync`         | Starts in the system tray without a window and synchronizes cloud sync pairs. Used by **Start Plasma Opus in the system tray at login** in **Preferences › Remote and Cloud › Sync**                            |
+| `--background-mount`        | Starts in the system tray without a window and mounts the connections chosen to mount at startup. Used by the matching option in **Preferences › Remote and Cloud › Remote Drives**                             |
+| `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                                             |
 | `--appimage <file>`         | Opens an AppImage as Plasma Opus opens AppImages, without the file manager window. **Open AppImages with Plasma Opus** in **Preferences › Applications › Packages** makes it the default for other applications |
-| `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                               |
+| `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                                                 |
 
 `--workspace`, `--reset-appearance` and `--downloads` also work while Plasma
 Opus is running.

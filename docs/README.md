@@ -16,7 +16,7 @@ guide is listed here. Start with the [project README](../README.md) for
 installation and everyday use, or the [development guide](development/README.md)
 to build and contribute.
 
-> [!NOTE] M01–M34 are merged into `main` and published in v1.0.0, the latest
+> [!NOTE] M01–M36 are merged into `main` and published in v1.1.0, the latest
 > version; use the [roadmap](ROADMAP.md) for merged scope and the
 > [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions. Badges use the project palette as a visual aid; status is
