@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "applicationpackagedialog.h"
+#include "appimageintegrator.h"
+#include "appimageupdater.h"
 #include "motioneffects.h"
 #include "packagetools.h"
 #include "settings.h"
 
 #include <KGuiItem>
+#include <KIO/CopyJob>
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KMessageWidget>
@@ -100,6 +103,8 @@ ApplicationPackageDialog::ApplicationPackageDialog(const QString &path,
     , m_mimeType(mimeType)
     , m_tools(tools)
     , m_locations(locations)
+    , m_integrator(new AppImageIntegrator(tools, locations, this))
+    , m_updater(new AppImageUpdater(locations, this))
     , m_message(new KMessageWidget(this))
     , m_icon(new QLabel(this))
     , m_title(new QLabel(this))
@@ -280,7 +285,7 @@ QString ApplicationPackageDialog::actionText(Action action) const
     case Action::Update:
         return i18nc("@action:button", "Update");
     case Action::Uninstall:
-        return i18nc("@action:button", "Uninstall");
+        return m_package.kind == Kind::AppImage ? i18nc("@action:button", "Remove AppImage") : i18nc("@action:button", "Uninstall");
     case Action::Integrate:
         return i18nc("@action:button", "Add to Application Menu");
     case Action::RemoveIntegration:
@@ -295,9 +300,6 @@ QString ApplicationPackageDialog::missingToolText(const QString &tool) const
 {
     if (tool == QLatin1String("plasma-discover")) {
         return i18nc("@info", "Discover is not installed. Install the plasma-discover package from your distribution.");
-    }
-    if (tool == QLatin1String("appimageupdatetool")) {
-        return i18nc("@info", "Updating AppImages needs AppImageUpdate's appimageupdatetool, which is not installed.");
     }
     return i18nc("@info %1 is a program name such as flatpak or snap", "This needs %1, which is not installed. Install it from your distribution.", tool);
 }
@@ -364,14 +366,22 @@ bool ApplicationPackageDialog::confirm(Action action)
         break;
     case Action::Update:
         title = i18nc("@title:window", "Update Application");
-        text = m_package.kind == Kind::AppImage ? i18nc("@info", "Update %1 with AppImageUpdate, from the update information the AppImage contains?", name)
-                                                : i18nc("@info", "Update %1? This may ask for authorization.", name);
+        text = m_package.kind == Kind::AppImage
+            ? i18nc("@info",
+                    "Check for a newer version of %1 and install it? Plasma Opus downloads it from where the AppImage says its updates are "
+                    "published, checks it against the published checksum and then replaces the AppImage.",
+                    name)
+            : i18nc("@info", "Update %1? This may ask for authorization.", name);
         break;
     case Action::Uninstall:
-        title = i18nc("@title:window", "Uninstall Application");
-        text = isFlatpak(m_package.kind)
-            ? i18nc("@info", "Uninstall %1? Its data in your home folder is kept.", name)
-            : i18nc("@info", "Uninstall %1? snapd keeps a snapshot of its data for a limited time. This may ask for authorization.", name);
+        title = m_package.kind == Kind::AppImage ? i18nc("@title:window", "Remove AppImage") : i18nc("@title:window", "Uninstall Application");
+        if (m_package.kind == Kind::AppImage) {
+            text = i18nc("@info", "Move %1 to the trash and remove it from the application menu? Its settings in your home folder are kept.", name);
+        } else {
+            text = isFlatpak(m_package.kind)
+                ? i18nc("@info", "Uninstall %1? Its data in your home folder is kept.", name)
+                : i18nc("@info", "Uninstall %1? snapd keeps a snapshot of its data for a limited time. This may ask for authorization.", name);
+        }
         break;
     case Action::Integrate:
         title = i18nc("@title:window", "Add to Application Menu");
@@ -460,12 +470,20 @@ void ApplicationPackageDialog::trigger(Action action)
     }
     if (action == Action::Integrate) {
         setBusy(true);
-        integrate(0);
+        integrate();
         return;
     }
     if (action == Action::RemoveIntegration) {
         const QString error = AppPackages::removeIntegration(m_path, m_locations);
         finishChange(action, error.isEmpty(), error);
+        return;
+    }
+    if (m_package.kind == Kind::AppImage && action == Action::Update) {
+        updateAppImage();
+        return;
+    }
+    if (m_package.kind == Kind::AppImage && action == Action::Uninstall) {
+        removeAppImage();
         return;
     }
     runChange(action);
@@ -481,70 +499,78 @@ void ApplicationPackageDialog::runChange(Action action)
     });
 }
 
-void ApplicationPackageDialog::integrate(int step)
+void ApplicationPackageDialog::integrate()
 {
-    if (step == 0) {
-        m_extractFolder = std::make_unique<QTemporaryDir>();
-        if (!AppPackages::readsEmbeddedDetails(m_package) || !m_extractFolder->isValid()) {
-            finishIntegration();
-            return;
+    const bool read = AppPackages::readsEmbeddedDetails(m_package);
+    m_integrator->integrate(m_path, read, [this, read](const AppImageIntegrator::Result &result) {
+        finishChange(Action::Integrate, result.error.isEmpty(), result.error);
+        if (result.error.isEmpty() && read && !result.detailsRead) {
+            m_message->setMessageType(KMessageWidget::Information);
+            m_message->setText(i18nc("@info", "The AppImage's name and icon could not be read, so the file name and a generic icon are used."));
+            MotionEffects::showMessage(m_message);
         }
-    }
-    const QString root = m_extractFolder->filePath(QStringLiteral("squashfs-root"));
-    QString pattern;
-    if (step == 0) {
-        pattern = QStringLiteral("*.desktop");
-    } else if (step == 1) {
-        pattern = QStringLiteral(".DirIcon");
-    } else if (step == 2) {
-        // .DirIcon is usually a link to the icon, which is extracted separately.
-        const QFileInfo dirIcon(root + QStringLiteral("/.DirIcon"));
-        if (dirIcon.isSymLink() && !dirIcon.exists()) {
-            pattern = QDir(root).relativeFilePath(dirIcon.symLinkTarget());
-        }
-    }
-    if (pattern.isEmpty() || pattern.startsWith(QLatin1String(".."))) {
-        finishIntegration();
-        return;
-    }
-    m_tools->run(AppPackages::extractCommand(m_path, pattern), m_extractFolder->path(), this, [this, step](const PackageTools::Result &) {
-        // Missing files leave the defaults in place, so failures are not errors here.
-        integrate(step + 1);
     });
 }
 
-void ApplicationPackageDialog::finishIntegration()
+void ApplicationPackageDialog::updateAppImage()
 {
-    QString desktopFile;
-    QString icon;
-    const bool read = AppPackages::readsEmbeddedDetails(m_package);
-    if (read && m_extractFolder && m_extractFolder->isValid()) {
-        const QString root = m_extractFolder->filePath(QStringLiteral("squashfs-root"));
-        const QStringList topLevel = QDir(root).entryList({QStringLiteral("*.desktop")}, QDir::Files, QDir::Name);
-        if (!topLevel.isEmpty()) {
-            desktopFile = QDir(root).filePath(topLevel.first());
-        } else {
-            QDirIterator it(root, {QStringLiteral("*.desktop")}, QDir::Files, QDirIterator::Subdirectories);
-            if (it.hasNext()) {
-                desktopFile = it.next();
+    setBusy(true);
+    m_details->appendPlainText(i18nc("@info", "Checking for a newer version of %1…", m_package.name));
+    connect(
+        m_updater,
+        &AppImageUpdater::checked,
+        this,
+        [this](const QString &appImage, const AppImageUpdater::Check &check) {
+            if (appImage != m_path) {
+                return;
             }
-        }
-        const QFileInfo dirIcon(root + QStringLiteral("/.DirIcon"));
-        const QString resolved = dirIcon.canonicalFilePath();
-        // Only icons inside the extracted image are copied.
-        if (!resolved.isEmpty() && resolved.startsWith(QFileInfo(root).canonicalFilePath() + QLatin1Char('/'))
-            && QMimeDatabase().mimeTypeForFile(resolved).name().startsWith(QLatin1String("image/"))) {
-            icon = resolved;
-        }
+            m_details->appendPlainText(AppImageUpdater::statusText(check));
+            if (check.status == AppImageUpdater::Check::Status::UpToDate) {
+                setBusy(false);
+                m_message->setMessageType(KMessageWidget::Positive);
+                m_message->setText(i18nc("@info", "%1 is up to date.", m_package.name));
+                MotionEffects::showMessage(m_message);
+                return;
+            }
+            if (check.status != AppImageUpdater::Check::Status::Available) {
+                finishChange(Action::Update, false, AppImageUpdater::statusText(check));
+                return;
+            }
+            m_details->appendPlainText(i18nc("@info %1 is an address", "Downloading %1…", check.target.url.toDisplayString()));
+            m_updater->update(m_path, check);
+        },
+        Qt::SingleShotConnection);
+    connect(
+        m_updater,
+        &AppImageUpdater::updated,
+        this,
+        [this](const QString &appImage, const QString &newPath, const QString &error) {
+            if (appImage != m_path) {
+                return;
+            }
+            if (!newPath.isEmpty() && newPath != m_path) {
+                m_path = newPath;
+                Q_EMIT pathChanged(newPath);
+            }
+            finishChange(Action::Update, error.isEmpty(), error);
+        },
+        Qt::SingleShotConnection);
+    m_updater->check(m_path);
+}
+
+void ApplicationPackageDialog::removeAppImage()
+{
+    setBusy(true);
+    const QString error = AppPackages::removeIntegration(m_path, m_locations);
+    if (!error.isEmpty()) {
+        finishChange(Action::Uninstall, false, error);
+        return;
     }
-    const QString error = AppPackages::writeIntegration(m_path, desktopFile, icon, m_locations);
-    m_extractFolder.reset();
-    finishChange(Action::Integrate, error.isEmpty(), error);
-    if (error.isEmpty() && read && desktopFile.isEmpty()) {
-        m_message->setMessageType(KMessageWidget::Information);
-        m_message->setText(i18nc("@info", "The AppImage's name and icon could not be read, so the file name and a generic icon are used."));
-        MotionEffects::showMessage(m_message);
-    }
+    KIO::CopyJob *job = KIO::trash(QUrl::fromLocalFile(m_path), KIO::HideProgressInfo);
+    job->setUiDelegate(nullptr);
+    connect(job, &KJob::result, this, [this, job] {
+        finishChange(Action::Uninstall, !job->error(), job->error() ? job->errorString() : QString());
+    });
 }
 
 void ApplicationPackageDialog::finishChange(Action action, bool succeeded, const QString &error)
@@ -561,7 +587,7 @@ void ApplicationPackageDialog::finishChange(Action action, bool succeeded, const
             text = i18nc("@info", "Could not update %1.", name);
             break;
         case Action::Uninstall:
-            text = i18nc("@info", "Could not uninstall %1.", name);
+            text = m_package.kind == Kind::AppImage ? i18nc("@info", "Could not remove %1.", name) : i18nc("@info", "Could not uninstall %1.", name);
             break;
         case Action::Integrate:
             text = i18nc("@info", "Could not add %1 to the application menu.", name);
@@ -590,7 +616,7 @@ void ApplicationPackageDialog::finishChange(Action action, bool succeeded, const
         text = i18nc("@info", "Updated %1.", name);
         break;
     case Action::Uninstall:
-        text = i18nc("@info", "Uninstalled %1.", name);
+        text = m_package.kind == Kind::AppImage ? i18nc("@info", "Moved %1 to the trash.", name) : i18nc("@info", "Uninstalled %1.", name);
         break;
     case Action::Integrate:
         text = i18nc("@info", "Added %1 to the application menu.", name);

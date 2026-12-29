@@ -46,7 +46,7 @@ xgettext --language=C++ --from-code=UTF-8 --kde \
 # Desktop entry keys and AppStream metadata, merged back by msgfmt at build time.
 xgettext --from-code=UTF-8 --join-existing --language=Desktop \
     --package-name=opus-file-manager --output="$1" \
-    src/app/org.kde.opusfilemanager.desktop.in
+    src/app/org.kde.opusfilemanager.desktop.in src/app/org.kde.opusfilemanager.appimage.desktop.in
 xgettext --from-code=UTF-8 --join-existing \
     --package-name=opus-file-manager --output="$1" \
     src/app/org.kde.opusfilemanager.metainfo.xml

@@ -2163,6 +2163,8 @@ void MainWindow::connectPane(Pane *pane)
 void MainWindow::setupPlaces()
 {
     addFileTypePlaces();
+    syncApplicationsPlace();
+    connect(m_placesModel, &QAbstractItemModel::rowsRemoved, this, &MainWindow::rememberApplicationsPlace);
     m_placesView = new KFilePlacesView(this);
     m_placesView->setAccessibleName(i18nc("@label:listbox", "Places"));
     m_placesView->setModel(m_placesModel);
@@ -3083,6 +3085,59 @@ void MainWindow::rememberFileTypePlaces()
         Settings::setFileTypeCategoriesHidden(hidden);
         Settings::self()->save();
     }
+}
+
+namespace
+{
+/// The Applications place's rows in @p model.
+QList<QModelIndex> applicationsPlaceRows(const KFilePlacesModel *model)
+{
+    QList<QModelIndex> rows;
+    for (int row = 0; row < model->rowCount(); ++row) {
+        const QModelIndex index = model->index(row, 0);
+        if (model->url(index).scheme() == QLatin1String("opus-applications")) {
+            rows.append(index);
+        }
+    }
+    return rows;
+}
+}
+
+void MainWindow::syncApplicationsPlace()
+{
+    m_syncingApplicationsPlace = true;
+    const QList<QModelIndex> rows = applicationsPlaceRows(m_placesModel);
+    if (!Settings::applicationsPlace()) {
+        // Each removal moves the later rows, so look them up again.
+        while (!applicationsPlaceRows(m_placesModel).isEmpty()) {
+            m_placesModel->removePlace(applicationsPlaceRows(m_placesModel).constFirst());
+        }
+        m_syncingApplicationsPlace = false;
+        return;
+    }
+    // The root also has a folder for each kind of installation; all lists only the applications.
+    const QUrl url(Settings::applicationsPlaceSources() ? QStringLiteral("opus-applications:/") : QStringLiteral("opus-applications:/all"));
+    const QString title = i18nc("@item:inlistbox the Applications place", "Applications");
+    // OnlyInApp keeps the entry out of other applications' Places, which can't open it.
+    const QString appName = QCoreApplication::applicationName();
+    if (rows.isEmpty()) {
+        // Below Home, as on macOS, when Home is the first place.
+        const QModelIndex first = m_placesModel->rowCount() > 0 ? m_placesModel->index(0, 0) : QModelIndex();
+        const bool home = first.isValid() && m_placesModel->url(first) == QUrl::fromLocalFile(QDir::homePath());
+        m_placesModel->addPlace(title, url, QStringLiteral("applications-all"), appName, home ? first : QModelIndex());
+    } else if (m_placesModel->url(rows.constFirst()) != url) {
+        m_placesModel->editPlace(rows.constFirst(), m_placesModel->text(rows.constFirst()), url, m_placesModel->icon(rows.constFirst()).name(), appName);
+    }
+    m_syncingApplicationsPlace = false;
+}
+
+void MainWindow::rememberApplicationsPlace()
+{
+    if (m_syncingApplicationsPlace || !Settings::applicationsPlace() || !applicationsPlaceRows(m_placesModel).isEmpty()) {
+        return;
+    }
+    Settings::setApplicationsPlace(false);
+    Settings::self()->save();
 }
 
 void MainWindow::openFileTypePlace(Pane *pane, const QUrl &url, bool newTab)
@@ -10300,6 +10355,7 @@ void MainWindow::applySettings()
     }
     m_activityController->applySettings();
     syncFileTypePlaces();
+    syncApplicationsPlace();
     actionCollection()->action(QStringLiteral("kdeconnect_send"))->setVisible(Settings::kdeConnectSharing());
     actionCollection()->action(QStringLiteral("send_by_email"))->setVisible(Settings::sendByEmail());
     actionCollection()->action(QStringLiteral("online_accounts"))->setVisible(Settings::onlineAccountsEnabled());

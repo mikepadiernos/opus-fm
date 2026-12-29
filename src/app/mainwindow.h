@@ -482,6 +482,10 @@ private:
     void syncFileTypePlaces();
     /// Records the file-type places missing from Places as hidden.
     void rememberFileTypePlaces();
+    /// Adds, updates or removes the Applications place (M35) as Settings::applicationsPlace() says.
+    void syncApplicationsPlace();
+    /// Records an Applications place removed from Places as turned off.
+    void rememberApplicationsPlace();
     void setupPanels();
     void setupStatusBar();
     void applyPanelSettings();
@@ -801,6 +805,7 @@ private:
     KFilePlacesModel *m_placesModel = nullptr;
     /// Set while syncFileTypePlaces() edits Places, so that its own changes aren't recorded one at a time.
     bool m_syncingFileTypePlaces = false;
+    bool m_syncingApplicationsPlace = false;
     DesktopTray *m_desktopTray = nullptr;
     CloudSync::Scheduler *m_cloudSync = nullptr;
     QPointer<CloudSyncDialog> m_cloudSyncDialog;

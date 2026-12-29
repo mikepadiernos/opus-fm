@@ -11,6 +11,10 @@ add_library(opusfm_app STATIC
     adaptivescrollarea.h
     adddownloaddialog.cpp
     adddownloaddialog.h
+    appimageintegrator.cpp
+    appimageintegrator.h
+    appimagelauncher.cpp
+    appimagelauncher.h
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp
@@ -384,10 +388,12 @@ target_link_libraries(opus-file-manager
 # Exec= carries the absolute bindir so a --user install under ~/.local works
 # even when ~/.local/bin is not on PATH.
 configure_file(org.kde.opusfilemanager.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.desktop.untranslated @ONLY)
+configure_file(org.kde.opusfilemanager.appimage.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.appimage.desktop.untranslated @ONLY)
 
 # Merge the catalogues' translations of the desktop entry and AppStream
 # metadata. msgfmt expects <language>.po files and a LINGUAS list in one folder.
 set(opusfm_desktop_file ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.desktop)
+set(opusfm_appimage_desktop_file ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.appimage.desktop)
 set(opusfm_metainfo_file ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.metainfo.xml)
 set(opusfm_metadata_po_dir ${CMAKE_CURRENT_BINARY_DIR}/metadata-po)
 set(opusfm_metadata_languages)
@@ -418,11 +424,20 @@ add_custom_command(
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/org.kde.opusfilemanager.metainfo.xml ${opusfm_metadata_po_dir}/LINGUAS ${opusfm_metadata_catalogs}
     VERBATIM
 )
-add_custom_target(opusfm-metadata ALL DEPENDS ${opusfm_desktop_file} ${opusfm_metainfo_file})
+# Lets Plasma Opus open AppImages for other applications (M35).
+add_custom_command(
+    OUTPUT ${opusfm_appimage_desktop_file}
+    COMMAND ${GETTEXT_MSGFMT_EXECUTABLE} --desktop --template=${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.appimage.desktop.untranslated
+            -d ${opusfm_metadata_po_dir} -o ${opusfm_appimage_desktop_file}
+    DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/org.kde.opusfilemanager.appimage.desktop.untranslated ${opusfm_metadata_po_dir}/LINGUAS ${opusfm_metadata_catalogs}
+    VERBATIM
+)
+add_custom_target(opusfm-metadata ALL DEPENDS ${opusfm_desktop_file} ${opusfm_appimage_desktop_file} ${opusfm_metainfo_file})
 
 install(TARGETS opus-file-manager ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(PROGRAMS "$<TARGET_FILE_DIR:opus-file-manager>/opus-fm" DESTINATION ${KDE_INSTALL_BINDIR})
 install(PROGRAMS ${opusfm_desktop_file} DESTINATION ${KDE_INSTALL_APPDIR})
+install(PROGRAMS ${opusfm_appimage_desktop_file} DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES ${opusfm_metainfo_file} DESTINATION ${KDE_INSTALL_METAINFODIR})
 # The icon is drawn on the 16 px grid, so one scalable file stays sharp at every size.
 install(FILES org.kde.opusfilemanager.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)

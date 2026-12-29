@@ -275,10 +275,13 @@ private Q_SLOTS:
         QCOMPARE(package.kind, Kind::AppImage);
         QCOMPARE(package.name, QStringLiteral("type2"));
         QCOMPARE(package.appImageType, 2);
-        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::Integrate, Action::Update}));
+        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::Integrate, Action::Update, Action::Uninstall}));
         QCOMPARE(command(package, Action::Run), (Command{type2, {}}));
         QCOMPARE(tool(package, Action::Run), QString());
-        QCOMPARE(tool(package, Action::Update), QStringLiteral("appimageupdatetool"));
+        // Plasma Opus updates and removes AppImages itself (M35).
+        QCOMPARE(tool(package, Action::Update), QString());
+        QVERIFY(command(package, Action::Update).isEmpty());
+        QVERIFY(command(package, Action::Uninstall).isEmpty());
         QVERIFY(command(package, Action::Integrate).isEmpty());
         QCOMPARE(extractCommand(type2, QStringLiteral("*.desktop")), (Command{type2, {QStringLiteral("--appimage-extract"), QStringLiteral("*.desktop")}}));
         QVERIFY(changesSystem(Action::Integrate));
@@ -362,10 +365,10 @@ private Q_SLOTS:
 
         // Without menu integration an AppImage can still leave the menu.
         Settings::setAppImageMenuIntegration(false);
-        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::Update}));
+        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::Update, Action::Uninstall}));
         QCOMPARE(writeIntegration(appImage, QString(), QString(), m_locations), QString());
         package = identify(appImage, AppImageType, m_locations);
-        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::RemoveIntegration, Action::Update}));
+        QCOMPARE(actions(package), (QList<Action>{Action::Run, Action::RemoveIntegration, Action::Update, Action::Uninstall}));
 
         Settings::setAppImageActions(false);
         QVERIFY(!enabled(Kind::AppImage));

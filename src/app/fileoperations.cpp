@@ -3,6 +3,7 @@
 #include "fileoperations.h"
 
 #include "activityreporting.h"
+#include "appimagelauncher.h"
 #include "executables.h"
 #include "foldergates.h"
 #include "folderview.h"
@@ -426,6 +427,12 @@ void FileOperations::open(const KFileItem &item, QWidget *window)
     ActivityReporting::reportUsed(item.mostLocalUrl());
     const auto action = Settings::executableAction();
     const QString path = item.localPath();
+    // AppImages open as AppImageLauncher opens them (M35).
+    if (!item.isDir() && AppImageLauncher::handles(path, item.mimetype())) {
+        auto *launcher = new AppImageLauncher(nullptr, AppPackages::Locations::system(), window ? static_cast<QObject *>(window) : qApp);
+        launcher->open(path, window);
+        return;
+    }
     const bool program = !path.isEmpty() && !item.isDir() && Executables::isProgram(item.mimetype(), QFileInfo(path).isExecutable());
     if (program && (action == Settings::EnumExecutableAction::RunInTerminal || action == Settings::EnumExecutableAction::RunInTerminalKeepOpen)) {
         auto *terminal = new KTerminalLauncherJob(Executables::terminalCommand(path, action == Settings::EnumExecutableAction::RunInTerminalKeepOpen));
