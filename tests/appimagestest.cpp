@@ -115,7 +115,7 @@ public:
                     if (end < 0) {
                         return;
                     }
-                    const QByteArray path = m_buffers[socket].split(' ').value(1);
+                    const QByteArray path = m_buffers.take(socket).split(' ').value(1);
                     QByteArray response;
                     if (bodies.contains(path)) {
                         const QByteArray body = bodies.value(path);
@@ -126,6 +126,10 @@ public:
                     }
                     socket->write(response);
                     socket->disconnectFromHost();
+                });
+                // A later socket can reuse this address, so it must not inherit this request.
+                connect(socket, &QObject::destroyed, this, [this, socket] {
+                    m_buffers.remove(socket);
                 });
                 connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
             }
