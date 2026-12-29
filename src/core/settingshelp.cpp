@@ -112,6 +112,16 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
         i18nc("@info:tooltip",
               "Videos, music, pictures, documents, archives, programs and torrents go to subfolders named after their category. Remote folders are "
               "used as they are."));
+    // AppImageLauncher::open()
+    add("AppImageOpening",
+        i18nc("@info:tooltip",
+              "Integrating makes the AppImage executable, can move it to the AppImages folder and adds it to the menu. AppImages in the menu run at once."));
+    // AppImageLauncher::integrateAndRun(), AppImageManager::integrationTarget()
+    add("AppImageMoveOnIntegrate",
+        i18nc("@info:tooltip", "An AppImage with the same name already in the folder is kept, and the new one gets a numbered name."));
+    // MainWindow::syncApplicationsPlace(), the opus-applications KIO worker
+    add("ApplicationsPlace",
+        i18nc("@info:tooltip", "Opening an application in it starts the application. AppImages open as AppImages, so Application Package can update them."));
 
     // Only entries the settings have, so the table can't describe a setting that doesn't exist.
     for (auto it = table.begin(); it != table.end();) {

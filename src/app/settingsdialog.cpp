@@ -4550,6 +4550,7 @@ void SettingsDialog::addSettingsChecks()
     folder(QStringLiteral("RightStartUrl"), {});
     folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
     folder(QStringLiteral("DownloadFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+    folder(QStringLiteral("AppImageFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
 }
 
 void SettingsDialog::validateFields()

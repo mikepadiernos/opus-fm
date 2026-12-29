@@ -111,6 +111,13 @@ Both behaviours can be changed in Preferences.
   **Preferences › Tools › Downloads** sets the folder, the number of
   simultaneous downloads and category folders. See
   the [FileCentipede downloads reference](docs/integrations/filecentipede.md).
+- **AppImages and applications:** opening an AppImage that isn't in the
+  application menu asks whether to integrate and run it, moving it to
+  `~/Applications` and adding it to the menu as AppImageLauncher does, or to run
+  it once. **Application Package** updates AppImages from their embedded update
+  information and removes them. **Applications** in Places lists every
+  installed application, with folders for distribution and AUR packages,
+  Flatpak, Snap, AppImages, Homebrew and Nix.
 
 ### Find and organize
 
@@ -262,6 +269,7 @@ window.
 | `--background-sync`         | Starts in the system tray without a window and synchronizes cloud sync pairs. Used by **Start Plasma Opus in the system tray at login** in **Preferences › Remote and Cloud › Sync**          |
 | `--background-mount`        | Starts in the system tray without a window and mounts the connections chosen to mount at startup. Used by the matching option in **Preferences › Remote and Cloud › Remote Drives**           |
 | `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                           |
+| `--appimage <file>`         | Opens an AppImage as Plasma Opus opens AppImages, without the file manager window. **Open AppImages with Plasma Opus** in **Preferences › Applications › Packages** makes it the default for other applications |
 | `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                               |
 
 `--workspace`, `--reset-appearance` and `--downloads` also work while Plasma

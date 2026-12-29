@@ -6,10 +6,12 @@
 #include "confirmprompt.h"
 #include "downloadsettings.h"
 #include "downloadsmodel.h"
+#include "fileoperations.h"
 #include "settings.h"
 #include "symbolicicon.h"
 
 #include <KConfigGroup>
+#include <KFileItem>
 #include <KGuiItem>
 #include <KIO/Global>
 #include <KIO/JobUiDelegateFactory>
@@ -519,9 +521,8 @@ void DownloadsWindow::openSelected()
         if (download.state != State::Completed) {
             continue;
         }
-        auto *job = new KIO::OpenUrlJob(download.destination());
-        job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, this));
-        job->start();
+        // The file manager's opening, so AppImages open as AppImageLauncher opens them (M35).
+        FileOperations::open(KFileItem(download.destination()), this);
     }
 }
 

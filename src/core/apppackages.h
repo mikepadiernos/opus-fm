@@ -124,9 +124,9 @@ QList<Action> actions(const Package &package);
 bool changesSystem(Action action);
 
 /**
- * The program @p action needs: flatpak, snap, plasma-discover or
- * appimageupdatetool. Empty when the package runs itself, as an AppImage
- * does, or when Plasma Opus does the work.
+ * The program @p action needs: flatpak, snap or plasma-discover. Empty when
+ * the package runs itself, as an AppImage does, or when Plasma Opus does the
+ * work, as for AppImage updates and integration.
  */
 QString tool(const Package &package, Action action);
 
@@ -180,4 +180,15 @@ QString writeIntegration(const QString &appImage, const QString &embeddedDesktop
 
 /// Removes @p appImage's application menu entries and their icons; returns an error message or an empty string.
 QString removeIntegration(const QString &appImage, const Locations &locations);
+
+/**
+ * Moves @p from's application menu entries and icons to @p to, which must
+ * exist, as when an update or a move renames the AppImage. The entries keep
+ * their names, categories and icons.
+ * @returns an error message, or an empty string on success
+ */
+QString moveIntegration(const QString &from, const QString &to, const Locations &locations);
+
+/// The AppImages that have an application menu entry and still exist, by their entries' X-AppImage-Path.
+QStringList integratedAppImages(const Locations &locations);
 }

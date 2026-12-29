@@ -5,6 +5,7 @@
 #include "activityassociationseditor.h"
 #include "activitycontroller.h"
 #include "appidentity.h"
+#include "appimagemanager.h"
 #include "apppackages.h"
 #include "atuin.h"
 #include "cloudactivity.h"
@@ -66,6 +67,7 @@
 #endif
 
 #include <KActionCollection>
+#include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KGlobalAccel>
 #include <KIO/ApplicationLauncherJob>
@@ -121,6 +123,8 @@
 
 namespace
 {
+/// The desktop entry that opens AppImages for other applications (M35).
+const QString AppImageDesktopName = QStringLiteral("org.kde.opusfilemanager.appimage");
 /**
  * The window that owns the process-wide services, such as the tray icon and
  * cloud sync. A window opened for a moved tab names the first window.
@@ -2394,8 +2398,96 @@ QWidget *SettingsDialog::createPackagesIntegrationPage()
     auto *actions = createPackageActionsGroup();
     layout->addWidget(actions);
     layout->addWidget(createAppImageIntegrationGroup(actions->findChild<QCheckBox *>(QStringLiteral("kcfg_AppImageActions"))));
+    layout->addWidget(createAppImageOpeningGroup(actions->findChild<QCheckBox *>(QStringLiteral("kcfg_AppImageActions"))));
+    layout->addWidget(createApplicationsPlaceGroup());
     layout->addStretch();
     return page;
+}
+
+QGroupBox *SettingsDialog::createAppImageOpeningGroup(QCheckBox *appImages)
+{
+    auto *group = new StatusGroup(i18nc("@title:group", "Opening AppImages"));
+    group->setObjectName(QStringLiteral("appImageOpeningGroup"));
+    auto *form = new QFormLayout(group);
+    auto *opening =
+        comboBox(QStringLiteral("AppImageOpening"),
+                 {i18nc("@item:inlistbox", "Ask whether to integrate"), i18nc("@item:inlistbox", "Integrate and run"), i18nc("@item:inlistbox", "Run once")});
+    form->addRow(i18nc("@label:listbox", "Opening an AppImage that isn't in the menu:"), opening);
+    auto *folder = new KUrlRequester;
+    folder->setObjectName(QStringLiteral("kcfg_AppImageFolder"));
+    folder->setMode(KFile::Directory | KFile::LocalOnly);
+    folder->setPlaceholderText(QDir::toNativeSeparators(AppImageManager::defaultFolder()));
+    folder->setToolTip(i18nc("@info:tooltip", "Where integrated AppImages are kept; empty for Applications in your home folder"));
+    form->addRow(i18nc("@label:chooser", "AppImages folder:"), folder);
+    auto *move = checkBox(QStringLiteral("AppImageMoveOnIntegrate"), i18nc("@option:check", "Move AppImages into this folder when integrating them"));
+    form->addRow(QString(), move);
+    auto *makeDefault =
+        new QPushButton(QIcon::fromTheme(QStringLiteral("application-x-executable")), i18nc("@action:button", "Open AppImages with Plasma Opus"), group);
+    makeDefault->setObjectName(QStringLiteral("appImageMakeDefault"));
+    makeDefault->setToolTip(i18nc("@info:tooltip", "Make Plasma Opus the default application for AppImages, so other applications open them this way too"));
+    SettingsEffect::mark(makeDefault, SettingsEffect::Kind::External, SettingsEffect::systemSettings());
+    form->addRow(QString(), makeDefault);
+    auto *status = statusLabel(QStringLiteral("appImageOpeningStatus"));
+    form->addRow(status);
+    explainUnavailable(opening, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+    explainUnavailable(folder, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+    explainUnavailable(move, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+    explainUnavailable(makeDefault, i18nc("@info:tooltip", "Available when AppImages is on in Actions"));
+
+    const auto refresh = [appImages, opening, folder, move, makeDefault, status] {
+        const bool on = appImages->isChecked();
+        for (QWidget *widget :
+             {static_cast<QWidget *>(opening), static_cast<QWidget *>(folder), static_cast<QWidget *>(move), static_cast<QWidget *>(makeDefault)}) {
+            widget->setEnabled(on);
+        }
+        const KService::Ptr service = KApplicationTrader::preferredService(QStringLiteral("application/vnd.appimage"));
+        if (!on) {
+            status->setText(i18nc("@info", "AppImage actions are off, so AppImages open like other programs."));
+        } else if (service && service->desktopEntryName() == AppImageDesktopName) {
+            status->setText(i18nc("@info", "Plasma Opus opens AppImages for every application."));
+        } else if (service) {
+            status->setText(i18nc("@info %1 is an application", "Plasma Opus opens AppImages in its own windows; other applications use %1.", service->name()));
+        } else {
+            status->setText(i18nc("@info", "Plasma Opus opens AppImages in its own windows; other applications have no default for them."));
+        }
+    };
+    connect(makeDefault, &QPushButton::clicked, group, [status, refresh] {
+        const KService::Ptr launcher = KService::serviceByDesktopName(AppImageDesktopName);
+        if (!launcher) {
+            status->setText(i18nc("@info", "The Plasma Opus AppImage launcher isn't installed. Install Plasma Opus, then try again."));
+            return;
+        }
+        for (const QString &mimeType : {QStringLiteral("application/vnd.appimage"), QStringLiteral("application/x-iso9660-appimage")}) {
+            KApplicationTrader::setPreferredService(mimeType, launcher);
+        }
+        refresh();
+    });
+    group->refresh = refresh;
+    connect(appImages, &QCheckBox::toggled, group, refresh);
+    refresh();
+    return group;
+}
+
+QGroupBox *SettingsDialog::createApplicationsPlaceGroup()
+{
+    auto *group = new QGroupBox(i18nc("@title:group", "Applications Place"));
+    group->setObjectName(QStringLiteral("applicationsPlaceGroup"));
+    auto *layout = new QVBoxLayout(group);
+    auto *place = checkBox(QStringLiteral("ApplicationsPlace"), i18nc("@option:check", "Show Applications in Places"));
+    layout->addWidget(place);
+    auto *sources = checkBox(QStringLiteral("ApplicationsPlaceSources"), i18nc("@option:check", "Show a folder for each kind of installation"));
+    sources->setToolTip(
+        i18nc("@info:tooltip", "Distribution packages, AUR and other foreign packages, Flatpak, Snap, AppImages, Homebrew, Nix and your own entries"));
+    layout->addWidget(sources);
+    explainUnavailable(sources, i18nc("@info:tooltip", "Available when Show Applications in Places is on"));
+    sources->setEnabled(place->isChecked());
+    connect(place, &QCheckBox::toggled, sources, &QWidget::setEnabled);
+    auto *note = new QLabel(i18nc("@info",
+                                  "AUR and other foreign packages are found with pacman. Homebrew applications are listed when Homebrew installed "
+                                  "menu entries."));
+    note->setWordWrap(true);
+    layout->addWidget(note);
+    return group;
 }
 
 QGroupBox *SettingsDialog::createPackageActionsGroup()
@@ -2431,10 +2523,8 @@ QGroupBox *SettingsDialog::createPackageActionsGroup()
         QStringList lines;
         if (!appImages->isChecked()) {
             lines.append(i18nc("@info", "AppImages: actions are off."));
-        } else if (!installed("appimageupdatetool")) {
-            lines.append(i18nc("@info", "AppImages: Update needs AppImageUpdate's appimageupdatetool, which is not installed."));
         } else {
-            lines.append(i18nc("@info", "AppImages: Update uses appimageupdatetool."));
+            lines.append(i18nc("@info", "AppImages: Plasma Opus runs, integrates and updates them itself."));
         }
         if (!flatpak->isChecked()) {
             lines.append(i18nc("@info", "Flatpak: actions are off."));
