@@ -33,6 +33,7 @@ are grouped by milestone or cross-cutting work:
 | [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)                      |
 | [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                        |
 | [M33: Downloads](#m33-downloads) | 1 | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers | [Downloads](CAVEATS.md#downloads) |
+| [M35: Applications and AppImages](#m35-applications-and-appimages) | 1 | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
 | [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor) |
 | [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                |
 
@@ -2462,6 +2463,41 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1295]: https://github.com/mikepadiernos/opus-fm/issues/1295
 [#1296]: https://github.com/mikepadiernos/opus-fm/issues/1296
 [#1297]: https://github.com/mikepadiernos/opus-fm/issues/1297
+
+## M35: Applications and AppImages
+
+### Applications and AppImages on Plasma (#1316-#1321)
+
+- **Milestone and issues:** [M35](ROADMAP.md#m35-applications-and-appimages),
+  parent [#1314], and [M36](ROADMAP.md#m36-application-settings), parent
+  [#1315], with features [#1316] to [#1321].
+- **Blocker:** The container has no Plasma session, real AppImages, BitTorrent
+  or package managers other than dnf, and no network access to GitHub releases.
+  The AppImage launcher was tested with a stand-in for running programs, updates
+  against a local HTTP server, and the Applications place with fixture menu
+  entries.
+- **Confirmed state:** `AppImagesTest`, `InstalledApplicationsTest` and
+  `ApplicationsUiTest` pass in the container, with the package, settings and
+  validation suites.
+- **Caveat:** [AppImages](CAVEATS.md#appimages) and
+  [Applications place](CAVEATS.md#applications-place), tracked in [#1322].
+- **Steps to resume:** On Plasma 6, download a real AppImage and open it from
+  Downloads and from a pane; check **Integrate and Run**, **Run Once** and
+  remembering the choice, and that the application starts and appears in the
+  application menu with its own icon. Make Plasma Opus the default for
+  AppImages in **Preferences › Applications › Packages** and open an AppImage
+  from Firefox's downloads. Update an AppImage that publishes
+  `gh-releases-zsync` update information, such as a GitHub-hosted application,
+  and check its menu entry afterwards. Open **Applications** in Places on an
+  Arch-based system with paru, Flatpak and Snap applications installed, check
+  each folder and start applications from it. Record differences in the caveats
+  or as bugs, then remove this entry.
+
+[#1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
+[#1315]: https://github.com/mikepadiernos/opus-fm/issues/1315
+[#1316]: https://github.com/mikepadiernos/opus-fm/issues/1316
+[#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
+[#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
 
 ## Edge-case checks
 
