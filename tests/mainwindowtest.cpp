@@ -6153,11 +6153,15 @@ private Q_SLOTS:
         image.fill(Qt::transparent);
         QVERIFY(image.save(path));
         MainWindow window;
+        // Shown windows open folders, so the preview follows the active pane's selection (#1310).
+        window.openUrls({QUrl::fromLocalFile(dir.path())});
         window.show();
         window.actionCollection()->action(QStringLiteral("show_preview_panel"))->setChecked(true);
         auto *preview = window.findChild<PreviewPanel *>(QStringLiteral("previewPanel"));
         QVERIFY(preview);
-        preview->setItems({KFileItem(QUrl::fromLocalFile(path))});
+        FolderView *folderView = window.activePane()->view();
+        QTRY_COMPARE(folderView->itemCount(), 1);
+        folderView->selectUrls({QUrl::fromLocalFile(path)});
         auto *label = preview->findChild<QLabel *>(QStringLiteral("previewImage"));
         QTRY_VERIFY(label && label->isVisible() && !label->pixmap().isNull());
         QPointer<GalleryWindow> gallery = new GalleryWindow({QUrl::fromLocalFile(path)}, {}, 0, &window);
