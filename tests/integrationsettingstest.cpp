@@ -2583,7 +2583,7 @@ private Q_SLOTS:
         auto *tools = actions->findChild<QLabel *>(QStringLiteral("packageToolsStatus"));
         QVERIFY(appImages && flatpaks && snaps && tools);
         QVERIFY(appImages->isChecked() && flatpaks->isChecked() && snaps->isChecked());
-        QVERIFY2(tools->text().contains(QStringLiteral("appimageupdatetool, which is not installed")), qPrintable(tools->text()));
+        QVERIFY2(tools->text().contains(QStringLiteral("AppImages: Plasma Opus runs, integrates and updates them itself.")), qPrintable(tools->text()));
         QVERIFY2(tools->text().contains(QStringLiteral("Flatpak: uses flatpak.")), qPrintable(tools->text()));
         QVERIFY2(tools->text().contains(QStringLiteral("Snap: snap is not installed")), qPrintable(tools->text()));
         QVERIFY2(tools->text().contains(QStringLiteral("Discover is not installed")), qPrintable(tools->text()));
@@ -2613,7 +2613,8 @@ private Q_SLOTS:
         QVERIFY(!Settings::appImageReadDetails());
         AppPackages::Package package;
         package.kind = AppPackages::Kind::AppImage;
-        QCOMPARE(AppPackages::actions(package), (QList<AppPackages::Action>{AppPackages::Action::Run, AppPackages::Action::Update}));
+        QCOMPARE(AppPackages::actions(package),
+                 (QList<AppPackages::Action>{AppPackages::Action::Run, AppPackages::Action::Update, AppPackages::Action::Uninstall}));
 
         appImages->setChecked(false);
         QVERIFY(!integration->isEnabled());

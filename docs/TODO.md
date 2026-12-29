@@ -1,12 +1,12 @@
 # Pending tasks
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M34-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M36-8957e5?style=flat-square)](ROADMAP.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified, and how to
-resume it. M27–M34 are merged into `main`. Remaining handoffs include specific
+resume it. M27–M36 are merged into `main`. Remaining handoffs include specific
 platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
@@ -21,20 +21,21 @@ confirm an issue's status before resuming its handoff.
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
 are grouped by milestone or cross-cutting work:
 
-| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                                  |
-| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Media and metadata on Plasma](#media-and-metadata-on-plasma)      | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                                        |
-| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                                        |
-| [Native installation](#native-installation)                        | 2        | A Plasma 6 session running the installed Plasma Opus executable                                                                     | —                                                                        |
-| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)                    |
-| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)                  |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration)                |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)                      |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)                      |
-| [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                        |
-| [M33: Downloads](#m33-downloads) | 1 | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers | [Downloads](CAVEATS.md#downloads) |
-| [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor) |
-| [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                |
+| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                                                |
+| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Media and metadata on Plasma](#media-and-metadata-on-plasma)      | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                                                      |
+| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                                                      |
+| [Native installation](#native-installation)                        | 2        | A Plasma 6 session running the installed Plasma Opus executable                                                                     | —                                                                                      |
+| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)                                  |
+| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)                                |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration)                              |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)                                    |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)                                    |
+| [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                                      |
+| [M33: Downloads](#m33-downloads)                                   | 1        | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers                                               | [Downloads](CAVEATS.md#downloads)                                                      |
+| [M35: Applications and AppImages](#m35-applications-and-appimages) | 1        | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap     | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
+| [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor)               |
+| [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                              |
 
 ## Caveat closure queue
 
@@ -2462,6 +2463,43 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1295]: https://github.com/mikepadiernos/opus-fm/issues/1295
 [#1296]: https://github.com/mikepadiernos/opus-fm/issues/1296
 [#1297]: https://github.com/mikepadiernos/opus-fm/issues/1297
+
+## M35: Applications and AppImages
+
+### Applications and AppImages on Plasma (#1316-#1321)
+
+- **Milestone and issues:** [M35](ROADMAP.md#m35-applications-and-appimages),
+  parent [#1314], and [M36](ROADMAP.md#m36-application-settings), parent
+  [#1315], with features [#1316] to [#1321], are **Merged** (published on `main`
+  through #1323); these checks confirm them on a real desktop. Confirmed on
+  2026-12-29.
+- **Blocker:** The container has no Plasma session, real AppImages, BitTorrent
+  or package managers other than dnf, and no network access to GitHub releases.
+  The AppImage launcher was tested with a stand-in for running programs, updates
+  against a local HTTP server, and the Applications place with fixture menu
+  entries.
+- **Confirmed state:** `AppImagesTest`, `InstalledApplicationsTest` and
+  `ApplicationsUiTest` pass in the container, with the package, settings and
+  validation suites.
+- **Caveat:** [AppImages](CAVEATS.md#appimages) and
+  [Applications place](CAVEATS.md#applications-place), tracked in [#1322].
+- **Steps to resume:** On Plasma 6, download a real AppImage and open it from
+  Downloads and from a pane; check **Integrate and Run**, **Run Once** and
+  remembering the choice, and that the application starts and appears in the
+  application menu with its own icon. Make Plasma Opus the default for
+  AppImages in **Preferences › Applications › Packages** and open an AppImage
+  from Firefox's downloads. Update an AppImage that publishes
+  `gh-releases-zsync` update information, such as a GitHub-hosted application,
+  and check its menu entry afterwards. Open **Applications** in Places on an
+  Arch-based system with paru, Flatpak and Snap applications installed, check
+  each folder and start applications from it. Record differences in the caveats
+  or as bugs, then remove this entry.
+
+[#1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
+[#1315]: https://github.com/mikepadiernos/opus-fm/issues/1315
+[#1316]: https://github.com/mikepadiernos/opus-fm/issues/1316
+[#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
+[#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
 
 ## Edge-case checks
 

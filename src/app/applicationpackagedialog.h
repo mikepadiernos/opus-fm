@@ -11,6 +11,8 @@
 #include <functional>
 #include <memory>
 
+class AppImageIntegrator;
+class AppImageUpdater;
 class KMessageWidget;
 class PackageTools;
 class QCheckBox;
@@ -19,7 +21,6 @@ class QLabel;
 class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
-class QTemporaryDir;
 
 /**
  * Shows what an AppImage, Flatpak or snap package is and offers its actions:
@@ -56,14 +57,17 @@ public:
 Q_SIGNALS:
     /// The package was installed, updated, removed or integrated.
     void packageChanged();
+    /// An update gave the AppImage a new name, as a new version's file name.
+    void pathChanged(const QString &path);
 
 private:
     void reload();
     void rebuildActions();
     void loadDetails(int index);
     void runChange(AppPackages::Action action);
-    void integrate(int step);
-    void finishIntegration();
+    void integrate();
+    void updateAppImage();
+    void removeAppImage();
     void finishChange(AppPackages::Action action, bool succeeded, const QString &error);
     void setBusy(bool busy);
     void appendOutput(const AppPackages::Command &command, const QString &output);
@@ -78,7 +82,8 @@ private:
     AppPackages::Locations m_locations;
     AppPackages::Package m_package;
     Confirmation m_confirmation;
-    std::unique_ptr<QTemporaryDir> m_extractFolder;
+    AppImageIntegrator *m_integrator;
+    AppImageUpdater *m_updater;
     bool m_busy = false;
 
     KMessageWidget *m_message;
