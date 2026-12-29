@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Plasma Opus AppImage Launcher
+GenericName=AppImage Launcher
+Comment=Add AppImages to the application menu, or run them once
+Exec=@KDE_INSTALL_FULL_BINDIR@/opus-fm --appimage %f
+TryExec=@KDE_INSTALL_FULL_BINDIR@/opus-fm
+Icon=org.kde.opusfilemanager
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
+Categories=Qt;KDE;System;
+StartupNotify=false

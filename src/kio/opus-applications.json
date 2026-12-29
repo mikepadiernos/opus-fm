@@ -1,0 +1,21 @@
+{
+    "KDE-KIO-Protocols": {
+        "opus-applications": {
+            "Class": ":local",
+            "Icon": "applications-all",
+            "input": "none",
+            "listing": [
+                "Name",
+                "Type",
+                "Size",
+                "Date",
+                "Access",
+                "MimeType"
+            ],
+            "output": "filesystem",
+            "protocol": "opus-applications",
+            "reading": true,
+            "source": true
+        }
+    }
+}

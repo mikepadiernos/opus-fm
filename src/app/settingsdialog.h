@@ -575,6 +575,8 @@ private:
     QGroupBox *createPackageActionsGroup();
     /// The AppImage Menu Entries group of the Packages tab: whether and how AppImages are added to the application menu.
     QGroupBox *createAppImageIntegrationGroup(QCheckBox *appImages);
+    QGroupBox *createAppImageOpeningGroup(QCheckBox *appImages);
+    QGroupBox *createApplicationsPlaceGroup();
     /// The Applications › Mail tab.
     QWidget *createMailIntegrationPage();
     /// The Client group of the Mail tab: the default mail client, and whether Send by Email is offered.

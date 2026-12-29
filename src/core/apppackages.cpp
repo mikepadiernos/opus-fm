@@ -24,7 +24,6 @@ namespace
 const QString FlatpakTool = QStringLiteral("flatpak");
 const QString SnapTool = QStringLiteral("snap");
 const QString DiscoverTool = QStringLiteral("plasma-discover");
-const QString AppImageUpdateTool = QStringLiteral("appimageupdatetool");
 
 Kind kindForMimeType(const QString &mimeType)
 {
@@ -337,13 +336,14 @@ QList<Action> actions(const Package &package)
     }
     switch (package.kind) {
     case Kind::AppImage:
+        // Update is native (M35), and Uninstall moves the AppImage to the trash with its menu entry.
         if (package.integrated) {
-            return {Action::Run, Action::RemoveIntegration, Action::Update};
+            return {Action::Run, Action::RemoveIntegration, Action::Update, Action::Uninstall};
         }
         if (!Settings::appImageMenuIntegration()) {
-            return {Action::Run, Action::Update};
+            return {Action::Run, Action::Update, Action::Uninstall};
         }
-        return {Action::Run, Action::Integrate, Action::Update};
+        return {Action::Run, Action::Integrate, Action::Update, Action::Uninstall};
     case Kind::FlatpakBundle:
         return {Action::Install, Action::OpenInDiscover};
     case Kind::FlatpakRef:
@@ -389,9 +389,6 @@ QString tool(const Package &package, Action action)
     if (isSnap(package.kind)) {
         return SnapTool;
     }
-    if (package.kind == Kind::AppImage && action == Action::Update) {
-        return AppImageUpdateTool;
-    }
     return {};
 }
 
@@ -409,13 +406,8 @@ Command command(const Package &package, Action action, bool systemWide)
     }
 
     if (package.kind == Kind::AppImage) {
-        if (action == Action::Run) {
-            return {package.path, {}};
-        }
-        if (action == Action::Update) {
-            return {AppImageUpdateTool, {package.path}};
-        }
-        return {};
+        // Plasma Opus updates and removes AppImages itself.
+        return action == Action::Run ? Command{package.path, {}} : Command{};
     }
 
     if (isFlatpak(package.kind)) {
@@ -614,5 +606,81 @@ QString removeIntegration(const QString &appImage, const Locations &locations)
         }
     }
     return {};
+}
+
+QString moveIntegration(const QString &from, const QString &to, const Locations &locations)
+{
+    const QStringList files = integrationFiles(from, locations);
+    if (files.isEmpty()) {
+        return {};
+    }
+    if (!QFileInfo::exists(to)) {
+        return i18nc("@info", "%1 doesn't exist.", to);
+    }
+    const QString oldKey = appImageKey(from);
+    const QString newKey = appImageKey(to);
+    const QString target = QFileInfo(to).absoluteFilePath();
+    for (const QString &file : files) {
+        const KConfig old(file, KConfig::SimpleConfig);
+        const KConfigGroup oldGroup = old.group(QStringLiteral("Desktop Entry"));
+        const QString exec = oldGroup.readEntry("Exec");
+        QString fieldCode;
+        for (const QString &code : {QStringLiteral("%U"), QStringLiteral("%u"), QStringLiteral("%F"), QStringLiteral("%f")}) {
+            if (exec.endsWith(code)) {
+                fieldCode = code;
+                break;
+            }
+        }
+        QString icon = oldGroup.readEntry("Icon");
+        const QString oldIconPrefix = QDir::cleanPath(locations.icons) + QStringLiteral("/appimagekit_") + oldKey + QLatin1Char('.');
+        if (!locations.icons.isEmpty() && icon.startsWith(oldIconPrefix) && QFileInfo::exists(icon)) {
+            const QString moved =
+                QDir::cleanPath(locations.icons) + QStringLiteral("/appimagekit_") + newKey + QLatin1Char('.') + icon.mid(oldIconPrefix.size());
+            QFile::remove(moved);
+            if (!QFile::rename(icon, moved)) {
+                return i18nc("@info", "Could not move the icon %1.", icon);
+            }
+            icon = moved;
+        }
+        const QString suffix = QFileInfo(file).fileName().mid(QStringLiteral("appimagekit_").size() + oldKey.size());
+        const QString newFile = QDir(locations.applications).filePath(QStringLiteral("appimagekit_") + newKey + suffix);
+        {
+            KConfig config(newFile, KConfig::SimpleConfig);
+            KConfigGroup group = config.group(QStringLiteral("Desktop Entry"));
+            const QMap<QString, QString> entries = oldGroup.entryMap();
+            for (auto it = entries.cbegin(); it != entries.cend(); ++it) {
+                group.writeEntry(it.key(), it.value());
+            }
+            QString newExec = quotedExec(target);
+            if (!fieldCode.isEmpty()) {
+                newExec += QLatin1Char(' ') + fieldCode;
+            }
+            group.writeEntry("Exec", newExec);
+            group.writeEntry("TryExec", target);
+            group.writeEntry("X-AppImage-Path", target);
+            group.writeEntry("Icon", icon);
+            if (!config.syncNow()) {
+                return i18nc("@info", "Could not write the menu entry %1.", newFile);
+            }
+        }
+        if (newFile != file && !QFile::remove(file)) {
+            return i18nc("@info", "Could not remove the menu entry %1.", file);
+        }
+    }
+    return {};
+}
+
+QStringList integratedAppImages(const Locations &locations)
+{
+    QStringList appImages;
+    const QDir applications(locations.applications);
+    const QStringList names = applications.entryList({QStringLiteral("appimagekit_*.desktop")}, QDir::Files, QDir::Name);
+    for (const QString &name : names) {
+        const QString path = KDesktopFile(applications.filePath(name)).desktopGroup().readEntry("X-AppImage-Path");
+        if (!path.isEmpty() && QFileInfo(path).isFile() && !appImages.contains(path)) {
+            appImages.append(path);
+        }
+    }
+    return appImages;
 }
 }

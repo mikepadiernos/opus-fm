@@ -53,6 +53,8 @@ endif()
 find_program(DESKTOP_FILE_VALIDATE_EXECUTABLE desktop-file-validate)
 if(DESKTOP_FILE_VALIDATE_EXECUTABLE)
     add_test(NAME opusfm-desktop-file-validate COMMAND ${DESKTOP_FILE_VALIDATE_EXECUTABLE} ${opusfm_desktop_file})
+    add_test(NAME opusfm-appimage-desktop-file-validate COMMAND ${DESKTOP_FILE_VALIDATE_EXECUTABLE}
+             ${PROJECT_BINARY_DIR}/src/app/org.kde.opusfilemanager.appimage.desktop)
 endif()
 
 set(translation_test_catalog ${CMAKE_CURRENT_BINARY_DIR}/translation-locale/fa/LC_MESSAGES/opus-file-manager.mo)
@@ -108,6 +110,7 @@ ecm_add_tests(
     appearancedefaultstest.cpp
     appfontstest.cpp
     apppackagestest.cpp
+    appimagestest.cpp
     archivestest.cpp
     arktest.cpp
     atuintest.cpp
@@ -142,6 +145,7 @@ ecm_add_tests(
     ignorelisttest.cpp
     indexedsearchtest.cpp
     indexstatustest.cpp
+    installedapplicationstest.cpp
     kdeconnectsharetest.cpp
     lansharetest.cpp
     layoutregionstest.cpp
@@ -293,6 +297,13 @@ ecm_add_test(downloadswindowtest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+
+ecm_add_test(applicationsuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+add_dependencies(applicationsuitest kio_opus_applications)
 
 ecm_add_test(interactionregressiontest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test

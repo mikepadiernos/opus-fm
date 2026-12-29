@@ -50,6 +50,8 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Metadata editing](#metadata-editing)                                    | [#374][issue-374]                                                                                                | ![Backlog][backlog]         |
 |                             | [Transfer queue](#transfer-queue)                                        | [#375][issue-375]                                                                                                | ![Backlog][backlog]         |
 |                             | [Downloads](#downloads)                                                  | [#1294][issue-1294], [#1280][issue-1280]                                                                         | ![Backlog][backlog]         |
+|                             | [AppImages](#appimages)                                                  | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
+|                             | [Applications place](#applications-place)                                | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1215,6 +1217,68 @@ checks are a [pending handoff](TODO.md#downloads-on-plasma-1282-1290).
   offer a session-only list for sensitive addresses; resume unfinished
   downloads at startup as an option; add segmented downloads and speed limits
   if KIO or a small KIO-based helper can provide them.
+
+## AppImages
+
+Opening, integrating and updating AppImages in [M35](ROADMAP.md#m35-applications-and-appimages)
+has these limits
+([#1322](https://github.com/mikepadiernos/opus-fm/issues/1322)). Plasma-session
+checks are a
+[pending handoff](TODO.md#applications-and-appimages-on-plasma-1316-1321).
+
+- **No background daemon:** unlike AppImageLauncher's `appimagelauncherd`,
+  Plasma Opus doesn't watch the AppImages folder. An AppImage copied there by
+  another program is added to the menu only when it is opened in Plasma Opus,
+  and a menu entry whose AppImage was moved or deleted elsewhere stays until it
+  is removed in **Application Package**.
+- **Updates download the whole file:** Plasma Opus reads the zsync control
+  file for the new version's address, size and SHA-1, but doesn't reuse blocks
+  of the old version as zsync does, so each update downloads the full
+  AppImage. Only `zsync` and `gh-releases-zsync` update information is read;
+  `pling-v1-zsync` and other transports are reported as unsupported.
+- **Other applications:** opening an AppImage from another application uses
+  Plasma Opus only after **Open AppImages with Plasma Opus** in
+  **Preferences › Applications › Packages** makes it the default.
+- **Integrating runs the AppImage:** reading its own name and icon runs its
+  runtime with `--appimage-extract`, so it is made executable first. Type 1
+  AppImages get the file name and a generic icon.
+
+- **Recommendation:** Keep AppImages in the AppImages folder and open them in
+  Plasma Opus to add them to the menu. Use **Application Package › Update** for
+  AppImages that publish update information, and **Remove AppImage** to move one
+  to the trash together with its menu entry. Run AppImages only from sources
+  you trust.
+  - Comment:
+    [#1322.8193383505](https://github.com/mikepadiernos/opus-fm/issues/1322#issuecomment-8193383505)
+- **Proposed improvements:** Watch the AppImages folder while Plasma Opus runs;
+  reuse unchanged blocks when updating, as zsync does; check every integrated
+  AppImage for updates at once.
+
+## Applications place
+
+The Applications place of [M35](ROADMAP.md#m35-applications-and-appimages)
+lists the application menu's entries
+([#1322](https://github.com/mikepadiernos/opus-fm/issues/1322)):
+
+- **Menu entries only:** applications without a menu entry, such as
+  command-line tools and Homebrew formulae, aren't listed. Homebrew
+  applications are listed when Homebrew installed menu entries in its
+  `share/applications` folder.
+- **Sources are inferred:** Flatpak, Snap, AppImage, Homebrew and Nix entries
+  are recognized by their location and keys. AUR and other foreign packages are
+  read with `pacman -Qm`, so they are recognized only on Arch-based
+  distributions; elsewhere they are listed as distribution packages.
+- **Icons given as paths:** entries whose icon is a file path, as many AppImage
+  entries' are, show their type's icon instead.
+- **Read-only:** the place lists applications; it doesn't install, remove or
+  rename them. AppImages open as AppImages, so **Application Package** can
+  update or remove them.
+
+- **Recommendation:** Use **Applications** to find and start applications, and
+  **Application Package** or your package manager to change them. Turn the place
+  or its folders off in **Preferences › Applications › Packages**.
+  - Comment:
+    [#1322.8193383505](https://github.com/mikepadiernos/opus-fm/issues/1322#issuecomment-8193383505)
 
 ## Custom commands
 
@@ -7201,6 +7265,8 @@ dependency and varies with the chosen output method.
 [issue-375]: https://github.com/mikepadiernos/opus-fm/issues/375
 [issue-1280]: https://github.com/mikepadiernos/opus-fm/issues/1280
 [issue-1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
+[issue-1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
+[issue-1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387

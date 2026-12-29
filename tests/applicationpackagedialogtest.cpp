@@ -249,8 +249,9 @@ private Q_SLOTS:
         dialog.setConfirmation(confirmation());
         QCOMPARE(dialog.package().appImageType, 2);
         QVERIFY(button(dialog, QStringLiteral("packageRun"))->isEnabled());
-        QVERIFY(!button(dialog, QStringLiteral("packageUpdate"))->isEnabled());
-        QVERIFY(button(dialog, QStringLiteral("packageUpdate"))->toolTip().contains(QStringLiteral("appimageupdatetool")));
+        // Updates need no tool (M35), and Remove AppImage moves the file to the trash.
+        QVERIFY(button(dialog, QStringLiteral("packageUpdate"))->isEnabled());
+        QCOMPARE(button(dialog, QStringLiteral("packageUninstall"))->text(), QStringLiteral("Remove AppImage"));
 
         m_accept = false;
         dialog.trigger(Action::Run);

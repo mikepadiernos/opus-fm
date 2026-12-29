@@ -13,6 +13,12 @@ add_library(opusfm_core STATIC
     appfonts.h
     appidentity.cpp
     appidentity.h
+    appimagemanager.cpp
+    appimagemanager.h
+    appimageupdate.cpp
+    appimageupdate.h
+    appimageupdater.cpp
+    appimageupdater.h
     apppackages.cpp
     apppackages.h
     archives.cpp
@@ -117,6 +123,8 @@ add_library(opusfm_core STATIC
     indexedsearch.h
     indexstatus.cpp
     indexstatus.h
+    installedapplications.cpp
+    installedapplications.h
     interfacelanguage.cpp
     interfacelanguage.h
     kdeconnectshare.cpp

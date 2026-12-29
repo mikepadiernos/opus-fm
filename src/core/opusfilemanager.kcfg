@@ -1129,6 +1129,26 @@
       <label>Whether adding an AppImage to the application menu runs its runtime to read its own name, icon and categories</label>
       <default>true</default>
     </entry>
+    <entry name="AppImageOpening" type="Enum">
+      <label>What opening an AppImage that isn't in the application menu does</label>
+      <choices><choice name="Ask"/><choice name="IntegrateAndRun"/><choice name="RunOnce"/></choices>
+      <default>Ask</default>
+    </entry>
+    <entry name="AppImageFolder" type="Url">
+      <label>The folder integrated AppImages are kept in; empty for Applications in the home folder</label>
+    </entry>
+    <entry name="AppImageMoveOnIntegrate" type="Bool">
+      <label>Whether integrating an AppImage moves it into the AppImages folder</label>
+      <default>true</default>
+    </entry>
+    <entry name="ApplicationsPlace" type="Bool">
+      <label>Whether Places shows Applications, which lists every installed application</label>
+      <default>true</default>
+    </entry>
+    <entry name="ApplicationsPlaceSources" type="Bool">
+      <label>Whether the Applications place has a folder for each kind of installation</label>
+      <default>true</default>
+    </entry>
   </group>
   <group name="Mail">
     <entry name="SendByEmail" type="Bool">

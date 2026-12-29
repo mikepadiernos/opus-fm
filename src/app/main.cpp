@@ -2,6 +2,7 @@
 
 #include "appearancedefaults.h"
 #include "appidentity.h"
+#include "appimagelauncher.h"
 #include "defaultfilemanager.h"
 #include "desktoptray.h"
 #include "downloadswindow.h"
@@ -36,6 +37,7 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QIcon>
+#include <QMainWindow>
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -191,6 +193,9 @@ int main(int argc, char **argv)
         i18n("Start in the system tray without a window and mount the remote connections chosen to mount at startup"));
     const QCommandLineOption downloadsOption(QStringLiteral("downloads"),
                                              i18n("Open only the Downloads window, and offer the addresses given instead of folders for download"));
+    const QCommandLineOption appImageOption(QStringLiteral("appimage"),
+                                            i18n("Open an AppImage as Plasma Opus opens AppImages, without the file manager window"),
+                                            QStringLiteral("file"));
     parser.addOptions({resetAppearanceOption,
                        noWorkspaceAppearanceOption,
                        fileManagerServiceOption,
@@ -199,7 +204,8 @@ int main(int argc, char **argv)
                        uninstallPortalOption,
                        backgroundSyncOption,
                        backgroundMountOption,
-                       downloadsOption});
+                       downloadsOption,
+                       appImageOption});
     parser.process(app);
     aboutData.processCommandLine(&parser);
     StartupProfile::mark(QStringLiteral("command-line"));
@@ -314,6 +320,27 @@ int main(int argc, char **argv)
         // until Open Containing Folder or another launch shows it.
         window->showDownloads(parser.positionalArguments().join(QLatin1Char('\n')));
         showStartupMessage();
+    } else if (parser.isSet(appImageOption)) {
+        // Opening an AppImage for another application (M35): the launcher's
+        // question is the only window, so Plasma Opus quits once the AppImage
+        // has started, unless another window was opened meanwhile.
+        QApplication::setQuitOnLastWindowClosed(false);
+        const QString appImage = QDir::current().absoluteFilePath(parser.value(appImageOption));
+        QTimer::singleShot(0, window, [window, appImage] {
+            auto *launcher = new AppImageLauncher(nullptr, AppPackages::Locations::system(), window);
+            QObject::connect(launcher, &AppImageLauncher::finished, window, [window] {
+                const auto windows = QApplication::topLevelWidgets();
+                const bool shown = std::any_of(windows.cbegin(), windows.cend(), [](const QWidget *widget) {
+                    return widget->isVisible() && qobject_cast<const QMainWindow *>(widget);
+                });
+                if (shown) {
+                    QApplication::setQuitOnLastWindowClosed(true);
+                } else {
+                    QApplication::quit();
+                }
+            });
+            launcher->open(appImage, nullptr);
+        });
     } else {
         if (StartupProfile::enabled()) {
             new StartupProfiler(
@@ -352,18 +379,25 @@ int main(int argc, char **argv)
         const QCommandLineOption backgroundSync(QStringLiteral("background-sync"));
         const QCommandLineOption backgroundMount(QStringLiteral("background-mount"));
         const QCommandLineOption downloads(QStringLiteral("downloads"));
+        const QCommandLineOption appImage(QStringLiteral("appimage"), QString(), QStringLiteral("file"));
         instanceParser.addOptions({resetAppearance,
                                    QCommandLineOption(QStringLiteral("no-workspace-appearance")),
                                    fileManagerService,
                                    workspace,
                                    backgroundSync,
                                    backgroundMount,
-                                   downloads});
+                                   downloads,
+                                   appImage});
         instanceParser.parse(arguments);
         if (instanceParser.isSet(fileManagerService) || instanceParser.isSet(backgroundSync) || instanceParser.isSet(backgroundMount)) {
             // Another process was activated for a request this instance
             // does not serve, or to start background synchronization or
             // mounting, which this instance already runs.
+            return;
+        }
+        if (instanceParser.isSet(appImage)) {
+            auto *launcher = new AppImageLauncher(nullptr, AppPackages::Locations::system(), window);
+            launcher->open(QDir(workingDirectory).absoluteFilePath(instanceParser.value(appImage)), nullptr);
             return;
         }
         if (instanceParser.isSet(downloads)) {
