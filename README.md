@@ -118,6 +118,12 @@ Both behaviours can be changed in Preferences.
   information and removes them. **Applications** in Places lists every
   installed application, with folders for distribution and AUR packages,
   Flatpak, Snap, AppImages, Homebrew and Nix.
+- **Passwords:** **Tools › Passwords…** and `opus-fm --passwords` manage a
+  [pass](https://www.passwordstore.org/) store: browse and filter entries, show
+  fields and one-time passwords, copy passwords that Klipper doesn't keep and
+  that are cleared after a while, generate, edit, rename and remove entries,
+  initialize the store for GnuPG keys and pull and push it with Git. `.gpg`
+  files in the store open in **Passwords**.
 
 ### Find and organize
 
@@ -271,9 +277,10 @@ window.
 | `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                                             |
 | `--appimage <file>`         | Opens an AppImage as Plasma Opus opens AppImages, without the file manager window. **Open AppImages with Plasma Opus** in **Preferences › Applications › Packages** makes it the default for other applications |
 | `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                                                 |
+| `--passwords`               | Opens only the Passwords window for the pass password store, showing the entry given instead of a folder; the launcher entry's **Passwords** action uses it                                                     |
 
-`--workspace`, `--reset-appearance` and `--downloads` also work while Plasma
-Opus is running.
+`--workspace`, `--reset-appearance`, `--downloads` and `--passwords` also work
+while Plasma Opus is running.
 `opus-fm --help` lists every option, including the standard Qt and KDE ones.
 
 ### Install

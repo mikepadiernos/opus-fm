@@ -52,6 +52,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Downloads](#downloads)                                                  | [#1294][issue-1294], [#1280][issue-1280]                                                                         | ![Backlog][backlog]         |
 |                             | [AppImages](#appimages)                                                  | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Applications place](#applications-place)                                | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
+|                             | [Password store](#password-store)                                        | [#1356][issue-1356], [#1332][issue-1332]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1279,6 +1280,43 @@ lists the application menu's entries
   or its folders off in **Preferences › Applications › Packages**.
   - Comment:
     [#1322.8193383505](https://github.com/mikepadiernos/opus-fm/issues/1322#issuecomment-8193383505)
+
+## Password store
+
+The Passwords window of [M37](ROADMAP.md#m37-password-store) manages a pass
+store through the `pass` program and GnuPG, with these limits
+([#1356](https://github.com/mikepadiernos/opus-fm/issues/1356)). Plasma-session
+checks are a [pending handoff](TODO.md#passwords-on-plasma-1333-1341).
+
+- **GnuPG prompts:** decrypting an entry asks for the key's passphrase through
+  GnuPG's pinentry, and gpg-agent caches it as configured. A terminal-only
+  pinentry, such as pinentry-curses or pinentry-tty, can't ask from the
+  Passwords window, so decrypting fails.
+- **Clipboard:** copied secrets carry KDE's password manager hint, so Klipper
+  doesn't keep them in its history; clipboard managers that ignore the hint may.
+  On Wayland, clearing the clipboard after the delay may not work while another
+  application has focus.
+- **One-time passwords:** only time-based `otpauth://totp/` addresses show a
+  code; counter-based `hotp` addresses, which pass-otp advances in the entry,
+  don't.
+- **Git without a terminal:** **Pull** and **Push** run Git without a terminal,
+  so a remote needs an SSH agent, ksshaskpass or a credential helper; Git never
+  prompts. Merge conflicts have to be resolved in a terminal.
+- **Extensions and location:** pass extensions such as pass-otp, pass-import and
+  pass-tomb aren't offered in the window, though the store stays compatible with
+  them. The store has to be a local folder.
+
+- **Recommendation:** Use a graphical pinentry: add
+  `pinentry-program /usr/bin/pinentry-qt` to `~/.gnupg/gpg-agent.conf` and run
+  `gpgconf --kill gpg-agent`. Use an SSH remote with your key in an SSH agent,
+  or ksshaskpass with KWallet, so **Pull** and **Push** can authenticate. Paste
+  copied passwords promptly, and keep using `pass otp` in a terminal for
+  counter-based one-time passwords.
+  - Comment:
+    [#1356.8201646386](https://github.com/mikepadiernos/opus-fm/issues/1356#issuecomment-8201646386)
+- **Proposed improvements:** Show counter-based one-time passwords through
+  `pass otp` when pass-otp is installed; watch the store for changes made by
+  other pass clients while the window is open; offer entries in KRunner.
 
 ## Custom commands
 
@@ -7267,6 +7305,8 @@ dependency and varies with the chosen output method.
 [issue-1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
 [issue-1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
 [issue-1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
+[issue-1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
+[issue-1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387
