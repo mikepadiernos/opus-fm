@@ -200,6 +200,7 @@ ecm_add_tests(
     officeappstest.cpp
     operationjobtest.cpp
     panelextenttest.cpp
+    passwordstoretest.cpp
     previewcontenttest.cpp
     rclonetest.cpp
     remotemountstest.cpp
@@ -297,6 +298,14 @@ ecm_add_test(downloadswindowtest.cpp
     NAME_PREFIX "opusfm-"
     GUI
 )
+
+ecm_add_test(passwordswindowtest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+target_compile_definitions(passwordswindowtest PRIVATE OPUSFM_FAKE_PASS="${CMAKE_CURRENT_SOURCE_DIR}/data/fake-pass.sh")
+target_compile_definitions(passwordstoretest PRIVATE OPUSFM_FAKE_PASS="${CMAKE_CURRENT_SOURCE_DIR}/data/fake-pass.sh")
 
 ecm_add_test(applicationsuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test

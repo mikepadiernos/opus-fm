@@ -122,6 +122,12 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
     // MainWindow::syncApplicationsPlace(), the opus-applications KIO worker
     add("ApplicationsPlace",
         i18nc("@info:tooltip", "Opening an application in it starts the application. AppImages open as AppImages, so Application Package can update them."));
+    // PasswordsWindow::copyPassword(), SecretClipboard
+    add("PasswordClipboardSeconds",
+        i18nc("@info:tooltip", "The clipboard is cleared only if it still holds the copied secret, and also when Plasma Opus quits."));
+    // PasswordsWindow::showDetails()
+    add("PasswordsRevealed",
+        i18nc("@info:tooltip", "Off hides each password until you reveal it with the eye button, so it can't be read over your shoulder."));
 
     // Only entries the settings have, so the table can't describe a setting that doesn't exist.
     for (auto it = table.begin(); it != table.end();) {

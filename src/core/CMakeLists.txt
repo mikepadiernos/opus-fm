@@ -248,6 +248,10 @@ add_library(opusfm_core STATIC
     operationjob.h
     panelextent.cpp
     panelextent.h
+    passclient.cpp
+    passclient.h
+    passwordstore.cpp
+    passwordstore.h
     pathfilter.cpp
     pathfilter.h
     navigationhistory.h
@@ -286,6 +290,8 @@ add_library(opusfm_core STATIC
     searchranking.cpp
     searchranking.h
     safetextdocument.h
+    secretclipboard.cpp
+    secretclipboard.h
     session.cpp
     settingsbackup.cpp
     settingsbackup.h
@@ -351,6 +357,8 @@ add_library(opusfm_core STATIC
     toolbaritems.h
     toolbarreference.cpp
     toolbarreference.h
+    totp.cpp
+    totp.h
     treemap.cpp
     treemap.h
     transferqueue.cpp

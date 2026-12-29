@@ -10,6 +10,8 @@
 #include "librarymovetracker.h"
 #include "newfolderdrop.h"
 #include "operationhistory.h"
+#include "passwordstore.h"
+#include "passwordswindow.h"
 #include "settings.h"
 #include "symbolicicon.h"
 #include "symlinks.h"
@@ -432,6 +434,13 @@ void FileOperations::open(const KFileItem &item, QWidget *window)
         auto *launcher = new AppImageLauncher(nullptr, AppPackages::Locations::system(), window ? static_cast<QObject *>(window) : qApp);
         launcher->open(path, window);
         return;
+    }
+    // Entries of the password store open in Passwords rather than as encrypted files (M37).
+    if (!item.isDir() && !path.isEmpty()) {
+        if (const QString entry = PasswordStore::entryForFile(PasswordStore::directory(), path); !entry.isEmpty()) {
+            PasswordsWindow::shared()->showEntry(entry);
+            return;
+        }
     }
     const bool program = !path.isEmpty() && !item.isDir() && Executables::isProgram(item.mimetype(), QFileInfo(path).isExecutable());
     if (program && (action == Settings::EnumExecutableAction::RunInTerminal || action == Settings::EnumExecutableAction::RunInTerminalKeepOpen)) {

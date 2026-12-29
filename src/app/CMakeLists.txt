@@ -199,6 +199,11 @@ add_library(opusfm_app STATIC
     packagetools.h
     pane.cpp
     pane.h
+    passwordentrydialog.cpp
+    passwordentrydialog.h
+    passwordsettingspage.cpp
+    passwordswindow.cpp
+    passwordswindow.h
     pathfiltereditor.cpp
     pathfiltereditor.h
     pathfilterpresetsdialog.cpp

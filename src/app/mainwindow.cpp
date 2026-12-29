@@ -96,6 +96,8 @@
 #include "operationsdialog.h"
 #include "packagetools.h"
 #include "pane.h"
+#include "passwordstore.h"
+#include "passwordswindow.h"
 #include "pathfiltereditor.h"
 #include "plasmavaultmenu.h"
 #include "previewpanel.h"
@@ -3705,6 +3707,25 @@ void MainWindow::setupActions()
     addDownload->setText(i18nc("@action", "Add Download…"));
     addDownload->setIcon(QIcon::fromTheme(QStringLiteral("download")));
     addDownload->setToolTip(i18nc("@info:tooltip", "Download addresses, magnet links, streams or the files linked from a web page into the active folder"));
+    QAction *passwords = actions->addAction(QStringLiteral("passwords"), this, [this] {
+        showPasswords();
+    });
+    passwords->setText(i18nc("@action", "Passwords…"));
+    passwords->setIcon(QIcon::fromTheme(QStringLiteral("dialog-password")));
+    passwords->setToolTip(i18nc("@info:tooltip", "Manage the pass password store, which also opens on its own with opus-fm --passwords"));
+    QAction *openInPasswords = actions->addAction(QStringLiteral("open_in_passwords"), this, [this] {
+        const KFileItemList items = activePane()->view()->selectedItems();
+        const QString store = PasswordStore::directory();
+        if (items.size() != 1 || items.first().localPath().isEmpty()) {
+            return;
+        }
+        const QString path = items.first().localPath();
+        const QString entry = PasswordStore::entryForFile(store, path);
+        showPasswords(entry.isEmpty() ? PasswordStore::folderForPath(store, path).value_or(QString()) : entry);
+    });
+    openInPasswords->setText(i18nc("@action", "Open in Passwords"));
+    openInPasswords->setIcon(QIcon::fromTheme(QStringLiteral("dialog-password")));
+    openInPasswords->setToolTip(i18nc("@info:tooltip", "Show this folder or entry of the password store in Passwords"));
     QAction *operations = actions->addAction(QStringLiteral("operations"), this, &MainWindow::showOperations);
     operations->setText(i18nc("@action", "Operations…"));
     operations->setIcon(QIcon::fromTheme(QStringLiteral("view-history")));
@@ -5458,6 +5479,13 @@ void MainWindow::updateActions()
                                      return item.url().isLocalFile() && !item.isDir();
                                  }),
               i18nc("@info:tooltip", "Select files on this computer only; folders aren't supported."));
+    {
+        const QString store = PasswordStore::directory();
+        const QString path = selected.size() == 1 ? selected.first().localPath() : QString();
+        available(QStringLiteral("open_in_passwords"),
+                  !path.isEmpty() && (!PasswordStore::entryForFile(store, path).isEmpty() || PasswordStore::folderForPath(store, path).has_value()),
+                  i18nc("@info:tooltip", "Select one entry or folder of the password store."));
+    }
     actions->action(QStringLiteral("compare_files"))->setEnabled(!comparisonFiles(activePane(), inactivePane(), isDualLayout()).isEmpty());
     const bool hasMedia = std::any_of(selected.cbegin(), selected.cend(), [](const KFileItem &item) {
         if (item.isDir() || !item.url().isLocalFile()) {
@@ -6919,6 +6947,15 @@ void MainWindow::showContextMenu(Pane *pane, const QPoint &globalPos, const KFil
         entries.insert(QStringLiteral("encryption"), [add] {
             add(QStringLiteral("encryption"));
         });
+    }
+    if (items.size() == 1 && !items.first().localPath().isEmpty()) {
+        const QString store = PasswordStore::directory();
+        const QString path = items.first().localPath();
+        if (!PasswordStore::entryForFile(store, path).isEmpty() || PasswordStore::folderForPath(store, path).has_value()) {
+            entries.insert(QStringLiteral("passwords"), [add] {
+                add(QStringLiteral("open_in_passwords"));
+            });
+        }
     }
     if (actions->action(QStringLiteral("send_by_email"))->isEnabled()) {
         entries.insert(QStringLiteral("send_by_email"), [add] {
@@ -9419,6 +9456,16 @@ void MainWindow::showDownloads(const QString &addresses)
 void MainWindow::addDownload()
 {
     prepareDownloadsWindow()->showAndAdd(DownloadsWindow::clipboardLinks(), activePane()->url());
+}
+
+void MainWindow::showPasswords(const QString &name)
+{
+    PasswordsWindow *passwords = PasswordsWindow::shared();
+    if (name.isEmpty()) {
+        passwords->present();
+    } else {
+        passwords->showEntry(name);
+    }
 }
 
 void MainWindow::showOperations()
