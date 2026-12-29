@@ -109,7 +109,10 @@ Both behaviours can be changed in Preferences.
   to. Magnet links open in your BitTorrent client, and HLS and DASH streams
   download with yt-dlp. `opus-fm --downloads` opens the list on its own, and
   **Preferences › Tools › Downloads** sets the folder, the number of
-  simultaneous downloads and category folders. See
+  simultaneous downloads and category folders. The Plasma Opus browser extension
+  for Firefox and Chromium-based browsers adds **Download with Plasma Opus** to
+  their context menus and can take over their downloads, and copied download
+  links can be offered in a notification. See
   the [FileCentipede downloads reference](docs/integrations/filecentipede.md).
 - **AppImages and applications:** opening an AppImage that isn't in the
   application menu asks whether to integrate and run it, moving it to

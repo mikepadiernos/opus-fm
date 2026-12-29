@@ -35,6 +35,7 @@ are grouped by milestone or cross-cutting work:
 | [M33: Downloads](#m33-downloads)                                   | 1        | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers                                               | [Downloads](CAVEATS.md#downloads)                                                      |
 | [M35: Applications and AppImages](#m35-applications-and-appimages) | 1        | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap     | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
 | [M37: Password store](#m37-password-store)                         | 1        | A Plasma 6 session with pass, GnuPG with pinentry-qt, Klipper and a pass store kept in Git with an SSH remote                       | [Password store](CAVEATS.md#password-store)                                            |
+| [M39: Download capture](#m39-download-capture)                     | 1        | A Plasma 6 session with Firefox and a Chromium-based browser from distribution packages, Plasma's notifications and KWin on Wayland | [Download capture](CAVEATS.md#download-capture)                                        |
 | [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor)               |
 | [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                              |
 
@@ -2531,6 +2532,38 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1338]: https://github.com/mikepadiernos/opus-fm/issues/1338
 [#1341]: https://github.com/mikepadiernos/opus-fm/issues/1341
 [#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
+
+## M39: Download capture
+
+### Browsers and clipboard on Plasma (#1343-#1349)
+
+- **Milestone and issues:** [M39](ROADMAP.md#m39-download-capture), parent
+  [#1342], and [M40](ROADMAP.md#m40-download-capture-settings), parent [#1346],
+  with features [#1343] to [#1349].
+- **Blocker:** The container has no browser, notification service or Wayland
+  compositor. The host program was tested with native messages on its standard
+  input, the D-Bus interface and clipboard capture with direct calls, and the
+  extension's id against its manifest key.
+- **Confirmed state:** `DownloadCaptureTest` and `DownloadCaptureUiTest` pass in
+  the container, with the settings suites.
+- **Caveat:** [Download capture](CAVEATS.md#download-capture), tracked in
+  [#1358].
+- **Steps to resume:** On Plasma 6, start Firefox and Chromium from distribution
+  packages once, choose **Install Browser Integration** and load the extension
+  in both. Use **Download with Plasma Opus** on a link, an image, a video and a
+  page, also while Plasma Opus isn't running, and on a site that needs a login.
+  Turn on **Take over downloads from browsers**, start downloads of different
+  categories and sizes and from an excluded site, and check which Plasma Opus
+  takes over. Turn on clipboard capture, copy a file address, a magnet link and
+  a web page address in another application on Wayland and X11, and check the
+  notifications. Record differences in the caveats or as bugs, then remove this
+  entry.
+
+[#1342]: https://github.com/mikepadiernos/opus-fm/issues/1342
+[#1343]: https://github.com/mikepadiernos/opus-fm/issues/1343
+[#1346]: https://github.com/mikepadiernos/opus-fm/issues/1346
+[#1349]: https://github.com/mikepadiernos/opus-fm/issues/1349
+[#1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
 
 ## Edge-case checks
 
