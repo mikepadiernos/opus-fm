@@ -125,6 +125,7 @@ ecm_add_tests(
     contextmenulayouttest.cpp
     customcommandstest.cpp
     diskimagestest.cpp
+    downloadcapturetest.cpp
     downloadlinkstest.cpp
     downloadmanagertest.cpp
     favoritesmodeltest.cpp
@@ -306,6 +307,18 @@ ecm_add_test(passwordswindowtest.cpp
 )
 target_compile_definitions(passwordswindowtest PRIVATE OPUSFM_FAKE_PASS="${CMAKE_CURRENT_SOURCE_DIR}/data/fake-pass.sh")
 target_compile_definitions(passwordstoretest PRIVATE OPUSFM_FAKE_PASS="${CMAKE_CURRENT_SOURCE_DIR}/data/fake-pass.sh")
+
+add_dependencies(downloadcapturetest opus-fm-browser-host)
+target_compile_definitions(downloadcapturetest PRIVATE
+    OPUSFM_EXTENSION_DIR="${PROJECT_SOURCE_DIR}/src/browserextension"
+    OPUSFM_BROWSER_HOST="$<TARGET_FILE:opus-fm-browser-host>"
+)
+
+ecm_add_test(downloadcaptureuitest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
 
 ecm_add_test(applicationsuitest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test

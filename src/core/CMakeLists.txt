@@ -37,6 +37,8 @@ add_library(opusfm_core STATIC
     batchrenamepresets.h
     branding.cpp
     branding.h
+    browserintegration.cpp
+    browserintegration.h
     checksums.cpp
     checksums.h
     cloudactivity.cpp
@@ -185,6 +187,8 @@ add_library(opusfm_core STATIC
     documentformats.h
     documentviewers.cpp
     documentviewers.h
+    downloadcapture.cpp
+    downloadcapture.h
     downloadcategories.cpp
     downloadcategories.h
     downloadlinks.cpp

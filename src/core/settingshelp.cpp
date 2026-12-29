@@ -112,6 +112,12 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
         i18nc("@info:tooltip",
               "Videos, music, pictures, documents, archives, programs and torrents go to subfolders named after their category. Remote folders are "
               "used as they are."));
+    // BrowserIntegration::handle(), the browser extension's downloads.onCreated
+    add("BrowserTakeover",
+        i18nc("@info:tooltip", "The extension asks Plasma Opus about each download it starts. Downloads in private windows stay in the browser."));
+    // ClipboardCapture::consider()
+    add("ClipboardCapture",
+        i18nc("@info:tooltip", "Only file addresses, magnet links, streams and download commands are offered, never web pages or copied passwords."));
     // AppImageLauncher::open()
     add("AppImageOpening",
         i18nc("@info:tooltip",

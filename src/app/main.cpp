@@ -3,8 +3,10 @@
 #include "appearancedefaults.h"
 #include "appidentity.h"
 #include "appimagelauncher.h"
+#include "clipboardcapture.h"
 #include "defaultfilemanager.h"
 #include "desktoptray.h"
+#include "downloadsservice.h"
 #include "downloadswindow.h"
 #include "filemanagerservice.h"
 #include "interfacelanguage.h"
@@ -295,6 +297,15 @@ int main(int argc, char **argv)
     const bool serviceMode = parser.isSet(fileManagerServiceOption);
     auto *fileManager = new FileManagerService(window);
     fileManager->registerOnBus(serviceMode || DefaultFileManager::isPlasmaOpus(DefaultFileManager::folderHandler().desktopName));
+    // The browser extension's host hands downloads over D-Bus (M39), and copied links are offered while this runs.
+    const auto askToDownload = [window](const QString &text) {
+        window->showDownloads(text);
+        if (QWindow *handle = DownloadsWindow::shared()->windowHandle()) {
+            KWindowSystem::activateWindow(handle);
+        }
+    };
+    (new DownloadsService(askToDownload, window))->registerOnBus();
+    new ClipboardCapture(askToDownload, window);
     const auto showStartupMessage = [window, workspaceWarning, appearanceMessage] {
         if (!workspaceWarning.isEmpty()) {
             window->statusBar()->showMessage(workspaceWarning);
