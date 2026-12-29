@@ -1191,13 +1191,22 @@ From [M27.07][m27], with settings on **Preferences › Security** from [M28][m28
 
 **File › Act as Administrator** reopens the active pane's local folder through
 KIO's `admin:` worker from the `kio-admin` package, as in Dolphin, after a
-warning that can be turned off. KDE's authorization prompt asks for an
-administrator password, and the worker performs each operation as root. A
+warning that can be turned off. Plasma's authorization prompt asks you to
+authenticate, with your password or, when the system's PAM configuration allows
+it, an enrolled fingerprint, and the worker performs each operation as root. A
 warning bar above the folder offers **Stop Acting as Administrator**; turning
 the action off or opening a location outside the `admin:` view also ends it.
 Other tabs and the other pane are unaffected, and sessions and workspaces save
 the tab as the ordinary folder, so administrator access is never restored. A
 missing `kio-admin` package and remote locations are reported.
+
+A copy, move or deletion that fails because access is denied offers **Retry as
+Administrator** through the same worker, also in **Operations**, and the offer
+says whether Plasma accepts a fingerprint
+([M41](../ROADMAP.md#m41-administrator-authentication)). **Preferences ›
+Security › Administrator** turns the offer and the fingerprint hint off, shows
+whether fprintd has enrolled fingers and Polkit uses them, and opens Plasma's
+fingerprint setup.
 
 **See also:** [Administrator mode](../CAVEATS.md#desktop-integration).
 

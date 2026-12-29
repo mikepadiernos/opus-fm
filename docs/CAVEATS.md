@@ -54,6 +54,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Applications place](#applications-place)                                | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Password store](#password-store)                                        | [#1356][issue-1356], [#1332][issue-1332]                                                                         | ![Backlog][backlog]         |
 |                             | [Download capture](#download-capture)                                    | [#1358][issue-1358], [#1342][issue-1342]                                                                         | ![Backlog][backlog]         |
+|                             | [Administrator authentication](#administrator-authentication)            | [#1360][issue-1360], [#1350][issue-1350]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1357,6 +1358,42 @@ checks are a
   Chrome Web Store; write manifests for Flatpak browsers and use the
   WebExtensions portal; hand over request methods and headers captured with the
   webRequest API.
+
+## Administrator authentication
+
+Administrator actions in [M41](ROADMAP.md#m41-administrator-authentication) go
+through kio-admin and Polkit, with these limits
+([#1360](https://github.com/mikepadiernos/opus-fm/issues/1360)). Plasma-session
+checks are a
+[pending handoff](TODO.md#administrator-actions-on-plasma-1351-1355).
+
+- **The system decides about fingerprints:** whether a fingerprint is accepted
+  depends on the system's PAM configuration for Polkit, which Plasma Opus reads
+  but never changes. Plasma's authorization agent decides how it asks; with
+  `pam_fprintd` before the password module, it waits for a finger first and asks
+  for the password after the reader times out.
+- **What is offered:** **Retry as Administrator** is offered for copies, moves
+  and deletions that **Operations** lists. Renaming, creating folders and
+  changing permissions aren't; **Act as Administrator** does those. Items can't
+  be moved to the trash as an administrator, because kio-admin has no trash.
+  KIO's own error message is shown before the offer.
+- **Other prompts:** administrator actions need kio-admin. `sudo` in the
+  embedded terminal uses the `sudo` PAM service, not Polkit, so whether it
+  accepts a fingerprint is configured separately. Some systems require
+  authorization to list enrolled fingers, so the status can say that they
+  couldn't be read.
+
+- **Recommendation:** Install kio-admin, then enroll your fingers with **Set Up
+  Fingerprint…** in **Preferences › Security › Administrator**. To let
+  administrator actions accept a fingerprint, turn it on for system
+  authentication with your distribution's tool, such as
+  `authselect enable-feature with-fingerprint` on Fedora or `pam-auth-update`
+  on Debian and Ubuntu, and keep a password that works. Use **Act as
+  Administrator** to rename items or create folders in system folders.
+  - Comment:
+    [#1360.8203557320](https://github.com/mikepadiernos/opus-fm/issues/1360#issuecomment-8203557320)
+- **Proposed improvements:** Offer **Retry as Administrator** for renaming and
+  creating folders; show the offer in place of KIO's error message.
 
 ## Custom commands
 
@@ -7347,8 +7384,10 @@ dependency and varies with the chosen output method.
 [issue-1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
 [issue-1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
 [issue-1342]: https://github.com/mikepadiernos/opus-fm/issues/1342
+[issue-1350]: https://github.com/mikepadiernos/opus-fm/issues/1350
 [issue-1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
 [issue-1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
+[issue-1360]: https://github.com/mikepadiernos/opus-fm/issues/1360
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387
