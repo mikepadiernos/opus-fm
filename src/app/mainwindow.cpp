@@ -1031,6 +1031,11 @@ void MainWindow::applyWindowEffects()
 
 void MainWindow::showEvent(QShowEvent *event)
 {
+    // A window started without being shown, in the tray or for Downloads,
+    // opens its startup folders when it first appears (#1310).
+    if (!m_startupLinkAttempted && !m_sessionRestored) {
+        openUrls({});
+    }
     KXmlGuiWindow::showEvent(event);
     applyWindowEffects();
     // The refresher queues libraries only once per process, after the first window appears.
@@ -5146,7 +5151,10 @@ bool MainWindow::queryClose()
         }
     }
     if (!m_primary) {
-        saveSession();
+        // Panes that never opened their startup folders would replace the saved session with empty ones (#1310).
+        if (m_sessionRestored) {
+            saveSession();
+        }
         // While windows opened for moved tabs are shown, the first window only hides, as they use its services.
         setAttribute(Qt::WA_DeleteOnClose, lastWindow);
     }

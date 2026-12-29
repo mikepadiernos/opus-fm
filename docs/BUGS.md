@@ -27,6 +27,7 @@ Ordered by issue number, newest first. Each bug links to its report below.
 
 | Issue               | Bug                                                                                                                    | Complete?   | Project status              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------- |
+| [#1310][issue-1310] | [A window shown from the tray opens with empty panes][report-1310]                                                    | ![Yes][yes] | ![Merged][merged]           |
 | [#1217][issue-1217] | [Folder tree can miss a listed folder's child while revealing it][report-1217]                                         | ![Yes][yes] | ![Merged][merged]           |
 | [#1212][issue-1212] | [Folder icons stay blue instead of following the accent colour][report-1212]                                           | ![Yes][yes] | ![Merged][merged]           |
 | [#1206][issue-1206] | [CI image build fails when invent.kde.org refuses the runner][report-1206]                                             | ![Yes][yes] | ![Merged][merged]           |
@@ -148,6 +149,32 @@ In the same order as the [tracking table](#current-tracked-issues).
 
 In the same order as the [tracking table](#current-tracked-issues).
 
+### A window shown from the tray opens with empty panes
+
+- **Issue:** [#1310][issue-1310] ![Merged][merged]
+- **Severity:** Medium (startup folders and the saved session).
+- **Summary:** A window that started without being shown opened with both panes
+  empty, and closing it could replace the saved session with empty panes.
+- **Evidence:** Reported on 2026-12-28: clicking the tray icon showed a window
+  whose panes read "This folder is empty".
+- **Steps to reproduce:** Start Plasma Opus in the tray, with
+  `--background-sync`, `--background-mount` or `opus-fm --downloads`, then
+  click the tray icon or use **Open Containing Folder** in Downloads.
+- **Expected behaviour:** The window opens the folders chosen in **Preferences ›
+  General › Startup**: the Home folder, the fixed folders or the last session.
+- **Actual behaviour:** Both panes were empty.
+- **Cause:** A window's panes get their folders the first time
+  `MainWindow::openUrls()` runs, and only a normal launch called it. Closing the
+  window then saved its empty panes as the session.
+- **Resolution:** A window now opens its startup folders the first time it is
+  shown if nothing opened folders before, and a window that never restored its
+  session doesn't save one. `settingstest::windowShownLaterOpensTheStartupFolders`,
+  `windowShownLaterRestoresTheLastFolders` and
+  `closingAWindowThatNeverOpenedFoldersKeepsTheSession` fail without the fix.
+  The tray on a Plasma session wasn't checked.
+
+[issue-1310]: https://github.com/mikepadiernos/opus-fm/issues/1310
+
 ### Folder tree can miss a listed folder's child while revealing it
 
 - **Issue:** [#1217][issue-1217] ![Merged][merged]
@@ -184,6 +211,7 @@ In the same order as the [tracking table](#current-tracked-issues).
   Published on `main` through #1221, #1222 and #1223.
 
 [issue-1217]: https://github.com/mikepadiernos/opus-fm/issues/1217
+[report-1310]: #a-window-shown-from-the-tray-opens-with-empty-panes
 [report-1217]: #folder-tree-can-miss-a-listed-folders-child-while-revealing-it
 
 ### Folder icons stay blue instead of following the accent colour
