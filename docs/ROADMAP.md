@@ -27,25 +27,27 @@ Manager behaviour that informs its parity goals.
 Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
-`main`; ![Planned][planned] means the group has not started. Some merged
+`main`; ![Development][development] means work on the group has started on its
+feature branch; ![Planned][planned] means the group has not started. Some merged
 features in M27–M31 and M33–M36 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status            | Jump to                                |
-| ---------- | -------------------------------------------- | ----------------- | -------------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged] | [M01](#m01-core-dual-pane)             |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged] | [M05](#m05-preview-and-gallery)        |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged] | [M09](#m09-tools)                      |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged] | [M15](#m15-workspaces)                 |
-| M17–M18    | Themes and their settings                    | ![Merged][merged] | [M17](#m17-themes)                     |
-| M19–M20    | Branding and its settings                    | ![Merged][merged] | [M19](#m19-branding)                   |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged] | [M21](#m21-advanced-search)            |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged] | [M23](#m23-native-tagging)             |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged] | [M25](#m25-yazi-mode)                  |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged] | [M27](#m27-integrations)               |
-| M32        | Refinements                                  | ![Merged][merged] | [M32](#m32-refinements)                |
-| M33–M34    | Downloads and their settings                 | ![Merged][merged] | [M33](#m33-downloads)                  |
-| M35–M36    | Applications, AppImages and their settings   | ![Merged][merged] | [M35](#m35-applications-and-appimages) |
+| Milestones | Focus                                        | Status                      | Jump to                                |
+| ---------- | -------------------------------------------- | --------------------------- | -------------------------------------- |
+| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)             |
+| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery)        |
+| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)                      |
+| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)                 |
+| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)                     |
+| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)                   |
+| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)            |
+| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)             |
+| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)                  |
+| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)               |
+| M32        | Refinements                                  | ![Merged][merged]           | [M32](#m32-refinements)                |
+| M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)                  |
+| M35–M36    | Applications, AppImages and their settings   | ![Merged][merged]           | [M35](#m35-applications-and-appimages) |
+| M37–M38    | Password store and its settings              | ![Development][development] | [M37](#m37-password-store)             |
 
 ## Contents
 
@@ -77,6 +79,8 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
   - Downloads: [M33](#m33-downloads) · [M34](#m34-download-settings)
   - Applications: [M35](#m35-applications-and-appimages) ·
     [M36](#m36-application-settings)
+  - Password store: [M37](#m37-password-store) ·
+    [M38](#m38-password-store-settings)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2769,6 +2773,65 @@ defaults.
 - [x] **Applications place:** show the Applications place in Places, and show
       folders by source. [#1321]
 
+### M37: Password store
+
+**Project:** [M37 milestone](https://github.com/mikepadiernos/opus-fm/issues/1332)
+
+Manage a [pass](https://www.passwordstore.org/) password store with a graphical
+interface, in the file manager window and on its own. Entries are read and
+written through the `pass` command and GnuPG, so the store, its Git history and
+other pass clients stay compatible.
+
+- **M37.01: Browsing and copying**
+
+  - [x] A **Passwords** window lists the store's entries as a folder tree with a
+        search filter. Open it from **Tools › Passwords…**, on its own with
+        `opus-fm --passwords` and from the launcher's **Passwords** action, also
+        in a running instance. Report when `pass` isn't installed or the store
+        isn't initialized. [#1333]
+  - [x] Show an entry decrypted through `pass show`, with its password hidden
+        until revealed and its other lines as fields such as `login:` and
+        `url:`. Copy the password or a field to the clipboard marked as a
+        secret, so Klipper doesn't keep it, and clear it after 45 seconds. Show
+        the current one-time password when the entry has an `otpauth://`
+        address. [#1334]
+
+- **M37.02: Editing**
+
+  - [x] Add and edit entries with a password generator by length and character
+        classes, saving through `pass insert --multiline` on standard input so
+        passwords never appear on a command line. Rename, move, copy and remove
+        entries and folders through `pass mv`, `pass cp` and `pass rm`. [#1335]
+  - [x] Initialize a store or a subfolder for GnuPG keys chosen from the keyring
+        with `pass init`, and pull and push a store kept in Git. [#1336]
+
+- **M37.03: File manager integration**
+
+  - [x] Opening a `.gpg` file inside the password store shows its entry in
+        **Passwords** instead of decrypting it to a file, and folders in the
+        store offer **Open in Passwords**. [#1337]
+
+Known caveats: [Password store](CAVEATS.md#password-store), tracked in [#1356].
+Plasma-session checks are a
+[pending handoff](TODO.md#passwords-on-plasma-1333-1341).
+
+### M38: Password store settings
+
+**Project:** [M38 milestone](https://github.com/mikepadiernos/opus-fm/issues/1338)
+
+Configure the password store in KConfig, in the `[PasswordStore]` group of
+`opus-file-managerrc`, with validated values and documented defaults.
+
+- [x] **Store:** the store folder, `PASSWORD_STORE_DIR` or `~/.password-store`
+      by default, passed to `pass` as `PASSWORD_STORE_DIR`. [#1339]
+- [x] **Clipboard and generator:** seconds before a copied secret is cleared, 45
+      by default, from 5 to 600; the generated password length, 25 by default,
+      from 8 to 128, and whether it includes symbols, on by default; and
+      whether passwords start revealed, off by default. [#1340]
+- [x] **Preferences:** a **Passwords** tab in **Preferences › Tools** for these
+      options, with search, help and restore defaults like the other tabs.
+      [#1341]
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -2827,6 +2890,10 @@ interfaces. The additions above draw on these sources:
 - [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher), whose
   integrate-or-run question, `~/Applications` folder, menu entries and built-in
   updates inform M35 AppImage handling, reimplemented without its daemon.
+- [pass](https://www.passwordstore.org/), the standard Unix password manager,
+  and graphical clients such as
+  [QtPass](https://github.com/IJHack/QtPass), informing the M37 Passwords window,
+  which runs pass itself so the store stays compatible.
 - [File Centipede](https://github.com/filecxx/FileCentipede), a download
   manager whose link formats, command-line integration, stream downloads, page
   link discovery, categories and address refresh inform M33 downloads. Plasma
@@ -3427,6 +3494,7 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/opus-fm/issues/769
 [#771]: https://github.com/mikepadiernos/opus-fm/issues/771
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/opus-fm/issues/805
 [#806]: https://github.com/mikepadiernos/opus-fm/issues/806
@@ -3511,3 +3579,12 @@ the end of this file.
 [#1320]: https://github.com/mikepadiernos/opus-fm/issues/1320
 [#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
 [#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
+[#1333]: https://github.com/mikepadiernos/opus-fm/issues/1333
+[#1334]: https://github.com/mikepadiernos/opus-fm/issues/1334
+[#1335]: https://github.com/mikepadiernos/opus-fm/issues/1335
+[#1336]: https://github.com/mikepadiernos/opus-fm/issues/1336
+[#1337]: https://github.com/mikepadiernos/opus-fm/issues/1337
+[#1339]: https://github.com/mikepadiernos/opus-fm/issues/1339
+[#1340]: https://github.com/mikepadiernos/opus-fm/issues/1340
+[#1341]: https://github.com/mikepadiernos/opus-fm/issues/1341
+[#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
