@@ -3955,6 +3955,55 @@ private Q_SLOTS:
         QCOMPARE(window.inactivePane()->url(), m_b);
     }
 
+    // A window started in the tray, for background sync or mounts, or for
+    // Downloads is shown later without openUrls() (#1310).
+    void windowShownLaterOpensTheStartupFolders()
+    {
+        Settings::setStartupMode(Settings::EnumStartupMode::HomeFolder);
+        Settings::setHomeUrl(url(QStringLiteral("c")));
+
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QCOMPARE(window.activePane()->url(), url(QStringLiteral("c")));
+        QCOMPARE(window.inactivePane()->url(), url(QStringLiteral("c")));
+        // Folders opened afterwards still open as before.
+        window.openUrls({m_a});
+        QCOMPARE(window.activePane()->url(), m_a);
+    }
+
+    void windowShownLaterRestoresTheLastFolders()
+    {
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.close();
+        }
+        MainWindow window;
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QVERIFY(window.activePane()->tabs()->urls().contains(m_a));
+        QVERIFY(window.inactivePane()->tabs()->urls().contains(m_b));
+    }
+
+    void closingAWindowThatNeverOpenedFoldersKeepsTheSession()
+    {
+        {
+            MainWindow window;
+            window.openUrls({m_a, m_b});
+            window.close();
+        }
+        {
+            // Quitting from the tray before the window was ever shown.
+            MainWindow hidden;
+            hidden.close();
+        }
+        MainWindow window;
+        window.openUrls({});
+        QVERIFY(window.activePane()->tabs()->urls().contains(m_a));
+        QVERIFY(window.inactivePane()->tabs()->urls().contains(m_b));
+    }
+
     void singlePaneLayoutIsRememberedAsLastUsed()
     {
         {
