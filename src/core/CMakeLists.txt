@@ -103,6 +103,8 @@ add_library(opusfm_core STATIC
     foldersync.h
     foldersyncprofiles.cpp
     foldersyncprofiles.h
+    formatversion.cpp
+    formatversion.h
     helptopics.cpp
     helptopics.h
     hiddenfolders.cpp
@@ -353,6 +355,8 @@ add_library(opusfm_core STATIC
     tagsearch.cpp
     terminalproviders.cpp
     tagsearch.h
+    temporaryartifacts.cpp
+    temporaryartifacts.h
     textmatch.cpp
     textmatch.h
     thumbnailcache.cpp

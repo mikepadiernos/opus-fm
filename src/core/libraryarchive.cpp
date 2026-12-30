@@ -2,6 +2,8 @@
 
 #include "libraryarchive.h"
 
+#include "formatversion.h"
+
 #include <KLocalizedString>
 
 #include <QCryptographicHash>
@@ -18,7 +20,6 @@
 #include <QStandardPaths>
 
 #include <algorithm>
-#include <cmath>
 
 namespace
 {
@@ -485,11 +486,12 @@ LibraryArchive::Plan LibraryArchive::preview(const QString &root, const QString 
     QJsonObject library;
     if (isExport(document)) {
         const QJsonValue version = document.value(QStringLiteral("version"));
-        if (!version.isDouble() || version.toDouble() != std::floor(version.toDouble()) || version.toInt() < 1) {
+        const FormatVersion::Check versionCheck = FormatVersion::check(version, formatVersion);
+        if (versionCheck == FormatVersion::Check::Invalid) {
             fail(error, i18nc("@info", "The export has an invalid version."));
             return {};
         }
-        if (version.toInt() > formatVersion) {
+        if (versionCheck == FormatVersion::Check::Newer) {
             fail(error, i18nc("@info", "The export was made by a newer version of Plasma Opus and can't be restored safely."));
             return {};
         }

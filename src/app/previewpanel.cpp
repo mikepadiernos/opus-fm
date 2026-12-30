@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "previewpanel.h"
+
 #include "safetextdocument.h"
+#include "temporaryartifacts.h"
 
 #include "folderpreview.h"
 
@@ -34,7 +36,6 @@
 
 #include <QAbstractScrollArea>
 #include <QActionGroup>
-#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -50,7 +51,6 @@
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QPointer>
-#include <QRegularExpression>
 #include <QResizeEvent>
 #include <QSignalBlocker>
 #include <QStackedWidget>
@@ -985,12 +985,7 @@ void PreviewPanel::clear()
 
 void PreviewPanel::startRemotePreview(const QUrl &url)
 {
-    QString suffix = QFileInfo(url.path()).suffix();
-    static const QRegularExpression safeSuffix(QStringLiteral("^[A-Za-z0-9]{1,12}$"));
-    if (!safeSuffix.match(suffix).hasMatch()) {
-        suffix = QStringLiteral("tmp");
-    }
-    m_remoteFile = QSharedPointer<QTemporaryFile>::create(QDir::temp().filePath(QStringLiteral("opus-preview-XXXXXX.%1").arg(suffix)));
+    m_remoteFile = QSharedPointer<QTemporaryFile>::create(TemporaryArtifacts::fileTemplate(QStringLiteral("preview"), QFileInfo(url.path()).suffix()));
     if (!m_remoteFile->open()) {
         const QString error = m_remoteFile->errorString();
         m_remoteFile.clear();

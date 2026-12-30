@@ -118,6 +118,44 @@ The **Manual check** column lists what automated tests cannot reach.
 | [#1296][issue-1296] | [Expired download addresses](#downloads) | ![Complete][complete] | None needed |
 | [#1297][issue-1297] | [Saved download secrets](#downloads) | ![Complete][complete] | None needed |
 
+Scenarios added with M32 features link their feature issue instead of an
+`[edge]` issue; that issue tracks them. This table lists the tests their
+coverage links. `tools/testing/edgetraceability.py --feature-table`
+regenerates it, and the `opusfm-edge-traceability` test checks both tables
+against the scenarios and their links.
+
+| Issue | Scenario | Tests |
+| ----- | -------- | ----- |
+| [#747][issue-747] | [Redo evaluation](#file-operations-and-transfers) | [`undoredotest`](../tests/undoredotest.cpp) |
+| [#745][issue-745] | [Space before extraction](#archives-checksums-and-split-files) | [`extractionspacetest`](../tests/extractionspacetest.cpp), [`archivebrowsingtest`](../tests/archivebrowsingtest.cpp) |
+| [#746][issue-746] | [Single compressed files](#archives-checksums-and-split-files) | [`compressedfiletest`](../tests/compressedfiletest.cpp), [`archivebrowsingtest`](../tests/archivebrowsingtest.cpp), [`extractionspacetest`](../tests/extractionspacetest.cpp) |
+| [#763][issue-763] | [Gallery image comparison](#preview-editing-and-metadata) | [`imagecomparisontest`](../tests/imagecomparisontest.cpp), [`gallerycomparisonuitest`](../tests/gallerycomparisonuitest.cpp) |
+| [#764][issue-764] | [External document viewers](#preview-editing-and-metadata) | [`documentviewerstest`](../tests/documentviewerstest.cpp), [`documentviewersuitest`](../tests/documentviewersuitest.cpp) |
+| [#478][issue-478] | [Loading libmpv on first use](#preview-editing-and-metadata) | [`mpvplayertest`](../tests/mpvplayertest.cpp) |
+| [#224][issue-224] | [Invalid or unavailable input](#settings-backups-and-commands) | [`settingsvalidationuitest`](../tests/settingsvalidationuitest.cpp), [`settingsvalidationtest`](../tests/settingsvalidationtest.cpp) |
+| [#223][issue-223] | [Page or all-page defaults](#settings-backups-and-commands) | [`settingsdefaultstest`](../tests/settingsdefaultstest.cpp) |
+| [#396][issue-396] | [Immediate and shared effects](#settings-backups-and-commands) | [`settingseffecttest`](../tests/settingseffecttest.cpp) |
+| [#398][issue-398] | [Reset, backup and restore boundaries](#settings-backups-and-commands) | [`settingsrestoretest`](../tests/settingsrestoretest.cpp), [`settingsbackuptest`](../tests/settingsbackuptest.cpp), [`settingsdefaultstest`](../tests/settingsdefaultstest.cpp) |
+| [#225][issue-225] | [Keyboard and screen readers](#settings-backups-and-commands) | [`settingsaccessibilitytest`](../tests/settingsaccessibilitytest.cpp) |
+| [#226][issue-226] | [Small windows and long translations](#settings-backups-and-commands) | [`settingslayouttest`](../tests/settingslayouttest.cpp) |
+| [#220][issue-220] | [Settings search](#settings-backups-and-commands) | [`settingssearchtest`](../tests/settingssearchtest.cpp), [`settingssearchuitest`](../tests/settingssearchuitest.cpp) |
+| [#545][issue-545] | [List filters](#settings-backups-and-commands) | [`listfiltertest`](../tests/listfiltertest.cpp), [`settingslistfiltertest`](../tests/settingslistfiltertest.cpp) |
+| [#395][issue-395] | [Scope and precedence](#settings-backups-and-commands) | [`settingsscopetest`](../tests/settingsscopetest.cpp), [`settingsscopeuitest`](../tests/settingsscopeuitest.cpp) |
+| [#221][issue-221] | [Consistency and later effects](#settings-backups-and-commands) | [`settingsimpacttest`](../tests/settingsimpacttest.cpp), [`settingsconsistencytest`](../tests/settingsconsistencytest.cpp), [`settingsdefaultstest`](../tests/settingsdefaultstest.cpp) |
+| [#227][issue-227] | [Contextual help](#settings-backups-and-commands) | [`settingshelptest`](../tests/settingshelptest.cpp), [`settingsconsistencytest`](../tests/settingsconsistencytest.cpp) |
+| [#544][issue-544] | [Favourite pages](#settings-backups-and-commands) | [`settingspagestest`](../tests/settingspagestest.cpp), [`settingsfavoritestest`](../tests/settingsfavoritestest.cpp) |
+| [#399][issue-399] | [Responsive status](#settings-backups-and-commands) | [`statusreadertest`](../tests/statusreadertest.cpp), [`integrationsettingstest`](../tests/integrationsettingstest.cpp) |
+| [#748][issue-748] | [Remote folders](#settings-backups-and-commands) | [`mounttabletest`](../tests/mounttabletest.cpp), [`settingstest`](../tests/settingstest.cpp) |
+| [#749][issue-749] | [Thumbnail cache](#settings-backups-and-commands) | [`thumbnailcachetest`](../tests/thumbnailcachetest.cpp), [`thumbnailcachewidgettest`](../tests/thumbnailcachewidgettest.cpp), [`settingstest`](../tests/settingstest.cpp) |
+| [#400][issue-400] | [Unavailable controls](#settings-backups-and-commands) | [`settingsvalidationuitest`](../tests/settingsvalidationuitest.cpp) |
+| [#401][issue-401] | [Representative pages](#settings-backups-and-commands) | [`settingsrepresentativepagestest`](../tests/settingsrepresentativepagestest.cpp) |
+| [#477][issue-477] | [Startup profiling](#interface-and-environment) | [`startupprofiletest`](../tests/startupprofiletest.cpp), [`startupprofilertest`](../tests/startupprofilertest.cpp) |
+| [#479][issue-479] | [Opening Preferences](#interface-and-environment) | [`settingsdialogtest`](../tests/settingsdialogtest.cpp) |
+| [#677][issue-677] | [Faster development builds](#interface-and-environment) | See the scenario |
+| [#480][issue-480] | [Ranking search results](#interface-and-environment) | [`searchrankingtest`](../tests/searchrankingtest.cpp), [`corebenchmark`](../tests/corebenchmark.cpp) |
+| [#481][issue-481] | [Performance checks and libmpv failures](#interface-and-environment) | [`mpvloadfailuretest`](../tests/mpvloadfailuretest.cpp) |
+| [#473][issue-473] | [Hostile names and imported files](#interface-and-environment) | See the scenario |
+
 ## Navigation and sessions
 
 - **Invalid saved tab before the active tab** · [#494][issue-494]
