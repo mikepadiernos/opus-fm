@@ -126,6 +126,12 @@ follows the existing `mainwindowtabs.cpp` naming.)
 Extract `setupActions()` into domain-specific registration helpers without
 changing action IDs, shortcuts, text or icons.
 
+### Exit criteria
+
+- `MainWindow` build/tests pass.
+- No action ID/shortcut regressions.
+- `mainwindow.cpp` reduced significantly and easier to navigate.
+
 ### Result
 
 Issue: [#777](https://github.com/mikepadiernos/opus-fm/issues/777)
@@ -142,18 +148,12 @@ Issue: [#777](https://github.com/mikepadiernos/opus-fm/issues/777)
   `mainwindowworkspaces.cpp`, unchanged.
 - Helpers that the split files share with `mainwindow.cpp` are in the private
   `mainwindowinternal.h`; `passwordFolder()` became a private static member.
-- `mainwindow.cpp` went from 11082 to 8312 lines and its longest function from
+- `mainwindow.cpp` went from 11082 to 8295 lines and its longest function from
   1466 to 369 lines. `setupViewActions()` (564 lines) and `setupFileActions()`
   (394) are now the longest registration functions.
 
 Candidates for a later pass: `showContextMenu()` (369 lines),
 `MainWindow::MainWindow` (351) and `updateActions()` (268).
-
-### Exit criteria
-
-- `MainWindow` build/tests pass.
-- No action ID/shortcut regressions.
-- `mainwindow.cpp` reduced significantly and easier to navigate.
 
 ## Phase 2 — `SettingsDialog` page extraction
 
@@ -179,6 +179,26 @@ Extract workspace profile import/export UI and backup-related page logic
 
 - Dialog behavior and stored settings are unchanged.
 - Existing settings and dialog tests stay green.
+
+### Result
+
+Issue: [#778](https://github.com/mikepadiernos/opus-fm/issues/778)
+
+- The pages follow the existing `integrationsettingspages.cpp` and
+  `keyboardsettingspages.cpp` pattern, one `<domain>settingspages.cpp` file of
+  `SettingsDialog` members per domain: `workspacesettingspages.cpp`
+  (Workspaces pages, workspace profile import and export, settings backups),
+  `appearancesettingspages.cpp`, `yazisettingspages.cpp` and
+  `taggingsettingspages.cpp`. The code moved unchanged, with the file-local
+  helpers that only it uses.
+- `folderRequester()`, which the Tagging pages share with others, joined the
+  `SettingsWidgets` factories.
+- `settingsdialog.cpp` went from 5931 to 3435 lines. It keeps the dialog
+  itself, navigation, saving, defaults, validation and the remaining general,
+  view, tool and editor pages.
+
+Candidates for a later pass: the constructor (428 lines) and
+`createSearchPage()` (157).
 
 ## Phase 3 — Integration settings isolation
 
