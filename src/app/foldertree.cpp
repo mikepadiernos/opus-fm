@@ -7,6 +7,7 @@
 #include "foldergates.h"
 #include "hiddenfolders.h"
 #include "ignorelist.h"
+#include "listingduplicates.h"
 #include "symbolicicon.h"
 #include "treelines.h"
 
@@ -23,6 +24,7 @@
 #include <QHeaderView>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QTimer>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -210,6 +212,16 @@ FolderTree::FolderTree(const QList<QUrl> &roots, QWidget *parent)
                 relistMissingFolder();
             }
         });
+        // KIO can send a lister that joins another listing some folders twice (#1236).
+        connect(model->dirLister(), &KCoreDirLister::listingDirCompleted, this, [this, tree](const QUrl &folder) {
+            queueDuplicateCheck(tree, folder);
+        });
+        connect(model->dirLister(), &KCoreDirLister::itemsAdded, this, [this, tree, model](const QUrl &folder) {
+            // Items KIO queued earlier can arrive after the listing finished, as copies.
+            if (model->dirLister()->isFinished()) {
+                queueDuplicateCheck(tree, folder);
+            }
+        });
         tree->setContextMenuPolicy(Qt::CustomContextMenu);
         connect(tree, &QTreeView::customContextMenuRequested, this, [this, tree](const QPoint &pos) {
             const QModelIndex index = tree->indexAt(pos);
@@ -233,19 +245,76 @@ QList<QUrl> FolderTree::expandedUrls() const
 {
     QList<QUrl> urls;
     for (const QTreeView *tree : m_trees) {
-        QList<QModelIndex> pending{QModelIndex()};
-        while (!pending.isEmpty()) {
-            const QModelIndex parent = pending.takeFirst();
-            for (int row = 0; row < tree->model()->rowCount(parent); ++row) {
-                const QModelIndex child = tree->model()->index(row, 0, parent);
-                if (tree->isExpanded(child)) {
-                    urls.append(urlAt(child));
-                    pending.append(child);
-                }
+        urls += expandedUrls(tree);
+    }
+    return urls;
+}
+
+QList<QUrl> FolderTree::expandedUrls(const QTreeView *tree) const
+{
+    QList<QUrl> urls;
+    QList<QModelIndex> pending{QModelIndex()};
+    while (!pending.isEmpty()) {
+        const QModelIndex parent = pending.takeFirst();
+        for (int row = 0; row < tree->model()->rowCount(parent); ++row) {
+            const QModelIndex child = tree->model()->index(row, 0, parent);
+            if (tree->isExpanded(child)) {
+                urls.append(urlAt(child));
+                pending.append(child);
             }
         }
     }
     return urls;
+}
+
+void FolderTree::queueDuplicateCheck(QTreeView *tree, const QUrl &folder)
+{
+    QSet<QUrl> &pending = m_duplicateChecks[tree];
+    const bool queued = !pending.isEmpty();
+    pending.insert(normalized(folder));
+    if (!queued) {
+        QTimer::singleShot(0, this, [this, tree] {
+            checkDuplicates(tree);
+        });
+    }
+}
+
+void FolderTree::checkDuplicates(QTreeView *tree)
+{
+    const QSet<QUrl> folders = m_duplicateChecks.take(tree);
+    if (!m_trees.contains(tree)) {
+        return;
+    }
+    const auto *proxy = static_cast<KDirSortFilterProxyModel *>(tree->model());
+    const auto *model = static_cast<KDirModel *>(proxy->sourceModel());
+    for (const QUrl &folder : folders) {
+        const QModelIndex parent = model->indexForUrl(folder);
+        if (parent.isValid() && ListingDuplicates::hasDuplicates(model, parent)) {
+            relistTree(tree);
+            return;
+        }
+    }
+}
+
+void FolderTree::relistTree(QTreeView *tree)
+{
+    QElapsedTimer &last = m_duplicateRelists[tree];
+    if (last.isValid() && last.elapsed() < 10000) {
+        return;
+    }
+    last.start();
+    const int index = m_trees.indexOf(tree);
+    const QList<QUrl> expanded = expandedUrls(tree);
+    auto *proxy = static_cast<KDirSortFilterProxyModel *>(tree->model());
+    auto *model = static_cast<KDirModel *>(proxy->sourceModel());
+    // Without Reload, KIO answers from its cache, so nothing is read again.
+    model->openUrl(m_roots.at(index), KDirModel::ShowRoot);
+    for (const QUrl &url : expanded) {
+        model->expandToUrl(url);
+    }
+    if (tree == m_revealedTree && m_pendingTree < 0 && m_revealedUrl.isValid()) {
+        reveal(m_revealedUrl);
+    }
 }
 
 void FolderTree::setExpandedUrls(const QList<QUrl> &urls)
