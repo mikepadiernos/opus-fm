@@ -118,12 +118,36 @@ Split `src/app/mainwindow.cpp` by domain, keeping `MainWindow` as orchestrator.
 - `src/app/mainwindow_appearance.cpp`
 - `src/app/mainwindow_workspace.cpp`
 
-(Names are suggestions; final naming should match existing style.)
+(Names are suggestions; final naming should match existing style. The result
+follows the existing `mainwindowtabs.cpp` naming.)
 
 ### First safe slice
 
 Extract `setupActions()` into domain-specific registration helpers without
 changing action IDs, shortcuts, text or icons.
+
+### Result
+
+Issue: [#777](https://github.com/mikepadiernos/opus-fm/issues/777)
+
+- `setupActions()` keeps the workspace and Settings actions and calls one
+  `setup…Actions(KActionCollection *)` member per menu, in the original
+  registration order: `mainwindowfileactions.cpp` (File, archives, disk images
+  and packages), `mainwindoweditactions.cpp`, `mainwindowviewactions.cpp`
+  (View, flat view, filters and panels), `mainwindowgoactions.cpp`,
+  `mainwindowtabs.cpp` and `mainwindowtagactions.cpp`. Expanding the calls
+  gives the original function body line for line.
+- The Nextcloud members move to `mainwindownextcloud.cpp`, and the workspace,
+  workspace appearance and Activity association members to
+  `mainwindowworkspaces.cpp`, unchanged.
+- Helpers that the split files share with `mainwindow.cpp` are in the private
+  `mainwindowinternal.h`; `passwordFolder()` became a private static member.
+- `mainwindow.cpp` went from 11082 to 8312 lines and its longest function from
+  1466 to 369 lines. `setupViewActions()` (564 lines) and `setupFileActions()`
+  (394) are now the longest registration functions.
+
+Candidates for a later pass: `showContextMenu()` (369 lines),
+`MainWindow::MainWindow` (351) and `updateActions()` (268).
 
 ### Exit criteria
 
