@@ -15,10 +15,9 @@ marks the completed ones. The
 Manager behaviour that informs its parity goals.
 
 > [!NOTE] The latest release is
-> [v1.1.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.1.0), which
-> includes M01–M36; the earlier MVP was v0.2.0, published after M14. M37–M42
-> have since been merged into `main`. M32 closeout is recorded in its merged
-> roadmap items and the
+> [v1.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.2.0), which
+> includes M01–M42; the earlier MVP was v0.2.0, published after M14. M32
+> closeout is recorded in its merged roadmap items and the
 > [testing records](testing/README.md). Remaining platform-specific checks and
 > limitations are documented in [pending tasks](TODO.md) and
 > [caveats](CAVEATS.md); they do not reopen the merged milestone.

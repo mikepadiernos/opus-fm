@@ -38,13 +38,15 @@ available for existing launchers and scripts.
 ![Plasma Opus File Manager with stacked Details and Icons panes and an image preview](preview.png)
 
 > [!NOTE] The latest release is
-> [v1.1.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.1.0), which
-> includes every milestone through M36. Since the v0.2.0 MVP, it adds workspaces
+> [v1.2.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.2.0), which
+> includes every milestone through M42. Since the v0.2.0 MVP, it adds workspaces
 > (M15–M16), themes (M17–M18), branding (M19–M20), advanced search (M21–M22),
 > native tagging (M23–M24), Yazi mode (M25–M26), desktop integrations (M27–M28)
 > and Nextcloud integration (M29–M30), each followed by a settings milestone,
-> keyboard shortcut settings (M31), refinements (M32), downloads (M33–M34) and
-> applications and AppImages (M35–M36). See the
+> keyboard shortcut settings (M31), refinements (M32), downloads (M33–M34),
+> applications and AppImages (M35–M36), a password store (M37–M38), download
+> capture from browsers and the clipboard (M39–M40) and administrator
+> authentication (M41–M42). See the
 > [roadmap](docs/ROADMAP.md#at-a-glance) for project status and the
 > [release page](https://github.com/mikepadiernos/opus-fm/releases) for
 > published versions.
