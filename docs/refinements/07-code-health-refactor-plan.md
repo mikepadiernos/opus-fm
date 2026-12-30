@@ -225,6 +225,26 @@ helper pair (e.g., `integrationsettingshelpers.*`) reused by extracted pages.
 - Integration pages remain functionally equivalent.
 - Existing integration settings tests pass unchanged.
 
+### Result
+
+Issue: [#779](https://github.com/mikepadiernos/opus-fm/issues/779)
+
+- The shared status group, status label, action button, button row, message
+  and System Settings helpers moved unchanged to `integrationsettingshelpers.*`,
+  in the `IntegrationSettings` namespace.
+- The pages split along the Preferences groups that show them:
+  `filemanagersettingspages.cpp` (default file manager and file chooser, with
+  the portal and activation helpers only they use, 367 lines),
+  `applicationsettingspages.cpp` (1148), `remotesettingspages.cpp` (1363) and
+  `securitysettingspages.cpp` (590). `integrationsettingspages.cpp` keeps the
+  other KDE Plasma tabs and went from 4551 to 1110 lines.
+- The [settings page guide](../development/settings-pages.md#placing-a-page)
+  lists the files, and pending tasks name the file that now holds each page.
+
+The longest functions are unchanged: `createNextcloudIntegrationPage()` (279
+lines) and the LAN sharing, remote drives and sync pages (186 to 193) are
+candidates for a later pass.
+
 ## Phase 4 — Shared parser and safety helpers
 
 ### Scope
