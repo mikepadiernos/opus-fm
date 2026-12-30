@@ -7,6 +7,7 @@
 #include "clipboardcapture.h"
 #include "defaultfilemanager.h"
 #include "desktoptray.h"
+#include "downloaddropzone.h"
 #include "downloadsservice.h"
 #include "downloadswindow.h"
 #include "filemanagerservice.h"
@@ -306,7 +307,21 @@ int main(int argc, char **argv)
         }
     };
     (new DownloadsService(askToDownload, window))->registerOnBus();
-    new ClipboardCapture(askToDownload, window);
+    // Copied links can also start at once, while only the tray icon is shown (M44).
+    auto *clipboardCapture = new ClipboardCapture(askToDownload, window);
+    clipboardCapture->setStartHandler(
+        [](const QString &text) {
+            return DownloadsWindow::startDownloads(DownloadsWindow::sharedManager(), text);
+        },
+        [] {
+            DownloadsWindow *downloads = DownloadsWindow::shared();
+            downloads->present();
+            if (QWindow *handle = downloads->windowHandle()) {
+                KWindowSystem::activateWindow(handle);
+            }
+        });
+    // The floating drop zone shows and hides as Preferences says (M44).
+    DownloadDropZone::followSettings();
     // Failed operations that needed administrator rights offer to run again through Polkit (M41).
     AdministratorRetry::shared();
     const auto showStartupMessage = [window, workspaceWarning, appearanceMessage] {

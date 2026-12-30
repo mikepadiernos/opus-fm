@@ -372,6 +372,20 @@ void DesktopTray::createItem()
         }
         Q_EMIT cloudActivityRequested();
     });
+    // Downloads keep running while only the tray icon is shown (M44).
+    menu->addSeparator();
+    QAction *downloads = menu->addAction(SymbolicIcon::fromTheme(QStringLiteral("download")), i18nc("@action:inmenu", "Downloads…"));
+    downloads->setObjectName(QStringLiteral("trayDownloads"));
+    connect(downloads, &QAction::triggered, this, &DesktopTray::downloadsRequested);
+    QAction *capture = menu->addAction(SymbolicIcon::fromTheme(QStringLiteral("edit-paste")), i18nc("@action:inmenu", "Capture Copied Links"));
+    capture->setObjectName(QStringLiteral("trayClipboardCapture"));
+    capture->setCheckable(true);
+    capture->setToolTip(i18nc("@info:tooltip", "Offer or start downloading download links copied in other applications"));
+    m_clipboardCaptureAction = capture;
+    connect(capture, &QAction::triggered, this, [](bool on) {
+        Settings::setClipboardCapture(on);
+        Settings::self()->save();
+    });
     connect(menu, &QMenu::aboutToShow, this, &DesktopTray::updateMenu);
     m_item->setContextMenu(menu);
     updateMenu();
@@ -412,6 +426,9 @@ void DesktopTray::updateMenu()
 {
     if (m_cloudActivityAction) {
         m_cloudActivityAction->setVisible(Settings::cloudActivityInTray());
+    }
+    if (m_clipboardCaptureAction) {
+        m_clipboardCaptureAction->setChecked(Settings::clipboardCapture());
     }
     if (!m_showHideAction || !m_window) {
         return;

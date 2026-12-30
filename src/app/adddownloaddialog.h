@@ -40,6 +40,8 @@ public:
     QList<DownloadLinks::Link> links() const;
     QUrl folder() const;
     DownloadManager::Options options() const;
+    /// Checks Save each file type in its own folder, as Preferences says at first (M44).
+    void setTypeFolders(bool on);
 
 private:
     void parse();
@@ -52,6 +54,7 @@ private:
     QPushButton *m_findLinks;
     KUrlRequester *m_folder;
     QCheckBox *m_categoryFolders;
+    QCheckBox *m_typeFolders;
     QCheckBox *m_start;
     QLabel *m_status;
     QPushButton *m_accept;
