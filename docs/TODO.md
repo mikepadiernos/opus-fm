@@ -1053,7 +1053,7 @@ group of **Applications › Editor** ([#566]) is covered with
   previews through a real component and **File Associations…** can't be checked
   there.
 - **Confirmed state:** `SettingsDialog::createOfficeEditorGroup()` and
-  `createOfficePreviewGroup()` in `src/app/integrationsettingspages.cpp` store
+  `createOfficePreviewGroup()` in `src/app/applicationsettingspages.cpp` store
   `OfficeEditor` and `OfficePreviews` in the `Office` group.
   `EditTools::choose()` uses only the chosen application through
   `OfficeApps::preferredApp()`, and `PreviewPanel` shows a message instead of a
@@ -1085,7 +1085,7 @@ group of **Applications › Editor** ([#566]) is covered with
   handler, and **Configure Default Applications…** cannot open Plasma's Default
   Applications settings.
 - **Confirmed state:** `SettingsDialog::createMailClientGroup()` in
-  `src/app/integrationsettingspages.cpp` names the client from
+  `src/app/applicationsettingspages.cpp` names the client from
   `MailHandoff::preferredClient()`, opens the `kcm_componentchooser` module
   through `kcmshell6` or System Settings, and stores `SendByEmail` in the `Mail`
   group. `MainWindow::applySettings()` hides **Send by Email…** and
@@ -1117,7 +1117,7 @@ group of **Applications › Editor** ([#566]) is covered with
   the manager is missing.
 - **Confirmed state:**
   `SettingsDialog::createRemoteConnectionsIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` embeds `RemoteProfilesEditor`
+  `src/app/remotesettingspages.cpp` embeds `RemoteProfilesEditor`
   (`src/app/remoteprofileseditor.cpp`), the editor that the **Manage Remote
   Connections** window also uses, on the `RemoteProfiles` group, and stores the
   defaults for new connections as `RemoteDefaultProtocol`, `RemoteDefaultUser`
@@ -1147,7 +1147,7 @@ group of **Applications › Editor** ([#566]) is covered with
   KIO signing in with the password that the password server keeps, are tested
   only with a fake rclone and a fake password provider.
 - **Confirmed state:** `SettingsDialog::createRcloneIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` stores `RcloneEnabled`,
+  `src/app/remotesettingspages.cpp` stores `RcloneEnabled`,
   `RcloneHiddenRemotes` and `RcloneOpenMode` in the `CloudStorage` group.
   `RcloneMounts::serve()` in `src/core/rclone.cpp` runs `rclone serve webdav` on
   127.0.0.1 with the password in `RCLONE_PASS`, and `MainWindow` looks the
@@ -1179,7 +1179,7 @@ group of **Applications › Editor** ([#566]) is covered with
   mounting on workspace activation and starting at login are tested only with
   fake tools, a fake KIO FUSE service and a test-mode autostart folder.
 - **Confirmed state:** `SettingsDialog::createRemoteDrivesIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` stores the `RemoteDrives` group's
+  `src/app/remotesettingspages.cpp` stores the `RemoteDrives` group's
   `RemoteDriveSftpBackend`, `RemoteDriveWebDavBackend`, `RemoteDriveSmbBackend`,
   `RemoteDriveMountFolder`, `RemoteDriveReadOnly`, `RemoteDriveMountAtLogin`,
   `RemoteDriveMountOnWorkspace` and `RemoteDriveUnmountOnExit`.
@@ -1228,7 +1228,7 @@ group of **Applications › Editor** ([#566]) is covered with
   and rclone's `--conflict-resolve` are tested only with a test-mode autostart
   folder, a fake metered check and the generated rclone arguments.
 - **Confirmed state:** `SettingsDialog::createSyncIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` embeds `CloudSyncPairsWidget` from
+  `src/app/remotesettingspages.cpp` embeds `CloudSyncPairsWidget` from
   `src/app/cloudsyncdialog.cpp`, the pair list of **Tools › Cloud Sync…**, and
   stores the `CloudSync` group's `CloudSyncAtLogin`, `CloudSyncPauseOnMetered`
   and `CloudSyncCheckInterval`. `MainWindow::applySettings()` writes or removes
@@ -1269,7 +1269,7 @@ group of **Applications › Editor** ([#566]) is covered with
   worker connection or ksshaskpass, so the settings are tested with local
   folders and an unreachable SSH address only.
 - **Confirmed state:** `SettingsDialog::createSyncIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` adds the **rsync Backend** group, which
+  `src/app/remotesettingspages.cpp` adds the **rsync Backend** group, which
   stores the `Rsync` group's `RsyncEnabled`, `RsyncForLocalFolders`,
   `RsyncProfile`, `RsyncCopyPolicy` and `RsyncAllowDeletions`.
   `FolderSyncDialog` in `src/app/foldersyncdialog.cpp` reads them when it opens,
@@ -1301,7 +1301,7 @@ group of **Applications › Editor** ([#566]) is covered with
   system tray, so the settings are tested through the rclone options they
   produce and an offscreen tray menu only.
 - **Confirmed state:** `SettingsDialog::createTransfersIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` adds the **Transfers and Cache** tab,
+  `src/app/remotesettingspages.cpp` adds the **Transfers and Cache** tab,
   which stores the `CloudActivity` group's `BandwidthLimitKiB`,
   `ParallelTransfers`, `CacheSizeMiB`, `CacheMaxAgeHours` and `ShowInTray`.
   `CloudActivity::loadLimits()` and `rcloneMountOptions()` in
@@ -1337,7 +1337,7 @@ group of **Applications › Editor** ([#566]) is covered with
   interface, with no Wi-Fi, VPN, firewall or phone client, so interfaces are
   tested with loopback and fake interfaces only.
 - **Confirmed state:** `SettingsDialog::createLanSharingIntegrationPage()` in
-  `src/app/integrationsettingspages.cpp` adds the **LAN Sharing** tab, which
+  `src/app/remotesettingspages.cpp` adds the **LAN Sharing** tab, which
   stores the `LanShare` group's `Protocol`, `Https`, `ExcludedInterfaces`,
   `Port`, `TimeoutMinutes`, `AllowUploads` and `UploadFolder`.
   `LanShare::defaultsFromSettings()`, `interfaceAddresses()`,
@@ -1373,7 +1373,7 @@ group of **Applications › Editor** ([#566]) is covered with
   for it and no CryFS, gocryptfs or EncFS, so the settings are tested with a
   fake vault client only.
 - **Confirmed state:** `SettingsDialog::createPlasmaVaultGroup()` in
-  `src/app/integrationsettingspages.cpp` adds the **Plasma Vault** group of the
+  `src/app/securitysettingspages.cpp` adds the **Plasma Vault** group of the
   **Encryption** tab, which stores the `PlasmaVault` group's `PlasmaVaultMenu`,
   `PlasmaVaultHidden` and `PlasmaVaultShowState`. `MainWindow::applySettings()`
   shows or hides **Go › Plasma Vaults**, and `PlasmaVaultMenu::populate()` in
@@ -1405,7 +1405,7 @@ group of **Applications › Editor** ([#566]) is covered with
   pinentry program, so the settings are tested with GnuPG keys without passwords
   and fake `aescrypt` and `kleopatra` scripts only.
 - **Confirmed state:** `SettingsDialog::createFileEncryptionGroup()` in
-  `src/app/integrationsettingspages.cpp` adds the **Files** group of the
+  `src/app/securitysettingspages.cpp` adds the **Files** group of the
   **Encryption** tab, which stores the `Encryption` group's `GnuPGActions`,
   `AesCryptActions`, `EncryptionArmor`, `EncryptedSuffix` and `DecryptedNames`.
   `MainWindow::applyEncryptionSettings()` shows or hides the actions and **File
@@ -1496,7 +1496,7 @@ recorded responses; the limitations are recorded under
 - **Blocker:** The development container has no Nextcloud server, KDE Wallet or
   Plasma session, so browsing and server permissions are tested only against a
   local fake server that answers `PROPFIND` without authentication.
-- **Confirmed state:** `MainWindow` in `src/app/mainwindow.cpp` reads the
+- **Confirmed state:** `MainWindow` in `src/app/mainwindownextcloud.cpp` reads the
   `oc:permissions` of a Nextcloud folder with
   `NextcloudClient::fetchPermissions` after each listing, and
   `Nextcloud::deniedReason` in `src/core/nextcloudclient.cpp` decides which of
@@ -1543,7 +1543,7 @@ recorded responses; the limitations are recorded under
 - **Confirmed state:** `NextcloudClient::fetchMetadata` and
   `NextcloudClient::fetchPreview` in `src/core/nextcloudassets.cpp` read an
   item's properties with a `PROPFIND` of depth 0 and its preview from
-  `index.php/core/preview`. `MainWindow` in `src/app/mainwindow.cpp` hands the
+  `index.php/core/preview`. `MainWindow` in `src/app/mainwindownextcloud.cpp` hands the
   preview to `PreviewPanel::showServerPreview` and the metadata to
   `InformationPanel::setServerMetadata`. `nextcloudassetstest` and
   `nextcloudpreviewtest` pass in the container.
@@ -1778,7 +1778,7 @@ under [Nextcloud settings](CAVEATS.md#nextcloud-settings).
   Plasma, and its settings against a real server and client, are unverified.
 - **Confirmed state:** The `Nextcloud` group in `src/core/opusfilemanager.kcfg`
   holds the settings, and `SettingsDialog::createNextcloudIntegrationPage` in
-  `src/app/integrationsettingspages.cpp` provides the tab. `MainWindow` reads
+  `src/app/remotesettingspages.cpp` provides the tab. `MainWindow` reads
   them for previews, metadata, permissions, the context menu, **Go › Nextcloud**
   and the desktop client; `NextcloudAssetsDialog::setResultLimit` and
   `NextcloudSharesDialog::setDefaultLinkExpiryDays` apply the limit and expiry.
@@ -1818,7 +1818,7 @@ under [Nextcloud settings](CAVEATS.md#nextcloud-settings).
   `PhotosShowPlaces`, `PhotosGrouping` and `PhotosConfirmChanges` entries of the
   `Nextcloud` group in `src/core/opusfilemanager.kcfg` hold the settings, and
   `SettingsDialog::createNextcloudIntegrationPage` in
-  `src/app/integrationsettingspages.cpp` provides the group. `MainWindow` passes
+  `src/app/remotesettingspages.cpp` provides the group. `MainWindow` passes
   them to `NextcloudPhotosDialog` and `NextcloudAddToAlbumDialog` as
   `NextcloudPhotos::Options`, and offers **Photos…** and **Add to Nextcloud
   Album…** only when a kind they list is shown.
