@@ -305,6 +305,28 @@ match.
 - No regressions in preview/mail/settings backup flows.
 - Cleanup and user messaging are consistent for updated flows.
 
+### Result
+
+Issue: [#781](https://github.com/mikepadiernos/opus-fm/issues/781)
+
+- `src/core/temporaryartifacts.h` names every staged artifact
+  `<system temporary folder>/opus-file-manager-<purpose>-XXXXXX`, with a
+  safe-suffix rule for files that viewers open by extension, and states the
+  lifecycle policy: the object that needs the content owns it and removes it
+  when destroyed, ownership is shared while an asynchronous job still writes,
+  and cancelling or failing drops the owner, so nothing waits for a later
+  cleanup. `temporaryartifactstest` covers the names, suffixes and removal.
+- First flows: mail attachment staging and send-by-mail copies keep their
+  names; remote previews moved from `opus-preview-XXXXXX.<suffix>` to
+  `opus-file-manager-preview-XXXXXX.<suffix>`.
+- Expanded to the folders that used Qt's default template: AppImage
+  extraction, KWin script packaging, the LAN sharing certificate and settings
+  backups.
+- Kept as they are: files staged beside their destination for an atomic
+  replacement (`QSaveFile`, image conversion, restore candidates), and the
+  encryption key folder, which stays in the runtime directory. Messages and
+  error handling are unchanged.
+
 ## Phase 6 — Test harness and docs traceability
 
 ### Scope
