@@ -7,6 +7,7 @@
 #include "foldergates.h"
 #include "folderview.h"
 #include "hiddenfolders.h"
+#include "listingduplicates.h"
 #include "namefilter.h"
 #include "symbolicicon.h"
 #include "transferqueue.h"
@@ -332,6 +333,16 @@ void YaziColumns::resetLister()
     HiddenFolders::instance()->track(m_lister);
     connect(m_lister, &KDirLister::completed, this, &YaziColumns::highlightCurrent);
     connect(m_lister, &KDirLister::completed, this, &YaziColumns::parentListingFinished);
+    connect(m_lister, &KDirLister::itemsAdded, this, [this] {
+        // Items KIO queued for a column that joined another listing can arrive late, as copies.
+        if (m_lister->isFinished() && m_parentReadySince.isValid() && m_parentReadySince.elapsed() < ListingDuplicates::lateItemsWindow
+            && !std::exchange(m_parentCheckQueued, true)) {
+            QTimer::singleShot(0, this, [this] {
+                m_parentCheckQueued = false;
+                checkParentDuplicates();
+            });
+        }
+    });
     connect(m_lister, &KDirLister::jobError, this, [this](KIO::Job *job) {
         parentListingFailed(job->errorString());
     });
@@ -418,6 +429,8 @@ void YaziColumns::setUrl(const QUrl &url)
         return;
     }
     m_parentUrl = parent;
+    m_parentDuplicatesRelisted = false;
+    m_parentReadySince.invalidate();
     m_parentTimeout->stop();
     setParentNote(QString());
     if (parent.isEmpty()) {
@@ -442,6 +455,23 @@ void YaziColumns::parentListingFinished()
     if (m_parentNote->text() == i18nc("@info:status in the parent column", "Loading…")) {
         setParentNote(QString());
     }
+    m_parentReadySince.start();
+    checkParentDuplicates();
+}
+
+void YaziColumns::checkParentDuplicates()
+{
+    if (m_parentDuplicatesRelisted || m_parentUrl.isEmpty() || !ListingDuplicates::hasDuplicates(m_model)) {
+        return;
+    }
+    m_parentDuplicatesRelisted = true;
+    // KIO may still be passing items to the lister, so the listing restarts afterwards, from its cache.
+    const QUrl parent = m_parentUrl;
+    QTimer::singleShot(0, this, [this, parent] {
+        if (stripped(m_parentUrl) == stripped(parent)) {
+            m_lister->openUrl(parent);
+        }
+    });
 }
 
 void YaziColumns::parentListingFailed(const QString &error)

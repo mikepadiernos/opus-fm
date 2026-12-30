@@ -4,6 +4,7 @@
 
 #include "yazimode.h"
 
+#include <QElapsedTimer>
 #include <QItemSelection>
 #include <QList>
 #include <QPersistentModelIndex>
@@ -262,6 +263,11 @@ private:
     /// Shows @p text over the parent column, or hides the note when it is empty.
     void setParentNote(const QString &text);
     void parentListingFinished();
+    /**
+     * Lists the parent folder again, once per listing, if its column shows an
+     * item twice, as KIO can when the column joins another listing (#1236).
+     */
+    void checkParentDuplicates();
     void parentListingFailed(const QString &error);
     void parentListingTimedOut();
     /// Shows, hides and sizes the columns for the splitter's width.
@@ -330,6 +336,11 @@ private:
     YaziKeys *m_keys = nullptr;
     QUrl m_url;
     QUrl m_parentUrl;
+    /// The parent folder was already listed again because it showed an item twice.
+    bool m_parentDuplicatesRelisted = false;
+    bool m_parentCheckQueued = false;
+    /// Since the parent listing finished, while items KIO queued earlier can still arrive twice.
+    QElapsedTimer m_parentReadySince;
     QUrl m_pendingRequest;
     bool m_showHiddenFiles = false;
     bool m_marking = false;

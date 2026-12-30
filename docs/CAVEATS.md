@@ -351,29 +351,34 @@ listing can show some items twice
 
 - **Upstream race:** KIO's directory lister adds a view that joins a folder
   another view is still listing to the views that receive new items straight
-  away, and also queues every item listed so far for it. Items that arrive in
-  between reach the joining view twice. This is in KIO `master` as of
-  2026-12-23; Plasma Opus lists folders through KIO.
+  away, and also queues the items listed so far for it. The queued job sends
+  the items listed when it runs, not when the view joined, so items that arrive
+  in between reach the joining view twice. A KIO-only reproduction fails on
+  every run with KIO 6.33.0, and the code is unchanged in KIO `master` as of
+  2026-12-29. Plasma Opus lists folders through KIO. A
+  [report draft](upstream/kio-joined-listing.md) describes the cause and a
+  suggested fix.
 - **When:** A tab moved to a new window while its folder is still loading, or
   two tabs, panes or windows opening one large or remote folder together. It
   depends on when KIO's items arrive.
 - **Current behaviour:** a folder view checks for items it shows twice when its
   listing finishes, and for a few seconds afterwards while KIO's queued items
   can still arrive. It then lists the folder once more, from KIO's cache
-  without reading the folder again, and keeps the selection. The copies can
-  show for a moment before that. Other lists, such as the folder tree and Yazi
-  mode's columns, aren't checked.
+  without reading the folder again, and keeps the selection. The folder tree
+  and Yazi mode's parent column do the same, and the tree keeps its expanded
+  folders. To avoid repeated relisting, the tree lists again at most once every
+  10 seconds, and the parent column once per folder. The copies can show for a
+  moment before that. Items that arrive after those few seconds aren't checked.
 
-- **Recommendation:** If a folder tree or column shows the same folder twice,
-  press <kbd>F5</kbd> (**Reload**) to list it again. Waiting for a large or
-  remote folder to finish loading before opening it elsewhere avoids it.
+- **Recommendation:** If a list still shows the same item twice, press
+  <kbd>F5</kbd> (**Reload**) to list it again. Waiting for a large or remote
+  folder to finish loading before opening it elsewhere avoids it.
   - Comment:
     [#1236.8007891098](https://github.com/mikepadiernos/opus-fm/issues/1236#issuecomment-8007891098)
-- **Proposed improvements:** Report the race to KIO with a minimal reproduction,
-  such as `tests/duplicatelistingtest.cpp`, and remove this caveat once a KDE
-  Frameworks release fixes it ([handoff](TODO.md#upstream-kde-fixes)). Until
-  then, apply the same check to the folder tree and Yazi columns if copies are
-  seen there.
+- **Proposed improvements:** File the
+  [report draft](upstream/kio-joined-listing.md) with its KIO-only
+  reproduction, and remove this caveat and the checks once a KDE Frameworks
+  release fixes the race ([handoff](TODO.md#upstream-kde-fixes)).
 
 ## Password-gated folders
 

@@ -104,6 +104,8 @@ add_library(opusfm_app STATIC
     lansharedialog.h
     listfilterfield.cpp
     listfilterfield.h
+    listingduplicates.cpp
+    listingduplicates.h
     dockextentkeeper.cpp
     dockextentkeeper.h
     downloadcapturesettings.cpp
