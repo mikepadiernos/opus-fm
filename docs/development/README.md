@@ -236,7 +236,8 @@ packages:
   new behavior.
 - **Shared logic:** centralize repeated schema/version parsing, validation and
   temporary-file lifecycle rules in shared helpers rather than duplicating them
-  across features.
+  across features. Classify the `version` of an exported JSON file with
+  `FormatVersion::check()`.
 - **Tests:** isolate tests from the real home folder, trash and configuration
   with `QTemporaryDir` and `QStandardPaths::setTestModeEnabled(true)`. Prefer
   shared test fixtures and helpers for repeated setup.

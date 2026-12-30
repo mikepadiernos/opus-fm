@@ -269,6 +269,23 @@ Centralize duplicated schema/version and validation routines in `src/core/`.
 - Reduced duplicated version-check code paths.
 - Existing parser tests (theme/keymap/library) remain green.
 
+### Result
+
+Issue: [#780](https://github.com/mikepadiernos/opus-fm/issues/780)
+
+- `FormatVersion::check()` in `src/core/formatversion.h` classifies a JSON
+  `version` member as supported, invalid (missing, not a whole number, or below
+  1. or newer than this build reads. `formatversiontest` covers the boundaries.
+- Theme profiles, keymaps, tag libraries and library exports use it in place
+  of four copies of the same check, and keep their own messages. The tag
+  library and library exports compared versions as `int`, so a whole number
+  beyond the `int` range was invalid; it is now newer, as it already was for
+  theme profiles and keymaps.
+- Kept separate on purpose: formats that accept exactly one version (cloud
+  sync snapshots, column presets, draft locks) and the workspace catalog, which
+  reads versions 1 to 9 and reports anything else as an invalid catalog. Their
+  semantics differ, as the constraints above require.
+
 ## Phase 5 — Temp artifact lifecycle normalization
 
 ### Scope
