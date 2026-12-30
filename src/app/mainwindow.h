@@ -33,6 +33,7 @@
 #include <optional>
 
 class ActivityController;
+class KActionCollection;
 class CloudActivityDialog;
 class OperationsDialog;
 class KeyboardMapDialog;
@@ -472,6 +473,19 @@ private:
     /// Applies a workspace's detached pane geometry, fitted to the screens that are available now.
     void restoreDetachedPaneGeometry(const QRect &requested);
     void setupActions();
+    // setupActions() registers each menu's actions through these, in this order.
+    void setupFileActions(KActionCollection *actions);
+    void setupEditActions(KActionCollection *actions);
+    void setupViewActions(KActionCollection *actions);
+    void setupGoActions(KActionCollection *actions);
+    void setupTabActions(KActionCollection *actions);
+    void setupArchiveActions(KActionCollection *actions);
+    void setupPaneActions(KActionCollection *actions);
+    void setupTagActions(KActionCollection *actions);
+    /// The canonical local folder that password protection actions apply to: the
+    /// single selected folder, the locked password-gated folder that hides the
+    /// shown folder, or the shown folder when nothing is selected.
+    static QString passwordFolder(Pane *pane, const KFileItemList &selected);
     void setupPanes();
     void updateTerminalPlacement();
     /// Keeps the search panel beside the terminal when their orientations match, otherwise in the outer search splitter.

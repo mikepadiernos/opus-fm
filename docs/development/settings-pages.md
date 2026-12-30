@@ -55,9 +55,15 @@ and how it behaves.
 - **Key:** Give each tab a lowercase, hyphenated key that follows its English
   title, such as `previews`. Keep the key when the title or translation changes:
   favourites and saved last pages refer to it.
-- **Files:** Build the page in the file of its domain, such as
-  `src/app/integrationsettingspages.cpp` or `src/app/keyboardsettingspages.cpp`,
-  rather than growing `settingsdialog.cpp`.
+- **Files:** Build the page in the `<domain>settingspages.cpp` file of its
+  domain rather than growing `settingsdialog.cpp`: `appearancesettingspages.cpp`,
+  `workspacesettingspages.cpp`, `yazisettingspages.cpp`,
+  `taggingsettingspages.cpp`, `keyboardsettingspages.cpp`, or, for the
+  integration groups, `filemanagersettingspages.cpp` and
+  `integrationsettingspages.cpp` (KDE Plasma), `applicationsettingspages.cpp`,
+  `remotesettingspages.cpp` and `securitysettingspages.cpp`, all in `src/app/`.
+  Integration pages share their status groups, buttons and messages through
+  `integrationsettingshelpers.h`.
 
 ## Controls and labels
 
