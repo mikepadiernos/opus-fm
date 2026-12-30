@@ -297,6 +297,13 @@ flowchart TD
   `feat`, `fix`, `test`, `docs`, `build` and `chore`, with an optional scope:
   `docs(roadmap): add Luciole-inspired M28 and M32 items`. Reference issues as
   `GH752` or `(#752)`.
+- **Refactor-only changes** use `refactor/GH###-name` branches and the
+  `refactor` commit prefix. They move code without changing behaviour: action
+  IDs, shortcuts, text, icons, settings keys and messages stay the same, one
+  domain moves per commit, and tidying follows in later commits. Run the
+  closest tests, then the full suite, and record the effect with
+  `tools/analysis/hotspots.py`. See the
+  [code health refactor plan](../refinements/07-code-health-refactor-plan.md#refactor-guardrails).
 
 For normal issue work, start from the latest `develop` in a dedicated issue
 branch or worktree. Push the branch and open a pull request into `develop`,

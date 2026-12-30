@@ -30,6 +30,7 @@
 #include <KMessageWidget>
 #include <KPluginMetaData>
 #include <KSharedConfig>
+#include <KUrlRequester>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -93,6 +94,14 @@ QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum)
     spin->setRange(minimum, maximum);
     spin->setSuffix(i18nc("@item:valuesuffix pixels", " px"));
     return spin;
+}
+
+KUrlRequester *folderRequester(const QString &entry)
+{
+    auto *requester = new KUrlRequester;
+    requester->setObjectName(QStringLiteral("kcfg_") + entry);
+    requester->setMode(KFile::Directory | KFile::ExistingOnly);
+    return requester;
 }
 
 namespace

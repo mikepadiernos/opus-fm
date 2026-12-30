@@ -4,11 +4,13 @@
 [![Refinements index](https://img.shields.io/badge/refinements-index-6e7781?style=flat-square)](README.md)
 [![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development/README.md)
 
-![Proposal](https://img.shields.io/badge/Proposal-6e7781?style=flat-square)
+![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
 
 A staged, low-risk refactor plan based on the current maintainability audit,
 focused on reducing coupling in large UI coordinators, centralizing duplicated
-safety logic and making edge-case verification easier to track.
+safety logic and making edge-case verification easier to track. The program is
+tracked by [#775](https://github.com/mikepadiernos/opus-fm/issues/775), with
+one sub-issue per phase.
 
 > [!IMPORTANT] This is an engineering execution plan, not a roadmap completion
 > marker. Follow the [project workflow](../../CLAUDE.md#project-workflow) for
@@ -27,12 +29,31 @@ Related execution tracking drafts:
 
 ## Current hotspots (baseline)
 
-- `src/app/mainwindow.cpp`
-- `src/app/settingsdialog.cpp`
-- `src/app/integrationsettingspages.cpp`
-- `src/app/folderview.cpp`
-- `src/app/pane.cpp`
-- `src/app/settingswidgets.cpp`
+Measured on 2026-12-30 at `develop` commit `83cc238d` with
+`tools/analysis/hotspots.py`, which counts lines and the function definitions
+that clang-format lays out at column 0. Rerun it after each phase and compare.
+
+| File                                   | Lines | Functions | Longest functions (lines)                                                                                                                                                  |
+| -------------------------------------- | ----: | --------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/mainwindow.cpp`               | 11082 |       344 | `MainWindow::setupActions` (1466), `MainWindow::showContextMenu` (369), `MainWindow::MainWindow` (351)                                                                     |
+| `src/app/settingsdialog.cpp`           |  5931 |       183 | `SettingsDialog::SettingsDialog` (428), `SettingsDialog::createSearchPage` (157), `SettingsDialog::createTaggingLibrariesPage` (120)                                       |
+| `src/app/integrationsettingspages.cpp` |  4551 |        77 | `SettingsDialog::createNextcloudIntegrationPage` (279), `SettingsDialog::createLanSharingIntegrationPage` (193), `SettingsDialog::createRemoteDrivesIntegrationPage` (192) |
+| `src/app/folderview.cpp`               |  3406 |       130 | `FolderView::FolderView` (416), `FolderView::showColumnMenu` (131), `FolderView::eventFilter` (115)                                                                        |
+| `src/app/pane.cpp`                     |  2936 |       138 | `Pane::Pane` (606), `Pane::runYaziCommand` (227), `Pane::showTabContextMenu` (111)                                                                                         |
+| `src/app/settingswidgets.cpp`          |  2418 |       135 | `ThemeProfileManager::ThemeProfileManager` (123), `StyleSheetEditor::StyleSheetEditor` (108), `ColorPaletteEditor::ColorPaletteEditor` (108)                               |
+| `src/app/toolbarcustomizer.cpp`        |  2355 |        65 | `ToolbarCustomizer::handleToolbarDrop` (241), `ToolbarCustomizer::eventFilter` (195), `ToolbarCustomizer::ToolbarCustomizer` (159)                                         |
+
+Key pressure points:
+
+- `MainWindow::setupActions` registers every window action in one function,
+  about an eighth of `mainwindow.cpp`. Phase 1 starts there.
+- `SettingsDialog` pages are split across `settingsdialog.cpp` and
+  `integrationsettingspages.cpp`, but both define `SettingsDialog` members, so
+  the class itself stays the coordinator. Phases 2 and 3 split it by page
+  domain.
+- `Pane::Pane` and `FolderView::FolderView` build their whole widget trees and
+  connections in their constructors. They are outside phases 1 to 6; split them
+  before adding major new behaviour to either class.
 
 ## Execution strategy
 
@@ -45,6 +66,8 @@ Use vertical slices with behavior-preserving extractions:
 
 ## Phase 0 — Baseline and guardrails
 
+Issue: [#776](https://github.com/mikepadiernos/opus-fm/issues/776)
+
 ### Scope
 
 - Record baseline file/function complexity and key ownership boundaries.
@@ -52,10 +75,28 @@ Use vertical slices with behavior-preserving extractions:
 
 ### Actions
 
-1. Create a small maintenance issue set (one issue per phase below).
-2. Capture baseline metrics (file size + key functions touched per area).
+1. Create a small maintenance issue set (one issue per phase below): #776 to
+   #782, sub-issues of #775.
+2. Capture baseline metrics (file size + key functions touched per area): see
+   [Current hotspots](#current-hotspots-baseline).
 3. Define PR rules for refactor-only changes (no behavior changes unless
-   explicitly called out).
+   explicitly called out): see [Refactor guardrails](#refactor-guardrails) and
+   the [development guide](../development/README.md#branches-and-commits).
+
+### Refactor guardrails
+
+- **One extraction per commit:** move one domain at a time, so each diff is
+  mostly moved code.
+- **No behaviour changes:** keep action IDs, shortcuts, text, icons, settings
+  keys, signal order and error messages. Call out any unavoidable change in the
+  pull request and the commit message, with a test.
+- **Move, then tidy:** move code unchanged first; rename or simplify it in a
+  later commit.
+- **Tests stay green:** run the tests closest to the moved code, then the full
+  suite, before each pull request. Don't change existing tests to fit a
+  refactor, except to follow a moved header.
+- **Measure:** rerun `tools/analysis/hotspots.py` and record the change on the
+  phase issue.
 
 ### Exit criteria
 
@@ -77,7 +118,8 @@ Split `src/app/mainwindow.cpp` by domain, keeping `MainWindow` as orchestrator.
 - `src/app/mainwindow_appearance.cpp`
 - `src/app/mainwindow_workspace.cpp`
 
-(Names are suggestions; final naming should match existing style.)
+(Names are suggestions; final naming should match existing style. The result
+follows the existing `mainwindowtabs.cpp` naming.)
 
 ### First safe slice
 
@@ -89,6 +131,29 @@ changing action IDs, shortcuts, text or icons.
 - `MainWindow` build/tests pass.
 - No action ID/shortcut regressions.
 - `mainwindow.cpp` reduced significantly and easier to navigate.
+
+### Result
+
+Issue: [#777](https://github.com/mikepadiernos/opus-fm/issues/777)
+
+- `setupActions()` keeps the workspace and Settings actions and calls one
+  `setup…Actions(KActionCollection *)` member per menu, in the original
+  registration order: `mainwindowfileactions.cpp` (File, archives, disk images
+  and packages), `mainwindoweditactions.cpp`, `mainwindowviewactions.cpp`
+  (View, flat view, filters and panels), `mainwindowgoactions.cpp`,
+  `mainwindowtabs.cpp` and `mainwindowtagactions.cpp`. Expanding the calls
+  gives the original function body line for line.
+- The Nextcloud members move to `mainwindownextcloud.cpp`, and the workspace,
+  workspace appearance and Activity association members to
+  `mainwindowworkspaces.cpp`, unchanged.
+- Helpers that the split files share with `mainwindow.cpp` are in the private
+  `mainwindowinternal.h`; `passwordFolder()` became a private static member.
+- `mainwindow.cpp` went from 11082 to 8295 lines and its longest function from
+  1466 to 369 lines. `setupViewActions()` (564 lines) and `setupFileActions()`
+  (394) are now the longest registration functions.
+
+Candidates for a later pass: `showContextMenu()` (369 lines),
+`MainWindow::MainWindow` (351) and `updateActions()` (268).
 
 ## Phase 2 — `SettingsDialog` page extraction
 
@@ -115,6 +180,26 @@ Extract workspace profile import/export UI and backup-related page logic
 - Dialog behavior and stored settings are unchanged.
 - Existing settings and dialog tests stay green.
 
+### Result
+
+Issue: [#778](https://github.com/mikepadiernos/opus-fm/issues/778)
+
+- The pages follow the existing `integrationsettingspages.cpp` and
+  `keyboardsettingspages.cpp` pattern, one `<domain>settingspages.cpp` file of
+  `SettingsDialog` members per domain: `workspacesettingspages.cpp`
+  (Workspaces pages, workspace profile import and export, settings backups),
+  `appearancesettingspages.cpp`, `yazisettingspages.cpp` and
+  `taggingsettingspages.cpp`. The code moved unchanged, with the file-local
+  helpers that only it uses.
+- `folderRequester()`, which the Tagging pages share with others, joined the
+  `SettingsWidgets` factories.
+- `settingsdialog.cpp` went from 5931 to 3435 lines. It keeps the dialog
+  itself, navigation, saving, defaults, validation and the remaining general,
+  view, tool and editor pages.
+
+Candidates for a later pass: the constructor (428 lines) and
+`createSearchPage()` (157).
+
 ## Phase 3 — Integration settings isolation
 
 ### Scope
@@ -139,6 +224,26 @@ helper pair (e.g., `integrationsettingshelpers.*`) reused by extracted pages.
 
 - Integration pages remain functionally equivalent.
 - Existing integration settings tests pass unchanged.
+
+### Result
+
+Issue: [#779](https://github.com/mikepadiernos/opus-fm/issues/779)
+
+- The shared status group, status label, action button, button row, message
+  and System Settings helpers moved unchanged to `integrationsettingshelpers.*`,
+  in the `IntegrationSettings` namespace.
+- The pages split along the Preferences groups that show them:
+  `filemanagersettingspages.cpp` (default file manager and file chooser, with
+  the portal and activation helpers only they use, 367 lines),
+  `applicationsettingspages.cpp` (1148), `remotesettingspages.cpp` (1363) and
+  `securitysettingspages.cpp` (590). `integrationsettingspages.cpp` keeps the
+  other KDE Plasma tabs and went from 4551 to 1110 lines.
+- The [settings page guide](../development/settings-pages.md#placing-a-page)
+  lists the files, and pending tasks name the file that now holds each page.
+
+The longest functions are unchanged: `createNextcloudIntegrationPage()` (279
+lines) and the LAN sharing, remote drives and sync pages (186 to 193) are
+candidates for a later pass.
 
 ## Phase 4 — Shared parser and safety helpers
 
