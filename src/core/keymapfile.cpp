@@ -3,6 +3,7 @@
 #include "keymapfile.h"
 
 #include "appidentity.h"
+#include "formatversion.h"
 #include "navigationshortcuts.h"
 
 #include <KCoreConfigSkeleton>
@@ -316,11 +317,12 @@ std::optional<Keymap> fromJson(const QByteArray &json, const KCoreConfigSkeleton
         return reject();
     }
     const QJsonValue version = object.value(VersionKey);
-    if (!version.isDouble() || version.toDouble() != std::trunc(version.toDouble()) || version.toDouble() < 1) {
+    const FormatVersion::Check versionCheck = FormatVersion::check(version, Version);
+    if (versionCheck == FormatVersion::Check::Invalid) {
         reason = i18nc("@info", "The keymap has no valid format version.");
         return reject();
     }
-    if (version.toDouble() > Version) {
+    if (versionCheck == FormatVersion::Check::Newer) {
         reason = i18nc("@info %1 version number",
                        "The keymap uses format version %1, which needs a newer version of Plasma Opus.",
                        QString::number(version.toDouble(), 'f', 0));

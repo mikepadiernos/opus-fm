@@ -5,6 +5,7 @@
 #include "appfonts.h"
 #include "colorschemes.h"
 #include "foldercolorrules.h"
+#include "formatversion.h"
 #include "stylesheets.h"
 
 #include <KCoreConfigSkeleton>
@@ -350,11 +351,12 @@ ThemeProfiles::fromJson(const KCoreConfigSkeleton *settings, const QByteArray &j
         return reject();
     }
     const QJsonValue version = object.value(QStringLiteral("version"));
-    if (!version.isDouble() || version.toDouble() != std::trunc(version.toDouble()) || version.toDouble() < 1) {
+    const FormatVersion::Check versionCheck = FormatVersion::check(version, Version);
+    if (versionCheck == FormatVersion::Check::Invalid) {
         reason = i18nc("@info", "The theme profile has no valid format version.");
         return reject();
     }
-    if (version.toDouble() > Version) {
+    if (versionCheck == FormatVersion::Check::Newer) {
         reason = i18nc("@info",
                        "The theme profile uses format version %1, which needs a newer version of Plasma Opus.",
                        QString::number(version.toDouble(), 'f', 0));
