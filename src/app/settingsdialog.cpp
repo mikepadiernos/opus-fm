@@ -137,6 +137,7 @@ using SettingsWidgets::bound;
 using SettingsWidgets::checkBox;
 using SettingsWidgets::comboBox;
 using SettingsWidgets::explainUnavailable;
+using SettingsWidgets::folderRequester;
 using SettingsWidgets::pixelSpinBox;
 
 /// Adds a density choice and its custom space, enabled only for Custom.
@@ -178,14 +179,6 @@ KConfigGroup kioConfirmations()
 KConfigGroup selectionFilters()
 {
     return KSharedConfig::openConfig()->group(QStringLiteral("SelectionFilters"));
-}
-
-KUrlRequester *folderRequester(const QString &entry)
-{
-    auto *requester = new KUrlRequester;
-    requester->setObjectName(QStringLiteral("kcfg_") + entry);
-    requester->setMode(KFile::Directory | KFile::ExistingOnly);
-    return requester;
 }
 
 /// Opens a verified System Settings module and reports missing modules or launch failures.
