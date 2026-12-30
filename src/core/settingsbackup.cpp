@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "settingsbackup.h"
+
+#include "temporaryartifacts.h"
 #include "workspacecatalog.h"
 
 #include <KArchiveDirectory>
@@ -297,7 +299,7 @@ bool readArchive(const QString &archivePath, BackupContents *contents, QString *
         *error = i18nc("@info", "The backup contains locked settings or settings that expand environment variables, which must not be imported.");
         return false;
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         *error = i18nc("@info", "Could not create temporary files to check the backup.");
         return false;
@@ -625,7 +627,7 @@ createArchive(const QString &archivePath, const KSharedConfig::Ptr &appConfig, c
     if (!appConfig->syncNow() || !stateConfig->syncNow()) {
         return i18nc("@info", "Could not save the current settings before creating the backup.");
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         return i18nc("@info", "Could not create temporary files for the backup.");
     }
@@ -718,7 +720,7 @@ QString SettingsBackup::inspect(const QString &archivePath, Preview *preview, co
     if (!appConfig->syncNow() || !stateConfig->syncNow()) {
         return i18nc("@info", "Could not save the current settings to compare them with the backup.");
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         return i18nc("@info", "Could not create temporary files to compare the backup.");
     }
@@ -764,7 +766,7 @@ QString SettingsBackup::inspectWorkspaceProfiles(const QString &archivePath, con
     if (!readArchive(archivePath, &contents, &error)) {
         return error;
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         return i18nc("@info", "Could not create temporary files to inspect workspace profiles.");
     }
@@ -809,7 +811,7 @@ QString SettingsBackup::importWorkspaceProfiles(const QString &archivePath,
     if (!readArchive(archivePath, &contents, &error)) {
         return error;
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         return i18nc("@info", "Could not create temporary files to import workspace profiles.");
     }
@@ -921,7 +923,7 @@ SettingsBackup::applyPendingRestore(const QString &dataDirectory, const KSharedC
     if (!readFile(appPath, &oldAppConfig, &hadAppConfig, &error) || !readFile(statePath, &oldStateConfig, &hadStateConfig, &error)) {
         return error;
     }
-    QTemporaryDir temporary;
+    QTemporaryDir temporary(TemporaryArtifacts::folderTemplate(QStringLiteral("backup")));
     if (!temporary.isValid()) {
         return i18nc("@info", "Could not create temporary files for the restore.");
     }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "lanshare.h"
+
 #include "settings.h"
+#include "temporaryartifacts.h"
 
 #include <KLocalizedString>
 
@@ -591,7 +593,7 @@ Certificate createCertificate(const QList<QHostAddress> &addresses)
         result.error = i18nc("@info", "Install openssl to share over HTTPS.");
         return result;
     }
-    QTemporaryDir dir;
+    QTemporaryDir dir(TemporaryArtifacts::folderTemplate(QStringLiteral("certificate")));
     if (!dir.isValid()) {
         result.error = i18nc("@info", "Couldn't create a temporary folder for the certificate.");
         return result;
