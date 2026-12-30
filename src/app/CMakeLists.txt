@@ -187,7 +187,12 @@ add_library(opusfm_app STATIC
     libraryreviewdialog.h
     mainwindow.cpp
     mainwindow.h
+    mainwindoweditactions.cpp
+    mainwindowfileactions.cpp
+    mainwindowgoactions.cpp
     mainwindowtabs.cpp
+    mainwindowtagactions.cpp
+    mainwindowviewactions.cpp
     metadataeditdialog.cpp
     metadataeditdialog.h
     mediaview.cpp
