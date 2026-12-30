@@ -387,8 +387,11 @@ feature [#402](https://github.com/mikepadiernos/opus-fm/issues/402)):
   trash or delete it or anything inside it; its subfolders are hidden from the
   tree and Yazi columns. Unlocking lasts until **Lock Protected Folders**,
   **Lock** or **Lock All** under **Preferences › Security › Password-Gated
-  Folders**, or the end of the session; there is no idle auto-lock. The MCP
-  server treats every protected folder as locked.
+  Folders**, or the end of the session; there is no idle auto-lock. Locking a
+  Plasma Activity with the
+  [Plasma Workspaces widget](integrations/plasma-opus-kandies.md#locked-activities)
+  also locks every protected folder. The MCP server treats every protected
+  folder as locked.
 - **Not security:** The gate is not encryption or filesystem access control.
   Other file managers, terminals and processes with the same user permissions
   use the folder freely, and standard permissions and ACLs distinguish users and

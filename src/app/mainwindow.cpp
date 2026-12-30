@@ -6,6 +6,7 @@
 #include "actionavailability.h"
 #include "actionhelp.h"
 #include "activitycontroller.h"
+#include "activitylock.h"
 #include "activityreporting.h"
 #include "adminmode.h"
 #include "appearancedefaults.h"
@@ -773,6 +774,8 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
     if (!m_primary) {
         // Only the first window offers to apply Activity associations.
         m_activityController->setSource(new PlasmaActivitySource);
+        // Protected folders are not left open behind a locked Activity
+        connect(new ActivityLock(this), &ActivityLock::locked, FolderGates::instance(), &FolderGates::lockAll);
     }
     applyWorkspaceSelectorPlacement();
     m_combinedPanel->setWorkspaceLocations(m_workspaceLocations);
@@ -3849,6 +3852,11 @@ void MainWindow::setupActions()
     lockFolders->setText(i18nc("@action", "Lock Protected Folders"));
     lockFolders->setToolTip(i18nc("@info:tooltip", "Lock every unlocked password-protected folder again"));
     lockFolders->setIcon(SymbolicIcon::fromTheme(QStringLiteral("object-locked")));
+    QAction *lockActivity = actions->addAction(QStringLiteral("lock_activity"), this, &ActivityLock::lockCurrent);
+    lockActivity->setText(i18nc("@action", "Lock This Activity"));
+    lockActivity->setToolTip(i18nc("@info:tooltip", "Ask for your password or fingerprint before this Plasma Activity can be used again"));
+    lockActivity->setIcon(SymbolicIcon::fromTheme(QStringLiteral("system-lock-screen")));
+    lockActivity->setVisible(ActivityLock::isInstalled());
     connect(FolderGates::instance(), &FolderGates::changed, this, &MainWindow::updateActions);
     QAction *mountManager = actions->addAction(QStringLiteral("mount_manager"), this, &MainWindow::showMountManager);
     mountManager->setText(i18nc("@action", "Mount Manager…"));
