@@ -2,6 +2,8 @@
 
 #include "kwinintegration.h"
 
+#include "temporaryartifacts.h"
+
 #include <KConfig>
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -333,7 +335,7 @@ void KWinIntegration::install()
         return;
     }
     m_busy = true;
-    auto directory = std::make_shared<QTemporaryDir>();
+    auto directory = std::make_shared<QTemporaryDir>(TemporaryArtifacts::folderTemplate(QStringLiteral("kwin-script")));
     const QString source = directory->isValid() ? extractPackage(directory->path()) : QString();
     if (source.isEmpty()) {
         finishOperation(i18nc("@info", "Could not prepare the KWin script package."));

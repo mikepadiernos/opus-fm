@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "nextcloudsharesdialog.h"
+
+#include "httpserverfixture.h"
 #include "nextcloudaccount.h"
 #include "nextcloudmenu.h"
 
@@ -18,8 +20,6 @@
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTest>
 #include <QTreeWidget>
 #include <QUrlQuery>
@@ -146,7 +146,7 @@ class NextcloudSharesDialogTest : public QObject
     Q_OBJECT
 
 private:
-    QTcpServer m_server;
+    LocalHttpServer m_server;
     QList<Request> m_requests;
     MemoryStore m_store;
     bool m_sharingMissing = false;
@@ -236,40 +236,15 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
-        QVERIFY(m_server.listen(QHostAddress::LocalHost));
-        connect(&m_server, &QTcpServer::newConnection, this, [this] {
-            while (QTcpSocket *socket = m_server.nextPendingConnection()) {
-                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                connect(socket, &QTcpSocket::readyRead, this, [this, socket, data = QByteArray()]() mutable {
-                    data += socket->readAll();
-                    const int end = data.indexOf("\r\n\r\n");
-                    if (end < 0) {
-                        return;
-                    }
-                    Request request;
-                    const QList<QByteArray> lines = data.left(end).split('\n');
-                    const QList<QByteArray> start = lines.first().trimmed().split(' ');
-                    request.method = start.value(0);
-                    const QByteArray target = start.value(1);
-                    request.path = target.split('?').first();
-                    request.query = QUrlQuery(QString::fromUtf8(target.mid(request.path.size() + 1)));
-                    int length = 0;
-                    for (const QByteArray &line : lines.mid(1)) {
-                        const int colon = line.indexOf(':');
-                        if (colon > 0 && line.left(colon).trimmed().toLower() == "content-length") {
-                            length = line.mid(colon + 1).trimmed().toInt();
-                        }
-                    }
-                    if (data.size() < end + 4 + length) {
-                        return;
-                    }
-                    request.body = data.mid(end + 4, length);
-                    m_requests.append(request);
-                    socket->write(respond(request));
-                    socket->disconnectFromHost();
-                });
-            }
-        });
+        QVERIFY(m_server.start([this](const HttpRequest &received) {
+            Request request;
+            request.method = received.method;
+            request.path = received.target.split('?').first();
+            request.query = QUrlQuery(QString::fromUtf8(received.target.mid(request.path.size() + 1)));
+            request.body = received.body;
+            m_requests.append(request);
+            return respond(request);
+        }));
     }
 
     void init()

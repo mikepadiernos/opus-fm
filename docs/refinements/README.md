@@ -54,8 +54,9 @@ features. They are engineering plans, not roadmap completion markers.
 
 - [Code health refactor plan](07-code-health-refactor-plan.md): staged
   decomposition of large UI coordinators, shared validation helpers and
-  traceable edge-case verification, with its baseline and refactor guardrails.
-  In progress under [#775](https://github.com/mikepadiernos/opus-fm/issues/775).
+  traceable edge-case verification, with its baseline, refactor guardrails and
+  the result of each phase. Merged under
+  [#775](https://github.com/mikepadiernos/opus-fm/issues/775).
 - [Code health refactor issue drafts](08-code-health-issue-drafts.md):
   board-ready parent and child issue drafts with acceptance criteria and test
   commands.

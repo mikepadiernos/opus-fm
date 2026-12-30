@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "folderview.h"
+
+#include "httpserverfixture.h"
 #include "informationpanel.h"
 #include "mainwindow.h"
 #include "nextcloudaccount.h"
@@ -22,8 +24,6 @@
 #include <QLabel>
 #include <QScopeGuard>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTest>
 #include <QToolButton>
 #include <QUrlQuery>
@@ -65,7 +65,7 @@ class NextcloudPreviewTest : public QObject
     Q_OBJECT
 
 private:
-    QTcpServer m_server;
+    LocalHttpServer m_server;
     /// The requests received, as "METHOD path?query".
     QList<QByteArray> m_requests;
     /// Whether the server renders previews; otherwise it answers 404.
@@ -144,33 +144,9 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
-        QVERIFY(m_server.listen(QHostAddress::LocalHost));
-        connect(&m_server, &QTcpServer::newConnection, this, [this] {
-            while (QTcpSocket *socket = m_server.nextPendingConnection()) {
-                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                connect(socket, &QTcpSocket::readyRead, this, [this, socket, data = QByteArray()]() mutable {
-                    data += socket->readAll();
-                    const int end = data.indexOf("\r\n\r\n");
-                    if (end < 0) {
-                        return;
-                    }
-                    const QList<QByteArray> lines = data.left(end).split('\n');
-                    int length = 0;
-                    for (const QByteArray &line : lines.mid(1)) {
-                        const int colon = line.indexOf(':');
-                        if (line.left(colon).trimmed().toLower() == "content-length") {
-                            length = line.mid(colon + 1).trimmed().toInt();
-                        }
-                    }
-                    if (data.size() < end + 4 + length) {
-                        return;
-                    }
-                    const QList<QByteArray> start = lines.first().trimmed().split(' ');
-                    socket->write(respond(start.value(0), start.value(1)));
-                    socket->disconnectFromHost();
-                });
-            }
-        });
+        QVERIFY(m_server.start([this](const HttpRequest &request) {
+            return respond(request.method, request.target);
+        }));
     }
 
     void init()

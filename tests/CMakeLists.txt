@@ -142,6 +142,7 @@ ecm_add_tests(
     foldercomparisontest.cpp
     foldersynctest.cpp
     foldersyncprofilestest.cpp
+    formatversiontest.cpp
     flatviewtest.cpp
     hiddenfolderstest.cpp
     ignorelisttest.cpp
@@ -240,6 +241,7 @@ ecm_add_tests(
     symboliciconstest.cpp
     tabmodeltest.cpp
     taglibrarytest.cpp
+    temporaryartifactstest.cpp
     terminalproviderstest.cpp
     textmatchtest.cpp
     thumbnailcachetest.cpp
@@ -1105,6 +1107,10 @@ find_program(OPUSFM_DBUS_RUN_SESSION dbus-run-session)
 if(Python3_Interpreter_FOUND)
     add_test(NAME opusfm-benchmark-tools COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/benchmark/test_benchmarks.py)
     set_tests_properties(opusfm-benchmark-tools PROPERTIES ENVIRONMENT PYTHONDONTWRITEBYTECODE=1)
+    # The edge-case map in docs/EDGE.md and the tests of its check.
+    add_test(NAME opusfm-edge-traceability COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/testing/edgetraceability.py)
+    add_test(NAME opusfm-edge-traceability-tool COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/testing/test_edgetraceability.py)
+    set_tests_properties(opusfm-edge-traceability opusfm-edge-traceability-tool PROPERTIES ENVIRONMENT PYTHONDONTWRITEBYTECODE=1)
     if(OPUSFM_DBUS_RUN_SESSION)
         add_test(NAME opusfm-startup-check
             COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/benchmark/startup.py
