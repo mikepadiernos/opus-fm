@@ -55,7 +55,6 @@
 #include "filetypeplaces.h"
 #include "foldercolors.h"
 #include "foldercomparisondialog.h"
-#include "foldergatedialog.h"
 #include "foldergates.h"
 #include "foldermetadata.h"
 #include "foldersizes.h"
@@ -87,13 +86,7 @@
 #include "mainwindowinternal.h"
 #include "mountbackend.h"
 #include "mountmanagerdialog.h"
-#include "nextcloudaccountsdialog.h"
-#include "nextcloudassetsdialog.h"
-#include "nextclouddesktop.h"
-#include "nextcloudmenu.h"
 #include "nextcloudphotosdialog.h"
-#include "nextcloudsharesdialog.h"
-#include "nextcloudtagsdialog.h"
 #include "onlineaccountsmenu.h"
 #include "operationhistory.h"
 #include "operationsdialog.h"
@@ -112,13 +105,11 @@
 #include "searchdefaults.h"
 #include "searchpanel.h"
 #include "searchquery.h"
-#include "searchtoolbaraction.h"
 #include "sendbyemaildialog.h"
 #include "session.h"
 #include "settings.h"
 #include "settingsdialog.h"
 #include "shortcutguard.h"
-#include "shortcuthintpopup.h"
 #include "shortcutreference.h"
 #include "startup.h"
 #include "startupprofile.h"
@@ -146,7 +137,6 @@
 #include "windowfit.h"
 #include "windowsequencehints.h"
 #include "windowshortcuts.h"
-#include "workspaceappearance.h"
 #include "workspacedialog.h"
 #include "workspacelocations.h"
 #include "yazicolumns.h"
@@ -169,19 +159,15 @@
 #include <KGuiItem>
 #include <KHamburgerMenu>
 #include <KHelpMenu>
-#include <KIO/ApplicationLauncherJob>
 #include <KIO/AuthInfo>
 #include <KIO/CommandLauncherJob>
 #include <KIO/CopyJob>
 #include <KIO/DirectorySizeJob>
-#include <KIO/DropJob>
 #include <KIO/FileSystemFreeSpaceJob>
 #include <KIO/FileUndoManager>
 #include <KIO/Global>
-#include <KIO/JobUiDelegateFactory>
 #include <KIO/ListJob>
 #include <KIO/MkdirJob>
-#include <KIO/PreviewJob>
 #include <KJobWidgets>
 #include <KLocalizedString>
 #include <KMessageBox>
@@ -191,7 +177,6 @@
 #include <KPropertiesDialog>
 #include <KProtocolInfo>
 #include <KSelectAction>
-#include <KService>
 #include <KSharedConfig>
 #include <KStandardAction>
 #include <KStandardShortcut>
@@ -203,7 +188,6 @@
 #include <KWindowSystem>
 #include <KX11Extras>
 #include <KXMLGUIFactory>
-#include <Solid/Device>
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -221,7 +205,6 @@
 #include <QDomDocument>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QFileSystemWatcher>
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
