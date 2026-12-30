@@ -142,6 +142,7 @@ ecm_add_tests(
     foldercomparisontest.cpp
     foldersynctest.cpp
     foldersyncprofilestest.cpp
+    formatversiontest.cpp
     flatviewtest.cpp
     hiddenfolderstest.cpp
     ignorelisttest.cpp
