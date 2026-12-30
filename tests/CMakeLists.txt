@@ -127,6 +127,8 @@ ecm_add_tests(
     customcommandstest.cpp
     diskimagestest.cpp
     downloadcapturetest.cpp
+    downloaddetailstest.cpp
+    downloadfolderstest.cpp
     downloadlinkstest.cpp
     downloadmanagertest.cpp
     favoritesmodeltest.cpp

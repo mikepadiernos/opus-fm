@@ -134,9 +134,23 @@ private Q_SLOTS:
         QVERIFY(fixture.tray->trayIconShown());
         QMenu *menu = fixture.tray->contextMenu();
         QVERIFY(menu);
-        for (const char *name : {"trayShowHide", "trayOpenHome", "trayTransfers", "trayCloudSync", "trayCloudActivity"}) {
+        for (const char *name :
+             {"trayShowHide", "trayOpenHome", "trayTransfers", "trayCloudSync", "trayCloudActivity", "trayDownloads", "trayClipboardCapture"}) {
             QVERIFY2(menu->findChild<QAction *>(QLatin1String(name)), name);
         }
+        // The tray menu turns capturing copied links on and off, and opens Downloads (M44).
+        QSignalSpy downloads(fixture.tray, &DesktopTray::downloadsRequested);
+        menu->findChild<QAction *>(QStringLiteral("trayDownloads"))->trigger();
+        QCOMPARE(downloads.count(), 1);
+        QAction *capture = menu->findChild<QAction *>(QStringLiteral("trayClipboardCapture"));
+        QVERIFY(capture->isCheckable());
+        Q_EMIT menu->aboutToShow();
+        QCOMPARE(capture->isChecked(), Settings::clipboardCapture());
+        const bool before = Settings::clipboardCapture();
+        capture->trigger();
+        QCOMPARE(Settings::clipboardCapture(), !before);
+        capture->trigger();
+        QCOMPARE(Settings::clipboardCapture(), before);
 
         Settings::setShowTrayIcon(false);
         fixture.tray->applySettings();
