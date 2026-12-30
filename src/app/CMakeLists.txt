@@ -25,6 +25,7 @@ add_library(opusfm_app STATIC
     appearancestyle.h
     applicationpackagedialog.cpp
     applicationpackagedialog.h
+    applicationsettingspages.cpp
     batchconversiondialog.cpp
     batchconversiondialog.h
     batchrenamedialog.cpp
@@ -87,6 +88,7 @@ add_library(opusfm_app STATIC
     fileencryptiondialog.h
     filemanagerservice.cpp
     filemanagerservice.h
+    filemanagersettingspages.cpp
     filesplitdialog.cpp
     filesplitdialog.h
     fileoperations.cpp
@@ -237,6 +239,7 @@ add_library(opusfm_app STATIC
     remoteprofilesdialog.h
     remoteprofileseditor.cpp
     remoteprofileseditor.h
+    remotesettingspages.cpp
     previewpanel.cpp
     previewpanel.h
     rebalancingsplitter.cpp
@@ -249,6 +252,7 @@ add_library(opusfm_app STATIC
     searchtoolbaraction.h
     searchwidget.cpp
     searchwidget.h
+    securitysettingspages.cpp
     sendbyemaildialog.cpp
     sendbyemaildialog.h
     settingsdialog.cpp
