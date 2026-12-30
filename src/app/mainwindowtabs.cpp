@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// MainWindow: moving a tab into a new window.
+// MainWindow: tab actions and moving a tab into a new window.
 
 #include "mainwindow.h"
 
 #include "pane.h"
 #include "session.h"
+#include "symbolicicon.h"
 #include "tabmodel.h"
 
+#include <KActionCollection>
 #include <KLocalizedString>
 #include <KToggleAction>
 
@@ -83,4 +85,56 @@ MainWindow *MainWindow::moveTabToNewWindow(Pane *pane, int index, const QPoint &
     window->raise();
     window->activateWindow();
     return window;
+}
+
+void MainWindow::setupTabActions(KActionCollection *actions)
+{
+    QAction *newTab = actions->addAction(QStringLiteral("new_tab"), this, [this] {
+        activePane()->newTab();
+    });
+    newTab->setText(i18nc("@action", "New Tab"));
+    newTab->setToolTip(i18nc("@info:tooltip", "Open a new tab in the active pane"));
+    newTab->setIcon(QIcon::fromTheme(QStringLiteral("tab-new")));
+    actions->setDefaultShortcut(newTab, Qt::CTRL | Qt::Key_T);
+
+    QAction *closeTab = actions->addAction(QStringLiteral("close_tab"), this, [this] {
+        activePane()->closeCurrentTab();
+    });
+    closeTab->setText(i18nc("@action", "Close Tab"));
+    closeTab->setIcon(QIcon::fromTheme(QStringLiteral("tab-close")));
+    actions->setDefaultShortcut(closeTab, Qt::CTRL | Qt::Key_W);
+
+    QAction *reopenTab = actions->addAction(QStringLiteral("reopen_closed_tab"), this, [this] {
+        activePane()->tabs()->reopenClosedTab();
+    });
+    reopenTab->setText(i18nc("@action", "Reopen Closed Tab"));
+    reopenTab->setIcon(QIcon::fromTheme(QStringLiteral("edit-undo")));
+    actions->setDefaultShortcut(reopenTab, Qt::CTRL | Qt::SHIFT | Qt::Key_T);
+
+    QAction *nextTab = actions->addAction(QStringLiteral("next_tab"), this, [this] {
+        activePane()->tabs()->activateNext();
+    });
+    nextTab->setText(i18nc("@action", "Next Tab"));
+    actions->setDefaultShortcut(nextTab, Qt::CTRL | Qt::Key_Tab);
+
+    QAction *previousTab = actions->addAction(QStringLiteral("previous_tab"), this, [this] {
+        activePane()->tabs()->activatePrevious();
+    });
+    previousTab->setText(i18nc("@action", "Previous Tab"));
+    actions->setDefaultShortcut(previousTab, Qt::CTRL | Qt::SHIFT | Qt::Key_Tab);
+
+    QAction *lastTab = actions->addAction(QStringLiteral("activate_last_tab"), this, [this] {
+        TabModel *tabs = activePane()->tabs();
+        tabs->setCurrentIndex(tabs->count() - 1);
+    });
+    lastTab->setText(i18nc("@action", "Activate Last Tab"));
+    lastTab->setIcon(SymbolicIcon::fromTheme(QStringLiteral("go-last-view")));
+
+    for (int i = 1; i <= 9; ++i) {
+        QAction *tabN = actions->addAction(QStringLiteral("activate_tab_%1").arg(i), this, [this, i] {
+            activePane()->tabs()->setCurrentIndex(i - 1);
+        });
+        tabN->setText(i18nc("@action %1 is a tab number", "Activate Tab %1", i));
+        actions->setDefaultShortcut(tabN, QKeySequence(Qt::CTRL | static_cast<Qt::Key>(Qt::Key_0 + i)));
+    }
 }

@@ -17,6 +17,7 @@
 #include <functional>
 #include <optional>
 
+class KUrlRequester;
 class QCheckBox;
 class QFormLayout;
 class QLabel;
@@ -28,6 +29,8 @@ namespace SettingsWidgets
 QComboBox *comboBox(const QString &entry, const QStringList &choices);
 QCheckBox *checkBox(const QString &entry, const QString &text);
 QSpinBox *pixelSpinBox(const QString &entry, int minimum, int maximum);
+/// A requester for an existing folder.
+KUrlRequester *folderRequester(const QString &entry);
 
 /**
  * Explains why @p dependent is unavailable while it's disabled, in its tooltip

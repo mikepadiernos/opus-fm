@@ -22,9 +22,9 @@ layouts, interaction, settings, performance and testing, guided by the
 > [acceptance records](../acceptance/README.md). The seven subsection plans
 > preserve their implementation details and original proposals.
 
-The cross-cutting code-health plans remain proposals outside the merged M32
-scope. Check current issue and board state before starting any follow-up, and
-follow the [project workflow](../../CLAUDE.md#project-workflow).
+The cross-cutting code-health plans are outside the merged M32 scope. Check
+current issue and board state before starting any follow-up, and follow the
+[project workflow](../../CLAUDE.md#project-workflow).
 
 ## Contents
 
@@ -54,7 +54,8 @@ features. They are engineering plans, not roadmap completion markers.
 
 - [Code health refactor plan](07-code-health-refactor-plan.md): staged
   decomposition of large UI coordinators, shared validation helpers and
-  traceable edge-case verification.
+  traceable edge-case verification, with its baseline and refactor guardrails.
+  In progress under [#775](https://github.com/mikepadiernos/opus-fm/issues/775).
 - [Code health refactor issue drafts](08-code-health-issue-drafts.md):
   board-ready parent and child issue drafts with acceptance criteria and test
   commands.

@@ -20,10 +20,12 @@ add_library(opusfm_app STATIC
     appimageintegrator.h
     appimagelauncher.cpp
     appimagelauncher.h
+    appearancesettingspages.cpp
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp
     applicationpackagedialog.h
+    applicationsettingspages.cpp
     batchconversiondialog.cpp
     batchconversiondialog.h
     batchrenamedialog.cpp
@@ -86,6 +88,7 @@ add_library(opusfm_app STATIC
     fileencryptiondialog.h
     filemanagerservice.cpp
     filemanagerservice.h
+    filemanagersettingspages.cpp
     filesplitdialog.cpp
     filesplitdialog.h
     fileoperations.cpp
@@ -163,6 +166,8 @@ add_library(opusfm_app STATIC
     imagecomparisonview.h
     informationpanel.cpp
     informationpanel.h
+    integrationsettingshelpers.cpp
+    integrationsettingshelpers.h
     integrationsettingspages.cpp
     keyboardhintoverlay.cpp
     keyboardhintoverlay.h
@@ -187,7 +192,14 @@ add_library(opusfm_app STATIC
     libraryreviewdialog.h
     mainwindow.cpp
     mainwindow.h
+    mainwindoweditactions.cpp
+    mainwindowfileactions.cpp
+    mainwindowgoactions.cpp
+    mainwindownextcloud.cpp
     mainwindowtabs.cpp
+    mainwindowtagactions.cpp
+    mainwindowviewactions.cpp
+    mainwindowworkspaces.cpp
     metadataeditdialog.cpp
     metadataeditdialog.h
     mediaview.cpp
@@ -227,6 +239,7 @@ add_library(opusfm_app STATIC
     remoteprofilesdialog.h
     remoteprofileseditor.cpp
     remoteprofileseditor.h
+    remotesettingspages.cpp
     previewpanel.cpp
     previewpanel.h
     rebalancingsplitter.cpp
@@ -239,6 +252,7 @@ add_library(opusfm_app STATIC
     searchtoolbaraction.h
     searchwidget.cpp
     searchwidget.h
+    securitysettingspages.cpp
     sendbyemaildialog.cpp
     sendbyemaildialog.h
     settingsdialog.cpp
@@ -284,6 +298,7 @@ add_library(opusfm_app STATIC
     taggingcontroller.h
     taggingsettings.cpp
     taggingsettings.h
+    taggingsettingspages.cpp
     taggroupdialog.cpp
     taggroupdialog.h
     taggroupmanagerwidget.cpp
@@ -322,6 +337,7 @@ add_library(opusfm_app STATIC
     workspaceappearanceeditor.h
     workspacelocations.cpp
     workspacelocations.h
+    workspacesettingspages.cpp
     workspacevaultsettings.cpp
     workspacevaultsettings.h
     yazicolumns.cpp
@@ -330,6 +346,7 @@ add_library(opusfm_app STATIC
     yazikeys.h
     yazipreview.cpp
     yazipreview.h
+    yazisettingspages.cpp
     opusfm.qrc
     branding.qrc
 )
