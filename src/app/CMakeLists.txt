@@ -5,6 +5,8 @@ add_library(opusfm_app STATIC
     activityassociationseditor.h
     activitycontroller.cpp
     activitycontroller.h
+    activitylock.cpp
+    activitylock.h
     activityreporting.cpp
     activityreporting.h
     adaptivescrollarea.cpp
@@ -102,6 +104,8 @@ add_library(opusfm_app STATIC
     lansharedialog.h
     listfilterfield.cpp
     listfilterfield.h
+    listingduplicates.cpp
+    listingduplicates.h
     dockextentkeeper.cpp
     dockextentkeeper.h
     downloadcapturesettings.cpp

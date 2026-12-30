@@ -4,7 +4,9 @@
 // items from KIO twice (#1236); the view lists the folder again so that each
 // item shows once.
 
+#include "foldertree.h"
 #include "folderview.h"
+#include "yazicolumns.h"
 
 #include <KDirLister>
 
@@ -12,9 +14,11 @@
 #include <QDir>
 #include <QFile>
 #include <QItemSelectionModel>
+#include <QListView>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTreeView>
 
 using namespace Qt::StringLiterals;
 
@@ -28,6 +32,16 @@ bool makeFiles(const QString &folder, int count)
     for (int i = 0; i < count; ++i) {
         QFile file(QDir(folder).filePath(u"file-%1.txt"_s.arg(i, 5, 10, QLatin1Char('0'))));
         if (!file.open(QIODevice::WriteOnly)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool makeFolders(const QString &parent, int count)
+{
+    for (int i = 0; i < count; ++i) {
+        if (!QDir().mkpath(QDir(parent).filePath(u"folder-%1"_s.arg(i)))) {
             return false;
         }
     }
@@ -104,6 +118,60 @@ private Q_SLOTS:
         QVERIFY(!view.isLoading());
     }
 
+    void folderTreeListsAgainWhenFoldersArriveTwice()
+    {
+        QTemporaryDir dir;
+        QVERIFY(makeFolders(dir.path(), 4));
+        const QUrl root = QUrl::fromLocalFile(dir.path());
+        FolderTree tree({root});
+        tree.show();
+        auto *view = tree.findChild<QTreeView *>();
+        QVERIFY(view);
+        QTRY_COMPARE(view->model()->rowCount(), 1);
+        tree.reveal(QUrl::fromLocalFile(dir.filePath(u"folder-2"_s)));
+        const auto children = [view] {
+            return view->model()->rowCount(view->model()->index(0, 0));
+        };
+        QTRY_COMPARE(children(), 4);
+        auto *lister = tree.findChild<KDirLister *>();
+        QVERIFY(lister);
+        QTRY_VERIFY(lister->isFinished());
+
+        Q_EMIT lister->itemsAdded(root, lister->itemsForDir(root));
+        QCOMPARE(children(), 8);
+        QTRY_COMPARE(children(), 4);
+        QTest::qWait(50);
+        QCOMPARE(children(), 4);
+        // The tree stays expanded, with the revealed folder selected.
+        QTRY_VERIFY(view->isExpanded(view->model()->index(0, 0)));
+        QTRY_COMPARE(view->currentIndex().data().toString(), u"folder-2"_s);
+    }
+
+    void yaziParentColumnListsAgainWhenItemsArriveTwice()
+    {
+        QTemporaryDir dir;
+        QVERIFY(makeFolders(dir.path(), 3));
+        const QUrl parent = QUrl::fromLocalFile(dir.path());
+        YaziColumns columns;
+        columns.setUrl(QUrl::fromLocalFile(dir.filePath(u"folder-1"_s)));
+        auto *column = columns.findChild<QListView *>(u"yaziParentColumn"_s);
+        QVERIFY(column);
+        QTRY_COMPARE(column->model()->rowCount(), 3);
+        KDirLister *lister = nullptr;
+        const QList<KDirLister *> listers = columns.findChildren<KDirLister *>();
+        for (KDirLister *candidate : listers) {
+            if (candidate->url().adjusted(QUrl::StripTrailingSlash) == parent.adjusted(QUrl::StripTrailingSlash)) {
+                lister = candidate;
+            }
+        }
+        QVERIFY(lister);
+        QTRY_VERIFY(lister->isFinished());
+
+        Q_EMIT lister->itemsAdded(parent, lister->items());
+        QCOMPARE(column->model()->rowCount(), 6);
+        QTRY_COMPARE(column->model()->rowCount(), 3);
+    }
+
     void viewsListingAFolderTogetherShowEachItemOnce()
     {
         // The race depends on when KIO's items arrive, so several fresh folders are listed.
@@ -115,12 +183,22 @@ private Q_SLOTS:
             const QUrl folder = QUrl::fromLocalFile(path);
             FolderView first;
             FolderView second;
-            first.setUrl(folder);
             if (round % 2) {
-                // Join once some items have arrived, as a second tab opening the same folder does.
-                QTRY_VERIFY(first.itemCount() > 0 || !first.isLoading());
+                // Join while the first view is still listing, right after its first items, which always
+                // makes KIO send the joining lister a batch twice.
+                connect(
+                    first.findChild<KDirLister *>(),
+                    &KDirLister::itemsAdded,
+                    &second,
+                    [&second, folder] {
+                        second.setUrl(folder);
+                    },
+                    Qt::SingleShotConnection);
+                first.setUrl(folder);
+            } else {
+                first.setUrl(folder);
+                second.setUrl(folder);
             }
-            second.setUrl(folder);
             QTRY_VERIFY_WITH_TIMEOUT(!first.isLoading() && !second.isLoading(), 30000);
             QTRY_COMPARE_WITH_TIMEOUT(first.itemCount(), files, 10000);
             QTRY_COMPARE_WITH_TIMEOUT(second.itemCount(), files, 10000);

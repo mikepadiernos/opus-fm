@@ -785,6 +785,12 @@ ecm_add_test(motioneffectstest.cpp
     GUI
 )
 
+ecm_add_test(activitylocktest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::DBus Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(activitycontrollertest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"
