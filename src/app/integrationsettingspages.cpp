@@ -1,117 +1,56 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+// SettingsDialog: the KDE Plasma integration pages other than File Manager: notifications, the system tray, shortcuts,
+// Activities, KDE Connect, KRunner, Online Accounts, the Mount Manager, KWin and Baloo.
+
 #include "settingsdialog.h"
 
 #include "activityassociationseditor.h"
 #include "activitycontroller.h"
 #include "appidentity.h"
-#include "appimagemanager.h"
-#include "apppackages.h"
-#include "atuin.h"
-#include "cloudactivity.h"
 #include "cloudsync.h"
-#include "cloudsyncdialog.h"
-#include "cloudsyncrunner.h"
-#include "defaultfilemanager.h"
 #include "desktoptray.h"
-#include "documentformats.h"
-#include "editorproviders.h"
 #include "favoritesmodel.h"
-#include "filechooser.h"
-#include "fileencryption.h"
-#include "filemanagerservice.h"
 #include "filetypeplaces.h"
-#include "foldergatedialog.h"
-#include "foldergates.h"
 #include "indexbackend.h"
 #include "indexstatus.h"
 #include "integrationsettingshelpers.h"
 #include "keybindings.h"
 #include "kwinintegration.h"
 #include "kwinscript.h"
-#include "lanshare.h"
-#include "mailhandoff.h"
-#include "mailmessage.h"
-#include "mcpsettings.h"
-#include "mediabackend.h"
 #include "motioneffects.h"
 #include "nextcloudaccount.h"
-#include "nextcloudaccountsdialog.h"
-#include "nextclouddesktop.h"
-#include "nextcloudmenu.h"
-#include "officeapps.h"
 #include "onlineaccounts.h"
-#include "plasmavaultmenu.h"
 #include "plasmavaults.h"
 #include "portalsetup.h"
-#include "rclone.h"
-#include "remotemounts.h"
-#include "remoteprofiles.h"
-#include "remoteprofileseditor.h"
-#include "rsyncsync.h"
 #include "runnermatches.h"
 #include "settings.h"
-#include "settingseffect.h"
 #include "settingsscopenotes.h"
 #include "settingswidgets.h"
 #include "statusreader.h"
 #include "symbolicicon.h"
-#include "systemsettingsmodule.h"
-#include "terminalproviders.h"
 #include "traypolicy.h"
-#include "vaultsettings.h"
-#include "workspacelocations.h"
-#include "workspacevaultsettings.h"
-
-#ifdef OPUSFM_HAVE_MPV
-#include "mpvvideowidget.h"
-#endif
 
 #include <KActionCollection>
-#include <KApplicationTrader>
-#include <KConfigGroup>
 #include <KGlobalAccel>
-#include <KIO/ApplicationLauncherJob>
-#include <KIO/JobUiDelegateFactory>
 #include <KKeySequenceWidget>
 #include <KLocalizedString>
 #include <KMessageBox>
 #include <KMessageWidget>
-#include <KParts/PartLoader>
-#include <KPluginMetaData>
 #include <KProtocolInfo>
-#include <KSandbox>
-#include <KService>
 #include <KSharedConfig>
 #include <KToolBar>
-#include <KUrlRequester>
 #include <KXmlGuiWindow>
 
-#include <QApplication>
 #include <QCheckBox>
-#include <QClipboard>
-#include <QComboBox>
-#include <QDir>
-#include <QFileDialog>
-#include <QFileInfo>
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
-#include <QGuiApplication>
-#include <QHBoxLayout>
-#include <QHeaderView>
 #include <QLabel>
-#include <QLineEdit>
 #include <QLocale>
 #include <QPointer>
 #include <QPushButton>
-#include <QScrollArea>
-#include <QSet>
 #include <QSpinBox>
-#include <QStandardItemModel>
-#include <QStandardPaths>
-#include <QTimer>
-#include <QTreeWidget>
 #include <QUrl>
 #include <QVBoxLayout>
 
