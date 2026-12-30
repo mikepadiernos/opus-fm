@@ -164,6 +164,8 @@ add_library(opusfm_app STATIC
     imagecomparisonview.h
     informationpanel.cpp
     informationpanel.h
+    integrationsettingshelpers.cpp
+    integrationsettingshelpers.h
     integrationsettingspages.cpp
     keyboardhintoverlay.cpp
     keyboardhintoverlay.h
