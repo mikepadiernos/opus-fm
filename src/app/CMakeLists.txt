@@ -190,9 +190,11 @@ add_library(opusfm_app STATIC
     mainwindoweditactions.cpp
     mainwindowfileactions.cpp
     mainwindowgoactions.cpp
+    mainwindownextcloud.cpp
     mainwindowtabs.cpp
     mainwindowtagactions.cpp
     mainwindowviewactions.cpp
+    mainwindowworkspaces.cpp
     metadataeditdialog.cpp
     metadataeditdialog.h
     mediaview.cpp
