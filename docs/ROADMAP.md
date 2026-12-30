@@ -27,28 +27,30 @@ Manager behaviour that informs its parity goals.
 Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
-`main`; ![Planned][planned] means the group has not started. Some merged
+`main`; ![Development][development] means work on the group has started;
+![Planned][planned] means the group has not started. Some merged
 features in M27–M31 and M33–M42 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                         | Status            | Jump to                                  |
-| ---------- | --------------------------------------------- | ----------------- | ---------------------------------------- |
-| M01–M04    | Core dual pane and listing depth              | ![Merged][merged] | [M01](#m01-core-dual-pane)               |
-| M05–M08    | Preview, gallery and editor                   | ![Merged][merged] | [M05](#m05-preview-and-gallery)          |
-| M09–M14    | Tools, interface customization, translations  | ![Merged][merged] | [M09](#m09-tools)                        |
-| M15–M16    | Workspaces and their settings                 | ![Merged][merged] | [M15](#m15-workspaces)                   |
-| M17–M18    | Themes and their settings                     | ![Merged][merged] | [M17](#m17-themes)                       |
-| M19–M20    | Branding and its settings                     | ![Merged][merged] | [M19](#m19-branding)                     |
-| M21–M22    | Advanced search and its settings              | ![Merged][merged] | [M21](#m21-advanced-search)              |
-| M23–M24    | Native tagging and its settings               | ![Merged][merged] | [M23](#m23-native-tagging)               |
-| M25–M26    | Yazi mode and its settings                    | ![Merged][merged] | [M25](#m25-yazi-mode)                    |
-| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged] | [M27](#m27-integrations)                 |
-| M32        | Refinements                                   | ![Merged][merged] | [M32](#m32-refinements)                  |
-| M33–M34    | Downloads and their settings                  | ![Merged][merged] | [M33](#m33-downloads)                    |
-| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged] | [M35](#m35-applications-and-appimages)   |
-| M37–M38    | Password store and its settings               | ![Merged][merged] | [M37](#m37-password-store)               |
-| M39–M40    | Download capture and its settings             | ![Merged][merged] | [M39](#m39-download-capture)             |
-| M41–M42    | Administrator authentication and its settings | ![Merged][merged] | [M41](#m41-administrator-authentication) |
+| Milestones | Focus                                         | Status                      | Jump to                                  |
+| ---------- | --------------------------------------------- | --------------------------- | ---------------------------------------- |
+| M01–M04    | Core dual pane and listing depth              | ![Merged][merged]           | [M01](#m01-core-dual-pane)               |
+| M05–M08    | Preview, gallery and editor                   | ![Merged][merged]           | [M05](#m05-preview-and-gallery)          |
+| M09–M14    | Tools, interface customization, translations  | ![Merged][merged]           | [M09](#m09-tools)                        |
+| M15–M16    | Workspaces and their settings                 | ![Merged][merged]           | [M15](#m15-workspaces)                   |
+| M17–M18    | Themes and their settings                     | ![Merged][merged]           | [M17](#m17-themes)                       |
+| M19–M20    | Branding and its settings                     | ![Merged][merged]           | [M19](#m19-branding)                     |
+| M21–M22    | Advanced search and its settings              | ![Merged][merged]           | [M21](#m21-advanced-search)              |
+| M23–M24    | Native tagging and its settings               | ![Merged][merged]           | [M23](#m23-native-tagging)               |
+| M25–M26    | Yazi mode and its settings                    | ![Merged][merged]           | [M25](#m25-yazi-mode)                    |
+| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged]           | [M27](#m27-integrations)                 |
+| M32        | Refinements                                   | ![Merged][merged]           | [M32](#m32-refinements)                  |
+| M33–M34    | Downloads and their settings                  | ![Merged][merged]           | [M33](#m33-downloads)                    |
+| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged]           | [M35](#m35-applications-and-appimages)   |
+| M37–M38    | Password store and its settings               | ![Merged][merged]           | [M37](#m37-password-store)               |
+| M39–M40    | Download capture and its settings             | ![Merged][merged]           | [M39](#m39-download-capture)             |
+| M41–M42    | Administrator authentication and its settings | ![Merged][merged]           | [M41](#m41-administrator-authentication) |
+| M43        | Responsiveness                                | ![Development][development] | [M43](#m43-responsiveness)               |
 
 ## Contents
 
@@ -86,6 +88,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
     [M40](#m40-download-capture-settings)
   - Administrator authentication: [M41](#m41-administrator-authentication) ·
     [M42](#m42-administrator-settings)
+  - Responsiveness: [M43](#m43-responsiveness)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2931,6 +2934,30 @@ Configure administrator actions in the `[Administrator]` group of
       showing whether kio-admin is installed and the fingerprint status, with
       **Set Up Fingerprint…**, search, help and restore defaults. [#1355]
 
+### M43: Responsiveness
+
+**Project:** [M43 milestone](https://github.com/mikepadiernos/opus-fm/issues/1382)
+
+Keep the window responsive with large folders and slow desktop services: move
+slow work off the interface thread, avoid repeating it, and measure each change
+against the [startup and workload benchmarks](development/performance.md).
+Collects performance findings from the M32 workflow review and the 2026-12
+code review.
+
+- [ ] **Coalesced action updates:** update the window's actions once per
+      event-loop pass instead of on every selection and clipboard change, and
+      cache executable lookups until settings or `PATH` change. [#1032]
+- [ ] **Precomputed folder metadata:** precompute pinned names, labels and
+      ratings when folder metadata loads, so sorting and filtering don't parse
+      JSON per comparison or row. [#1033]
+- [ ] **Asynchronous D-Bus calls:** call KDE Connect, Yakuake, Baloo, KWin and
+      the tray asynchronously, so a slow or hung service doesn't freeze the
+      window. [#1031]
+- [ ] **Cancellable Select by Query:** read metadata for `meta:` criteria off
+      the interface thread, with progress and **Cancel**. [#818]
+- [ ] **Fast Compact view:** switch a very large folder to the Compact view
+      without measuring every name. [#821]
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -3597,6 +3624,7 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/opus-fm/issues/769
 [#771]: https://github.com/mikepadiernos/opus-fm/issues/771
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
+[development]: https://img.shields.io/badge/Development-1f6feb?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/opus-fm/issues/805
 [#806]: https://github.com/mikepadiernos/opus-fm/issues/806
@@ -3702,3 +3730,8 @@ the end of this file.
 [#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
 [#1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
 [#1360]: https://github.com/mikepadiernos/opus-fm/issues/1360
+[#818]: https://github.com/mikepadiernos/opus-fm/issues/818
+[#821]: https://github.com/mikepadiernos/opus-fm/issues/821
+[#1031]: https://github.com/mikepadiernos/opus-fm/issues/1031
+[#1032]: https://github.com/mikepadiernos/opus-fm/issues/1032
+[#1033]: https://github.com/mikepadiernos/opus-fm/issues/1033
