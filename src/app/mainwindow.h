@@ -166,6 +166,11 @@ public:
      * @param addresses download addresses; empty to only show the window
      */
     void showDownloads(const QString &addresses = QString());
+    /**
+     * Opens the Passwords window (M37) for the configured password store.
+     * @param name an entry or folder of the store to select; empty for none
+     */
+    void showPasswords(const QString &name = QString());
 
     /**
      * Splits the panes top/bottom instead of side by side. When stacked,

@@ -1,7 +1,7 @@
 # Caveats and limitations
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M36-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M42-8957e5?style=flat-square)](ROADMAP.md)
 [![Reported bugs](https://img.shields.io/badge/reported-bugs-cf222e?style=flat-square)](BUGS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
@@ -52,6 +52,9 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 |                             | [Downloads](#downloads)                                                  | [#1294][issue-1294], [#1280][issue-1280]                                                                         | ![Backlog][backlog]         |
 |                             | [AppImages](#appimages)                                                  | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
 |                             | [Applications place](#applications-place)                                | [#1322][issue-1322], [#1314][issue-1314]                                                                         | ![Backlog][backlog]         |
+|                             | [Password store](#password-store)                                        | [#1356][issue-1356], [#1332][issue-1332]                                                                         | ![Backlog][backlog]         |
+|                             | [Download capture](#download-capture)                                    | [#1358][issue-1358], [#1342][issue-1342]                                                                         | ![Backlog][backlog]         |
+|                             | [Administrator authentication](#administrator-authentication)            | [#1360][issue-1360], [#1350][issue-1350]                                                                         | ![Backlog][backlog]         |
 |                             | [Custom commands](#custom-commands)                                      | [#373][issue-373]                                                                                                | ![Backlog][backlog]         |
 |                             | [Listing export](#listing-export)                                        | [#314][issue-314]                                                                                                | ![Backlog][backlog]         |
 |                             | [Checksum files](#checksum-files)                                        | [#316][issue-316]                                                                                                | ![Backlog][backlog]         |
@@ -1279,6 +1282,118 @@ lists the application menu's entries
   or its folders off in **Preferences › Applications › Packages**.
   - Comment:
     [#1322.8193383505](https://github.com/mikepadiernos/opus-fm/issues/1322#issuecomment-8193383505)
+
+## Password store
+
+The Passwords window of [M37](ROADMAP.md#m37-password-store) manages a pass
+store through the `pass` program and GnuPG, with these limits
+([#1356](https://github.com/mikepadiernos/opus-fm/issues/1356)). Plasma-session
+checks are a [pending handoff](TODO.md#passwords-on-plasma-1333-1341).
+
+- **GnuPG prompts:** decrypting an entry asks for the key's passphrase through
+  GnuPG's pinentry, and gpg-agent caches it as configured. A terminal-only
+  pinentry, such as pinentry-curses or pinentry-tty, can't ask from the
+  Passwords window, so decrypting fails.
+- **Clipboard:** copied secrets carry KDE's password manager hint, so Klipper
+  doesn't keep them in its history; clipboard managers that ignore the hint may.
+  On Wayland, clearing the clipboard after the delay may not work while another
+  application has focus.
+- **One-time passwords:** only time-based `otpauth://totp/` addresses show a
+  code; counter-based `hotp` addresses, which pass-otp advances in the entry,
+  don't.
+- **Git without a terminal:** **Pull** and **Push** run Git without a terminal,
+  so a remote needs an SSH agent, ksshaskpass or a credential helper; Git never
+  prompts. Merge conflicts have to be resolved in a terminal.
+- **Extensions and location:** pass extensions such as pass-otp, pass-import and
+  pass-tomb aren't offered in the window, though the store stays compatible with
+  them. The store has to be a local folder.
+
+- **Recommendation:** Use a graphical pinentry: add
+  `pinentry-program /usr/bin/pinentry-qt` to `~/.gnupg/gpg-agent.conf` and run
+  `gpgconf --kill gpg-agent`. Use an SSH remote with your key in an SSH agent,
+  or ksshaskpass with KWallet, so **Pull** and **Push** can authenticate. Paste
+  copied passwords promptly, and keep using `pass otp` in a terminal for
+  counter-based one-time passwords.
+  - Comment:
+    [#1356.8201646386](https://github.com/mikepadiernos/opus-fm/issues/1356#issuecomment-8201646386)
+- **Proposed improvements:** Show counter-based one-time passwords through
+  `pass otp` when pass-otp is installed; watch the store for changes made by
+  other pass clients while the window is open; offer entries in KRunner.
+
+## Download capture
+
+Taking downloads over from browsers and the clipboard in
+[M39](ROADMAP.md#m39-download-capture) has these limits
+([#1358](https://github.com/mikepadiernos/opus-fm/issues/1358)). Plasma-session
+checks are a
+[pending handoff](TODO.md#browsers-and-clipboard-on-plasma-1343-1349).
+
+- **Unpublished extension:** the extension isn't in browser stores.
+  Chromium-based browsers load it unpacked in developer mode; release Firefox
+  removes a temporary add-on when it quits and keeps only signed add-ons
+  installed.
+- **Sandboxed browsers:** browsers installed as Flatpak or Snap packages can't
+  start `opus-fm-browser-host` from their sandbox, and their manifest folders
+  differ, so the integration works with browsers from distribution packages.
+- **Downloaded again:** taking a download over downloads it again with its
+  address, referrer, cookies and user agent. Downloads that need a POST request,
+  an `Authorization` header or a single-use token fail in Plasma Opus, and the
+  browser may already have saved a small file before its download is canceled.
+- **Private windows:** their downloads aren't taken over, and **Download with
+  Plasma Opus** there sends no cookies.
+- **Clipboard:** copies are watched only while Plasma Opus runs. On Wayland,
+  copies made while it isn't focused are seen only when the compositor offers
+  the data control protocol, as KWin does. The offer is a notification, so it
+  needs a notification service.
+
+- **Recommendation:** Use a browser from your distribution's packages, start it
+  once, then choose **Install Browser Integration** in **Preferences › Tools ›
+  Downloads** and load the extension from **Open Extension Folder**. Add sites
+  that need logins with tokens or download through forms to **Leave to the
+  browser**, and turn on clipboard capture while you collect links, with Plasma
+  Opus in the system tray.
+  - Comment:
+    [#1358.8202657752](https://github.com/mikepadiernos/opus-fm/issues/1358#issuecomment-8202657752)
+- **Proposed improvements:** Publish the extension in addons.mozilla.org and the
+  Chrome Web Store; write manifests for Flatpak browsers and use the
+  WebExtensions portal; hand over request methods and headers captured with the
+  webRequest API.
+
+## Administrator authentication
+
+Administrator actions in [M41](ROADMAP.md#m41-administrator-authentication) go
+through kio-admin and Polkit, with these limits
+([#1360](https://github.com/mikepadiernos/opus-fm/issues/1360)). Plasma-session
+checks are a
+[pending handoff](TODO.md#administrator-actions-on-plasma-1351-1355).
+
+- **The system decides about fingerprints:** whether a fingerprint is accepted
+  depends on the system's PAM configuration for Polkit, which Plasma Opus reads
+  but never changes. Plasma's authorization agent decides how it asks; with
+  `pam_fprintd` before the password module, it waits for a finger first and asks
+  for the password after the reader times out.
+- **What is offered:** **Retry as Administrator** is offered for copies, moves
+  and deletions that **Operations** lists. Renaming, creating folders and
+  changing permissions aren't; **Act as Administrator** does those. Items can't
+  be moved to the trash as an administrator, because kio-admin has no trash.
+  KIO's own error message is shown before the offer.
+- **Other prompts:** administrator actions need kio-admin. `sudo` in the
+  embedded terminal uses the `sudo` PAM service, not Polkit, so whether it
+  accepts a fingerprint is configured separately. Some systems require
+  authorization to list enrolled fingers, so the status can say that they
+  couldn't be read.
+
+- **Recommendation:** Install kio-admin, then enroll your fingers with **Set Up
+  Fingerprint…** in **Preferences › Security › Administrator**. To let
+  administrator actions accept a fingerprint, turn it on for system
+  authentication with your distribution's tool, such as
+  `authselect enable-feature with-fingerprint` on Fedora or `pam-auth-update`
+  on Debian and Ubuntu, and keep a password that works. Use **Act as
+  Administrator** to rename items or create folders in system folders.
+  - Comment:
+    [#1360.8203557320](https://github.com/mikepadiernos/opus-fm/issues/1360#issuecomment-8203557320)
+- **Proposed improvements:** Offer **Retry as Administrator** for renaming and
+  creating folders; show the offer in place of KIO's error message.
 
 ## Custom commands
 
@@ -7267,6 +7382,12 @@ dependency and varies with the chosen output method.
 [issue-1294]: https://github.com/mikepadiernos/opus-fm/issues/1294
 [issue-1314]: https://github.com/mikepadiernos/opus-fm/issues/1314
 [issue-1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
+[issue-1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
+[issue-1342]: https://github.com/mikepadiernos/opus-fm/issues/1342
+[issue-1350]: https://github.com/mikepadiernos/opus-fm/issues/1350
+[issue-1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
+[issue-1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
+[issue-1360]: https://github.com/mikepadiernos/opus-fm/issues/1360
 [issue-376]: https://github.com/mikepadiernos/opus-fm/issues/376
 [issue-377]: https://github.com/mikepadiernos/opus-fm/issues/377
 [issue-387]: https://github.com/mikepadiernos/opus-fm/issues/387

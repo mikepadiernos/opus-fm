@@ -67,6 +67,8 @@ public:
     QDateTime finishedAt() const;
     int percent() const;
     QString errorText() const;
+    /// The KIO error code of a failed operation, or 0.
+    int errorCode() const;
     /// Files that the job reported as copied, moved or linked.
     int transferredFiles() const;
 
@@ -123,6 +125,7 @@ private:
     QDateTime m_finished;
     int m_percent = 0;
     QString m_error;
+    int m_errorCode = 0;
     bool m_retried = false;
     bool m_itemsTracked = false;
     int m_transferredFiles = 0;

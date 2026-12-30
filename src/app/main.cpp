@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "administratorretry.h"
 #include "appearancedefaults.h"
 #include "appidentity.h"
 #include "appimagelauncher.h"
+#include "clipboardcapture.h"
 #include "defaultfilemanager.h"
 #include "desktoptray.h"
+#include "downloadsservice.h"
 #include "downloadswindow.h"
 #include "filemanagerservice.h"
 #include "interfacelanguage.h"
@@ -12,6 +15,7 @@
 #include "mainwindow.h"
 #include "operationjob.h"
 #include "opusfm_version.h"
+#include "passwordswindow.h"
 #include "portalsetup.h"
 #include "settings.h"
 #include "settingsbackup.h"
@@ -196,6 +200,8 @@ int main(int argc, char **argv)
     const QCommandLineOption appImageOption(QStringLiteral("appimage"),
                                             i18n("Open an AppImage as Plasma Opus opens AppImages, without the file manager window"),
                                             QStringLiteral("file"));
+    const QCommandLineOption passwordsOption(QStringLiteral("passwords"),
+                                             i18n("Open only the Passwords window for the pass password store, showing the entry given instead of folders"));
     parser.addOptions({resetAppearanceOption,
                        noWorkspaceAppearanceOption,
                        fileManagerServiceOption,
@@ -205,7 +211,8 @@ int main(int argc, char **argv)
                        backgroundSyncOption,
                        backgroundMountOption,
                        downloadsOption,
-                       appImageOption});
+                       appImageOption,
+                       passwordsOption});
     parser.process(app);
     aboutData.processCommandLine(&parser);
     StartupProfile::mark(QStringLiteral("command-line"));
@@ -291,6 +298,17 @@ int main(int argc, char **argv)
     const bool serviceMode = parser.isSet(fileManagerServiceOption);
     auto *fileManager = new FileManagerService(window);
     fileManager->registerOnBus(serviceMode || DefaultFileManager::isPlasmaOpus(DefaultFileManager::folderHandler().desktopName));
+    // The browser extension's host hands downloads over D-Bus (M39), and copied links are offered while this runs.
+    const auto askToDownload = [window](const QString &text) {
+        window->showDownloads(text);
+        if (QWindow *handle = DownloadsWindow::shared()->windowHandle()) {
+            KWindowSystem::activateWindow(handle);
+        }
+    };
+    (new DownloadsService(askToDownload, window))->registerOnBus();
+    new ClipboardCapture(askToDownload, window);
+    // Failed operations that needed administrator rights offer to run again through Polkit (M41).
+    AdministratorRetry::shared();
     const auto showStartupMessage = [window, workspaceWarning, appearanceMessage] {
         if (!workspaceWarning.isEmpty()) {
             window->statusBar()->showMessage(workspaceWarning);
@@ -320,6 +338,9 @@ int main(int argc, char **argv)
         // until Open Containing Folder or another launch shows it.
         window->showDownloads(parser.positionalArguments().join(QLatin1Char('\n')));
         showStartupMessage();
+    } else if (parser.isSet(passwordsOption)) {
+        // Passwords opens on its own (M37), like Downloads.
+        window->showPasswords(parser.positionalArguments().value(0));
     } else if (parser.isSet(appImageOption)) {
         // Opening an AppImage for another application (M35): the launcher's
         // question is the only window, so Plasma Opus quits once the AppImage
@@ -380,6 +401,7 @@ int main(int argc, char **argv)
         const QCommandLineOption backgroundMount(QStringLiteral("background-mount"));
         const QCommandLineOption downloads(QStringLiteral("downloads"));
         const QCommandLineOption appImage(QStringLiteral("appimage"), QString(), QStringLiteral("file"));
+        const QCommandLineOption passwords(QStringLiteral("passwords"));
         instanceParser.addOptions({resetAppearance,
                                    QCommandLineOption(QStringLiteral("no-workspace-appearance")),
                                    fileManagerService,
@@ -387,7 +409,8 @@ int main(int argc, char **argv)
                                    backgroundSync,
                                    backgroundMount,
                                    downloads,
-                                   appImage});
+                                   appImage,
+                                   passwords});
         instanceParser.parse(arguments);
         if (instanceParser.isSet(fileManagerService) || instanceParser.isSet(backgroundSync) || instanceParser.isSet(backgroundMount)) {
             // Another process was activated for a request this instance
@@ -403,6 +426,14 @@ int main(int argc, char **argv)
         if (instanceParser.isSet(downloads)) {
             window->showDownloads(instanceParser.positionalArguments().join(QLatin1Char('\n')));
             if (QWindow *handle = DownloadsWindow::shared()->windowHandle()) {
+                KWindowSystem::updateStartupId(handle);
+                KWindowSystem::activateWindow(handle);
+            }
+            return;
+        }
+        if (instanceParser.isSet(passwords)) {
+            window->showPasswords(instanceParser.positionalArguments().value(0));
+            if (QWindow *handle = PasswordsWindow::shared()->windowHandle()) {
                 KWindowSystem::updateStartupId(handle);
                 KWindowSystem::activateWindow(handle);
             }

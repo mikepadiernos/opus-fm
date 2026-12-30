@@ -54,6 +54,7 @@ QHash<QString, QString> labels()
         {QStringLiteral("nextcloud"), i18nc("@item:inlistbox context menu entry", "Nextcloud")},
         {QStringLiteral("protect"), i18nc("@item:inlistbox context menu entry", "Password Protection")},
         {QStringLiteral("encryption"), i18nc("@item:inlistbox context menu entry", "Encryption")},
+        {QStringLiteral("passwords"), i18nc("@item:inlistbox context menu entry", "Open in Passwords")},
         {QStringLiteral("send_by_email"), i18nc("@item:inlistbox context menu entry", "Send by Email")},
         {QStringLiteral("copy_path"), i18nc("@item:inlistbox context menu entry", "Copy Path")},
         {ContextMenuLayout::ServiceMenus, i18nc("@item:inlistbox context menu entry", "KDE Service Menus and Plugins")},

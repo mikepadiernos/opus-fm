@@ -482,7 +482,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                                  {createTransferQueuePage(), i18nc("@title:tab", "Transfer Queue"), QStringLiteral("transfer-queue")},
                                  {createFileToolDefaultsPage(), i18nc("@title:tab", "File Tools"), QStringLiteral("file-tools")},
                                  {createMetadataEditorPage(), i18nc("@title:tab", "Metadata Editor"), QStringLiteral("metadata-editor")},
-                                 {createDownloadsPage(), i18nc("@title:tab", "Downloads"), QStringLiteral("downloads")}},
+                                 {createDownloadsPage(), i18nc("@title:tab", "Downloads"), QStringLiteral("downloads")},
+                                 {createPasswordsPage(), i18nc("@title:tab", "Passwords"), QStringLiteral("passwords")}},
                                 i18nc("@title:group", "Tools"),
                                 QStringLiteral("utilities-terminal"),
                                 &m_toolsTabs);
@@ -520,7 +521,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                   QStringLiteral("folder-cloud"));
     addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP"), QStringLiteral("mcp")},
                    {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders"), QStringLiteral("password-gated-folders")},
-                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")}},
+                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")},
+                   {createAdministratorPage(), i18nc("@title:tab", "Administrator"), QStringLiteral("administrator")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
     SettingsScopeNotes::explainHelp(this, Settings::self());
@@ -2417,7 +2419,9 @@ QWidget *SettingsDialog::createDownloadsPage()
 {
     auto *page = new QWidget;
     page->setObjectName(QStringLiteral("downloadsSettingsPage"));
-    auto *form = new QFormLayout(page);
+    auto *column = new QVBoxLayout(page);
+    auto *form = new QFormLayout;
+    column->addLayout(form);
     auto *concurrency = new QSpinBox(page);
     concurrency->setObjectName(QStringLiteral("kcfg_DownloadConcurrency"));
     concurrency->setRange(1, DownloadSettings::maximumConcurrency);
@@ -2436,6 +2440,9 @@ QWidget *SettingsDialog::createDownloadsPage()
     notice->setObjectName(QStringLiteral("downloadsSettingsNotice"));
     notice->setWordWrap(true);
     form->addRow(notice);
+    column->addWidget(createBrowserCaptureGroup());
+    column->addWidget(createClipboardCaptureGroup());
+    column->addStretch();
     return page;
 }
 
@@ -4551,6 +4558,7 @@ void SettingsDialog::addSettingsChecks()
     folder(QStringLiteral("LibraryBackupFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
     folder(QStringLiteral("DownloadFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
     folder(QStringLiteral("AppImageFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
+    folder(QStringLiteral("PasswordStoreFolder"), {.emptyAllowed = true, .createdWhenNeeded = true});
 }
 
 void SettingsDialog::validateFields()

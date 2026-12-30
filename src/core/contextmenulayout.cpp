@@ -49,6 +49,7 @@ constexpr std::array entries{
     Entry{"nextcloud", "metadata"},
     Entry{"protect", "share"},
     Entry{"encryption", "share"},
+    Entry{"passwords", "share"},
     Entry{"send_by_email", "share"},
     Entry{"copy_path", "path"},
     Entry{"service_menus", "services"},

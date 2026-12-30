@@ -1,0 +1,8 @@
+[Global]
+IconName=org.kde.opusfilemanager
+Comment=Plasma Opus File Manager
+
+[Event/downloadLinkCopied]
+Name=Download link copied
+Comment=A download link was copied to the clipboard while clipboard capture is on
+Action=Popup

@@ -757,6 +757,37 @@
       <label>Save downloads to local folders in subfolders named after their category</label>
       <default>false</default>
     </entry>
+    <entry name="BrowserTakeover" type="Bool">
+      <label>Whether the browser extension takes over the browser's own downloads</label>
+      <default>false</default>
+    </entry>
+    <entry name="BrowserCategories" type="StringList">
+      <label>The download categories the browser extension takes over</label>
+      <default>video,audio,image,document,archive,program,torrent,other</default>
+    </entry>
+    <entry name="BrowserMinimumSize" type="Int">
+      <label>The smallest browser download taken over, in MiB; 0 takes over any size</label>
+      <default>0</default><min>0</min><max>102400</max>
+    </entry>
+    <entry name="BrowserExcludedSites" type="StringList">
+      <label>Sites whose downloads stay in the browser, with their subdomains</label>
+    </entry>
+    <entry name="ClipboardCapture" type="Bool">
+      <label>Whether download links copied to the clipboard are offered while Plasma Opus runs</label>
+      <default>false</default>
+    </entry>
+    <entry name="ClipboardFiles" type="Bool">
+      <label>Whether copied addresses of files are offered</label>
+      <default>true</default>
+    </entry>
+    <entry name="ClipboardMagnets" type="Bool">
+      <label>Whether copied magnet links are offered</label>
+      <default>true</default>
+    </entry>
+    <entry name="ClipboardStreams" type="Bool">
+      <label>Whether copied HLS and DASH stream addresses are offered</label>
+      <default>true</default>
+    </entry>
   </group>
   <group name="Tray">
     <entry name="ShowTrayIcon" type="Bool">
@@ -1147,6 +1178,37 @@
     </entry>
     <entry name="ApplicationsPlaceSources" type="Bool">
       <label>Whether the Applications place has a folder for each kind of installation</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="PasswordStore">
+    <entry name="PasswordStoreFolder" key="Folder" type="Url">
+      <label>The pass password store folder; empty for PASSWORD_STORE_DIR or .password-store in the home folder</label>
+    </entry>
+    <entry name="PasswordClipboardSeconds" key="ClipboardSeconds" type="Int">
+      <label>The seconds before a copied password or field is cleared from the clipboard</label>
+      <default>45</default><min>5</min><max>600</max>
+    </entry>
+    <entry name="PasswordLength" key="GeneratedLength" type="Int">
+      <label>The length of generated passwords</label>
+      <default>25</default><min>8</min><max>128</max>
+    </entry>
+    <entry name="PasswordSymbols" key="GeneratedSymbols" type="Bool">
+      <label>Whether generated passwords include symbols</label>
+      <default>true</default>
+    </entry>
+    <entry name="PasswordsRevealed" key="Revealed" type="Bool">
+      <label>Whether Passwords shows passwords instead of hiding them until revealed</label>
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="Administrator">
+    <entry name="OfferAdministratorRetry" key="OfferRetry" type="Bool">
+      <label>Whether an operation that failed because access was denied offers to run again as an administrator</label>
+      <default>true</default>
+    </entry>
+    <entry name="AdministratorFingerprintHint" key="FingerprintHint" type="Bool">
+      <label>Whether administrator actions say if Plasma accepts a fingerprint</label>
       <default>true</default>
     </entry>
   </group>

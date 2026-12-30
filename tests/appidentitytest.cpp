@@ -128,11 +128,14 @@ private Q_SLOTS:
         QCOMPARE(entry.value(QStringLiteral("X-DBUS-ServiceName")), AppIdentity::dbusServiceName());
         QVERIFY(entry.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm %U")));
         QVERIFY(entry.value(QStringLiteral("TryExec")).endsWith(QStringLiteral("/opus-fm")));
-        // Downloads (M33) also starts on its own from the launcher.
-        QCOMPARE(entry.value(QStringLiteral("Actions")), QStringLiteral("downloads;"));
+        // Downloads (M33) and Passwords (M37) also start on their own from the launcher.
+        QCOMPARE(entry.value(QStringLiteral("Actions")), QStringLiteral("downloads;passwords;"));
         const QHash<QString, QString> downloads = desktopEntry(QStringLiteral(OPUSFM_DESKTOP_FILE), QStringLiteral("Desktop Action downloads"));
         QCOMPARE(downloads.value(QStringLiteral("Name")), QStringLiteral("Downloads"));
         QVERIFY(downloads.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm --downloads")));
+        const QHash<QString, QString> passwords = desktopEntry(QStringLiteral(OPUSFM_DESKTOP_FILE), QStringLiteral("Desktop Action passwords"));
+        QCOMPARE(passwords.value(QStringLiteral("Name")), QStringLiteral("Passwords"));
+        QVERIFY(passwords.value(QStringLiteral("Exec")).endsWith(QStringLiteral("/opus-fm --passwords")));
     }
 
     void desktopEntryIsTranslated()

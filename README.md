@@ -109,7 +109,10 @@ Both behaviours can be changed in Preferences.
   to. Magnet links open in your BitTorrent client, and HLS and DASH streams
   download with yt-dlp. `opus-fm --downloads` opens the list on its own, and
   **Preferences › Tools › Downloads** sets the folder, the number of
-  simultaneous downloads and category folders. See
+  simultaneous downloads and category folders. The Plasma Opus browser extension
+  for Firefox and Chromium-based browsers adds **Download with Plasma Opus** to
+  their context menus and can take over their downloads, and copied download
+  links can be offered in a notification. See
   the [FileCentipede downloads reference](docs/integrations/filecentipede.md).
 - **AppImages and applications:** opening an AppImage that isn't in the
   application menu asks whether to integrate and run it, moving it to
@@ -118,6 +121,12 @@ Both behaviours can be changed in Preferences.
   information and removes them. **Applications** in Places lists every
   installed application, with folders for distribution and AUR packages,
   Flatpak, Snap, AppImages, Homebrew and Nix.
+- **Passwords:** **Tools › Passwords…** and `opus-fm --passwords` manage a
+  [pass](https://www.passwordstore.org/) store: browse and filter entries, show
+  fields and one-time passwords, copy passwords that Klipper doesn't keep and
+  that are cleared after a while, generate, edit, rename and remove entries,
+  initialize the store for GnuPG keys and pull and push it with Git. `.gpg`
+  files in the store open in **Passwords**.
 
 ### Find and organize
 
@@ -164,7 +173,9 @@ Both behaviours can be changed in Preferences.
   and KDE Online Accounts, remote drives mounted as local folders through KIO
   FUSE, sshfs, davfs2 or CIFS, two-way cloud sync pairs and temporary LAN
   sharing.
-- **Security:** administrator mode, Plasma Vault, GnuPG and AES Crypt file
+- **Security:** administrator mode, **Retry as Administrator** for operations
+  that were denied access, with fingerprint authentication through Plasma's
+  Polkit agent when the system allows it, Plasma Vault, GnuPG and AES Crypt file
   encryption, and password-gated folders.
 
 ### Personalize
@@ -271,9 +282,10 @@ window.
 | `--file-manager-service`    | Used by D-Bus activation: starts without a window to answer an `org.freedesktop.FileManager1` request, such as **Show in folder**. It isn't meant to be run by hand                                             |
 | `--appimage <file>`         | Opens an AppImage as Plasma Opus opens AppImages, without the file manager window. **Open AppImages with Plasma Opus** in **Preferences › Applications › Packages** makes it the default for other applications |
 | `--downloads`               | Opens only the Downloads window. Addresses given instead of folders are offered for download; the launcher entry's **Downloads** action uses it                                                                 |
+| `--passwords`               | Opens only the Passwords window for the pass password store, showing the entry given instead of a folder; the launcher entry's **Passwords** action uses it                                                     |
 
-`--workspace`, `--reset-appearance` and `--downloads` also work while Plasma
-Opus is running.
+`--workspace`, `--reset-appearance`, `--downloads` and `--passwords` also work
+while Plasma Opus is running.
 `opus-fm --help` lists every option, including the standard Qt and KDE ones.
 
 ### Install
