@@ -1,7 +1,7 @@
 # Caveats and limitations
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M36-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M42-8957e5?style=flat-square)](ROADMAP.md)
 [![Reported bugs](https://img.shields.io/badge/reported-bugs-cf222e?style=flat-square)](BUGS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 

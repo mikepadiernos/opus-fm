@@ -1,12 +1,12 @@
 # Pending tasks
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M36-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M42-8957e5?style=flat-square)](ROADMAP.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified, and how to
-resume it. M27–M36 are merged into `main`. Remaining handoffs include specific
+resume it. M27–M42 are merged into `main`. Remaining handoffs include specific
 platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
@@ -2510,7 +2510,8 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 
 - **Milestone and issues:** [M37](ROADMAP.md#m37-password-store), parent
   [#1332], and [M38](ROADMAP.md#m38-password-store-settings), parent [#1338],
-  with features [#1333] to [#1341].
+  with features [#1333] to [#1341], are **Merged** (published on `main` through
+  #1357); these checks confirm them on a real desktop. Confirmed on 2026-12-29.
 - **Blocker:** The container has no Plasma session, Klipper, graphical pinentry
   or Git remote. The Passwords window was tested with a stand-in for pass, and
   `PassClient` with the real pass and GnuPG and a key without a passphrase.
@@ -2540,7 +2541,8 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 
 - **Milestone and issues:** [M39](ROADMAP.md#m39-download-capture), parent
   [#1342], and [M40](ROADMAP.md#m40-download-capture-settings), parent [#1346],
-  with features [#1343] to [#1349].
+  with features [#1343] to [#1349], are **Merged** (published on `main` through
+  #1359); these checks confirm them on a real desktop. Confirmed on 2026-12-29.
 - **Blocker:** The container has no browser, notification service or Wayland
   compositor. The host program was tested with native messages on its standard
   input, the D-Bus interface and clipboard capture with direct calls, and the
@@ -2572,7 +2574,9 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 
 - **Milestone and issues:** [M41](ROADMAP.md#m41-administrator-authentication),
   parent [#1350], and [M42](ROADMAP.md#m42-administrator-settings), parent
-  [#1353], with features [#1351] to [#1355].
+  [#1353], with features [#1351] to [#1355], are **Merged** (published on
+  `main` through #1361); these checks confirm them on a real desktop. Confirmed
+  on 2026-12-29.
 - **Blocker:** The container has no kio-admin, Polkit agent, system bus or
   fingerprint reader. The retry offer was tested with failed jobs and a
   stand-in for running retries, and the PAM reading with fixture services.

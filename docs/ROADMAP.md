@@ -16,8 +16,9 @@ Manager behaviour that informs its parity goals.
 
 > [!NOTE] The latest release is
 > [v1.1.0](https://github.com/mikepadiernos/opus-fm/releases/tag/v1.1.0), which
-> includes M01–M36; the earlier MVP was v0.2.0, published after M14. M32
-> closeout is recorded in its merged roadmap items and the
+> includes M01–M36; the earlier MVP was v0.2.0, published after M14. M37–M42
+> have since been merged into `main`. M32 closeout is recorded in its merged
+> roadmap items and the
 > [testing records](testing/README.md). Remaining platform-specific checks and
 > limitations are documented in [pending tasks](TODO.md) and
 > [caveats](CAVEATS.md); they do not reopen the merged milestone.
@@ -27,29 +28,28 @@ Manager behaviour that informs its parity goals.
 Status follows the milestones' parent issues on the
 [project board](https://github.com/users/mikepadiernos/projects/3).
 ![Merged][merged] means every feature in the group is checked and merged into
-`main`; ![Development][development] means work on the group has started on its
-feature branch; ![Planned][planned] means the group has not started. Some merged
-features in M27–M31 and M33–M36 still await checks on a Plasma session or a real
+`main`; ![Planned][planned] means the group has not started. Some merged
+features in M27–M31 and M33–M42 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                         | Status                      | Jump to                                  |
-| ---------- | --------------------------------------------- | --------------------------- | ---------------------------------------- |
-| M01–M04    | Core dual pane and listing depth              | ![Merged][merged]           | [M01](#m01-core-dual-pane)               |
-| M05–M08    | Preview, gallery and editor                   | ![Merged][merged]           | [M05](#m05-preview-and-gallery)          |
-| M09–M14    | Tools, interface customization, translations  | ![Merged][merged]           | [M09](#m09-tools)                        |
-| M15–M16    | Workspaces and their settings                 | ![Merged][merged]           | [M15](#m15-workspaces)                   |
-| M17–M18    | Themes and their settings                     | ![Merged][merged]           | [M17](#m17-themes)                       |
-| M19–M20    | Branding and its settings                     | ![Merged][merged]           | [M19](#m19-branding)                     |
-| M21–M22    | Advanced search and its settings              | ![Merged][merged]           | [M21](#m21-advanced-search)              |
-| M23–M24    | Native tagging and its settings               | ![Merged][merged]           | [M23](#m23-native-tagging)               |
-| M25–M26    | Yazi mode and its settings                    | ![Merged][merged]           | [M25](#m25-yazi-mode)                    |
-| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged]           | [M27](#m27-integrations)                 |
-| M32        | Refinements                                   | ![Merged][merged]           | [M32](#m32-refinements)                  |
-| M33–M34    | Downloads and their settings                  | ![Merged][merged]           | [M33](#m33-downloads)                    |
-| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged]           | [M35](#m35-applications-and-appimages)   |
-| M37–M38    | Password store and its settings               | ![Development][development] | [M37](#m37-password-store)               |
-| M39–M40    | Download capture and its settings             | ![Development][development] | [M39](#m39-download-capture)             |
-| M41–M42    | Administrator authentication and its settings | ![Development][development] | [M41](#m41-administrator-authentication) |
+| Milestones | Focus                                         | Status            | Jump to                                  |
+| ---------- | --------------------------------------------- | ----------------- | ---------------------------------------- |
+| M01–M04    | Core dual pane and listing depth              | ![Merged][merged] | [M01](#m01-core-dual-pane)               |
+| M05–M08    | Preview, gallery and editor                   | ![Merged][merged] | [M05](#m05-preview-and-gallery)          |
+| M09–M14    | Tools, interface customization, translations  | ![Merged][merged] | [M09](#m09-tools)                        |
+| M15–M16    | Workspaces and their settings                 | ![Merged][merged] | [M15](#m15-workspaces)                   |
+| M17–M18    | Themes and their settings                     | ![Merged][merged] | [M17](#m17-themes)                       |
+| M19–M20    | Branding and its settings                     | ![Merged][merged] | [M19](#m19-branding)                     |
+| M21–M22    | Advanced search and its settings              | ![Merged][merged] | [M21](#m21-advanced-search)              |
+| M23–M24    | Native tagging and its settings               | ![Merged][merged] | [M23](#m23-native-tagging)               |
+| M25–M26    | Yazi mode and its settings                    | ![Merged][merged] | [M25](#m25-yazi-mode)                    |
+| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged] | [M27](#m27-integrations)                 |
+| M32        | Refinements                                   | ![Merged][merged] | [M32](#m32-refinements)                  |
+| M33–M34    | Downloads and their settings                  | ![Merged][merged] | [M33](#m33-downloads)                    |
+| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged] | [M35](#m35-applications-and-appimages)   |
+| M37–M38    | Password store and its settings               | ![Merged][merged] | [M37](#m37-password-store)               |
+| M39–M40    | Download capture and its settings             | ![Merged][merged] | [M39](#m39-download-capture)             |
+| M41–M42    | Administrator authentication and its settings | ![Merged][merged] | [M41](#m41-administrator-authentication) |
 
 ## Contents
 
@@ -3598,7 +3598,6 @@ the end of this file.
 [#769]: https://github.com/mikepadiernos/opus-fm/issues/769
 [#771]: https://github.com/mikepadiernos/opus-fm/issues/771
 [merged]: https://img.shields.io/badge/Merged-8250df?style=flat-square
-[development]: https://img.shields.io/badge/Development-9a6700?style=flat-square
 [planned]: https://img.shields.io/badge/Planned-6e7781?style=flat-square
 [#805]: https://github.com/mikepadiernos/opus-fm/issues/805
 [#806]: https://github.com/mikepadiernos/opus-fm/issues/806
