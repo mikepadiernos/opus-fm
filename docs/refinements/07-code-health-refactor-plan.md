@@ -346,6 +346,27 @@ Reduce repeated test setup and improve edge-case verification traceability.
 - Common test setup boilerplate is reduced.
 - Coverage gaps are easier to identify from docs.
 
+### Result
+
+Issue: [#782](https://github.com/mikepadiernos/opus-fm/issues/782)
+
+- **Shared test setup:** the ten Nextcloud tests each carried the same
+  hand-written HTTP/1.1 server. `LocalHttpServer` in
+  `tests/httpserverfixture.h` replaces them; each test keeps its own request
+  type and responses. The audit also found 44 tests that reset `Settings` in
+  `init()`, but their resets differ, so a shared helper would hide what each
+  test relies on.
+- **Traceability:** `tools/testing/edgetraceability.py` checks that every
+  scenario in the [edge cases](../EDGE.md) has a row in the coverage summary
+  or in the new table of scenarios that link M32 feature issues, and that the
+  issue, test, caveat and pending-task links from and to it resolve. CTest runs
+  it as `opusfm-edge-traceability`, and its own tests as
+  `opusfm-edge-traceability-tool`. `--report` prints the scenario map.
+- **Splitting operational docs:** not done. `CAVEATS.md` (7670 lines) and
+  `TODO.md` (3025) are linked by section from issue comments, at least 48 of
+  which link `CAVEATS.md#…` anchors, so splitting them would break those
+  links. Revisit with a redirect plan if they grow further.
+
 ## Validation plan per phase
 
 For each phase:
