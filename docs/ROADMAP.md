@@ -32,23 +32,24 @@ feature branch; ![Planned][planned] means the group has not started. Some merged
 features in M27–M31 and M33–M36 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                        | Status                      | Jump to                                |
-| ---------- | -------------------------------------------- | --------------------------- | -------------------------------------- |
-| M01–M04    | Core dual pane and listing depth             | ![Merged][merged]           | [M01](#m01-core-dual-pane)             |
-| M05–M08    | Preview, gallery and editor                  | ![Merged][merged]           | [M05](#m05-preview-and-gallery)        |
-| M09–M14    | Tools, interface customization, translations | ![Merged][merged]           | [M09](#m09-tools)                      |
-| M15–M16    | Workspaces and their settings                | ![Merged][merged]           | [M15](#m15-workspaces)                 |
-| M17–M18    | Themes and their settings                    | ![Merged][merged]           | [M17](#m17-themes)                     |
-| M19–M20    | Branding and its settings                    | ![Merged][merged]           | [M19](#m19-branding)                   |
-| M21–M22    | Advanced search and its settings             | ![Merged][merged]           | [M21](#m21-advanced-search)            |
-| M23–M24    | Native tagging and its settings              | ![Merged][merged]           | [M23](#m23-native-tagging)             |
-| M25–M26    | Yazi mode and its settings                   | ![Merged][merged]           | [M25](#m25-yazi-mode)                  |
-| M27–M31    | Integrations, Nextcloud and shortcuts        | ![Merged][merged]           | [M27](#m27-integrations)               |
-| M32        | Refinements                                  | ![Merged][merged]           | [M32](#m32-refinements)                |
-| M33–M34    | Downloads and their settings                 | ![Merged][merged]           | [M33](#m33-downloads)                  |
-| M35–M36    | Applications, AppImages and their settings   | ![Merged][merged]           | [M35](#m35-applications-and-appimages) |
-| M37–M38    | Password store and its settings              | ![Development][development] | [M37](#m37-password-store)             |
-| M39–M40    | Download capture and its settings            | ![Development][development] | [M39](#m39-download-capture)           |
+| Milestones | Focus                                         | Status                      | Jump to                                  |
+| ---------- | --------------------------------------------- | --------------------------- | ---------------------------------------- |
+| M01–M04    | Core dual pane and listing depth              | ![Merged][merged]           | [M01](#m01-core-dual-pane)               |
+| M05–M08    | Preview, gallery and editor                   | ![Merged][merged]           | [M05](#m05-preview-and-gallery)          |
+| M09–M14    | Tools, interface customization, translations  | ![Merged][merged]           | [M09](#m09-tools)                        |
+| M15–M16    | Workspaces and their settings                 | ![Merged][merged]           | [M15](#m15-workspaces)                   |
+| M17–M18    | Themes and their settings                     | ![Merged][merged]           | [M17](#m17-themes)                       |
+| M19–M20    | Branding and its settings                     | ![Merged][merged]           | [M19](#m19-branding)                     |
+| M21–M22    | Advanced search and its settings              | ![Merged][merged]           | [M21](#m21-advanced-search)              |
+| M23–M24    | Native tagging and its settings               | ![Merged][merged]           | [M23](#m23-native-tagging)               |
+| M25–M26    | Yazi mode and its settings                    | ![Merged][merged]           | [M25](#m25-yazi-mode)                    |
+| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged]           | [M27](#m27-integrations)                 |
+| M32        | Refinements                                   | ![Merged][merged]           | [M32](#m32-refinements)                  |
+| M33–M34    | Downloads and their settings                  | ![Merged][merged]           | [M33](#m33-downloads)                    |
+| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged]           | [M35](#m35-applications-and-appimages)   |
+| M37–M38    | Password store and its settings               | ![Development][development] | [M37](#m37-password-store)               |
+| M39–M40    | Download capture and its settings             | ![Development][development] | [M39](#m39-download-capture)             |
+| M41–M42    | Administrator authentication and its settings | ![Development][development] | [M41](#m41-administrator-authentication) |
 
 ## Contents
 
@@ -84,6 +85,8 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
     [M38](#m38-password-store-settings)
   - Download capture: [M39](#m39-download-capture) ·
     [M40](#m40-download-capture-settings)
+  - Administrator authentication: [M41](#m41-administrator-authentication) ·
+    [M42](#m42-administrator-settings)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2890,6 +2893,45 @@ Configure browser and clipboard capture in the `[Downloads]` group of
       Integration** and its status, with search, help and restore defaults.
       [#1349]
 
+### M41: Administrator authentication
+
+**Project:** [M41 milestone](https://github.com/mikepadiernos/opus-fm/issues/1350)
+
+When an action needs administrator rights, ask Polkit through Plasma's
+authentication agent, which accepts a fingerprint enrolled in Plasma's
+fingerprint setup when the system's PAM configuration allows it, instead of
+running `sudo` or asking for a password itself. Builds on M27 administrator
+mode.
+
+- [x] **Retry as Administrator:** when a copy, move or deletion in a local
+      folder fails because access is denied, offer to run it again through
+      kio-admin's `admin:` worker, which Polkit authorizes, from the error and
+      from **Operations**. [#1351]
+- [x] **Fingerprint:** read through fprintd whether a fingerprint reader is
+      present and a finger is enrolled, and whether Polkit's PAM configuration
+      uses `pam_fprintd`; say to touch the reader before an administrator
+      action, and open Plasma's fingerprint setup in **System Settings ›
+      Users** to enroll one. Plasma Opus never sees the password or
+      fingerprint. [#1352]
+
+Known caveats: [Administrator authentication](CAVEATS.md#administrator-authentication),
+tracked in [#1360]. Plasma-session checks are a
+[pending handoff](TODO.md#administrator-actions-on-plasma-1351-1355).
+
+### M42: Administrator settings
+
+**Project:** [M42 milestone](https://github.com/mikepadiernos/opus-fm/issues/1353)
+
+Configure administrator actions in the `[Administrator]` group of
+`opus-file-managerrc`, with documented defaults.
+
+- [x] **Behaviour:** offer **Retry as Administrator** when access is denied, on
+      by default, and show the fingerprint hint before administrator actions,
+      on by default. [#1354]
+- [x] **Preferences:** an **Administrator** tab in **Preferences › Security**
+      showing whether kio-admin is installed and the fingerprint status, with
+      **Set Up Fingerprint…**, search, help and restore defaults. [#1355]
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
@@ -2952,6 +2994,10 @@ interfaces. The additions above draw on these sources:
   and graphical clients such as
   [QtPass](https://github.com/IJHack/QtPass), informing the M37 Passwords window,
   which runs pass itself so the store stays compatible.
+- [fprintd](https://fprint.freedesktop.org/) and Plasma's fingerprint setup in
+  **System Settings › Users**, with Polkit and kio-admin, informing M41
+  administrator authentication, which never handles passwords or fingerprints
+  itself.
 - [File Centipede](https://github.com/filecxx/FileCentipede), a download
   manager whose link formats, command-line integration, stream downloads, page
   link discovery, categories and address refresh inform M33 downloads. Plasma
@@ -3651,5 +3697,10 @@ the end of this file.
 [#1347]: https://github.com/mikepadiernos/opus-fm/issues/1347
 [#1348]: https://github.com/mikepadiernos/opus-fm/issues/1348
 [#1349]: https://github.com/mikepadiernos/opus-fm/issues/1349
+[#1351]: https://github.com/mikepadiernos/opus-fm/issues/1351
+[#1352]: https://github.com/mikepadiernos/opus-fm/issues/1352
+[#1354]: https://github.com/mikepadiernos/opus-fm/issues/1354
+[#1355]: https://github.com/mikepadiernos/opus-fm/issues/1355
 [#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
 [#1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
+[#1360]: https://github.com/mikepadiernos/opus-fm/issues/1360

@@ -521,7 +521,8 @@ SettingsDialog::SettingsDialog(KFilePlacesModel *places, QWidget *parent)
                   QStringLiteral("folder-cloud"));
     addTabbedPage({{createMcpIntegrationPage(), i18nc("@title:tab", "MCP"), QStringLiteral("mcp")},
                    {createFolderGatesIntegrationPage(), i18nc("@title:tab", "Password-Gated Folders"), QStringLiteral("password-gated-folders")},
-                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")}},
+                   {createEncryptionIntegrationPage(), i18nc("@title:tab", "Encryption"), QStringLiteral("encryption")},
+                   {createAdministratorPage(), i18nc("@title:tab", "Administrator"), QStringLiteral("administrator")}},
                   i18nc("@title:group", "Security"),
                   QStringLiteral("security-high"));
     SettingsScopeNotes::explainHelp(this, Settings::self());

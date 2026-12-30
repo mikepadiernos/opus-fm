@@ -173,7 +173,9 @@ Both behaviours can be changed in Preferences.
   and KDE Online Accounts, remote drives mounted as local folders through KIO
   FUSE, sshfs, davfs2 or CIFS, two-way cloud sync pairs and temporary LAN
   sharing.
-- **Security:** administrator mode, Plasma Vault, GnuPG and AES Crypt file
+- **Security:** administrator mode, **Retry as Administrator** for operations
+  that were denied access, with fingerprint authentication through Plasma's
+  Polkit agent when the system allows it, Plasma Vault, GnuPG and AES Crypt file
   encryption, and password-gated folders.
 
 ### Personalize

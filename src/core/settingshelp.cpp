@@ -134,6 +134,9 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
     // PasswordsWindow::showDetails()
     add("PasswordsRevealed",
         i18nc("@info:tooltip", "Off hides each password until you reveal it with the eye button, so it can't be read over your shoulder."));
+    // AdministratorRetry::historyChanged()
+    add("OfferAdministratorRetry",
+        i18nc("@info:tooltip", "Copies, moves and deletions in local folders you can't change are offered. Items moved to the trash aren't."));
 
     // Only entries the settings have, so the table can't describe a setting that doesn't exist.
     for (auto it = table.begin(); it != table.end();) {
