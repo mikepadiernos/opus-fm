@@ -638,6 +638,12 @@ ecm_add_test(administratorretrytest.cpp
     GUI
 )
 
+ecm_add_test(duplicatelistingtest.cpp
+    LINK_LIBRARIES opusfm_app Qt6::Test
+    NAME_PREFIX "opusfm-"
+    GUI
+)
+
 ecm_add_test(previeweditingtest.cpp
     LINK_LIBRARIES opusfm_app Qt6::Test
     NAME_PREFIX "opusfm-"

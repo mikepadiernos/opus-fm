@@ -1149,6 +1149,10 @@ FolderView::FolderView(QWidget *parent)
         Q_EMIT loadingChanged(true);
     });
     connect(m_lister, &KDirLister::completed, this, [this] {
+        // The folder is listed again at once, so it is still loading.
+        if (m_relistPending) {
+            return;
+        }
         m_loading = false;
         Q_EMIT loadingChanged(false);
         Q_EMIT itemCountChanged();
@@ -1177,7 +1181,12 @@ FolderView::FolderView(QWidget *parent)
                 m_readyAwaitsItems = true;
                 return;
             }
+            // A view that joined another view's listing can have items twice (#1236).
+            if (relistIfItemsDuplicated()) {
+                return;
+            }
             m_loading = false;
+            m_readySince.start();
             // Loading can end here rather than in completed(), so the
             // loading message isn't left in place.
             updateListingState();
@@ -1214,9 +1223,22 @@ FolderView::FolderView(QWidget *parent)
         if (directory.adjusted(QUrl::StripTrailingSlash) == listing.adjusted(QUrl::StripTrailingSlash)) {
             m_rootItemsPending = false;
             if (std::exchange(m_readyAwaitsItems, false)) {
-                m_loading = false;
-                updateListingState();
-                Q_EMIT listingReady();
+                if (!relistIfItemsDuplicated()) {
+                    m_loading = false;
+                    m_readySince.start();
+                    updateListingState();
+                    Q_EMIT listingReady();
+                }
+            } else if (!m_loading && m_readySince.isValid() && m_readySince.elapsed() < 3000 && !std::exchange(m_duplicateCheckQueued, true)) {
+                // Items KIO queued for a view that joined another listing can
+                // arrive after the listing is complete, as copies (#1236).
+                const QUrl folder = m_folder;
+                QTimer::singleShot(0, this, [this, folder] {
+                    m_duplicateCheckQueued = false;
+                    if (m_folder == folder) {
+                        relistIfItemsDuplicated();
+                    }
+                });
             }
         }
         if (automaticFolderSizes() && !m_flat) {
@@ -1415,6 +1437,8 @@ void FolderView::setUrl(const QUrl &url)
     cancelFolderSizeJobs();
     m_folder = url;
     m_keptSelection.reset();
+    m_duplicatesRelisted = false;
+    m_readySince.invalidate();
     m_mediaDefaultsApplied = false;
     updateRemoteFolder();
     if (m_flat) {
@@ -1473,6 +1497,7 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
         // A folder tree can list the folder again at the same moment. Joining
         // its listing can make KIO send this view the items twice, so check
         // once that listing has finished.
+        m_duplicatesRelisted = false;
         QTimer::singleShot(1000, this, [this, folder] {
             if (m_folder == folder) {
                 relistIfItemsDuplicated();
@@ -1481,17 +1506,37 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
     });
 }
 
-void FolderView::relistIfItemsDuplicated()
+bool FolderView::hasDuplicateItems() const
 {
     QSet<QUrl> urls;
-    for (int row = 0; row < m_model->rowCount(); ++row) {
+    const int rows = m_model->rowCount();
+    urls.reserve(rows);
+    for (int row = 0; row < rows; ++row) {
         const QUrl url = m_model->itemForIndex(m_model->index(row, 0)).url();
         if (urls.contains(url)) {
-            relistKeepingSelection();
-            return;
+            return true;
         }
         urls.insert(url);
     }
+    return false;
+}
+
+bool FolderView::relistIfItemsDuplicated()
+{
+    if (m_duplicatesRelisted || !hasDuplicateItems()) {
+        return false;
+    }
+    m_duplicatesRelisted = true;
+    m_relistPending = true;
+    // KIO may still be passing items to this view's lister, so the listing restarts afterwards.
+    const QUrl folder = m_folder;
+    QTimer::singleShot(0, this, [this, folder] {
+        m_relistPending = false;
+        if (m_folder == folder) {
+            relistKeepingSelection();
+        }
+    });
+    return true;
 }
 
 void FolderView::relistKeepingSelection()
@@ -1561,6 +1606,8 @@ void FolderView::reload()
     }
     cancelFolderSizeJobs();
     if (m_lister->url().isValid()) {
+        m_duplicatesRelisted = false;
+        m_readySince.invalidate();
         m_lister->openUrl(m_lister->url(), KDirLister::Reload);
     }
 }
