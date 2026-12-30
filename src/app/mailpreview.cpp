@@ -6,6 +6,7 @@
 #include "localizeddates.h"
 #include "localizednumbers.h"
 #include "symbolicicon.h"
+#include "temporaryartifacts.h"
 
 #include <KIO/Global>
 #include <KIO/JobUiDelegateFactory>
@@ -298,7 +299,7 @@ void MailPreview::extract(const QList<int> &rows)
         }
         names.append(m_attachmentInfo.at(index).fileName);
     }
-    auto staging = std::make_shared<QTemporaryDir>(QDir::tempPath() + QStringLiteral("/opus-file-manager-attachments-XXXXXX"));
+    auto staging = std::make_shared<QTemporaryDir>(TemporaryArtifacts::folderTemplate(QStringLiteral("attachments")));
     if (!staging->isValid()) {
         finishExtraction(QString(), i18nc("@info %1 is an error", "Could not prepare the attachments: %1", staging->errorString()));
         return;
@@ -357,7 +358,7 @@ void MailPreview::openAttachment(int row)
         return;
     }
     if (!m_openCopies) {
-        auto copies = std::make_unique<QTemporaryDir>(QDir::tempPath() + QStringLiteral("/opus-file-manager-attachments-XXXXXX"));
+        auto copies = std::make_unique<QTemporaryDir>(TemporaryArtifacts::folderTemplate(QStringLiteral("attachments")));
         if (!copies->isValid()) {
             m_status->setText(i18nc("@info %1 is an error", "Could not open the attachment: %1", copies->errorString()));
             m_status->show();

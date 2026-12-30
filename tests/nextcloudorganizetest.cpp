@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "nextcloudorganize.h"
+
+#include "httpserverfixture.h"
 #include "nextcloudclient.h"
 
 #include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTest>
 
 using NextcloudAccounts::Account;
@@ -86,12 +86,7 @@ const QByteArray favoritesResponse =
                                "<d:propstat><d:prop><oc:owner-display-name/></d:prop><d:status>HTTP/1.1 403 Forbidden</d:status></d:propstat>")
                 + fileResponse("/remote.php/dav/files/alice/Locked.txt", QByteArray(), "text/plain"));
 
-struct Request {
-    QByteArray method;
-    QByteArray target;
-    QHash<QByteArray, QByteArray> headers;
-    QByteArray body;
-};
+using Request = HttpRequest;
 
 class MemoryStore : public Nextcloud::CredentialStore
 {
@@ -114,7 +109,7 @@ class NextcloudOrganizeTest : public QObject
     Q_OBJECT
 
 private:
-    QTcpServer m_server;
+    LocalHttpServer m_server;
     QList<Request> m_requests;
     MemoryStore m_store;
     QList<QByteArray> m_createdTags;
@@ -206,38 +201,10 @@ private Q_SLOTS:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
-        QVERIFY(m_server.listen(QHostAddress::LocalHost));
-        connect(&m_server, &QTcpServer::newConnection, this, [this] {
-            while (QTcpSocket *socket = m_server.nextPendingConnection()) {
-                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                connect(socket, &QTcpSocket::readyRead, this, [this, socket, data = QByteArray()]() mutable {
-                    data += socket->readAll();
-                    const int end = data.indexOf("\r\n\r\n");
-                    if (end < 0) {
-                        return;
-                    }
-                    Request request;
-                    const QList<QByteArray> lines = data.left(end).split('\n');
-                    const QList<QByteArray> start = lines.first().trimmed().split(' ');
-                    request.method = start.value(0);
-                    request.target = start.value(1);
-                    for (const QByteArray &line : lines.mid(1)) {
-                        const int colon = line.indexOf(':');
-                        if (colon > 0) {
-                            request.headers.insert(line.left(colon).trimmed().toLower(), line.mid(colon + 1).trimmed());
-                        }
-                    }
-                    const int length = request.headers.value("content-length").toInt();
-                    if (data.size() < end + 4 + length) {
-                        return;
-                    }
-                    request.body = data.mid(end + 4, length);
-                    m_requests.append(request);
-                    socket->write(respond(request));
-                    socket->disconnectFromHost();
-                });
-            }
-        });
+        QVERIFY(m_server.start([this](const HttpRequest &request) {
+            m_requests.append(request);
+            return respond(request);
+        }));
     }
 
     void init()

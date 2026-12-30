@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "nextcloudaccountsdialog.h"
+
 #include "folderview.h"
+#include "httpserverfixture.h"
 #include "mainwindow.h"
 #include "nextcloudmenu.h"
 #include "pane.h"
@@ -25,8 +27,6 @@
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
-#include <QTcpServer>
-#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -85,7 +85,7 @@ class NextcloudAccountsDialogTest : public QObject
     Q_OBJECT
 
 private:
-    QTcpServer m_server;
+    LocalHttpServer m_server;
     QTemporaryDir m_dir;
     std::unique_ptr<KConfig> m_config;
     MemoryStore m_store;
@@ -193,37 +193,9 @@ private Q_SLOTS:
         qputenv("ACCOUNTS", m_dir.path().toUtf8());
         qputenv("AG_PROVIDERS", m_dir.path().toUtf8());
         qputenv("AG_SERVICES", m_dir.path().toUtf8());
-        QVERIFY(m_server.listen(QHostAddress::LocalHost));
-        connect(&m_server, &QTcpServer::newConnection, this, [this] {
-            while (QTcpSocket *socket = m_server.nextPendingConnection()) {
-                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-                connect(socket, &QTcpSocket::readyRead, this, [this, socket, data = QByteArray()]() mutable {
-                    data += socket->readAll();
-                    const int end = data.indexOf("\r\n\r\n");
-                    if (end < 0) {
-                        return;
-                    }
-                    const QList<QByteArray> lines = data.left(end).split('\n');
-                    const QList<QByteArray> start = lines.first().trimmed().split(' ');
-                    QByteArray authorization;
-                    int length = 0;
-                    for (const QByteArray &line : lines.mid(1)) {
-                        const int colon = line.indexOf(':');
-                        const QByteArray name = line.left(colon).trimmed().toLower();
-                        if (name == "authorization") {
-                            authorization = line.mid(colon + 1).trimmed();
-                        } else if (name == "content-length") {
-                            length = line.mid(colon + 1).trimmed().toInt();
-                        }
-                    }
-                    if (data.size() < end + 4 + length) {
-                        return;
-                    }
-                    socket->write(respond(start.value(0), start.value(1), authorization));
-                    socket->disconnectFromHost();
-                });
-            }
-        });
+        QVERIFY(m_server.start([this](const HttpRequest &request) {
+            return respond(request.method, request.target, request.headers.value("authorization"));
+        }));
     }
 
     void init()

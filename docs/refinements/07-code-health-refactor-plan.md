@@ -4,13 +4,14 @@
 [![Refinements index](https://img.shields.io/badge/refinements-index-6e7781?style=flat-square)](README.md)
 [![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development/README.md)
 
-![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 A staged, low-risk refactor plan based on the current maintainability audit,
 focused on reducing coupling in large UI coordinators, centralizing duplicated
 safety logic and making edge-case verification easier to track. The program is
 tracked by [#775](https://github.com/mikepadiernos/opus-fm/issues/775), with
-one sub-issue per phase.
+one sub-issue per phase. All six phases are done; each phase's **Result**
+records what changed, and the candidates for a later pass.
 
 > [!IMPORTANT] This is an engineering execution plan, not a roadmap completion
 > marker. Follow the [project workflow](../../CLAUDE.md#project-workflow) for
@@ -269,6 +270,23 @@ Centralize duplicated schema/version and validation routines in `src/core/`.
 - Reduced duplicated version-check code paths.
 - Existing parser tests (theme/keymap/library) remain green.
 
+### Result
+
+Issue: [#780](https://github.com/mikepadiernos/opus-fm/issues/780)
+
+- `FormatVersion::check()` in `src/core/formatversion.h` classifies a JSON
+  `version` member as supported, invalid (missing, not a whole number, or below
+  1. or newer than this build reads. `formatversiontest` covers the boundaries.
+- Theme profiles, keymaps, tag libraries and library exports use it in place
+  of four copies of the same check, and keep their own messages. The tag
+  library and library exports compared versions as `int`, so a whole number
+  beyond the `int` range was invalid; it is now newer, as it already was for
+  theme profiles and keymaps.
+- Kept separate on purpose: formats that accept exactly one version (cloud
+  sync snapshots, column presets, draft locks) and the workspace catalog, which
+  reads versions 1 to 9 and reports anything else as an invalid catalog. Their
+  semantics differ, as the constraints above require.
+
 ## Phase 5 — Temp artifact lifecycle normalization
 
 ### Scope
@@ -288,6 +306,28 @@ match.
 - No regressions in preview/mail/settings backup flows.
 - Cleanup and user messaging are consistent for updated flows.
 
+### Result
+
+Issue: [#781](https://github.com/mikepadiernos/opus-fm/issues/781)
+
+- `src/core/temporaryartifacts.h` names every staged artifact
+  `<system temporary folder>/opus-file-manager-<purpose>-XXXXXX`, with a
+  safe-suffix rule for files that viewers open by extension, and states the
+  lifecycle policy: the object that needs the content owns it and removes it
+  when destroyed, ownership is shared while an asynchronous job still writes,
+  and cancelling or failing drops the owner, so nothing waits for a later
+  cleanup. `temporaryartifactstest` covers the names, suffixes and removal.
+- First flows: mail attachment staging and send-by-mail copies keep their
+  names; remote previews moved from `opus-preview-XXXXXX.<suffix>` to
+  `opus-file-manager-preview-XXXXXX.<suffix>`.
+- Expanded to the folders that used Qt's default template: AppImage
+  extraction, KWin script packaging, the LAN sharing certificate and settings
+  backups.
+- Kept as they are: files staged beside their destination for an atomic
+  replacement (`QSaveFile`, image conversion, restore candidates), and the
+  encryption key folder, which stays in the runtime directory. Messages and
+  error handling are unchanged.
+
 ## Phase 6 — Test harness and docs traceability
 
 ### Scope
@@ -306,6 +346,27 @@ Reduce repeated test setup and improve edge-case verification traceability.
 
 - Common test setup boilerplate is reduced.
 - Coverage gaps are easier to identify from docs.
+
+### Result
+
+Issue: [#782](https://github.com/mikepadiernos/opus-fm/issues/782)
+
+- **Shared test setup:** the ten Nextcloud tests each carried the same
+  hand-written HTTP/1.1 server. `LocalHttpServer` in
+  `tests/httpserverfixture.h` replaces them; each test keeps its own request
+  type and responses. The audit also found 44 tests that reset `Settings` in
+  `init()`, but their resets differ, so a shared helper would hide what each
+  test relies on.
+- **Traceability:** `tools/testing/edgetraceability.py` checks that every
+  scenario in the [edge cases](../EDGE.md) has a row in the coverage summary
+  or in the new table of scenarios that link M32 feature issues, and that the
+  issue, test, caveat and pending-task links from and to it resolve. CTest runs
+  it as `opusfm-edge-traceability`, and its own tests as
+  `opusfm-edge-traceability-tool`. `--report` prints the scenario map.
+- **Splitting operational docs:** not done. `CAVEATS.md` (7670 lines) and
+  `TODO.md` (3025) are linked by section from issue comments, at least 48 of
+  which link `CAVEATS.md#…` anchors, so splitting them would break those
+  links. Revisit with a redirect plan if they grow further.
 
 ## Validation plan per phase
 

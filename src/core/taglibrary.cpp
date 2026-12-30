@@ -2,6 +2,8 @@
 
 #include "taglibrary.h"
 
+#include "formatversion.h"
+
 #include <KLocalizedString>
 
 #include <QCryptographicHash>
@@ -19,7 +21,6 @@
 #include <QUuid>
 
 #include <algorithm>
-#include <cmath>
 #include <limits>
 
 #include <sys/stat.h>
@@ -503,10 +504,11 @@ TagLibrary::Library TagLibrary::Library::fromJson(const QJsonObject &document, c
         return fail(i18nc("@info", "The file is not a Plasma Opus library."));
     }
     const QJsonValue version = document.value(QStringLiteral("version"));
-    if (!version.isDouble() || version.toDouble() != std::floor(version.toDouble()) || version.toInt() < 1) {
+    const FormatVersion::Check versionCheck = FormatVersion::check(version, formatVersion);
+    if (versionCheck == FormatVersion::Check::Invalid) {
         return fail(i18nc("@info", "The library has an invalid version."));
     }
-    if (version.toInt() > formatVersion) {
+    if (versionCheck == FormatVersion::Check::Newer) {
         return fail(i18nc("@info", "The library was created by a newer version of Plasma Opus (format %1).", version.toInt()));
     }
 

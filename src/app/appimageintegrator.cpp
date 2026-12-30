@@ -3,6 +3,7 @@
 #include "appimageintegrator.h"
 
 #include "packagetools.h"
+#include "temporaryartifacts.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -29,7 +30,7 @@ void AppImageIntegrator::integrate(const QString &appImage, bool readDetails, st
     m_appImage = appImage;
     m_readDetails = readDetails;
     m_done = std::move(done);
-    m_extractFolder = std::make_unique<QTemporaryDir>();
+    m_extractFolder = std::make_unique<QTemporaryDir>(TemporaryArtifacts::folderTemplate(QStringLiteral("appimage")));
     if (!readDetails || !m_tools || !m_extractFolder->isValid()) {
         finish();
         return;
