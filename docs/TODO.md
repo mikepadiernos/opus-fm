@@ -2791,7 +2791,16 @@ section doesn't name its blocker, the entry says so.
    the container's.
 4. For [#897], delay the KDE Wallet unlock and check **Check** in the Nextcloud
    account dialog.
-5. Update each caveat with the verified result. Leave its issue open until a
+5. When the Plasma Workspaces service from Plasma Opus Kandies is installed
+   ([opus-kandies#114](https://github.com/mikepadiernos/opus-kandies/issues/114)),
+   unlock a password-gated folder, lock an Activity from the widget and from
+   **File › Password Protection › Lock This Activity**, and check that the
+   folder is locked again and the command is hidden without the service
+   ([#1371](https://github.com/mikepadiernos/opus-fm/issues/1371), merged).
+   Record the result in
+   [Locked activities](integrations/plasma-opus-kandies.md#locked-activities)
+   and on [#406].
+6. Update each caveat with the verified result. Leave its issue open until a
    decision closes it.
 
 ### Real remote server checks
