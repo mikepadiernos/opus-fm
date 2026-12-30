@@ -21,6 +21,7 @@
 #include "hiddenfolders.h"
 #include "ignorelist.h"
 #include "labelcolor.h"
+#include "listingduplicates.h"
 #include "listingstate.h"
 #include "localizeddates.h"
 #include "localizednumbers.h"
@@ -1229,7 +1230,8 @@ FolderView::FolderView(QWidget *parent)
                     updateListingState();
                     Q_EMIT listingReady();
                 }
-            } else if (!m_loading && m_readySince.isValid() && m_readySince.elapsed() < 3000 && !std::exchange(m_duplicateCheckQueued, true)) {
+            } else if (!m_loading && m_readySince.isValid() && m_readySince.elapsed() < ListingDuplicates::lateItemsWindow
+                       && !std::exchange(m_duplicateCheckQueued, true)) {
                 // Items KIO queued for a view that joined another listing can
                 // arrive after the listing is complete, as copies (#1236).
                 const QUrl folder = m_folder;
@@ -1508,17 +1510,7 @@ void FolderView::relistIfFolderStillExists(const KFileItemList &deletedItems)
 
 bool FolderView::hasDuplicateItems() const
 {
-    QSet<QUrl> urls;
-    const int rows = m_model->rowCount();
-    urls.reserve(rows);
-    for (int row = 0; row < rows; ++row) {
-        const QUrl url = m_model->itemForIndex(m_model->index(row, 0)).url();
-        if (urls.contains(url)) {
-            return true;
-        }
-        urls.insert(url);
-    }
-    return false;
+    return ListingDuplicates::hasDuplicates(m_model);
 }
 
 bool FolderView::relistIfItemsDuplicated()
