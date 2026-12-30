@@ -37,7 +37,7 @@ issue as of 2026-12-20. Related issues can be further along, so check the
 | **Browsing and viewing**    | [Archives](#archives)                                                    | [#265][issue-265], [#255][issue-255], [#256][issue-256], [#732][issue-732], [#36][issue-36]                      | ![Backlog][backlog]         |
 |                             | [Ark integration](#ark-integration)                                      | [#313][issue-313], [#280][issue-280], [#647][issue-647]                                                          | ![Backlog][backlog]         |
 |                             | [Folder metadata and listings](#folder-metadata-and-listings)            | [#263][issue-263], [#261][issue-261], [#262][issue-262]                                                          | ![Backlog][backlog]         |
-|                             | [Folders listed twice at once](#folders-listed-twice-at-once)            | [#1236](https://github.com/mikepadiernos/opus-fm/issues/1236)                                                    | ![Backlog][backlog]         |
+|                             | [Folders listed twice at once](#folders-listed-twice-at-once)            | [#1236](https://github.com/mikepadiernos/opus-fm/issues/1236)                                                    | ![Development][development] |
 |                             | [Password-gated folders](#password-gated-folders)                        | [#406][issue-406]                                                                                                | ![Backlog][backlog]         |
 |                             | [Previews and gallery](#previews-and-gallery)                            | [#259][issue-259], [#264][issue-264], [#267][issue-267], [#266][issue-266], [#260][issue-260], [#303][issue-303] | ![Backlog][backlog]         |
 |                             | [Gallery image comparison](#gallery-image-comparison)                    | [#857][issue-857], [#763][issue-763]                                                                             | ![Backlog][backlog]         |
@@ -356,19 +356,24 @@ listing can show some items twice
   2026-12-23; Plasma Opus lists folders through KIO.
 - **When:** A tab moved to a new window while its folder is still loading, or
   two tabs, panes or windows opening one large or remote folder together. It
-  depends on when KIO's items arrive, so it is rare and seen in CI only.
+  depends on when KIO's items arrive.
+- **Current behaviour:** a folder view checks for items it shows twice when its
+  listing finishes, and for a few seconds afterwards while KIO's queued items
+  can still arrive. It then lists the folder once more, from KIO's cache
+  without reading the folder again, and keeps the selection. The copies can
+  show for a moment before that. Other lists, such as the folder tree and Yazi
+  mode's columns, aren't checked.
 
-- **Recommendation:** If a folder shows the same items twice, press <kbd>F5</kbd>
-  (**Reload**) to list it again. Waiting for a large or remote folder to finish
-  loading before opening it elsewhere avoids it.
+- **Recommendation:** If a folder tree or column shows the same folder twice,
+  press <kbd>F5</kbd> (**Reload**) to list it again. Waiting for a large or
+  remote folder to finish loading before opening it elsewhere avoids it.
   - Comment:
     [#1236.8007891098](https://github.com/mikepadiernos/opus-fm/issues/1236#issuecomment-8007891098)
-- **Proposed improvements:**
-  - Report the race to KIO with a minimal reproduction, and remove this caveat
-    once a KDE Frameworks release fixes it
-    ([handoff](TODO.md#upstream-kde-fixes)).
-  - Until then, consider having a view that joins a folder already being listed
-    reload it once its listing completes.
+- **Proposed improvements:** Report the race to KIO with a minimal reproduction,
+  such as `tests/duplicatelistingtest.cpp`, and remove this caveat once a KDE
+  Frameworks release fixes it ([handoff](TODO.md#upstream-kde-fixes)). Until
+  then, apply the same check to the folder tree and Yazi columns if copies are
+  seen there.
 
 ## Password-gated folders
 
