@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sendbyemaildialog.h"
+
 #include "symbolicicon.h"
+#include "temporaryartifacts.h"
 
 #include <KEMailClientLauncherJob>
 #include <KIO/FileCopyJob>
@@ -300,7 +302,7 @@ void SendByEmailDialog::prepareCopies()
         updateState();
         return;
     }
-    m_copies = std::make_unique<QTemporaryDir>(QDir::tempPath() + QStringLiteral("/opus-file-manager-mail-XXXXXX"));
+    m_copies = std::make_unique<QTemporaryDir>(TemporaryArtifacts::folderTemplate(QStringLiteral("mail")));
     if (!m_copies->isValid()) {
         const QString error = m_copies->errorString();
         discardCopies();
