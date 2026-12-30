@@ -2,6 +2,9 @@
 
 #pragma once
 
+#include "downloadfolders.h"
+#include "downloadmanager.h"
+
 #include <QUrl>
 
 /// The download options of M34, kept in the [Downloads] group through Settings.
@@ -16,6 +19,9 @@ struct Values {
     QUrl folder;
     int concurrency = defaultConcurrency;
     bool categoryFolders = false;
+    /// Save each file type in its own folder (M44); takes precedence over categoryFolders.
+    bool typeFolders = false;
+    DownloadFolders::Values folders;
     bool operator==(const Values &other) const = default;
 };
 
@@ -27,4 +33,6 @@ void apply(const Values &values);
 QUrl defaultFolder();
 /// The folder new downloads are saved in.
 QUrl folder(const Values &values);
+/// The options new downloads are added with: category subfolders or folders by type.
+DownloadManager::Options addOptions(const Values &values, bool start = true);
 }

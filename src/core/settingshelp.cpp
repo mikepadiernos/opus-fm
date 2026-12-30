@@ -112,12 +112,22 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
         i18nc("@info:tooltip",
               "Videos, music, pictures, documents, archives, programs and torrents go to subfolders named after their category. Remote folders are "
               "used as they are."));
+    // DownloadFolders::destination()
+    add("DownloadTypeFolders",
+        i18nc("@info:tooltip", "Rules are checked first, then each category's folder. Categories without a folder use the download folder."));
+    // DownloadFolders::matches()
+    add("DownloadTypeRules", i18nc("@info:tooltip", "Use a MIME type such as application/pdf, a group such as image/*, or a file name pattern such as *.iso."));
+    // DownloadDropZone::applySettings()
+    add("DownloadDropZoneOpacity", i18nc("@info:tooltip", "The drop zone is fully opaque while the pointer is over it or a link is dragged onto it."));
     // BrowserIntegration::handle(), the browser extension's downloads.onCreated
     add("BrowserTakeover",
         i18nc("@info:tooltip", "The extension asks Plasma Opus about each download it starts. Downloads in private windows stay in the browser."));
     // ClipboardCapture::consider()
     add("ClipboardCapture",
         i18nc("@info:tooltip", "Only file addresses, magnet links, streams and download commands are offered, never web pages or copied passwords."));
+    // ClipboardCapture::consider()
+    add("ClipboardStart",
+        i18nc("@info:tooltip", "They are saved as Add Downloads would save them, and a notification says so. It works while only the tray icon is shown."));
     // AppImageLauncher::open()
     add("AppImageOpening",
         i18nc("@info:tooltip",
