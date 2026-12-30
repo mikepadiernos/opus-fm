@@ -4,13 +4,14 @@
 [![Refinements index](https://img.shields.io/badge/refinements-index-6e7781?style=flat-square)](README.md)
 [![Development guide](https://img.shields.io/badge/development-guide-1f6feb?style=flat-square)](../development/README.md)
 
-![Development](https://img.shields.io/badge/Development-1f6feb?style=flat-square)
+![Merged](https://img.shields.io/badge/Merged-8250df?style=flat-square)
 
 A staged, low-risk refactor plan based on the current maintainability audit,
 focused on reducing coupling in large UI coordinators, centralizing duplicated
 safety logic and making edge-case verification easier to track. The program is
 tracked by [#775](https://github.com/mikepadiernos/opus-fm/issues/775), with
-one sub-issue per phase.
+one sub-issue per phase. All six phases are done; each phase's **Result**
+records what changed, and the candidates for a later pass.
 
 > [!IMPORTANT] This is an engineering execution plan, not a roadmap completion
 > marker. Follow the [project workflow](../../CLAUDE.md#project-workflow) for
