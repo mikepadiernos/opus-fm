@@ -2958,6 +2958,9 @@ code review.
 - [ ] **Fast Compact view:** switch a very large folder to the Compact view
       without measuring every name. [#821]
 
+Work is paused until the development container runs again; see the
+[pending handoff](TODO.md#development-environment-and-action-updates-1032).
+
 ## Feature references
 
 The roadmap adapts workflows to KDE rather than copying platform-specific
