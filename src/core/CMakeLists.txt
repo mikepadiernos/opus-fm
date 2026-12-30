@@ -355,6 +355,8 @@ add_library(opusfm_core STATIC
     tagsearch.cpp
     terminalproviders.cpp
     tagsearch.h
+    temporaryartifacts.cpp
+    temporaryartifacts.h
     textmatch.cpp
     textmatch.h
     thumbnailcache.cpp

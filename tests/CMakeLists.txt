@@ -241,6 +241,7 @@ ecm_add_tests(
     symboliciconstest.cpp
     tabmodeltest.cpp
     taglibrarytest.cpp
+    temporaryartifactstest.cpp
     terminalproviderstest.cpp
     textmatchtest.cpp
     thumbnailcachetest.cpp
