@@ -5,6 +5,8 @@ add_library(opusfm_app STATIC
     activityassociationseditor.h
     activitycontroller.cpp
     activitycontroller.h
+    activitylock.cpp
+    activitylock.h
     activityreporting.cpp
     activityreporting.h
     adaptivescrollarea.cpp

@@ -24,6 +24,7 @@ and icons, the Starkly application style, Stark Launcher and panel widgets.
 
 - [Setup](#setup)
 - [What works through the desktop](#what-works-through-the-desktop)
+- [Locked activities](#locked-activities)
 - [Proposed integration](#proposed-integration)
 - [Interfaces](#interfaces)
 - [Boundaries](#boundaries)
@@ -50,6 +51,7 @@ and icons, the Starkly application style, Stark Launcher and panel widgets.
 | Plasma Global Menu   | Shows the window's menus in a panel; its desktop menu opens folders in the default file manager     |
 | Plasma System Tray   | Shows the Plasma Opus tray icon and its menu                                                        |
 | Window Title/Buttons | Show and control the active Plasma Opus window                                                      |
+| Plasma Workspaces    | Locks an Activity and its Plasma Opus windows; see [Locked activities](#locked-activities)          |
 
 > [!TIP]
 >
@@ -57,6 +59,23 @@ and icons, the Starkly application style, Stark Launcher and panel widgets.
 > A Mole Name Ed folder colors. To see the theme's own folders, turn off
 > **Folder icons follow the accent colour**; see
 > [Accent-coloured folder icons](../CAVEATS.md#accent-coloured-folder-icons).
+
+## Locked activities
+
+The Plasma Workspaces widget locks Plasma Activities with a password or
+fingerprint ([#1371](https://github.com/mikepadiernos/opus-fm/issues/1371)).
+Plasma Opus follows it when it is installed:
+
+- **Protected folders lock too:** when any Activity is locked, Plasma Opus locks
+  every password-gated folder, because gates apply to all its windows. Unlocking
+  the Activity does not unlock the folders.
+- **Lock This Activity:** **File › Password Protection** locks the current
+  Activity. The command is hidden when the widget is not installed.
+
+The windows themselves are hidden by the widget. It is a privacy screen, like
+the [password-gated folders](../CAVEATS.md#password-gated-folders): it does not
+encrypt files, and Plasma Opus windows in other Activities can still open the
+same folders.
 
 ## Proposed integration
 
@@ -79,12 +98,13 @@ In suggested order:
 
 ## Interfaces
 
-| Interface                               | Provider  | Use                                                 |
-| --------------------------------------- | --------- | --------------------------------------------------- |
-| `org.kde.opusfilemanager.krunner`       | `opus-fm` | Workspaces and Favorites in KRunner-based launchers |
-| `org.freedesktop.FileManager1`          | `opus-fm` | Show a launcher or widget result in its folder      |
-| `io.github.mikepadiernos.StarkLauncher` | Kandies   | Open the launcher, or open it with a query          |
-| `~/.config/starklyrc`                   | Starkly   | Style settings, read by the style itself            |
+| Interface                                  | Provider  | Use                                                 |
+| ------------------------------------------ | --------- | --------------------------------------------------- |
+| `org.kde.opusfilemanager.krunner`          | `opus-fm` | Workspaces and Favorites in KRunner-based launchers |
+| `org.freedesktop.FileManager1`             | `opus-fm` | Show a launcher or widget result in its folder      |
+| `io.github.mikepadiernos.StarkLauncher`    | Kandies   | Open the launcher, or open it with a query          |
+| `~/.config/starklyrc`                      | Starkly   | Style settings, read by the style itself            |
+| `io.github.mikepadiernos.PlasmaWorkspaces` | Kandies   | Follow locked Activities, or lock the current one   |
 
 ## Boundaries
 
