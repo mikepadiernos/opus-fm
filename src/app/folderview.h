@@ -9,6 +9,7 @@
 
 #include <KFileItem>
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QSet>
 #include <QUrl>
@@ -278,8 +279,16 @@ private:
     void openListing();
     /// Lists the folder again if KIO reported it deleted but it still exists.
     void relistIfFolderStillExists(const KFileItemList &deletedItems);
-    /// Lists the folder again if it shows an item more than once.
-    void relistIfItemsDuplicated();
+    /// Whether the model shows an item of the listed folder more than once.
+    bool hasDuplicateItems() const;
+    /**
+     * Lists the folder again, keeping the selection, if it shows an item more
+     * than once. KIO sends a view that joins another view's listing some items
+     * twice (#1236); listing again once that listing has finished takes them
+     * from KIO's cache once. Relists at most once per listing.
+     * @return whether the folder will be listed again
+     */
+    bool relistIfItemsDuplicated();
     /// The current and selected items of a folder, kept while it is listed again.
     struct KeptSelection {
         QUrl folder;
@@ -354,6 +363,14 @@ private:
     bool m_loading = false;
     /// The folder is reported complete, but its items haven't reached the model yet.
     bool m_readyAwaitsItems = false;
+    /// The folder was already listed again because it showed an item twice.
+    bool m_duplicatesRelisted = false;
+    /// That listing starts on the next turn of the event loop, so the view keeps loading until then.
+    bool m_relistPending = false;
+    /// A check for duplicated items is queued.
+    bool m_duplicateCheckQueued = false;
+    /// Since the listing was ready, while items KIO queued earlier can still arrive twice.
+    QElapsedTimer m_readySince;
     /// Why the shown folder could not be listed; cleared when it is listed again.
     QString m_listingError;
     /// Delays the loading message so quick listings don't flash it.
