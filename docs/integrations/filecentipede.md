@@ -37,58 +37,90 @@ options are set in **Preferences › Tools › Downloads** and kept in the
 `[Downloads]` group of `opus-file-managerrc`; see
 [M34](../ROADMAP.md#m34-download-settings).
 
-| Option                       | Key               | Default                 |
-| ---------------------------- | ----------------- | ----------------------- |
-| Simultaneous downloads, 1–20 | `Concurrency`     | 3                       |
-| Save downloads in            | `Folder`          | The user's Downloads folder |
-| Sort into category folders   | `CategoryFolders` | Off                     |
+| Option                                 | Key                                                      | Default                     |
+| -------------------------------------- | -------------------------------------------------------- | --------------------------- |
+| Simultaneous downloads, 1–20           | `Concurrency`                                            | 3                           |
+| Save downloads in                      | `Folder`                                                 | The user's Downloads folder |
+| Sort into category folders             | `CategoryFolders`                                        | Off                         |
+| Take over browser downloads            | `BrowserTakeover`                                        | Off                         |
+| Categories taken over                  | `BrowserCategories`                                      | Every category              |
+| Smallest download taken over           | `BrowserMinimumSize`                                     | 0 MiB, any size             |
+| Sites left to the browser              | `BrowserExcludedSites`                                   | None                        |
+| Offer copied download links            | `ClipboardCapture`                                       | Off                         |
+| Copied files, magnet links and streams | `ClipboardFiles`, `ClipboardMagnets`, `ClipboardStreams` | On                          |
 
 The Downloads window's **Simultaneous downloads** box and the **Add Downloads**
 category checkbox change the same options, and changes apply to the running
-list at once.
+list at once. Browser and clipboard capture are
+[M39](../ROADMAP.md#m39-download-capture) and
+[M40](../ROADMAP.md#m40-download-capture-settings).
+
+## Browsers and the clipboard
+
+- **Browser extension:** `src/browserextension/`, installed in
+  `share/opus-file-manager/browser-extension`, works in Firefox and
+  Chromium-based browsers. **Download with Plasma Opus** is in the context menu
+  of links, images, audio, video and pages; with **Take over downloads from
+  browsers** on, the extension asks Plasma Opus about each download the browser
+  starts and hands it over when it matches the categories, size and sites.
+- **Native messaging host:** the extension reaches `opus-fm-browser-host`, which
+  **Install Browser Integration** registers as
+  `org.kde.opusfilemanager.downloads` for Firefox, LibreWolf, Chrome, Chromium,
+  Brave, Vivaldi and Edge. The host passes links, with their referrer, cookies
+  and user agent, to `org.kde.opusfilemanager.Downloads1.Add` at `/Downloads`
+  over D-Bus, starting Plasma Opus with `--downloads` when it isn't running, so
+  cookies never appear on a command line. **Add Downloads** always asks first.
+- **Clipboard:** with **Offer download links copied in other applications** on,
+  KDE's system clipboard reports copies made in other applications, and a
+  notification offers file addresses, magnet links, streams and download
+  commands. Web pages, Plasma Opus's own copies and secrets marked with KDE's
+  password manager hint are skipped.
 
 ## Feature map
 
 **Status** uses these values: **Existing** is already in Plasma Opus, with the
-milestone that added it; **M33** and **M34** are new download features;
+milestone that added it; **M33** and **M34** are new download features, and
+**M39** and **M40** browser and clipboard capture;
 **Handed off** opens another application; **Out of scope** is not planned.
 
 ### Downloads
 
-| File Centipede                                          | Plasma Opus                                                                                                                       | Status          |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| HTTP, HTTPS, FTP and FTPS downloads; resume             | KIO downloads, including SFTP, WebDAV and SMB. KIO continues from its `.part` file with a Range request, or starts over           | M33             |
-| Multi-connection downloads                              | One connection per download; several downloads run at once                                                                        | Out of scope    |
-| Magnet links and info hashes                            | Recognized and opened in the BitTorrent client chosen in Plasma, such as KTorrent or qBittorrent                                  | M33, handed off |
-| BitTorrent downloads, seeding limits, trackers          | The BitTorrent client; downloaded `.torrent` files open in it                                                                     | Handed off      |
-| Thunder, FlashGet and QQDL addresses                    | Decoded to the address they wrap                                                                                                  | M33             |
-| JSON download addresses                                 | A documented subset: `url` or `urls`, `filename`, `headers`, `cookie`, `referer` and `user_agent`, under `links` or `tasks`       | M33             |
-| curl, wget, aria2 and axel integration                  | Pasted commands are read for their addresses, headers, cookies, user agent, referrer and output name                              | M33             |
-| Custom cookies, headers and user agent                  | Sent with the download; kept in memory only, never saved                                                                          | M33             |
-| M3U8 and DASH streams, live streams, merging            | Downloaded with yt-dlp, which merges the parts with ffmpeg, into local folders                                                    | M33             |
-| AES-128 stream decryption                               | Through yt-dlp and ffmpeg                                                                                                         | M33             |
-| Download all links from a web page                      | **Find Links on Page** lists the files and media a page links to, with files preselected                                          | M33             |
-| Refresh expired addresses                               | **Change Address…** replaces the address and continues from the partial file                                                      | M33             |
-| Download categories                                     | Categories by file type, a category filter and optional category subfolders                                                       | M33             |
-| Queued or unlimited downloads                           | A per-list number of simultaneous downloads                                                                                       | M33, M34        |
-| Download and upload speed limits                        | Not available through KIO                                                                                                         | Out of scope    |
-| Proxy management, system proxy                          | KIO uses the proxy set in **System Settings › Network › Proxy**                                                                   | Existing        |
-| Statistics, task details                                | The list's progress, size, speed and status columns                                                                               | M33             |
-| Browser extensions, video capture                       | Drop links on the Downloads window, or paste a browser's **Copy as cURL**                                                        | Out of scope    |
-| Site rules, filters, IP filter                          | —                                                                                                                                 | Out of scope    |
-| Remote downloads, WebUI, API                            | —                                                                                                                                 | Out of scope    |
+| File Centipede                                 | Plasma Opus                                                                                                                 | Status          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| HTTP, HTTPS, FTP and FTPS downloads; resume    | KIO downloads, including SFTP, WebDAV and SMB. KIO continues from its `.part` file with a Range request, or starts over     | M33             |
+| Multi-connection downloads                     | One connection per download; several downloads run at once                                                                  | Out of scope    |
+| Magnet links and info hashes                   | Recognized and opened in the BitTorrent client chosen in Plasma, such as KTorrent or qBittorrent                            | M33, handed off |
+| BitTorrent downloads, seeding limits, trackers | The BitTorrent client; downloaded `.torrent` files open in it                                                               | Handed off      |
+| Thunder, FlashGet and QQDL addresses           | Decoded to the address they wrap                                                                                            | M33             |
+| JSON download addresses                        | A documented subset: `url` or `urls`, `filename`, `headers`, `cookie`, `referer` and `user_agent`, under `links` or `tasks` | M33             |
+| curl, wget, aria2 and axel integration         | Pasted commands are read for their addresses, headers, cookies, user agent, referrer and output name                        | M33             |
+| Custom cookies, headers and user agent         | Sent with the download; kept in memory only, never saved                                                                    | M33             |
+| M3U8 and DASH streams, live streams, merging   | Downloaded with yt-dlp, which merges the parts with ffmpeg, into local folders                                              | M33             |
+| AES-128 stream decryption                      | Through yt-dlp and ffmpeg                                                                                                   | M33             |
+| Download all links from a web page             | **Find Links on Page** lists the files and media a page links to, with files preselected                                    | M33             |
+| Refresh expired addresses                      | **Change Address…** replaces the address and continues from the partial file                                                | M33             |
+| Download categories                            | Categories by file type, a category filter and optional category subfolders                                                 | M33             |
+| Queued or unlimited downloads                  | A per-list number of simultaneous downloads                                                                                 | M33, M34        |
+| Download and upload speed limits               | Not available through KIO                                                                                                   | Out of scope    |
+| Proxy management, system proxy                 | KIO uses the proxy set in **System Settings › Network › Proxy**                                                             | Existing        |
+| Statistics, task details                       | The list's progress, size, speed and status columns                                                                         | M33             |
+| Browser extensions                             | A Firefox and Chromium extension with **Download with Plasma Opus** and download takeover, through a native messaging host  | M39, M40        |
+| Clipboard monitoring                           | Copied download links are offered in a notification while Plasma Opus runs                                                  | M39, M40        |
+| Video capture from pages                       | **Download with Plasma Opus** on a video, or the page's stream address copied or found with **Find Links on Page**          | M39             |
+| Site rules, filters, IP filter                 | Sites whose downloads stay in the browser; no IP filter                                                                     | M40             |
+| Remote downloads, WebUI, API                   | —                                                                                                                           | Out of scope    |
 
 ### File management and tools
 
-| File Centipede                                    | Plasma Opus                                                                               | Status     |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- |
-| SSH, SFTP, FTP, FTPS and WebDAV file managers     | Remote connections in either pane through KIO workers                                     | M27        |
-| File and folder uploads and downloads             | Copy and move between panes through the transfer queue                                    | M09, M27   |
-| HTTP file server, WebDAV server                   | Temporary LAN sharing over HTTP or WebDAV                                                 | M27        |
-| Checksum tool                                     | **Tools › Checksums**                                                                     | M09        |
-| File merging tool                                 | **Tools › Combine Files…**                                                                | M09        |
-| Create torrents, convert torrents and magnets     | The BitTorrent client                                                                     | Handed off |
-| Translation, HTTP, URI, Base64 and regex tools    | —                                                                                         | Out of scope |
+| File Centipede                                 | Plasma Opus                                            | Status       |
+| ---------------------------------------------- | ------------------------------------------------------ | ------------ |
+| SSH, SFTP, FTP, FTPS and WebDAV file managers  | Remote connections in either pane through KIO workers  | M27          |
+| File and folder uploads and downloads          | Copy and move between panes through the transfer queue | M09, M27     |
+| HTTP file server, WebDAV server                | Temporary LAN sharing over HTTP or WebDAV              | M27          |
+| Checksum tool                                  | **Tools › Checksums**                                  | M09          |
+| File merging tool                              | **Tools › Combine Files…**                             | M09          |
+| Create torrents, convert torrents and magnets  | The BitTorrent client                                  | Handed off   |
+| Translation, HTTP, URI, Base64 and regex tools | —                                                      | Out of scope |
 
 ## Design decisions
 
@@ -107,16 +139,24 @@ milestone that added it; **M33** and **M34** are new download features;
   and the download manager are in `src/core/` with QtTest coverage; the window,
   dialog and list model are in `src/app/`.
 
-| Path                                       | Contents                                                       |
-| ------------------------------------------ | -------------------------------------------------------------- |
-| `src/core/downloadlinks.*`                 | Address, alias, command, JSON and web page parsing             |
-| `src/core/downloadcategories.*`            | Categories by MIME type                                        |
-| `src/core/downloadmanager.*`               | The list, queue, persistence and BitTorrent hand-off           |
-| `src/core/downloadsettings.*`              | The `[Downloads]` options, read and saved through `Settings`   |
-| `src/core/streamdownloadjob.*`             | yt-dlp streams as a `KJob`                                     |
-| `src/app/downloadswindow.*`                | The Downloads window, shared by both entry points              |
-| `src/app/adddownloaddialog.*`              | Address entry, link preview and **Find Links on Page**         |
-| `src/app/downloadsmodel.*`                 | The list model                                                 |
-| `tests/downloadlinkstest.cpp`              | Parsing and categories                                         |
-| `tests/downloadmanagertest.cpp`            | KIO downloads against a local HTTP server, resume, persistence |
-| `tests/downloadswindowtest.cpp`            | The dialog, window and file manager integration                |
+| Path                              | Contents                                                       |
+| --------------------------------- | -------------------------------------------------------------- |
+| `src/core/downloadlinks.*`        | Address, alias, command, JSON and web page parsing             |
+| `src/core/downloadcategories.*`   | Categories by MIME type                                        |
+| `src/core/downloadmanager.*`      | The list, queue, persistence and BitTorrent hand-off           |
+| `src/core/downloadsettings.*`     | The `[Downloads]` options, read and saved through `Settings`   |
+| `src/core/streamdownloadjob.*`    | yt-dlp streams as a `KJob`                                     |
+| `src/core/downloadcapture.*`      | Browser takeover rules, capture options and clipboard links    |
+| `src/core/browserintegration.*`   | Native messages, host manifests and the host's answers         |
+| `src/browserhost/`                | The `opus-fm-browser-host` native messaging host               |
+| `src/browserextension/`           | The Firefox and Chromium extension                             |
+| `src/app/downloadsservice.*`      | The `org.kde.opusfilemanager.Downloads1` D-Bus interface       |
+| `src/app/clipboardcapture.*`      | Offering copied download links in notifications                |
+| `src/app/downloadswindow.*`       | The Downloads window, shared by both entry points              |
+| `src/app/adddownloaddialog.*`     | Address entry, link preview and **Find Links on Page**         |
+| `src/app/downloadsmodel.*`        | The list model                                                 |
+| `tests/downloadlinkstest.cpp`     | Parsing and categories                                         |
+| `tests/downloadmanagertest.cpp`   | KIO downloads against a local HTTP server, resume, persistence |
+| `tests/downloadswindowtest.cpp`   | The dialog, window and file manager integration                |
+| `tests/downloadcapturetest.cpp`   | Takeover rules, manifests, messages and the host program       |
+| `tests/downloadcaptureuitest.cpp` | The D-Bus interface, clipboard capture and settings widgets    |

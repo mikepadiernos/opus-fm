@@ -2,6 +2,7 @@
 
 #include "operationsdialog.h"
 
+#include "administratorretry.h"
 #include "confirmprompt.h"
 #include "fileoperations.h"
 
@@ -58,6 +59,7 @@ OperationsDialog::OperationsDialog(OperationHistory *history, QWidget *parent)
     , m_details(new QPushButton(i18nc("@action:button", "Details…"), this))
     , m_copy(new QPushButton(QIcon::fromTheme(QStringLiteral("edit-copy")), i18nc("@action:button", "Copy Report"), this))
     , m_retry(new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Retry Failed"), this))
+    , m_retryAsAdministrator(new QPushButton(QIcon::fromTheme(QStringLiteral("system-switch-user")), i18nc("@action:button", "Retry as Administrator"), this))
     , m_clear(new QPushButton(QIcon::fromTheme(QStringLiteral("edit-clear-history")), i18nc("@action:button", "Clear Finished"), this))
     , m_retryHandler(&runRetry)
 {
@@ -92,7 +94,10 @@ OperationsDialog::OperationsDialog(OperationHistory *history, QWidget *parent)
     m_retry->setObjectName(QStringLiteral("operationsRetry"));
     m_clear->setObjectName(QStringLiteral("operationsClear"));
     m_retry->setToolTip(i18nc("@info:tooltip", "Run the operation again for the items that failed or were skipped and still exist"));
-    for (QPushButton *button : {m_cancel, m_details, m_copy, m_retry, m_clear}) {
+    m_retryAsAdministrator->setObjectName(QStringLiteral("operationsRetryAsAdministrator"));
+    m_retryAsAdministrator->setToolTip(
+        i18nc("@info:tooltip", "Run the operation again with administrator rights, after Plasma asks you to authenticate with your password or fingerprint"));
+    for (QPushButton *button : {m_cancel, m_details, m_copy, m_retry, m_retryAsAdministrator, m_clear}) {
         buttons->addButton(button, QDialogButtonBox::ActionRole);
     }
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::close);
@@ -104,6 +109,7 @@ OperationsDialog::OperationsDialog(OperationHistory *history, QWidget *parent)
     connect(m_details, &QPushButton::clicked, this, &OperationsDialog::showDetails);
     connect(m_copy, &QPushButton::clicked, this, &OperationsDialog::copyReport);
     connect(m_retry, &QPushButton::clicked, this, &OperationsDialog::retrySelected);
+    connect(m_retryAsAdministrator, &QPushButton::clicked, this, &OperationsDialog::retrySelectedAsAdministrator);
     connect(m_clear, &QPushButton::clicked, m_history, &OperationHistory::clearFinished);
     refresh();
 }
@@ -151,6 +157,9 @@ void OperationsDialog::updateButtons()
     m_details->setEnabled(record);
     m_copy->setEnabled(record);
     m_retry->setEnabled(record && record->canRetry());
+    // Only operations that failed for want of rights, and only when kio-admin is installed.
+    m_retryAsAdministrator->setVisible(AdministratorRetry::shared()->isAvailable());
+    m_retryAsAdministrator->setEnabled(AdministratorRetry::shared()->canRetry(record));
     const auto records = m_history->records();
     m_clear->setEnabled(std::any_of(records.cbegin(), records.cend(), [](const OperationRecord *entry) {
         return entry->isFinished();
@@ -244,4 +253,15 @@ void OperationsDialog::retrySelected()
     } else {
         m_status->setText(i18ncp("@info", "Retrying one item.", "Retrying %1 items.", items));
     }
+}
+
+void OperationsDialog::retrySelectedAsAdministrator()
+{
+    OperationRecord *record = selected();
+    if (AdministratorRetry::shared()->retry(record, parentWidget() ? parentWidget() : this)) {
+        const QString hint = AdministratorRetry::shared()->hint();
+        m_status->setText(hint.isEmpty() ? i18nc("@info", "Retrying as an administrator.")
+                                         : i18nc("@info %1 says how to authenticate", "Retrying as an administrator. %1", hint));
+    }
+    updateButtons();
 }

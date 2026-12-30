@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Plasma Opus Downloads",
+  "short_name": "Plasma Opus",
+  "version": "1.0.0",
+  "description": "Download links, media and the browser's own downloads with Plasma Opus File Manager.",
+  "homepage_url": "https://github.com/mikepadiernos/opus-fm",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzuL2kT5Q0YjPN19pKsRQvXoXYXlZ7qrN9buJ4ynkJ90q6Cv2rIcEU65LfWGkVxruEfFTO77Znf5vtXfeJbY1HxRG7zgvAWmC7YqOs6FohToieJtphoPLqcaMScj6csFXgdSque1y8Hex6XRt3pZDZyiwVjlJ2etLSC+CrhLUr9JCeqgNb0CEvaTcksRTc7JGoYJsYU6MyhPVjYv2Qw9bGloQ/FwFHY7bLpfBwdtqNTAp2/1jmL8i+DDOQp1hRhBLxKAx5ubUe/2r6f4d7HGQxvvoYQl7mjuNl9RuflMuVBsT9t8eXsNp2U2TXysjZtfNdiKkVoquZ3txmOtH/3EmiQIDAQAB",
+  "permissions": ["contextMenus", "cookies", "downloads", "nativeMessaging"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "icons": {
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "opus-fm-downloads@mikepadiernos.github.io",
+      "strict_min_version": "121.0"
+    }
+  }
+}

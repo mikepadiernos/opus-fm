@@ -34,6 +34,7 @@ private:
     void showDetails();
     void copyReport();
     void retrySelected();
+    void retrySelectedAsAdministrator();
 
     OperationHistory *m_history;
     QTreeWidget *m_list;
@@ -42,6 +43,7 @@ private:
     QPushButton *m_details;
     QPushButton *m_copy;
     QPushButton *m_retry;
+    QPushButton *m_retryAsAdministrator;
     QPushButton *m_clear;
     RetryHandler m_retryHandler;
 };

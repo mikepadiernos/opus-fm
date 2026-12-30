@@ -224,7 +224,7 @@ as_owner() {
 
 KF_MODULES=(archive bookmarks colorscheme config configwidgets coreaddons crash
     dbusaddons filemetadata globalaccel guiaddons i18n iconthemes itemviews
-    jobwidgets kio newstuff package parts solid statusnotifieritem
+    jobwidgets kio newstuff notifications package parts solid statusnotifieritem
     syntaxhighlighting texteditor widgetsaddons windowsystem xmlgui)
 REQUIRED_TOKENS=(toolchain cmake ninja ecm gettext pkgconfig archive qt-base
     qt-private qt-qml qt-multimedia activities)

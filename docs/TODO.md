@@ -1,12 +1,12 @@
 # Pending tasks
 
 [![Docs index](https://img.shields.io/badge/docs-index-3daee9?style=flat-square)](README.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M36-8957e5?style=flat-square)](ROADMAP.md)
+[![Roadmap](https://img.shields.io/badge/roadmap-M01%E2%80%93M42-8957e5?style=flat-square)](ROADMAP.md)
 [![Caveats](https://img.shields.io/badge/caveats-limitations-bf8700?style=flat-square)](CAVEATS.md)
 [![Project board](https://img.shields.io/badge/project-board-6e7781?style=flat-square&logo=github)](https://github.com/users/mikepadiernos/projects/3)
 
 These handoffs record work that couldn't be finished or verified, and how to
-resume it. M27–M36 are merged into `main`. Remaining handoffs include specific
+resume it. M27–M42 are merged into `main`. Remaining handoffs include specific
 platform, service and hardware checks; they are not open milestone work.
 
 > [!IMPORTANT] The project board is authoritative. Confirm the current issue and
@@ -21,21 +21,24 @@ confirm an issue's status before resuming its handoff.
 Read [How to use these handoffs](#how-to-use-these-handoffs) first. The handoffs
 are grouped by milestone or cross-cutting work:
 
-| Group                                                              | Handoffs | What resuming needs                                                                                                                 | Caveats                                                                                |
-| ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Media and metadata on Plasma](#media-and-metadata-on-plasma)      | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                                                      |
-| [Multi-pane customization](#multi-pane-customization-966)          | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                                                      |
-| [Native installation](#native-installation)                        | 2        | A Plasma 6 session running the installed Plasma Opus executable                                                                     | —                                                                                      |
-| [M27: Integrations](#m27-integrations)                             | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)                                  |
-| [M28: Integration settings](#m28-integration-settings)             | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)                                |
-| [M29: Nextcloud integration](#m29-nextcloud-integration)           | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration)                              |
-| [M30: Nextcloud settings](#m30-nextcloud-settings)                 | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)                                    |
-| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings) | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)                                    |
-| [M32: Refinements](#m32-refinements)                               | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                                      |
-| [M33: Downloads](#m33-downloads)                                   | 1        | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers                                               | [Downloads](CAVEATS.md#downloads)                                                      |
-| [M35: Applications and AppImages](#m35-applications-and-appimages) | 1        | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap     | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
-| [Edge-case checks](#edge-case-checks)                              | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor)               |
-| [Caveat blockers](#caveat-blockers)                                | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                              |
+| Group                                                                  | Handoffs | What resuming needs                                                                                                                 | Caveats                                                                                |
+| ---------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Media and metadata on Plasma](#media-and-metadata-on-plasma)          | 1        | A Plasma 6 session for the visual and keyboard review                                                                               | —                                                                                      |
+| [Multi-pane customization](#multi-pane-customization-966)              | 1        | A complete reference showing the requested layout and interactions                                                                  | —                                                                                      |
+| [Native installation](#native-installation)                            | 2        | A Plasma 6 session running the installed Plasma Opus executable                                                                     | —                                                                                      |
+| [M27: Integrations](#m27-integrations)                                 | 13       | A Plasma 6 session with KWin, polkit, UDisks2, xdg-desktop-portal and the desktop services each feature uses; OpenGL for mpv video  | [Desktop integration](CAVEATS.md#desktop-integration)                                  |
+| [M28: Integration settings](#m28-integration-settings)                 | 24       | A Plasma 6 session with System Settings and the services each **Preferences** tab configures                                        | [Integration settings](CAVEATS.md#integration-settings)                                |
+| [M29: Nextcloud integration](#m29-nextcloud-integration)               | 7        | A disposable Nextcloud server, KDE Wallet and the Nextcloud desktop client on Plasma 6                                              | [Nextcloud integration](CAVEATS.md#nextcloud-integration)                              |
+| [M30: Nextcloud settings](#m30-nextcloud-settings)                     | 2        | A disposable Nextcloud server with the Photos app on Plasma 6                                                                       | [Nextcloud settings](CAVEATS.md#nextcloud-settings)                                    |
+| [M31: Keyboard shortcut settings](#m31-keyboard-shortcut-settings)     | 13       | Real keyboards and layouts, input methods, KGlobalAccel and Orca on Plasma 6                                                        | [Keyboard shortcuts](CAVEATS.md#keyboard-shortcuts)                                    |
+| [M32: Refinements](#m32-refinements)                                   | 3        | A Plasma 6 session with KWin and xdg-desktop-portal, a disposable remote and Nextcloud server, Plasma Impresario, and real hardware | [Yazi mode](CAVEATS.md#yazi-mode)                                                      |
+| [M33: Downloads](#m33-downloads)                                       | 1        | A Plasma 6 session with a BitTorrent client, yt-dlp and ffmpeg, and real HTTP servers                                               | [Downloads](CAVEATS.md#downloads)                                                      |
+| [M35: Applications and AppImages](#m35-applications-and-appimages)     | 1        | A Plasma 6 session with real AppImages, network access to GitHub releases, and an Arch-based system with paru, Flatpak and Snap     | [AppImages](CAVEATS.md#appimages), [Applications place](CAVEATS.md#applications-place) |
+| [M37: Password store](#m37-password-store)                             | 1        | A Plasma 6 session with pass, GnuPG with pinentry-qt, Klipper and a pass store kept in Git with an SSH remote                       | [Password store](CAVEATS.md#password-store)                                            |
+| [M39: Download capture](#m39-download-capture)                         | 1        | A Plasma 6 session with Firefox and a Chromium-based browser from distribution packages, Plasma's notifications and KWin on Wayland | [Download capture](CAVEATS.md#download-capture)                                        |
+| [M41: Administrator authentication](#m41-administrator-authentication) | 1        | A Plasma 6 session with kio-admin, Plasma's Polkit agent, fprintd and an enrolled fingerprint reader                                | [Administrator authentication](CAVEATS.md#administrator-authentication)                |
+| [Edge-case checks](#edge-case-checks)                                  | 2        | A Plasma 6 session with its job tracker, and a disposable SFTP or SMB destination                                                   | [Transfer queue](CAVEATS.md#transfer-queue), [Editor](CAVEATS.md#editor)               |
+| [Caveat blockers](#caveat-blockers)                                    | 5        | Fixed upstream KDE releases, a Plasma 6 session with KWin, Wallet and Baloo, disposable remote servers, and Orca                    | [Find a caveat](CAVEATS.md#find-a-caveat)                                              |
 
 ## Caveat closure queue
 
@@ -2500,6 +2503,101 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1316]: https://github.com/mikepadiernos/opus-fm/issues/1316
 [#1321]: https://github.com/mikepadiernos/opus-fm/issues/1321
 [#1322]: https://github.com/mikepadiernos/opus-fm/issues/1322
+
+## M37: Password store
+
+### Passwords on Plasma (#1333-#1341)
+
+- **Milestone and issues:** [M37](ROADMAP.md#m37-password-store), parent
+  [#1332], and [M38](ROADMAP.md#m38-password-store-settings), parent [#1338],
+  with features [#1333] to [#1341], are **Merged** (published on `main` through
+  #1357); these checks confirm them on a real desktop. Confirmed on 2026-12-29.
+- **Blocker:** The container has no Plasma session, Klipper, graphical pinentry
+  or Git remote. The Passwords window was tested with a stand-in for pass, and
+  `PassClient` with the real pass and GnuPG and a key without a passphrase.
+- **Confirmed state:** `PasswordStoreTest` and `PasswordsWindowTest` pass in the
+  container, with the settings, context menu and application identity suites.
+- **Caveat:** [Password store](CAVEATS.md#password-store), tracked in [#1356].
+- **Steps to resume:** On Plasma 6 with an existing pass store and pinentry-qt,
+  open **Tools › Passwords…** and `opus-fm --passwords`, select entries and
+  check that pinentry asks once and the password, fields, notes and one-time
+  password show. Copy a password, check that Klipper's history doesn't keep it
+  and that it is cleared after the delay, also while another window has focus,
+  on Wayland and X11. Add, generate, edit, rename, duplicate and remove entries
+  and check them with `pass show` and `git log`. Pull and push with an SSH
+  remote. Open a `.gpg` file of the store from a pane and use **Open in
+  Passwords** on a store folder. Record differences in the caveats or as bugs,
+  then remove this entry.
+
+[#1332]: https://github.com/mikepadiernos/opus-fm/issues/1332
+[#1333]: https://github.com/mikepadiernos/opus-fm/issues/1333
+[#1338]: https://github.com/mikepadiernos/opus-fm/issues/1338
+[#1341]: https://github.com/mikepadiernos/opus-fm/issues/1341
+[#1356]: https://github.com/mikepadiernos/opus-fm/issues/1356
+
+## M39: Download capture
+
+### Browsers and clipboard on Plasma (#1343-#1349)
+
+- **Milestone and issues:** [M39](ROADMAP.md#m39-download-capture), parent
+  [#1342], and [M40](ROADMAP.md#m40-download-capture-settings), parent [#1346],
+  with features [#1343] to [#1349], are **Merged** (published on `main` through
+  #1359); these checks confirm them on a real desktop. Confirmed on 2026-12-29.
+- **Blocker:** The container has no browser, notification service or Wayland
+  compositor. The host program was tested with native messages on its standard
+  input, the D-Bus interface and clipboard capture with direct calls, and the
+  extension's id against its manifest key.
+- **Confirmed state:** `DownloadCaptureTest` and `DownloadCaptureUiTest` pass in
+  the container, with the settings suites.
+- **Caveat:** [Download capture](CAVEATS.md#download-capture), tracked in
+  [#1358].
+- **Steps to resume:** On Plasma 6, start Firefox and Chromium from distribution
+  packages once, choose **Install Browser Integration** and load the extension
+  in both. Use **Download with Plasma Opus** on a link, an image, a video and a
+  page, also while Plasma Opus isn't running, and on a site that needs a login.
+  Turn on **Take over downloads from browsers**, start downloads of different
+  categories and sizes and from an excluded site, and check which Plasma Opus
+  takes over. Turn on clipboard capture, copy a file address, a magnet link and
+  a web page address in another application on Wayland and X11, and check the
+  notifications. Record differences in the caveats or as bugs, then remove this
+  entry.
+
+[#1342]: https://github.com/mikepadiernos/opus-fm/issues/1342
+[#1343]: https://github.com/mikepadiernos/opus-fm/issues/1343
+[#1346]: https://github.com/mikepadiernos/opus-fm/issues/1346
+[#1349]: https://github.com/mikepadiernos/opus-fm/issues/1349
+[#1358]: https://github.com/mikepadiernos/opus-fm/issues/1358
+
+## M41: Administrator authentication
+
+### Administrator actions on Plasma (#1351-#1355)
+
+- **Milestone and issues:** [M41](ROADMAP.md#m41-administrator-authentication),
+  parent [#1350], and [M42](ROADMAP.md#m42-administrator-settings), parent
+  [#1353], with features [#1351] to [#1355], are **Merged** (published on
+  `main` through #1361); these checks confirm them on a real desktop. Confirmed
+  on 2026-12-29.
+- **Blocker:** The container has no kio-admin, Polkit agent, system bus or
+  fingerprint reader. The retry offer was tested with failed jobs and a
+  stand-in for running retries, and the PAM reading with fixture services.
+- **Confirmed state:** `AdminAuthenticationTest` and `AdministratorRetryTest`
+  pass in the container, with the operations and settings suites.
+- **Caveat:** [Administrator authentication](CAVEATS.md#administrator-authentication),
+  tracked in [#1360].
+- **Steps to resume:** On Plasma 6 with kio-admin, fprintd and a fingerprint
+  reader, enroll a finger with **Set Up Fingerprint…** and check the status in
+  **Preferences › Security › Administrator** before and after turning
+  fingerprints on for system authentication. Copy, move and delete items in a
+  root-owned folder, accept **Retry as Administrator** and authenticate with the
+  finger and with the password; deny and cancel the prompt. Retry from
+  **Operations**, and check the hint before **Act as Administrator**. Record
+  differences in the caveats or as bugs, then remove this entry.
+
+[#1350]: https://github.com/mikepadiernos/opus-fm/issues/1350
+[#1351]: https://github.com/mikepadiernos/opus-fm/issues/1351
+[#1353]: https://github.com/mikepadiernos/opus-fm/issues/1353
+[#1355]: https://github.com/mikepadiernos/opus-fm/issues/1355
+[#1360]: https://github.com/mikepadiernos/opus-fm/issues/1360
 
 ## Edge-case checks
 

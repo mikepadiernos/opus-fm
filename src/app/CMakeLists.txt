@@ -11,6 +11,9 @@ add_library(opusfm_app STATIC
     adaptivescrollarea.h
     adddownloaddialog.cpp
     adddownloaddialog.h
+    administratorretry.cpp
+    administratorretry.h
+    administratorsettingspage.cpp
     appimageintegrator.cpp
     appimageintegrator.h
     appimagelauncher.cpp
@@ -27,6 +30,8 @@ add_library(opusfm_app STATIC
     carddelegate.h
     checksumdialog.cpp
     checksumdialog.h
+    clipboardcapture.cpp
+    clipboardcapture.h
     cloudactivitydialog.cpp
     cloudactivitydialog.h
     cloudsyncdialog.cpp
@@ -99,8 +104,12 @@ add_library(opusfm_app STATIC
     listfilterfield.h
     dockextentkeeper.cpp
     dockextentkeeper.h
+    downloadcapturesettings.cpp
+    downloadcapturesettings.h
     downloadsmodel.cpp
     downloadsmodel.h
+    downloadsservice.cpp
+    downloadsservice.h
     downloadswindow.cpp
     downloadswindow.h
     dropdownwindow.cpp
@@ -199,6 +208,11 @@ add_library(opusfm_app STATIC
     packagetools.h
     pane.cpp
     pane.h
+    passwordentrydialog.cpp
+    passwordentrydialog.h
+    passwordsettingspage.cpp
+    passwordswindow.cpp
+    passwordswindow.h
     pathfiltereditor.cpp
     pathfiltereditor.h
     pathfilterpresetsdialog.cpp
@@ -341,6 +355,7 @@ target_link_libraries(opusfm_app
         KF6::KIOWidgets
         KF6::ItemViews
         KF6::NewStuffWidgets
+        KF6::Notifications
         KF6::Parts
         KF6::Solid
         KF6::StatusNotifierItem
@@ -439,6 +454,7 @@ install(PROGRAMS "$<TARGET_FILE_DIR:opus-file-manager>/opus-fm" DESTINATION ${KD
 install(PROGRAMS ${opusfm_desktop_file} DESTINATION ${KDE_INSTALL_APPDIR})
 install(PROGRAMS ${opusfm_appimage_desktop_file} DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES ${opusfm_metainfo_file} DESTINATION ${KDE_INSTALL_METAINFODIR})
+install(FILES opus-file-manager.notifyrc DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR})
 # The icon is drawn on the 16 px grid, so one scalable file stays sharp at every size.
 install(FILES org.kde.opusfilemanager.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 install(FILES icons/symbolic/org.kde.opusfilemanager-symbolic.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/symbolic/apps)

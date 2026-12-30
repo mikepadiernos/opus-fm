@@ -100,6 +100,7 @@ RUN dnf -y upgrade --security \
         poppler-utils \
         7zip \
         openssl \
+        pass \
         dbus-daemon \
         diffutils \
         rust \

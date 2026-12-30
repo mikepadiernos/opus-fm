@@ -15,9 +15,14 @@ StartupWMClass=opus-file-manager
 DBusActivatable=false
 X-DBUS-ServiceName=org.kde.opus-file-manager
 X-KDE-StartupNotify=true
-Actions=downloads;
+Actions=downloads;passwords;
 
 [Desktop Action downloads]
 Name=Downloads
 Icon=folder-download
 Exec=@KDE_INSTALL_FULL_BINDIR@/opus-fm --downloads
+
+[Desktop Action passwords]
+Name=Passwords
+Icon=dialog-password
+Exec=@KDE_INSTALL_FULL_BINDIR@/opus-fm --passwords
