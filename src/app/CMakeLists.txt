@@ -20,6 +20,7 @@ add_library(opusfm_app STATIC
     appimageintegrator.h
     appimagelauncher.cpp
     appimagelauncher.h
+    appearancesettingspages.cpp
     appearancestyle.cpp
     appearancestyle.h
     applicationpackagedialog.cpp
@@ -291,6 +292,7 @@ add_library(opusfm_app STATIC
     taggingcontroller.h
     taggingsettings.cpp
     taggingsettings.h
+    taggingsettingspages.cpp
     taggroupdialog.cpp
     taggroupdialog.h
     taggroupmanagerwidget.cpp
@@ -329,6 +331,7 @@ add_library(opusfm_app STATIC
     workspaceappearanceeditor.h
     workspacelocations.cpp
     workspacelocations.h
+    workspacesettingspages.cpp
     workspacevaultsettings.cpp
     workspacevaultsettings.h
     yazicolumns.cpp
@@ -337,6 +340,7 @@ add_library(opusfm_app STATIC
     yazikeys.h
     yazipreview.cpp
     yazipreview.h
+    yazisettingspages.cpp
     opusfm.qrc
     branding.qrc
 )
