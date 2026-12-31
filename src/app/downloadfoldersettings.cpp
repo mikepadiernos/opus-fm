@@ -262,7 +262,8 @@ QGroupBox *SettingsDialog::createDownloadFoldersGroup()
     }
     auto *notice = new QLabel(i18nc("@info",
                                     "A category folder left empty uses the folder shown in grey: Videos, Music, Pictures or Documents, or the download "
-                                    "folder for other files. Rules are checked from the top, and the first that matches a file chooses its folder. The type "
+                                    "folder for other files. Rules use a MIME type such as application/pdf, a group such as image/*, or a file name "
+                                    "pattern such as *.iso. They are checked from the top, and the first that matches a file chooses its folder. The type "
                                     "is guessed from the file name, so add a pattern for files whose names have no extension."));
     notice->setObjectName(u"downloadFoldersNotice"_s);
     notice->setWordWrap(true);
@@ -297,8 +298,9 @@ QGroupBox *SettingsDialog::createDownloadDropZoneGroup()
     opacity->setEnabled(show->isChecked());
     connect(show, &QCheckBox::toggled, opacity, &QWidget::setEnabled);
     auto *notice = new QLabel(i18nc("@info",
-                                    "Drag links from a browser onto the drop zone to download them, and point at it to see the latest download. Drag its "
-                                    "edge to move it. On Wayland, add a KWin window rule to keep it above other windows if it falls behind them."));
+                                    "Drag links from a browser onto the drop zone to download them, and point at it to see the latest download. It is "
+                                    "fully opaque while the pointer is over it. Drag its edge to move it. On Wayland, add a KWin window rule to keep it "
+                                    "above other windows if it falls behind them."));
     notice->setObjectName(u"downloadDropZoneNotice"_s);
     notice->setWordWrap(true);
     form->addRow(notice);
