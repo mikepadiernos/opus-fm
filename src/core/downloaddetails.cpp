@@ -10,6 +10,8 @@
 #include <QLocale>
 #include <QMimeDatabase>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 using State = DownloadManager::State;
 
@@ -50,7 +52,7 @@ int percent(const DownloadManager::Download &download)
     if (download.totalBytes <= 0) {
         return -1;
     }
-    return int(qBound<qint64>(0, download.receivedBytes * 100 / download.totalBytes, 100));
+    return int(std::clamp<qint64>(download.receivedBytes * 100 / download.totalBytes, 0, 100));
 }
 
 qint64 secondsLeft(const DownloadManager::Download &download)
