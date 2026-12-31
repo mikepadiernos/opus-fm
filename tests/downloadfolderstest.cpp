@@ -110,17 +110,17 @@ private Q_SLOTS:
         folders.insert(Category::Archive, QUrl(u"sftp://host.example/archives"_s));
         const QStringList entries = DownloadFolders::folderEntries(folders);
         QCOMPARE(entries.size(), 2);
-        QCOMPARE(DownloadFolders::foldersFromEntries(entries), folders);
+        QVERIFY(DownloadFolders::foldersFromEntries(entries) == folders);
         QVERIFY(DownloadFolders::foldersFromEntries({u"unknown=file:///tmp"_s, u"video="_s, u"=file:///tmp"_s, u"no separator"_s}).isEmpty());
 
         const QList<DownloadFolders::Rule> rules{{u"image/*"_s, QUrl::fromLocalFile(m_dir.filePath(u"images"_s))}, {u"*.iso"_s, QUrl(u"smb://nas/isos"_s)}};
         const QStringList ruleEntries = DownloadFolders::ruleEntries(rules);
         QCOMPARE(ruleEntries.size(), 2);
         QVERIFY(ruleEntries.first().startsWith(u"image/*=file://"_s));
-        QCOMPARE(DownloadFolders::rulesFromEntries(ruleEntries), rules);
+        QVERIFY(DownloadFolders::rulesFromEntries(ruleEntries) == rules);
         // The address may itself contain "=".
         const QList<DownloadFolders::Rule> query{{u"*.pdf"_s, QUrl(u"webdav://host.example/dav?x=1"_s)}};
-        QCOMPARE(DownloadFolders::rulesFromEntries(DownloadFolders::ruleEntries(query)), query);
+        QVERIFY(DownloadFolders::rulesFromEntries(DownloadFolders::ruleEntries(query)) == query);
         QVERIFY(DownloadFolders::rulesFromEntries({u"pdf=file:///tmp"_s, u"*.pdf="_s, u"no separator"_s}).isEmpty());
     }
 
@@ -137,10 +137,10 @@ private Q_SLOTS:
         values.folders.folders.insert(Category::Audio, QUrl::fromLocalFile(m_dir.filePath(u"music"_s)));
         values.folders.rules = {{u"*.iso"_s, QUrl::fromLocalFile(m_dir.filePath(u"isos"_s))}};
         DownloadSettings::apply(values);
-        QCOMPARE(DownloadSettings::current(), values);
+        QVERIFY(DownloadSettings::current() == values);
         const DownloadManager::Options options = DownloadSettings::addOptions(values, false);
         QVERIFY(options.typeFolders);
-        QCOMPARE(*options.typeFolders, values.folders);
+        QVERIFY(*options.typeFolders == values.folders);
         QVERIFY(!options.start);
         Settings::self()->setDefaults();
         Settings::self()->save();

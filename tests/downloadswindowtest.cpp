@@ -276,7 +276,7 @@ private Q_SLOTS:
         Settings::setDownloadDropZoneOpacity(40);
         Settings::self()->save();
         DownloadDropZone zone(&manager);
-        QVERIFY(zone.windowFlags() & Qt::WindowStaysOnTopHint);
+        QVERIFY(zone.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
         QVERIFY(zone.acceptDrops());
         QCOMPARE(zone.currentOpacity(), 0.4);
         QVERIFY(zone.latestDownloadText().contains(u"Drop links"_s));
