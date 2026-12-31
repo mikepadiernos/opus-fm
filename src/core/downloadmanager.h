@@ -73,11 +73,12 @@ public:
     };
 
     struct Options {
+        /// Save each file type in its own folder (M44), with the given folder as the fallback; takes precedence over categoryFolders.
+        /// First, so that designated initializers that end with start name every member after it.
+        std::optional<DownloadFolders::Values> typeFolders;
         /// Save in a subfolder named after the download's category; local folders only.
         bool categoryFolders = false;
         bool start = true;
-        /// Save each file type in its own folder (M44), with the given folder as the fallback; takes precedence over categoryFolders.
-        std::optional<DownloadFolders::Values> typeFolders;
     };
 
     /// Opens a magnet link elsewhere; returns an error message, or an empty string on success.
