@@ -21,7 +21,7 @@ struct Values {
     bool categoryFolders = false;
     /// Save each file type in its own folder (M44); takes precedence over categoryFolders.
     bool typeFolders = false;
-    DownloadFolders::Values folders;
+    DownloadFolders::Values folders{};
     bool operator==(const Values &other) const = default;
 };
 
