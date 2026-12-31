@@ -28,8 +28,8 @@ struct Rule {
 
 struct Values {
     /// Folders chosen for categories; a category that isn't here uses defaultFolder().
-    QMap<DownloadCategories::Category, QUrl> folders;
-    QList<Rule> rules;
+    QMap<DownloadCategories::Category, QUrl> folders{};
+    QList<Rule> rules{};
     bool operator==(const Values &other) const = default;
 };
 
