@@ -112,6 +112,9 @@ QHash<QString, QString> help(const KCoreConfigSkeleton *settings)
         i18nc("@info:tooltip",
               "Videos, music, pictures, documents, archives, programs and torrents go to subfolders named after their category. Remote folders are "
               "used as they are."));
+    // DownloadFolders::destination()
+    add("DownloadTypeFolders",
+        i18nc("@info:tooltip", "Rules are checked first, then each category's folder. Categories without a folder use the download folder."));
     // BrowserIntegration::handle(), the browser extension's downloads.onCreated
     add("BrowserTakeover",
         i18nc("@info:tooltip", "The extension asks Plasma Opus about each download it starts. Downloads in private windows stay in the browser."));

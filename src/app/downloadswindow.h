@@ -12,12 +12,15 @@
 #include <functional>
 
 class AddDownloadDialog;
+class DownloadDetailsPanel;
 class DownloadsModel;
 class QComboBox;
 class QLabel;
 class QLineEdit;
 class QSortFilterProxyModel;
 class QSpinBox;
+class QSplitter;
+class QToolBar;
 class QTreeView;
 
 /**
@@ -41,6 +44,13 @@ public:
     static DownloadsWindow *shared();
     /// The clipboard's text when it contains download addresses, otherwise an empty string.
     static QString clipboardLinks();
+    /**
+     * Starts downloading the links in @p text at once, saved as Add Downloads
+     * would save them: in the download folder, by type or in category folders
+     * as Preferences says (M44).
+     * @return the number of downloads added
+     */
+    static int startDownloads(DownloadManager *manager, const QString &text);
 
     DownloadManager *manager() const;
     void setRevealHandler(RevealHandler handler);
@@ -68,6 +78,9 @@ private:
     void copyAddresses();
     void removeSelected();
     void saveState();
+    /// Shows the toolbar's labels and the details panel as Preferences says.
+    void applyViewSettings();
+    void showToolbarMenu(const QPoint &position);
 
     DownloadManager *m_manager;
     DownloadsModel *m_model;
@@ -77,6 +90,9 @@ private:
     QLineEdit *m_filter;
     QSpinBox *m_concurrency;
     QLabel *m_status;
+    QToolBar *m_toolbar = nullptr;
+    QSplitter *m_splitter = nullptr;
+    DownloadDetailsPanel *m_details = nullptr;
     QTimer m_refresh;
     RevealHandler m_reveal;
 };

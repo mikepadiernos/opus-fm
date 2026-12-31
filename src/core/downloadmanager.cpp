@@ -127,6 +127,11 @@ QUrl DownloadManager::Download::destination() const
     return url;
 }
 
+QUrl DownloadManager::Download::partialDestination() const
+{
+    return partialFile(destination());
+}
+
 bool DownloadManager::Download::isActive() const
 {
     return state == State::Queued || state == State::Running;
@@ -211,7 +216,9 @@ QString DownloadManager::add(const DownloadLinks::Link &link, const QUrl &folder
         break;
     }
     QUrl target = normalizedFolder(folder);
-    if (options.categoryFolders && target.isLocalFile() && link.kind != DownloadLinks::Kind::Magnet) {
+    if (options.typeFolders && link.kind != DownloadLinks::Kind::Magnet) {
+        target = normalizedFolder(DownloadFolders::destination(name, download.category, target, *options.typeFolders));
+    } else if (options.categoryFolders && target.isLocalFile() && link.kind != DownloadLinks::Kind::Magnet) {
         target = QUrl::fromLocalFile(QDir(target.toLocalFile()).filePath(DownloadCategories::name(download.category)));
     }
     download.folder = target;

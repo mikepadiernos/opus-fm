@@ -1709,7 +1709,8 @@ QWidget *SettingsDialog::createDownloadsPage()
     folder->setMode(KFile::Directory);
     folder->setPlaceholderText(DownloadSettings::defaultFolder().toDisplayString(QUrl::PreferLocalFile));
     form->addRow(i18nc("@label:chooser", "Save downloads in:"), folder);
-    form->addRow(QString(), checkBox(QStringLiteral("DownloadCategoryFolders"), i18nc("@option:check", "Sort downloads into category folders")));
+    QCheckBox *categoryFolders = checkBox(QStringLiteral("DownloadCategoryFolders"), i18nc("@option:check", "Sort downloads into category folders"));
+    form->addRow(QString(), categoryFolders);
     auto *notice = new QLabel(i18nc("@info",
                                     "Leave the folder empty to use your Downloads folder. Tools › Add Download… saves in the active folder instead; "
                                     "this folder applies to the Downloads window, links dropped on it and opus-fm --downloads. Category folders "
@@ -1718,6 +1719,18 @@ QWidget *SettingsDialog::createDownloadsPage()
     notice->setObjectName(QStringLiteral("downloadsSettingsNotice"));
     notice->setWordWrap(true);
     form->addRow(notice);
+    QGroupBox *typeFolders = createDownloadFoldersGroup();
+    column->addWidget(typeFolders);
+    // Folders by type replace category subfolders.
+    if (auto *byType = typeFolders->findChild<QCheckBox *>(QStringLiteral("kcfg_DownloadTypeFolders"))) {
+        explainUnavailable(categoryFolders, i18nc("@info:tooltip", "Available when Save each file type in its own folder is off"));
+        categoryFolders->setEnabled(!byType->isChecked());
+        connect(byType, &QCheckBox::toggled, categoryFolders, [categoryFolders](bool on) {
+            categoryFolders->setEnabled(!on);
+        });
+    }
+    column->addWidget(createDownloadsWindowGroup());
+    column->addWidget(createDownloadDropZoneGroup());
     column->addWidget(createBrowserCaptureGroup());
     column->addWidget(createClipboardCaptureGroup());
     column->addStretch();

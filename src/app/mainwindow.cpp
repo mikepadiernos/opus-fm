@@ -667,6 +667,9 @@ MainWindow::MainWindow(QWidget *parent, MainWindow *primary)
         m_cloudActivity->setScheduler(m_cloudSync);
         applyCloudLimits(CloudActivity::loadLimits(KSharedConfig::openConfig()->group(CloudActivity::limitsGroupName())));
         connect(m_desktopTray, &DesktopTray::cloudActivityRequested, this, &MainWindow::showCloudActivity);
+        connect(m_desktopTray, &DesktopTray::downloadsRequested, this, [this] {
+            showDownloads();
+        });
         m_desktopTray->setQuitCheck([this] {
             return waitForCloudUploads(i18nc("@info", "Plasma Opus is still uploading files. Quitting now stops the uploads."), {}, true);
         });

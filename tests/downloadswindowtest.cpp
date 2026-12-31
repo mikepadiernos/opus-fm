@@ -2,6 +2,9 @@
 
 #include "downloadswindow.h"
 #include "adddownloaddialog.h"
+#include "downloaddetailspanel.h"
+#include "downloaddropzone.h"
+#include "downloadfoldersettings.h"
 #include "downloadsettings.h"
 #include "downloadswindow.h"
 #include "mainwindow.h"
@@ -21,12 +24,15 @@
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMimeData>
 #include <QPushButton>
+#include <QSignalSpy>
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolBar>
 #include <QTreeView>
 #include <QTreeWidget>
 
@@ -218,6 +224,143 @@ private Q_SLOTS:
         SettingsDialog reopened(qobject_cast<KFilePlacesModel *>(window.findChild<KFilePlacesView *>()->model()), &window);
         QCOMPARE(reopened.findChild<QSpinBox *>(u"kcfg_DownloadConcurrency"_s)->value(), 2);
 
+        Settings::self()->setDefaults();
+        Settings::self()->save();
+    }
+
+    void showsTheSelectedDownloadsDetails()
+    {
+        auto config = KSharedConfig::openConfig(m_dir.filePath(u"details-state"_s), KConfig::SimpleConfig);
+        DownloadManager manager(config);
+        const QString id =
+            manager.add({QUrl(u"https://example.com/report.pdf"_s), DownloadLinks::Kind::File, {}, {}}, QUrl::fromLocalFile(m_dir.path()), {.start = false});
+        QVERIFY(!id.isEmpty());
+        DownloadsWindow window(&manager);
+        auto *details = window.findChild<DownloadDetailsPanel *>(u"downloadDetails"_s);
+        QVERIFY(details);
+        QVERIFY(details->download().isEmpty());
+        auto *view = window.findChild<QTreeView *>(u"downloadsView"_s);
+        view->setCurrentIndex(view->model()->index(0, 0));
+        QCOMPARE(details->download(), id);
+        QCOMPARE(window.findChild<QLabel *>(u"downloadDetailsName"_s)->text(), u"report.pdf"_s);
+        QVERIFY(window.findChild<QLabel *>(u"downloadDetailsSummary"_s)->text().contains(u"Paused"_s));
+
+        // The panel and the toolbar's labels follow Preferences and the window's own toggle.
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QVERIFY(details->isVisible());
+        windowAction(window, u"toggle_download_details"_s)->trigger();
+        QVERIFY(!Settings::downloadDetailsVisible());
+        QTRY_VERIFY(!details->isVisible());
+        auto *toolbar = window.findChild<QToolBar *>(u"downloadsToolbar"_s);
+        QCOMPARE(toolbar->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        Settings::setDownloadToolbarLabels(false);
+        Settings::self()->save();
+        QTRY_COMPARE(toolbar->toolButtonStyle(), Qt::ToolButtonIconOnly);
+
+        manager.remove(id, false);
+        QVERIFY(details->download().isEmpty());
+        Settings::self()->setDefaults();
+        Settings::self()->save();
+    }
+
+    void dropZoneStartsDroppedLinksAndFades()
+    {
+        auto config = KSharedConfig::openConfig(m_dir.filePath(u"zone-state"_s), KConfig::SimpleConfig);
+        DownloadManager manager(config);
+        QList<QUrl> handedOff;
+        manager.setHandOff([&handedOff](const QUrl &url) {
+            handedOff.append(url);
+            return QString();
+        });
+        Settings::setDownloadDropZoneOpacity(40);
+        Settings::self()->save();
+        DownloadDropZone zone(&manager);
+        QVERIFY(zone.windowFlags().testFlag(Qt::WindowStaysOnTopHint));
+        QVERIFY(zone.acceptDrops());
+        QCOMPARE(zone.currentOpacity(), 0.4);
+        QVERIFY(zone.latestDownloadText().contains(u"Drop links"_s));
+
+        // A link dragged from a browser starts at once.
+        QMimeData dragged;
+        dragged.setText(u"magnet:?xt=urn:btih:"_s + hash + u"&dn=distro.iso"_s);
+        QCOMPARE(zone.takeLinks(&dragged), 1);
+        QCOMPARE(manager.downloads().size(), 1);
+        QCOMPARE(handedOff.size(), 1);
+        QVERIFY(zone.latestDownloadText().contains(u"distro.iso"_s));
+        QMimeData nothing;
+        QCOMPARE(zone.takeLinks(&nothing), 0);
+
+        Settings::setDownloadDropZoneOpacity(100);
+        Settings::self()->save();
+        zone.applySettings();
+        QCOMPARE(zone.currentOpacity(), 1.0);
+        Settings::self()->setDefaults();
+        Settings::self()->save();
+    }
+
+    void preferencesEditFoldersByType()
+    {
+        DownloadTypeRuleEditor rules;
+        QSignalSpy rulesChanged(&rules, &DownloadTypeRuleEditor::rulesChanged);
+        const QUrl isos = QUrl::fromLocalFile(m_dir.filePath(u"isos"_s));
+        const QUrl books = QUrl::fromLocalFile(m_dir.filePath(u"books"_s));
+        QVERIFY(!rules.addRule(u"pdf"_s, books));
+        QVERIFY(rules.addRule(u"*.iso"_s, isos));
+        QVERIFY(rules.addRule(u"application/pdf"_s, books));
+        QVERIFY(!rules.addRule(u"*.ISO"_s, books));
+        QCOMPARE(rules.rules(), (QStringList{u"*.iso="_s + isos.toString(), u"application/pdf="_s + books.toString()}));
+        // The last rule added is selected; moving it up checks it first.
+        rules.findChild<QPushButton *>(u"downloadTypeRuleUp"_s)->click();
+        QCOMPARE(rules.rules().first(), u"application/pdf="_s + books.toString());
+        rules.findChild<QPushButton *>(u"downloadTypeRuleRemove"_s)->click();
+        QCOMPARE(rules.rules(), QStringList{u"*.iso="_s + isos.toString()});
+        QCOMPARE(rulesChanged.size(), 4);
+        auto *pattern = rules.findChild<QLineEdit *>(u"downloadTypeRulePattern"_s);
+        auto *add = rules.findChild<QPushButton *>(u"downloadTypeRuleAdd"_s);
+        pattern->setText(u"image/*"_s);
+        QVERIFY(!add->isEnabled());
+        rules.findChild<KUrlRequester *>(u"downloadTypeRuleFolder"_s)->setUrl(books);
+        QVERIFY(add->isEnabled());
+        add->click();
+        QCOMPARE(rules.rules().size(), 2);
+        QVERIFY(pattern->text().isEmpty());
+
+        DownloadTypeFolderEditor folders;
+        QSignalSpy foldersChanged(&folders, &DownloadTypeFolderEditor::foldersChanged);
+        QVERIFY(folders.folders().isEmpty());
+        QVERIFY(!folders.requester(DownloadCategories::Category::Video)->placeholderText().isEmpty());
+        const QStringList entries{u"video="_s + isos.toString()};
+        folders.setFolders(entries);
+        QCOMPARE(folders.folders(), entries);
+        QCOMPARE(foldersChanged.size(), 1);
+        folders.requester(DownloadCategories::Category::Video)->clear();
+        QVERIFY(folders.folders().isEmpty());
+
+        // Preferences saves them, and Add Downloads offers them.
+        MainWindow window;
+        SettingsDialog dialog(qobject_cast<KFilePlacesModel *>(window.findChild<KFilePlacesView *>()->model()), &window);
+        auto *byType = dialog.findChild<QCheckBox *>(u"kcfg_DownloadTypeFolders"_s);
+        auto *categories = dialog.findChild<QCheckBox *>(u"kcfg_DownloadCategoryFolders"_s);
+        auto *ruleEditor = dialog.findChild<DownloadTypeRuleEditor *>(u"kcfg_DownloadTypeRules"_s);
+        QVERIFY(byType && categories && ruleEditor);
+        QVERIFY(!ruleEditor->isEnabled());
+        QVERIFY(categories->isEnabled());
+        byType->setChecked(true);
+        QVERIFY(ruleEditor->isEnabled());
+        QVERIFY(!categories->isEnabled());
+        QVERIFY(ruleEditor->addRule(u"*.iso"_s, isos));
+        dialog.button(QDialogButtonBox::Apply)->click();
+        QVERIFY(Settings::downloadTypeFolders());
+        QCOMPARE(Settings::downloadTypeRules(), QStringList{u"*.iso="_s + isos.toString()});
+        AddDownloadDialog *addDialog = DownloadsWindow::shared()->showAndAdd(u"https://example.com/fedora.iso"_s);
+        auto *typeFolders = addDialog->findChild<QCheckBox *>(u"addDownloadTypeFolders"_s);
+        QVERIFY(typeFolders->isChecked());
+        QVERIFY(!addDialog->findChild<QCheckBox *>(u"addDownloadCategoryFolders"_s)->isEnabled());
+        QVERIFY(addDialog->options().typeFolders);
+        QCOMPARE(addDialog->options().typeFolders->rules.size(), 1);
+        addDialog->reject();
+        DownloadsWindow::shared()->hide();
         Settings::self()->setDefaults();
         Settings::self()->save();
     }
