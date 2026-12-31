@@ -9,6 +9,7 @@
 #include "settingswidgets.h"
 #include "symbolicicon.h"
 
+#include <KLineEdit>
 #include <KLocalizedString>
 #include <KUrlRequester>
 
