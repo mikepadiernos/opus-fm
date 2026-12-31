@@ -195,6 +195,10 @@ add_library(opusfm_core STATIC
     downloadcapture.h
     downloadcategories.cpp
     downloadcategories.h
+    downloaddetails.cpp
+    downloaddetails.h
+    downloadfolders.cpp
+    downloadfolders.h
     downloadlinks.cpp
     downloadlinks.h
     downloadmanager.cpp

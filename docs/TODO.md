@@ -146,6 +146,7 @@ Every handoff, in the order it appears:
 | [Live Plasma session checks](#live-plasma-session-checks)                                                     | Cross-cutting                                                                  | [#680], [#687], [#689], [#824], [#825], [#842], [#321], [#362], [#406], [#877], [#880], [#881], [#884], [#897]                                                         | Development (#687, #824), Defined (#897), Backlog   |
 | [Real remote server checks](#real-remote-server-checks)                                                       | Cross-cutting                                                                  | [#265], [#876], [#830], [#767], [#769]                                                                                                                                 | Development (#767, #769), Review (#830), Backlog    |
 | [Plasma review of headless checks](#plasma-review-of-headless-checks)                                         | Cross-cutting                                                                  | [#829], [#831], [#832], [#833], [#834], [#835], [#836], [#837], [#838], [#862], [#867], [#868], [#870], [#871], [#872], [#873], [#874], [#875], [#879], [#840], [#855] | Review (#840, #855, #879); others Backlog           |
+| [Download organization on Plasma](#download-organization-on-plasma-1383-1387)                                 | [M44](ROADMAP.md#m44-download-organization-and-drop-zone)                      | [#1388], [#1383], [#1387], [#1390]                                                                                                                                     | Development                                         |
 
 ## How to use these handoffs
 
@@ -2598,6 +2599,38 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 [#1353]: https://github.com/mikepadiernos/opus-fm/issues/1353
 [#1355]: https://github.com/mikepadiernos/opus-fm/issues/1355
 [#1360]: https://github.com/mikepadiernos/opus-fm/issues/1360
+
+## M44: Download organization and drop zone
+
+### Download organization on Plasma (#1383-#1387)
+
+- **Milestone and issues:** [M44](ROADMAP.md#m44-download-organization-and-drop-zone),
+  parent [#1388], with features [#1383] to [#1387]; caveat [#1390]. These
+  checks confirm the features on a real desktop.
+- **Blocker:** The features were built and tested in CI, because the local
+  development container is unavailable (its Colima VM reports input/output
+  errors). Neither has a Plasma session, KWin, a system tray, a notification
+  service or a browser to drag links from.
+- **Confirmed state:** `DownloadFoldersTest`, `DownloadDetailsTest` and the
+  M44 cases of `DownloadsWindowTest`, `DownloadCaptureUiTest` and
+  `DesktopTrayTest` cover the folders by type, the details rows, links dragged
+  in every browser format, the drop zone's opacity and dropped links, starting
+  copied links and the tray menu.
+- **Caveat:** [Download organization and drop zone](CAVEATS.md#download-organization-and-drop-zone).
+- **Steps to resume:** On Plasma 6 on Wayland and on X11, turn on **Floating
+  Drop Zone**, drag links from Plasma Opus Browser, Firefox and Chromium onto
+  it, point at it during a download and check the fade at 20 % and 100 %. Check
+  whether it stays above other windows and where it opens again, with and
+  without a KWin window rule. Turn on **Start downloading them at once instead
+  of asking**, hide the window to the tray and copy a file address in another
+  application. Turn on folders by type, download a video, a PDF and an ISO with
+  a rule, and check each folder and the details panel. Record differences in
+  the caveat or as bugs, then remove this entry.
+
+[#1383]: https://github.com/mikepadiernos/opus-fm/issues/1383
+[#1387]: https://github.com/mikepadiernos/opus-fm/issues/1387
+[#1388]: https://github.com/mikepadiernos/opus-fm/issues/1388
+[#1390]: https://github.com/mikepadiernos/opus-fm/issues/1390
 
 ## Edge-case checks
 

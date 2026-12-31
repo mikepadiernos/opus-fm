@@ -3,6 +3,7 @@
 #pragma once
 
 #include "downloadcategories.h"
+#include "downloadfolders.h"
 #include "downloadlinks.h"
 
 #include <KSharedConfig>
@@ -17,6 +18,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <optional>
 
 class KJob;
 class QueuedTransfer;
@@ -65,6 +67,8 @@ public:
         QDateTime finished;
 
         QUrl destination() const;
+        /// Where the file is written until it is complete: the destination with a .part suffix.
+        QUrl partialDestination() const;
         bool isActive() const;
     };
 
@@ -72,6 +76,8 @@ public:
         /// Save in a subfolder named after the download's category; local folders only.
         bool categoryFolders = false;
         bool start = true;
+        /// Save each file type in its own folder (M44), with the given folder as the fallback; takes precedence over categoryFolders.
+        std::optional<DownloadFolders::Values> typeFolders = std::nullopt;
     };
 
     /// Opens a magnet link elsewhere; returns an error message, or an empty string on success.

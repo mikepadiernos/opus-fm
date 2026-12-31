@@ -357,6 +357,9 @@ private:
     QWidget *createAdministratorPage();
     QGroupBox *createBrowserCaptureGroup();
     QGroupBox *createClipboardCaptureGroup();
+    QGroupBox *createDownloadFoldersGroup();
+    QGroupBox *createDownloadsWindowGroup();
+    QGroupBox *createDownloadDropZoneGroup();
     QWidget *createPasswordsPage();
     QWidget *createEditorPage();
     QWidget *createTextEditorPage();

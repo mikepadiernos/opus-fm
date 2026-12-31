@@ -2,6 +2,7 @@
 
 #include "adddownloaddialog.h"
 
+#include "downloadsettings.h"
 #include "streamdownloadjob.h"
 
 #include <KIO/StoredTransferJob>
@@ -62,6 +63,7 @@ AddDownloadDialog::AddDownloadDialog(const QString &text, const QUrl &folder, bo
     , m_findLinks(new QPushButton(QIcon::fromTheme(u"edit-find"_s), i18nc("@action:button", "Find Links on Page"), this))
     , m_folder(new KUrlRequester(folder, this))
     , m_categoryFolders(new QCheckBox(i18nc("@option:check", "Sort into category folders"), this))
+    , m_typeFolders(new QCheckBox(i18nc("@option:check", "Save each file type in its own folder"), this))
     , m_start(new QCheckBox(i18nc("@option:check", "Start downloading now"), this))
     , m_status(new QLabel(this))
 {
@@ -109,6 +111,11 @@ AddDownloadDialog::AddDownloadDialog(const QString &text, const QUrl &folder, bo
     m_categoryFolders->setChecked(categoryFolders);
     m_categoryFolders->setToolTip(i18nc("@info:tooltip", "Save videos, music, documents and other types in subfolders of a local folder"));
     form->addRow(QString(), m_categoryFolders);
+    m_typeFolders->setObjectName(u"addDownloadTypeFolders"_s);
+    m_typeFolders->setToolTip(
+        i18nc("@info:tooltip", "Save each file type in the folder chosen under Preferences › Tools › Downloads; other types go to the folder above"));
+    form->addRow(QString(), m_typeFolders);
+    connect(m_typeFolders, &QCheckBox::toggled, this, &AddDownloadDialog::updateState);
     m_start->setObjectName(u"addDownloadStart"_s);
     m_start->setChecked(true);
     form->addRow(QString(), m_start);
@@ -255,7 +262,7 @@ void AddDownloadDialog::updateState()
     const bool remoteStreams = streams > 0 && validFolder && !target.isLocalFile();
     m_accept->setEnabled(checked > 0 && validFolder && !remoteStreams);
     m_findLinks->setEnabled(!m_pageJob && firstPage(m_text->toPlainText()).isValid());
-    m_categoryFolders->setEnabled(!validFolder || target.isLocalFile());
+    m_categoryFolders->setEnabled((!validFolder || target.isLocalFile()) && !m_typeFolders->isChecked());
 
     QStringList notes;
     if (m_links.isEmpty()) {
@@ -301,5 +308,15 @@ QUrl AddDownloadDialog::folder() const
 
 DownloadManager::Options AddDownloadDialog::options() const
 {
-    return {.categoryFolders = m_categoryFolders->isChecked() && m_categoryFolders->isEnabled(), .start = m_start->isChecked()};
+    DownloadManager::Options options{.categoryFolders = m_categoryFolders->isChecked() && m_categoryFolders->isEnabled(), .start = m_start->isChecked()};
+    if (m_typeFolders->isChecked()) {
+        options.typeFolders = DownloadSettings::current().folders;
+    }
+    return options;
+}
+
+void AddDownloadDialog::setTypeFolders(bool on)
+{
+    m_typeFolders->setChecked(on);
+    updateState();
 }
