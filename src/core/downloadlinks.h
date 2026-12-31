@@ -8,6 +8,8 @@
 #include <QStringList>
 #include <QUrl>
 
+class QMimeData;
+
 /// Recognizing download addresses in pasted text, commands, JSON and web pages (M33).
 namespace DownloadLinks
 {
@@ -80,4 +82,12 @@ bool looksLikeFile(const QUrl &url);
 
 /// The file name to save a link as: the suggested name, a magnet's display name or the address's last segment.
 QString fileNameFor(const Link &link);
+
+/**
+ * The text of links dragged or pasted from another application (M44), one
+ * address a line, for parse(): the address list that Plasma Opus Browser,
+ * Chromium and file managers offer, Firefox's text/x-moz-url, or plain text.
+ * Local files are left out; they are already on this computer.
+ */
+QString textFromMimeData(const QMimeData *data);
 }

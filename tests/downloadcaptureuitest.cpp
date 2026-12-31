@@ -101,6 +101,61 @@ private Q_SLOTS:
         QTRY_VERIFY(!capture.isActive());
     }
 
+    void startsCopiedLinksAtOnceWhenAsked()
+    {
+        QStringList opened;
+        QStringList startedTexts;
+        int returned = 1;
+        int shown = 0;
+        ClipboardCapture capture([&opened](const QString &text) {
+            opened.append(text);
+        });
+        capture.setStartHandler(
+            [&startedTexts, &returned](const QString &text) {
+                startedTexts.append(text);
+                return returned;
+            },
+            [&shown] {
+                ++shown;
+            });
+        QSignalSpy offered(&capture, &ClipboardCapture::offered);
+        QSignalSpy started(&capture, &ClipboardCapture::started);
+        Settings::setClipboardCapture(true);
+        Settings::self()->save();
+        QTRY_VERIFY(capture.isActive());
+
+        // Off by default: copied links are offered.
+        QVERIFY(!Settings::clipboardStart());
+        QMimeData first;
+        first.setText(u"https://example.org/files/first.iso"_s);
+        QVERIFY(capture.consider(&first));
+        QCOMPARE(offered.size(), 1);
+        QVERIFY(startedTexts.isEmpty());
+
+        Settings::setClipboardStart(true);
+        Settings::self()->save();
+        QMimeData second;
+        second.setText(u"https://example.org/files/second.iso"_s);
+        QVERIFY(capture.consider(&second));
+        QCOMPARE(startedTexts, QStringList{u"https://example.org/files/second.iso"_s});
+        QCOMPARE(started.size(), 1);
+        QCOMPARE(started.first().at(1).toInt(), 1);
+        QCOMPARE(offered.size(), 1);
+
+        // Links it can't start are offered instead.
+        returned = 0;
+        QMimeData third;
+        third.setText(u"https://example.org/files/third.iso"_s);
+        QVERIFY(capture.consider(&third));
+        QCOMPARE(offered.size(), 2);
+        QCOMPARE(started.size(), 1);
+        QVERIFY(opened.isEmpty());
+        QCOMPARE(shown, 0);
+        Settings::self()->setDefaults();
+        Settings::self()->save();
+        QTRY_VERIFY(!capture.isActive());
+    }
+
     void editsCategoriesAndSites()
     {
         DownloadCategoryChecks categories;

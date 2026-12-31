@@ -36,6 +36,12 @@ bool ClipboardCapture::isActive() const
     return m_active;
 }
 
+void ClipboardCapture::setStartHandler(Starter starter, std::function<void()> show)
+{
+    m_starter = std::move(starter);
+    m_show = std::move(show);
+}
+
 void ClipboardCapture::followSettings()
 {
     const bool active = Settings::clipboardCapture();
@@ -83,6 +89,31 @@ bool ClipboardCapture::consider(const QMimeData *data, bool ownCopy)
         m_recent.removeFirst();
     }
     m_offered = text;
+
+    // Started at once, as Preferences can ask (M44); links it can't start are offered instead.
+    if (Settings::clipboardStart() && m_starter) {
+        if (const int count = m_starter(text); count > 0) {
+            auto *notification = new KNotification(u"downloadLinkCopied"_s, KNotification::CloseOnTimeout);
+            notification->setTitle(i18ncp("@title", "Downloading the Copied Link", "Downloading the Copied Links", count));
+            notification->setText(i18ncp("@info %2 is a file name",
+                                         "Started downloading %2.",
+                                         "Started %1 downloads, starting with %2.",
+                                         count,
+                                         DownloadLinks::fileNameFor(links.first())));
+            notification->setIconName(u"download"_s);
+            if (m_show) {
+                KNotificationAction *show = notification->addAction(i18nc("@action:button", "Show Downloads"));
+                connect(show, &KNotificationAction::activated, this, [this] {
+                    if (m_show) {
+                        m_show();
+                    }
+                });
+            }
+            notification->sendEvent();
+            Q_EMIT started(text, count);
+            return true;
+        }
+    }
 
     auto *notification = new KNotification(u"downloadLinkCopied"_s, KNotification::CloseOnTimeout);
     notification->setTitle(i18ncp("@title", "Download the Copied Link?", "Download the Copied Links?", int(links.size())));

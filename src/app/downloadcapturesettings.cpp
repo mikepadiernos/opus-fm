@@ -248,7 +248,8 @@ QGroupBox *SettingsDialog::createClipboardCaptureGroup()
     const QString needsCapture = i18nc("@info:tooltip", "Available when offering copied download links is on");
     for (QCheckBox *kind : {checkBox(u"ClipboardFiles"_s, i18nc("@option:check", "Addresses of files")),
                             checkBox(u"ClipboardMagnets"_s, i18nc("@option:check", "Magnet links")),
-                            checkBox(u"ClipboardStreams"_s, i18nc("@option:check", "HLS and DASH streams"))}) {
+                            checkBox(u"ClipboardStreams"_s, i18nc("@option:check", "HLS and DASH streams")),
+                            checkBox(u"ClipboardStart"_s, i18nc("@option:check", "Start downloading them at once instead of asking"))}) {
         kind->setContentsMargins(style()->pixelMetric(QStyle::PM_IndicatorWidth), 0, 0, 0);
         explainUnavailable(kind, needsCapture);
         kind->setEnabled(capture->isChecked());
