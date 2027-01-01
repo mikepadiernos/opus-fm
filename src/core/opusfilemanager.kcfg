@@ -757,6 +757,32 @@
       <label>Save downloads to local folders in subfolders named after their category</label>
       <default>false</default>
     </entry>
+    <entry name="DownloadTypeFolders" key="TypeFolders" type="Bool">
+      <label>Save each file type in its own folder, chosen by the rules and the category folders</label>
+      <default>false</default>
+    </entry>
+    <entry name="DownloadTypeFolderList" key="TypeFolderList" type="StringList">
+      <label>Folders chosen for file type categories, as category=address entries; other categories use their default folder</label>
+    </entry>
+    <entry name="DownloadTypeRules" key="TypeRules" type="StringList">
+      <label>Folders for MIME types or file name patterns, as pattern=address entries checked in order before the category folders</label>
+    </entry>
+    <entry name="DownloadToolbarLabels" key="ToolbarLabels" type="Bool">
+      <label>Show text labels beside the icons of the Downloads window's toolbar</label>
+      <default>true</default>
+    </entry>
+    <entry name="DownloadDetailsVisible" key="DetailsVisible" type="Bool">
+      <label>Show the details of the selected download in the Downloads window</label>
+      <default>true</default>
+    </entry>
+    <entry name="DownloadDropZone" key="DropZone" type="Bool">
+      <label>Show the floating drop zone, which stays above other windows and takes dragged links</label>
+      <default>false</default>
+    </entry>
+    <entry name="DownloadDropZoneOpacity" key="DropZoneOpacity" type="Int">
+      <label>The opacity of the floating drop zone while the pointer isn't over it, in percent</label>
+      <default>60</default><min>20</min><max>100</max>
+    </entry>
     <entry name="BrowserTakeover" type="Bool">
       <label>Whether the browser extension takes over the browser's own downloads</label>
       <default>false</default>
@@ -787,6 +813,10 @@
     <entry name="ClipboardStreams" type="Bool">
       <label>Whether copied HLS and DASH stream addresses are offered</label>
       <default>true</default>
+    </entry>
+    <entry name="ClipboardStart" type="Bool">
+      <label>Whether copied download links start downloading at once instead of being offered in a notification</label>
+      <default>false</default>
     </entry>
   </group>
   <group name="Tray">

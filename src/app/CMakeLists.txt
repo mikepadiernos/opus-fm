@@ -113,6 +113,12 @@ add_library(opusfm_app STATIC
     dockextentkeeper.h
     downloadcapturesettings.cpp
     downloadcapturesettings.h
+    downloaddetailspanel.cpp
+    downloaddetailspanel.h
+    downloaddropzone.cpp
+    downloaddropzone.h
+    downloadfoldersettings.cpp
+    downloadfoldersettings.h
     downloadsmodel.cpp
     downloadsmodel.h
     downloadsservice.cpp

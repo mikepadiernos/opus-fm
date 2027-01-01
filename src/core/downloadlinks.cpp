@@ -8,6 +8,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QMimeData>
 #include <QRegularExpression>
 #include <QSet>
 #include <QUrlQuery>
@@ -835,5 +836,43 @@ QString fileNameFor(const Link &link)
         name = i18nc("@item file name for a download without a name", "download");
     }
     return name;
+}
+}
+
+namespace DownloadLinks
+{
+QString textFromMimeData(const QMimeData *data)
+{
+    if (!data) {
+        return {};
+    }
+    QStringList addresses;
+    const auto keep = [&addresses](const QUrl &url) {
+        if (url.isValid() && !url.isLocalFile() && !url.scheme().isEmpty()) {
+            const QString address = url.toString(QUrl::FullyEncoded);
+            if (!addresses.contains(address)) {
+                addresses.append(address);
+            }
+        }
+    };
+    if (data->hasUrls()) {
+        const QList<QUrl> urls = data->urls();
+        for (const QUrl &url : urls) {
+            keep(url);
+        }
+    }
+    // Firefox: UTF-16 lines that alternate between an address and its title.
+    if (addresses.isEmpty() && data->hasFormat(u"text/x-moz-url"_s)) {
+        const QByteArray raw = data->data(u"text/x-moz-url"_s);
+        const QString text = QString::fromUtf16(reinterpret_cast<const char16_t *>(raw.constData()), raw.size() / 2);
+        const QStringList lines = text.split(u'\n');
+        for (qsizetype i = 0; i < lines.size(); i += 2) {
+            keep(QUrl(lines.at(i).trimmed()));
+        }
+    }
+    if (!addresses.isEmpty()) {
+        return addresses.join(u'\n');
+    }
+    return data->hasText() ? data->text().trimmed() : QString();
 }
 }

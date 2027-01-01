@@ -92,6 +92,8 @@ Q_SIGNALS:
     void transfersRequested();
     void cloudSyncRequested();
     void cloudActivityRequested();
+    /// The tray menu asked for the Downloads window (M44).
+    void downloadsRequested();
 
 private:
     void createItem();
@@ -105,6 +107,7 @@ private:
     QPointer<KStatusNotifierItem> m_item;
     QPointer<QAction> m_showHideAction;
     QPointer<QAction> m_cloudActivityAction;
+    QPointer<QAction> m_clipboardCaptureAction;
     std::function<bool()> m_hostProbe;
     std::function<bool()> m_quitCheck;
     bool m_hiddenToTray = false;

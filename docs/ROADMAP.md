@@ -29,28 +29,29 @@ Status follows the milestones' parent issues on the
 ![Merged][merged] means every feature in the group is checked and merged into
 `main`; ![Development][development] means work on the group has started;
 ![Planned][planned] means the group has not started. Some merged
-features in M27–M31 and M33–M42 still await checks on a Plasma session or a real
+features in M27–M31 and M33–M44 still await checks on a Plasma session or a real
 Nextcloud server, recorded in [pending tasks](TODO.md).
 
-| Milestones | Focus                                         | Status                      | Jump to                                  |
-| ---------- | --------------------------------------------- | --------------------------- | ---------------------------------------- |
-| M01–M04    | Core dual pane and listing depth              | ![Merged][merged]           | [M01](#m01-core-dual-pane)               |
-| M05–M08    | Preview, gallery and editor                   | ![Merged][merged]           | [M05](#m05-preview-and-gallery)          |
-| M09–M14    | Tools, interface customization, translations  | ![Merged][merged]           | [M09](#m09-tools)                        |
-| M15–M16    | Workspaces and their settings                 | ![Merged][merged]           | [M15](#m15-workspaces)                   |
-| M17–M18    | Themes and their settings                     | ![Merged][merged]           | [M17](#m17-themes)                       |
-| M19–M20    | Branding and its settings                     | ![Merged][merged]           | [M19](#m19-branding)                     |
-| M21–M22    | Advanced search and its settings              | ![Merged][merged]           | [M21](#m21-advanced-search)              |
-| M23–M24    | Native tagging and its settings               | ![Merged][merged]           | [M23](#m23-native-tagging)               |
-| M25–M26    | Yazi mode and its settings                    | ![Merged][merged]           | [M25](#m25-yazi-mode)                    |
-| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged]           | [M27](#m27-integrations)                 |
-| M32        | Refinements                                   | ![Merged][merged]           | [M32](#m32-refinements)                  |
-| M33–M34    | Downloads and their settings                  | ![Merged][merged]           | [M33](#m33-downloads)                    |
-| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged]           | [M35](#m35-applications-and-appimages)   |
-| M37–M38    | Password store and its settings               | ![Merged][merged]           | [M37](#m37-password-store)               |
-| M39–M40    | Download capture and its settings             | ![Merged][merged]           | [M39](#m39-download-capture)             |
-| M41–M42    | Administrator authentication and its settings | ![Merged][merged]           | [M41](#m41-administrator-authentication) |
+| Milestones | Focus                                         | Status            | Jump to                                         |
+| ---------- | --------------------------------------------- | ----------------- | ----------------------------------------------- |
+| M01–M04    | Core dual pane and listing depth              | ![Merged][merged] | [M01](#m01-core-dual-pane)                      |
+| M05–M08    | Preview, gallery and editor                   | ![Merged][merged] | [M05](#m05-preview-and-gallery)                 |
+| M09–M14    | Tools, interface customization, translations  | ![Merged][merged] | [M09](#m09-tools)                               |
+| M15–M16    | Workspaces and their settings                 | ![Merged][merged] | [M15](#m15-workspaces)                          |
+| M17–M18    | Themes and their settings                     | ![Merged][merged] | [M17](#m17-themes)                              |
+| M19–M20    | Branding and its settings                     | ![Merged][merged] | [M19](#m19-branding)                            |
+| M21–M22    | Advanced search and its settings              | ![Merged][merged] | [M21](#m21-advanced-search)                     |
+| M23–M24    | Native tagging and its settings               | ![Merged][merged] | [M23](#m23-native-tagging)                      |
+| M25–M26    | Yazi mode and its settings                    | ![Merged][merged] | [M25](#m25-yazi-mode)                           |
+| M27–M31    | Integrations, Nextcloud and shortcuts         | ![Merged][merged] | [M27](#m27-integrations)                        |
+| M32        | Refinements                                   | ![Merged][merged] | [M32](#m32-refinements)                         |
+| M33–M34    | Downloads and their settings                  | ![Merged][merged] | [M33](#m33-downloads)                           |
+| M35–M36    | Applications, AppImages and their settings    | ![Merged][merged] | [M35](#m35-applications-and-appimages)          |
+| M37–M38    | Password store and its settings               | ![Merged][merged] | [M37](#m37-password-store)                      |
+| M39–M40    | Download capture and its settings             | ![Merged][merged] | [M39](#m39-download-capture)                    |
+| M41–M42    | Administrator authentication and its settings | ![Merged][merged] | [M41](#m41-administrator-authentication)        |
 | M43        | Responsiveness                                | ![Development][development] | [M43](#m43-responsiveness)               |
+| M44        | Download organization and drop zone           | ![Merged][merged] | [M44](#m44-download-organization-and-drop-zone) |
 
 ## Contents
 
@@ -89,6 +90,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
   - Administrator authentication: [M41](#m41-administrator-authentication) ·
     [M42](#m42-administrator-settings)
   - Responsiveness: [M43](#m43-responsiveness)
+  - Download organization: [M44](#m44-download-organization-and-drop-zone)
 - [Feature references](#feature-references) · [Tracking](#tracking)
 
 ## Architecture
@@ -2958,8 +2960,40 @@ code review.
 - [ ] **Fast Compact view:** switch a very large folder to the Compact view
       without measuring every name. [#821]
 
-Work is paused until the development container runs again; see the
-[pending handoff](TODO.md#development-environment-and-action-updates-1032).
+### M44: Download organization and drop zone
+
+**Project:** [M44 milestone](https://github.com/mikepadiernos/opus-fm/issues/1388)
+
+Organize downloads by file type, show each download's details, and capture
+links from a floating drop zone and the clipboard while only the tray icon is
+shown. Builds on M33, M34, M39 and M40.
+
+- [x] **Folders by file type:** save each file type in its own folder: videos
+      in Videos, music in Music, pictures in Pictures and documents in
+      Documents by default, and the rest in the download folder. Choose another
+      folder for each category, and add rules for MIME types (`application/pdf`,
+      `image/*`) or file name patterns (`*.iso`) that are checked first.
+      **Add Downloads** offers it beside category subfolders. [#1383]
+- [x] **Download details:** a panel in the Downloads window with the selected
+      download's status and progress, its download information (address, size,
+      received, speed, time left, added and finished times, error) and its
+      local file (folder, whether it is there, size on disk, type and
+      modification time). [#1384]
+- [x] **Toolbar labels:** show the Downloads toolbar with icons only, from its
+      context menu or Preferences. [#1385]
+- [x] **Floating drop zone:** a minimal floating toolbar above other windows.
+      Links dragged onto it from a browser, such as Plasma Opus Browser or
+      Firefox, start downloading; pointing at it shows the latest download; it
+      fades to a chosen opacity while the pointer isn't over it, and adds,
+      pauses or resumes downloads and opens the Downloads window. [#1386]
+- [x] **Start copied downloads from the tray:** start copied download links at
+      once instead of offering them, including while only the tray icon is
+      shown, and turn capture on or off and open Downloads from the tray menu.
+      [#1387]
+
+Known caveats: [Download organization and drop zone](CAVEATS.md#download-organization-and-drop-zone),
+tracked in [#1390]. Plasma-session checks are a
+[pending handoff](TODO.md#download-organization-on-plasma-1383-1387).
 
 ## Feature references
 
@@ -3738,3 +3772,9 @@ the end of this file.
 [#1031]: https://github.com/mikepadiernos/opus-fm/issues/1031
 [#1032]: https://github.com/mikepadiernos/opus-fm/issues/1032
 [#1033]: https://github.com/mikepadiernos/opus-fm/issues/1033
+[#1383]: https://github.com/mikepadiernos/opus-fm/issues/1383
+[#1384]: https://github.com/mikepadiernos/opus-fm/issues/1384
+[#1385]: https://github.com/mikepadiernos/opus-fm/issues/1385
+[#1386]: https://github.com/mikepadiernos/opus-fm/issues/1386
+[#1387]: https://github.com/mikepadiernos/opus-fm/issues/1387
+[#1390]: https://github.com/mikepadiernos/opus-fm/issues/1390

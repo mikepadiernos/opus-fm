@@ -25,8 +25,16 @@ class ClipboardCapture : public QObject
 public:
     /// Shows Downloads and asks about the links in @p text.
     using Handler = std::function<void(const QString &text)>;
+    /// Starts downloading the links in @p text at once and returns how many it added (M44).
+    using Starter = std::function<int(const QString &text)>;
 
     explicit ClipboardCapture(Handler handler, QObject *parent = nullptr);
+
+    /**
+     * Starts copied links at once with @p starter when Preferences says so,
+     * and shows the Downloads window with @p show from the notification.
+     */
+    void setStartHandler(Starter starter, std::function<void()> show);
 
     bool isActive() const;
     /// Starts or stops watching, as the settings say.
@@ -42,11 +50,15 @@ public:
 Q_SIGNALS:
     /// Download links were offered in a notification.
     void offered(const QString &text, int count);
+    /// Copied download links started downloading at once (M44).
+    void started(const QString &text, int count);
 
 private:
     void clipboardChanged();
 
     Handler m_handler;
+    Starter m_starter;
+    std::function<void()> m_show;
     bool m_active = false;
     QString m_offered;
     /// Digests of recently offered texts, so the same copy isn't offered twice.

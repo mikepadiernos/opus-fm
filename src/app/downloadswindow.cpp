@@ -4,6 +4,7 @@
 
 #include "adddownloaddialog.h"
 #include "confirmprompt.h"
+#include "downloaddetailspanel.h"
 #include "downloadsettings.h"
 #include "downloadsmodel.h"
 #include "fileoperations.h"
@@ -37,6 +38,7 @@
 #include <QSignalBlocker>
 #include <QSortFilterProxyModel>
 #include <QSpinBox>
+#include <QSplitter>
 #include <QStatusBar>
 #include <QStyledItemDelegate>
 #include <QToolBar>
@@ -209,11 +211,36 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
                                   i18nc("@action", "Clear Completed"),
                                   i18nc("@info:tooltip", "Remove completed downloads from the list; their files are kept"));
     connect(clear, &QAction::triggered, m_manager, &DownloadManager::clearCompleted);
+    QAction *details = createAction(u"toggle_download_details"_s,
+                                    u"documentinfo"_s,
+                                    i18nc("@action", "Details"),
+                                    i18nc("@info:tooltip", "Show the selected download's status, download information and local file"));
+    details->setCheckable(true);
+    connect(details, &QAction::toggled, this, [](bool shown) {
+        if (Settings::downloadDetailsVisible() != shown) {
+            Settings::setDownloadDetailsVisible(shown);
+            Settings::self()->save();
+        }
+    });
+    QAction *dropZone = createAction(u"toggle_download_drop_zone"_s,
+                                     u"window-keep-above"_s,
+                                     i18nc("@action", "Drop Zone"),
+                                     i18nc("@info:tooltip", "Show a small toolbar above other windows that downloads links dragged onto it"));
+    dropZone->setCheckable(true);
+    connect(dropZone, &QAction::toggled, this, [](bool shown) {
+        if (Settings::downloadDropZone() != shown) {
+            Settings::setDownloadDropZone(shown);
+            Settings::self()->save();
+        }
+    });
 
-    auto *toolbar = addToolBar(i18nc("@title:window toolbar", "Downloads"));
+    m_toolbar = addToolBar(i18nc("@title:window toolbar", "Downloads"));
+    auto *toolbar = m_toolbar;
     toolbar->setObjectName(u"downloadsToolbar"_s);
     toolbar->setMovable(false);
     toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    toolbar->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(toolbar, &QToolBar::customContextMenuRequested, this, &DownloadsWindow::showToolbarMenu);
     toolbar->addAction(add);
     toolbar->addSeparator();
     toolbar->addActions({resume, pause, remove});
@@ -221,6 +248,8 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
     toolbar->addActions({open, reveal});
     toolbar->addSeparator();
     toolbar->addActions({resumeAll, pauseAll, clear});
+    toolbar->addSeparator();
+    toolbar->addActions({details, dropZone});
 
     auto *central = new QWidget(this);
     auto *layout = new QVBoxLayout(central);
@@ -264,7 +293,15 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
     m_view->setColumnWidth(DownloadsModel::StatusColumn, 200);
     m_view->setColumnWidth(DownloadsModel::ProgressColumn, 130);
     m_view->setColumnWidth(DownloadsModel::AddressColumn, 220);
-    layout->addWidget(m_view);
+    m_details = new DownloadDetailsPanel(m_manager, this);
+    m_splitter = new QSplitter(Qt::Horizontal, this);
+    m_splitter->setObjectName(u"downloadsSplitter"_s);
+    m_splitter->setChildrenCollapsible(false);
+    m_splitter->addWidget(m_view);
+    m_splitter->addWidget(m_details);
+    m_splitter->setStretchFactor(0, 3);
+    m_splitter->setStretchFactor(1, 1);
+    layout->addWidget(m_splitter);
     setCentralWidget(central);
 
     m_status->setObjectName(u"downloadsStatus"_s);
@@ -289,8 +326,12 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
         const QSignalBlocker blocker(m_concurrency);
         m_concurrency->setValue(concurrency);
         m_manager->setConcurrency(concurrency);
+        applyViewSettings();
     });
     connect(m_view->selectionModel(), &QItemSelectionModel::selectionChanged, this, &DownloadsWindow::updateActions);
+    connect(m_view->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [this](const QModelIndex &current) {
+        m_details->setDownload(current.isValid() ? m_model->download(m_proxy->mapToSource(current).row()).id : QString());
+    });
     connect(m_view, &QTreeView::activated, this, [this](const QModelIndex &index) {
         const DownloadManager::Download download = m_model->download(m_proxy->mapToSource(index).row());
         if (download.state == State::Completed) {
@@ -336,6 +377,10 @@ DownloadsWindow::DownloadsWindow(DownloadManager *manager, QWidget *parent)
     if (const QByteArray header = QByteArray::fromBase64(state.readEntry("Header", QByteArray())); !header.isEmpty()) {
         m_view->header()->restoreState(header);
     }
+    if (const QByteArray splitter = QByteArray::fromBase64(state.readEntry("Splitter", QByteArray())); !splitter.isEmpty()) {
+        m_splitter->restoreState(splitter);
+    }
+    applyViewSettings();
     updateActions();
     updateStatus();
 }
@@ -371,6 +416,26 @@ QString DownloadsWindow::clipboardLinks()
     return text.size() <= 1024 * 1024 && !DownloadLinks::parse(text).isEmpty() ? text : QString();
 }
 
+int DownloadsWindow::startDownloads(DownloadManager *manager, const QString &text)
+{
+    if (!manager || text.size() > 1024 * 1024) {
+        return 0;
+    }
+    const DownloadSettings::Values settings = DownloadSettings::current();
+    const QUrl folder = DownloadSettings::folder(settings);
+    const DownloadManager::Options options = DownloadSettings::addOptions(settings);
+    int added = 0;
+    const QList<DownloadLinks::Link> links = DownloadLinks::parse(text);
+    for (const DownloadLinks::Link &link : links) {
+        // Streams need a local folder, as Add Downloads says.
+        if (link.kind == DownloadLinks::Kind::Stream && !folder.isLocalFile() && !options.typeFolders) {
+            continue;
+        }
+        added += !manager->add(link, folder, options).isEmpty();
+    }
+    return added;
+}
+
 DownloadManager *DownloadsWindow::manager() const
 {
     return m_manager;
@@ -396,6 +461,7 @@ AddDownloadDialog *DownloadsWindow::showAndAdd(const QString &text, const QUrl &
     auto *dialog =
         new AddDownloadDialog(text, folder.isValid() && !folder.isEmpty() ? folder : DownloadSettings::folder(settings), settings.categoryFolders, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setTypeFolders(settings.typeFolders);
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         const DownloadManager::Options options = dialog->options();
         const QList<DownloadLinks::Link> links = dialog->links();
@@ -404,11 +470,12 @@ AddDownloadDialog *DownloadsWindow::showAndAdd(const QString &text, const QUrl &
             added += !m_manager->add(link, dialog->folder(), options).isEmpty();
         }
         statusBar()->showMessage(i18ncp("@info:status", "Added %1 download.", "Added %1 downloads.", added), 5000);
-        if (dialog->folder().isLocalFile()) {
-            DownloadSettings::Values values = DownloadSettings::current();
+        DownloadSettings::Values values = DownloadSettings::current();
+        values.typeFolders = options.typeFolders.has_value();
+        if (dialog->folder().isLocalFile() && !options.typeFolders) {
             values.categoryFolders = options.categoryFolders;
-            DownloadSettings::apply(values);
         }
+        DownloadSettings::apply(values);
     });
     dialog->open();
     return dialog;
@@ -612,7 +679,37 @@ void DownloadsWindow::saveState()
     KConfigGroup state = KSharedConfig::openStateConfig()->group(windowStateGroup);
     state.writeEntry("Geometry", saveGeometry().toBase64());
     state.writeEntry("Header", m_view->header()->saveState().toBase64());
+    state.writeEntry("Splitter", m_splitter->saveState().toBase64());
     state.syncNow();
+}
+
+void DownloadsWindow::applyViewSettings()
+{
+    m_toolbar->setToolButtonStyle(Settings::downloadToolbarLabels() ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly);
+    const bool details = Settings::downloadDetailsVisible();
+    m_details->setVisible(details);
+    if (QAction *toggle = findChild<QAction *>(u"toggle_download_details"_s, Qt::FindDirectChildrenOnly)) {
+        const QSignalBlocker blocker(toggle);
+        toggle->setChecked(details);
+    }
+    if (QAction *toggle = findChild<QAction *>(u"toggle_download_drop_zone"_s, Qt::FindDirectChildrenOnly)) {
+        const QSignalBlocker blocker(toggle);
+        toggle->setChecked(Settings::downloadDropZone());
+    }
+}
+
+void DownloadsWindow::showToolbarMenu(const QPoint &position)
+{
+    QMenu menu(this);
+    QAction *labels = menu.addAction(i18nc("@action:inmenu", "Show Text Labels"));
+    labels->setObjectName(u"downloadsToolbarLabels"_s);
+    labels->setCheckable(true);
+    labels->setChecked(Settings::downloadToolbarLabels());
+    connect(labels, &QAction::toggled, this, [](bool shown) {
+        Settings::setDownloadToolbarLabels(shown);
+        Settings::self()->save();
+    });
+    menu.exec(m_toolbar->mapToGlobal(position));
 }
 
 void DownloadsWindow::closeEvent(QCloseEvent *event)
@@ -646,15 +743,7 @@ void DownloadsWindow::dragEnterEvent(QDragEnterEvent *event)
 
 void DownloadsWindow::dropEvent(QDropEvent *event)
 {
-    QString text = event->mimeData()->text();
-    if (event->mimeData()->hasUrls()) {
-        QStringList urls;
-        const auto dropped = event->mimeData()->urls();
-        for (const QUrl &url : dropped) {
-            urls.append(url.toString(QUrl::FullyEncoded));
-        }
-        text = urls.join(u'\n');
-    }
+    const QString text = DownloadLinks::textFromMimeData(event->mimeData());
     event->acceptProposedAction();
     showAndAdd(text);
 }
