@@ -23,6 +23,7 @@ runs can be compared ([#807][issue-807]).
 - [Fixed: quadratic listing in the details view](#fixed-quadratic-listing-in-the-details-view)
 - [Fixed: repeated selection reads on every selection change](#fixed-repeated-selection-reads-on-every-selection-change)
 - [Fixed: folder metadata parsed on every sort comparison](#fixed-folder-metadata-parsed-on-every-sort-comparison)
+- [Fixed: Compact view laid out every name at once](#fixed-compact-view-laid-out-every-name-at-once)
 - [Remaining findings](#remaining-findings)
 - [Not measured](#not-measured)
 
@@ -90,7 +91,8 @@ described below.
 | 20,000 files                     | Window pane, all items shown                                    | 262 ms                              |
 | 20,000 files                     | Apply a name filter                                             | 19 ms                               |
 | 20,000 files                     | Switch to Icons, Cards, Details                                 | 225, 224, 232 ms                    |
-| 20,000 files                     | Switch to Compact                                               | 1,396 ms ([#821][issue-821])        |
+| 20,000 files                     | Switch to Compact                                               | 229 ms ([#821][issue-821])          |
+| 20,000 files                     | Group the details view by type                                  | 1,574 ms ([#1393][issue-1393])      |
 | 20,000 files                     | Sort by size                                                    | 193 ms                              |
 | 20,000 files                     | 200 selection moves; select all                                 | 37 ms; 129 ms ([#1032][issue-1032]) |
 | 20,000 files with metadata       | Sort by name; filter by label or rating                         | 100 ms; 9 ms ([#1033][issue-1033])  |
@@ -111,12 +113,12 @@ described below.
 
 The first run, before the fix, on the same container:
 
-| Workload                                   | Before       | After                       |
-| ------------------------------------------ | ------------ | --------------------------- |
-| 20,000 files, first listing                | 38–69 s      | about 1.1 s                 |
-| 20,000 files, longest window stall         | 1.5–2.7 s    | about 30 ms                 |
-| 20,000 files, warm listing                 | about 1.25 s | 262 ms                      |
-| 20,000 files, switching between view modes | 1.6–3.7 s    | about 230 ms, Compact 1.4 s |
+| Workload                                   | Before       | After                          |
+| ------------------------------------------ | ------------ | ------------------------------ |
+| 20,000 files, first listing                | 38–69 s      | about 1.1 s                    |
+| 20,000 files, longest window stall         | 1.5–2.7 s    | about 30 ms                    |
+| 20,000 files, warm listing                 | about 1.25 s | 262 ms                         |
+| 20,000 files, switching between view modes | 1.6–3.7 s    | about 230 ms, Compact included |
 
 ## Fixed: quadratic listing in the details view
 
@@ -184,15 +186,31 @@ subfolders take about 350 ms in total, spread over the listing with a longest
 stall of 44 ms, and folders on remote storage are already skipped, so these
 reads stay on the interface thread.
 
+## Fixed: Compact view laid out every name at once
+
+**Symptom:** switching a pane that lists 20,000 files to the Compact view
+stalled the window for about 1.3 to 1.4 seconds, against about 200 ms for the
+other views.
+
+**Cause:** the Compact view is a wrapping `QListView` whose column widths
+depend on every item name, and `QListView` measured all of them in one layout
+pass.
+
+**Fix:** the Compact view uses `QListView::Batched` layout with batches of 500
+items, so the layout continues between events. Names keep their full widths.
+The longest stall after switching is now about 230 ms.
+
+**Regression test:** `filtertest::compactViewLaysOutLargeFoldersInBatches`.
+
 ## Remaining findings
 
-| Finding                                                                                                                         | Severity | Routing                                     |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
-| Switching 20,000 files to the Compact view takes about 1.4 s; it measures every name to lay out its columns                     | Medium   | M32.06, [#821][issue-821]                   |
-| Opening 40 tabs at once stalls the window for about 300 ms                                                                      | Low      | M32.06, startup baseline [#477][issue-477]  |
-| _Inference, not measured:_ grouping a very large details view keeps per-row heights, so it is slower than ungrouped             | Low      | M32.06; measure alongside [#821][issue-821] |
-| **Select by Query** with `meta:` criteria read files on the interface thread; fixed: they run in the background with **Cancel** | High     | Fixed, [#818][issue-818]                    |
-| An unreachable WebDAV sync remote is reported missing rather than Offline                                                       | Medium   | Bug [#817][issue-817]                       |
+| Finding                                                                                                                         | Severity | Routing                                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------ |
+| Switching 20,000 files to the Compact view took about 1.4 s; fixed: it lays items out in batches                                | Medium   | Fixed, [#821][issue-821]                   |
+| Opening 40 tabs at once stalls the window for about 300 ms                                                                      | Low      | M32.06, startup baseline [#477][issue-477] |
+| Grouping 20,000 files in the details view by type stalls the window for about 1.6 s; grouped views keep per-row heights         | Medium   | [#1393][issue-1393]                        |
+| **Select by Query** with `meta:` criteria read files on the interface thread; fixed: they run in the background with **Cancel** | High     | Fixed, [#818][issue-818]                   |
+| An unreachable WebDAV sync remote is reported missing rather than Offline                                                       | Medium   | Bug [#817][issue-817]                      |
 
 ## Not measured
 
@@ -224,3 +242,4 @@ session.
 [issue-821]: https://github.com/mikepadiernos/opus-fm/issues/821
 [issue-1032]: https://github.com/mikepadiernos/opus-fm/issues/1032
 [issue-1033]: https://github.com/mikepadiernos/opus-fm/issues/1033
+[issue-1393]: https://github.com/mikepadiernos/opus-fm/issues/1393

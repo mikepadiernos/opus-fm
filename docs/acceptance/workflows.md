@@ -89,8 +89,8 @@ repeated; the linked caveat holds the full limitation and its recommendation.
 "Routing" names the M32 subsection and, where a roadmap item already covers the
 finding, its issue. Findings that no M32 roadmap item covered were filed as new
 issues. F14, F27 and the first-listing part of F16 are fixed; see
-[Resolved in M32.01](#resolved-in-m3201). F02 is fixed; see
-[Resolved in M43](#resolved-in-m43).
+[Resolved in M32.01](#resolved-in-m3201). F02 and the Compact view part of F16
+are fixed; see [Resolved in M43](#resolved-in-m43).
 
 | ID  | Workflow                | Finding                                                                                                                                                                                                                             | Frequency (basis)                                        | Severity | Reproducible example                                                                                                                                                                                                                           | Source                                                                                                                             | Routing                                                                    |
 | --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -140,7 +140,8 @@ regression test. The [workload record](workloads.md) has the measurements.
   grouped, and the listing takes about 1.1 seconds; see
   [the fix](workloads.md#fixed-quadratic-listing-in-the-details-view). Test:
   `filtertest::onlyGroupedDetailsUseVariableRowHeights`. Switching to the
-  Compact view is still slow ([#821][issue-821]).
+  Compact view was still slow until M43; see
+  [Resolved in M43](#resolved-in-m43).
 - **F27:** `sanitizePane()` in `src/core/session.cpp` removed invalid tabs and
   then clamped the original `currentTab` against the shortened list, as noted in
   [EDGE #494][issue-494]. It now remaps the current tab, and if that tab was
@@ -155,6 +156,11 @@ regression test. The [workload record](workloads.md) has the measurements.
   **Cancel** stops the run without changing the selection, and the matches are
   selected when it finishes ([#818][issue-818]). Tests: `selectionquerytest` and
   `mainwindowtest::selectsItemsByQuery`.
+- **F16 (Compact view):** the Compact view lays items out in batches between
+  events, so switching 20,000 files to it stalls the window for about 230 ms
+  instead of 1.4 s ([#821][issue-821]); see
+  [the fix](workloads.md#fixed-compact-view-laid-out-every-name-at-once). Test:
+  `filtertest::compactViewLaysOutLargeFoldersInBatches`.
 
 The [integration record](integrations.md#gaps-and-findings) lists the
 listing-failure fixes for the portal chooser and panes.
@@ -170,7 +176,7 @@ listing-failure fixes for the portal chooser and panes.
 | M32.06 Performance and startup                   | F02, F16 (Compact view)                                                        | [#818][issue-818], [#821][issue-821]; [#477][issue-477] provides the baseline                                                             |
 | M32.07 Extensive functional and security testing | F01, F17, F19, F26                                                             | [#471][issue-471], [#473][issue-473], [#474][issue-474], [#679][issue-679]                                                                |
 | Resolved in M32.01                               | F14, F16 (first listing), F27                                                  | See [Resolved in M32.01](#resolved-in-m3201)                                                                                              |
-| Resolved in M43                                  | F02                                                                            | See [Resolved in M43](#resolved-in-m43)                                                                                                   |
+| Resolved in M43                                  | F02, F16 (Compact view)                                                        | See [Resolved in M43](#resolved-in-m43)                                                                                                   |
 
 ## Not exercised
 

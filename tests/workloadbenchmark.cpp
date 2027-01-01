@@ -228,15 +228,32 @@ private Q_SLOTS:
             {FolderView::ViewMode::Details, u"Details"_s},
         };
         for (const auto &[mode, label] : modes) {
+            StallMeter switchStalls;
             clock.restart();
             pane->view()->setViewMode(mode);
             QCoreApplication::processEvents();
             record(name, u"switch to the "_s + label + u" view"_s, ms(clock.elapsed()));
+            // Layout may continue in batches; the window must stay responsive meanwhile.
+            QTest::qWait(2000);
+            record(name, u"longest stall switching to the "_s + label + u" view"_s, ms(switchStalls.maxStallMs()));
         }
         clock.restart();
         pane->view()->setSorting(KDirModel::Size, Qt::DescendingOrder);
         QCoreApplication::processEvents();
         record(name, u"sort by size"_s, ms(clock.elapsed()));
+
+        // Grouped details views keep per-row heights for their group headers.
+        {
+            StallMeter groupStalls;
+            clock.restart();
+            pane->view()->setGroupBy(u"type"_s);
+            QCoreApplication::processEvents();
+            record(name, u"group the details view by type"_s, ms(clock.elapsed()));
+            QTest::qWait(1000);
+            record(name, u"longest stall grouping by type"_s, ms(groupStalls.maxStallMs()));
+            pane->view()->setGroupBy(u"none"_s);
+            QCoreApplication::processEvents();
+        }
 
         // Each selection change updates the window's actions synchronously.
         pane->view()->setViewMode(FolderView::ViewMode::Details);
