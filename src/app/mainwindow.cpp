@@ -3454,25 +3454,35 @@ void MainWindow::updateActions()
                                      return DocumentViewers::isSupported(item.mimetype());
                                  }),
               i18nc("@info:tooltip", "Select two PDF, e-book, comic book or DjVu documents on this computer."));
-    available(QStringLiteral("test_archive_integrity"),
-              std::any_of(selected.cbegin(),
-                          selected.cend(),
-                          [](const KFileItem &item) {
-                              return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-                          }),
-              i18nc("@info:tooltip", "Select an archive."));
-    available(QStringLiteral("extract_protected_archive"),
-              std::any_of(selected.cbegin(),
-                          selected.cend(),
-                          [](const KFileItem &item) {
-                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid()
-                                  && !Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype());
-                          }),
-              i18nc("@info:tooltip", "Select an archive on this computer."));
+    // Whether a file can be browsed as an archive depends only on its MIME
+    // type, so look each type up once rather than once per item and action.
+    QHash<QString, Archives::BrowseKind> browseKinds;
+    auto browseKind = [&browseKinds](const KFileItem &item) {
+        if (item.isDir() || item.localPath().isEmpty()) {
+            return Archives::BrowseKind::None;
+        }
+        const QString mimeType = item.mimetype();
+        auto known = browseKinds.constFind(mimeType);
+        if (known == browseKinds.cend()) {
+            known = browseKinds.insert(mimeType, Archives::browseKind(mimeType));
+        }
+        return *known;
+    };
+    bool anyArchive = false;
+    bool anyExtractable = false;
+    for (const KFileItem &item : selected) {
+        const Archives::BrowseKind kind = browseKind(item);
+        anyArchive = anyArchive || kind != Archives::BrowseKind::None;
+        anyExtractable = anyExtractable || kind == Archives::BrowseKind::Archive;
+        if (anyExtractable) {
+            break;
+        }
+    }
+    available(QStringLiteral("test_archive_integrity"), anyArchive, i18nc("@info:tooltip", "Select an archive."));
+    available(QStringLiteral("extract_protected_archive"), anyExtractable, i18nc("@info:tooltip", "Select an archive on this computer."));
     available(QStringLiteral("open_in_ark"),
               selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
-                  && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
-                      || arkBackends().canRead(selected.first().mimetype())),
+                  && (browseKind(selected.first()) != Archives::BrowseKind::None || arkBackends().canRead(selected.first().mimetype())),
               i18nc("@info:tooltip", "Select a single archive on this computer."));
     const bool diskImage = !selectedDiskImage().isNull();
     available(QStringLiteral("mount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
