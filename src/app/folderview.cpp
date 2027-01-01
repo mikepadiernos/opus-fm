@@ -2122,57 +2122,40 @@ int FolderView::applySelectionPathFilter(const PathFilter &filter, bool select, 
     return matches.size();
 }
 
-int FolderView::applySelectionQuery(const SearchQuery::Query &query,
-                                    const QStringList &tagLibraries,
-                                    const TagSearch::Options &tagOptions,
-                                    const QStringList &metadataKeys,
-                                    bool select,
-                                    QString *error)
+int FolderView::selectionQueryCandidates(QStringList *paths, QString *error) const
 {
-    if (error) {
-        error->clear();
-    }
-    QString problem;
-    if (!query.isValid()) {
-        problem = query.error();
-    } else if (query.usesContent()) {
-        problem = i18nc("@info", "Selection queries can't use content criteria. Use Search to find text within files.");
-    } else if (!m_folder.isLocalFile()) {
-        problem = i18nc("@info", "Selection queries support local folders only.");
-    }
-    if (!problem.isEmpty()) {
-        if (error) {
-            *error = problem;
-        }
+    paths->clear();
+    error->clear();
+    if (!m_folder.isLocalFile()) {
+        *error = i18nc("@info", "Selection queries support local folders only.");
         return -1;
     }
-    TagSearch::Context tags(tagLibraries, tagOptions);
-    QList<QModelIndex> matches;
+    for (int row = 0; row < m_proxy->rowCount(); ++row) {
+        const KFileItem item = m_model->itemForIndex(m_proxy->mapToSource(m_proxy->index(row, 0)));
+        if (!item.url().isLocalFile()) {
+            paths->clear();
+            *error = i18nc("@info", "The listing contains a non-local item; no selection was changed.");
+            return -1;
+        }
+        paths->append(item.url().toLocalFile());
+    }
+    return int(paths->size());
+}
+
+int FolderView::selectLocalPaths(const QStringList &paths, bool select)
+{
+    const QSet<QString> wanted(paths.cbegin(), paths.cend());
+    const auto operation = select ? QItemSelectionModel::Select : QItemSelectionModel::Deselect;
+    int changed = 0;
     for (int row = 0; row < m_proxy->rowCount(); ++row) {
         const QModelIndex index = m_proxy->index(row, 0);
         const KFileItem item = m_model->itemForIndex(m_proxy->mapToSource(index));
-        if (!item.url().isLocalFile()) {
-            if (error) {
-                *error = i18nc("@info", "The listing contains a non-local item; no selection was changed.");
-            }
-            return -1;
-        }
-        const QString path = item.url().toLocalFile();
-        if (query.matches(QFileInfo(path), {}, tags.matcher(path), EmbeddedMetadata::lazySearchTexts(path, metadataKeys))) {
-            matches.append(index);
+        if (item.url().isLocalFile() && wanted.contains(item.url().toLocalFile())) {
+            currentView()->selectionModel()->select(index, operation | QItemSelectionModel::Rows);
+            ++changed;
         }
     }
-    if (!tags.errors().isEmpty()) {
-        if (error) {
-            *error = tags.errors().join(QLatin1Char('\n'));
-        }
-        return -1;
-    }
-    const auto operation = select ? QItemSelectionModel::Select : QItemSelectionModel::Deselect;
-    for (const QModelIndex &index : std::as_const(matches)) {
-        currentView()->selectionModel()->select(index, operation | QItemSelectionModel::Rows);
-    }
-    return matches.size();
+    return changed;
 }
 
 void FolderView::clearSelection()
