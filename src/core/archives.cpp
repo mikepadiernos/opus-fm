@@ -238,23 +238,34 @@ QUrl Archives::browseUrl(const QUrl &file, const QString &mimeType)
     if (!file.isLocalFile()) {
         return {};
     }
-    const QString protocol = KProtocolManager::protocolForArchiveMimetype(mimeType);
-    if (protocol.isEmpty()) {
-        if (isSingleCompressed(file, mimeType)) {
-            return CompressedFile::browseUrl(file.toLocalFile());
-        }
+    switch (browseKind(mimeType)) {
+    case BrowseKind::None:
         return {};
+    case BrowseKind::SingleCompressed:
+        return CompressedFile::browseUrl(file.toLocalFile());
+    case BrowseKind::Archive:
+        break;
     }
     QUrl url;
-    url.setScheme(protocol);
+    url.setScheme(KProtocolManager::protocolForArchiveMimetype(mimeType));
     url.setPath(file.toLocalFile() + u'/');
     return url;
 }
 
+Archives::BrowseKind Archives::browseKind(const QString &mimeType)
+{
+    if (!KProtocolManager::protocolForArchiveMimetype(mimeType).isEmpty()) {
+        return BrowseKind::Archive;
+    }
+    if (CompressedFile::isSingleCompressed(mimeType) && KProtocolInfo::isKnownProtocol(CompressedFile::scheme())) {
+        return BrowseKind::SingleCompressed;
+    }
+    return BrowseKind::None;
+}
+
 bool Archives::isSingleCompressed(const QUrl &file, const QString &mimeType)
 {
-    return file.isLocalFile() && CompressedFile::isSingleCompressed(mimeType) && KProtocolManager::protocolForArchiveMimetype(mimeType).isEmpty()
-        && KProtocolInfo::isKnownProtocol(CompressedFile::scheme());
+    return file.isLocalFile() && browseKind(mimeType) == BrowseKind::SingleCompressed;
 }
 
 QString Archives::baseName(const QString &fileName)
