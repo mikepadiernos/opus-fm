@@ -171,10 +171,22 @@ private Q_SLOTS:
         dialog.setAddresses({QHostAddress(QHostAddress::LocalHost)});
         QVERIFY(dialog.options().tls);
         QCOMPARE(dialog.startSharing(), QString());
+        QVERIFY(dialog.isStarting());
+        QTRY_VERIFY_WITH_TIMEOUT(dialog.server()->isRunning(), 30000);
+        QVERIFY(!dialog.isStarting());
         QVERIFY(dialog.server()->tls());
         const QString fingerprint = dialog.findChild<QLabel *>(QStringLiteral("fingerprint"))->text();
         QCOMPARE(fingerprint, LanShare::certificateFingerprint(dialog.server()->certificate()));
         QVERIFY(!fingerprint.isEmpty());
+
+        // A share closed while its certificate is created doesn't start afterwards.
+        dialog.stopSharing();
+        QCOMPARE(dialog.startSharing(), QString());
+        QVERIFY(dialog.isStarting());
+        dialog.stopSharing();
+        QVERIFY(!dialog.isStarting());
+        QTest::qWait(3000);
+        QVERIFY(!dialog.server()->isRunning());
     }
 
     void windowActionIsRegistered()
