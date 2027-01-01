@@ -8,6 +8,7 @@
 
 #include "cloudsyncrunner.h"
 #include "combinedpanel.h"
+#include "foldermetadata.h"
 #include "foldertree.h"
 #include "folderview.h"
 #include "livesearch.h"
@@ -306,6 +307,63 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(trees.at(1)->currentIndex().data(KDirModel::FileItemRole).value<KFileItem>().url(), deepest, 60000);
         record(name, u"folder tree reveals it"_s, ms(clock.elapsed()));
         record(name, u"longest window stall"_s, ms(stalls.maxStallMs()));
+    }
+
+    void folderWithMetadata()
+    {
+        // Pins, labels and ratings in the folder's .mfm.json take part in
+        // every sort comparison and filtered row.
+        const int count = scaled(20000);
+        const QString folder = m_root.filePath(u"metadata"_s);
+        makeFiles(folder, count);
+        for (int i = 0; i < 20; ++i) {
+            const QString file = u"file%1.txt"_s.arg(i * 997 % count, 6, 10, QLatin1Char('0'));
+            QVERIFY(FolderMetadata::togglePin(folder, file));
+            QVERIFY(FolderMetadata::setLabel(folder, file, i % 2 ? u"red"_s : u"blue"_s));
+            QVERIFY(FolderMetadata::setRating(folder, file, 1 + i % 5));
+        }
+        FolderView view;
+        view.setPreviewsEnabled(false);
+        view.resize(800, 600);
+        view.show();
+        QSignalSpy ready(&view, &FolderView::listingReady);
+        view.setUrl(QUrl::fromLocalFile(folder));
+        QVERIFY(ready.wait(120000));
+        QTRY_COMPARE_WITH_TIMEOUT(view.itemCount(), count, 120000);
+        const QString name = QString::number(count) + u" files with metadata"_s;
+        QElapsedTimer clock;
+        clock.start();
+        view.setSorting(KDirModel::Name, Qt::DescendingOrder);
+        QCoreApplication::processEvents();
+        record(name, u"sort by name"_s, ms(clock.elapsed()));
+        clock.restart();
+        view.setNameFilter(NameFilter(u"#red"_s));
+        QTRY_COMPARE(view.itemCount(), 10);
+        record(name, u"filter by label"_s, ms(clock.elapsed()));
+        clock.restart();
+        view.setNameFilter(NameFilter(u"*3"_s));
+        QTRY_VERIFY(view.itemCount() > 0 && view.itemCount() < 20);
+        record(name, u"filter by rating"_s, ms(clock.elapsed()));
+
+        // Each subfolder's own metadata may hide it, so a first listing reads
+        // one metadata file per subfolder.
+        const int folders = scaled(5000);
+        const QString parent = m_root.filePath(u"subfolders"_s);
+        for (int i = 0; i < folders; ++i) {
+            QVERIFY(QDir().mkpath(parent + u"/folder"_s + QString::number(i)));
+        }
+        QVERIFY(FolderMetadata::setHidden(parent + u"/folder7"_s, true));
+        FolderView folderView;
+        folderView.setPreviewsEnabled(false);
+        folderView.resize(800, 600);
+        folderView.show();
+        StallMeter stalls;
+        clock.restart();
+        folderView.setUrl(QUrl::fromLocalFile(parent));
+        QTRY_COMPARE_WITH_TIMEOUT(folderView.itemCount(), folders - 1, 120000);
+        const QString subfolders = QString::number(folders) + u" subfolders"_s;
+        record(subfolders, u"all shown, one hidden by its metadata"_s, ms(clock.elapsed()));
+        record(subfolders, u"longest stall"_s, ms(stalls.maxStallMs()));
     }
 
     void manyTabs()

@@ -22,6 +22,7 @@ runs can be compared ([#807][issue-807]).
 - [Results](#results)
 - [Fixed: quadratic listing in the details view](#fixed-quadratic-listing-in-the-details-view)
 - [Fixed: repeated selection reads on every selection change](#fixed-repeated-selection-reads-on-every-selection-change)
+- [Fixed: folder metadata parsed on every sort comparison](#fixed-folder-metadata-parsed-on-every-sort-comparison)
 - [Remaining findings](#remaining-findings)
 - [Not measured](#not-measured)
 
@@ -92,6 +93,8 @@ described below.
 | 20,000 files                     | Switch to Compact                        | 1,396 ms ([#821][issue-821])        |
 | 20,000 files                     | Sort by size                             | 193 ms                              |
 | 20,000 files                     | 200 selection moves; select all          | 37 ms; 129 ms ([#1032][issue-1032]) |
+| 20,000 files with metadata       | Sort by name; filter by label or rating  | 100 ms; 9 ms ([#1033][issue-1033])  |
+| 5,000 subfolders                 | All shown, one hidden by its metadata    | 354 ms; longest stall 44 ms         |
 | 20,000 files, first listing      | All items shown; longest window stall    | 1,122 ms; 29 ms                     |
 | 64 nested folders                | Open the deepest; folder tree reveals it | 76 ms; 227 ms                       |
 | 40 tabs of 200 files             | Open and list; longest window stall      | 359 ms; 308 ms                      |
@@ -155,6 +158,31 @@ takes about 130 ms, and a selection move about 0.2 ms.
 **Regression tests:** `filtertest::selectedItemsFollowChangesToTheItems` and
 `compressedfiletest::browseUrlPrefersArchiveWorkers`.
 
+## Fixed: folder metadata parsed on every sort comparison
+
+**Symptom:** sorting 20,000 files whose folder has pins, labels and ratings took
+about 725 ms.
+
+**Cause:** the folder view's proxy model converted the folder's `.mfm.json`
+object on every use: each sort comparison rebuilt two pin lists from JSON
+arrays, and each filtered row and painted cell looked labels, ratings, colours
+and notes up through nested JSON objects. Finding the item's folder also built a
+`QFileInfo` for both sides of every comparison.
+
+**Fix:** `FolderMetadata::Marks` turns a folder's metadata into a pin set and
+label, colour, note and rating lookups once, when the metadata loads or is
+first needed for another folder. The proxy model uses those lookups and finds
+the item's folder from its path text. Sorting now takes about 100 ms.
+
+**Regression tests:** `foldermetadatatest::metadataRoundTripsAndClears`, and
+the existing pin, label and rating sorting and filtering tests in `filtertest`.
+
+**Not changed:** a folder's own metadata can hide it from its parent, so the
+first listing of a folder reads one metadata file per local subfolder. 5,000
+subfolders take about 350 ms in total, spread over the listing with a longest
+stall of 44 ms, and folders on remote storage are already skipped, so these
+reads stay on the interface thread.
+
 ## Remaining findings
 
 | Finding                                                                                                             | Severity | Routing                                     |
@@ -194,3 +222,4 @@ session.
 [issue-818]: https://github.com/mikepadiernos/opus-fm/issues/818
 [issue-821]: https://github.com/mikepadiernos/opus-fm/issues/821
 [issue-1032]: https://github.com/mikepadiernos/opus-fm/issues/1032
+[issue-1033]: https://github.com/mikepadiernos/opus-fm/issues/1033
