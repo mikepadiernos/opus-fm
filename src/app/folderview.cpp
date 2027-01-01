@@ -1003,6 +1003,16 @@ FolderView::FolderView(QWidget *parent)
     m_proxy->setSortCaseSensitivity(Qt::CaseInsensitive);
 
     m_details->setModel(m_proxy);
+    // Window actions, the status bar and panels each ask for the selection
+    // after every change, so keep the list until the selection or the items
+    // change. Connected after the selection model so it sees their outcome.
+    connect(m_details->selectionModel(), &QItemSelectionModel::selectionChanged, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::dataChanged, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::rowsInserted, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::rowsRemoved, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::rowsMoved, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::layoutChanged, this, &FolderView::invalidateSelectedItems);
+    connect(m_proxy, &QAbstractItemModel::modelReset, this, &FolderView::invalidateSelectedItems);
     m_details->setRootIsDecorated(true);
     m_details->setItemsExpandable(true);
     m_details->setExpandsOnDoubleClick(false);
@@ -2006,6 +2016,9 @@ ListingExport::Table FolderView::listingForExport(const QList<int> &selectedColu
 
 KFileItemList FolderView::selectedItems() const
 {
+    if (m_selectedItemsCached) {
+        return m_selectedItemsCache;
+    }
     KFileItemList result;
     const QModelIndexList rows = currentView()->selectionModel()->selectedRows();
     result.reserve(rows.size());
@@ -2015,7 +2028,15 @@ KFileItemList FolderView::selectedItems() const
             result.append(item);
         }
     }
+    m_selectedItemsCache = result;
+    m_selectedItemsCached = true;
     return result;
+}
+
+void FolderView::invalidateSelectedItems()
+{
+    m_selectedItemsCached = false;
+    m_selectedItemsCache.clear();
 }
 
 KFileItemList FolderView::selectedItemsOrRoot() const

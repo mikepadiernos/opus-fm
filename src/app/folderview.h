@@ -275,6 +275,7 @@ protected:
 
 private:
     void setupView(QAbstractItemView *view);
+    void invalidateSelectedItems();
     /// Lists m_folder, or everything below it in flat mode.
     void openListing();
     /// Lists the folder again if KIO reported it deleted but it still exists.
@@ -408,6 +409,8 @@ private:
     QListView *m_cards = nullptr;
     CardDelegate *m_cardDelegate = nullptr;
     QWidget *m_selectionBar = nullptr;
+    mutable KFileItemList m_selectedItemsCache;
+    mutable bool m_selectedItemsCached = false;
     bool m_selectionMarkers = false;
     bool m_selectionMode = false;
     bool m_defaultSelectionMarkers = false;
