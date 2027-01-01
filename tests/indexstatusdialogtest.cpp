@@ -226,6 +226,10 @@ private Q_SLOTS:
         button(dialog, "indexCheckUnindexed")->click();
         QCOMPARE(m_backend.calls.last(), QStringLiteral("check"));
         QCOMPARE(text(dialog, "indexActionStatus"), QStringLiteral("indexer refused"));
+
+        // The indexer answers commands later, without blocking the dialog.
+        Q_EMIT m_backend.commandFailed(QStringLiteral("The file indexer did not respond: timed out"));
+        QCOMPARE(text(dialog, "indexActionStatus"), QStringLiteral("The file indexer did not respond: timed out"));
     }
 };
 
