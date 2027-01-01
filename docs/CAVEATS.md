@@ -745,8 +745,10 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
   Activation**, which is off unless changed.
 - **Performance:** Since M32.01, the first listing of a folder with 20,000 files
   takes about 1.1 s with or without Yazi mode, without stalling the window.
-  Switching such a folder to the Compact view still takes about 1.4 s
-  ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  Since M43, switching such a folder to the Compact view takes about 230 ms, as
+  the other views do ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  Grouping its details view still stalls the window for about 1.6 s
+  ([#1393](https://github.com/mikepadiernos/opus-fm/issues/1393)).
 
 - **Recommendation:**
   - **Scope:** Use Yazi itself, for example in the embedded terminal, when you
@@ -771,15 +773,15 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
     use **Restore Yazi Mode Defaults** in Preferences to make every pane follow
     the defaults again. Turn on a workspace's **Yazi mode** option to restore
     Yazi state independently of views.
-  - **Performance:** Avoid the Compact view in very large folders; use Details
-    or Icons, or filter the folder first.
+  - **Performance:** Avoid grouping the details view in very large folders, or
+    filter the folder first.
   - Comment:
     [#723.7180859654](https://github.com/mikepadiernos/opus-fm/issues/723#issuecomment-7180859654)
 - **Proposed improvements:**
   - A remote preview download policy shared with the preview panel.
   - Track paste and trash jobs in the Yazi transfer indicator.
-  - A faster Compact view layout for very large folders
-    ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  - A faster grouped details view for very large folders
+    ([#1393](https://github.com/mikepadiernos/opus-fm/issues/1393)).
 
 ## Yazi mode settings
 
