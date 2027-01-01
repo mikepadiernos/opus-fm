@@ -2946,7 +2946,7 @@ against the [startup and workload benchmarks](development/performance.md).
 Collects performance findings from the M32 workflow review and the 2026-12
 code review.
 
-- [ ] **Cheaper action updates:** keep the window's action updates synchronous,
+- [x] **Cheaper action updates:** keep the window's action updates synchronous,
       so actions read or triggered right after a selection change see it, but
       stop rebuilding the selection and repeating per-item archive and folder
       checks on every selection change. [#1032]
