@@ -303,6 +303,8 @@ add_library(opusfm_core STATIC
     searchquery.h
     searchranking.cpp
     searchranking.h
+    selectionquery.cpp
+    selectionquery.h
     safetextdocument.h
     secretclipboard.cpp
     secretclipboard.h
