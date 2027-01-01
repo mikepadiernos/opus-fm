@@ -22,12 +22,14 @@
 #include <QApplication>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFutureWatcher>
 #include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QtConcurrentRun>
 
 namespace
 {
@@ -318,23 +320,38 @@ QGroupBox *SettingsDialog::createFileChooserGroup()
             return;
         }
         KConfigGroup backup = portalBackup();
-        QApplication::setOverrideCursor(Qt::WaitCursor);
-        const PortalSetup::Outcome outcome = PortalSetup::change(change, portalPaths(), backup, !installing || m_portalAvailable(), m_restartPortal);
-        QApplication::restoreOverrideCursor();
+        // The files change at once; restarting the portal waits for systemctl,
+        // so it runs off the GUI thread.
+        const PortalSetup::Outcome outcome = PortalSetup::change(change, portalPaths(), backup, !installing || m_portalAvailable(), {});
         const QString done = installing ? i18nc("@info", "Plasma Opus now serves the system file chooser for applications that use the XDG portal.")
                                         : i18nc("@info", "The previous system file chooser was restored.");
         if (!outcome.error.isEmpty()) {
             report(message, KMessageWidget::Error, outcome.error);
-        } else if (!outcome.changed) {
-            report(message, KMessageWidget::Information, i18nc("@info", "The Plasma Opus file chooser is not set up. Nothing was changed."));
-        } else if (!outcome.restartError.isEmpty()) {
-            report(message,
-                   KMessageWidget::Warning,
-                   done + QLatin1Char(' ') + outcome.restartError + QLatin1Char(' ') + i18nc("@info", "Log out and back in to apply the change."));
-        } else {
-            report(message, KMessageWidget::Positive, done);
+            group->refresh();
+            return;
         }
-        group->refresh();
+        if (!outcome.changed) {
+            report(message, KMessageWidget::Information, i18nc("@info", "The Plasma Opus file chooser is not set up. Nothing was changed."));
+            group->refresh();
+            return;
+        }
+        report(message, KMessageWidget::Information, i18nc("@info", "Restarting xdg-desktop-portal…"));
+        install->setEnabled(false);
+        restore->setEnabled(false);
+        auto *watcher = new QFutureWatcher<QString>(group);
+        connect(watcher, &QFutureWatcherBase::finished, group, [=] {
+            watcher->deleteLater();
+            const QString restartError = watcher->result();
+            if (!restartError.isEmpty()) {
+                report(message,
+                       KMessageWidget::Warning,
+                       done + QLatin1Char(' ') + restartError + QLatin1Char(' ') + i18nc("@info", "Log out and back in to apply the change."));
+            } else {
+                report(message, KMessageWidget::Positive, done);
+            }
+            group->refresh();
+        });
+        watcher->setFuture(QtConcurrent::run(m_restartPortal));
     };
     connect(install, &QPushButton::clicked, group, [apply] {
         apply(PortalSetup::Change::Install);
