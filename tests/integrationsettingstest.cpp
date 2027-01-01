@@ -216,10 +216,10 @@ public:
     {
         return m->running;
     }
-    std::optional<bool> scriptLoaded() const override
+    void checkScriptLoaded(QObject *, const LoadedCallback &done) const override
     {
         ++m->loadedQueries;
-        return m->loaded;
+        done(m->loaded);
     }
     int installedVersion() const override
     {
