@@ -30,6 +30,8 @@
 #include <QWidget>
 #include <QWindow>
 
+#include <utility>
+
 namespace
 {
 const QString WatcherService = QStringLiteral("org.kde.StatusNotifierWatcher");
@@ -47,17 +49,6 @@ QDBusMessage hostRegisteredCall()
 bool hostRegisteredIn(const QDBusMessage &reply)
 {
     return DBusAsync::hasValue(reply) && reply.arguments().constFirst().value<QDBusVariant>().variant().toBool();
-}
-
-/// Whether Plasma, or another StatusNotifierItem host, can show tray icons.
-/// It waits for the answer, so it is asked only until an asynchronous answer arrives.
-bool trayHostRegistered()
-{
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.isConnected()) {
-        return false;
-    }
-    return hostRegisteredIn(bus.call(hostRegisteredCall(), QDBus::Block, HostTimeout));
 }
 
 /// Where the global shortcut's key is kept while the shortcut is turned off,
@@ -192,20 +183,20 @@ void DesktopTray::setGlobalShortcut(const QKeySequence &sequence)
 void DesktopTray::setHostProbe(std::function<bool()> probe)
 {
     m_hostProbe = std::move(probe);
+    m_hostProbeReplaced = true;
 }
 
-bool DesktopTray::trayHostAvailable()
+bool DesktopTray::trayHostAvailable() const
 {
-    if (!m_trayHost) {
-        m_trayHost = trayHostRegistered();
-    }
-    return *m_trayHost;
+    // Until the tray host answers, the window isn't hidden where it might not
+    // be restored.
+    return m_trayHost.value_or(false);
 }
 
 void DesktopTray::refreshTrayHost()
 {
     if (!QDBusConnection::sessionBus().isConnected()) {
-        m_trayHost = false;
+        trayHostAnswered(false);
         return;
     }
     const quint64 query = ++m_trayHostQuery;
@@ -214,10 +205,19 @@ void DesktopTray::refreshTrayHost()
         this,
         [this, query](const QDBusMessage &reply) {
             if (query == m_trayHostQuery) {
-                m_trayHost = hostRegisteredIn(reply);
+                trayHostAnswered(hostRegisteredIn(reply));
             }
         },
         HostTimeout);
+}
+
+void DesktopTray::trayHostAnswered(bool registered)
+{
+    m_trayHost = registered;
+    if (m_pendingStart) {
+        const auto start = std::exchange(m_pendingStart, {});
+        start();
+    }
 }
 
 bool DesktopTray::trayIconShown() const
@@ -290,12 +290,28 @@ bool DesktopTray::hideToTray()
 
 bool DesktopTray::startHidden(bool explicitRequest)
 {
-    // Probing the tray host is a blocking D-Bus call, so launches that won't
-    // start hidden skip it (#752).
+    // Launches that won't start hidden don't consult the tray host (#752).
     if (explicitRequest || !Settings::startHiddenInTray()) {
         return false;
     }
     return TrayPolicy::startHidden(state(), Settings::startHiddenInTray(), explicitRequest) && hideToTray();
+}
+
+void DesktopTray::startHiddenOr(bool explicitRequest, const std::function<void()> &show)
+{
+    // At login the tray host may answer slowly or not at all; decide once it
+    // answers, or its call times out, rather than waiting for it (#1031).
+    if (!explicitRequest && Settings::startHiddenInTray() && trayIconShown() && !m_hostProbeReplaced && !m_trayHost) {
+        m_pendingStart = [this, show] {
+            if (!startHidden(false)) {
+                show();
+            }
+        };
+        return;
+    }
+    if (!startHidden(explicitRequest)) {
+        show();
+    }
 }
 
 void DesktopTray::startInBackground()

@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QMenu>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -435,13 +436,40 @@ private Q_SLOTS:
             ++probes;
             return true;
         });
-        // The probe is a blocking D-Bus call, so launches that start shown skip it (#752).
+        // Launches that start shown don't consult the tray host (#752).
         QVERIFY(!fixture.tray->startHidden(false));
         Settings::setStartHiddenInTray(true);
         QVERIFY(!fixture.tray->startHidden(true));
         QCOMPARE(probes, 0);
         QVERIFY(fixture.tray->startHidden(false));
         QVERIFY(probes > 0);
+    }
+
+    void startupWaitsForTheTrayHostWithoutBlocking()
+    {
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        tray->applySettings();
+        QVERIFY(tray->trayIconShown());
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        // No StatusNotifierWatcher answers here, so the window is shown once the
+        // call fails or times out, without startup waiting for it.
+        QTRY_COMPARE_WITH_TIMEOUT(shown, 1, 5000);
+        QVERIFY(!tray->state().trayHostAvailable);
+
+        // A request for folders shows the window at once.
+        tray->startHiddenOr(true, [&shown] {
+            ++shown;
+        });
+        QCOMPARE(shown, 2);
     }
 };
 
