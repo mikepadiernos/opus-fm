@@ -1585,9 +1585,9 @@ The M23 [native tagging](guides/tagging.md) libraries have these limits
   `tagged:no` matches items outside them only when
   [tagging settings](#tagging-settings) allow it. A search uses a snapshot of
   each library taken when it starts. Indexed search still needs a name or
-  content term. Select by Query can't use `content:`, and its `meta:` criteria
-  read every listed file on the interface thread, so large folders can make the
-  window unresponsive until it finishes.
+  content term. Select by Query can't use `content:`. Its `meta:` criteria read
+  each listed file in the background, with progress and **Cancel**, and the
+  selection changes only when the run finishes.
 - **Embedded metadata:** Reading uses KDE's extractors, so the available
   properties depend on the installed extractor plugins. `meta:` criteria read
   each candidate file and are slow without cheaper criteria. Writing embedded

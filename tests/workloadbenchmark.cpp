@@ -14,6 +14,7 @@
 #include "livesearch.h"
 #include "mainwindow.h"
 #include "pane.h"
+#include "selectionquery.h"
 #include "settings.h"
 #include "settingsdialog.h"
 #include "tabmodel.h"
@@ -344,6 +345,20 @@ private Q_SLOTS:
         view.setNameFilter(NameFilter(u"*3"_s));
         QTRY_VERIFY(view.itemCount() > 0 && view.itemCount() < 20);
         record(name, u"filter by rating"_s, ms(clock.elapsed()));
+
+        // Select by Query collects the listed paths on the GUI thread and reads
+        // each file's embedded metadata off it.
+        view.setNameFilter(NameFilter());
+        QTRY_COMPARE(view.itemCount(), count);
+        QStringList candidates;
+        QString error;
+        clock.restart();
+        QCOMPARE(view.selectionQueryCandidates(&candidates, &error), int(view.itemCount()));
+        record(name, u"Select by Query: collect paths (GUI thread)"_s, ms(clock.elapsed()));
+        clock.restart();
+        const SelectionQuery::Result matched = SelectionQuery::match(SearchQuery::Query::parse(u"meta:canon"_s), candidates, {}, {}, {});
+        QVERIFY2(matched.error.isEmpty(), qPrintable(matched.error));
+        record(name, u"Select by Query: meta: criterion (worker thread)"_s, ms(clock.elapsed()));
 
         // Each subfolder's own metadata may hide it, so a first listing reads
         // one metadata file per subfolder.

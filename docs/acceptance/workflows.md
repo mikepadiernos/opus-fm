@@ -89,7 +89,8 @@ repeated; the linked caveat holds the full limitation and its recommendation.
 "Routing" names the M32 subsection and, where a roadmap item already covers the
 finding, its issue. Findings that no M32 roadmap item covered were filed as new
 issues. F14, F27 and the first-listing part of F16 are fixed; see
-[Resolved in M32.01](#resolved-in-m3201).
+[Resolved in M32.01](#resolved-in-m3201). F02 is fixed; see
+[Resolved in M43](#resolved-in-m43).
 
 | ID  | Workflow                | Finding                                                                                                                                                                                                                             | Frequency (basis)                                        | Severity | Reproducible example                                                                                                                                                                                                                           | Source                                                                                                                             | Routing                                                                    |
 | --- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -146,6 +147,15 @@ regression test. The [workload record](workloads.md) has the measurements.
   dropped, selects the next kept one. Test:
   `sessiontest::sanitizedKeepsTheCurrentTabWhenEarlierTabsAreDropped`.
 
+### Resolved in M43
+
+- **F02:** **Select by Query** collects the listed paths on the interface
+  thread, then `SelectionQuery::match()` in `src/core/selectionquery.cpp` reads
+  tags and embedded metadata on a worker thread. The dialog shows progress,
+  **Cancel** stops the run without changing the selection, and the matches are
+  selected when it finishes ([#818][issue-818]). Tests: `selectionquerytest` and
+  `mainwindowtest::selectsItemsByQuery`.
+
 The [integration record](integrations.md#gaps-and-findings) lists the
 listing-failure fixes for the portal chooser and panes.
 
@@ -160,6 +170,7 @@ listing-failure fixes for the portal chooser and panes.
 | M32.06 Performance and startup                   | F02, F16 (Compact view)                                                        | [#818][issue-818], [#821][issue-821]; [#477][issue-477] provides the baseline                                                             |
 | M32.07 Extensive functional and security testing | F01, F17, F19, F26                                                             | [#471][issue-471], [#473][issue-473], [#474][issue-474], [#679][issue-679]                                                                |
 | Resolved in M32.01                               | F14, F16 (first listing), F27                                                  | See [Resolved in M32.01](#resolved-in-m3201)                                                                                              |
+| Resolved in M43                                  | F02                                                                            | See [Resolved in M43](#resolved-in-m43)                                                                                                   |
 
 ## Not exercised
 
