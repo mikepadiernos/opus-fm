@@ -2950,7 +2950,7 @@ code review.
       so actions read or triggered right after a selection change see it, but
       stop rebuilding the selection and repeating per-item archive and folder
       checks on every selection change. [#1032]
-- [ ] **Precomputed folder metadata:** precompute pinned names, labels and
+- [x] **Precomputed folder metadata:** precompute pinned names, labels and
       ratings when folder metadata loads, so sorting and filtering don't parse
       JSON per comparison or row. [#1033]
 - [ ] **Asynchronous D-Bus calls:** call KDE Connect, Yakuake, Baloo, KWin and
