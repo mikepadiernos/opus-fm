@@ -61,6 +61,8 @@ add_library(opusfm_core STATIC
     contextmenulayout.h
     customcommands.cpp
     customcommands.h
+    dbusasync.cpp
+    dbusasync.h
     defaultfilemanager.cpp
     defaultfilemanager.h
     diskimages.cpp

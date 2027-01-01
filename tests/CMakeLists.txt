@@ -125,6 +125,7 @@ ecm_add_tests(
     commandpalettetest.cpp
     contextmenulayouttest.cpp
     customcommandstest.cpp
+    dbusasynctest.cpp
     diskimagestest.cpp
     downloadcapturetest.cpp
     downloaddetailstest.cpp
