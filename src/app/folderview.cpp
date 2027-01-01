@@ -73,7 +73,6 @@
 #include <QHash>
 #include <QHeaderView>
 #include <QItemSelectionModel>
-#include <QJsonArray>
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
@@ -261,8 +260,9 @@ public:
     {
         beginFilterChange();
         m_metadata = metadata;
+        m_marks = FolderMetadata::Marks::from(metadata);
         m_metadataDirectory = directory.isEmpty() ? QString() : QFileInfo(directory).absoluteFilePath();
-        m_metadataCache.clear();
+        m_marksCache.clear();
         m_tagsCache.clear();
         endFilterChange(QSortFilterProxyModel::Direction::Rows);
         sort(sortColumn(), sortOrder());
@@ -489,12 +489,12 @@ public:
         }
         if (role == CardRoles::Rating || role == CardRoles::Label) {
             const KFileItem item = itemAt(index);
-            const QJsonObject metadata = metadataForItem(item);
+            const FolderMetadata::Marks marks = marksForItem(item);
             if (role == CardRoles::Rating) {
-                const int rating = metadata.value(QStringLiteral("ratings")).toObject().value(item.name()).toInt();
+                const int rating = marks.ratings.value(item.name());
                 return Settings::showFileRatings() && rating > 0 ? QVariant(rating) : QVariant();
             }
-            const QString label = metadata.value(QStringLiteral("labels")).toObject().value(item.name()).toString();
+            const QString label = marks.labels.value(item.name());
             return Settings::showFileLabels() && !label.isEmpty() ? QVariant(label) : QVariant();
         }
         if (role == CardRoles::Tags) {
@@ -516,7 +516,7 @@ public:
         }
         if (m_ratingColumn && index.column() == KDirModel::Group && role == Qt::DisplayRole) {
             const KFileItem item = itemAt(index);
-            const int rating = metadataForItem(item).value(QStringLiteral("ratings")).toObject().value(item.name()).toInt();
+            const int rating = marksForItem(item).ratings.value(item.name());
             return Settings::showFileRatings() && rating > 0 ? QVariant(rating) : QVariant();
         }
         if (isRelativePath(index.column()) && role == Qt::DisplayRole) {
@@ -524,10 +524,10 @@ public:
         }
         if (role == Qt::ForegroundRole || role == Qt::ToolTipRole) {
             const KFileItem item = itemAt(index);
-            const QJsonObject metadata = metadataForItem(item);
+            const FolderMetadata::Marks marks = marksForItem(item);
             const QString name = item.name();
-            const QString color = metadata.value(QStringLiteral("colors")).toObject().value(name).toString();
-            const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
+            const QString color = marks.colors.value(name);
+            const QString label = marks.labels.value(name);
             if (role == Qt::ForegroundRole && index.column() == KDirModel::Name) {
                 // User-chosen colours keep their hue but stay readable as text
                 // on the current colour scheme's view background.
@@ -559,11 +559,11 @@ public:
                 if (!defaultTip.isEmpty()) {
                     details.append(defaultTip);
                 }
-                const QString note = metadata.value(QStringLiteral("notes")).toObject().value(name).toString();
+                const QString note = marks.notes.value(name);
                 if (!note.isEmpty()) {
                     details.append(note);
                 }
-                if (Settings::showFilePins() && metadata.value(QStringLiteral("pins")).toArray().contains(name)) {
+                if (Settings::showFilePins() && marks.pins.contains(name)) {
                     details.append(i18nc("@info:tooltip pinned file", "Pinned"));
                 }
                 if (!details.isEmpty()) {
@@ -594,7 +594,7 @@ public:
                 return FolderColors::shadeHidden(locked, item.url());
             }
             const QIcon icon = FolderColors::decorate(SymbolicIcon::wrap(value.value<QIcon>(), item.iconName(), item.overlays()), item);
-            if (Settings::showFilePins() && metadataForItem(item).value(QStringLiteral("pins")).toArray().contains(item.name())) {
+            if (Settings::showFilePins() && marksForItem(item).pins.contains(item.name())) {
                 return KIconUtils::addOverlays(icon, {QStringLiteral("emblem-favorite")});
             }
             return icon;
@@ -668,26 +668,20 @@ protected:
             return false;
         }
         const QString name = item.name();
-        const QJsonObject metadata = metadataForItem(item);
-        const QString label = metadata.value(QStringLiteral("labels")).toObject().value(name).toString();
-        const int rating = metadata.value(QStringLiteral("ratings")).toObject().value(name).toInt();
+        const FolderMetadata::Marks marks = marksForItem(item);
+        const QString label = marks.labels.value(name);
+        const int rating = marks.ratings.value(name);
         return !m_ignoreList.ignores(name) && filter.matches(name, item.isDir(), label, rating);
     }
 
     bool subSortLessThan(const QModelIndex &left, const QModelIndex &right) const override
     {
-        QStringList pins;
-        const QJsonArray pinArray = metadataForItem(itemAt(left)).value(QStringLiteral("pins")).toArray();
-        QStringList rightPins;
-        const QJsonArray rightPinArray = metadataForItem(itemAt(right)).value(QStringLiteral("pins")).toArray();
-        for (const QJsonValue &pin : pinArray) {
-            pins.append(pin.toString());
-        }
-        for (const QJsonValue &pin : rightPinArray) {
-            rightPins.append(pin.toString());
-        }
-        const bool leftPinned = pins.contains(itemAt(left).name());
-        const bool rightPinned = rightPins.contains(itemAt(right).name());
+        const KFileItem leftItem = itemAt(left);
+        const KFileItem rightItem = itemAt(right);
+        const FolderMetadata::Marks leftMarks = marksForItem(leftItem);
+        const FolderMetadata::Marks rightMarks = marksForItem(rightItem);
+        const bool leftPinned = leftMarks.pins.contains(leftItem.name());
+        const bool rightPinned = rightMarks.pins.contains(rightItem.name());
         if (m_groupBy != QLatin1String("none")) {
             const int byGroup = QString::localeAwareCompare(groupSortKey(left), groupSortKey(right));
             if (byGroup != 0) {
@@ -701,22 +695,20 @@ protected:
             return sortOrder() == Qt::DescendingOrder ? !leftPinned : leftPinned;
         }
         if (m_hiddenLast) {
-            const bool leftHidden = isHiddenItem(itemAt(left));
-            const bool rightHidden = isHiddenItem(itemAt(right));
+            const bool leftHidden = isHiddenItem(leftItem);
+            const bool rightHidden = isHiddenItem(rightItem);
             if (leftHidden != rightHidden) {
                 return sortOrder() == Qt::DescendingOrder ? leftHidden : rightHidden;
             }
         }
         if (m_ratingColumn && sortColumn() == KDirModel::Group) {
-            const int leftRating = metadataForItem(itemAt(left)).value(QStringLiteral("ratings")).toObject().value(itemAt(left).name()).toInt();
-            const int rightRating = metadataForItem(itemAt(right)).value(QStringLiteral("ratings")).toObject().value(itemAt(right).name()).toInt();
+            const int leftRating = leftMarks.ratings.value(leftItem.name());
+            const int rightRating = rightMarks.ratings.value(rightItem.name());
             if (leftRating != rightRating) {
                 return leftRating < rightRating;
             }
         }
         if (sortColumn() == KDirModel::Size) {
-            const KFileItem leftItem = itemAt(left);
-            const KFileItem rightItem = itemAt(right);
             if ((leftItem.isDir() || rightItem.isDir()) && (leftItem.isDir() == rightItem.isDir() || !sortFoldersFirst())) {
                 const auto leftSize = m_folderSizes.constFind(leftItem.url());
                 const auto rightSize = m_folderSizes.constFind(rightItem.url());
@@ -741,8 +733,8 @@ protected:
             }
         }
         if (isRelativePath(left.column())) {
-            const int byPath = QString::localeAwareCompare(FlatView::relativeFolder(m_flatBase, itemAt(left).url()),
-                                                           FlatView::relativeFolder(m_flatBase, itemAt(right).url()));
+            const int byPath =
+                QString::localeAwareCompare(FlatView::relativeFolder(m_flatBase, leftItem.url()), FlatView::relativeFolder(m_flatBase, rightItem.url()));
             if (byPath != 0) {
                 return byPath < 0;
             }
@@ -769,23 +761,26 @@ private:
         return static_cast<const KDirModel *>(sourceModel())->itemForIndex(source);
     }
 
-    QJsonObject metadataForItem(const KFileItem &item) const
+    /// The marks of the folder holding @p item, read once per folder.
+    FolderMetadata::Marks marksForItem(const KFileItem &item) const
     {
         const QString localPath = item.localPath();
         if (localPath.isEmpty()) {
-            return m_metadata;
+            return m_marks;
         }
-        const QString directory = QFileInfo(localPath).absolutePath();
-        if (directory == m_metadataDirectory) {
-            return m_metadata;
+        // Item paths are absolute and clean, so the parent is the text before
+        // the last slash; this runs for both sides of every sort comparison.
+        const qsizetype slash = localPath.lastIndexOf(u'/');
+        const QStringView parent = slash <= 0 ? QStringView(u"/") : QStringView(localPath).left(slash);
+        if (parent == m_metadataDirectory) {
+            return m_marks;
         }
-        const auto found = m_metadataCache.constFind(directory);
-        if (found != m_metadataCache.cend()) {
-            return found.value();
+        const QString directory = parent.toString();
+        auto found = m_marksCache.constFind(directory);
+        if (found == m_marksCache.cend()) {
+            found = m_marksCache.insert(directory, FolderMetadata::Marks::from(FolderMetadata::read(directory)));
         }
-        const QJsonObject metadata = FolderMetadata::read(directory);
-        m_metadataCache.insert(directory, metadata);
-        return metadata;
+        return found.value();
     }
 
     QString groupSortKey(const QModelIndex &index) const
@@ -821,8 +816,9 @@ private:
     FileColorRules m_fileColors;
     ViewSettings m_settings;
     QJsonObject m_metadata;
+    FolderMetadata::Marks m_marks;
     QString m_metadataDirectory;
-    mutable QHash<QString, QJsonObject> m_metadataCache;
+    mutable QHash<QString, FolderMetadata::Marks> m_marksCache;
     mutable QHash<QString, QStringList> m_tagsCache;
     QHash<QUrl, quint64> m_folderSizes;
     QHash<QUrl, QList<FolderSizes::Unreadable>> m_unreadableInFolders;
