@@ -11,7 +11,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDBusConnection>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QMenu>
 #include <QPointer>
 #include <QScopeGuard>
@@ -21,6 +23,20 @@
 #include <QWidget>
 #include <QWindow>
 #include <qpa/qwindowsysteminterface.h>
+
+/// A StatusNotifierWatcher that reports a registered tray host.
+class FakeTrayHost : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.StatusNotifierWatcher")
+    Q_PROPERTY(bool IsStatusNotifierHostRegistered READ isStatusNotifierHostRegistered SCRIPTABLE true)
+
+public:
+    bool isStatusNotifierHostRegistered() const
+    {
+        return true;
+    }
+};
 
 class DesktopTrayTest : public QObject
 {
@@ -471,6 +487,43 @@ private Q_SLOTS:
             ++shown;
         });
         QCOMPARE(shown, before + 1);
+    }
+
+    void startupDoesNotBlockOnTheTrayHost()
+    {
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (!bus.isConnected()) {
+            QSKIP("No session bus");
+        }
+        // The host answers from this thread, so a blocking call from startup
+        // couldn't be answered until it timed out, one second later.
+        QDBusConnection hostBus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fakeTrayHost"));
+        const auto disconnect = qScopeGuard([] {
+            QDBusConnection::disconnectFromBus(QStringLiteral("fakeTrayHost"));
+        });
+        FakeTrayHost host;
+        QVERIFY(hostBus.registerObject(QStringLiteral("/StatusNotifierWatcher"), &host, QDBusConnection::ExportScriptableProperties));
+        if (!hostBus.registerService(QStringLiteral("org.kde.StatusNotifierWatcher"))) {
+            QSKIP("A tray host already runs on this bus");
+        }
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        QElapsedTimer clock;
+        clock.start();
+        tray->applySettings();
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        QVERIFY2(clock.elapsed() < 500, qPrintable(QString::number(clock.elapsed())));
+        QTRY_VERIFY_WITH_TIMEOUT(tray->state().trayHostAvailable, 5000);
+        QCOMPARE(shown, 0);
+        QVERIFY(window->isHidden());
     }
 
     void windowShownWhileWaitingStaysShown()
