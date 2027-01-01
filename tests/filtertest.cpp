@@ -147,6 +147,37 @@ private Q_SLOTS:
         QVERIFY(view.selectedItems().isEmpty());
     }
 
+    void compactViewLaysOutLargeFoldersInBatches()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const int count = 3000;
+        for (int i = 0; i < count; ++i) {
+            QFile file(root.filePath(QStringLiteral("file%1.txt").arg(i, 4, 10, QLatin1Char('0'))));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        FolderView view;
+        view.setPreviewsEnabled(false);
+        view.resize(800, 600);
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        QTRY_COMPARE_WITH_TIMEOUT(view.itemCount(), count, 30000);
+        view.setViewMode(FolderView::ViewMode::Compact);
+        auto *list = qobject_cast<QListView *>(view.currentView());
+        QVERIFY(list);
+        QCOMPARE(list->layoutMode(), QListView::Batched);
+        // Every item is laid out and reachable once the batches finish.
+        const QModelIndex last = list->model()->index(count - 1, 0);
+        QTRY_VERIFY(list->visualRect(last).isValid());
+        list->setFocus();
+        list->setCurrentIndex(list->model()->index(0, 0));
+        QTest::keyClick(list, Qt::Key_End);
+        QCOMPARE(list->currentIndex(), last);
+        QCOMPARE(view.selectedItems().size(), 1);
+        QCOMPARE(view.selectedItems().first().name(), QStringLiteral("file2999.txt"));
+    }
+
     void detailsCanExpandFoldersInline()
     {
         QTemporaryDir root;

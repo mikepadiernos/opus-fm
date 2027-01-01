@@ -97,6 +97,9 @@
 
 namespace
 {
+/// Items the Compact view lays out between events; see its setup.
+constexpr int CompactLayoutBatch = 500;
+
 /// Adds why the view is empty, if it is, to the pane's accessible description.
 /// @p state is a title, then optional lines of explanation.
 QString describedState(const QString &description, const QString &state)
@@ -1047,6 +1050,10 @@ FolderView::FolderView(QWidget *parent)
     m_compact->setWrapping(true);
     m_compact->setResizeMode(QListView::Adjust);
     m_compact->setMovement(QListView::Static);
+    // Wrapping columns need every name's width, which takes over a second for
+    // tens of thousands of items, so lay them out in batches between events.
+    m_compact->setLayoutMode(QListView::Batched);
+    m_compact->setBatchSize(CompactLayoutBatch);
     m_compact->setIconSize(QSize(16, 16));
     setupView(m_compact);
 
