@@ -235,6 +235,24 @@ private Q_SLOTS:
         pane->view()->setSorting(KDirModel::Size, Qt::DescendingOrder);
         QCoreApplication::processEvents();
         record(name, u"sort by size"_s, ms(clock.elapsed()));
+
+        // Each selection change updates the window's actions synchronously.
+        pane->view()->setViewMode(FolderView::ViewMode::Details);
+        QCoreApplication::processEvents();
+        QAbstractItemView *itemView = pane->view()->currentView();
+        itemView->setFocus();
+        itemView->setCurrentIndex(itemView->model()->index(0, 0));
+        const int steps = 200;
+        clock.restart();
+        for (int i = 0; i < steps; ++i) {
+            QTest::keyClick(itemView, Qt::Key_Down);
+        }
+        QCoreApplication::processEvents();
+        record(name, QString::number(steps) + u" selection moves"_s, ms(clock.elapsed()));
+        clock.restart();
+        pane->view()->selectAll();
+        QCoreApplication::processEvents();
+        record(name, u"select all"_s, ms(clock.elapsed()));
     }
 
     void coldWindowListing()

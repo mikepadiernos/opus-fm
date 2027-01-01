@@ -21,6 +21,7 @@ runs can be compared ([#807][issue-807]).
 - [Environment](#environment)
 - [Results](#results)
 - [Fixed: quadratic listing in the details view](#fixed-quadratic-listing-in-the-details-view)
+- [Fixed: repeated selection reads on every selection change](#fixed-repeated-selection-reads-on-every-selection-change)
 - [Remaining findings](#remaining-findings)
 - [Not measured](#not-measured)
 
@@ -77,29 +78,30 @@ tools/dev-container/run.sh sh -c 'OPUSFM_WORKLOADS=1 QT_QPA_PLATFORM=offscreen b
 Times are wall-clock milliseconds measured inside the test process after the fix
 described below.
 
-| Workload                         | Measure                                  | Result                       |
-| -------------------------------- | ---------------------------------------- | ---------------------------- |
-| Main window, warm                | Construct and show                       | 138 ms                       |
-| Main window, warm                | First folder listed                      | 208 ms                       |
-| Main window, warm                | Resident memory added                    | 76 MiB                       |
-| **Preferences**                  | Construct and show                       | 231 ms                       |
-| 20,000 files                     | `KDirModel` alone, for comparison        | 608 ms                       |
-| 20,000 files                     | `FolderView` alone, all items            | 351 ms                       |
-| 20,000 files                     | Window pane, all items shown             | 262 ms                       |
-| 20,000 files                     | Apply a name filter                      | 19 ms                        |
-| 20,000 files                     | Switch to Icons, Cards, Details          | 225, 224, 232 ms             |
-| 20,000 files                     | Switch to Compact                        | 1,396 ms ([#821][issue-821]) |
-| 20,000 files                     | Sort by size                             | 193 ms                       |
-| 20,000 files, first listing      | All items shown; longest window stall    | 1,122 ms; 29 ms              |
-| 64 nested folders                | Open the deepest; folder tree reveals it | 76 ms; 227 ms                |
-| 40 tabs of 200 files             | Open and list; longest window stall      | 359 ms; 308 ms               |
-| 40 tabs of 200 files             | Switch through every tab                 | 238 ms                       |
-| 600 images, Icons view           | Longest stall in 5 s of previews         | 17 ms; +16 MiB               |
-| Refusing WebDAV server           | Failure reported; longest stall          | 20 ms; 7 ms                  |
-| Unanswering WebDAV server        | Navigate away to a local folder          | 7 ms; longest stall 20 ms    |
-| 256 MB copy to the other pane    | Complete; longest stall                  | 157 ms; 17 ms                |
-| 20,000 files in 100 folders      | File-name and contents search, no index  | 40 ms; 34 ms                 |
-| 5,000 files, local KIO sync pair | Plan the first run (preview)             | 36 ms; stops for review      |
+| Workload                         | Measure                                  | Result                              |
+| -------------------------------- | ---------------------------------------- | ----------------------------------- |
+| Main window, warm                | Construct and show                       | 138 ms                              |
+| Main window, warm                | First folder listed                      | 208 ms                              |
+| Main window, warm                | Resident memory added                    | 76 MiB                              |
+| **Preferences**                  | Construct and show                       | 231 ms                              |
+| 20,000 files                     | `KDirModel` alone, for comparison        | 608 ms                              |
+| 20,000 files                     | `FolderView` alone, all items            | 351 ms                              |
+| 20,000 files                     | Window pane, all items shown             | 262 ms                              |
+| 20,000 files                     | Apply a name filter                      | 19 ms                               |
+| 20,000 files                     | Switch to Icons, Cards, Details          | 225, 224, 232 ms                    |
+| 20,000 files                     | Switch to Compact                        | 1,396 ms ([#821][issue-821])        |
+| 20,000 files                     | Sort by size                             | 193 ms                              |
+| 20,000 files                     | 200 selection moves; select all          | 37 ms; 129 ms ([#1032][issue-1032]) |
+| 20,000 files, first listing      | All items shown; longest window stall    | 1,122 ms; 29 ms                     |
+| 64 nested folders                | Open the deepest; folder tree reveals it | 76 ms; 227 ms                       |
+| 40 tabs of 200 files             | Open and list; longest window stall      | 359 ms; 308 ms                      |
+| 40 tabs of 200 files             | Switch through every tab                 | 238 ms                              |
+| 600 images, Icons view           | Longest stall in 5 s of previews         | 17 ms; +16 MiB                      |
+| Refusing WebDAV server           | Failure reported; longest stall          | 20 ms; 7 ms                         |
+| Unanswering WebDAV server        | Navigate away to a local folder          | 7 ms; longest stall 20 ms           |
+| 256 MB copy to the other pane    | Complete; longest stall                  | 157 ms; 17 ms                       |
+| 20,000 files in 100 folders      | File-name and contents search, no index  | 40 ms; 34 ms                        |
+| 5,000 files, local KIO sync pair | Plan the first run (preview)             | 36 ms; stops for review             |
 
 ### Before and after
 
@@ -132,6 +134,26 @@ place that changes grouping goes through it. Grouped details views still use
 per-row heights, so grouping a very large folder remains slower.
 
 **Regression test:** `filtertest::onlyGroupedDetailsUseVariableRowHeights`.
+
+## Fixed: repeated selection reads on every selection change
+
+**Symptom:** selecting all 20,000 files took about 590 ms before the window
+responded again.
+
+**Cause:** each selection change updates the window's actions, status bar and
+information panel synchronously, and about eight of those steps each asked
+`FolderView::selectedItems()` for the selection, which rebuilt the full item
+list every time. `MainWindow::updateActions` also checked each selected file's
+archive support twice through `Archives::browseUrl`.
+
+**Fix:** `FolderView` keeps the selected item list until the selection or the
+listed items change, and `updateActions` looks archive support up once per MIME
+type through `Archives::browseKind`. Action updates stay synchronous, so
+actions read or triggered right after a selection change see it. Select all now
+takes about 130 ms, and a selection move about 0.2 ms.
+
+**Regression tests:** `filtertest::selectedItemsFollowChangesToTheItems` and
+`compressedfiletest::browseUrlPrefersArchiveWorkers`.
 
 ## Remaining findings
 
@@ -171,3 +193,4 @@ session.
 [issue-817]: https://github.com/mikepadiernos/opus-fm/issues/817
 [issue-818]: https://github.com/mikepadiernos/opus-fm/issues/818
 [issue-821]: https://github.com/mikepadiernos/opus-fm/issues/821
+[issue-1032]: https://github.com/mikepadiernos/opus-fm/issues/1032
