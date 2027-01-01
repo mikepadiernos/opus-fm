@@ -43,17 +43,57 @@ public:
     {
         return available ? list : QList<Device>();
     }
-    QString share(const QString &deviceId, const QList<QUrl> &files) override
+    void share(const QString &deviceId, const QList<QUrl> &files, const ShareCallback &done) override
     {
         if (!error.isEmpty()) {
-            return error;
+            done(error);
+            return;
         }
         sent.append({deviceId, files});
-        return {};
+        done({});
     }
     void change()
     {
         Q_EMIT changed();
+    }
+};
+
+/// Answers only when the test says so, like a slow KDE Connect daemon.
+class SlowKdeConnect : public KdeConnectClient
+{
+public:
+    QList<Device> list;
+    QList<Device> answered;
+    bool refreshing = false;
+    int refreshes = 0;
+    ShareCallback pendingShare;
+
+    bool isAvailable() const override
+    {
+        return true;
+    }
+    QList<Device> devices() const override
+    {
+        return answered;
+    }
+    bool isRefreshing() const override
+    {
+        return refreshing;
+    }
+    void refresh() override
+    {
+        ++refreshes;
+        refreshing = true;
+    }
+    void answer()
+    {
+        answered = list;
+        refreshing = false;
+        Q_EMIT changed();
+    }
+    void share(const QString &, const QList<QUrl> &, const ShareCallback &done) override
+    {
+        pendingShare = done;
     }
 };
 
@@ -96,6 +136,43 @@ private Q_SLOTS:
         client.change();
         QVERIFY(message->isHidden());
         QVERIFY(dialog.findChild<QPushButton *>(QStringLiteral("kdeConnectSend"))->isEnabled());
+    }
+
+    void waitsForASlowServiceWithoutBlocking()
+    {
+        SlowKdeConnect client;
+        client.list = {Phone};
+        KdeConnectShareDialog dialog(&client, {QUrl::fromLocalFile(m_file)});
+        QCOMPARE(client.refreshes, 1);
+        auto *message = dialog.findChild<KMessageWidget *>(QStringLiteral("kdeConnectMessage"));
+        auto *send = dialog.findChild<QPushButton *>(QStringLiteral("kdeConnectSend"));
+        QVERIFY(!message->isHidden());
+        QCOMPARE(message->messageType(), KMessageWidget::Information);
+        QVERIFY(message->text().contains(QStringLiteral("Asking KDE Connect")));
+        QVERIFY(!send->isEnabled());
+
+        client.answer();
+        QVERIFY(message->isHidden());
+        QCOMPARE(dialog.selectedDeviceId(), Phone.id);
+        QVERIFY(send->isEnabled());
+
+        // Send stays unavailable until KDE Connect answers the request.
+        send->click();
+        QVERIFY(client.pendingShare);
+        QVERIFY(!send->isEnabled());
+        client.pendingShare(QStringLiteral("The device went away"));
+        QCOMPARE(message->messageType(), KMessageWidget::Error);
+        QVERIFY(message->text().contains(QStringLiteral("The device went away")));
+        QVERIFY(send->isEnabled());
+
+        // A reply after its dialog closed is ignored.
+        {
+            KdeConnectShareDialog closed(&client, {QUrl::fromLocalFile(m_file)});
+            client.answer();
+            closed.findChild<QPushButton *>(QStringLiteral("kdeConnectSend"))->click();
+        }
+        client.pendingShare({});
+        QCOMPARE(message->messageType(), KMessageWidget::Error);
     }
 
     void reportsNoPairedOrReachableDevice()

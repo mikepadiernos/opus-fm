@@ -176,14 +176,15 @@ private Q_SLOTS:
         };
         const QString directory = QDir::cleanPath(folder.path());
         TerminalLauncher::open(Provider::Yakuake, QUrl::fromLocalFile(folder.path()), nullptr, report);
+        QTRY_COMPARE(messages.size(), 1);
         QCOMPARE(yakuake.commands.size(), 1);
         QCOMPARE(yakuake.commands.first().first, 7);
         QCOMPARE(yakuake.commands.first().second, TerminalProviders::yakuakeChangeDirectoryCommand(directory));
-        QCOMPARE(messages.size(), 1);
         QVERIFY(messages.first().startsWith(QStringLiteral("Opened a Yakuake session in ")));
 
         yakuake.terminalIds.clear();
         TerminalLauncher::open(Provider::Yakuake, QUrl::fromLocalFile(folder.path()), nullptr, report);
+        QTRY_COMPARE(messages.size(), 2);
         // Never typed into another terminal, such as the active one, which may be busy.
         QCOMPARE(yakuake.commands.size(), 1);
         QVERIFY(messages.last().contains(QStringLiteral("did not report its terminal")));

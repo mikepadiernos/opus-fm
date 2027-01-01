@@ -18,6 +18,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -31,6 +32,7 @@
 #include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <QtConcurrentRun>
 
 #ifdef OPUSFM_HAVE_PRISON
 #include <Prison/Barcode>
@@ -335,10 +337,36 @@ QString LanShareDialog::startSharing()
         return error;
     }
     if (shareOptions.tls) {
-        QApplication::setOverrideCursor(Qt::WaitCursor);
-        shareOptions.certificate = LanShare::createCertificate(shareOptions.addresses);
-        QApplication::restoreOverrideCursor();
+        // openssl can take a while, so create the certificate off the GUI thread.
+        const quint64 generation = ++m_startGeneration;
+        m_starting = true;
+        m_message->setMessageType(KMessageWidget::Information);
+        m_message->setText(i18nc("@info", "Creating a certificate for the encrypted share…"));
+        MotionEffects::showMessage(m_message);
+        updateState();
+        auto *watcher = new QFutureWatcher<LanShare::Certificate>(this);
+        connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, generation, shareOptions]() mutable {
+            watcher->deleteLater();
+            if (generation != m_startGeneration) {
+                return;
+            }
+            m_starting = false;
+            shareOptions.certificate = watcher->result();
+            finishStarting(shareOptions);
+        });
+        watcher->setFuture(QtConcurrent::run(&LanShare::createCertificate, shareOptions.addresses));
+        return {};
     }
+    return finishStarting(shareOptions);
+}
+
+bool LanShareDialog::isStarting() const
+{
+    return m_starting;
+}
+
+QString LanShareDialog::finishStarting(LanShareServer::Options shareOptions)
+{
     const QString error = m_server->start(shareOptions);
     if (!error.isEmpty()) {
         m_message->setMessageType(KMessageWidget::Error);
@@ -365,6 +393,8 @@ QString LanShareDialog::startSharing()
 
 void LanShareDialog::stopSharing()
 {
+    ++m_startGeneration;
+    m_starting = false;
     m_server->stop();
 }
 
@@ -382,13 +412,13 @@ LanShareServer *LanShareDialog::server() const
 void LanShareDialog::updateState()
 {
     const bool running = m_server->isRunning();
-    m_settings->setEnabled(!running);
+    m_settings->setEnabled(!running && !m_starting);
     m_running->setVisible(running);
     m_uploadFolder->setEnabled(m_uploads->isChecked());
     m_browseUploads->setEnabled(m_uploads->isChecked());
     m_start->setText(running ? i18nc("@action:button", "Stop Sharing") : i18nc("@action:button", "Start Sharing"));
     m_start->setIcon(SymbolicIcon::fromTheme(running ? QStringLiteral("process-stop") : QStringLiteral("network-server")));
-    m_start->setEnabled(running || (!m_paths.isEmpty() && !checkedAddresses().isEmpty()));
+    m_start->setEnabled(running || (!m_starting && !m_paths.isEmpty() && !checkedAddresses().isEmpty()));
 
     const QString current = m_urls->currentItem() ? m_urls->currentItem()->text() : QString();
     {

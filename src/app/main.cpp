@@ -393,11 +393,11 @@ int main(int argc, char **argv)
         const QStringList paths = parser.positionalArguments();
         window->openUrls(urlsFromArguments(paths, QDir::currentPath()));
         // Folders or a workspace asked for on the command line show the window.
-        if (!window->desktopTray()->startHidden(!paths.isEmpty() || parser.isSet(workspaceOption))) {
+        window->desktopTray()->startHiddenOr(!paths.isEmpty() || parser.isSet(workspaceOption), [window] {
             window->show();
             StartupProfile::mark(QStringLiteral("window-shown"));
             StartupPresentation::presentIfEnabled(window);
-        }
+        });
         showStartupMessage();
         if (parser.isSet(workspaceOption)) {
             QTimer::singleShot(0, window, [window, id = parser.value(workspaceOption)] {

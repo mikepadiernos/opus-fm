@@ -2,7 +2,9 @@
 
 #pragma once
 
+#include <QHash>
 #include <QJsonObject>
+#include <QSet>
 #include <QStringList>
 
 namespace FolderMetadata
@@ -47,6 +49,21 @@ bool clearFormat(const QString &folder, QString *error = nullptr);
 
 /// Whether @p metadata sets the flag that hides its folder from the parent folder's listing.
 bool hidden(const QJsonObject &metadata);
+
+/**
+ * A folder's per-item marks, looked up by item name. Built once when the
+ * metadata loads, so sorting and filtering don't convert JSON per comparison
+ * or row.
+ */
+struct Marks {
+    static Marks from(const QJsonObject &metadata);
+
+    QSet<QString> pins;
+    QHash<QString, QString> labels;
+    QHash<QString, QString> colors;
+    QHash<QString, QString> notes;
+    QHash<QString, int> ratings;
+};
 
 /// Validates the per-folder view format before it is applied to a view.
 bool format(const QJsonObject &metadata, Format *result);

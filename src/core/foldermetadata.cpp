@@ -523,6 +523,28 @@ bool FolderMetadata::hidden(const QJsonObject &metadata)
     return metadata.value(QStringLiteral("hidden")).toBool();
 }
 
+FolderMetadata::Marks FolderMetadata::Marks::from(const QJsonObject &metadata)
+{
+    Marks marks;
+    for (const QJsonValue &pin : metadata.value(QStringLiteral("pins")).toArray()) {
+        marks.pins.insert(pin.toString());
+    }
+    const auto strings = [&metadata](const QString &key, QHash<QString, QString> *target) {
+        const QJsonObject values = metadata.value(key).toObject();
+        for (auto it = values.begin(); it != values.end(); ++it) {
+            target->insert(it.key(), it.value().toString());
+        }
+    };
+    strings(QStringLiteral("labels"), &marks.labels);
+    strings(QStringLiteral("colors"), &marks.colors);
+    strings(QStringLiteral("notes"), &marks.notes);
+    const QJsonObject ratings = metadata.value(QStringLiteral("ratings")).toObject();
+    for (auto it = ratings.begin(); it != ratings.end(); ++it) {
+        marks.ratings.insert(it.key(), it.value().toInt());
+    }
+    return marks;
+}
+
 bool FolderMetadata::setFormat(const QString &folder, const Format &formatValue, QString *error)
 {
     if (!AllowedViews.contains(formatValue.view) || !AllowedGroups.contains(formatValue.group)) {

@@ -111,6 +111,73 @@ private Q_SLOTS:
         QCOMPARE(view.itemCount(), 3);
     }
 
+    void selectedItemsFollowChangesToTheItems()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        for (const QString &name : {QStringLiteral("a.txt"), QStringLiteral("b.txt"), QStringLiteral("c.log")}) {
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        FolderView view;
+        view.setPreviewsEnabled(false);
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        QTRY_COMPARE(view.itemCount(), 3);
+        view.selectAll();
+        QCOMPARE(view.selectedItems().size(), 3);
+
+        // Hiding a selected item drops it from the remembered selection.
+        view.setNameFilter(NameFilter(QStringLiteral("*.txt")));
+        QTRY_COMPARE(view.selectedItems().size(), 2);
+
+        // A refreshed item replaces the remembered one.
+        const QUrl a = QUrl::fromLocalFile(root.filePath(QStringLiteral("a.txt")));
+        view.selectUrls({a});
+        QCOMPARE(view.selectedItems().size(), 1);
+        QCOMPARE(view.selectedItems().first().size(), KIO::filesize_t(0));
+        QFile file(a.toLocalFile());
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("hello");
+        file.close();
+        QTRY_COMPARE_WITH_TIMEOUT(view.selectedItems().first().size(), KIO::filesize_t(5), 10000);
+
+        view.selectUrls({});
+        QVERIFY(view.selectedItems().isEmpty());
+    }
+
+    void compactViewLaysOutLargeFoldersInBatches()
+    {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const int count = 3000;
+        for (int i = 0; i < count; ++i) {
+            QFile file(root.filePath(QStringLiteral("file%1.txt").arg(i, 4, 10, QLatin1Char('0'))));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        FolderView view;
+        view.setPreviewsEnabled(false);
+        view.resize(800, 600);
+        view.setUrl(QUrl::fromLocalFile(root.path()));
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        QTRY_COMPARE_WITH_TIMEOUT(view.itemCount(), count, 30000);
+        view.setViewMode(FolderView::ViewMode::Compact);
+        auto *list = qobject_cast<QListView *>(view.currentView());
+        QVERIFY(list);
+        QCOMPARE(list->layoutMode(), QListView::Batched);
+        // Every item is laid out and reachable once the batches finish.
+        const QModelIndex last = list->model()->index(count - 1, 0);
+        QTRY_VERIFY(list->visualRect(last).isValid());
+        list->setFocus();
+        list->setCurrentIndex(list->model()->index(0, 0));
+        QTest::keyClick(list, Qt::Key_End);
+        QCOMPARE(list->currentIndex(), last);
+        QCOMPARE(view.selectedItems().size(), 1);
+        QCOMPARE(view.selectedItems().first().name(), QStringLiteral("file2999.txt"));
+    }
+
     void detailsCanExpandFoldersInline()
     {
         QTemporaryDir root;
