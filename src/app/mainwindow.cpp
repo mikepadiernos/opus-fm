@@ -3563,11 +3563,16 @@ void MainWindow::updateFolderGateActions()
 {
     KActionCollection *actions = actionCollection();
     const FolderGates *gates = FolderGates::instance();
-    const QString folder = passwordFolder(activePane(), actionItems());
+    FolderView *view = activePane()->view();
+    const KFileItemList selected = actionItems();
+    const QString folder = passwordFolder(activePane(), selected);
     const bool gate = gates->isGate(folder);
     const bool locked = gate && gates->isGateLocked(folder);
-    actions->action(QStringLiteral("protect_folder"))
-        ->setEnabled(!folder.isEmpty() && !gate && QFileInfo(folder).isDir() && !gates->isLocked(QUrl::fromLocalFile(folder)));
+    // The folder is the selected item or the listed one, whose items already
+    // know their type, so a slow mount isn't asked again.
+    const KFileItem root = view->rootItem();
+    const bool folderIsDir = !selected.isEmpty() ? selected.first().isDir() : root.isNull() ? QFileInfo(folder).isDir() : root.isDir();
+    actions->action(QStringLiteral("protect_folder"))->setEnabled(!folder.isEmpty() && !gate && folderIsDir && !gates->isLocked(QUrl::fromLocalFile(folder)));
     actions->action(QStringLiteral("unlock_folder"))->setEnabled(locked);
     actions->action(QStringLiteral("change_folder_password"))->setEnabled(gate);
     actions->action(QStringLiteral("remove_folder_password"))->setEnabled(gate);
@@ -3575,8 +3580,6 @@ void MainWindow::updateFolderGateActions()
 
     // Nothing that reads, copies, moves or deletes the contents of a locked
     // password-gated folder is offered for it, or inside it.
-    FolderView *view = activePane()->view();
-    const KFileItemList selected = actionItems();
     const bool folderLocked = view->isGateLocked();
     const bool selectionLocked = std::any_of(selected.cbegin(), selected.cend(), [gates](const KFileItem &item) {
         return gates->touchesLocked(item.url());
