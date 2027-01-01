@@ -125,6 +125,7 @@ ecm_add_tests(
     commandpalettetest.cpp
     contextmenulayouttest.cpp
     customcommandstest.cpp
+    dbusasynctest.cpp
     diskimagestest.cpp
     downloadcapturetest.cpp
     downloaddetailstest.cpp
@@ -226,6 +227,7 @@ ecm_add_tests(
     searchlocationstest.cpp
     searchquerytest.cpp
     searchrankingtest.cpp
+    selectionquerytest.cpp
     settingspersistencetest.cpp
     settingssearchtest.cpp
     settingshelptest.cpp
@@ -929,7 +931,14 @@ ecm_add_test(desktoptraytest.cpp
 )
 # The test sends window-manager close requests through QWindowSystemInterface.
 find_package(Qt6 ${QT_MIN_VERSION} QUIET COMPONENTS GuiPrivate)
-target_link_libraries(desktoptraytest Qt6::GuiPrivate)
+target_link_libraries(desktoptraytest Qt6::GuiPrivate Qt6::DBus)
+# The tray host tests need a bus without the desktop's own tray host.
+find_program(DBUS_RUN_SESSION_EXECUTABLE dbus-run-session)
+if(DBUS_RUN_SESSION_EXECUTABLE)
+    add_test(NAME opusfm-desktoptray-dbus
+             COMMAND ${DBUS_RUN_SESSION_EXECUTABLE} $<TARGET_FILE:desktoptraytest> startupDoesNotBlockOnTheTrayHost windowShownWhileWaitingStaysShown)
+    set_tests_properties(opusfm-desktoptray-dbus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
 
 ecm_add_test(filemanagerservicetest.cpp
     LINK_LIBRARIES opusfm_app Qt6::DBus Qt6::Test

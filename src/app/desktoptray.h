@@ -11,6 +11,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <optional>
 
 class KActionCollection;
 class KStatusNotifierItem;
@@ -74,6 +75,12 @@ public:
     /// a tray host can restore it and @p explicitRequest is false, such as
     /// when no folder or workspace was asked for. Returns whether it did.
     bool startHidden(bool explicitRequest);
+    /**
+     * Hides the window at start as startHidden() does, or calls @p show when
+     * it doesn't. When whether a tray host runs isn't known yet, it decides
+     * once the host answers, so startup never waits for the host.
+     */
+    void startHiddenOr(bool explicitRequest, const std::function<void()> &show);
 
     /// Starts with the window hidden and the tray icon shown, whatever the
     /// settings, so background synchronization keeps running after login.
@@ -95,8 +102,15 @@ Q_SIGNALS:
     /// The tray menu asked for the Downloads window (M44).
     void downloadsRequested();
 
+private Q_SLOTS:
+    /// Asks whether a tray host runs, without waiting for the answer.
+    void refreshTrayHost();
+
 private:
     void createItem();
+    /// The tray host's last answer; false until it answers.
+    bool trayHostAvailable() const;
+    void trayHostAnswered(bool registered);
     void applyGlobalShortcut();
     void applyToggle(TrayPolicy::Toggle toggle);
     void updateStatus();
@@ -109,6 +123,11 @@ private:
     QPointer<QAction> m_cloudActivityAction;
     QPointer<QAction> m_clipboardCaptureAction;
     std::function<bool()> m_hostProbe;
+    std::optional<bool> m_trayHost;
+    quint64 m_trayHostQuery = 0;
+    bool m_hostProbeReplaced = false;
+    /// The start-up decision waiting for the tray host's first answer.
+    std::function<void()> m_pendingStart;
     std::function<bool()> m_quitCheck;
     bool m_hiddenToTray = false;
     /// Whether the tray icon is shown for background synchronization.

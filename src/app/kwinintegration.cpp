@@ -2,6 +2,7 @@
 
 #include "kwinintegration.h"
 
+#include "dbusasync.h"
 #include "temporaryartifacts.h"
 
 #include <KConfig>
@@ -58,15 +59,17 @@ bool SystemKWinBackend::kwinRunning() const
     return bus.isConnected() && bus.interface() && bus.interface()->isServiceRegistered(KWinService).value();
 }
 
-std::optional<bool> SystemKWinBackend::scriptLoaded() const
+void SystemKWinBackend::checkScriptLoaded(QObject *context, const LoadedCallback &done) const
 {
     QDBusMessage message = scriptingCall(QStringLiteral("isScriptLoaded"));
     message << KWinScript::pluginId();
-    const QDBusReply<bool> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, DBusTimeout);
-    if (!reply.isValid()) {
-        return std::nullopt;
-    }
-    return reply.value();
+    DBusAsync::call(
+        message,
+        context,
+        [done](const QDBusMessage &reply) {
+            done(DBusAsync::hasValue(reply) ? std::optional<bool>(reply.arguments().constFirst().toBool()) : std::nullopt);
+        },
+        DBusTimeout);
 }
 
 int SystemKWinBackend::installedVersion() const
@@ -105,7 +108,9 @@ void SystemKWinBackend::unloadScript()
 {
     QDBusMessage message = scriptingCall(QStringLiteral("unloadScript"));
     message << KWinScript::pluginId();
-    QDBusConnection::sessionBus().call(message, QDBus::Block, DBusTimeout);
+    // KWin handles calls from one connection in order, so a start that
+    // follows still runs after the unload.
+    QDBusConnection::sessionBus().asyncCall(message, DBusTimeout);
 }
 
 void SystemKWinBackend::invokeProcessShortcut()
@@ -169,6 +174,8 @@ void KWinIntegration::setBackend(std::unique_ptr<KWinBackend> backend)
 {
     m_backend = std::move(backend);
     m_runningVersion = -1;
+    m_loaded = false;
+    ++m_loadedQuery;
     Q_EMIT stateChanged();
 }
 
@@ -181,11 +188,30 @@ KWinScript::State KWinIntegration::state() const
     state.enabled = m_backend->pluginEnabled();
     state.runningVersion = m_runningVersion;
     if (state.kwinRunning) {
-        const std::optional<bool> loaded = m_backend->scriptLoaded();
-        state.scriptingAvailable = loaded.has_value();
-        state.loaded = loaded.value_or(false);
+        checkScriptLoaded();
+        state.scriptingAvailable = m_loaded.has_value();
+        state.loaded = m_loaded.value_or(false);
     }
     return state;
+}
+
+void KWinIntegration::checkScriptLoaded() const
+{
+    auto *self = const_cast<KWinIntegration *>(this);
+    const quint64 query = ++m_loadedQuery;
+    // An answer given before the backend returns is part of this state() call.
+    auto waiting = std::make_shared<bool>(false);
+    m_backend->checkScriptLoaded(self, [self, query, waiting](std::optional<bool> loaded) {
+        if (query != self->m_loadedQuery) {
+            return;
+        }
+        const bool changed = loaded != self->m_loaded;
+        self->m_loaded = loaded;
+        if (changed && *waiting) {
+            Q_EMIT self->stateChanged();
+        }
+    });
+    *waiting = true;
 }
 
 KWinScript::Status KWinIntegration::status() const

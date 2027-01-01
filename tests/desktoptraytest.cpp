@@ -11,15 +11,32 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDBusConnection>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QMenu>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
 #include <QWidget>
 #include <QWindow>
 #include <qpa/qwindowsysteminterface.h>
+
+/// A StatusNotifierWatcher that reports a registered tray host.
+class FakeTrayHost : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.StatusNotifierWatcher")
+    Q_PROPERTY(bool IsStatusNotifierHostRegistered READ isStatusNotifierHostRegistered SCRIPTABLE true)
+
+public:
+    bool isStatusNotifierHostRegistered() const
+    {
+        return true;
+    }
+};
 
 class DesktopTrayTest : public QObject
 {
@@ -435,13 +452,103 @@ private Q_SLOTS:
             ++probes;
             return true;
         });
-        // The probe is a blocking D-Bus call, so launches that start shown skip it (#752).
+        // Launches that start shown don't consult the tray host (#752).
         QVERIFY(!fixture.tray->startHidden(false));
         Settings::setStartHiddenInTray(true);
         QVERIFY(!fixture.tray->startHidden(true));
         QCOMPARE(probes, 0);
         QVERIFY(fixture.tray->startHidden(false));
         QVERIFY(probes > 0);
+    }
+
+    void startupWaitsForTheTrayHostWithoutBlocking()
+    {
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        tray->applySettings();
+        QVERIFY(tray->trayIconShown());
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        // Startup doesn't wait: the decision follows the tray host's answer,
+        // or its failure or time-out where no host runs.
+        QTRY_VERIFY_WITH_TIMEOUT(shown == 1 || (window->isHidden() && tray->state().trayHostAvailable), 5000);
+        QCOMPARE(shown == 1, !tray->state().trayHostAvailable);
+
+        // A request for folders shows the window at once.
+        const int before = shown;
+        tray->startHiddenOr(true, [&shown] {
+            ++shown;
+        });
+        QCOMPARE(shown, before + 1);
+    }
+
+    void startupDoesNotBlockOnTheTrayHost()
+    {
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (!bus.isConnected()) {
+            QSKIP("No session bus");
+        }
+        // The host answers from this thread, so a blocking call from startup
+        // couldn't be answered until it timed out, one second later.
+        QDBusConnection hostBus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("fakeTrayHost"));
+        const auto disconnect = qScopeGuard([] {
+            QDBusConnection::disconnectFromBus(QStringLiteral("fakeTrayHost"));
+        });
+        FakeTrayHost host;
+        QVERIFY(hostBus.registerObject(QStringLiteral("/StatusNotifierWatcher"), &host, QDBusConnection::ExportScriptableProperties));
+        if (!hostBus.registerService(QStringLiteral("org.kde.StatusNotifierWatcher"))) {
+            QSKIP("A tray host already runs on this bus");
+        }
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        QElapsedTimer clock;
+        clock.start();
+        tray->applySettings();
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        QVERIFY2(clock.elapsed() < 500, qPrintable(QString::number(clock.elapsed())));
+        QTRY_VERIFY_WITH_TIMEOUT(tray->state().trayHostAvailable, 5000);
+        QCOMPARE(shown, 0);
+        QVERIFY(window->isHidden());
+    }
+
+    void windowShownWhileWaitingStaysShown()
+    {
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        tray->applySettings();
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        if (shown > 0) {
+            QSKIP("The tray host answered at once, so nothing waits here.");
+        }
+        // Another launch shows the window before the tray host answers.
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QTest::qWait(1500);
+        QVERIFY(window->isVisible());
+        QCOMPARE(shown, 0);
     }
 };
 

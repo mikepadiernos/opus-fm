@@ -3,6 +3,7 @@
 #include "desktoptray.h"
 
 #include "appidentity.h"
+#include "dbusasync.h"
 #include "settings.h"
 #include "symbolicicon.h"
 
@@ -20,6 +21,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
+#include <QDBusServiceWatcher>
 #include <QDBusVariant>
 #include <QDir>
 #include <QEvent>
@@ -28,22 +30,25 @@
 #include <QWidget>
 #include <QWindow>
 
+#include <utility>
+
 namespace
 {
-/// Whether Plasma, or another StatusNotifierItem host, can show tray icons.
-bool trayHostRegistered()
+const QString WatcherService = QStringLiteral("org.kde.StatusNotifierWatcher");
+const QString WatcherPath = QStringLiteral("/StatusNotifierWatcher");
+constexpr int HostTimeout = 1000;
+
+QDBusMessage hostRegisteredCall()
 {
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    if (!bus.isConnected()) {
-        return false;
-    }
-    QDBusMessage message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.StatusNotifierWatcher"),
-                                                          QStringLiteral("/StatusNotifierWatcher"),
-                                                          QStringLiteral("org.freedesktop.DBus.Properties"),
-                                                          QStringLiteral("Get"));
-    message << QStringLiteral("org.kde.StatusNotifierWatcher") << QStringLiteral("IsStatusNotifierHostRegistered");
-    const QDBusReply<QDBusVariant> reply = bus.call(message, QDBus::Block, 1000);
-    return reply.isValid() && reply.value().variant().toBool();
+    QDBusMessage message =
+        QDBusMessage::createMethodCall(WatcherService, WatcherPath, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    message << WatcherService << QStringLiteral("IsStatusNotifierHostRegistered");
+    return message;
+}
+
+bool hostRegisteredIn(const QDBusMessage &reply)
+{
+    return DBusAsync::hasValue(reply) && reply.arguments().constFirst().value<QDBusVariant>().variant().toBool();
 }
 
 /// Where the global shortcut's key is kept while the shortcut is turned off,
@@ -60,13 +65,24 @@ DesktopTray::DesktopTray(QWidget *window, KActionCollection *actions)
     : QObject(window)
     , m_window(window)
     , m_toggleAction(actions->addAction(QStringLiteral("toggle_window_visibility")))
-    , m_hostProbe(trayHostRegistered)
+    , m_hostProbe([this] {
+        return trayHostAvailable();
+    })
 {
     m_toggleAction->setText(i18nc("@action", "Show or Hide %1", AppIdentity::displayName()));
     m_toggleAction->setIcon(AppIdentity::applicationIcon());
     connect(m_toggleAction, &QAction::triggered, this, &DesktopTray::toggleWindow);
     applyGlobalShortcut();
     window->installEventFilter(this);
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (bus.isConnected()) {
+        // Follow the tray host, so closing or minimizing the window doesn't wait to ask for it.
+        auto *watcher = new QDBusServiceWatcher(WatcherService, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
+        connect(watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, &DesktopTray::refreshTrayHost);
+        for (const QString &signal : {QStringLiteral("StatusNotifierHostRegistered"), QStringLiteral("StatusNotifierHostUnregistered")}) {
+            bus.connect(WatcherService, WatcherPath, WatcherService, signal, this, SLOT(refreshTrayHost()));
+        }
+    }
 }
 
 DesktopTray::~DesktopTray()
@@ -167,6 +183,41 @@ void DesktopTray::setGlobalShortcut(const QKeySequence &sequence)
 void DesktopTray::setHostProbe(std::function<bool()> probe)
 {
     m_hostProbe = std::move(probe);
+    m_hostProbeReplaced = true;
+}
+
+bool DesktopTray::trayHostAvailable() const
+{
+    // Until the tray host answers, the window isn't hidden where it might not
+    // be restored.
+    return m_trayHost.value_or(false);
+}
+
+void DesktopTray::refreshTrayHost()
+{
+    if (!QDBusConnection::sessionBus().isConnected()) {
+        trayHostAnswered(false);
+        return;
+    }
+    const quint64 query = ++m_trayHostQuery;
+    DBusAsync::call(
+        hostRegisteredCall(),
+        this,
+        [this, query](const QDBusMessage &reply) {
+            if (query == m_trayHostQuery) {
+                trayHostAnswered(hostRegisteredIn(reply));
+            }
+        },
+        HostTimeout);
+}
+
+void DesktopTray::trayHostAnswered(bool registered)
+{
+    m_trayHost = registered;
+    if (m_pendingStart) {
+        const auto start = std::exchange(m_pendingStart, {});
+        start();
+    }
 }
 
 bool DesktopTray::trayIconShown() const
@@ -239,12 +290,28 @@ bool DesktopTray::hideToTray()
 
 bool DesktopTray::startHidden(bool explicitRequest)
 {
-    // Probing the tray host is a blocking D-Bus call, so launches that won't
-    // start hidden skip it (#752).
+    // Launches that won't start hidden don't consult the tray host (#752).
     if (explicitRequest || !Settings::startHiddenInTray()) {
         return false;
     }
     return TrayPolicy::startHidden(state(), Settings::startHiddenInTray(), explicitRequest) && hideToTray();
+}
+
+void DesktopTray::startHiddenOr(bool explicitRequest, const std::function<void()> &show)
+{
+    // At login the tray host may answer slowly or not at all; decide once it
+    // answers, or its call times out, rather than waiting for it (#1031).
+    if (!explicitRequest && Settings::startHiddenInTray() && trayIconShown() && !m_hostProbeReplaced && !m_trayHost) {
+        m_pendingStart = [this, show] {
+            if (!startHidden(false)) {
+                show();
+            }
+        };
+        return;
+    }
+    if (!startHidden(explicitRequest)) {
+        show();
+    }
 }
 
 void DesktopTray::startInBackground()
@@ -291,6 +358,9 @@ bool DesktopTray::eventFilter(QObject *watched, QEvent *event)
         }
         break;
     case QEvent::Show:
+        // A window shown meanwhile, for example for another launch's folders,
+        // stays shown rather than following the start-up decision.
+        m_pendingStart = {};
         if (m_hiddenToTray) {
             m_hiddenToTray = false;
             QApplication::setQuitOnLastWindowClosed(true);
@@ -308,6 +378,7 @@ void DesktopTray::createItem()
     if (m_item) {
         return;
     }
+    refreshTrayHost();
     m_item = new KStatusNotifierItem(AppIdentity::desktopFileName(), this);
     m_item->setCategory(KStatusNotifierItem::ApplicationStatus);
     m_item->setTitle(AppIdentity::displayName());

@@ -40,6 +40,9 @@ struct FakeKWin {
     bool sourceComplete = false;
     KWinBackend::Callback pendingInstall;
     KWinBackend::Callback pendingRemove;
+    /// When set, KWin's answers wait in pendingLoaded, like a slow KWin.
+    bool slow = false;
+    QList<KWinBackend::LoadedCallback> pendingLoaded;
 };
 
 class FakeKWinBackend : public KWinBackend
@@ -54,9 +57,13 @@ public:
     {
         return m->running;
     }
-    std::optional<bool> scriptLoaded() const override
+    void checkScriptLoaded(QObject *, const LoadedCallback &done) const override
     {
-        return m->loaded;
+        if (m->slow) {
+            m->pendingLoaded.append(done);
+            return;
+        }
+        done(m->loaded);
     }
     int installedVersion() const override
     {
@@ -245,6 +252,38 @@ private Q_SLOTS:
         kwin.Sync(QString::number(KWinIntegration::bundledVersion()));
         QCOMPARE(kwin.status(), KWinScript::Status::Running);
         QVERIFY(kwin.scriptActive());
+    }
+
+    void asksASlowKWinWithoutWaiting()
+    {
+        m_fake->installed = KWinIntegration::bundledVersion();
+        m_fake->enabled = true;
+        m_fake->slow = true;
+        KWinIntegration kwin(std::make_unique<FakeKWinBackend>(m_fake), m_config, m_state);
+        kwin.Sync(QString::number(KWinIntegration::bundledVersion()));
+        m_fake->pendingLoaded.clear();
+        QSignalSpy changed(&kwin, &KWinIntegration::stateChanged);
+
+        // Until KWin answers, the status follows its last answer, here none yet.
+        QCOMPARE(kwin.status(), KWinScript::Status::NotRunning);
+        QCOMPARE(m_fake->pendingLoaded.size(), 1);
+        m_fake->pendingLoaded.takeFirst()(true);
+        QCOMPARE(changed.size(), 1);
+        QCOMPARE(kwin.status(), KWinScript::Status::Running);
+        // An answer that changes nothing doesn't notify again.
+        m_fake->pendingLoaded.takeFirst()(true);
+        QCOMPARE(changed.size(), 1);
+
+        // Only the latest question's answer counts.
+        kwin.status();
+        kwin.status();
+        QCOMPARE(m_fake->pendingLoaded.size(), 2);
+        m_fake->pendingLoaded.takeLast()(std::nullopt);
+        m_fake->pendingLoaded.takeFirst()(true);
+        QCOMPARE(changed.size(), 2);
+        m_fake->slow = false;
+        m_fake->loaded = std::nullopt;
+        QCOMPARE(kwin.status(), KWinScript::Status::ScriptingUnavailable);
     }
 
     void installsEnablesAndRemovesTheScript()

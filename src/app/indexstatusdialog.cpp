@@ -113,6 +113,9 @@ IndexStatusDialog::IndexStatusDialog(const QString &folder, IndexBackend *backen
     connect(refreshButton, &QPushButton::clicked, this, &IndexStatusDialog::refresh);
     if (m_backend) {
         connect(m_backend, &IndexBackend::serviceChanged, this, &IndexStatusDialog::refresh);
+        connect(m_backend, &IndexBackend::commandFailed, this, [this](const QString &error) {
+            report(false, {}, error);
+        });
     }
     m_confirmed->setText(i18nc("@info", "Not checked."));
     refresh();

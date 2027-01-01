@@ -151,17 +151,14 @@ public:
     int applySelectionPattern(const QString &pattern, bool select);
     int applySelectionPathFilter(const PathFilter &filter, bool select, QString *error);
     /**
-     * Selects or deselects the listed local items that match @p query, using
-     * @p tagLibraries and @p tagOptions for tag criteria, and the embedded metadata
-     * properties @p metadataKeys for metadata criteria. Content criteria aren't supported.
-     * @returns the number of matching items, or -1 with @p error set
+     * Collects the absolute paths of the listed top-level items, or all shown
+     * items in flat view, for a selection query to check off the GUI thread.
+     * @returns the number of paths, or -1 with @p error set when the folder or
+     *          an item isn't local
      */
-    int applySelectionQuery(const SearchQuery::Query &query,
-                            const QStringList &tagLibraries,
-                            const TagSearch::Options &tagOptions,
-                            const QStringList &metadataKeys,
-                            bool select,
-                            QString *error);
+    int selectionQueryCandidates(QStringList *paths, QString *error) const;
+    /// Selects or deselects the listed items at the local @p paths; returns how many it found.
+    int selectLocalPaths(const QStringList &paths, bool select);
     void clearSelection();
     /// Selects the items, including those in expanded folders, that aren't selected and deselects the others.
     void invertSelection();
@@ -275,6 +272,7 @@ protected:
 
 private:
     void setupView(QAbstractItemView *view);
+    void invalidateSelectedItems();
     /// Lists m_folder, or everything below it in flat mode.
     void openListing();
     /// Lists the folder again if KIO reported it deleted but it still exists.
@@ -408,6 +406,8 @@ private:
     QListView *m_cards = nullptr;
     CardDelegate *m_cardDelegate = nullptr;
     QWidget *m_selectionBar = nullptr;
+    mutable KFileItemList m_selectedItemsCache;
+    mutable bool m_selectedItemsCached = false;
     bool m_selectionMarkers = false;
     bool m_selectionMode = false;
     bool m_defaultSelectionMarkers = false;

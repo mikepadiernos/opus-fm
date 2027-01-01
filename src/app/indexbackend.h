@@ -21,12 +21,14 @@ public:
     using QObject::QObject;
 
     virtual IndexStatus::Config config() const = 0;
+    /// The indexer's state as last read; it never waits for the indexer.
     virtual IndexStatus::Service service() const = 0;
     /// Whether @p path has an entry in the index: confirmed rather than configured coverage.
     virtual bool isIndexed(const QString &path) const = 0;
     /// Whether an installed KFileMetaData extractor handles @p mimeType.
     virtual bool hasExtractor(const QString &mimeType) const = 0;
     /// Asks the indexer to pause; @returns false with @p error when it can't.
+    /// Errors the indexer reports later arrive through commandFailed().
     virtual bool suspend(QString *error) = 0;
     virtual bool resume(QString *error) = 0;
     /// Asks the indexer to look for files in the indexed folders that are missing from the index.
@@ -37,9 +39,13 @@ public:
 Q_SIGNALS:
     /// The indexer started, stopped or changed state.
     void serviceChanged();
+    /// The indexer answered an accepted command with @p error.
+    void commandFailed(const QString &error);
 };
 
 /// Talks to Baloo's file indexer over D-Bus and reads the index with Baloo.
+/// It reads the indexer's state off the GUI thread and sends commands without
+/// waiting, so a slow or hung indexer doesn't freeze the window.
 class SystemIndexBackend : public IndexBackend
 {
     Q_OBJECT
@@ -67,6 +73,8 @@ private Q_SLOTS:
 
 private:
     bool callScheduler(const QString &method, QString *error);
+    /// Reads the indexer's state again; serviceChanged() follows.
+    void refreshService();
 
     struct Private;
     std::unique_ptr<Private> d;

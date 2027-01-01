@@ -2410,8 +2410,8 @@ hardware; they do not reopen the milestone. M32.01 evidence is in the
 - **Confirmed state:** `tests/workloadbenchmark.cpp` runs as
   `opusfm-workloadbenchmark` and skips unless `OPUSFM_WORKLOADS=1` is set.
   Uniform row heights cut the first listing of 20,000 files from 38 to 69 s to
-  about 1.1 s; switching that folder to the Compact view still takes about 1.4 s
-  ([#821]).
+  about 1.1 s. Since M43, switching that folder to the Compact view takes about
+  230 ms ([#821]).
 - **Caveat:** [Yazi mode](CAVEATS.md#yazi-mode).
 
 **Steps to resume:**

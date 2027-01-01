@@ -128,6 +128,7 @@
 #include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPointer>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QRegularExpression>
@@ -6553,6 +6554,21 @@ private Q_SLOTS:
             dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->click();
         });
         deselect->trigger();
+        QVERIFY(view->selectedItems().isEmpty());
+
+        // A running query shows progress and can be canceled, changing nothing.
+        QTimer::singleShot(0, [&] {
+            auto *dialog = window.findChild<QDialog *>(QStringLiteral("selectionQueryDialog"));
+            QVERIFY(dialog);
+            auto *box = dialog->findChild<QDialogButtonBox *>();
+            box->button(QDialogButtonBox::Ok)->click();
+            QVERIFY(!dialog->findChild<QProgressBar *>(QStringLiteral("selectionQueryProgress"))->isHidden());
+            QVERIFY(!box->button(QDialogButtonBox::Ok)->isEnabled());
+            QVERIFY(dialog->findChild<QLabel *>(QStringLiteral("selectionQueryStatus"))->text().contains(QStringLiteral("Checking 2 items")));
+            box->button(QDialogButtonBox::Cancel)->click();
+        });
+        select->trigger();
+        QTest::qWait(100);
         QVERIFY(view->selectedItems().isEmpty());
     }
 

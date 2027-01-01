@@ -745,8 +745,10 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
   Activation**, which is off unless changed.
 - **Performance:** Since M32.01, the first listing of a folder with 20,000 files
   takes about 1.1 s with or without Yazi mode, without stalling the window.
-  Switching such a folder to the Compact view still takes about 1.4 s
-  ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  Since M43, switching such a folder to the Compact view takes about 230 ms, as
+  the other views do ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  Grouping its details view still stalls the window for about 1.6 s
+  ([#1393](https://github.com/mikepadiernos/opus-fm/issues/1393)).
 
 - **Recommendation:**
   - **Scope:** Use Yazi itself, for example in the embedded terminal, when you
@@ -771,15 +773,15 @@ The M25 [Yazi mode](guides/yazi-mode.md) has these limits
     use **Restore Yazi Mode Defaults** in Preferences to make every pane follow
     the defaults again. Turn on a workspace's **Yazi mode** option to restore
     Yazi state independently of views.
-  - **Performance:** Avoid the Compact view in very large folders; use Details
-    or Icons, or filter the folder first.
+  - **Performance:** Avoid grouping the details view in very large folders, or
+    filter the folder first.
   - Comment:
     [#723.7180859654](https://github.com/mikepadiernos/opus-fm/issues/723#issuecomment-7180859654)
 - **Proposed improvements:**
   - A remote preview download policy shared with the preview panel.
   - Track paste and trash jobs in the Yazi transfer indicator.
-  - A faster Compact view layout for very large folders
-    ([#821](https://github.com/mikepadiernos/opus-fm/issues/821)).
+  - A faster grouped details view for very large folders
+    ([#1393](https://github.com/mikepadiernos/opus-fm/issues/1393)).
 
 ## Yazi mode settings
 
@@ -1585,9 +1587,9 @@ The M23 [native tagging](guides/tagging.md) libraries have these limits
   `tagged:no` matches items outside them only when
   [tagging settings](#tagging-settings) allow it. A search uses a snapshot of
   each library taken when it starts. Indexed search still needs a name or
-  content term. Select by Query can't use `content:`, and its `meta:` criteria
-  read every listed file on the interface thread, so large folders can make the
-  window unresponsive until it finishes.
+  content term. Select by Query can't use `content:`. Its `meta:` criteria read
+  each listed file in the background, with progress and **Cancel**, and the
+  selection changes only when the run finishes.
 - **Embedded metadata:** Reading uses KDE's extractors, so the available
   properties depend on the installed extractor plugins. `meta:` criteria read
   each candidate file and are slow without cheaper criteria. Writing embedded
@@ -3592,7 +3594,8 @@ each topic; all of them link to the same issue comment.
   it accepted the files, not that they arrived: the transfer's progress, result
   and any failure appear only in KDE Connect's notifications, not in Plasma
   Opus. Device states are read when the dialog opens or KDE Connect reports a
-  change, with short blocking D-Bus calls. The action is not in the file context
+  change, without waiting for KDE Connect, so the dialog says it is asking until
+  the devices arrive. The action is not in the file context
   menu, where KDE Connect's own **Send to** service menu may already appear.
   ([#389](https://github.com/mikepadiernos/opus-fm/issues/389))
 - **KRunner:** The plugin works only from an installed build: KRunner finds it

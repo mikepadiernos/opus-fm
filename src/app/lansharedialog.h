@@ -43,9 +43,13 @@ public:
     QList<QHostAddress> checkedAddresses() const;
     LanShareServer::Options options() const;
 
-    /// Starts sharing, returning an error message or an empty string.
+    /// Starts sharing, returning an error message or an empty string. An
+    /// encrypted share starts once its certificate is created off the GUI
+    /// thread; isStarting() holds until then.
     QString startSharing();
     void stopSharing();
+    /// Whether an encrypted share waits for its certificate.
+    bool isStarting() const;
 
     LanShareServer *server() const;
 
@@ -53,6 +57,7 @@ public:
     void done(int result) override;
 
 private:
+    QString finishStarting(LanShareServer::Options options);
     void updateState();
     void updateSessions();
     void updateRemaining();
@@ -81,4 +86,7 @@ private:
     QPushButton *m_start;
     QTimer *m_clock;
     QString m_tlsUnavailable;
+    /// Counts starts, so a certificate created for a canceled one is dropped.
+    quint64 m_startGeneration = 0;
+    bool m_starting = false;
 };

@@ -75,6 +75,17 @@ private Q_SLOTS:
         QCOMPARE(metadata.value(QStringLiteral("notes")).toObject().value(QStringLiteral("photo.jpg")).toString(), QStringLiteral("favorite"));
         QCOMPARE(metadata.value(QStringLiteral("pins")).toArray().at(0).toString(), QStringLiteral("photo.jpg"));
 
+        // The precomputed lookups agree with the JSON they come from.
+        const FolderMetadata::Marks marks = FolderMetadata::Marks::from(metadata);
+        QCOMPARE(marks.pins, QSet<QString>{QStringLiteral("photo.jpg")});
+        QCOMPARE(marks.labels.value(QStringLiteral("photo.jpg")), QStringLiteral("blue"));
+        QCOMPARE(marks.colors.value(QStringLiteral("photo.jpg")), QStringLiteral("#abc"));
+        QCOMPARE(marks.notes.value(QStringLiteral("photo.jpg")), QStringLiteral("favorite"));
+        QCOMPARE(marks.ratings.value(QStringLiteral("photo.jpg")), 5);
+        QVERIFY(!marks.labels.contains(QStringLiteral("other.jpg")));
+        const FolderMetadata::Marks empty = FolderMetadata::Marks::from({});
+        QVERIFY(empty.pins.isEmpty() && empty.labels.isEmpty() && empty.colors.isEmpty() && empty.notes.isEmpty() && empty.ratings.isEmpty());
+
         QVERIFY(FolderMetadata::setRating(m_dir.path(), QStringLiteral("photo.jpg"), 0));
         QVERIFY(FolderMetadata::setNote(m_dir.path(), QStringLiteral("photo.jpg"), QString()));
         QVERIFY(FolderMetadata::togglePin(m_dir.path(), QStringLiteral("photo.jpg")));

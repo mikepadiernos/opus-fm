@@ -23,6 +23,21 @@ enum class TestResult {
  */
 QUrl browseUrl(const QUrl &file, const QString &mimeType);
 
+/// How a local file of a MIME type can be browsed as a folder.
+enum class BrowseKind {
+    None, ///< Not browsable.
+    Archive, ///< A KIO archive worker lists it.
+    SingleCompressed, ///< Listed as a folder holding its one decompressed file.
+};
+
+/**
+ * How a local file of @p mimeType is browsed. It depends only on the type, so
+ * callers checking many files can look each type up once: browseUrl() is valid
+ * for a local file unless this is None, and isSingleCompressed() holds when it
+ * is SingleCompressed.
+ */
+BrowseKind browseKind(const QString &mimeType);
+
 /**
  * Whether @p file is a local single compressed file, such as dump.sql.gz,
  * that no archive worker handles. browseUrl() lists it as a folder holding one
