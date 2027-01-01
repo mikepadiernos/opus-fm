@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "indexbackend.h"
+#include "dbusasync.h"
+#include "statusreader.h"
 #include "systemsettingsmodule.h"
 
 #include <KFileMetaData/ExtractorCollection>
@@ -23,7 +25,8 @@ const QString SchedulerPath = QStringLiteral("/scheduler");
 const QString SchedulerInterface = QStringLiteral("org.kde.baloo.scheduler");
 const QString IndexerPath = QStringLiteral("/fileindexer");
 const QString IndexerInterface = QStringLiteral("org.kde.baloo.fileindexer");
-// Calls block the window, so give up quickly on an unresponsive indexer.
+// readService() blocks its thread, which is never the GUI thread, so give up
+// quickly on an unresponsive indexer.
 constexpr int Timeout = 2000;
 
 QVariant dbusProperty(const QString &path, const QString &interface, const QString &name)
@@ -40,6 +43,8 @@ QVariant dbusProperty(const QString &path, const QString &interface, const QStri
 
 struct SystemIndexBackend::Private {
     QDBusServiceWatcher *watcher = nullptr;
+    StatusReader *reader = nullptr;
+    IndexStatus::Service service;
     mutable std::unique_ptr<KFileMetaData::ExtractorCollection> extractors;
 };
 
@@ -51,9 +56,13 @@ SystemIndexBackend::SystemIndexBackend(QObject *parent)
     if (!bus.isConnected()) {
         return;
     }
+    d->reader = new StatusReader(this);
     d->watcher = new QDBusServiceWatcher(BalooService, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
-    connect(d->watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, &IndexBackend::serviceChanged);
+    connect(d->watcher, &QDBusServiceWatcher::serviceOwnerChanged, this, &SystemIndexBackend::refreshService);
     bus.connect(BalooService, SchedulerPath, SchedulerInterface, QStringLiteral("stateChanged"), this, SLOT(notifyStateChanged(int)));
+    // Whether the indexer runs is known at once; its state follows the first read.
+    d->service.running = bus.interface() && bus.interface()->isServiceRegistered(BalooService);
+    refreshService();
 }
 
 SystemIndexBackend::~SystemIndexBackend() = default;
@@ -65,7 +74,18 @@ IndexStatus::Config SystemIndexBackend::config() const
 
 IndexStatus::Service SystemIndexBackend::service() const
 {
-    return readService();
+    return d->service;
+}
+
+void SystemIndexBackend::refreshService()
+{
+    if (!d->reader) {
+        return;
+    }
+    d->reader->read(&SystemIndexBackend::readService, [this](const IndexStatus::Service &service) {
+        d->service = service;
+        Q_EMIT serviceChanged();
+    });
 }
 
 IndexStatus::Service SystemIndexBackend::readService()
@@ -147,7 +167,7 @@ bool SystemIndexBackend::launchSettings(QString *error)
 void SystemIndexBackend::notifyStateChanged(int state)
 {
     Q_UNUSED(state)
-    Q_EMIT serviceChanged();
+    refreshService();
 }
 
 bool SystemIndexBackend::callScheduler(const QString &method, QString *error)
@@ -157,10 +177,15 @@ bool SystemIndexBackend::callScheduler(const QString &method, QString *error)
         *error = i18nc("@info", "The file indexer is not running.");
         return false;
     }
-    const QDBusMessage reply = bus.call(QDBusMessage::createMethodCall(BalooService, SchedulerPath, SchedulerInterface, method), QDBus::Block, Timeout);
-    if (reply.type() != QDBusMessage::ReplyMessage) {
-        *error = i18nc("@info", "The file indexer did not respond: %1", reply.errorMessage());
-        return false;
-    }
+    DBusAsync::call(
+        QDBusMessage::createMethodCall(BalooService, SchedulerPath, SchedulerInterface, method),
+        this,
+        [this](const QDBusMessage &reply) {
+            if (reply.type() != QDBusMessage::ReplyMessage) {
+                Q_EMIT commandFailed(i18nc("@info", "The file indexer did not respond: %1", reply.errorMessage()));
+            }
+            refreshService();
+        },
+        Timeout);
     return true;
 }

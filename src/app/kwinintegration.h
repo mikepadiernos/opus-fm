@@ -20,11 +20,15 @@ class KWinBackend
 {
 public:
     using Callback = std::function<void(const QString &error)>;
+    /// Receives whether KWin has loaded the script, or std::nullopt when scripting is unavailable.
+    using LoadedCallback = std::function<void(std::optional<bool> loaded)>;
     virtual ~KWinBackend() = default;
 
     virtual bool kwinRunning() const = 0;
-    /// Whether KWin has loaded the script, or std::nullopt when scripting is unavailable.
-    virtual std::optional<bool> scriptLoaded() const = 0;
+    /// Asks KWin whether it has loaded the script and passes the answer to
+    /// @p done, which may run before this returns, and doesn't run once
+    /// @p context is destroyed.
+    virtual void checkScriptLoaded(QObject *context, const LoadedCallback &done) const = 0;
     virtual int installedVersion() const = 0;
     virtual bool pluginEnabled() const = 0;
     /// Writes only the script's own entry in kwinrc's [Plugins] group.
@@ -42,7 +46,7 @@ class SystemKWinBackend : public KWinBackend
 {
 public:
     bool kwinRunning() const override;
-    std::optional<bool> scriptLoaded() const override;
+    void checkScriptLoaded(QObject *context, const LoadedCallback &done) const override;
     int installedVersion() const override;
     bool pluginEnabled() const override;
     void setPluginEnabled(bool enabled) override;
@@ -76,6 +80,9 @@ public:
     KWinBackend *backend() const;
     /// Replaces the backend, for tests.
     void setBackend(std::unique_ptr<KWinBackend> backend);
+    /// The script's state. Whether KWin has loaded it is KWin's last answer:
+    /// each call asks again without waiting, and stateChanged() follows when a
+    /// later answer differs.
     KWinScript::State state() const;
     KWinScript::Status status() const;
     /// A sentence describing status() for the user.
@@ -129,6 +136,7 @@ Q_SIGNALS:
 
 private:
     void finishOperation(const QString &error);
+    void checkScriptLoaded() const;
 
     std::unique_ptr<KWinBackend> m_backend;
     KSharedConfigPtr m_config;
@@ -139,4 +147,8 @@ private:
     QTimer m_syncTimer;
     int m_runningVersion = -1;
     bool m_busy = false;
+    /// KWin's last answer to whether the script is loaded; see state().
+    mutable std::optional<bool> m_loaded = false;
+    /// Counts questions to KWin, so a superseded answer is dropped.
+    mutable quint64 m_loadedQuery = 0;
 };

@@ -125,6 +125,7 @@ ecm_add_tests(
     commandpalettetest.cpp
     contextmenulayouttest.cpp
     customcommandstest.cpp
+    dbusasynctest.cpp
     diskimagestest.cpp
     downloadcapturetest.cpp
     downloaddetailstest.cpp
@@ -226,6 +227,7 @@ ecm_add_tests(
     searchlocationstest.cpp
     searchquerytest.cpp
     searchrankingtest.cpp
+    selectionquerytest.cpp
     settingspersistencetest.cpp
     settingssearchtest.cpp
     settingshelptest.cpp

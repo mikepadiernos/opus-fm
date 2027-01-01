@@ -11,6 +11,7 @@
 #include <QUrl>
 
 #include <functional>
+#include <optional>
 
 class KActionCollection;
 class KStatusNotifierItem;
@@ -95,8 +96,14 @@ Q_SIGNALS:
     /// The tray menu asked for the Downloads window (M44).
     void downloadsRequested();
 
+private Q_SLOTS:
+    /// Asks whether a tray host runs, without waiting for the answer.
+    void refreshTrayHost();
+
 private:
     void createItem();
+    /// The last answer about the tray host, or a waiting probe before the first one.
+    bool trayHostAvailable();
     void applyGlobalShortcut();
     void applyToggle(TrayPolicy::Toggle toggle);
     void updateStatus();
@@ -109,6 +116,8 @@ private:
     QPointer<QAction> m_cloudActivityAction;
     QPointer<QAction> m_clipboardCaptureAction;
     std::function<bool()> m_hostProbe;
+    std::optional<bool> m_trayHost;
+    quint64 m_trayHostQuery = 0;
     std::function<bool()> m_quitCheck;
     bool m_hiddenToTray = false;
     /// Whether the tray icon is shown for background synchronization.

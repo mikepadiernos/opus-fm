@@ -129,6 +129,9 @@ private Q_SLOTS:
         QCOMPARE(url.path(), gz + u'/');
         QVERIFY(Archives::isSingleCompressed(QUrl::fromLocalFile(gz), mimeOf(gz)));
         QVERIFY(!Archives::isSingleCompressed(QUrl::fromLocalFile(gz), u"application/x-compressed-tar"_s));
+        QCOMPARE(Archives::browseKind(mimeOf(gz)), Archives::BrowseKind::SingleCompressed);
+        QCOMPARE(Archives::browseKind(u"application/x-compressed-tar"_s), Archives::BrowseKind::Archive);
+        QCOMPARE(Archives::browseKind(u"text/plain"_s), Archives::BrowseKind::None);
         QVERIFY(!Archives::browseUrl(QUrl(u"sftp://host/dump.sql.gz"_s), mimeOf(gz)).isValid());
     }
 

@@ -2,6 +2,7 @@
 
 #include "terminallauncher.h"
 
+#include "dbusasync.h"
 #include "fileoperations.h"
 #include "foldergates.h"
 
@@ -11,12 +12,14 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
-#include <QDBusInterface>
-#include <QDBusReply>
+#include <QDBusError>
+#include <QDBusMessage>
 #include <QDeadlineTimer>
 #include <QTimer>
 #include <QUrl>
 #include <QWidget>
+
+#include <memory>
 
 using TerminalProviders::Provider;
 
@@ -41,37 +44,70 @@ bool isNotReady(const QDBusError &error)
 }
 
 // Yakuake registers its service before its session object, so a Yakuake that
-// is still starting can answer that the object is unknown.
-Attempt addYakuakeSession(const QString &directory, bool retryWhenNotReady, const TerminalLauncher::Report &report)
+// is still starting can answer that the object is unknown. The calls don't
+// wait for Yakuake, so a hung Yakuake doesn't freeze the window.
+using AttemptDone = std::function<void(Attempt)>;
+constexpr int YakuakeTimeout = 5000;
+
+QDBusMessage yakuakeCall(const QString &method, const QVariantList &arguments = {})
 {
-    QDBusInterface sessions(TerminalProviders::yakuakeService(), QStringLiteral("/yakuake/sessions"), QStringLiteral("org.kde.yakuake"));
-    sessions.setTimeout(5000);
-    const QDBusReply<int> session = sessions.call(QStringLiteral("addSession"));
-    if (!session.isValid()) {
-        if (retryWhenNotReady && isNotReady(session.error())) {
-            return Attempt::Retry;
-        }
-        report(i18nc("@info:status %1 is the reason", "Could not open a Yakuake session: %1", session.error().message()));
-        return Attempt::Done;
-    }
-    int terminal = -1;
-    const QDBusReply<QString> terminals = sessions.call(QStringLiteral("terminalIdsForSessionId"), session.value());
-    if (terminals.isValid()) {
-        terminal = TerminalProviders::firstYakuakeTerminalId(terminals.value());
-    }
-    // Without the new session's terminal, the command isn't typed into another
-    // one, such as Yakuake's active terminal, which could be running a program.
-    if (terminal < 0) {
-        report(i18nc("@info:status", "Yakuake opened a session but did not report its terminal, so it starts in Yakuake's default folder."));
-        return Attempt::Done;
-    }
-    const QDBusReply<void> ran = sessions.call(QStringLiteral("runCommandInTerminal"), terminal, TerminalProviders::yakuakeChangeDirectoryCommand(directory));
-    if (!ran.isValid()) {
-        report(i18nc("@info:status %1 is the reason", "Yakuake opened a session but could not change its folder: %1", ran.error().message()));
-        return Attempt::Done;
-    }
-    report(i18nc("@info:status %1 is a folder", "Opened a Yakuake session in %1. Use Yakuake's shortcut to show it if it is hidden.", directory));
-    return Attempt::Done;
+    QDBusMessage message =
+        QDBusMessage::createMethodCall(TerminalProviders::yakuakeService(), QStringLiteral("/yakuake/sessions"), QStringLiteral("org.kde.yakuake"), method);
+    message.setArguments(arguments);
+    return message;
+}
+
+void runInYakuakeSession(const QString &directory, int sessionId, QObject *context, const TerminalLauncher::Report &report, const AttemptDone &done)
+{
+    DBusAsync::call(
+        yakuakeCall(QStringLiteral("terminalIdsForSessionId"), {sessionId}),
+        context,
+        [directory, context, report, done](const QDBusMessage &terminals) {
+            const int terminal = DBusAsync::hasValue(terminals) ? TerminalProviders::firstYakuakeTerminalId(terminals.arguments().constFirst().toString()) : -1;
+            // Without the new session's terminal, the command isn't typed into another
+            // one, such as Yakuake's active terminal, which could be running a program.
+            if (terminal < 0) {
+                report(i18nc("@info:status", "Yakuake opened a session but did not report its terminal, so it starts in Yakuake's default folder."));
+                done(Attempt::Done);
+                return;
+            }
+            DBusAsync::call(
+                yakuakeCall(QStringLiteral("runCommandInTerminal"), {terminal, TerminalProviders::yakuakeChangeDirectoryCommand(directory)}),
+                context,
+                [directory, report, done](const QDBusMessage &ran) {
+                    if (ran.type() == QDBusMessage::ErrorMessage) {
+                        report(i18nc("@info:status %1 is the reason", "Yakuake opened a session but could not change its folder: %1", ran.errorMessage()));
+                    } else {
+                        report(i18nc("@info:status %1 is a folder",
+                                     "Opened a Yakuake session in %1. Use Yakuake's shortcut to show it if it is hidden.",
+                                     directory));
+                    }
+                    done(Attempt::Done);
+                },
+                YakuakeTimeout);
+        },
+        YakuakeTimeout);
+}
+
+void addYakuakeSession(const QString &directory, bool retryWhenNotReady, QObject *context, const TerminalLauncher::Report &report, const AttemptDone &done)
+{
+    DBusAsync::call(
+        yakuakeCall(QStringLiteral("addSession")),
+        context,
+        [directory, retryWhenNotReady, context, report, done](const QDBusMessage &session) {
+            if (!DBusAsync::hasValue(session)) {
+                const QDBusError error(session);
+                if (retryWhenNotReady && isNotReady(error)) {
+                    done(Attempt::Retry);
+                    return;
+                }
+                report(i18nc("@info:status %1 is the reason", "Could not open a Yakuake session: %1", error.message()));
+                done(Attempt::Done);
+                return;
+            }
+            runInYakuakeSession(directory, session.arguments().constFirst().toInt(), context, report, done);
+        },
+        YakuakeTimeout);
 }
 
 void openYakuake(const QString &directory, QObject *context, const TerminalLauncher::Report &report)
@@ -82,7 +118,7 @@ void openYakuake(const QString &directory, QObject *context, const TerminalLaunc
         return;
     }
     if (bus->isServiceRegistered(TerminalProviders::yakuakeService())) {
-        addYakuakeSession(directory, false, report);
+        addYakuakeSession(directory, false, context, report, [](Attempt) { });
         return;
     }
     auto *poll = new QTimer(context);
@@ -92,13 +128,22 @@ void openYakuake(const QString &directory, QObject *context, const TerminalLaunc
     };
     const QDeadlineTimer deadline(TerminalLauncher::yakuakeStartTimeoutMs);
     poll->setInterval(250);
-    QObject::connect(poll, &QTimer::timeout, poll, [directory, report, deadline, finish] {
+    // Set while an attempt waits for Yakuake, so polls don't start another.
+    auto attempting = std::make_shared<bool>(false);
+    QObject::connect(poll, &QTimer::timeout, poll, [directory, report, deadline, finish, poll, attempting] {
+        if (*attempting) {
+            return;
+        }
         const bool lastAttempt = deadline.hasExpired();
         QDBusConnectionInterface *interface = QDBusConnection::sessionBus().interface();
         if (interface && interface->isServiceRegistered(TerminalProviders::yakuakeService())) {
-            if (addYakuakeSession(directory, !lastAttempt, report) == Attempt::Done) {
-                finish();
-            }
+            *attempting = true;
+            addYakuakeSession(directory, !lastAttempt, poll, report, [finish, attempting](Attempt attempt) {
+                *attempting = false;
+                if (attempt == Attempt::Done) {
+                    finish();
+                }
+            });
             return;
         }
         if (lastAttempt) {

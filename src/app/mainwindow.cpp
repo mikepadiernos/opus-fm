@@ -105,6 +105,7 @@
 #include "searchdefaults.h"
 #include "searchpanel.h"
 #include "searchquery.h"
+#include "selectionquery.h"
 #include "sendbyemaildialog.h"
 #include "session.h"
 #include "settings.h"
@@ -219,6 +220,7 @@
 #include <QMimeDatabase>
 #include <QPainter>
 #include <QPointer>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScopedValueRollback>
@@ -244,7 +246,9 @@
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <functional>
+#include <memory>
 
 using MainWindowInternal::appearancePreview;
 using MainWindowInternal::editorDocked;
@@ -3454,25 +3458,35 @@ void MainWindow::updateActions()
                                      return DocumentViewers::isSupported(item.mimetype());
                                  }),
               i18nc("@info:tooltip", "Select two PDF, e-book, comic book or DjVu documents on this computer."));
-    available(QStringLiteral("test_archive_integrity"),
-              std::any_of(selected.cbegin(),
-                          selected.cend(),
-                          [](const KFileItem &item) {
-                              return !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid();
-                          }),
-              i18nc("@info:tooltip", "Select an archive."));
-    available(QStringLiteral("extract_protected_archive"),
-              std::any_of(selected.cbegin(),
-                          selected.cend(),
-                          [](const KFileItem &item) {
-                              return !item.localPath().isEmpty() && !item.isDir() && Archives::browseUrl(item.mostLocalUrl(), item.mimetype()).isValid()
-                                  && !Archives::isSingleCompressed(item.mostLocalUrl(), item.mimetype());
-                          }),
-              i18nc("@info:tooltip", "Select an archive on this computer."));
+    // Whether a file can be browsed as an archive depends only on its MIME
+    // type, so look each type up once rather than once per item and action.
+    QHash<QString, Archives::BrowseKind> browseKinds;
+    auto browseKind = [&browseKinds](const KFileItem &item) {
+        if (item.isDir() || item.localPath().isEmpty()) {
+            return Archives::BrowseKind::None;
+        }
+        const QString mimeType = item.mimetype();
+        auto known = browseKinds.constFind(mimeType);
+        if (known == browseKinds.cend()) {
+            known = browseKinds.insert(mimeType, Archives::browseKind(mimeType));
+        }
+        return *known;
+    };
+    bool anyArchive = false;
+    bool anyExtractable = false;
+    for (const KFileItem &item : selected) {
+        const Archives::BrowseKind kind = browseKind(item);
+        anyArchive = anyArchive || kind != Archives::BrowseKind::None;
+        anyExtractable = anyExtractable || kind == Archives::BrowseKind::Archive;
+        if (anyExtractable) {
+            break;
+        }
+    }
+    available(QStringLiteral("test_archive_integrity"), anyArchive, i18nc("@info:tooltip", "Select an archive."));
+    available(QStringLiteral("extract_protected_archive"), anyExtractable, i18nc("@info:tooltip", "Select an archive on this computer."));
     available(QStringLiteral("open_in_ark"),
               selected.size() == 1 && !selected.first().isDir() && !selected.first().localPath().isEmpty()
-                  && (Archives::browseUrl(selected.first().mostLocalUrl(), selected.first().mimetype()).isValid()
-                      || arkBackends().canRead(selected.first().mimetype())),
+                  && (browseKind(selected.first()) != Archives::BrowseKind::None || arkBackends().canRead(selected.first().mimetype())),
               i18nc("@info:tooltip", "Select a single archive on this computer."));
     const bool diskImage = !selectedDiskImage().isNull();
     available(QStringLiteral("mount_disk_image"), diskImage, i18nc("@info:tooltip", "Select a disk image."));
@@ -3553,11 +3567,16 @@ void MainWindow::updateFolderGateActions()
 {
     KActionCollection *actions = actionCollection();
     const FolderGates *gates = FolderGates::instance();
-    const QString folder = passwordFolder(activePane(), actionItems());
+    FolderView *view = activePane()->view();
+    const KFileItemList selected = actionItems();
+    const QString folder = passwordFolder(activePane(), selected);
     const bool gate = gates->isGate(folder);
     const bool locked = gate && gates->isGateLocked(folder);
-    actions->action(QStringLiteral("protect_folder"))
-        ->setEnabled(!folder.isEmpty() && !gate && QFileInfo(folder).isDir() && !gates->isLocked(QUrl::fromLocalFile(folder)));
+    // The folder is the selected item or the listed one, whose items already
+    // know their type, so a slow mount isn't asked again.
+    const KFileItem root = view->rootItem();
+    const bool folderIsDir = !selected.isEmpty() ? selected.first().isDir() : root.isNull() ? QFileInfo(folder).isDir() : root.isDir();
+    actions->action(QStringLiteral("protect_folder"))->setEnabled(!folder.isEmpty() && !gate && folderIsDir && !gates->isLocked(QUrl::fromLocalFile(folder)));
     actions->action(QStringLiteral("unlock_folder"))->setEnabled(locked);
     actions->action(QStringLiteral("change_folder_password"))->setEnabled(gate);
     actions->action(QStringLiteral("remove_folder_password"))->setEnabled(gate);
@@ -3565,8 +3584,6 @@ void MainWindow::updateFolderGateActions()
 
     // Nothing that reads, copies, moves or deletes the contents of a locked
     // password-gated folder is offered for it, or inside it.
-    FolderView *view = activePane()->view();
-    const KFileItemList selected = actionItems();
     const bool folderLocked = view->isGateLocked();
     const bool selectionLocked = std::any_of(selected.cbegin(), selected.cend(), [gates](const KFileItem &item) {
         return gates->touchesLocked(item.url());
@@ -3972,6 +3989,11 @@ void MainWindow::selectByQuery(bool select)
     status->setTextFormat(Qt::PlainText);
     status->setWordWrap(true);
     layout->addWidget(status);
+    auto *progress = new QProgressBar(&dialog);
+    progress->setObjectName(QStringLiteral("selectionQueryProgress"));
+    progress->setAccessibleName(i18nc("@info:accessibility", "Query progress"));
+    progress->hide();
+    layout->addWidget(progress);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     layout->addWidget(buttons);
     const auto describe = [edit, status] {
@@ -3984,24 +4006,51 @@ void MainWindow::selectByQuery(bool select)
     };
     connect(edit, &QLineEdit::textChanged, &dialog, describe);
     describe();
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
-        if (!view || view->url() != folder || view->isLoading()) {
-            status->setText(i18nc("@info", "The folder changed or is still loading. Close this dialog and try again."));
+
+    // Tags and embedded metadata are read for each file, which takes a while
+    // in large folders, so the query runs off the GUI thread and can be canceled.
+    auto canceled = std::make_shared<std::atomic_bool>(false);
+    auto checked = std::make_shared<std::atomic_int>(0);
+    auto *watcher = new QFutureWatcher<SelectionQuery::Result>(&dialog);
+    auto *progressTimer = new QTimer(&dialog);
+    progressTimer->setInterval(100);
+    connect(progressTimer, &QTimer::timeout, &dialog, [progress, checked] {
+        progress->setValue(checked->load());
+    });
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, [&dialog, canceled] {
+        canceled->store(true);
+        dialog.reject();
+    });
+    QStringList candidates;
+    const auto setRunning = [edit, buttons, progress, progressTimer](bool running) {
+        edit->setEnabled(!running);
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(!running);
+        progress->setVisible(running);
+        if (running) {
+            progressTimer->start();
+        } else {
+            progressTimer->stop();
+        }
+    };
+    connect(watcher, &QFutureWatcherBase::finished, &dialog, [&, select] {
+        setRunning(false);
+        const SelectionQuery::Result result = watcher->result();
+        if (result.canceled) {
             return;
         }
-        const auto query = SearchQuery::Query::parse(edit->text());
-        QString message;
-        const int matched = view->applySelectionQuery(query,
-                                                      LibraryRegistry::roots(),
-                                                      TaggingSettings::tagSearchOptions(),
-                                                      TaggingSettings::embeddedMetadataKeys(),
-                                                      select,
-                                                      &message);
-        if (matched < 0) {
-            status->setText(message);
+        if (!result.error.isEmpty()) {
+            status->setText(result.error);
             return;
         }
+        if (!view || view->url() != folder) {
+            status->setText(i18nc("@info", "The folder changed while the query ran. Close this dialog and try again."));
+            return;
+        }
+        QStringList matches;
+        for (const int index : result.matches) {
+            matches.append(candidates.at(index));
+        }
+        const int matched = view->selectLocalPaths(matches, select);
         m_selectionQuery = edit->text().trimmed();
         showStatusMessage(i18ncp(select ? "@info:status selected items by query" : "@info:status deselected items by query",
                                  select ? "Selected %1 item" : "Deselected %1 item",
@@ -4009,7 +4058,52 @@ void MainWindow::selectByQuery(bool select)
                                  matched));
         dialog.accept();
     });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
+        if (watcher->isRunning()) {
+            return;
+        }
+        if (!view || view->url() != folder || view->isLoading()) {
+            status->setText(i18nc("@info", "The folder changed or is still loading. Close this dialog and try again."));
+            return;
+        }
+        const auto query = SearchQuery::Query::parse(edit->text());
+        QString message = SelectionQuery::validate(query);
+        if (message.isEmpty()) {
+            view->selectionQueryCandidates(&candidates, &message);
+        }
+        if (!message.isEmpty()) {
+            status->setText(message);
+            return;
+        }
+        status->setText(i18ncp("@info", "Checking one item…", "Checking %1 items…", candidates.size()));
+        progress->setRange(0, int(candidates.size()));
+        progress->setValue(0);
+        checked->store(0);
+        setRunning(true);
+        watcher->setFuture(QtConcurrent::run([query,
+                                              paths = candidates,
+                                              libraries = LibraryRegistry::roots(),
+                                              options = TaggingSettings::tagSearchOptions(),
+                                              keys = TaggingSettings::embeddedMetadataKeys(),
+                                              canceled,
+                                              checked] {
+            return SelectionQuery::match(
+                query,
+                paths,
+                libraries,
+                options,
+                keys,
+                [canceled] {
+                    return canceled->load();
+                },
+                [checked](int count) {
+                    checked->store(count);
+                });
+        }));
+    });
     dialog.exec();
+    // A query still running stops at its next file; its result is dropped.
+    canceled->store(true);
 }
 
 void MainWindow::saveSelectionFilter()

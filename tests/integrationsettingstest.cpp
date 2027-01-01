@@ -216,10 +216,10 @@ public:
     {
         return m->running;
     }
-    std::optional<bool> scriptLoaded() const override
+    void checkScriptLoaded(QObject *, const LoadedCallback &done) const override
     {
         ++m->loadedQueries;
-        return m->loaded;
+        done(m->loaded);
     }
     int installedVersion() const override
     {
@@ -564,18 +564,19 @@ private Q_SLOTS:
         install->click();
         QCOMPARE(m_questions.size(), 1);
         QVERIFY(m_questions.constFirst().contains(QStringLiteral("closes file dialogs")));
-        QCOMPARE(m_restarts, 1);
-        QCOMPARE(message->messageType(), KMessageWidget::Positive);
+        // The files change at once; the portal restarts without blocking the window.
         QCOMPARE(PortalSetup::state(portalPaths()), PortalSetup::State::Installed);
+        QTRY_COMPARE(message->messageType(), KMessageWidget::Positive);
+        QCOMPARE(m_restarts, 1);
         QVERIFY(status->text().contains(QStringLiteral("Plasma Opus serves the system file chooser")));
         QVERIFY(!install->isEnabled());
         QVERIFY(restore->isEnabled());
 
         restore->click();
-        QCOMPARE(m_restarts, 2);
-        QCOMPARE(message->messageType(), KMessageWidget::Positive);
-        QVERIFY(message->text().contains(QStringLiteral("previous system file chooser")));
         QCOMPARE(PortalSetup::state(portalPaths()), PortalSetup::State::NotInstalled);
+        QTRY_COMPARE(m_restarts, 2);
+        QTRY_VERIFY(message->text().contains(QStringLiteral("previous system file chooser")));
+        QCOMPARE(message->messageType(), KMessageWidget::Positive);
         QVERIFY(!KSharedConfig::openStateConfig()->hasGroup(PortalSetup::backupGroupName()));
         QVERIFY(install->isEnabled());
         QVERIFY(!restore->isEnabled());
@@ -612,7 +613,7 @@ private Q_SLOTS:
         QVERIFY(restore->isEnabled());
         setPortalHooks(dialog, false);
         restore->click();
-        QCOMPARE(m_restarts, 1);
+        QTRY_COMPARE(m_restarts, 1);
         QCOMPARE(PortalSetup::state(portalPaths()), PortalSetup::State::NotInstalled);
     }
 
@@ -623,7 +624,7 @@ private Q_SLOTS:
         setPortalHooks(dialog, true, true, QStringLiteral("Could not restart xdg-desktop-portal."));
         dialog.findChild<QPushButton *>(QStringLiteral("installFileChooserPortal"))->click();
         auto *message = dialog.findChild<KMessageWidget *>(QStringLiteral("fileChooserPortalMessage"));
-        QCOMPARE(message->messageType(), KMessageWidget::Warning);
+        QTRY_COMPARE(message->messageType(), KMessageWidget::Warning);
         QVERIFY(message->text().contains(QStringLiteral("Could not restart xdg-desktop-portal.")));
         QVERIFY(message->text().contains(QStringLiteral("Log out")));
         QCOMPARE(PortalSetup::state(portalPaths()), PortalSetup::State::Installed);
