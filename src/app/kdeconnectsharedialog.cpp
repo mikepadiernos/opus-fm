@@ -93,7 +93,7 @@ KdeConnectShareDialog::KdeConnectShareDialog(KdeConnectClient *client, const QLi
         updateState();
     });
     if (m_client) {
-        connect(m_client, &KdeConnectClient::changed, this, &KdeConnectShareDialog::refresh);
+        connect(m_client, &KdeConnectClient::changed, this, &KdeConnectShareDialog::showDevices);
     }
 
     resize(560, 420);
@@ -106,6 +106,14 @@ QString KdeConnectShareDialog::selectedDeviceId() const
 }
 
 void KdeConnectShareDialog::refresh()
+{
+    if (m_client) {
+        m_client->refresh();
+    }
+    showDevices();
+}
+
+void KdeConnectShareDialog::showDevices()
 {
     const QString previous = m_device->count() ? selectedDeviceId() : KdeConnectShare::rememberedDevice();
     m_devices = m_client && m_client->isAvailable() ? m_client->devices() : QList<KdeConnectShare::Device>();
@@ -130,6 +138,10 @@ void KdeConnectShareDialog::refresh()
     if (!m_client || !m_client->isAvailable()) {
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(i18nc("@info", "KDE Connect is not running. Install or start KDE Connect, then press Refresh."));
+        m_message->show();
+    } else if (m_devices.isEmpty() && m_client->isRefreshing()) {
+        m_message->setMessageType(KMessageWidget::Information);
+        m_message->setText(i18nc("@info", "Asking KDE Connect for paired devices…"));
         m_message->show();
     } else if (m_devices.isEmpty()) {
         m_message->setMessageType(KMessageWidget::Information);
@@ -168,7 +180,7 @@ void KdeConnectShareDialog::updateState()
     const QString reason = device == m_devices.cend() ? QString() : KdeConnectShare::unavailableReason(*device);
     m_deviceState->setText(reason);
     m_deviceState->setVisible(!reason.isEmpty());
-    m_send->setEnabled(m_client && sendable > 0 && device != m_devices.cend() && reason.isEmpty() && id != m_sentTo);
+    m_send->setEnabled(m_client && !m_sending && sendable > 0 && device != m_devices.cend() && reason.isEmpty() && id != m_sentTo);
 }
 
 void KdeConnectShareDialog::send()
@@ -178,11 +190,24 @@ void KdeConnectShareDialog::send()
     }
     const QString id = selectedDeviceId();
     const QString name = m_device->currentText();
-    const QString error = m_client->share(id, m_selection.files);
+    m_sending = true;
+    updateState();
+    QPointer<KdeConnectShareDialog> dialog(this);
+    m_client->share(id, m_selection.files, [dialog, id, name](const QString &error) {
+        if (dialog) {
+            dialog->shareFinished(id, name, error);
+        }
+    });
+}
+
+void KdeConnectShareDialog::shareFinished(const QString &id, const QString &name, const QString &error)
+{
+    m_sending = false;
     if (!error.isEmpty()) {
         m_message->setMessageType(KMessageWidget::Error);
         m_message->setText(i18nc("@info %1 is a device name", "Could not send the files to %1: %2", name, error));
         m_message->show();
+        updateState();
         return;
     }
     m_sentTo = id;

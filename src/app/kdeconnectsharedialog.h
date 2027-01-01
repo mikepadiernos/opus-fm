@@ -27,7 +27,7 @@ public:
     /// @param client stays owned by the caller
     KdeConnectShareDialog(KdeConnectClient *client, const QList<QUrl> &urls, QWidget *parent = nullptr);
 
-    /// Reads the devices again, keeping the chosen one when it is still listed.
+    /// Asks for the devices again, keeping the chosen one when it is still listed.
     void refresh();
     /// Sends the files to the chosen device.
     void send();
@@ -35,6 +35,9 @@ public:
     QString selectedDeviceId() const;
 
 private:
+    /// Lists the devices the client last read.
+    void showDevices();
+    void shareFinished(const QString &id, const QString &name, const QString &error);
     void updateState();
 
     QPointer<KdeConnectClient> m_client;
@@ -49,4 +52,6 @@ private:
     QPushButton *m_send;
     /// The device the files were last sent to, so they are not sent twice by accident.
     QString m_sentTo;
+    /// Set while KDE Connect hasn't answered a send yet.
+    bool m_sending = false;
 };

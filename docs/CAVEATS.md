@@ -3592,7 +3592,8 @@ each topic; all of them link to the same issue comment.
   it accepted the files, not that they arrived: the transfer's progress, result
   and any failure appear only in KDE Connect's notifications, not in Plasma
   Opus. Device states are read when the dialog opens or KDE Connect reports a
-  change, with short blocking D-Bus calls. The action is not in the file context
+  change, without waiting for KDE Connect, so the dialog says it is asking until
+  the devices arrive. The action is not in the file context
   menu, where KDE Connect's own **Send to** service menu may already appear.
   ([#389](https://github.com/mikepadiernos/opus-fm/issues/389))
 - **KRunner:** The plugin works only from an installed build: KRunner finds it
