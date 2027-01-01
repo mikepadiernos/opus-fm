@@ -358,6 +358,9 @@ bool DesktopTray::eventFilter(QObject *watched, QEvent *event)
         }
         break;
     case QEvent::Show:
+        // A window shown meanwhile, for example for another launch's folders,
+        // stays shown rather than following the start-up decision.
+        m_pendingStart = {};
         if (m_hiddenToTray) {
             m_hiddenToTray = false;
             QApplication::setQuitOnLastWindowClosed(true);

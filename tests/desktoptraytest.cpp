@@ -460,16 +460,42 @@ private Q_SLOTS:
         tray->startHiddenOr(false, [&shown] {
             ++shown;
         });
-        // No StatusNotifierWatcher answers here, so the window is shown once the
-        // call fails or times out, without startup waiting for it.
-        QTRY_COMPARE_WITH_TIMEOUT(shown, 1, 5000);
-        QVERIFY(!tray->state().trayHostAvailable);
+        // Startup doesn't wait: the decision follows the tray host's answer,
+        // or its failure or time-out where no host runs.
+        QTRY_VERIFY_WITH_TIMEOUT(shown == 1 || (window->isHidden() && tray->state().trayHostAvailable), 5000);
+        QCOMPARE(shown == 1, !tray->state().trayHostAvailable);
 
         // A request for folders shows the window at once.
+        const int before = shown;
         tray->startHiddenOr(true, [&shown] {
             ++shown;
         });
-        QCOMPARE(shown, 2);
+        QCOMPARE(shown, before + 1);
+    }
+
+    void windowShownWhileWaitingStaysShown()
+    {
+        Settings::setShowTrayIcon(true);
+        Settings::setStartHiddenInTray(true);
+        QPointer<QWidget> window = new QWidget;
+        const auto cleanup = qScopeGuard([&window] {
+            delete window;
+        });
+        auto *tray = new DesktopTray(window, new KActionCollection(window.data()));
+        tray->applySettings();
+        int shown = 0;
+        tray->startHiddenOr(false, [&shown] {
+            ++shown;
+        });
+        if (shown > 0) {
+            QSKIP("The tray host answered at once, so nothing waits here.");
+        }
+        // Another launch shows the window before the tray host answers.
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QTest::qWait(1500);
+        QVERIFY(window->isVisible());
+        QCOMPARE(shown, 0);
     }
 };
 
