@@ -50,7 +50,7 @@ Nextcloud server, recorded in [pending tasks](TODO.md).
 | M37–M38    | Password store and its settings               | ![Merged][merged]           | [M37](#m37-password-store)                      |
 | M39–M40    | Download capture and its settings             | ![Merged][merged]           | [M39](#m39-download-capture)                    |
 | M41–M42    | Administrator authentication and its settings | ![Merged][merged]           | [M41](#m41-administrator-authentication)        |
-| M43        | Responsiveness                                | ![Development][development] | [M43](#m43-responsiveness)                      |
+| M43        | Responsiveness                                | ![Merged][merged]           | [M43](#m43-responsiveness)                      |
 | M44        | Download organization and drop zone           | ![Merged][merged]           | [M44](#m44-download-organization-and-drop-zone) |
 
 ## Contents
@@ -2956,9 +2956,9 @@ code review.
 - [x] **Asynchronous D-Bus calls:** call KDE Connect, Yakuake, Baloo, KWin and
       the tray asynchronously, so a slow or hung service doesn't freeze the
       window. [#1031]
-- [ ] **Cancellable Select by Query:** read metadata for `meta:` criteria off
+- [x] **Cancellable Select by Query:** read metadata for `meta:` criteria off
       the interface thread, with progress and **Cancel**. [#818]
-- [ ] **Fast Compact view:** switch a very large folder to the Compact view
+- [x] **Fast Compact view:** switch a very large folder to the Compact view
       without measuring every name. [#821]
 
 ### M44: Download organization and drop zone
