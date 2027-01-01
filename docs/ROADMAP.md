@@ -2953,7 +2953,7 @@ code review.
 - [x] **Precomputed folder metadata:** precompute pinned names, labels and
       ratings when folder metadata loads, so sorting and filtering don't parse
       JSON per comparison or row. [#1033]
-- [ ] **Asynchronous D-Bus calls:** call KDE Connect, Yakuake, Baloo, KWin and
+- [x] **Asynchronous D-Bus calls:** call KDE Connect, Yakuake, Baloo, KWin and
       the tray asynchronously, so a slow or hung service doesn't freeze the
       window. [#1031]
 - [ ] **Cancellable Select by Query:** read metadata for `meta:` criteria off
